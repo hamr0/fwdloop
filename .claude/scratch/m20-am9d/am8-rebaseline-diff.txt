@@ -1,0 +1,95 @@
+am8 replay re-baseline: 31 of 125 entries change; by kind {"80->79":20,"60->59":11}; changes outside "under 60/80 words" N->N-1: 0
+
+#1 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#3 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#5 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#7 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#9 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#11 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#13 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#16 "under 60 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":59}
+   was {"check":{"rule":"maxWords","value":60},"why":null}
+   now {"check":{"rule":"maxWords","value":59},"why":null}
+#19 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#21 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#22 "under 80 words" entry={"line":6,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#24 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#28 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#30 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#33 "under 80 words" entry={"line":2,"guardrail":4,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#35 "under 80 words" entry={"line":2,"guardrail":4,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#39 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#42 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#46 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":79}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#49 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#51 "under 80 words" entry={"line":5,"guardrail":1,"rule":"maxWords","value":80}
+   was {"check":{"rule":"maxWords","value":80},"why":null}
+   now {"check":{"rule":"maxWords","value":79},"why":null}
+#53 "keep it under 60 words" entry={"line":1,"guardrail":1,"rule":"maxWords","value":60}
+   was {"check":{"rule":"maxWords","value":60},"why":null}
+   now {"check":{"rule":"maxWords","value":59},"why":null}
+#54 "keep it under 60 words" entry={"line":1,"guardrail":1,"rule":"maxWords","value":60}
+   was {"check":{"rule":"maxWords","value":60},"why":null}
+   now {"check":{"rule":"maxWords","value":59},"why":null}
+#55 "keep it under 60 words" entry={"line":1,"guardrail":1,"rule":"maxWords","value":60}
+   was {"check":{"rule":"maxWords","value":60},"why":null}
+   now {"check":{"rule":"maxWords","value":59},"why":null}
+#56 "keep it under 60 words" entry={"line":1,"guardrail":1,"rule":"maxWords","value":60}
+   was {"check":{"rule":"maxWords","value":60},"why":null}
+   now {"check":{"rule":"maxWords","value":59},"why":null}
+#57 "keep it under 60 words" entry={"line":1,"guardrail":1,"rule":"maxWords","value":60}
+   was {"check":{"rule":"maxWords","value":60},"why":null}
+   now {"check":{"rule":"maxWords","value":59},"why":null}
+#58 "keep it under 60 words" entry={"line":1,"guardrail":1,"rule":"maxWords","value":60}
+   was {"check":{"rule":"maxWords","value":60},"why":null}
+   now {"check":{"rule":"maxWords","value":59},"why":null}
+#59 "keep it under 60 words" entry={"line":1,"guardrail":1,"rule":"maxWords","value":60}
+   was {"check":{"rule":"maxWords","value":60},"why":null}
+   now {"check":{"rule":"maxWords","value":59},"why":null}
+#60 "keep it under 60 words" entry={"line":1,"guardrail":1,"rule":"maxWords","value":60}
+   was {"check":{"rule":"maxWords","value":60},"why":null}
+   now {"check":{"rule":"maxWords","value":59},"why":null}
+#61 "keep it under 60 words" entry={"line":1,"guardrail":1,"rule":"maxWords","value":60}
+   was {"check":{"rule":"maxWords","value":60},"why":null}
+   now {"check":{"rule":"maxWords","value":59},"why":null}
+#62 "keep it under 60 words" entry={"line":1,"guardrail":1,"rule":"maxWords","value":60}
+   was {"check":{"rule":"maxWords","value":60},"why":null}
+   now {"check":{"rule":"maxWords","value":59},"why":null}
