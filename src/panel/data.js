@@ -29,7 +29,7 @@ import { compareNatural } from '../natural.js';
 import { join, sep } from 'node:path';
 
 import { readFlow, readPlan, readRunPlan, readRunJobCopy, listFlowNames, listRunIds, resolveRunDir, checkFlowName } from '../flow.js';
-import { readFileInside, readdirInside, stampInside } from '../inside.js';
+import { readFileInside, readdirInside, stampsInside } from '../inside.js';
 import {
   readAudit, readHistory, endRow, readPidRows, readSavedAnswer, processStarted, readRunState, readLog, readHaltRecord, readTriggerRecord, consumedAnswerName, askIdOfConsumedName,
   endingWord, auditSignWord, isAskRow, isBlockedEnding, isGoodEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools,
@@ -2933,14 +2933,14 @@ export function getRunAsks({
  */
 export function listStops({ root, resumeAttempt, catalogue }) {
   const rows = [];
-  // M20 am9f item 3: a run that has ended, holds no ask file and whose files did not change since the last call is answered from the last call's rows (the clock and a live process
-  // matter only to a run still open or holding an ask, so those are always read again). The key is the run's own files and its flow's history.
+  // M20 am9f item 3: a run that has ended and whose files did not change since the last call is answered from the last call's rows. The clock and a live process matter only to a run
+  // with no end row (an ended run's leftover ask.json is never rebuilt into an open ask, `legacyRunAsks`), so those are read again every call. The key is the run's own files and its flow's.
   const last = stopsCache.get(root);
   const cache = last !== undefined && last.catalogue === catalogue ? last.runs : new Map();
   const seen = new Map();
   for (const flowName of listFlowNames(root)) {
     const flowDir = join(root, flowName);
-    const historySig = stampInside(flowDir, 'history.jsonl');
+    const historySig = stampsInside(flowDir, ['.']);
     let historyRows = null; // M20 am9f item 1: each flow's history is read once per call and handed to its runs
     for (const runId of listRunIds(flowDir)) {
       const run = resolveRunPath(root, flowName, runId);
@@ -2982,7 +2982,7 @@ export function listStops({ root, resumeAttempt, catalogue }) {
         if (newest) newest.working = WORKING_WORD[newest.status];
       }
       for (const r of runAsks) rows.push(r);
-      if (hasHistoryRow && ctx.askJson === null) seen.set(run.runDir, { sig, rows: runAsks });
+      if (hasHistoryRow) seen.set(run.runDir, { sig, rows: runAsks });
     }
   }
   stopsCache.set(root, { catalogue, runs: seen });
@@ -2995,13 +2995,7 @@ export function listStops({ root, resumeAttempt, catalogue }) {
 /** M20 am9f: root -> the last `listStops` call's per-run rows (see there) @type {Map<string, {catalogue: any, runs: Map<string, any>}>} */
 const stopsCache = new Map();
 /** the stamp of every file in a run's folder and its asks/ and job/ folders: any file written, replaced, renamed or removed changes it @param {string} runDir */
-function runFilesSig(runDir) {
-  const out = [];
-  for (const dir of ['.', 'asks', 'job']) {
-    for (const n of readdirInside(runDir, dir).sort()) out.push(`${dir}/${n}=${stampInside(runDir, dir === '.' ? n : `${dir}/${n}`)}`);
-  }
-  return out.join(',');
-}
+const runFilesSig = (runDir) => stampsInside(runDir, ['.', 'asks', 'job']);
 
 /** ask status -> the answer's own word, for "working on your <word>…". */
 const WORKING_WORD = { accepted: 'accept', redo: 'redo', reran: 'rerun' };
