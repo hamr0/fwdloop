@@ -88,11 +88,13 @@ function listBoundNumbers(rule, g) {
   return named;
 }
 
-/** the numbers a words rule may carry: the guardrail's word numbers, plus N-1 for "under N words" (max) and N+1 for "more than / over N words" (min) @param {string} rule @param {string} g @returns {number[]} */
+/** the numbers a words rule may carry: the guardrail's word numbers, but a number said with a strict word is its bound: "under N words" carries N-1 (not N: that is the rule's own edge, which fails it), "more than / over N words" carries N+1 @param {string} rule @param {string} g @returns {number[]} */
 function wordBoundNumbers(rule, g) {
-  const named = guardrailWordNumbers(g);
-  const extra = named.filter((n) => (rule === 'maxWords' ? saysBound(FEWER_THAN, g, n) : saysMoreThan(g, n))).map((n) => (rule === 'maxWords' ? n - 1 : n + 1));
-  return [...named, ...extra];
+  return guardrailWordNumbers(g).map((n) => {
+    if (rule === 'maxWords' && saysBound(FEWER_THAN, g, n)) return n - 1;
+    if (rule === 'minWords' && saysMoreThan(g, n)) return n + 1;
+    return n;
+  });
 }
 
 /** @param {unknown} g @returns {boolean} the rule is a COUNT bareguard checks (words, list items or lines, sections): code reads it, whatever the page look said about it */

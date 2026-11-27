@@ -20,13 +20,14 @@ for (const [word, rule, value] of WORDS) {
   });
 }
 
-test('keep-or-drop takes N-1 / N+1 only for the strict words, nothing else', () => {
+test('keep-or-drop takes N-1 / N+1 for the strict words (and not N), nothing else', () => {
   assert.equal(keepOrDrop('at most 80 words', { rule: 'maxWords', value: 79 }).kept, false);
   assert.equal(keepOrDrop('at least 80 words', { rule: 'minWords', value: 81 }).kept, false);
   assert.equal(keepOrDrop('under 80 words', { rule: 'minWords', value: 81 }).kept, false, 'under gives no N+1');
   assert.equal(keepOrDrop('more than 80 words', { rule: 'maxWords', value: 79 }).kept, false, 'more than gives no N-1');
   assert.equal(keepOrDrop('under 80 words', { rule: 'maxWords', value: 78 }).kept, false);
-  assert.equal(keepOrDrop('under 80 words', { rule: 'maxWords', value: 80 }).kept, true, 'the number the rule names is still a number it names (an old pick keeps passing)');
+  assert.equal(keepOrDrop('under 80 words', { rule: 'maxWords', value: 80 }).kept, false, "the rule's own edge is not a bound it allows");
+  assert.equal(keepOrDrop('over 80 words', { rule: 'minWords', value: 80 }).kept, false);
 });
 
 test('an 80-word answer reds under "under 80 words" and passes "at most 80 words"', async () => {
