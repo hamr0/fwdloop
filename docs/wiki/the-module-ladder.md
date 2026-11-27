@@ -4849,3 +4849,12 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 3. **Snapshot:** a before/after of every real run's headings differs only on the 18 F280 groups.
 
 **Done when:** a regression test is red on today's code and green after; the item 3 snapshot holds; walk-am9 (run-3) on hamr's panel shows the Ask step's heading with no ✗; the full suite and typecheck are green.
+
+**M20 amendment 9b — SIGNED by hamr 2026-11-27 ("sign m20 am9b."), the text exactly as shown (.claude/scratch/m20-am9b/m20-am9b-sign.md, sha256 f45b70cd1b63…).**
+
+**M20 amendment 9b — "redo by you" only when you answered (F280b).** Found 2026-11-27 by a $0 look at the 6 F280 hitl+red rows: 3 are a human redo (walk-am9/run-3, m20-walk-8b/run-1, run-2; each has a consumed answer with decision redo), 3 are machine failures on an Ask step (m14-walk-3/run-1, m14-walk-5/run-2, run-3: a text-instead-of-tool round or a provider failure, with a model and tokens). The one owner (`auditSignWord`, am9) words every hitl+red row "redo by you", so the 3 machine failures read as the person's, and since am9a their headings hide a real red. It changes am9's hitl+red wording and am9a item 1 for machine rows only; every other signed line stands.
+1. **The owner asks who wrote the row.** A hitl+red row reads "redo by you: <gap>" with no sign only when it carries `unjudgedCount` (M2 amendment 1 item 2: every row the Ask's answer path writes has it). Without it, the row reads "failed" ✗ with its gap, like any red.
+2. **Headings follow.** Under am9a, a step whose last row is a machine red on an Ask step heads "[✗] failed" again; a human redo keeps the grey "redo by you".
+3. **Snapshot:** before/after differs only on the hitl+red rows with no `unjudgedCount` (the 3 F280b machine groups, and any other such row F280b counted) and their headings.
+
+**Done when:** a regression test is red today and green after (a machine hitl+red reads failed ✗, a human one reads "redo by you"); the snapshot holds; walk-am9 (run-3) still shows "redo by you: longer" and m14-walk-5 (run-2) shows "[✗] failed" on hamr's panel; the full suite and typecheck are green.
