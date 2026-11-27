@@ -4914,3 +4914,13 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 - Walk 2026-11-27: walk-m20-flights-eur2 run-1 complete.
 - Full suite 5530 pass, 0 fail at e7f15ffb.
 - loop told (FYI).
+
+**M20 amendment 9h — SIGNED by hamr 2026-11-27 ("sign m20 am9h."), the text exactly as shown (.claude/scratch/m20-am9h/m20-am9h-sign.md, sha256 26a48bab02fe…).**
+
+**M20 amendment 9h — one writer for the Not checked list: the check block.** Found 2026-11-27 live (F238, draft d-00mwzjk4zr-2cce, walk-m20-flights-eur2 line 2): one look drop shows twice, as `[default] destination airport codes — "FCO" is on the page but in none of its results, so it is not checked.` and as `[agent] fact "destination airport codes"` with no reason. Two writers say it: the page look's own lines (src/pagelook.js:78, merged at src/drafter.js:1125-1130) and the check block's `!` row (src/checkblock.js:356, src/blockassemble.js:122). A $0 replay of 64 saved drafts: 36 look drops in 20 drafts, 12 said twice. bareloop v0.64.0 has the same two writers and hides one on screen (`shownNotChecked`); this goes one step further, as M20's one-owner rule. It changes M19 am9 item 4 for rows that come from the look, and M17 P5's note that the look's drop lines stay in the list; every other signed line stands.
+1. **One writer.** The check block alone writes the Not checked list that is shown and saved: the card, the readout, not-checked.json, the sign row and the Audit. The page look's own lines go only to the drafter's prompt, as today. A draft with no check block (a refused draft) shows the look's lines as today.
+2. **A look row says its reason.** A `!` fact row that came from the look reads `line N: "<name>" — <the look's sentence>`, the same words the look's line uses today. Other list rows read as M19 am9 item 4.
+3. **Word notes stay notes.** A look note about one word whose fact is still checked (for example "EUR does not show the same amounts as euros") is written once, by the block, and shows under "How the page was read" as today. It is not a Not checked item.
+4. **Nothing is lost.** Every look drop is said exactly once.
+
+**Done when:** a test on the F238 draft is red on today's code and green after, with one row and its reason; a $0 replay of every saved draft shows every look drop said exactly once and 0 drops lost; every snapshot or fixture diff is listed line by line for hamr before any re-baseline; the full suite and typecheck are green; a practice draft on the euro flights job shows each line 2 drop once, with its reason.
