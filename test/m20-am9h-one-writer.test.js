@@ -58,7 +58,8 @@ test('(b) a refused draft (it stops at its question, no plan) shows the look\'s 
   const r = await go(t, EUR, true);
   assert.equal(r.stop, 'look-asks');
   assert.ok(r.notChecked.includes(FCO), JSON.stringify(r.notChecked));
-  assert.ok(r.notChecked.includes(EUR_NOTE));
+  // with no block the look names the word note by the person's rule text, as today
+  assert.ok(r.notChecked.includes(EUR_NOTE.replace('"price labels before amount"', '"under $150"')), JSON.stringify(r.notChecked));
   assert.equal(r.notChecked.filter((x) => x.includes('destination airport codes')).length, 1);
 });
 
