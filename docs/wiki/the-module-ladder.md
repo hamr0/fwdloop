@@ -4874,3 +4874,11 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 3. **Old signed jobs keep what they signed.** Only new drafts and revises read it the new way.
 
 **Done when:** a test per word (under, fewer than, below, less than, more than, over, at most, at least) is red on today's code where it changes and green after; an 80-word answer reds under "under 80 words" and an 80-word answer passes "at most 80 words"; a $0 rescan of every saved job lists which rules would change; the full suite and typecheck are green.
+
+**M20 amendment 9e — SIGNED by hamr 2026-11-27 ("sign m20 am9e."), the text exactly as shown (.claude/scratch/m20-am9e/m20-am9e-sign.md, sha256 a0f63a4f2942…).**
+
+**M20 amendment 9e — the Job name box joins am14b's list; an MCP refusal goes under the Draft button (as bareloop v0.64.0).** Found 2026-11-25 by review (fix ledger, b0ce4fac) and checked 2026-11-27: a job-name refusal paints under the Job name box (src/authoring.js:357), which M19 am14b item 1's list (Job, Cap $, Model, Inputs) does not name; an MCP refusal paints under the MCP box (src/drafter.js:421), where am14b item 3 puts it under the Draft button. bareloop v0.64.0 names a `name` box and keeps the MCP pick under the Draft button. Every other signed line stands.
+1. M19 am14b item 1's list gains the Job name box: a job-name refusal shows under it (as built; no code change).
+2. An MCP refusal shows under the Draft button, not under the MCP box. A Tickets list-address refusal stays under Inputs.
+
+**Done when:** a test pins both places and is red on today's code for item 2; the cdp panel tests stay green; the full suite and typecheck are green.
