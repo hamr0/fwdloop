@@ -4858,3 +4858,10 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 3. **Snapshot:** before/after differs only on the hitl+red rows with no `unjudgedCount` (the 3 F280b machine groups, and any other such row F280b counted) and their headings.
 
 **Done when:** a regression test is red today and green after (a machine hitl+red reads failed ✗, a human one reads "redo by you"); the snapshot holds; walk-am9 (run-3) still shows "redo by you: longer" and m14-walk-5 (run-2) shows "[✗] failed" on hamr's panel; the full suite and typecheck are green.
+
+**M20 amendment 9c — SIGNED by hamr 2026-11-27 ("sign m20 am9c."), the text exactly as shown (.claude/scratch/m20-am9c/m20-am9c-sign.md, sha256 c6322a771312…).**
+
+**M20 amendment 9c — the pause red says the plan's slip, not "add an Ask".** Found 2026-11-27 by a $0 check of the parked list: the red for a step with nothing to do at a line that is not an Ask (src/declaration.js:1148, "grant it read (or the verb it needs), or make the line an Ask") is shown as "A step pauses at a line you did not sign as an ask. Mark the line you want to stop at with Ask, then Draft again." (src/plain-checks.js:28). The red is in about 40 saved files (ticket-triage-2/3/5, about 10 drafts). It changes only these words; every other signed line stands.
+1. The red reads: "A step in the plan has nothing to do at one of your lines." and the fix: "Draft again. If you want the run to stop for you at that line, start the line with Ask."
+
+**Done when:** a test pins the new words and is red on today's code; the plain-checks guard tests stay green; the full suite and typecheck are green.
