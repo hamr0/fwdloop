@@ -1,3 +1,0 @@
-M20 am9d digest proof (hamr's order a), 2026-11-27, $0.
-Method: the pre-am9d src (commit 3f7cf730) in a temp tree builds every m19 blocks edit view (the exact JSON test/m19-block-snapshot.mjs hashes). Sanity: its own digest equals the committed old snapshot's for every edit. Then the am9d edge is applied to that JSON text (every "at most 80 words" -> "at most 79 words", every "value":80 -> "value":79; the question line holds "at most 80 words" so it is covered) and the SAME sha256 (first 16 hex) is taken.
-Result: 140 edits: old digest reproduced 140/140; every one of the 140 views holds the edge; recomputed digest equals the digest the built code gives now 140/140; 0 mismatches. So the 140 digest changes are exactly the am9d edge in the hashed view, nothing else.
