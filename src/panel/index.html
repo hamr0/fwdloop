@@ -1279,7 +1279,6 @@
                 <label for="jf-mcp">MCP</label>
                 <select id="jf-mcp" data-testid="jf-mcp" aria-label="MCP"></select>
                 <div class="hint"><a class="link" id="jf-mcp-manage" data-testid="jf-mcp-manage" href="#">manage in Settings &gt; MCP</a></div>
-                <div class="jf-err" id="jf-err-mcp" data-testid="jf-err-mcp"></div>
               </div>
               <div class="field" id="jf-sched-field" data-testid="jf-sched-field">
                 <label for="jf-sched">Schedule</label>
@@ -6315,8 +6314,7 @@
         mcpServers = names; paintMcpOptions();
       }, function(){ /* the list stays as it was; a pick the server cannot start is refused with its cause */ });
     }
-    flowTypeEl.addEventListener("change", function(){ paintFlowType(); byId("jf-err-flowType").textContent = ""; byId("jf-err-mcp").textContent = ""; refreshStartEnabled(); });
-    mcpEl.addEventListener("change", function(){ byId("jf-err-mcp").textContent = ""; });
+    flowTypeEl.addEventListener("change", function(){ paintFlowType(); byId("jf-err-flowType").textContent = ""; refreshStartEnabled(); });
     schedEl.addEventListener("change", function(){ paintSchedule(); byId("jf-err-schedule").textContent = ""; });
     schedTimeEl.addEventListener("input", function(){ byId("jf-err-schedule").textContent = ""; });
     ["jf-sched-day", "jf-sched-role"].forEach(function(id){ byId(id).addEventListener("change", function(){ byId("jf-err-schedule").textContent = ""; }); });

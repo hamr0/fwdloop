@@ -1,6 +1,6 @@
 // M13 piece 4 (item 4, mock Part 1): the New job card's Flow type and MCP, in the real panel (headless chromium; skips only when none is installed), at 1280, 390 and 320:
 // the dropdown words are the mock's, the MCP pick shows for MCP and Tickets only, the Inputs hint follows, the page is not wider than the screen, and an MCP
-// nobody has checked is refused on the MCP field with the one sentence. $0, no model.
+// nobody has checked is refused under the Draft button with the one sentence. $0, no model.
 import assert from 'node:assert/strict';
 import { test, after } from 'node:test';
 import path from 'node:path';
@@ -72,7 +72,7 @@ for (const width of [1280, 390, 320]) {
   });
 }
 
-test('Draft with an MCP nobody has checked is refused on the MCP field with the one sentence; nothing is drafted', { skip: SKIP && 'no browser' }, async (t) => {
+test('Draft with an MCP nobody has checked is refused under the Draft button with the one sentence; nothing is drafted', { skip: SKIP && 'no browser' }, async (t) => {
   const o = await open(1280);
   if (!o) { t.skip('no chromium installed'); return; }
   const c = o.chrome;
@@ -85,6 +85,8 @@ test('Draft with an MCP nobody has checked is refused on the MCP field with the 
   await set('jf-cap-money', '0.25');
   assert.ok(await c.waitFor('document.getElementById("chat-main-btn").disabled === false'));
   await c.ev('document.getElementById("chat-main-btn").click()');
-  assert.ok(await c.waitFor('document.getElementById("jf-err-mcp").textContent.indexOf("press check tools in Settings > MCP first") !== -1'), 'the refusal sits under the MCP field');
+  // M20 am9e: an MCP refusal shows under the Draft button (the action line), not under the MCP field (which has no error line)
+  assert.ok(await c.waitFor('document.getElementById("chat-action-error").textContent.indexOf("press check tools in Settings > MCP first") !== -1'), 'the refusal sits under the Draft button');
+  assert.equal(await c.ev('document.getElementById("jf-err-mcp") === null'), true, 'the MCP field has no error line of its own');
   assert.deepEqual(o.w.starts(), []);
 });
