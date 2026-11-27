@@ -29,7 +29,7 @@ import { compareNatural } from '../natural.js';
 import { join, sep } from 'node:path';
 
 import { readFlow, readPlan, readRunPlan, readRunJobCopy, listFlowNames, listRunIds, resolveRunDir, checkFlowName } from '../flow.js';
-import { readFileInside, readdirInside } from '../inside.js';
+import { readFileInside, readdirInside, stampInside } from '../inside.js';
 import {
   readAudit, readHistory, endRow, readPidRows, readSavedAnswer, processStarted, readRunState, readLog, readHaltRecord, readTriggerRecord, consumedAnswerName, askIdOfConsumedName,
   endingWord, auditSignWord, isAskRow, isBlockedEnding, isGoodEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools,
@@ -926,14 +926,16 @@ const JOB_EDITED_LINE = 'stopped — the job was edited; start a new run';
  * @param {any} catalogue
  * @param {any} [attempt] the panel's in-memory resume-attempt record for this run, or null
  * @param {(flow: string, runId: string) => boolean} [startingRun] the starter's "this run's start is in phase `starting`" (absent = no)
+ * @param {{historyRows?: any[], jobOnlyIfResumable?: boolean}} [opts] M20 am9f: `historyRows` = the flow's history, already read (read once per flow per call); `jobOnlyIfResumable` = read and signature-check the run's job only when its ending can be resumed (only that ending compares the job; the Inbox needs nothing else of it)
  * @returns {any}
  */
-function loadRunContext(root, flowDir, runDir, flowName, runId, catalogue, attempt = null, startingRun = undefined) {
-  const { read: flowRead, ownCopy } = readRunJob({ root, name: flowName, catalogue, runDir });
+function loadRunContext(root, flowDir, runDir, flowName, runId, catalogue, attempt = null, startingRun = undefined, opts = {}) {
+  const historyRows = opts.historyRows ?? readHistory(flowDir);
+  const historyRow = endRow(historyRows, runDir, runId);
+  const noJob = opts.jobOnlyIfResumable === true && !(historyRow !== null && isResumableEnding(historyRow.outcome));
+  const { read: flowRead, ownCopy } = noJob ? { read: { ok: false, reds: ['not read: this run cannot be resumed'] }, ownCopy: false } : readRunJob({ root, name: flowName, catalogue, runDir });
   // M4e amendment 5 item 3 / amendment 4 item 6: the run's own signed values (its newest version) lie over the flow's
   const inForce = flowRead.ok ? applyRunValues(flowRead.arbiter, flowName, flowRead.signature.flow, pickRunValues(runDir)) : null;
-  const historyRows = readHistory(flowDir);
-  const historyRow = endRow(historyRows, runDir, runId);
   const halt = readHaltRecord(runDir);
   const auditRows = readAudit(runDir);
   const spendRows = readSpendRows(join(runDir, 'spend.jsonl'));
@@ -2931,12 +2933,22 @@ export function getRunAsks({
  */
 export function listStops({ root, resumeAttempt, catalogue }) {
   const rows = [];
+  // M20 am9f item 3: a run that has ended, holds no ask file and whose files did not change since the last call is answered from the last call's rows (the clock and a live process
+  // matter only to a run still open or holding an ask, so those are always read again). The key is the run's own files and its flow's history.
+  const cache = stopsCache.get(root)?.catalogue === catalogue ? /** @type {Map<string, any>} */ (stopsCache.get(root).runs) : new Map();
+  const seen = new Map();
   for (const flowName of listFlowNames(root)) {
     const flowDir = join(root, flowName);
+    const historySig = stampInside(flowDir, 'history.jsonl');
+    let historyRows = null; // M20 am9f item 1: each flow's history is read once per call and handed to its runs
     for (const runId of listRunIds(flowDir)) {
       const run = resolveRunPath(root, flowName, runId);
       if (!run.ok) continue;
-      const ctx = loadRunContext(root, flowDir, run.runDir, flowName, runId, catalogue, null);
+      const sig = `${historySig}|${runFilesSig(run.runDir)}`;
+      const hit = cache.get(run.runDir);
+      if (hit && hit.sig === sig) { seen.set(run.runDir, hit); rows.push(...hit.rows); continue; }
+      historyRows ??= readHistory(flowDir);
+      const ctx = loadRunContext(root, flowDir, run.runDir, flowName, runId, catalogue, null, undefined, { historyRows, jobOnlyIfResumable: true });
       const end = ctx.historyRow;
       const hasHistoryRow = end !== null;
       const resume = hasHistoryRow ? null : deriveResumeState({ savedAnswer: savedAnswerOf(run.runDir), attempt: resumeAttempt?.(flowName, runId) ?? null, ask: readAsk(run.runDir) });
@@ -2969,12 +2981,25 @@ export function listStops({ root, resumeAttempt, catalogue }) {
         if (newest) newest.working = WORKING_WORD[newest.status];
       }
       for (const r of runAsks) rows.push(r);
+      if (hasHistoryRow && ctx.askJson === null) seen.set(run.runDir, { sig, rows: runAsks });
     }
   }
+  stopsCache.set(root, { catalogue, runs: seen });
   return orderStops(rows).map((r) => {
     const glyph = stopGlyph(r);
     return glyph === null ? r : { ...r, glyph, word: SIGN_WORDS[glyph] };
   });
+}
+
+/** M20 am9f: root -> the last `listStops` call's per-run rows (see there) @type {Map<string, {catalogue: any, runs: Map<string, any>}>} */
+const stopsCache = new Map();
+/** the stamp of every file in a run's folder and its asks/ and job/ folders: any file written, replaced, renamed or removed changes it @param {string} runDir */
+function runFilesSig(runDir) {
+  const out = [];
+  for (const dir of ['.', 'asks', 'job']) {
+    for (const n of readdirInside(runDir, dir).sort()) out.push(`${dir}/${n}=${stampInside(runDir, dir === '.' ? n : `${dir}/${n}`)}`);
+  }
+  return out.join(',');
 }
 
 /** ask status -> the answer's own word, for "working on your <word>…". */

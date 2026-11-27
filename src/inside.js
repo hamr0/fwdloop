@@ -84,3 +84,13 @@ export function readdirInside(baseDir, relDir) {
   }
   return entries.filter((e) => !e.isSymbolicLink()).map((e) => e.name);
 }
+
+/**
+ * M20 am9f: a file's change stamp (`size:mtimeMs`) without reading it, through the same gateway as the readers (a symlink or a path outside `baseDir` is `-`, never followed).
+ * Any write, replace, rename or removal of the file changes the stamp, or makes it `-`. @param {string} baseDir @param {string} relPath @returns {string}
+ */
+export function stampInside(baseDir, relPath) {
+  const resolved = resolveInside(baseDir, relPath);
+  if (!resolved.ok) return '-';
+  try { const st = lstatSync(resolved.full); return `${st.size}:${st.mtimeMs}`; } catch { return '-'; }
+}
