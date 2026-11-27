@@ -24,7 +24,7 @@ test('(S1+S2) m14-walk-5: the block is built over the step lines only and the su
   assert.ok(r.checkRows.some((/** @type {any} */ x) => x.key === 'L3.~1' && x.rowKind === 'rule'));
   assert.ok(!r.checkRows.some((/** @type {any} */ x) => x.rowKind === 'cited'), 'am1: no cited default');
   // the pick pre-edit reached the block: the asks are the block's proposals (code's words), not a "can't check"
-  assert.deepEqual(r.questions.map((/** @type {any} */ q) => [q.line, q.ask, q.ruleNo, q.proposal, q.check]), [[3, 'check', 1, 'exactly 3 list items', { rule: 'listItems', value: 3 }], [5, 'check', 1, 'at most 80 words', { rule: 'maxWords', value: 80 }]]);
+  assert.deepEqual(r.questions.map((/** @type {any} */ q) => [q.line, q.ask, q.ruleNo, q.proposal, q.check]), [[3, 'check', 1, 'exactly 3 list items', { rule: 'listItems', value: 3 }], [5, 'check', 1, 'at most 79 words', { rule: 'maxWords', value: 79 }]]);
   assert.match(r.questions[0].question, /^Line 3, guardrail "exactly 3 bullets": I propose exactly 3 list items\./);
   assert.equal(r.log[0].kind, 'check-suggest');
   assert.equal(p.calls[0].options.thinkingMode, 'off');

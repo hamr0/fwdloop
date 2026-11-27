@@ -47,7 +47,7 @@ test('walk-m16-m14 done-when: an Agree leaves ONE rule on line 3 (and line 5), i
   assert.deepEqual(qs.map((q) => [q.line, q.ruleText]), [[3, 'exactly 3 bullets'], [5, 'under 80 words']], 'the two asks the live walk showed');
   const grown = applyAnswers(CARD0, agreeAll(qs));
   assert.deepEqual(tildesPerLine(grown.job), tildesPerLine(CARD0), 'the same number of ~ rules on every line');
-  assert.equal(grown.job, CARD0.replace('~ exactly 3 bullets', '~ exactly 3 list items').replace('~ under 80 words', '~ at most 80 words'));
+  assert.equal(grown.job, CARD0.replace('~ exactly 3 bullets', '~ exactly 3 list items').replace('~ under 80 words', '~ at most 79 words'));
   assert.equal(grown.added, 2);
   assert.ok(grown.picks.every((p) => !('added' in p)), 'a pick carries no added words: its rule IS the answer');
 });
