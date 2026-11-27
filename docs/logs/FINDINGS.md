@@ -10437,3 +10437,10 @@ Not claimed: class (d) beyond the checks above (log.json and line-checks.json ci
 2. Let `underNumbers`/`atMostNumbers` read a sign before the number ("under $150", "at most €200"). Changes the `lt` vs `max` choice for money and also counts for list-item rules ("under $5 items" style text is unchecked). One reader in `src/blockpick.js:205-210`; fixes the inclusive-150 error only, not the currency one. Touches M20 am9d's neighbourhood and the M19 "under N" law; bareloop has the same regex.
 3. Leave the code and say it in the card: when the shape field's currency differs from the page money fact, show Not checked with the fix-B sentence at draft time. Same files as option 1, but adds a wording line and needs a signed text; a red at run time stays "not a money amount as written" (c) unless bareguard gives a currency reason (an upstream ask).
 Not verified: a live re-run after any fix; whether the AI sends `$` in the shape look on other jobs with euro pages.
+
+### F283 re-walk after M20 am9g (2026-11-27)
+hamr's real panel (repo bin restarted), new job walk-m20-flights-eur2, same lines and euro link, deepseek-flash.
+Draft d-00mwzjk4zr-2cce ($0.0157, 7 rounds): line 2 `[you] under $150` is Not checked with "the amount in your rule is in another currency than the page's prices, so it is not checked." Nonstop is built. There is no shape price field. `150` appears in neither the signed declaration.json nor run-1/line-checks.json.
+Run-1 outcome complete, $0.138 (history.jsonl). Line 2 green on try 1, both Asks reached, hamr accepted. Line 4 red once on its default "every number in a quote" check, then green on try 2 (existing behaviour, unrelated).
+Full suite at e7f15ffb: 5530 pass, 0 fail, 6 skipped.
+am9g's Done-when items are all met: test red then green, dollar guard test, walk, suite and typecheck, loop told FYI 2026-11-27.

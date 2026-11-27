@@ -194,6 +194,8 @@ prerequisite is met — fwdloop is on ^0.49.0 (0.48 at the fs-gate switch-over, 
 
 *Update 2026-11-27: dropped by hamr. A $0 scan of 265 not-checked.json files found 0 such pairs.*
 
+*Update 2026-11-27 (later): seen live again on hamr's panel, draft d-00mwzjk4zr-2cce (walk-m20-flights-eur2) line 2: `[default] destination airport codes` — "FCO" is on the page but in none of its results, so it is not checked — and `[agent] fact "destination airport codes"` with no reason; not-checked.json holds both. The drop was based on a $0 scan finding 0 pairs; this is 1 live case. Back to hamr to rule.*
+
 **Parked, not scheduled: the pause red advises Ask when the line only needs a read grant** (2026-11-20, unsigned). The validator red shown as "A step pauses at a line you did not sign as an ask" (src/plain-checks.js:28, from src/declaration.js:1180) advises "Mark the line you want to stop at with Ask" even when the line only needs a `read` grant. Seen on flights-plain's Reuse redraft, draft d-00mwp005zp-769d, 2026-11-20.
 
 *Update 2026-11-27: signed and built as M20 am9c.*

@@ -4907,3 +4907,10 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 2. **One writer, one reader.** The truth check marks the verdict final where it decides it; rules first reads that mark. No new screen words.
 
 **Done when:** a test on the F283 draft is red on today's code and green after; the dollar flights draft still builds lt 150; the euro flights job re-walked on hamr's panel shows line 2 `under $150` Not checked with that sentence and the run reaches its first Ask; the full suite and typecheck are green; loop is told (FYI) with the commit.
+
+**M20 am9g — Built after signing — not signed text.**
+- Built at e7f15ffb: src/checkblock.js sets `final: true` on the other-currency verdict, matchRule returns early on it, shapeCandidates skips it. Tests in test/m17-flights-bang-currency.test.js: the euro test is red on old code (11/12) and green (12/12); the dollar guard test is green both ways.
+- The regression came from 7f23caf9 (M19 S3, rules first); the replay table is in FINDINGS F283.
+- Walk 2026-11-27: walk-m20-flights-eur2 run-1 complete.
+- Full suite 5530 pass, 0 fail at e7f15ffb.
+- loop told (FYI).
