@@ -4882,3 +4882,12 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 2. An MCP refusal shows under the Draft button, not under the MCP box. A Tickets list-address refusal stays under Inputs.
 
 **Done when:** a test pins both places and is red on today's code for item 2; the cdp panel tests stay green; the full suite and typecheck are green.
+
+**M20 amendment 9f — SIGNED by hamr 2026-11-27 ("sign m20 am9f."), the text exactly as shown (.claude/scratch/m20-am9f/m20-am9f-sign.md, sha256 2c3f57526577…).**
+
+**M20 amendment 9f — the stops list reads each flow once per poll, and only when something changed.** Found 2026-11-27 by review (fix ledger, 3fefd220): `listStops` (src/panel/data.js:2939) builds the full run context for every run on every poll (history re-read per run, job copy signature-verified), measured 179–445 ms per call on 167 runs, polled every 10 s, blocking the panel. hamr 2026-11-27: "10 seconds is too much too", picked A (rebuild only on a change, stop while hidden). It changes no screen words and no rule; every signed line stands.
+1. Each flow's history is read once per call and handed to its runs; the job signature is checked only for a run whose ending can be resumed (M6 am4).
+2. **Same answers:** a before/after of `listStops` over every real run is byte-identical.
+3. **Only when something changed.** Each poll first compares the newest change time of the runs' files with the last poll's; when nothing changed, it answers with the last list and builds nothing. The page stops polling while its tab is hidden and polls once when it shows again.
+
+**Done when:** the before/after is identical on every real run; the time per call is measured before and after on the same runs and is lower; a test proves a flow's history is read once per call (red today); a poll with nothing changed reads no run file (a test, red today); the full suite and typecheck are green.
