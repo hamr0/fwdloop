@@ -16,11 +16,13 @@ import path from 'node:path';
  * (never a red) so every existing caller keeps its own "not written yet"
  * behaviour unchanged.
  *
+ * `fast` (M20 am9f, change stamps only): skip the realpath checks, keep the symlink refusal. The caller only lists or stamps (never opens) what comes back.
  * @param {string} baseDir
  * @param {string} relPath
- * @returns {{ok:true, full:string}|{ok:false, missing:true}|{ok:false, missing:false, red:string}}
+ * @param {boolean} [fast]
+ * @returns {{ok:true, full:string, stat:{size:number, mtimeMs:number}}|{ok:false, missing:true}|{ok:false, missing:false, red:string}}
  */
-export function resolveInside(baseDir, relPath) {
+export function resolveInside(baseDir, relPath, fast = false) {
   const full = path.join(baseDir, relPath);
   let stat;
   try {
@@ -31,6 +33,7 @@ export function resolveInside(baseDir, relPath) {
   if (stat.isSymbolicLink()) {
     return { ok: false, missing: false, red: `"${relPath}" is a symlink, refused` };
   }
+  if (fast) return { ok: true, full, stat };
   let realBase;
   let realFull;
   try {
@@ -42,7 +45,7 @@ export function resolveInside(baseDir, relPath) {
   if (realFull !== realBase && !realFull.startsWith(realBase + path.sep)) {
     return { ok: false, missing: false, red: `"${relPath}" resolves outside its directory — refused` };
   }
-  return { ok: true, full };
+  return { ok: true, full, stat };
 }
 
 /**
@@ -71,10 +74,11 @@ export function readFileInside(baseDir, relPath) {
  * would escape `baseDir`. `[]` when `relDir` doesn't exist.
  * @param {string} baseDir
  * @param {string} relDir
+ * @param {boolean} [fast] see `resolveInside`
  * @returns {string[]}
  */
-export function readdirInside(baseDir, relDir) {
-  const resolved = resolveInside(baseDir, relDir);
+export function readdirInside(baseDir, relDir, fast = false) {
+  const resolved = resolveInside(baseDir, relDir, fast);
   if (!resolved.ok) return [];
   let entries;
   try {
@@ -87,19 +91,15 @@ export function readdirInside(baseDir, relDir) {
 
 /**
  * M20 am9f: one string that changes when any file in `dirs` (folders of `baseDir`, `.` for itself) is written, replaced, renamed or removed: every entry's name, size and mtime.
- * It only lists and `lstat`s (never follows a link, never opens a file), so it needs no realpath check; a missing folder adds nothing.
+ * It only lists and stats through `resolveInside`'s `fast` form (a symlink reads `-`, nothing is opened); a missing folder adds nothing.
  * @param {string} baseDir @param {string[]} dirs @returns {string}
  */
 export function stampsInside(baseDir, dirs) {
   const out = [];
   for (const dir of dirs) {
-    const full = dir === '.' ? baseDir : path.join(baseDir, dir);
-    let names;
-    try { names = readdirSync(full).sort(); } catch { continue; }
-    for (const n of names) {
-      let st;
-      try { st = lstatSync(path.join(full, n)); } catch { out.push(`${dir}/${n}=-`); continue; }
-      out.push(`${dir}/${n}=${st.size}:${st.mtimeMs}`);
+    for (const n of readdirInside(baseDir, dir, true).sort()) {
+      const r = resolveInside(baseDir, path.join(dir, n), true);
+      out.push(`${dir}/${n}=${r.ok ? `${r.stat.size}:${r.stat.mtimeMs}` : '-'}`);
     }
   }
   return out.join(',');
