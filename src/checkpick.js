@@ -71,7 +71,7 @@ Rules:
 - Use only a rule from the list below, with only the fields that rule takes. Do not set id, field, strict or text: code sets them.
 - Use only numbers the guardrail itself states, and only words the guardrail itself contains. Never add a section name, phrase or number the guardrail does not state.
 - Suggest \`sections\` or \`sectionWords\` only when the guardrail itself names the sections.
-- A guardrail like 'all under N words' or 'under N words' is about the whole answer: use maxWords N.
+- A guardrail like 'all under N words' is about the whole answer. 'under / fewer than / below / less than N words': use maxWords N-1 (a rule that says under N fails at N). 'more than / over N words': use minWords N+1. 'at most / no more than / up to N words': maxWords N. 'at least / no fewer than N words': minWords N.
 - If no check on the list checks exactly what the guardrail says (it is about content, sources, prices, columns, or a count the list cannot check exactly), answer "none". A check that is weaker than, or different from, the guardrail is worse than "none".
 - Answer for every guardrail once, using the line number and the guardrail number shown.
 
