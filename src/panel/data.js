@@ -933,7 +933,7 @@ function loadRunContext(root, flowDir, runDir, flowName, runId, catalogue, attem
   const historyRows = opts.historyRows ?? readHistory(flowDir);
   const historyRow = endRow(historyRows, runDir, runId);
   const noJob = opts.jobOnlyIfResumable === true && !(historyRow !== null && isResumableEnding(historyRow.outcome));
-  const { read: flowRead, ownCopy } = noJob ? { read: { ok: false, reds: ['not read: this run cannot be resumed'] }, ownCopy: false } : readRunJob({ root, name: flowName, catalogue, runDir });
+  const { read: flowRead, ownCopy } = /** @type {{read: any, ownCopy: boolean}} */ (noJob ? { read: { ok: false, reds: ['not read: this run cannot be resumed'] }, ownCopy: false } : readRunJob({ root, name: flowName, catalogue, runDir }));
   // M4e amendment 5 item 3 / amendment 4 item 6: the run's own signed values (its newest version) lie over the flow's
   const inForce = flowRead.ok ? applyRunValues(flowRead.arbiter, flowName, flowRead.signature.flow, pickRunValues(runDir)) : null;
   const halt = readHaltRecord(runDir);
@@ -2935,7 +2935,8 @@ export function listStops({ root, resumeAttempt, catalogue }) {
   const rows = [];
   // M20 am9f item 3: a run that has ended, holds no ask file and whose files did not change since the last call is answered from the last call's rows (the clock and a live process
   // matter only to a run still open or holding an ask, so those are always read again). The key is the run's own files and its flow's history.
-  const cache = stopsCache.get(root)?.catalogue === catalogue ? /** @type {Map<string, any>} */ (stopsCache.get(root).runs) : new Map();
+  const last = stopsCache.get(root);
+  const cache = last !== undefined && last.catalogue === catalogue ? last.runs : new Map();
   const seen = new Map();
   for (const flowName of listFlowNames(root)) {
     const flowDir = join(root, flowName);
