@@ -4891,3 +4891,11 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 3. **Only when something changed.** Each poll first compares the newest change time of the runs' files with the last poll's; when nothing changed, it answers with the last list and builds nothing. The page stops polling while its tab is hidden and polls once when it shows again.
 
 **Done when:** the before/after is identical on every real run; the time per call is measured before and after on the same runs and is lower; a test proves a flow's history is read once per call (red today); a poll with nothing changed reads no run file (a test, red today); the full suite and typecheck are green.
+
+**M20 am9–am9f — Built after signing — not signed text.**
+- am9f item 3: hamr ruled A on 2026-11-27: the cache answers only for ENDED runs (an end row in history). A run with no end row is always read, because its state can change with the clock or a live process without a file changing. Measured `listStops` 425 ms to about 80 ms median (5 calls, 216 stop rows, 196 runs); output byte-identical.
+- am9e item 2 also covers the card path (src/panel/authorcard.js MCP refusals), since the signed item is general. The `jf-err-mcp` box was removed (nothing else painted it).
+- am9d: keep-or-drop accepts only N−1 for under, fewer than, below and less than, and N+1 for more than and over (the AI's N is dropped). Re-baselined on hamr's word A: the am8 replay fixture (31 lines) and the m19 blocks/drafts snapshots, with the parity test naming the am9d edge. 140 snapshot digests proven by recomputation.
+- am9b: built with `isAskRow` (unjudgedCount) in src/books.js. F281: 41 rows, 0 mismatches; 20 machine rows went back to failed ✗.
+- Walk 2026-11-27 on hamr's real panel: walk-am9 (run-3) cap-halt (Stop at the Ask, Cap $0.04, Resume): run row, Audit row, try mark and heading read [■] capped; the summary_check heading reads "redo by you: longer" grey. m14-walk-5 (run-2) garden_lines reads [✗] failed. aging-live-4 (run-15) ask heading reads "reopened by you" (read from the panel server). A new draft with "~ under 80 words" asked "I propose at most 79 words". Phone layout (390, 320) fine. The MCP refusal is not reachable by hand (an MCP is always picked); tests cover both paths.
+- Full suite at bacbe676: 5528 pass, 0 fail, 6 skipped.
