@@ -14,7 +14,7 @@ const row = (verdict, extra = {}) => ({ step: 'ask', verdict, class: 'hitl', gap
 const heading = (rows) => { const g = deriveAuditGroups(rows)[0]; return { word: page.stateWord(g.state, g.stateText), cls: page.auditStateClass(g.state) }; };
 
 test('walk-am9 case: an Ask step whose last row is a human redo heads the owner\'s words, no sign, grey, never [✗] failed', () => {
-  const h = heading([row('paused', { attempt: 1 }), row('red', { attempt: 1, gap: 'shorter please' })]);
+  const h = heading([row('paused', { attempt: 1 }), row('red', { attempt: 1, gap: 'shorter please', unjudgedCount: 0 })]);
   assert.equal(h.word, 'redo by you: shorter please');
   assert.equal(h.cls, 'grey');
 });
