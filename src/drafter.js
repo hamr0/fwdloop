@@ -1122,7 +1122,9 @@ export async function draft({
     // (`uncovered`). A drop of a prose word is no rule and stays.
     const ruleKey = (/** @type {string} */ t) => t.split(' \u2014 ')[0];
     const sheetRuleKeys = new Set(jobLines.filter((l) => sheetLineNums.includes(l.n)).flatMap((l) => lineRules(l).map((r) => `line ${l.n}: "${r}"`)));
-    const lookNotChecked = pageNotChecked.filter((t) => !sheetRuleKeys.has(ruleKey(t)));
+    // M20 am9h (F238): the page look's own lines are told to the drafter only (pageInfoLines); the block says each drop once (src/blockassemble.js). Without a block the lines stay.
+    const onSheetLine = (/** @type {string} */ t) => sheetLineNums.includes(Number(t.slice(5, t.indexOf(':'))));
+    const lookNotChecked = pageNotChecked.filter((t) => !sheetRuleKeys.has(ruleKey(t)) && (!assembled || onSheetLine(t)));
     /** @type {Record<string, 'you'|'agent'|'default'>} */
     const noteBy = Object.fromEntries([...lookNotChecked, ...uncovered].map((t) => [t, 'default']));
     const ticketNotChecked = (ticketOnList?.notChecked ?? []).map((t) => `not checked · "${t.rule}" — ${t.reason}`);
