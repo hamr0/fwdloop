@@ -678,7 +678,7 @@ export function isBlockedVerdict(verdict) {
  * resolved either way). A `refused` (blank-reason) row is its own re-ask,
  * not a resolution, so it reads as `·` like `paused` — the try it belongs to
  * is still open.
- * @param {string|null|undefined} verdict
+ * @param {{verdict: string|null|undefined, gap?: string|null}} row
  * @param {string|null|undefined} closeClass
  * @returns {'✓'|'✗'|'·'|'■'}
  */
