@@ -4824,3 +4824,19 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 4. **Capped.** Not seen live: a capped run is a cap-halt that cannot be continued (its halt.json missing or not matching), which a normal run never leaves behind, and hamr's panel holds none. Shown by test/m20-a1-capped.test.js (red on the old code) only.
 5. **Second tab.** Item 10 dropped by its own condition (F267: Stop followed in about 1.5 s, Resume in about 6.2 s, bar 10 s).
 6. **Left for later, in the fix ledger:** the runner's `isRedo` spelling (kept apart by name in am8), the blank tag for an unknown origin word (signed in am8b), `listStops` speed (measured, disclosed).
+
+**M20 amendment 9 — SIGNED by hamr 2026-11-27 ("sign m20 am9."), the text exactly as shown (.claude/scratch/m20-am9/m20-am9-sign.md, sha256 d3722c1bd9bd…).**
+
+**M20 amendment 9 — one owner for a row's word and sign; every cap reads [■] capped (F278).** Found 2026-11-27 by a $0 read-only look at 192 real runs after the bareloop v0.64.0 exchange (F278), seen on 7 real runs (aging-live-1/run-1 among them): a cap-halt Audit row reads "failed" ✗ while the same step reads "stopped" and src/books.js ENDINGS says cap-halt is not a failure. The page keeps its own verdict list (src/panel/index.html `verdictWord`, `verdictGlyph`) and every verdict not on it falls to "failed" ✗. hamr 2026-11-27: "consolidate one source"; copy bareloop v0.64.0 (F408: the server mints the sign and word, the page derives none; `src/panel/status.js` every cap is [■] "capped" with its reason "money cap", a Stop is [■] "stopped"). It adds to M20; every other signed line stands except M20 item 10's last sentence ("A resumable cap-halt keeps today's words."), which item 2 replaces.
+
+1. **One owner.** src/books.js ENDINGS is the one table of sign and word for every audit verdict and every run ending. The server hands each Audit row and each try mark its sign and word; the page's `verdictWord` and `verdictGlyph` lists are removed and the page shows what it is handed. A guard test fails if the page or any other src file maps a verdict to a word or a sign itself.
+2. **Every cap reads [■] capped.** A cap-halt, resumable or not, wears [■] and the word "capped" with the reason "money cap", never "failed" ✗ and never "stopped":
+   - run row, can resume: `[■] capped — money cap; raise it and Resume` (today `stopped — the money cap was reached; raise it and Resume`);
+   - run row, cannot resume: `[■] capped` (M20 am1 item 9, unchanged);
+   - Audit row: [■] `capped — money cap` (today ✗ `failed`);
+   - try mark: ■ (today ✗).
+   A Stop stays [■] "stopped". The Run tab's reason (src/summary-words.js `cap-halt`) is unchanged.
+3. **Every other word stays.** For every verdict other than cap-halt the word and sign are unchanged: a before/after snapshot of every real run's Audit rows, try marks and run rows differs only on cap-halt rows.
+4. **Not taken from bareloop v0.64.0:** its legs and "(continued)" step counting (fwd numbers a resumed step's tries after its last, F275, unchanged), F389, F404, F403 (fwd's test/m20-import-loops.test.js already holds zero loops), and the F399 readers (F278: not seen in fwd). The suspected src/diary.js newestChecksOf case is left (not seen).
+
+**Done when:** the guard test fails when its rule is broken on purpose and passes on the built code; a regression test is red on today's page and green after; the item 3 snapshot differs only on cap-halt rows (the 7 F278 runs among them); one real run on deepseek-flash on hamr's real panel that hits its money cap shows [■] capped on the run row, the Audit row and the try mark; the full suite and typecheck are green.
