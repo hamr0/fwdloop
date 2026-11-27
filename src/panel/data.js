@@ -926,11 +926,12 @@ const JOB_EDITED_LINE = 'stopped — the job was edited; start a new run';
  * @param {any} catalogue
  * @param {any} [attempt] the panel's in-memory resume-attempt record for this run, or null
  * @param {(flow: string, runId: string) => boolean} [startingRun] the starter's "this run's start is in phase `starting`" (absent = no)
- * @param {{historyRows?: any[], jobOnlyIfResumable?: boolean}} [opts] M20 am9f: `historyRows` = the flow's history, already read (read once per flow per call); `jobOnlyIfResumable` = read and signature-check the run's job only when its ending can be resumed (only that ending compares the job; the Inbox needs nothing else of it)
+ * @param {{history?: {rows: any[]|null}, jobOnlyIfResumable?: boolean}} [opts] M20 am9f: `history` = a box shared by the runs of one flow in one call, filled by the first run that reads the flow's history (read once per flow per call); `jobOnlyIfResumable` = read and signature-check the run's job only when its ending can be resumed (only that ending compares the job; the Inbox needs nothing else of it)
  * @returns {any}
  */
 function loadRunContext(root, flowDir, runDir, flowName, runId, catalogue, attempt = null, startingRun = undefined, opts = {}) {
-  const historyRows = opts.historyRows ?? readHistory(flowDir);
+  let historyRows = opts.history?.rows ?? null;
+  if (historyRows === null) { historyRows = readHistory(flowDir); if (opts.history) opts.history.rows = historyRows; }
   const historyRow = endRow(historyRows, runDir, runId);
   const noJob = opts.jobOnlyIfResumable === true && !(historyRow !== null && isResumableEnding(historyRow.outcome));
   const { read: flowRead, ownCopy } = /** @type {{read: any, ownCopy: boolean}} */ (noJob ? { read: { ok: false, reds: ['not read: this run cannot be resumed'] }, ownCopy: false } : readRunJob({ root, name: flowName, catalogue, runDir }));
@@ -2941,15 +2942,14 @@ export function listStops({ root, resumeAttempt, catalogue }) {
   for (const flowName of listFlowNames(root)) {
     const flowDir = join(root, flowName);
     const historySig = stampsInside(flowDir, ['.']);
-    let historyRows = null; // M20 am9f item 1: each flow's history is read once per call and handed to its runs
+    const history = { rows: /** @type {any[]|null} */ (null) }; // M20 am9f item 1: each flow's history is read once per call (by the first run that needs it) and shared with its runs
     for (const runId of listRunIds(flowDir)) {
       const run = resolveRunPath(root, flowName, runId);
       if (!run.ok) continue;
       const sig = `${historySig}|${runFilesSig(run.runDir)}`;
       const hit = cache.get(run.runDir);
       if (hit && hit.sig === sig) { seen.set(run.runDir, hit); rows.push(...hit.rows); continue; }
-      historyRows ??= readHistory(flowDir);
-      const ctx = loadRunContext(root, flowDir, run.runDir, flowName, runId, catalogue, null, undefined, { historyRows, jobOnlyIfResumable: true });
+      const ctx = loadRunContext(root, flowDir, run.runDir, flowName, runId, catalogue, null, undefined, { history, jobOnlyIfResumable: true });
       const end = ctx.historyRow;
       const hasHistoryRow = end !== null;
       const resume = hasHistoryRow ? null : deriveResumeState({ savedAnswer: savedAnswerOf(run.runDir), attempt: resumeAttempt?.(flowName, runId) ?? null, ask: readAsk(run.runDir) });
