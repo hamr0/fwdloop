@@ -9,7 +9,7 @@ import { cardFields, cardToProse } from '../src/panel/authorcard.js';
 import { draft } from '../src/drafter.js';
 import { RATES, MODEL, validArgs, fakeProvider, toolReply } from './drafter-fixture.mjs';
 
-const JOB = ['Read what comes in', 'Write it out'].join('\n');
+const JOB = ['Read what comes in', 'Write a short note', '~ at most 50 words', 'Write it out'].join('\n');
 function prose(t) {
   const home = mkdtempSync(path.join(tmpdir(), 'fwdloop-m20am9e-'));
   const out = path.join(home, 'out');
@@ -17,7 +17,7 @@ function prose(t) {
   const notes = path.join(home, 'notes.md');
   writeFileSync(notes, '# Notes\n- a\n');
   t.after(() => rmSync(home, { recursive: true, force: true }));
-  return cardToProse(cardFields({ flowName: 'mail', job: `${JOB}\n~ at most 50 words`, inputs: `notes: ${notes}`, destination: out, capUsd: '5', askWait: '1h', provider: 'x', model: 'y' }));
+  return cardToProse(cardFields({ flowName: 'mail', job: JOB, inputs: `notes: ${notes}`, destination: out, capUsd: '5', askWait: '1h', provider: 'x', model: 'y' }));
 }
 
 test('an MCP flow with no checked MCP is refused at $0 with no box', async (t) => {
