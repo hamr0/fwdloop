@@ -329,6 +329,8 @@ prerequisite is met — fwdloop is on ^0.49.0 (0.48 at the fs-gate switch-over, 
 - Old signed plans: rerun as they are, or refused?
 - A4 drafter questions, B3, B4, B7's NO_GUARDRAIL words, B8, C8, C9, D3: each is marked "open" above.
 
+
+*Update 2026-11-27: done, built as M17 am1 (one rule in, one rule out, copied from bareloop v0.57.0; CHANGELOG v0.34.0), M17 am4/am5 (old paths removed) and M19 (the one check-list look, exit signed 2026-11-22); src/checkblock.js, src/checkrows.js. The two paths left open, A4 and B2, were closed 2026-11-27 (A4 dropped by hamr, B2 built as M20 am9d; see :183). Other survey paths beyond those two: not checked. Checked by reading, not re-walked.*
 **Next, not scheduled — first thing next: one per-line ledger** (hamr, 2026-11-10, unsigned draft; module number: hamr picks). DRAFT for hamr to edit. Not signed, not built, no module number. It needs its own scope, exit and negative scenario signed by hamr, and a $0 POC first, before anything is built.
 
 **Why.**
