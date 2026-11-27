@@ -4840,3 +4840,12 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 4. **Not taken from bareloop v0.64.0:** its legs and "(continued)" step counting (fwd numbers a resumed step's tries after its last, F275, unchanged), F389, F404, F403 (fwd's test/m20-import-loops.test.js already holds zero loops), and the F399 readers (F278: not seen in fwd). The suspected src/diary.js newestChecksOf case is left (not seen).
 
 **Done when:** the guard test fails when its rule is broken on purpose and passes on the built code; a regression test is red on today's page and green after; the item 3 snapshot differs only on cap-halt rows (the 7 F278 runs among them); one real run on deepseek-flash on hamr's real panel that hits its money cap shows [■] capped on the run row, the Audit row and the try mark; the full suite and typecheck are green.
+
+**M20 amendment 9a — SIGNED by hamr 2026-11-27 ("sign m20 am9a."), the text exactly as shown (.claude/scratch/m20-am9a/m20-am9a-sign.md, sha256 ff63454511b7…).**
+
+**M20 amendment 9a — a step heading never reads "failed" when its last row did not fail (F280).** Seen 2026-11-27 by hamr on walk-am9 (run-3) and on 18 real step groups (F280): an Ask step whose last row is a human redo (hitl, red: 6) or a reopen (ask-reopened: 12) heads "[✗] failed" while its row, from the one owner, has no sign. hamr 2026-11-27: "fix it now, like everything else". It adds to am9; every other signed line stands.
+1. **The heading asks the owner.** When the owner (`auditSignWord`) gives a step's last row no sign, the heading wears no sign and the owner's word for that row (`redo by you: <gap>`, `reopened by you`), grey like a stopped heading, never "[✗] failed".
+2. **Every other heading stays:** passed (human checks included), `[·] waiting`, `[■] stopped` (a Stop, am7 item 8), `[■] capped`, failed on a real red, and not done.
+3. **Snapshot:** a before/after of every real run's headings differs only on the 18 F280 groups.
+
+**Done when:** a regression test is red on today's code and green after; the item 3 snapshot holds; walk-am9 (run-3) on hamr's panel shows the Ask step's heading with no ✗; the full suite and typecheck are green.
