@@ -240,7 +240,7 @@ export class CheckBlock {
    */
   shapeCandidates() {
     if (this.repo !== null) return [];
-    return this.rows.filter((r) => r.kind === 'rule' && !r.left && (!r.can?.ok || r.truthRefused) && !r.can?.ask && !this.isSheetLine(r.line) && !NEGATING_RE.test(String(r.text))).map((r) => ({ line: r.line, rule: Number(r.rule) }));
+    return this.rows.filter((r) => r.kind === 'rule' && !r.left && (!r.can?.ok || r.truthRefused) && !r.can?.ask && !r.can?.final && !this.isSheetLine(r.line) && !NEGATING_RE.test(String(r.text))).map((r) => ({ line: r.line, rule: Number(r.rule) }));
   }
 
   /**
@@ -475,7 +475,8 @@ export class CheckBlock {
   matchRule(r) {
     this.matchTruthRule(r);
     // a truth check code picked but REFUSED when it built the line (live mwnbs3np: 4 results, a title said once) is no check: the rule is still Not checked, so it may take its shape field (hamr: shape for what code could not check)
-    if (r.can?.ask || (r.can?.ok && !r.truthRefused)) return;
+    // `final`: the page itself says this rule cannot be checked (an amount in another currency than the page's prices): the AI's own answer is not a way round it, the person reads the reason
+    if (r.can?.ask || r.can?.final || (r.can?.ok && !r.truthRefused)) return;
     const sh = this.takesShape(r);
     if (sh === null) return;
     r.can = this.shapeDrops.rules.has(`${r.line}:${r.rule}`) ? { ok: false, why: REASON.dropped } : { ok: true, how: 'shape', name: sh.name };
@@ -531,7 +532,7 @@ export class CheckBlock {
       r.can = { ok: true, how: 'fact', link: l, reading: undefined };
       return;
     }
-    if (otherCurrency) { r.can = { ok: false, why: `the amount in your rule is in another currency than the page's prices, so it is not checked.` }; return; }
+    if (otherCurrency) { r.can = { ok: false, final: true, why: `the amount in your rule is in another currency than the page's prices, so it is not checked.` }; return; }
     if (r.links?.length && !links.length) { r.can = { ok: false, why: REASON.lookNoWords }; return; }
     if (r.origin === 'typed' || r.cantAsked) { r.can = { ok: false, why: r.aiReason ?? r.lookWhy ?? REASON.noPick }; return; }
     if (r.links?.length) { r.can = { ok: false, why: r.aiReason ?? `the look tied a fact to this rule but gave no limit, and ${ownWhy ? `in your words ${ownWhy}` : 'your own words give none code can read'}, so you judge it at Accept.` }; return; }

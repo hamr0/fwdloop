@@ -116,3 +116,33 @@ test('Must-fail: every file this piece copied names the released tag v0.57.0 (c1
     assert.ok(lines.every((l) => l.includes('(c18df406)')), f);
   }
 });
+
+// F283 (live, euro flights page): the shape field the AI proposed for "under $150" ({money, currency "$", max 150}) must not take a rule the truth check left Not checked for another currency.
+test('F283: "under $150" on a euro page stays Not checked with the other-currency reason; the shape field does not take it', async () => {
+  const { buildShapes } = await import('../src/shapebuild.js');
+  const { b } = make(['under $150', 'nonstop'], [price()]);
+  const lines = [{ n: 2, text: 'list 3 flights from Madrid to Rome', rules: ['under $150', 'nonstop'] }];
+  const sug = [{ line: 2, fields: [{ name: 'price', kind: 'money', required: true, bounds: { currency: '$', max: 150 }, fromRule: 1 }], extraFields: [], itemCountFrom: [] }];
+  b.setShape(buildShapes({ lines, labels: ['flights'], suggestions: sug }));
+  const row = b.rows.find((r) => r.key === 'L2.~1');
+  assert.equal(row?.state, 'not-checked');
+  assert.match(String(row?.reason), /another currency than the page's prices/);
+  assert.notEqual(row?.can?.how, 'shape');
+  assert.equal(b.shapeCandidates().some((c) => c.rule === 1), false);
+});
+
+// M20 am9g Done-when: the dollar flights draft still builds lt 150 (the truth check builds it, so the shape field is never asked); guards the dollar path, green with or without the fix.
+test('F283 dollar page: "under $150" with a $ price fact still builds the look\'s reading lt 150, not the shape field', async () => {
+  const { buildShapes } = await import('../src/shapebuild.js');
+  const usd = 'Prices in dollars\n' + TEXT.replace(/€\s?(\d)/g, '$$$1');
+  const b = new CheckBlock({ texts: { flights: usd }, labels: ['flights'], asks: false });
+  b.fromJob([{ n: 1, text: 'Read the flights page', rules: [] }, { n: 2, text: 'list 3 flights from Madrid to Rome', rules: ['under $150', 'nonstop'] }]);
+  b.addLook([price({ unit: ['dollars'], currency: ['$'] })], []);
+  b.reconcile();
+  const lines = [{ n: 2, text: 'list 3 flights from Madrid to Rome', rules: ['under $150', 'nonstop'] }];
+  const sug = [{ line: 2, fields: [{ name: 'price', kind: 'money', required: true, bounds: { currency: '$', max: 150 }, fromRule: 1 }], extraFields: [], itemCountFrom: [] }];
+  b.setShape(buildShapes({ lines, labels: ['flights'], suggestions: sug }));
+  const row = b.rows.find((r) => r.key === 'L2.~1');
+  assert.equal(row?.can?.how, 'fact');
+  assert.deepEqual(row?.can?.reading, { op: 'lt', value: 150 });
+});
