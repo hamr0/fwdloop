@@ -32,7 +32,7 @@ import { readFlow, readPlan, readRunPlan, readRunJobCopy, listFlowNames, listRun
 import { readFileInside, readdirInside } from '../inside.js';
 import {
   readAudit, readHistory, endRow, readPidRows, readSavedAnswer, processStarted, readRunState, readLog, readHaltRecord, readTriggerRecord, consumedAnswerName, askIdOfConsumedName,
-  endingWord, isBlockedEnding, isGoodEnding, isOpenEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools,
+  endingWord, auditSignWord, isBlockedEnding, isGoodEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools,
 } from '../books.js';
 import {
   readAsk, stopPending,
@@ -258,12 +258,12 @@ export const SIGN_WORDS = {
  * opens with the word ("stuck — …") or is the word itself ("passed") loses that repeat, so it is never said twice.
  * `noWord`: a run the human ended on purpose with rerun wears `[✗]` but is never called "failed" (M4b amendment 3),
  * so it shows its plain line alone.
- * @param {string} glyph a `computeGlyph` sign @param {string} label its plain line @param {boolean} [noWord] @param {{outcome: string|null|undefined, resumable: boolean}|null} [ending] the run's end row outcome and whether it can be continued
+ * @param {string} glyph a `computeGlyph` sign @param {string} label its plain line @param {boolean} [noWord] @param {{outcome: string|null|undefined}|null} [ending] the run's end row outcome
  * @returns {{word: string|null, line: string|null}}
  */
 export function signParts(glyph, label, noWord = false, ending = null) {
   // M20 am1 items 1 and 9: a run that has ended reads the word of its ENDING (the one table, src/books.js); a sign alone gives the word for the rest
-  const word = noWord ? null : ((ending && ending.outcome ? endingWord(ending.outcome, ending.resumable) : null) ?? SIGN_WORDS[glyph] ?? null);
+  const word = noWord ? null : ((ending && ending.outcome ? endingWord(ending.outcome) : null) ?? SIGN_WORDS[glyph] ?? null);
   if (word === null) return { word: null, line: label ?? null };
   if (typeof label !== 'string' || label === word) return { word, line: null };
   if (label.startsWith(`${word} — `)) return { word, line: label.slice(word.length + 3) };
@@ -401,9 +401,9 @@ export function computeGlyph({
     if (historyRow.outcome === 'stopped') {
       return { glyph: '[■]', label: stoppedAtAsk ? `${stoppedAtAsk}${STOPPED_AT_ASK_START_RE.test(stoppedAtAsk) ? ';' : ' —'} Resume to go on` : 'stopped — after the step that was running; Resume to go on' };
     }
-    if (historyRow.outcome === 'cap-halt' && resumable) return { glyph: '[■]', label: 'stopped — the money cap was reached; raise it and Resume' };
-    // M20 am1 item 9: a cap-halt that cannot be resumed wears the stop sign with its own word, never "failed (cap-halt)"
-    if (historyRow.outcome === 'cap-halt') return { glyph: '[■]', label: endingWord('cap-halt', false) ?? '' };
+    // M20 am9 item 2: every cap reads `[■] capped`; one that can be continued says why and what to do. One that cannot (M20 am1 item 9) is never "failed (cap-halt)"
+    if (historyRow.outcome === 'cap-halt' && resumable) return { glyph: '[■]', label: `${endingWord('cap-halt')} — money cap; raise it and Resume` };
+    if (historyRow.outcome === 'cap-halt') return { glyph: '[■]', label: endingWord('cap-halt') ?? '' };
     // M4b amendment 3: a run the human ended on purpose with rerun is not a failure.
     if (historyRow.outcome === 'rerun') return { glyph: '[✗]', label: 'stopped by you (rerun), a fresh run was started' };
     // M4c-fix amendment 1 (c): a run ended because its ask expired is `[!]` expired, never failed (it spent nothing more).
@@ -680,13 +680,10 @@ export function isBlockedVerdict(verdict) {
  * is still open.
  * @param {string|null|undefined} verdict
  * @param {string|null|undefined} closeClass
- * @returns {'✓'|'✗'|'·'}
+ * @returns {'✓'|'✗'|'·'|'■'}
  */
 function markForVerdict(verdict, closeClass) {
-  if (closeClass === 'hitl' && verdict === 'red') return '✗'; // the human's own redo
-  if (isGoodEnding(verdict)) return '✓';
-  if (isOpenEnding(verdict)) return '·';
-  return '✗';
+  return auditSignWord(verdict, closeClass).mark;
 }
 
 /**
@@ -698,7 +695,7 @@ function markForVerdict(verdict, closeClass) {
  * open, not resolved).
  * @param {string|null} closeClass
  * @param {Array<{verdict:string}>} rows one step's own audit rows, book order
- * @returns {Array<'✓'|'✗'|'·'>}
+ * @returns {Array<'✓'|'✗'|'·'|'■'>}
  */
 export function deriveStepTryMarks(closeClass, rows) {
   if (!rows || !rows.length) return [];
@@ -1158,7 +1155,7 @@ export function listRuns({ root, catalogue, resumeAttempt, startingRun, now = Da
         runId,
         glyph,
         label,
-        ...signParts(glyph, label, ctx.historyRow?.outcome === 'rerun', ctx.historyRow ? { outcome: ctx.historyRow.outcome, resumable: ctx.resumable === true } : null),
+        ...signParts(glyph, label, ctx.historyRow?.outcome === 'rerun', ctx.historyRow ? { outcome: ctx.historyRow.outcome } : null),
         pulse: glyphPulses({ glyph, label }),
         stuck: glyph === '[II]',
         controls,
@@ -1414,7 +1411,14 @@ function enrichAuditRows(rawRows) {
     thinkingPhrase: thinkingTryWords(row.thinking),   // M4d am26: null for a row that kept no thinking record
     atWhy: deriveAuditAtWhy(row),
     blocked: isBlockedVerdict(row.verdict),
+    ...signWordOf(row),
   }));
+}
+
+/** M20 am9 item 1: the sign and the word the page shows for a row (`sign` null = none), from the one table (src/books.js `auditSignWord`); the page derives neither. @param {{verdict: unknown, class?: string|null, gap?: string|null}} row */
+function signWordOf(row) {
+  const { sign, word } = auditSignWord(row.verdict, row.class, row.gap);
+  return { sign, word };
 }
 
 /**
@@ -1797,7 +1801,7 @@ export function getRunDetail({
     runId,
     glyph,
     label,
-    ...signParts(glyph, label, ctx.historyRow?.outcome === 'rerun', ctx.historyRow ? { outcome: ctx.historyRow.outcome, resumable: ctx.resumable === true } : null),
+    ...signParts(glyph, label, ctx.historyRow?.outcome === 'rerun', ctx.historyRow ? { outcome: ctx.historyRow.outcome } : null),
     signWords: SIGN_WORDS,
     pulse: glyphPulses({ glyph, label }),
     controls: runControls(ctx, glyph, label),
@@ -1972,7 +1976,7 @@ export function getDraftBlock(flowDir, runDir) {
   const ended = setup.present && setup.rows.some((r) => r.kind === 'sign') ? 'done' : 'not signed';
   const summary = setup.present && totals ? { present: true, ...totals, ended, happened } : { present: false, why: NO_DRAFT_WORDS };
   return {
-    present: setup.present, why: setup.present ? null : NO_DRAFT_WORDS, rows, summary,
+    present: setup.present, why: setup.present ? null : NO_DRAFT_WORDS, rows: rows.map((r) => ({ ...r, ...signWordOf(r) })), summary,
   };
 }
 

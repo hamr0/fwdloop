@@ -386,40 +386,42 @@ export const HALT_FILE = 'halt.json';
  *   draftRow    a verdict a drafting row of the Audit can carry (anything else reads not-done)
  *   notRunEnd   not an end of a run (a pause, a failed stop, a skipped ticket): learnings wait
  *   word        the Runs list's bold word for it (`null` = none: a run the human ended with rerun)
- *   wordUnresumed  its word when the run cannot be continued (M20 am1 item 9: a cap-halt with no usable halt.json reads "capped")
+ *   audit       M20 am9: what an Audit row of this verdict shows: `sign` (`null` = none), `word` and the try `mark` it gives its try. The run's `word` and the Audit's
+ *               differ (ask-expired reads "expired" on the run, "expired waiting for you" on the row), so they are two columns; read it through `auditSignWord`
+ *   runOnly     an ending of a run only, never a verdict of an Audit row (no `audit` column); `auditSignWord` treats it like a word the table does not hold: failed, ✗
  * Outcome (history.jsonl) and verdict (audit.jsonl) are not split: one word means one thing on either book.
  * Not here, by design: the scheduler's own words (busy, monthly-exhausted, refused fire), the closers' verdicts (done, crash,
  * unparseable), and the Run tab's ending sentences (src/summary-words.js stays their one owner).
  */
 export const ENDINGS = Object.freeze({
-  complete: { good: true, notFailed: true, word: 'passed' },
-  skipped: { notFailed: true, notRunEnd: true, word: 'skipped' },
-  stopped: { resumable: true, notFailed: true, open: true, humanNo: true, word: 'stopped' },
-  'cap-halt': { resumable: true, notFailed: true, blocked: true, spendFloor: true, word: 'stopped', wordUnresumed: 'capped' },
-  rerun: { notFailed: true, word: null },
-  'ask-expired': { notFailed: true, blocked: true, open: true, word: 'expired' },
-  'ask-timeout': { blocked: true, open: true, word: 'failed' },
-  refused: { blocked: true, open: true, waiting: true, word: 'failed' },
-  red: { blocked: true, humanNo: true, redTry: true, tryVerdict: true, draftRow: true, word: 'failed' },
-  'not-done': { blocked: true, redTry: true, tryVerdict: true, word: 'failed' },
-  'provider-red': { blocked: true, noise: true, spendFloor: true, word: 'failed' },
-  'pricing-red': { blocked: true, spendFloor: true, word: 'failed' },
-  'close-casualty': { blocked: true, noise: true, word: 'failed' },
-  'preflight-red': { word: 'failed' },
-  'struck-out': { word: 'failed' },
-  'attempt-fallback': { word: 'failed' },
-  'redo-halt': { word: 'failed' },
-  'stop-failed': { notRunEnd: true, word: 'failed' },
-  green: { good: true, tryVerdict: true, draftRow: true },
-  hitl: { good: true, tryVerdict: true },
-  softgreen: { tryVerdict: true }, // fwd writes no such verdict today; the learnings read audits shaped like bareloop's, so it stays a try
-  paused: { open: true, waiting: true, notRunEnd: true },
-  'ask-reopened': { open: true },
-  'lock-removed': { open: true },
-  'stop-asked': { open: true, stopNote: true },
-  'stop-not-honoured': { open: true, stopNote: true },
-  'stale-answer-ignored': {},
-  'answer-after-run': {},
+  complete: { good: true, notFailed: true, word: 'passed', runOnly: true },
+  skipped: { notFailed: true, notRunEnd: true, word: 'skipped', runOnly: true },
+  stopped: { resumable: true, notFailed: true, open: true, humanNo: true, word: 'stopped', audit: { sign: null, word: 'stopped by you', mark: '·' } },
+  'cap-halt': { resumable: true, notFailed: true, blocked: true, spendFloor: true, word: 'capped', audit: { sign: '■', word: 'capped — money cap', mark: '■' } },
+  rerun: { notFailed: true, word: null, runOnly: true },
+  'ask-expired': { notFailed: true, blocked: true, open: true, word: 'expired', audit: { sign: null, word: 'expired waiting for you', mark: '·' } },
+  'ask-timeout': { blocked: true, open: true, word: 'failed', audit: { sign: null, word: 'expired waiting for you', mark: '·' } },
+  refused: { blocked: true, open: true, waiting: true, word: 'failed', audit: { sign: null, word: 'refused — no reason given', mark: '·' } },
+  red: { blocked: true, humanNo: true, redTry: true, tryVerdict: true, draftRow: true, word: 'failed', audit: { sign: '✗', word: 'failed', mark: '✗' } },
+  'not-done': { blocked: true, redTry: true, tryVerdict: true, word: 'failed', audit: { sign: '✗', word: 'not done', mark: '✗' } },
+  'provider-red': { blocked: true, noise: true, spendFloor: true, word: 'failed', audit: { sign: '✗', word: 'failed', mark: '✗' } },
+  'pricing-red': { blocked: true, spendFloor: true, word: 'failed', audit: { sign: '✗', word: 'failed', mark: '✗' } },
+  'close-casualty': { blocked: true, noise: true, word: 'failed', audit: { sign: '✗', word: 'failed', mark: '✗' } },
+  'preflight-red': { word: 'failed', runOnly: true },
+  'struck-out': { word: 'failed', runOnly: true },
+  'attempt-fallback': { word: 'failed', runOnly: true },
+  'redo-halt': { word: 'failed', runOnly: true },
+  'stop-failed': { notRunEnd: true, word: 'failed', runOnly: true },
+  green: { good: true, tryVerdict: true, draftRow: true, audit: { sign: '✓', word: 'passed', mark: '✓' } },
+  hitl: { good: true, tryVerdict: true, audit: { sign: '✓', word: 'human check', mark: '✓' } },
+  softgreen: { tryVerdict: true, audit: { sign: '✗', word: 'failed', mark: '✗' } }, // fwd writes no such verdict today; the learnings read audits shaped like bareloop's, so it stays a try
+  paused: { open: true, waiting: true, notRunEnd: true, audit: { sign: null, word: 'paused for you', mark: '·' } },
+  'ask-reopened': { open: true, audit: { sign: null, word: 'reopened by you', mark: '·' } },
+  'lock-removed': { open: true, audit: { sign: null, word: 'old lock removed by you', mark: '·' } },
+  'stop-asked': { open: true, stopNote: true, audit: { sign: null, word: 'stop asked by you', mark: '·' } },
+  'stop-not-honoured': { open: true, stopNote: true, audit: { sign: null, word: 'stop not honoured', mark: '·' } },
+  'stale-answer-ignored': { audit: { sign: '✗', word: 'failed', mark: '✗' } },
+  'answer-after-run': { audit: { sign: '✗', word: 'failed', mark: '✗' } },
 });
 
 /** @param {unknown} word @param {string} flag */
@@ -450,11 +452,23 @@ export const isDraftRowVerdict = (/** @type {unknown} */ w) => endingHas(w, 'dra
 export const isNotRunEnd = (/** @type {unknown} */ w) => endingHas(w, 'notRunEnd');
 /** The outcomes a run can be continued from (M4e amendment 4 item 4): the runner leaves `halt.json` for them. */
 export const isResumableEnding = (/** @type {unknown} */ w) => endingHas(w, 'resumable');
-/** the Runs list's bold word for an ending (`null` for none); `resumable` false asks the word of a run that cannot be continued @param {string} w @param {boolean} [resumable] @returns {string|null} */
-export function endingWord(w, resumable = true) {
-  if (!Object.hasOwn(ENDINGS, w)) return null;
-  const e = /** @type {any} */ (ENDINGS)[w];
-  return resumable === false && typeof e.wordUnresumed === 'string' ? e.wordUnresumed : e.word ?? null;
+/** the Runs list's bold word for an ending (`null` for none) @param {string} w @returns {string|null} */
+export function endingWord(w) {
+  return Object.hasOwn(ENDINGS, w) ? /** @type {any} */ (ENDINGS)[w].word ?? null : null;
+}
+
+/**
+ * M20 am9: the ONE owner of an Audit row's sign, word and try mark. `closeClass` and `gap` are its inputs: a `red` on a `hitl` step is the human's own redo,
+ * no sign, "redo by you: <gap>" (mark ✗). A verdict that is not a string reads "unknown" ✗; a verdict with no `audit` column (a run-only ending, or a word the table
+ * does not hold) reads failed ✗, as the page always drew it.
+ * @param {unknown} verdict @param {string|null|undefined} [closeClass] @param {string|null|undefined} [gap]
+ * @returns {{sign: '✓'|'✗'|'■'|null, word: string, mark: '✓'|'✗'|'·'|'■'}}
+ */
+export function auditSignWord(verdict, closeClass, gap) {
+  if (closeClass === 'hitl' && verdict === 'red') return { sign: null, word: `redo by you${gap ? `: ${gap}` : ''}`, mark: '✗' };
+  if (typeof verdict !== 'string') return { sign: '✗', word: 'unknown', mark: '✗' };
+  const col = Object.hasOwn(ENDINGS, verdict) ? /** @type {any} */ (ENDINGS)[verdict].audit : undefined;
+  return col ?? { sign: '✗', word: 'failed', mark: '✗' };
 }
 
 /**

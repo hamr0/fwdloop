@@ -104,5 +104,5 @@ test('the table says what each ending means (the old lists, word for word)', () 
   assert.deepEqual(pick(isOpenEnding), ['stopped', 'ask-expired', 'ask-timeout', 'refused', 'paused', 'ask-reopened', 'lock-removed', 'stop-asked', 'stop-not-honoured']);
   assert.equal(isFailedEnding('never-heard-of-it'), true, 'a word the table does not know is a failure');
   assert.equal(isGoodEnding('constructor'), false);
-  assert.deepEqual(['complete', 'stopped', 'cap-halt', 'ask-expired', 'skipped', 'red', 'rerun'].map(endingWord), ['passed', 'stopped', 'stopped', 'expired', 'skipped', 'failed', null]);
+  assert.deepEqual(['complete', 'stopped', 'cap-halt', 'ask-expired', 'skipped', 'red', 'rerun'].map(endingWord), ['passed', 'stopped', 'capped', 'expired', 'skipped', 'failed', null]);
 });

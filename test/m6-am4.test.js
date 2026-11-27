@@ -87,12 +87,12 @@ test('am4 (after M9 am12): a run stopped at its ask, workflow re-signed since: k
 
 test('am4 (after M9 am12): a cap-halted run, workflow re-signed since: keeps its old words and its Resume', async () => {
   const w = await haltedRun('cap-edit', 'cap');
-  assert.match(runsRow(w).label, /money cap was reached/, 'unedited baseline');
+  assert.match(runsRow(w).label, /money cap; raise it and Resume/, 'unedited baseline');
   assert.equal(controls(w).canResume, true);
   replaceJob(w, 'cap $0.0105', 'cap $0.0106');
   const row = runsRow(w);
   assert.equal(row.glyph, '[■]');
-  assert.match(row.label, /money cap was reached/);
+  assert.match(row.label, /money cap; raise it and Resume/);
   assert.equal(controls(w).canResume, true);
 });
 
@@ -104,6 +104,6 @@ test('am4: the same runs with the job untouched keep their old words and their R
   assert.equal(controls(s).canResume, true);
   for (const a of [...askRows(s), ...inboxRows(s)].filter((x) => x.status === 'stopped')) assert.notEqual(a.statusText, EDITED);
   const c = await haltedRun('cap-same', 'cap');
-  assert.equal(runsRow(c).label, 'stopped — the money cap was reached; raise it and Resume');
+  assert.equal(runsRow(c).label, 'capped — money cap; raise it and Resume');
   assert.equal(controls(c).canResume, true);
 });

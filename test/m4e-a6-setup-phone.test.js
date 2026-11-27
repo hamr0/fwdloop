@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { auditSignWord } from '../src/books.js';
 
 const PAGE = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'panel', 'index.html'), 'utf8');
 const fn = (name) => {
@@ -11,14 +12,14 @@ const fn = (name) => {
   assert.ok(start !== -1, `function ${name} not found`);
   return PAGE.slice(start, PAGE.indexOf('\n  }\n', start) + 5);
 };
-const NAMES = ['escapeXml', 'money', 'duration', 'plainWait', 'verdictPassed', 'readableDateTime', 'verdictGlyph', 'verdictWord', 'closeClassLabel', 'auditTimeCellHtml', 'auditShortTime',
+const NAMES = ['escapeXml', 'money', 'duration', 'plainWait', 'readableDateTime', 'closeClassLabel', 'auditTimeCellHtml', 'auditShortTime',
   'auditDetailHtml', 'auditGapText', 'auditCostCellText', 'auditAttemptText', 'auditCloseText', 'wireAuditRowEl', 'auditThinkingHtml', 'buildAuditRowEl'];
 
 function build(row) {
   const doc = { createElement: () => ({ classList: { toggle: () => false }, setAttribute() {}, addEventListener() {}, innerHTML: '' }) };
   const src = NAMES.filter((n) => PAGE.includes(`  function ${n}(`)).map(fn).join('\n');
   const { buildAuditRowEl } = new Function('document', `${src}\nreturn { buildAuditRowEl };`)(doc);
-  return buildAuditRowEl(row, false).innerHTML;
+  return buildAuditRowEl({ ...row, ...auditSignWord(row.verdict, row.class, row.gap) }, false).innerHTML;
 }
 const cell = (html, cls) => new RegExp(`<td class="${cls}">([^<]*)</td>`).exec(html)?.[1];
 const setupRow = { attempt: 3, step: 'setup', class: 'hitl', verdict: 'hitl', setup: true, action: 'card (you)', gap: 'job: x', tokensDisplay: { kind: 'no-model' }, at: '2026-10-06T12:00:00.000Z' };

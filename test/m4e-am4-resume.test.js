@@ -164,7 +164,7 @@ test('am4 (e) door: Resume over HTTP — cap-halted run, same run id, the new ca
   const detail = await until(async () => { const d = (await w.get('/api/runs/job2/r1')).json(); return d?.glyph === '[■]' ? d : null; });
   assert.equal(detail.outcome, 'cap-halt');
   assert.equal(detail.controls.canResume, true);
-  assert.equal(detail.word, 'stopped');
+  assert.equal(detail.word, 'capped');
   const filesBefore = { prose: sha(path.join(flowDir, 'prose.txt')), sig: sha(path.join(flowDir, 'signature.json')) };
   const starts = () => w.starts().length;
   const startsBefore = starts();

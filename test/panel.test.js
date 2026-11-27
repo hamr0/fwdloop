@@ -6,6 +6,7 @@
 // 127.0.0.1 on an OS-assigned port (`port: 0`). Every value in every fixture
 // is scrubbed/fake — no real names, emails, or phone numbers.
 
+import { auditSignWord } from '../src/books.js';
 import assert from 'node:assert/strict';
 import { test, describe, after } from 'node:test';
 import http from 'node:http';
@@ -2094,8 +2095,9 @@ describe('index.html — page source', () => {
   // strings a real browser walk found wrong or right.
   test('fix #2/#3: no "verdict green"/"verdict red"/"verdict paused" — a plain word replaces the raw verdict everywhere', () => {
     assert.doesNotMatch(source, /"verdict "/);
-    assert.match(source, /paused for you/);
-    assert.match(source, /redo by you/);
+    // M20 am9: the plain words are the server's (the one table, src/books.js), not the page's
+    assert.match(auditSignWord('paused').word, /paused for you/);
+    assert.match(auditSignWord('red', 'hitl', 'x').word, /redo by you/);
   });
 
   test('fix #4 (replaced, amendment 2 (g)): the legend line under the map is gone; each step shows its own sign and word', () => {
