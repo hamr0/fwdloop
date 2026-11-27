@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import { getRunAudit, getRunDetail } from '../../../src/panel/data.js';
+import { loadCatalogue } from '../../../src/catalogue.js';
 
 const mode = process.argv[2];
 const root = process.env.SNAP_ROOT ?? `${os.homedir()}/.config/fwdloop/flows`;
@@ -35,6 +36,9 @@ const rowOf = (r) => mode === 'before'
   ? { v: r.verdict, c: r.class ?? null, a: r.attempt ?? null, s: r.step ?? null, sign: verdictGlyph(r.verdict, r.class) ?? 'none', word: verdictWord(r.verdict, r.class, r.gap) }
   : { v: r.verdict, c: r.class ?? null, a: r.attempt ?? null, s: r.step ?? null, sign: r.sign ?? 'none', word: r.word };
 
+const cat = loadCatalogue();
+if (!cat.ok) throw new Error('catalogue failed to load');
+const catalogue = cat.primitives;
 const out = {};
 for (const flow of fs.readdirSync(root)) {
   const runsDir = `${root}/${flow}/runs`;
@@ -42,8 +46,8 @@ for (const flow of fs.readdirSync(root)) {
   for (const runId of fs.readdirSync(runsDir)) {
     const key = `${flow}/${runId}`;
     try {
-      const a = getRunAudit({ root, flow, runId, catalogue: undefined });
-      const d = getRunDetail({ root, flow, runId, catalogue: undefined });
+      const a = getRunAudit({ root, flow, runId, catalogue });
+      const d = getRunDetail({ root, flow, runId, catalogue });
       out[key] = {
         audit: a ? a.rows.map(rowOf) : null,
         draft: a && a.draft && Array.isArray(a.draft.rows) ? a.draft.rows.map(rowOf) : null,
