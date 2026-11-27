@@ -10335,3 +10335,14 @@ Not claimed: class (d) beyond the checks above (log.json and line-checks.json ci
 **Suspected only, not seen.** `src/diary.js:68-75` `newestChecksOf` picks the highest try number, so a resumed run ending on a lower try number could show an earlier leg's checks. The one real resumed run with a diary (m10-walk-flights/run-1) reads correctly. Left alone: no change without a real failure.
 **Unchecked.** Provider-red after resume (0 such rows in all 176 audits); time-cap resume (fwd has only cap-halt); the live panel was not started.
 **Ruling.** hamr 2026-11-27: "fix it as usual, consolidate one source and use stopped for any cap". The amendment text is drafted separately and is not signed yet.
+
+## F279 PRE-REGISTERED (2026-11-27; $0; no provider call) — M20 am9: one table holds every row's word and sign
+**Question.** Can `src/books.js` ENDINGS be the ONE table of sign and word for every audit verdict and every run ending (M20 am9 item 1) and still reproduce today's page words and signs, with only cap-halt rows changing (am9 items 2 and 3)?
+**What will be run.** `poc/m20-am9/one-table.harness.mjs`, read-only over every run in `~/.config/fwdloop/flows`, using `getRunAudit` and `getRunDetail` (src/panel/data.js) as `.claude/scratch/loop064-look/audit-shape.mjs` does. Today's Audit word and sign are copied verbatim from `src/panel/index.html` `verdictWord` and `verdictGlyph`; today's run-row sign and word from `src/panel/data.js` `computeGlyph` (history rows only). The prototype table lives in the harness only; no src/ or test/ file is edited.
+**Bars (on the letter).**
+- (a) Every distinct audit verdict (split by closeClass where the word depends on it, e.g. hitl+red) and every distinct run-history outcome across all real runs is listed with its count and today's page word and sign.
+- (b) One prototype table (verdict, plus the inputs listed under (d)) reproduces today's word and sign for every real row except cap-halt rows: 0 other diffs.
+- (c) Cap-halt rows read: Audit row ■ `capped — money cap`; try mark ■; run row can-resume `[■] capped — money cap; raise it and Resume`, cannot-resume `[■] capped` (am9 item 2).
+- (d) Every verdict whose word today depends on more than the verdict (gap text, closeClass, resumable, jobEdited, stoppedAtAsk, skipReason) is listed; those are the inputs the table must take.
+**FAIL if** (b) shows any non-cap-halt diff that cannot be explained by an input listed under (d). A verdict with no single sign and word reproducible from what the page shows today is also a FAIL of (a).
+**Not run:** the live panel, any provider, the full suite.
