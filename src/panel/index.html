@@ -393,6 +393,7 @@
   .map-chip.s-waiting{border-color:var(--amber);} .map-chip.s-waiting .chip-state{color:#b8860b;}
   .map-chip.s-user-stopped{border-color:var(--grey-dot);} .map-chip.s-user-stopped .chip-state{color:var(--grey-dot);}
   .map-chip.s-capped{border-color:var(--grey-dot);} .map-chip.s-capped .chip-state{color:var(--grey-dot);}
+  .map-chip.s-noted{border-color:var(--grey-dot);} .map-chip.s-noted .chip-state{color:var(--grey-dot);}
   .map-chip .chip-retry{font-size:10px;color:var(--text-faint);}
   .map-chip.retry{border-style:dashed;}   /* borrowed-from: bareloop src/panel/index.html@9edb3e1 */
 
@@ -1930,8 +1931,9 @@
   // SIGN_WORDS, sent on the run detail as `signWords`); the page keeps no table of its own. Not started: no sign.
   var signWords = {};
   var STEP_SIGN = { done: "[\u2713]", stopped: "[\u2717]", waiting: "[\u00b7]", "user-stopped": "[\u25a0]", capped: "[\u25a0]" };
-  function stateWord(state){
+  function stateWord(state, text){
     if(state === "pending") return "not started";
+    if(state === "noted") return text || state;   // M20 am9a: no sign; the server's word for the last row (the owner's)
     var g = STEP_SIGN[state];
     if(state === "capped") return g + " " + state;   // the state value IS the server's word for a cap-halt step (the table's)
     return g && signWords[g] ? g + " " + signWords[g] : state;
@@ -2053,7 +2055,7 @@
         toolsTotal: s.toolsTotal || null, toolsWhy: s.toolsWhy || null, ungranted: s.ungranted || [],
         stoppedReason: s.stoppedReason || null,
         who: s.who || null, newLine: typeof s.newLine === "string" ? s.newLine : "\u2014", lastAnswerAt: s.lastAnswerAt || null,
-        state: s.groupState || "pending",   // the server's one decider (deriveStepGroupState); no group = no row yet = not started
+        stateText: s.groupText || null, state: s.groupState || "pending",   // the server's one decider (deriveStepGroupState); no group = no row yet = not started
       };
     });
   }
@@ -2066,7 +2068,7 @@
       var tries = boxRetryTry(s);
       var cls = "map-chip s-" + String(s.state).replace(/[^a-z-]/g, "") + (tries ? " retry" : "");
       var name = escapeXml(stepTitleText(idx, s));
-      var state = escapeXml(s.noRecord ? "no draft record" : stateWord(s.state));
+      var state = escapeXml(s.noRecord ? "no draft record" : stateWord(s.state, s.stateText));
       // hamr review #4: each box is a clickable button tagged with the step's own `emits` id — the click listener that
       // jumps to the Audit tab's matching group is wired AFTER insertion (wireMapClicks), never inline here.
       var chip = '<button type="button" class="' + cls + ' map-step" data-emits="' + escapeXml(s.emits) + '"' + (tries ? ' data-retry="' + tries + '"' : '') +
@@ -3329,7 +3331,7 @@
     var stateBadge = document.createElement("span");
     stateBadge.className = "badge " + auditStateClass(box.state) + (STEP_SIGN[box.state] ? " sign-badge" : "");
     stateBadge.setAttribute("data-testid", "step-card-state-" + idx);
-    stateBadge.textContent = stateWord(box.state);
+    stateBadge.textContent = stateWord(box.state, box.stateText);
     head.appendChild(stateBadge);
     var closeBadge = document.createElement("span");
     closeBadge.className = "badge cyan";
@@ -3585,7 +3587,7 @@
       var passed = ds.ended === "done";
       return {status: passed ? stateWord("done") : "not signed", state: passed ? "done" : "pending", signed: true, name: "drafting", dot: AUDIT_DOT, draftFigs: draftFigures(ds).concat([draftHumanWord(ds)]), passed: passed};
     }
-    var parts = {status: stateWord(g.state), state: g.state, signed: true, dot: AUDIT_DOT, name: g.step, cost: g.cost || "cost unknown"};
+    var parts = {status: stateWord(g.state, g.stateText), state: g.state, signed: true, dot: AUDIT_DOT, name: g.step, cost: g.cost || "cost unknown"};
     if(!g.run) parts.tries = {n: g.tryCount, marks: g.tryMarks};   // the run's own group has no tries
     return parts;
   }
@@ -3635,7 +3637,7 @@
     var p = auditGroupHeaderParts(g);
     if(p.status !== null){
       var stateSpan = document.createElement("span");
-      stateSpan.className = "badge " + auditStateClass(p.state) + " sign-badge";
+      stateSpan.className = "badge " + auditStateClass(p.state) + (p.state === "noted" ? "" : " sign-badge");
       stateSpan.setAttribute("data-testid", "audit-group-state");
       var signEnd = p.status.indexOf(" ");
       if(p.state === "done" && p.status.charAt(0) === "[" && signEnd > 0){

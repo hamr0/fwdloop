@@ -3,10 +3,16 @@
 // after = the fields the server hands (row.sign, row.word). Reads through getRunAudit / getRunDetail only.
 import fs from 'node:fs';
 import os from 'node:os';
-import { getRunAudit, getRunDetail } from '../../../src/panel/data.js';
+import { getRunAudit, getRunDetail, SIGN_WORDS } from '../../../src/panel/data.js';
 import { loadCatalogue } from '../../../src/catalogue.js';
 
 const mode = process.argv[2];
+// the page's own heading functions, cut out of src/panel/index.html as it is now (before the build: today's; after: the built page's)
+const PAGE = fs.readFileSync(new URL('../../../src/panel/index.html', import.meta.url), 'utf8');
+const cut = (name) => { const i = PAGE.indexOf(`  function ${name}(`); return PAGE.slice(i, PAGE.indexOf('\n  }\n', i) + 5); };
+const stepSign = PAGE.split('\n').find((l) => l.startsWith('  var STEP_SIGN'));
+const { stateWord, auditStateClass } = new Function('signWords', `${stepSign}\n${cut('stateWord')}\n${cut('auditStateClass')}\nreturn { stateWord, auditStateClass };`)(SIGN_WORDS);
+const headingOf = (state, text) => { const w = stateWord(state, text); const m = /^(\[[^\]]*\]) (.*)$/.exec(w); return { sign: m ? m[1] : 'none', word: m ? m[2] : w, cls: auditStateClass(state) }; };
 const root = process.env.SNAP_ROOT ?? `${os.homedir()}/.config/fwdloop/flows`;
 
 function verdictWord(verdict, closeClass, gap){
@@ -52,6 +58,7 @@ for (const flow of fs.readdirSync(root)) {
         audit: a ? a.rows.map(rowOf) : null,
         draft: a && a.draft && Array.isArray(a.draft.rows) ? a.draft.rows.map(rowOf) : null,
         marks: d && Array.isArray(d.steps) ? d.steps.map((s) => [s.emits, s.tryMarks]) : null,
+        headings: a ? a.groups.filter((g) => !g.run).map((g) => [g.step, headingOf(g.state, g.stateText)]) : null,
         groupStates: d && Array.isArray(d.steps) ? d.steps.map((s) => [s.emits, s.groupState]) : null,
         groupMarks: a ? a.groups.map((g) => [g.step, g.tryMarks]) : null,
         run: d ? { glyph: d.glyph, word: d.word, line: d.line, label: d.label } : null,

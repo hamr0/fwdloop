@@ -742,18 +742,31 @@ function auditStepName(step) {
  * the human asked), `stopped` (the last attempt failed for any other reason). A group only
  * ever exists for a step with at least one row, so `pending` never appears
  * here (unlike the Run tab's map, which also covers never-attempted steps).
- * @param {Array<{verdict:string}>} rows one step's own audit rows, book order
+ * @param {Array<{verdict:string, class?: string|null, gap?: string|null}>} rows one step's own audit rows, book order
+ * `noted` (M20 am9a: the last row has no sign from the owner and is none of the above, a human redo or a reopen; the heading wears the owner's word, `groupStateText`, never "failed").
  * `capped` (M20 am9 item 2: the step's own last row is a `cap-halt`; the word is the table's, `endingWord('cap-halt')`).
- * @returns {string} `done`, `waiting`, `stopped`, `user-stopped`, or the table's word for a cap-halt
+ * @returns {string} `done`, `waiting`, `stopped`, `user-stopped`, `noted`, or the table's word for a cap-halt
  */
 export function deriveStepGroupState(rows) {
-  // a Stop's notes (asked / not honoured) say nothing about the step's own state; a step with only notes reads as stopped
-  const own = rows.filter((r) => !isStopNote(r.verdict));
-  const last = own.length > 0 ? own[own.length - 1] : rows[rows.length - 1];
+  const last = lastRowOfGroup(rows);
   if (isWaitingEnding(last.verdict)) return 'waiting';
   if (last.verdict === 'stopped') return 'user-stopped';
   if (auditSignWord(last.verdict).sign === '■') return endingWord(last.verdict) ?? 'stopped';
-  return isGoodEnding(last.verdict) ? 'done' : 'stopped';
+  if (isGoodEnding(last.verdict)) return 'done';
+  return auditSignWord(last.verdict, last.class, last.gap).sign === null ? 'noted' : 'stopped';
+}
+
+/** a Stop's notes (asked / not honoured) say nothing about the step's own state; a step with only notes reads as its last row @param {Array<{verdict:string}>} rows */
+function lastRowOfGroup(rows) {
+  const own = rows.filter((r) => !isStopNote(r.verdict));
+  return own.length > 0 ? own[own.length - 1] : rows[rows.length - 1];
+}
+
+/** M20 am9a: the heading's own word for a `noted` group: the owner's word for its last row (`redo by you: <gap>`, `reopened by you`); `null` for any other state @param {Array<{verdict:string, class?: string|null, gap?: string|null}>} rows */
+export function groupStateText(rows) {
+  if (deriveStepGroupState(rows) !== 'noted') return null;
+  const last = lastRowOfGroup(rows);
+  return auditSignWord(last.verdict, last.class, last.gap).word;
 }
 
 /**
@@ -825,6 +838,7 @@ export function deriveAuditGroups(enrichedRows) {
     return {
       step,
       state: deriveStepGroupState(rows),
+      stateText: groupStateText(rows),
       closeClass,
       timeMs,
       cost,
@@ -1682,6 +1696,7 @@ export function getRunDetail({
           newLine: cardLine(group?.fold ?? null),
           lastAnswerAt: group?.fold?.lastAnswer?.at ?? null,
           groupState: group ? group.state : null,
+          groupText: group ? group.stateText : null,
           timeMs: group ? group.timeMs : null,
           cost: group ? group.cost : null,
           costWhy: group ? group.costWhy : null,
