@@ -52,6 +52,7 @@ for (const flow of fs.readdirSync(root)) {
         audit: a ? a.rows.map(rowOf) : null,
         draft: a && a.draft && Array.isArray(a.draft.rows) ? a.draft.rows.map(rowOf) : null,
         marks: d && Array.isArray(d.steps) ? d.steps.map((s) => [s.emits, s.tryMarks]) : null,
+        groupStates: d && Array.isArray(d.steps) ? d.steps.map((s) => [s.emits, s.groupState]) : null,
         groupMarks: a ? a.groups.map((g) => [g.step, g.tryMarks]) : null,
         run: d ? { glyph: d.glyph, word: d.word, line: d.line, label: d.label } : null,
       };

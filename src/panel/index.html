@@ -392,6 +392,7 @@
   .map-chip.s-stopped{border-color:var(--red);} .map-chip.s-stopped .chip-state{color:var(--red);}
   .map-chip.s-waiting{border-color:var(--amber);} .map-chip.s-waiting .chip-state{color:#b8860b;}
   .map-chip.s-user-stopped{border-color:var(--grey-dot);} .map-chip.s-user-stopped .chip-state{color:var(--grey-dot);}
+  .map-chip.s-capped{border-color:var(--grey-dot);} .map-chip.s-capped .chip-state{color:var(--grey-dot);}
   .map-chip .chip-retry{font-size:10px;color:var(--text-faint);}
   .map-chip.retry{border-style:dashed;}   /* borrowed-from: bareloop src/panel/index.html@9edb3e1 */
 
@@ -1928,11 +1929,11 @@
   // M4c-fix amendment 2 (g): a step's own sign + word come from the SAME one table the run rows use (the server's
   // SIGN_WORDS, sent on the run detail as `signWords`); the page keeps no table of its own. Not started: no sign.
   var signWords = {};
-  var STEP_SIGN = { done: "[\u2713]", stopped: "[\u2717]", waiting: "[\u00b7]", "user-stopped": "[\u25a0]" };
+  var STEP_SIGN = { done: "[\u2713]", stopped: "[\u2717]", waiting: "[\u00b7]", "user-stopped": "[\u25a0]", capped: "[\u25a0]" };
   function stateWord(state){
     if(state === "pending") return "not started";
     var g = STEP_SIGN[state];
-    return g && signWords[g] ? g + " " + signWords[g] : state;
+    return g && signWords[g] ? g + " " + (state === "capped" ? state : signWords[g]) : state;   // `capped` is the server's own word for a cap-halt step (the state value is the word)
   }
   // fwdloop's close-class vocabulary (M4a scope item 4): `green` -> "cited"
   // (a mechanical, exact-match close), `softgreen` -> "shape" (a shape/

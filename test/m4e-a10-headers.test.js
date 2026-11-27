@@ -88,3 +88,10 @@ test('walk fixes: (1) the Draft tail wraps at a phone, (2) the visible header ha
   assert.doesNotMatch(phone, /audit-fold-try[^{]*\{[^}]*display:\s*none/);
   assert.match(phone, /\.audit-fold-try\{[^}]*margin-left/);
 });
+
+test('M20 am9: a step whose last row is a cap-halt is capped: [■] capped, grey like a stopped one', () => {
+  assert.equal(deriveStepGroupState([row('green'), row('cap-halt')]), 'capped');
+  assert.equal(page.stateWord('capped'), '[■] capped');
+  assert.equal(page.auditStateClass('capped'), 'grey');
+  assert.match(PAGE, /\.map-chip\.s-capped\{[^}]*grey-dot/);
+});

@@ -30,7 +30,7 @@ export const ALLOW = {
 
 /** per statement: spelled verbatim in its file, blanked out before the scan; an entry found nowhere fails the test */
 export const ALLOW_STATEMENTS = [
-  { file: 'panel/data.js', snippet: "if (last.verdict === 'stopped') return 'user-stopped';", why: 'the step group\'s state (a CSS-class word of the group, not a row\'s word or sign); the cap-halt group state is not part of am9' },
+  { file: 'panel/data.js', snippet: "if (last.verdict === 'stopped') return 'user-stopped';", why: 'the step group\'s state name for a Stop (a CSS-class word of the group, not a row\'s word or sign); a cap-halt group reads its word from the table (endingWord)' },
 ];
 
 // a verdict compared with a word and then a literal returned, or a verdict compared with a word and a sign picked: a second mapping

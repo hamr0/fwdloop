@@ -1,5 +1,5 @@
 Snapshot diff before -> after, 192 real runs
-Differing items: {"auditRows":8,"draftRows":0,"stepMarks":8,"groupMarks":8,"runRows":6}
+Differing items: {"auditRows":8,"draftRows":0,"stepMarks":8,"groupMarks":8,"runRows":6,"groupStates":6}
 Differences that are not a cap-halt row/mark: 0
 
 aging-live-1/run-1 audit {"v":"cap-halt","c":"green","a":3,"s":"bucket_assignment","sign":"✗","word":"failed"} -> {"v":"cap-halt","c":"green","a":3,"s":"bucket_assignment","sign":"■","word":"capped — money cap"}
@@ -8,26 +8,32 @@ aging-live-1/run-1 groupMarks bucket_assignment try 3: ✗ -> ■
 aging-live-1/run-2 audit {"v":"cap-halt","c":"green","a":3,"s":"bucket_assignment","sign":"✗","word":"failed"} -> {"v":"cap-halt","c":"green","a":3,"s":"bucket_assignment","sign":"■","word":"capped — money cap"}
 aging-live-1/run-2 marks bucket_assignment try 3: ✗ -> ■
 aging-live-1/run-2 groupMarks bucket_assignment try 3: ✗ -> ■
+aging-live-1/run-2 groupState bucket_assignment: stopped -> capped
 aging-live-1/run-2 run {"glyph":"[■]","word":"stopped","line":"the money cap was reached; raise it and Resume","label":"stopped — the money cap was reached; raise it and Resume"} -> {"glyph":"[■]","word":"capped","line":"money cap; raise it and Resume","label":"capped — money cap; raise it and Resume"}
 aging-live-4/run-25 audit {"v":"cap-halt","c":"hitl","a":1,"s":"aging_read","sign":"✗","word":"failed"} -> {"v":"cap-halt","c":"hitl","a":1,"s":"aging_read","sign":"■","word":"capped — money cap"}
 aging-live-4/run-25 marks aging_read try 1: ✗ -> ■
 aging-live-4/run-25 groupMarks aging_read try 1: ✗ -> ■
+aging-live-4/run-25 groupState aging_read: stopped -> capped
 aging-live-4/run-25 run {"glyph":"[■]","word":"stopped","line":"the money cap was reached; raise it and Resume","label":"stopped — the money cap was reached; raise it and Resume"} -> {"glyph":"[■]","word":"capped","line":"money cap; raise it and Resume","label":"capped — money cap; raise it and Resume"}
 aging-live-4/run-26 audit {"v":"cap-halt","c":"hitl","a":1,"s":"aging_read","sign":"✗","word":"failed"} -> {"v":"cap-halt","c":"hitl","a":1,"s":"aging_read","sign":"■","word":"capped — money cap"}
 aging-live-4/run-26 marks aging_read try 1: ✗ -> ■
 aging-live-4/run-26 groupMarks aging_read try 1: ✗ -> ■
+aging-live-4/run-26 groupState aging_read: stopped -> capped
 aging-live-4/run-26 run {"glyph":"[■]","word":"stopped","line":"the money cap was reached; raise it and Resume","label":"stopped — the money cap was reached; raise it and Resume"} -> {"glyph":"[■]","word":"capped","line":"money cap; raise it and Resume","label":"capped — money cap; raise it and Resume"}
 aging-live-4/run-27 audit {"v":"cap-halt","c":"hitl","a":1,"s":"aging_read","sign":"✗","word":"failed"} -> {"v":"cap-halt","c":"hitl","a":1,"s":"aging_read","sign":"■","word":"capped — money cap"}
 aging-live-4/run-27 marks aging_read try 1: ✗ -> ■
 aging-live-4/run-27 groupMarks aging_read try 1: ✗ -> ■
+aging-live-4/run-27 groupState aging_read: stopped -> capped
 aging-live-4/run-27 run {"glyph":"[■]","word":"stopped","line":"the money cap was reached; raise it and Resume","label":"stopped — the money cap was reached; raise it and Resume"} -> {"glyph":"[■]","word":"capped","line":"money cap; raise it and Resume","label":"capped — money cap; raise it and Resume"}
 aging-live-4/run-28 audit {"v":"cap-halt","c":"hitl","a":1,"s":"aging_read","sign":"✗","word":"failed"} -> {"v":"cap-halt","c":"hitl","a":1,"s":"aging_read","sign":"■","word":"capped — money cap"}
 aging-live-4/run-28 marks aging_read try 1: ✗ -> ■
 aging-live-4/run-28 groupMarks aging_read try 1: ✗ -> ■
+aging-live-4/run-28 groupState aging_read: stopped -> capped
 aging-live-4/run-28 run {"glyph":"[■]","word":"stopped","line":"the money cap was reached; raise it and Resume","label":"stopped — the money cap was reached; raise it and Resume"} -> {"glyph":"[■]","word":"capped","line":"money cap; raise it and Resume","label":"capped — money cap; raise it and Resume"}
 aging-live-4/run-29 audit {"v":"cap-halt","c":"hitl","a":1,"s":"aging_read","sign":"✗","word":"failed"} -> {"v":"cap-halt","c":"hitl","a":1,"s":"aging_read","sign":"■","word":"capped — money cap"}
 aging-live-4/run-29 marks aging_read try 1: ✗ -> ■
 aging-live-4/run-29 groupMarks aging_read try 1: ✗ -> ■
+aging-live-4/run-29 groupState aging_read: stopped -> capped
 aging-live-4/run-29 run {"glyph":"[■]","word":"stopped","line":"the money cap was reached; raise it and Resume","label":"stopped — the money cap was reached; raise it and Resume"} -> {"glyph":"[■]","word":"capped","line":"money cap; raise it and Resume","label":"capped — money cap; raise it and Resume"}
 m10-walk-flights/run-1 audit {"v":"cap-halt","c":"green","a":3,"s":"flight_list","sign":"✗","word":"failed"} -> {"v":"cap-halt","c":"green","a":3,"s":"flight_list","sign":"■","word":"capped — money cap"}
 m10-walk-flights/run-1 marks flight_list try 3: ✗ -> ■

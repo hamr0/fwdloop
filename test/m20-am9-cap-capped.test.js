@@ -60,6 +60,8 @@ test('a cap-halt reads [■] capped on the run row, the Audit row and the try ma
     assert.ok(group.tryMarks.includes('■'), `the cap-cut try wears ■: ${group.tryMarks.join('')}`);
     const det = getRunDetail({ root: w.root, flow: 'job2', runId: 'run-1', catalogue: CAT });
     assert.ok(det.steps.find((s) => s.emits === cap[0].step).tryMarks.includes('■'), 'the Run tab step card draws the same mark');
+    assert.equal(group.state, 'capped', 'the step group says the same word as its Audit row');
+    assert.equal(det.steps.find((s) => s.emits === cap[0].step).groupState, 'capped');
     rmSync(path.join(w.runDir, 'halt.json'));
     const gone = listRuns({ root: w.root, catalogue: CAT }).find((x) => x.runId === 'run-1');
     assert.equal(gone.glyph, '[■]');
