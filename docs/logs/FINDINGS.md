@@ -10402,3 +10402,14 @@ Not claimed: class (d) beyond the checks above (log.json and line-checks.json ci
 - **Found while building (not in the bar).** The old reader read "no more than N words" (and "not more than") as `minWords N` (its test looked for "more than" without the "no" exception). Now `maxWords N`, as the signed text says "at most / no more than / up to N" stay N. No saved rule has it.
 - **Third reader, not changed:** `declaration.js` `checkShapeFitsJobLine` (the old shape path's `maxWords` must be a guardrail number) is not part of the two signed paths; a shape pick of N-1 would be refused there. By grep only (unchecked by a run): the pick path stores `shape.picked` checks, not `shape.maxWords`.
 - **Not handled:** "under 1,000 words" (a number with a comma) keeps N, as the list words' own reader cannot read it either.
+
+## F283 PRE-REGISTERED (2026-11-27; one live walk by hamr, expected spend about $0.05-0.10) — euro flights walk: M17 am1 fix B seen live
+**Why.** M17 am1 fix B was copied from bareloop v0.57.0 (`src/checkblock.js:504-534`). Its WHY text reads "the amount in your rule is in another currency than the page's prices, so it is not checked." It was never seen live: the 2026-11-15 re-walk (`walk-m17-flights/run-1`) got a dollar page (link `curr=USD`). Only `test/m17-flights-bang-currency.test.js` covers it. hamr picked a live walk on 2026-11-27.
+**Pre-check ($0, 2026-11-27).** A barebrowse fetch of `https://www.google.com/travel/flights?q=Flights+from+MAD+to+FCO+on+2026-12-15+one+way&hl=en&curr=EUR` returned euro prices (e.g. 42, 45, 52 euros) and "Nonstop" rows.
+**What will be run.** hamr, on the real panel (port 4800, repo bin), a new job `walk-m20-flights-eur`, model deepseek-flash. Same lines as `walk-m17-flights` (`~/.config/fwdloop/flows/walk-m17-flights/prose.txt`), with the source link changed to `curr=EUR` and the date to 2026-12-15. Cap $0.5 per run.
+**Bars (on the letter).**
+- PASS (all): (1) the draft card shows the `under $150` rule as Not checked, with the other-currency reason; (2) the signed plan (`flows/walk-m20-flights-eur/declaration.json` and the run's `line-checks.json`) holds no money check with value 150 on line 2's price fact; (3) the run reaches its first Ask (not a crash). Nonstop staying checked is reported, not deciding.
+- FAIL: a money check `lt 150` (or any 150 bound) is built on the euro price fact, or the card shows the rule as checked.
+- INCONCLUSIVE: the page comes back in dollars, the page is bot-blocked, or the draft fails before a card for a reason unrelated to money (provider red). No verdict; re-run note.
+**Not run:** the full suite, any other job.
+**Result.** TBD (filled after the walk).
