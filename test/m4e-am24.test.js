@@ -137,15 +137,15 @@ import { appendAnswersToJob, parseJobBox } from '../src/panel/authorcard.js';
 import { buildSetupRows } from '../src/setup.js';
 // eslint-disable-next-line import/first
 import {
-  JOB, HERE, killChildrenAfter, until, world, tmp,
+  JOB, HERE, killChildrenAfter, untilDraft, world, tmp,
 } from './m4e-world.mjs';
 
 killChildrenAfter();
 const BIN = path.join(HERE, '..', 'bin', 'fwdloop');
 const QJOB = JOB.replace('Read my resume,', 'Read my resume QMARK,');
 const state = async (w, id) => (await w.get(`/api/author/${id}`)).json();
-const settleOn = (w, id, phases) => until(async () => { const j = await state(w, id); return phases.includes(j?.phase) ? j : null; });
-const childGone = (w, id) => until(() => {
+const settleOn = (w, id, phases) => untilDraft(w.dir, id, async () => { const j = await state(w, id); return phases.includes(j?.phase) ? j : null; });
+const childGone = (w, id) => untilDraft(w.dir, id, () => {
   try { const p = JSON.parse(readFileSync(path.join(w.dir(id), 'pid.json'), 'utf8')); return isFwdloopAlive(p.pid, p.procStart) !== true; } catch { return true; }
 });
 const Q12 = JSON.stringify([{ line: 1, question: 'Which resume do you mean?' }, { line: 2, question: 'Which part of the JD matters most?' }]);
@@ -235,7 +235,7 @@ test('B4: answering every question drafts again with a fresh child that never as
   assert.deepEqual(JSON.parse(readFileSync(path.join(w.dir(id), 'draft', 'answer-1.json'), 'utf8')).answer, a1);
   const r2 = await w.post(`/api/author/${id}/answer`, { k: 2, answer: a2, choice: 'rule' });
   assert.equal(r2.status, 202, r2.text);
-  const g = await until(async () => { const j = await state(w, id); return ['green', 'red', 'stopped'].includes(j?.phase) ? j : null; });
+  const g = await untilDraft(w.dir, id, async () => { const j = await state(w, id); return ['green', 'red', 'stopped'].includes(j?.phase) ? j : null; });
   await childGone(w, id);
   assert.equal(g.phase, 'green', JSON.stringify(g));
   assert.deepEqual(offered().slice(3), ['not-offered'], 'the redraft asked nothing (one call, no questions property)');
@@ -521,7 +521,7 @@ test('B7: a plan that is still red on try 3 but asked a question is questions-op
   assert.equal((await w.post(`/api/author/${id}/sign`, { hash: 'x' })).json().refused, 'question-open');
   assert.equal((await w.post(`/api/author/${id}/answer`, { k: 1, answer: 'ANSMARK the resume in my inputs', choice: 'rule' })).status, 200);
   assert.equal((await w.post(`/api/author/${id}/answer`, { k: 2, answer: 'the part about skills', choice: 'rule' })).status, 202);
-  const g = await until(async () => { const j = await state(w, id); return ['green', 'red', 'stopped'].includes(j?.phase) ? j : null; });
+  const g = await untilDraft(w.dir, id, async () => { const j = await state(w, id); return ['green', 'red', 'stopped'].includes(j?.phase) ? j : null; });
   await childGone(w, id);
   assert.equal(g.phase, 'green', JSON.stringify(g));
   assert.equal(g.revisesLeft, 2);

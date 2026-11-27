@@ -6,7 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isFwdloopAlive } from '../src/liveness.js';
-import { killChildrenAfter, until, world } from './m4e-world.mjs';
+import { killChildrenAfter, untilDraft, world } from './m4e-world.mjs';
 import { raw } from './fixtures/m10-map/load.mjs';
 
 killChildrenAfter();
@@ -18,8 +18,8 @@ const MAP = JSON.stringify({ facts: [...JSON.parse(raw(3)).facts, { name: 'secti
 const PICK_SAY = 'This question has a list to choose from: pick one of the columns, or Drop it. Nothing was saved.';
 const NOT_OFFERED = 'That choice is not offered for this question. Nothing was saved.';
 const state = async (w, id) => (await w.get(`/api/author/${id}`)).json();
-const settleOn = (w, id, phases) => until(async () => { const j = await state(w, id); return phases.includes(j?.phase) ? j : null; });
-const childGone = (w, id) => until(() => {
+const settleOn = (w, id, phases) => untilDraft(w.dir, id, async () => { const j = await state(w, id); return phases.includes(j?.phase) ? j : null; });
+const childGone = (w, id) => untilDraft(w.dir, id, () => {
   try { const p = JSON.parse(readFileSync(path.join(w.dir(id), 'pid.json'), 'utf8')); return isFwdloopAlive(p.pid, p.procStart) !== true; } catch { return true; }
 });
 async function askWorld(tie = true) {

@@ -8,14 +8,14 @@ import { readQuestions } from '../src/draftfiles.js';
 import { isFwdloopAlive } from '../src/liveness.js';
 import { ruleOfAnswer } from '../src/pageask.js';
 import {
-  killChildrenAfter, until, world, JOB, tmp,
+  killChildrenAfter, untilDraft, world, JOB, tmp,
 } from './m4e-world.mjs';
 
 killChildrenAfter();
 const SAY = 'This page is out of date. Reload it and answer again. Nothing was saved.';
 const state = async (w, id) => (await w.get(`/api/author/${id}`)).json();
-const settleOn = (w, id, phases) => until(async () => { const j = await state(w, id); return phases.includes(j?.phase) ? j : null; });
-const childGone = (w, id) => until(() => {
+const settleOn = (w, id, phases) => untilDraft(w.dir, id, async () => { const j = await state(w, id); return phases.includes(j?.phase) ? j : null; });
+const childGone = (w, id) => untilDraft(w.dir, id, () => {
   try { const p = JSON.parse(readFileSync(path.join(w.dir(id), 'pid.json'), 'utf8')); return isFwdloopAlive(p.pid, p.procStart) !== true; } catch { return true; }
 });
 /** a draft with one drafter question open (QMARK makes the fake drafter ask) */
