@@ -64,13 +64,17 @@ const FEWER_THAN = /(?<!\b(?:no|not)\s)\b(?:(?:fewer|less)\s+than|under|below)\s
 const OVER = /(?<!\b(?:no|not)\s)\bover\s+(\d+)\b/i;
 
 /** does `text` say N with the word of `re` (one of the strict bound words above)? @param {RegExp} re @param {string} text @param {number} n */
-const saysBound = (re, text, n) => [...String(text).matchAll(new RegExp(re.source, 'gi'))].some((m) => Number(m[1]) === n);
-const saysMoreThan = (/** @type {string} */ text, /** @type {number} */ n) => saysBound(MORE_THAN, text, n) || saysBound(OVER, text, n);
+const saysBound = (re, text, n) => [...String(text).matchAll(re)].some((m) => Number(m[1]) === n);
+// the same three bound words as MORE_THAN / FEWER_THAN / OVER, global, for the every-match reading above
+const MORE_THAN_ALL = /(?<!\b(?:no|not)\s)\bmore\s+than\s+(\d+)\b/gi;
+const FEWER_THAN_ALL = /(?<!\b(?:no|not)\s)\b(?:(?:fewer|less)\s+than|under|below)\s+(\d+)\b/gi;
+const OVER_ALL = /(?<!\b(?:no|not)\s)\bover\s+(\d+)\b/gi;
+const saysMoreThan = (/** @type {string} */ text, /** @type {number} */ n) => saysBound(MORE_THAN_ALL, text, n) || saysBound(OVER_ALL, text, n);
 
 /** M20 am9d: the whole-output word bound a rule's own words stand for: "under / fewer than / below / less than N words" is at most N-1, "more than / over N words" is at least N+1; "at most / no more than / at least / no fewer than N" stay N. @param {string} text @param {number} n @returns {{rule: 'maxWords'|'minWords', value: number}} */
 function wordsCheck(text, n) {
   if (/\b(at least|min(?:imum)?|no fewer than)\b/i.test(text) || MORE_THAN.test(text) || OVER.test(text)) return { rule: 'minWords', value: saysMoreThan(text, n) ? n + 1 : n };
-  return { rule: 'maxWords', value: saysBound(FEWER_THAN, text, n) ? n - 1 : n };
+  return { rule: 'maxWords', value: saysBound(FEWER_THAN_ALL, text, n) ? n - 1 : n };
 }
 
 /** the direction of a list-items rule's wording: 'max', 'min' or null (exact / not said) @param {string} t @returns {'max'|'min'|null} */
@@ -91,7 +95,7 @@ function listBoundNumbers(rule, g) {
 /** the numbers a words rule may carry: the guardrail's word numbers, but a number said with a strict word is its bound: "under N words" carries N-1 (not N: that is the rule's own edge, which fails it), "more than / over N words" carries N+1 @param {string} rule @param {string} g @returns {number[]} */
 function wordBoundNumbers(rule, g) {
   return guardrailWordNumbers(g).map((n) => {
-    if (rule === 'maxWords' && saysBound(FEWER_THAN, g, n)) return n - 1;
+    if (rule === 'maxWords' && saysBound(FEWER_THAN_ALL, g, n)) return n - 1;
     if (rule === 'minWords' && saysMoreThan(g, n)) return n + 1;
     return n;
   });
