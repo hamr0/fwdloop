@@ -1933,7 +1933,8 @@
   function stateWord(state){
     if(state === "pending") return "not started";
     var g = STEP_SIGN[state];
-    return g && signWords[g] ? g + " " + (state === "capped" ? state : signWords[g]) : state;   // `capped` is the server's own word for a cap-halt step (the state value is the word)
+    if(state === "capped") return g + " " + state;   // the state value IS the server's word for a cap-halt step (the table's)
+    return g && signWords[g] ? g + " " + signWords[g] : state;
   }
   // fwdloop's close-class vocabulary (M4a scope item 4): `green` -> "cited"
   // (a mechanical, exact-match close), `softgreen` -> "shape" (a shape/

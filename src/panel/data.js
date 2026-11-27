@@ -744,7 +744,7 @@ function auditStepName(step) {
  * here (unlike the Run tab's map, which also covers never-attempted steps).
  * @param {Array<{verdict:string}>} rows one step's own audit rows, book order
  * `capped` (M20 am9 item 2: the step's own last row is a `cap-halt`; the word is the table's, `endingWord('cap-halt')`).
- * @returns {'done'|'waiting'|'stopped'|'user-stopped'|'capped'}
+ * @returns {string} `done`, `waiting`, `stopped`, `user-stopped`, or the table's word for a cap-halt
  */
 export function deriveStepGroupState(rows) {
   // a Stop's notes (asked / not honoured) say nothing about the step's own state; a step with only notes reads as stopped
@@ -752,7 +752,7 @@ export function deriveStepGroupState(rows) {
   const last = own.length > 0 ? own[own.length - 1] : rows[rows.length - 1];
   if (isWaitingEnding(last.verdict)) return 'waiting';
   if (last.verdict === 'stopped') return 'user-stopped';
-  if (auditSignWord(last.verdict).sign === '■') return /** @type {'capped'} */ (endingWord(last.verdict));
+  if (auditSignWord(last.verdict).sign === '■') return endingWord(last.verdict) ?? 'stopped';
   return isGoodEnding(last.verdict) ? 'done' : 'stopped';
 }
 
