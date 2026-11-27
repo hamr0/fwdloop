@@ -41,6 +41,26 @@ const jobs = [
 ];
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
+// M20 am9d is the fourth deliberate difference: an "under / fewer than / below / less than N words" rule's proposal is `maxWords N-1` in fwd and `maxWords N` in the vendor v0.56.0 copy ("more than / over N words":
+// `minWords N+1` against N). ONE narrow allowance: only the two proposal-value leaf paths below, only for a rule whose own words say it, only by exactly that one. Every other leaf difference still fails.
+const AM9D_PATHS = [/^\.rows\.(\d+)\.can\.proposal\.value$/, /^\.open\.(\d+)\.proposal\.value$/];
+const AM9D_UNDER = /\b(?:fewer than|less than|under|below)\s+(\d+)\s*words?\b/i;
+const AM9D_OVER = /\b(?:more than|over)\s+(\d+)\s*words?\b/i;
+/** every leaf where fwd (a) and the vendor (b) differ and the am9d edge does not explain it @param {any} a @param {any} b @param {string} [at] @returns {string[]} */
+export function unexplained(a, b, at = '', root = a) {
+  if (JSON.stringify(a) === JSON.stringify(b)) return [];
+  if (a && b && typeof a === 'object' && typeof b === 'object') return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => unexplained(a[k], b[k], `${at}.${k}`, root));
+  const m = AM9D_PATHS.map((re) => re.exec(at)).find(Boolean);
+  if (m) {
+    const text = at.startsWith('.rows') ? root.rows[Number(m[1])]?.text : root.open[Number(m[1])]?.ruleText;
+    const under = typeof text === 'string' ? AM9D_UNDER.exec(text) : null;
+    const over = typeof text === 'string' ? AM9D_OVER.exec(text) : null;
+    if (under && b === Number(under[1]) && a === b - 1) return [];
+    if (over && b === Number(over[1]) && a === b + 1) return [];
+  }
+  return [`${at}: ${JSON.stringify(a)} -> ${JSON.stringify(b)}`];
+}
+
 // M19 am6 item 4 is the third deliberate difference: a row holds no copy of words (`after`, `grown`, `oneOf`); the vendor's rows do. The parity compares the rows without them.
 const noCopy = ({ after: _a, grown: _g, oneOf: _o, ...r }) => r;
 
@@ -65,7 +85,7 @@ for (const j of jobs) {
     const a = run(CheckBlock, j);
     const b = run(V.block.CheckBlock, j);
     assert.ok(a.before.rows.length > 0, 'the fixture builds rows (a test that compares two empty lists proves nothing)');
-    assert.deepEqual(a.before, b.before);
+    assert.deepEqual(unexplained(a.before, b.before), [], 'only the am9d edge may differ from the vendor copy');
     assert.deepEqual(ruleCount(a.after.rows), ruleCount(a.before.rows), 'an Agree replaced rules, it added none');
     assert.ok(a.after.rows.every((r) => r.parent === undefined && r.pairWith === undefined), 'no follower row');
     if (j.id === 'csv') assert.deepEqual(a.after, b.after);
@@ -116,4 +136,20 @@ test('B3: a place the look grew to phrases is held by the part, every phrase (M1
   assert.ok(place, 'the fixture has a grown place (so the test can fail)');
   for (const ph of place.phrases) assert.ok(partPhrases.includes(ph), `the part holds ${ph}`);
   assert.ok(b.rows.every((r) => r.grown === undefined && r.oneOf === undefined && r.after === undefined), 'no row holds a copy of the words');
+});
+
+test('parity: the am9d allowance is narrow (it fails a different leaf, a different rule, a value off by two, a rule that does not say under)', () => {
+  const rows = [{ text: 'under 80 words', can: { proposal: { value: 79 } }, state: 'x' }, { text: 'exactly 3 bullets', can: { proposal: { value: 3 } } }, { text: 'at most 80 words', can: { proposal: { value: 80 } } }];
+  const vendor = JSON.parse(JSON.stringify(rows));
+  vendor[0].can.proposal.value = 80;
+  assert.deepEqual(unexplained({ rows }, { rows: vendor }), [], 'the edge itself is allowed');
+  const other = JSON.parse(JSON.stringify(vendor)); other[0].state = 'y';
+  assert.equal(unexplained({ rows }, { rows: other }).length, 1, 'a different leaf');
+  const rule = JSON.parse(JSON.stringify(vendor)); rule[1].can.proposal.value = 4;
+  assert.equal(unexplained({ rows }, { rows: rule }).length, 1, 'a different rule (3 bullets)');
+  const two = JSON.parse(JSON.stringify(vendor)); two[0].can.proposal.value = 81;
+  assert.equal(unexplained({ rows }, { rows: two }).length, 1, 'off by two');
+  const atMost = JSON.parse(JSON.stringify(vendor)); atMost[2].can.proposal.value = 81; rows[2].can.proposal.value = 80;
+  assert.equal(unexplained({ rows }, { rows: atMost }).length, 1, 'at most N has no edge');
+  assert.equal(unexplained({ open: [{ ruleText: 'over 80 words', proposal: { value: 81 } }] }, { open: [{ ruleText: 'over 80 words', proposal: { value: 80 } }] }).length, 0, 'over N is N+1');
 });
