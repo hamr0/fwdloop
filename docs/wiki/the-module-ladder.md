@@ -4865,3 +4865,12 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 1. The red reads: "A step in the plan has nothing to do at one of your lines." and the fix: "Draft again. If you want the run to stop for you at that line, start the line with Ask."
 
 **Done when:** a test pins the new words and is red on today's code; the plain-checks guard tests stay green; the full suite and typecheck are green.
+
+**M20 amendment 9d — SIGNED by hamr 2026-11-27 ("sign m20 am9d."), the text exactly as shown (.claude/scratch/m20-am9d/m20-am9d-sign.md, sha256 3b30d009f685…).**
+
+**M20 amendment 9d — "under N words" is at most N−1, "more than N words" is at least N+1.** Found 2026-11-27 by a $0 check of the parked list (B2 and "more than N words"; F175's note). Today a word rule with "under / fewer than / below / less than N" becomes `maxWords N`, and "more than / over N" becomes `minWords N`, so the rule's own edge passes (src/blockpick.js:164; the suggestion prompt, src/checkpick.js:74, says "under N words … use maxWords N"). Lists already read these words strictly (am8 item 3, src/blockpick.js:160-161). It changes M10 am16's "under 80 words: I propose at most 80 words" to at most 79; every other signed line stands.
+1. **One reading for words, as for lists.** "under / fewer than / below / less than N words" checks `maxWords N−1`; "more than / over N words" checks `minWords N+1`. "at most / no more than / up to N" and "at least / no fewer than N" stay N.
+2. **Both paths.** Code's own reader and the AI suggestion end the same: the prompt says it, and keep-or-drop accepts N−1 / N+1 only for those words, nothing else.
+3. **Old signed jobs keep what they signed.** Only new drafts and revises read it the new way.
+
+**Done when:** a test per word (under, fewer than, below, less than, more than, over, at most, at least) is red on today's code where it changes and green after; an 80-word answer reds under "under 80 words" and an 80-word answer passes "at most 80 words"; a $0 rescan of every saved job lists which rules would change; the full suite and typecheck are green.
