@@ -756,7 +756,7 @@ export function deriveStepGroupState(rows) {
   return auditSignWord(last.verdict, last.class, last.gap).sign === null ? 'noted' : 'stopped';
 }
 
-/** a Stop's notes (asked / not honoured) say nothing about the step's own state; a step with only notes reads as its last row @param {Array<{verdict:string}>} rows */
+/** a Stop's notes (asked / not honoured) say nothing about the step's own state; a step with only notes reads as its last row @param {Array<{verdict:string, class?: string|null, gap?: string|null}>} rows */
 function lastRowOfGroup(rows) {
   const own = rows.filter((r) => !isStopNote(r.verdict));
   return own.length > 0 ? own[own.length - 1] : rows[rows.length - 1];
