@@ -3484,7 +3484,7 @@
     var tr = document.createElement("tr");
     var glyph = r.sign;
     var word = r.word;
-    var isRejectRow = r.class === "hitl" && r.verdict === "red";
+    var isRejectRow = r.class === "hitl" && r.verdict === "red" && r.action === "human";   // the person's redo (the server's `action`); a model's red keeps its gap
     var badgeClass = glyph === "✓" ? "green" : (glyph === "✗" ? "red" : "amber");
     var action = typeof r.action === "string" && r.action.length > 0 ? r.action : r.verdict; // server always sets `action` (deriveAuditAction); this fallback is belt-and-braces only
     // Amendment M4a-3: append this row's own tool tally to the Action cell,

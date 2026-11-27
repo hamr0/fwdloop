@@ -2097,7 +2097,7 @@ describe('index.html — page source', () => {
     assert.doesNotMatch(source, /"verdict "/);
     // M20 am9: the plain words are the server's (the one table, src/books.js), not the page's
     assert.match(auditSignWord('paused').word, /paused for you/);
-    assert.match(auditSignWord('red', 'hitl', 'x').word, /redo by you/);
+    assert.match(auditSignWord('red', 'hitl', 'x', true).word, /redo by you/);
   });
 
   test('fix #4 (replaced, amendment 2 (g)): the legend line under the map is gone; each step shows its own sign and word', () => {

@@ -1,28 +1,30 @@
-M20 am9a snapshot (every Audit row, try mark, run row, group state and heading), before = HEAD 9755b142 src, after = am9a build
-Changed headings: 18 (12 ask-reopened + 6 hitl+red = the F280 groups); changed Run-tab step group states: 6 (stopped -> noted, the hitl+red steps)
-Other differences: 0
+M20 am9b snapshot, before = HEAD src (am9a), after = am9b build
+Differing items by field: {"audit":20,"groupStates":3,"headings":3}
+Audit/Draft rows that are not hitl+red: 0
 
-aging-live-4/run-15 ask: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"reopened by you","cls":"grey"}
-aging-live-4/run-23 ask: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"reopened by you","cls":"grey"}
-am11-a2/run-1 ask: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"reopened by you","cls":"grey"}
-am11-b2/run-1 ask: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"reopened by you","cls":"grey"}
-am29-walk-2/run-3 ask: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"reopened by you","cls":"grey"}
-flights-learn-1/run-1 ask: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"reopened by you","cls":"grey"}
-long-run4/run-2 ask: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"reopened by you","cls":"grey"}
-m10-walk-flights-4/run-1 ask: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"reopened by you","cls":"grey"}
-m10b-expenses/run-1 ask: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"reopened by you","cls":"grey"}
-m14-walk-3/run-1 groupState week_jobs: stopped -> noted
-m14-walk-3/run-1 week_jobs: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"redo by you: a FINISHED round (stopReason=end_turn) returned text instead of the tool twice in a row. Text: \"**3 jobs for this week — from garden notes:**\\n\\n1. Compost bin is full; turn it and start a second one.\\n2. Water butt leaks at the tap; replace the washer.\\n3. The apple tree needs pruning before the frost.\"","cls":"grey"}
-m14-walk-5/run-2 groupState garden_lines: stopped -> noted
-m14-walk-5/run-2 garden_lines: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"redo by you: provider-red: [OpenAIProvider] Service is too busy. We advise users to temporarily switch to alternative LLM API service providers. (request_id: 8dda153e-b455-417b-a420-bb291679e735)","cls":"grey"}
-m14-walk-5/run-3 groupState weekly_jobs: stopped -> noted
-m14-walk-5/run-3 weekly_jobs: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"redo by you: a FINISHED round (stopReason=end_turn) returned text instead of the tool twice in a row. Text: \"3 jobs for this week from your notes:\\n- Prune the apple tree before the frost\\n- Turn the full compost bin and start a second one\\n- Fix the water butt leak at the tap (replace washer)\"","cls":"grey"}
-m20-walk-8b/run-1 groupState summary_reviewed: stopped -> noted
-m20-walk-8b/run-1 summary_reviewed: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"redo by you: add to report, Ben, this is last month report, reply back for any issues, thanks, Amr!","cls":"grey"}
-m20-walk-8b/run-2 groupState summary_review: stopped -> noted
-m20-walk-8b/run-2 summary_review: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"redo by you: redo again","cls":"grey"}
-ticket-triage-4/run-3 ask: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"reopened by you","cls":"grey"}
-walk-am27-1/run-2 ask: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"reopened by you","cls":"grey"}
-walk-am9/run-3 groupState summary_check: stopped -> noted
-walk-am9/run-3 summary_check: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"redo by you: longer","cls":"grey"}
-walk-f201-friendly/run-1 ask: {"sign":"[✗]","word":"failed","cls":"red"} -> {"sign":"none","word":"reopened by you","cls":"grey"}
+m14-walk-1/run-1 audit garden_notes_draft#1 none redo by you: a FINISHED round (stopReaso -> ✗ failed
+m14-walk-1/run-1 audit garden_notes_draft#2 none redo by you: a FINISHED round (stopReaso -> ✗ failed
+m14-walk-3/run-1 audit garden_lines#1 none redo by you: a FINISHED round (stopReaso -> ✗ failed
+m14-walk-3/run-1 audit garden_lines#2 none redo by you: a FINISHED round (stopReaso -> ✗ failed
+m14-walk-3/run-1 audit week_jobs#1 none redo by you: a FINISHED round (stopReaso -> ✗ failed
+m14-walk-3/run-1 audit week_jobs#2 none redo by you: a FINISHED round (stopReaso -> ✗ failed
+m14-walk-3/run-1 audit week_jobs#3 none redo by you: a FINISHED round (stopReaso -> ✗ failed
+m14-walk-3/run-1 audit week_jobs#4 none redo by you: a FINISHED round (stopReaso -> ✗ failed
+m14-walk-3/run-1 groupStates ["week_jobs","noted"] -> ["week_jobs","stopped"]
+m14-walk-3/run-1 headings ["week_jobs",{"sign":"none","word":"redo by you: a FINISHED round (stopReason=end_turn) returned text instead of the tool twice in a row. Text: \"**3 jobs for this week — from garden notes:**\\n\\n1. Compost bin is full; turn it and start a second one.\\n2. Wa
+m14-walk-3-2/run-1 audit garden_lines#1 none redo by you: a FINISHED round (stopReaso -> ✗ failed
+m14-walk-5/run-2 audit garden_lines#1 none redo by you: provider-red: [OpenAIProvid -> ✗ failed
+m14-walk-5/run-2 audit garden_lines#2 none redo by you: provider-red: [OpenAIProvid -> ✗ failed
+m14-walk-5/run-2 audit garden_lines#3 none redo by you: provider-red: [OpenAIProvid -> ✗ failed
+m14-walk-5/run-2 audit garden_lines#4 none redo by you: provider-red: [OpenAIProvid -> ✗ failed
+m14-walk-5/run-2 groupStates ["garden_lines","noted"] -> ["garden_lines","stopped"]
+m14-walk-5/run-2 headings ["garden_lines",{"sign":"none","word":"redo by you: provider-red: [OpenAIProvider] Service is too busy. We advise users to temporarily switch to alternative LLM API service providers. (request_id: 8dda153e-b455-417b-a420-bb291679e735)","cls":"grey"}] -> ["gard
+m14-walk-5/run-3 audit garden_lines#1 none redo by you: a FINISHED round (stopReaso -> ✗ failed
+m14-walk-5/run-3 audit garden_lines#2 none redo by you: a FINISHED round (stopReaso -> ✗ failed
+m14-walk-5/run-3 audit weekly_jobs#1 none redo by you: a FINISHED round (stopReaso -> ✗ failed
+m14-walk-5/run-3 audit weekly_jobs#2 none redo by you: a FINISHED round (stopReaso -> ✗ failed
+m14-walk-5/run-3 audit weekly_jobs#3 none redo by you: a FINISHED round (stopReaso -> ✗ failed
+m14-walk-5/run-3 audit weekly_jobs#4 none redo by you: a FINISHED round (stopReaso -> ✗ failed
+m14-walk-5/run-3 groupStates ["weekly_jobs","noted"] -> ["weekly_jobs","stopped"]
+m14-walk-5/run-3 headings ["weekly_jobs",{"sign":"none","word":"redo by you: a FINISHED round (stopReason=end_turn) returned text instead of the tool twice in a row. Text: \"3 jobs for this week from your notes:\\n- Prune the apple tree before the frost\\n- Turn the full compost bin an
+walk-m17-flights/run-1 audit accepted_shortlist#1 none redo by you: line 4: "text" has number(s -> ✗ failed

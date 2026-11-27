@@ -32,7 +32,7 @@ import { readFlow, readPlan, readRunPlan, readRunJobCopy, listFlowNames, listRun
 import { readFileInside, readdirInside } from '../inside.js';
 import {
   readAudit, readHistory, endRow, readPidRows, readSavedAnswer, processStarted, readRunState, readLog, readHaltRecord, readTriggerRecord, consumedAnswerName, askIdOfConsumedName,
-  endingWord, auditSignWord, isBlockedEnding, isGoodEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools,
+  endingWord, auditSignWord, isAskRow, isBlockedEnding, isGoodEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools,
 } from '../books.js';
 import {
   readAsk, stopPending,
@@ -533,7 +533,7 @@ export function deriveRunModel(auditRows) {
  * @returns {'model call'|'human'|'no model call'}
  */
 export function deriveAuditAction(row) {
-  if (row && Object.prototype.hasOwnProperty.call(row, 'unjudgedCount')) return 'human';
+  if (isAskRow(row)) return 'human';
   if (typeof row?.model === 'string' && row.model.length > 0) return 'model call';
   return 'no model call';
 }
@@ -682,8 +682,8 @@ export function isBlockedVerdict(verdict) {
  * @param {string|null|undefined} closeClass
  * @returns {'✓'|'✗'|'·'|'■'}
  */
-function markForVerdict(verdict, closeClass) {
-  return auditSignWord(verdict, closeClass).mark;
+function markForVerdict(row, closeClass) {
+  return auditSignWord(row.verdict, closeClass, row.gap, isAskRow(row)).mark;
 }
 
 /**
@@ -706,7 +706,7 @@ export function deriveStepTryMarks(closeClass, rows) {
       // No paused row at all is not a shape this step produces in practice
       // (guarded the same way `computeTryCount` already is) — one mark per
       // row rather than hiding that a try happened.
-      return rows.map((r) => markForVerdict(r.verdict, closeClass));
+      return rows.map((r) => markForVerdict(r, closeClass));
     }
     return pausedIdxs.map((idx, i) => {
       // The resolving row is the LAST row before the next `paused` boundary
@@ -719,10 +719,10 @@ export function deriveStepTryMarks(closeClass, rows) {
       const nextPausedIdx = pausedIdxs[i + 1] ?? rows.length;
       const lastIdx = nextPausedIdx - 1;
       if (lastIdx === idx) return '·'; // still paused, no resolution row yet in this run's book
-      return markForVerdict(rows[lastIdx].verdict, closeClass);
+      return markForVerdict(rows[lastIdx], closeClass);
     });
   }
-  return rows.map((r) => markForVerdict(r.verdict, closeClass));
+  return rows.map((r) => markForVerdict(r, closeClass));
 }
 
 /** The name of the one group for audit rows that name no step. */
@@ -753,7 +753,7 @@ export function deriveStepGroupState(rows) {
   if (last.verdict === 'stopped') return 'user-stopped';
   if (auditSignWord(last.verdict).sign === '■') return endingWord(last.verdict) ?? 'stopped';
   if (isGoodEnding(last.verdict)) return 'done';
-  return auditSignWord(last.verdict, last.class, last.gap).sign === null ? 'noted' : 'stopped';
+  return auditSignWord(last.verdict, last.class, last.gap, isAskRow(last)).sign === null ? 'noted' : 'stopped';
 }
 
 /** a Stop's notes (asked / not honoured) say nothing about the step's own state; a step with only notes reads as its last row @param {Array<{verdict:string, class?: string|null, gap?: string|null}>} rows */
@@ -766,7 +766,7 @@ function lastRowOfGroup(rows) {
 export function groupStateText(rows) {
   if (deriveStepGroupState(rows) !== 'noted') return null;
   const last = lastRowOfGroup(rows);
-  return auditSignWord(last.verdict, last.class, last.gap).word;
+  return auditSignWord(last.verdict, last.class, last.gap, isAskRow(last)).word;
 }
 
 /**
@@ -1433,7 +1433,7 @@ function enrichAuditRows(rawRows) {
 
 /** M20 am9 item 1: the sign and the word the page shows for a row (`sign` null = none), from the one table (src/books.js `auditSignWord`); the page derives neither. @param {{verdict: unknown, class?: string|null, gap?: string|null}} row */
 function signWordOf(row) {
-  const { sign, word } = auditSignWord(row.verdict, row.class, row.gap);
+  const { sign, word } = auditSignWord(row.verdict, row.class, row.gap, isAskRow(row));
   return { sign, word };
 }
 

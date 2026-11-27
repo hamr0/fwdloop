@@ -458,14 +458,20 @@ export function endingWord(w) {
 }
 
 /**
- * M20 am9: the ONE owner of an Audit row's sign, word and try mark. `closeClass` and `gap` are its inputs: a `red` on a `hitl` step is the human's own redo,
- * no sign, "redo by you: <gap>" (mark ✗). A verdict that is not a string reads "unknown" ✗; a verdict with no `audit` column (a run-only ending, or a word the table
+ * M20 am9b: was this Audit row written by the Ask's answer path (the person's own paused, accept, redo, rerun, refused rows)? The runner gives that path's rows, and no other, `unjudgedCount` (F281: 41 hitl+red rows, 0 mismatches).
+ * @param {any} row
+ */
+export const isAskRow = (row) => row !== null && typeof row === 'object' && Object.hasOwn(row, 'unjudgedCount');
+
+/**
+ * M20 am9 / am9b: the ONE owner of an Audit row's sign, word and try mark. `closeClass`, `gap` and `human` (the row is the Ask's own, `isAskRow`) are its inputs: a `red` on a
+ * `hitl` step that the person wrote is their redo, no sign, "redo by you: <gap>" (mark ✗); the same red written by a model is a plain red, failed ✗. A verdict that is not a string reads "unknown" ✗; a verdict with no `audit` column (a run-only ending, or a word the table
  * does not hold) reads failed ✗, as the page always drew it.
- * @param {unknown} verdict @param {string|null|undefined} [closeClass] @param {string|null|undefined} [gap]
+ * @param {unknown} verdict @param {string|null|undefined} [closeClass] @param {string|null|undefined} [gap] @param {boolean} [human]
  * @returns {{sign: '✓'|'✗'|'■'|null, word: string, mark: '✓'|'✗'|'·'|'■'}}
  */
-export function auditSignWord(verdict, closeClass, gap) {
-  if (closeClass === 'hitl' && verdict === 'red') return { sign: null, word: `redo by you${gap ? `: ${gap}` : ''}`, mark: '✗' };
+export function auditSignWord(verdict, closeClass, gap, human = false) {
+  if (closeClass === 'hitl' && verdict === 'red' && human) return { sign: null, word: `redo by you${gap ? `: ${gap}` : ''}`, mark: '✗' };
   if (typeof verdict !== 'string') return { sign: '✗', word: 'unknown', mark: '✗' };
   const col = Object.hasOwn(ENDINGS, verdict) ? /** @type {any} */ (ENDINGS)[verdict].audit : undefined;
   return col ?? { sign: '✗', word: 'failed', mark: '✗' };
