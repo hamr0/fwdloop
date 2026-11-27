@@ -122,6 +122,8 @@ for (const width of [1280, 390, 320]) {
     assert.equal(wordStyle.rowText, 'passed');
     assert.deepEqual(wordStyle.head, wordStyle.row, 'the word checks matches the rows\' passed in size, color, weight');
     // hamr ask: every passed state word in an Audit group header (step groups, the run summary row) is the same as the word "checks": size, weight, color; the [\u2713] sign keeps its green
+    // the group headers read "passed" only once the run has ended; wait for that instead of reading whatever state the page is in
+    assert.ok(await chrome.waitFor('Array.from(document.querySelectorAll("[data-testid=audit-group-state]")).some(function(e){ return /passed/.test(e.textContent); })', 20000), 'a group header reads passed');
     const grp = await chrome.ev('(function(){ var c = getComputedStyle(document.querySelector("[data-testid=audit-checks-toggle] b:not(.st-word)")); var out = {checks: [c.fontSize, c.color, c.fontWeight], groups: []}; document.querySelectorAll("[data-testid=audit-group-state]").forEach(function(e){ var s = getComputedStyle(e), g = e.querySelector(".audit-sign-glyph"); out.groups.push({text: e.textContent, cls: e.className, style: [s.fontSize, s.color, s.fontWeight], glyph: g ? getComputedStyle(g).color : null}); }); out.green = getComputedStyle(document.documentElement).getPropertyValue("--green"); return out; })()');
     console.log(`# group passed word ${width}px ${JSON.stringify(grp)}`);
     const passedGroups = grp.groups.filter((g) => /passed/.test(g.text));
@@ -178,7 +180,6 @@ test('browser: the Audit group words carry their sign when the audit reply lands
   await chrome.ev('document.getElementById("tab-audit").click()');
   assert.ok(await chrome.waitFor('!!document.querySelector("#audit-groups [data-testid=audit-group-state]")', 20000), 'the audit groups are painted');
   assert.ok(await chrome.waitFor('!document.getElementById("run-content").hidden', 20000), 'the run detail painted');
-  await new Promise((r) => setTimeout(r, 3500));   // past the held detail and at least one poll
   const groups = await chrome.ev('Array.from(document.querySelectorAll("[data-testid=audit-group-state]")).map(function(e){ return {text: e.textContent, cls: e.className}; })');
   const passed = groups.filter((g) => /passed/.test(g.text) && /audit-passed-word/.test(g.cls));
   assert.ok(passed.length >= 1, JSON.stringify(groups));

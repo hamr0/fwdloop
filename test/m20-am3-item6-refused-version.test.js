@@ -2,7 +2,7 @@
 // run's parser refuses shows as that refusal, never as a signed row. $0, mkdtemp fixtures.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { getDraftBlock } from '../src/panel/data.js';
@@ -17,15 +17,26 @@ test('item 6: a version the parser refuses shows as its refusal, not as a signed
     assert.equal(w.ok, true);
     // version 1: a torn file the parser refuses
     writeFileSync(path.join(dir, valuesFileName(1)), '{"version": 1, "flow"');
+    // version 2: a well-formed file edited by hand after it was signed (the cap changed), so its hash no longer matches
+    const v2 = { flow: 'f', flowSignatureHash: 'sig', runId: 'run-1', version: 2, values };
+    assert.equal(writeRunValues(dir, { ...v2, hash: valuesHash(v2), signedBy: 'you', at: '2026-11-27T00:00:01.000Z' }).ok, true);
+    const v2file = path.join(dir, valuesFileName(2));
+    const edited = JSON.parse(readFileSync(v2file, 'utf8'));
+    edited.values.capUsd = 99;
+    writeFileSync(v2file, `${JSON.stringify(edited)}\n`);
     const listed = listRunValues(dir);
     assert.equal(listed[0].ok, true);
     assert.equal(listed[1].ok, false);
+    assert.equal(listed[2].ok, false);
     const red = listed[1].red;
     assert.match(red, /^signed values: signed-values-r1\.json is not valid JSON/);
+    const red2 = listed[2].red;
+    assert.match(red2, /hash/, 'the hand-edited version is refused for its hash');
 
     let rows;
     assert.doesNotThrow(() => { rows = getDraftBlock(dir, dir).rows; }, 'the Audit list reads a refused version without reading its record');
     assert.ok(rows.some((r) => r.action === red), `the refused version shows as its refusal; rows: ${JSON.stringify(rows.map((r) => r.action))}`);
+    assert.ok(rows.some((r) => r.action === red2), 'the hand-edited version shows as its refusal');
     assert.equal(rows.filter((r) => r.action === 'Sign & resume (you)').length, 0, 'the refused version never reads Sign & resume');
     assert.equal(rows.filter((r) => r.action === 'Sign & run (you)').length, 1, 'the good version still shows signed');
   } finally { rmSync(dir, { recursive: true, force: true }); }
