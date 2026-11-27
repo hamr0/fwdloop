@@ -72,7 +72,7 @@ for (const width of [1280, 390, 320]) {
   });
 }
 
-test('Draft with an MCP nobody has checked is refused on the MCP field with the one sentence; nothing is drafted', { skip: SKIP && 'no browser' }, async (t) => {
+test('Draft with an MCP nobody has checked is refused under the Draft button with the one sentence; nothing is drafted', { skip: SKIP && 'no browser' }, async (t) => {
   const o = await open(1280);
   if (!o) { t.skip('no chromium installed'); return; }
   const c = o.chrome;
@@ -85,6 +85,8 @@ test('Draft with an MCP nobody has checked is refused on the MCP field with the 
   await set('jf-cap-money', '0.25');
   assert.ok(await c.waitFor('document.getElementById("chat-main-btn").disabled === false'));
   await c.ev('document.getElementById("chat-main-btn").click()');
-  assert.ok(await c.waitFor('document.getElementById("jf-err-mcp").textContent.indexOf("press check tools in Settings > MCP first") !== -1'), 'the refusal sits under the MCP field');
+  // M20 am9e: an MCP refusal shows under the Draft button (the box-less line), not under the MCP field
+  assert.ok(await c.waitFor('document.getElementById("chat-draft-refusal").textContent.indexOf("press check tools in Settings > MCP first") !== -1'), 'the refusal sits under the Draft button');
+  assert.equal(await c.ev('document.getElementById("jf-err-mcp").textContent'), '', 'nothing under the MCP field');
   assert.deepEqual(o.w.starts(), []);
 });

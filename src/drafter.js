@@ -417,8 +417,8 @@ export async function draft({
   const ticketSources = flowType === 'tickets' ? ticketSourcesOf(arbiter.sources) : [];
   const servers = flowType === 'plain' ? [] : (mcpServers ?? userMcpServers());
   const flowReds = ticketReds({ flowType, ticketSources, pick: mcp, servers });
-  // M19 am14b: the Tickets list address is an Inputs line; every other flow red is about the picked MCP
-  if (flowReds.length) return fail(flowReds, { box: flowType === 'tickets' && ticketSources.length === 0 ? 'inputs' : 'mcp' });
+  // M19 am14b: the Tickets list address is an Inputs line; M20 am9e: every other flow red is about the picked MCP and sits under the Draft button (no box)
+  if (flowReds.length) return fail(flowReds, flowType === 'tickets' && ticketSources.length === 0 ? { box: 'inputs' } : {});
 
   let { provider, rates, modelId } = { provider: injected, rates: injectedRates, modelId: injectedModelId };
   let prices = null; // the one price lookup's result (live provider only); the cap check below uses the SAME price
