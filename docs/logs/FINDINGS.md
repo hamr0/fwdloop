@@ -10467,3 +10467,32 @@ Practice drafts on hamr's panel (job walk-m20-flights-eur3, draft d-00mx02ovg2-0
 - INCONCLUSIVE: a provider red (provider-red or pricing-red) on more than 2 samples, or the harness stops before 16 graded samples. No verdict; re-run note under a new tag.
 **Not run:** the full suite, any other step, any retry.
 **Result.** TBD.
+
+### F284 RESULT (2026-11-28, $0.184, tag f284-1)
+
+**FAIL on the letter.** Bar 1 met: B passed try 1 on 2 of 8 vs A 0 of 8. Bar 2 failed: B mean $0.012850 per sample vs A $0.010185, limit $0.011204 (A x 1.10). 16 graded, 0 provider reds. Raw rows: `.claude/scratch/m20-am9i/poc-f284-1.jsonl`.
+
+| input | arm | sample | try 1 | numbers flagged | usd |
+|---|---|---|---|---|---|
+| eur2 | A | 1 | fail | 19 (2026 1 3 10 39 5 7 35 52 50 12 16 66 110 45 94 05 83 481) | 0.013307 |
+| eur2 | B | 1 | pass | 0 | 0.012611 |
+| eur3 | A | 1 | fail | 10 (2026 1 46 96 24 52 111 64 108 12) | 0.012627 |
+| eur3 | B | 1 | fail | 11 (46 96 52 111 64 108 6 50 94 9 55) | 0.012873 |
+| eur2 | A | 2 | fail | 5 (2026 96 24 1 39) | 0.012544 |
+| eur2 | B | 2 | fail | 2 (1 3) | 0.013499 |
+| eur3 | A | 2 | fail | 9 (2026 46 1 96 24 52 111 64 108) | 0.012526 |
+| eur3 | B | 2 | fail | 8 (1 46 96 24 52 111 64 108) | 0.012583 |
+| eur2 | A | 3 | fail | 2 (1 3) | 0.002213 |
+| eur2 | B | 3 | pass | 0 | 0.012605 |
+| eur3 | A | 3 | fail | 6 (2026 1 46 96 24 12) | 0.012260 |
+| eur3 | B | 3 | fail | 2 (46 96) | 0.012331 |
+| eur2 | A | 4 | fail | 9 (1 96 24 94 3 108 14 39 10) | 0.013620 |
+| eur2 | B | 4 | fail | 2 (22 39) | 0.013508 |
+| eur3 | A | 4 | fail | 8 (1 46 96 52 111 3 64 108) | 0.002385 |
+| eur3 | B | 4 | fail | 8 (1 46 96 52 111 3 64 108) | 0.012788 |
+
+- Two A samples cost about $0.002 (short runs, 1-2 rounds); that pulled A's mean down and is part of why bar 2 failed.
+- B's failing samples flag page numbers (46, 96, 52, 111, 64, 108: other flights' prices and CO2), so the told rule does not stop the step reading the page.
+- The live retry on eur3 run-1 cost $0.113 (18 reads, thinking on), not the $0.01-0.08 first estimated.
+- M20 am9i is withdrawn by hamr 2026-11-28; code reverted (c3e04356).
+- Next: why line 4 is granted `read` at all (its input is handed in `reads`; src/primitives.js:356 read scope = run dir + each frozen input's dir), checked at $0.
