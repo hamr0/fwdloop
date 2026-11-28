@@ -4924,3 +4924,12 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 4. **Nothing is lost.** Every look drop is said exactly once.
 
 **Done when:** a test on the F238 draft is red on today's code and green after, with one row and its reason; a $0 replay of every saved draft shows every look drop said exactly once and 0 drops lost; every snapshot or fixture diff is listed line by line for hamr before any re-baseline; the full suite and typecheck are green; a practice draft on the euro flights job shows each line 2 drop once, with its reason.
+
+**M20 am9h — Built after signing — not signed text.**
+- Commits ffb2d8a1 and e51f7141. In src/blockassemble.js a look fact row with lookWhy writes `line N: "<name>" — <lookWhy>`, and every look drop not told by a row is pushed once, tagged default.
+- In src/drafter.js the look's page lines leave the shown list when a block exists; sheet-line lines stay. The look lines still reach pageInfoLines, the look-asks early return and the initial extras.
+- Commit 9b07e519 is a test fix.
+- The card's own Not checked row names `fact "<name>"` with the look's sentence as its reason, by agent.
+- Replay: 36/36 said once, 0 lost. Full suite 5533 pass, 0 fail.
+- Practice draft results as in F238 RESULT (docs/logs/FINDINGS.md).
+- loop told FYI 2026-11-28.

@@ -10444,3 +10444,12 @@ Draft d-00mwzjk4zr-2cce ($0.0157, 7 rounds): line 2 `[you] under $150` is Not ch
 Run-1 outcome complete, $0.138 (history.jsonl). Line 2 green on try 1, both Asks reached, hamr accepted. Line 4 red once on its default "every number in a quote" check, then green on try 2 (existing behaviour, unrelated).
 Full suite at e7f15ffb: 5530 pass, 0 fail, 6 skipped.
 am9g's Done-when items are all met: test red then green, dollar guard test, walk, suite and typecheck, loop told FYI 2026-11-27.
+
+## F238 RESULT after M20 am9h (2026-11-27/28)
+Cause: two writers said the same look drop. The page look lines (src/pagelook.js:78) are merged into the shown list at src/drafter.js:1125-1130. The check block's `!` row (src/checkblock.js:356, src/blockassemble.js:122) says it again. The earlier 0-pairs scan missed them because the two lines never match as text.
+Rescan of 268 drafts: 2 pairs (d-00mwzjk4zr-2cce, d-00mwrqiyzk-12f5).
+Replay of 64 drafts with page-look.json: 36 drops. 12 were said twice before, 36 are said once after, 0 lost (.claude/scratch/f238/am9h-replay.txt).
+bareloop v0.64.0 has the same two writers and hides one (shownNotChecked, src/authorflow.js:2067).
+Fix built as M20 am9h (ffb2d8a1, e51f7141, 9b07e519).
+New test test/m20-am9h-one-writer.test.js: 1/3 on the old src (the refused-draft guard is green both ways), 3/3 on the new. Targeted 280/280. No snapshot changed. Full suite at 9b07e519: 5533 pass, 0 fail, 6 skipped.
+Practice drafts on hamr's panel (job walk-m20-flights-eur3, draft d-00mx02ovg2-06f4): the first draft got a short Google page with no results (3,501 bytes), so it is inconclusive for this drop kind. The redraft (draft-1, 27,944 bytes) showed line 2 Not checked once each: `[you] under $150 — the amount in your rule is in another currency…` and `[agent] Rome airport — "Rome" is on the page but in none of its results, so it is not checked.` That is a phrase-no-result drop with no rule, the F238 kind. No bare `fact "…"` row. Spend about $0.03 (both drafts). Not signed.
