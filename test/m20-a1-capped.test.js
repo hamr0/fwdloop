@@ -44,12 +44,12 @@ async function capHalted(tag) {
 }
 const rowOf = (w) => listRuns({ root: w.root, catalogue: CAT }).find((x) => x.runId === 'run-1');
 
-test('a cap-halt that cannot be resumed wears [■] "capped"; a resumable one keeps "stopped"', async () => {
+test('a cap-halt wears [■] "capped", resumable or not (M20 am9); a resumable one says why and what to do"', async () => {
   const w = await capHalted('a');
   try {
     const live = rowOf(w);
     assert.equal(live.glyph, '[■]');
-    assert.equal(live.word, 'stopped', 'resumable: today\'s words');
+    assert.equal(live.word, 'capped', 'resumable: M20 am9 item 2');
     assert.equal(live.controls.canResume, true);
     rmSync(path.join(w.runDir, 'halt.json'));
     const gone = rowOf(w);
@@ -64,12 +64,10 @@ test('a cap-halt that cannot be resumed wears [■] "capped"; a resumable one ke
 });
 
 test('the word comes from the ENDINGS table by ending; no label string decides the sign', () => {
-  assert.equal(endingWord('cap-halt'), 'stopped');
-  assert.equal(endingWord('cap-halt', false), 'capped');
-  assert.equal(endingWord('stopped', false), 'stopped', 'only a cap-halt has a word of its own when it cannot be continued');
+  assert.equal(endingWord('cap-halt'), 'capped');
+  assert.equal(endingWord('stopped'), 'stopped');
   assert.equal(signParts('[■]', 'capped').word, 'stopped', 'the label "capped" alone says nothing: the ending decides');
-  assert.equal(signParts('[■]', 'x', false, { outcome: 'cap-halt', resumable: false }).word, 'capped');
-  assert.equal(signParts('[■]', 'x', false, { outcome: 'cap-halt', resumable: true }).word, 'stopped');
+  assert.equal(signParts('[■]', 'x', false, { outcome: 'cap-halt' }).word, 'capped');
   assert.doesNotMatch(signParts.toString(), /label\s*===\s*['"`]/, 'signParts compares no label to a string');
   assert.doesNotMatch(readFileSync(path.join(HERE, '..', 'src', 'panel', 'data.js'), 'utf8'), /CAPPED_WORD|['"]capped['"]/, 'no spelling of the word outside the table');
 });

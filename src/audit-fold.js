@@ -2,7 +2,7 @@
 // (audit.jsonl's try rows + the three diaries in src/diary.js). Nothing here calls a model ($0 replay), and the page only draws what this returns,
 // so the Audit rows, the summary and the cards can only agree. A run from before am29 has no diaries: no fold, `—` on the new lines, nothing made up.
 import { readCalls, readTools, readChecks, newestChecksOf } from './diary.js';
-import { isStopNote, isHumanNo } from './books.js';
+import { isStopNote, isHumanNo, isAskRow } from './books.js';
 
 /** A Stop's notes are not tries: the asked/not-honoured rows, and a `stopped` row that cut no try (no attempt number). @param {any} r */
 export function isTryRow(r) {
@@ -69,7 +69,7 @@ function answerShort(r) {
  */
 export function deriveFold(group, d, info = {}) {
   const step = group.rows[0]?.step ?? null;
-  const human = group.rows.some((r) => Object.prototype.hasOwnProperty.call(r, 'unjudgedCount'));
+  const human = group.rows.some(isAskRow);
   const calls = d.calls.filter((r) => r.step === step);
   const tools = d.tools.filter((r) => r.step === step);
   const checkRows = d.checks.filter((r) => r.step === step);

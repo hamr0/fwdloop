@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { isFwdloopAlive } from '../src/liveness.js';
-import { JOB, killChildrenAfter, until, world } from './m4e-world.mjs';
+import { JOB, killChildrenAfter, untilDraft, world } from './m4e-world.mjs';
 
 killChildrenAfter();
 const QJOB = JOB.replace('Read my resume,', 'Read my resume QMARK,');
@@ -12,8 +12,8 @@ const Q12 = JSON.stringify([{ line: 1, question: 'Which resume do you mean?' }, 
 const A2 = 'Count every word except the headings';
 const A1 = 'ANSMARK use the resume in my inputs, not an old one';
 const state = async (w, id) => (await w.get(`/api/author/${id}`)).json();
-const settleOn = (w, id, phases) => until(async () => { const j = await state(w, id); return phases.includes(j?.phase) ? j : null; });
-const childGone = (w, id) => until(() => {
+const settleOn = (w, id, phases) => untilDraft(w.dir, id, async () => { const j = await state(w, id); return phases.includes(j?.phase) ? j : null; });
+const childGone = (w, id) => untilDraft(w.dir, id, () => {
   try { const p = JSON.parse(readFileSync(path.join(w.dir(id), 'pid.json'), 'utf8')); return isFwdloopAlive(p.pid, p.procStart) !== true; } catch { return true; }
 });
 

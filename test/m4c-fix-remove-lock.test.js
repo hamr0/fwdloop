@@ -16,6 +16,7 @@ import { loadCatalogue } from '../src/catalogue.js';
 import { answerAsk } from '../src/ask.js';
 import { createPanelServer } from '../src/panel/server.js';
 import { removeOldLock } from '../src/panel/lock.js';
+import { auditSignWord } from '../src/books.js';
 import { getRunAudit, getRunAsks } from '../src/panel/data.js';
 import { remember, cookieHeader } from '../scripts/panel-fixtures/panel-auth.mjs';
 import { spawnHolder } from './fixtures/lock-holder.mjs';
@@ -222,9 +223,10 @@ test('(h) the page: "Remove the old lock" only for a lock with no holder, one co
   assert.match(PAGE, /postJSON\("\/api\/remove-lock"/);
   assert.doesNotMatch(PAGE, /Remove this file by hand/);
   assert.match(PAGE, /"lock-has-holder": "Something is working on this run now/);
-  assert.match(PAGE, /verdict === "lock-removed"\) return "old lock removed by you"/);
+  // M20 am9: the word is the server's (the one table, src/books.js), not the page's
+  assert.equal(auditSignWord('lock-removed').word, 'old lock removed by you');
   // a lock-removed row is neutral, like ask-reopened: no pass/fail glyph
-  assert.match(PAGE, /verdict === "ask-reopened" \|\| verdict === "lock-removed"\) return null;/);
+  assert.equal(auditSignWord('lock-removed').sign, null);
   // the stuck run with a lockless-holder asks for this button; a plain stuck run asks for Continue
   const run = savedAnswerRun('ask-tab');
   writeFileSync(run.lock, '');

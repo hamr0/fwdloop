@@ -197,7 +197,7 @@ test('am4: a cap-halted run that has its halt record reads [■] stopped (resuma
   assert.equal(halted.outcome, 'cap-halt', halted.red);
   const d = getRunDetail({ root: w2.root, flow: 'small', runId: 'run-1', catalogue: CAT });
   assert.equal(d.glyph, '[■]');
-  assert.equal(d.word, 'stopped');
+  assert.equal(d.word, 'capped');
   assert.equal(d.controls.canResume, true);
   assert.equal(d.controls.resumeOutcome, 'cap-halt');
   // the same run as an old one: remove the record -> failed, no Resume

@@ -22,6 +22,7 @@ import { REASON } from './reasons.js';
 import { KEPT_WORDS } from './pickrecord.js';
 import { tagOf } from './checkwords.js';
 import { lineRules } from './pagebits.js';
+import { dropRows, dropLine } from './pagedropwords.js';
 import { isListedNotChecked, notCheckedItem, ruleTextOf } from './checkrows.js';
 import { isRec } from './isrec.js';
 
@@ -123,10 +124,20 @@ export function assembleFromBlock({ declaration, block, lines, lineSet, askLines
     const own = block.rows.find((x) => x.key === r.key);
     if (own?.hidden) return null;
     // the reason is the signed row's own `reason` (src/checkblock.js REASON, the one table); M10 am17 (6): `kept` words
-    const line = notCheckedItem(r, ruleTextOf(lines, r) ?? own?.text, own ? (own.name ? [own.name] : own.words) : undefined, own?.keptFromLast === true);
+    // M20 am9h (F238): a fact row the page look dropped tells its own drop, in the words of the look's line (this block is the one writer of it)
+    const line = own && own.kind === 'fact' && own.from === 'look' && own.lookWhy
+      ? `line ${own.line}: "${own.name}" \u2014 ${own.lookWhy}`
+      : notCheckedItem(r, ruleTextOf(lines, r) ?? own?.text, own ? (own.name ? [own.name] : own.words) : undefined, own?.keptFromLast === true);
     if (tagOf(r.by) !== '') notCheckedBy[line] = r.by;
     return line;
   }).filter((x) => x !== null);
+  // M20 am9h (F238): every drop of the page look is said once, here: a row above already tells it, else it is a line of its own (a note about a word, or a fact whose rule is checked by another)
+  for (const row of dropRows(block.look?.dropped ?? [])) {
+    const line = dropLine(row, lines, lineRules);
+    if (notChecked.includes(line)) continue;
+    notChecked.push(line);
+    notCheckedBy[line] = 'default';
+  }
   for (const l of lines) {
     if (!askLines.has(l.n) || typeof l.guardrail !== 'string') continue;
     for (const rule of lineRules({ rule: l.guardrail })) {

@@ -392,6 +392,8 @@
   .map-chip.s-stopped{border-color:var(--red);} .map-chip.s-stopped .chip-state{color:var(--red);}
   .map-chip.s-waiting{border-color:var(--amber);} .map-chip.s-waiting .chip-state{color:#b8860b;}
   .map-chip.s-user-stopped{border-color:var(--grey-dot);} .map-chip.s-user-stopped .chip-state{color:var(--grey-dot);}
+  .map-chip.s-capped{border-color:var(--grey-dot);} .map-chip.s-capped .chip-state{color:var(--grey-dot);}
+  .map-chip.s-noted{border-color:var(--grey-dot);} .map-chip.s-noted .chip-state{color:var(--grey-dot);}
   .map-chip .chip-retry{font-size:10px;color:var(--text-faint);}
   .map-chip.retry{border-style:dashed;}   /* borrowed-from: bareloop src/panel/index.html@9edb3e1 */
 
@@ -1277,7 +1279,6 @@
                 <label for="jf-mcp">MCP</label>
                 <select id="jf-mcp" data-testid="jf-mcp" aria-label="MCP"></select>
                 <div class="hint"><a class="link" id="jf-mcp-manage" data-testid="jf-mcp-manage" href="#">manage in Settings &gt; MCP</a></div>
-                <div class="jf-err" id="jf-err-mcp" data-testid="jf-err-mcp"></div>
               </div>
               <div class="field" id="jf-sched-field" data-testid="jf-sched-field">
                 <label for="jf-sched">Schedule</label>
@@ -1928,10 +1929,12 @@
   // M4c-fix amendment 2 (g): a step's own sign + word come from the SAME one table the run rows use (the server's
   // SIGN_WORDS, sent on the run detail as `signWords`); the page keeps no table of its own. Not started: no sign.
   var signWords = {};
-  var STEP_SIGN = { done: "[\u2713]", stopped: "[\u2717]", waiting: "[\u00b7]", "user-stopped": "[\u25a0]" };
-  function stateWord(state){
+  var STEP_SIGN = { done: "[\u2713]", stopped: "[\u2717]", waiting: "[\u00b7]", "user-stopped": "[\u25a0]", capped: "[\u25a0]" };
+  function stateWord(state, text){
     if(state === "pending") return "not started";
+    if(state === "noted") return text || state;   // M20 am9a: no sign; the server's word for the last row (the owner's)
     var g = STEP_SIGN[state];
+    if(state === "capped") return g + " " + state;   // the state value IS the server's word for a cap-halt step (the table's)
     return g && signWords[g] ? g + " " + signWords[g] : state;
   }
   // fwdloop's close-class vocabulary (M4a scope item 4): `green` -> "cited"
@@ -1973,47 +1976,8 @@
     bits.push("cache-read " + (typeof spendSummary.cacheReadTokens === "number" ? spendSummary.cacheReadTokens : "unknown"));
     return bits.join(" &middot; ");
   }
-  // An attempt's real verdict vocabulary is wider than green/hitl/not-done
-  // (src/runner.js also writes `paused`, `refused`, `ask-timeout`,
-  // `ask-expired`, `red`, `crash`-like stops) — and the scope forbids
-  // rendering the raw words green/red/softgreen anywhere (coordinator's
-  // browser-walk fix #2). `verdictWord`/`verdictGlyph` are the ONE place
-  // that turns a verdict (plus the step's own close class, for telling a
-  // human's redo apart from a mechanical red) into plain words and a
-  // pass/fail glyph — used by the step cards, the map's inline attempt
-  // text, and the flat Audit table alike, so they can never say something
-  // different for the same row.
-  //  - `paused`/`refused`/an ask timeout/expiry are NOT failures (fix #3) —
-  //    no ✗, a plain word instead.
-  //  - a `red` verdict on a `hitl`-classed step is the human's own redo
-  //    (src/runner.js's redo path), not a mechanical stop — "redo by
-  //    you: <reason>", never "verdict red" / a fail glyph (fix #3).
-  function verdictWord(verdict, closeClass, gap){
-    if(closeClass === "hitl" && verdict === "red") return "redo by you" + (gap ? ": " + gap : "");
-    if(verdict === "paused") return "paused for you";
-    if(verdict === "refused") return "refused — no reason given";
-    if(verdict === "ask-timeout" || verdict === "ask-expired") return "expired waiting for you";
-    if(verdict === "ask-reopened") return "reopened by you";
-    if(verdict === "lock-removed") return "old lock removed by you";
-    if(verdict === "stop-asked") return "stop asked by you";
-    if(verdict === "stopped") return "stopped by you";
-    if(verdict === "stop-not-honoured") return "stop not honoured";
-    if(verdict === "green") return "passed";
-    if(verdict === "hitl") return "human check";
-    if(verdict === "not-done") return "not done";
-    if(typeof verdict !== "string") return "unknown";
-    return "failed"; // red (non-hitl), crash-like, cap-halt, pricing/provider-red, unparseable, ...
-  }
-  function verdictPassed(verdict){ return verdict === "green" || verdict === "hitl"; }
-  // `null` — no glyph at all — for a verdict that is neither a pass nor a
-  // fail (paused/refused/expired/a human redo); a bare attempt glyph
-  // would misread a pause as a failure (fix #3).
-  function verdictGlyph(verdict, closeClass){
-    if(closeClass === "hitl" && verdict === "red") return null;
-    if(verdict === "paused" || verdict === "refused" || verdict === "ask-timeout" || verdict === "ask-expired" || verdict === "ask-reopened" || verdict === "lock-removed") return null;
-    if(verdict === "stop-asked" || verdict === "stopped" || verdict === "stop-not-honoured") return null; // amendment 7 item 8: a Stop is neither a pass nor a failure
-    return verdictPassed(verdict) ? "✓" : "✗";
-  }
+  // M20 am9: the page derives no word or sign from a verdict. The server hands every Audit row its `sign` (null = none) and `word`, and every try its mark,
+  // from the one table (src/books.js ENDINGS, `auditSignWord`): the step cards, the map's attempt text and the flat Audit table all draw those fields.
   // The run-row glyph strings src/panel/data.js's computeGlyph emits are
   // already bracketed ("[✓]", "[✗]", "[·]", "[▶]", "[?]") — this only ever picks a
   // CSS color class off them, never re-derives the glyph itself.
@@ -2090,7 +2054,7 @@
         toolsTotal: s.toolsTotal || null, toolsWhy: s.toolsWhy || null, ungranted: s.ungranted || [],
         stoppedReason: s.stoppedReason || null,
         who: s.who || null, newLine: typeof s.newLine === "string" ? s.newLine : "\u2014", lastAnswerAt: s.lastAnswerAt || null,
-        state: s.groupState || "pending",   // the server's one decider (deriveStepGroupState); no group = no row yet = not started
+        stateText: s.groupText || null, state: s.groupState || "pending",   // the server's one decider (deriveStepGroupState); no group = no row yet = not started
       };
     });
   }
@@ -2103,7 +2067,7 @@
       var tries = boxRetryTry(s);
       var cls = "map-chip s-" + String(s.state).replace(/[^a-z-]/g, "") + (tries ? " retry" : "");
       var name = escapeXml(stepTitleText(idx, s));
-      var state = escapeXml(s.noRecord ? "no draft record" : stateWord(s.state));
+      var state = escapeXml(s.noRecord ? "no draft record" : stateWord(s.state, s.stateText));
       // hamr review #4: each box is a clickable button tagged with the step's own `emits` id — the click listener that
       // jumps to the Audit tab's matching group is wired AFTER insertion (wireMapClicks), never inline here.
       var chip = '<button type="button" class="' + cls + ' map-step" data-emits="' + escapeXml(s.emits) + '"' + (tries ? ' data-retry="' + tries + '"' : '') +
@@ -3366,7 +3330,7 @@
     var stateBadge = document.createElement("span");
     stateBadge.className = "badge " + auditStateClass(box.state) + (STEP_SIGN[box.state] ? " sign-badge" : "");
     stateBadge.setAttribute("data-testid", "step-card-state-" + idx);
-    stateBadge.textContent = stateWord(box.state);
+    stateBadge.textContent = stateWord(box.state, box.stateText);
     head.appendChild(stateBadge);
     var closeBadge = document.createElement("span");
     closeBadge.className = "badge cyan";
@@ -3517,9 +3481,9 @@
   function auditThinkingHtml(r){ return typeof r.thinkingPhrase === "string" && r.thinkingPhrase.length > 0 ? " \u00b7 " + escapeXml(r.thinkingPhrase) : ""; }
   function buildAuditRowEl(r, includeStep){
     var tr = document.createElement("tr");
-    var glyph = verdictGlyph(r.verdict, r.class);
-    var word = verdictWord(r.verdict, r.class, r.gap);
-    var isRejectRow = r.class === "hitl" && r.verdict === "red";
+    var glyph = r.sign;
+    var word = r.word;
+    var isRejectRow = r.class === "hitl" && r.verdict === "red" && r.action === "human";   // the person's redo (the server's `action`); a model's red keeps its gap
     var badgeClass = glyph === "✓" ? "green" : (glyph === "✗" ? "red" : "amber");
     var action = typeof r.action === "string" && r.action.length > 0 ? r.action : r.verdict; // server always sets `action` (deriveAuditAction); this fallback is belt-and-braces only
     // Amendment M4a-3: append this row's own tool tally to the Action cell,
@@ -3622,7 +3586,7 @@
       var passed = ds.ended === "done";
       return {status: passed ? stateWord("done") : "not signed", state: passed ? "done" : "pending", signed: true, name: "drafting", dot: AUDIT_DOT, draftFigs: draftFigures(ds).concat([draftHumanWord(ds)]), passed: passed};
     }
-    var parts = {status: stateWord(g.state), state: g.state, signed: true, dot: AUDIT_DOT, name: g.step, cost: g.cost || "cost unknown"};
+    var parts = {status: stateWord(g.state, g.stateText), state: g.state, signed: true, dot: AUDIT_DOT, name: g.step, cost: g.cost || "cost unknown"};
     if(!g.run) parts.tries = {n: g.tryCount, marks: g.tryMarks};   // the run's own group has no tries
     return parts;
   }
@@ -3672,7 +3636,7 @@
     var p = auditGroupHeaderParts(g);
     if(p.status !== null){
       var stateSpan = document.createElement("span");
-      stateSpan.className = "badge " + auditStateClass(p.state) + " sign-badge";
+      stateSpan.className = "badge " + auditStateClass(p.state) + (p.state === "noted" ? "" : " sign-badge");
       stateSpan.setAttribute("data-testid", "audit-group-state");
       var signEnd = p.status.indexOf(" ");
       if(p.state === "done" && p.status.charAt(0) === "[" && signEnd > 0){
@@ -6350,8 +6314,7 @@
         mcpServers = names; paintMcpOptions();
       }, function(){ /* the list stays as it was; a pick the server cannot start is refused with its cause */ });
     }
-    flowTypeEl.addEventListener("change", function(){ paintFlowType(); byId("jf-err-flowType").textContent = ""; byId("jf-err-mcp").textContent = ""; refreshStartEnabled(); });
-    mcpEl.addEventListener("change", function(){ byId("jf-err-mcp").textContent = ""; });
+    flowTypeEl.addEventListener("change", function(){ paintFlowType(); byId("jf-err-flowType").textContent = ""; refreshStartEnabled(); });
     schedEl.addEventListener("change", function(){ paintSchedule(); byId("jf-err-schedule").textContent = ""; });
     schedTimeEl.addEventListener("input", function(){ byId("jf-err-schedule").textContent = ""; });
     ["jf-sched-day", "jf-sched-role"].forEach(function(id){ byId(id).addEventListener("change", function(){ byId("jf-err-schedule").textContent = ""; }); });

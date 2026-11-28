@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
 import { isFwdloopAlive } from '../src/liveness.js';
-import { killChildrenAfter, until, world } from './m4e-world.mjs';
+import { killChildrenAfter, untilDraft, world } from './m4e-world.mjs';
 import { raw } from './fixtures/m10-map/load.mjs';
 
 killChildrenAfter();
@@ -18,8 +18,8 @@ const ADDRESS = 'https://www.google.com/travel/flights?q=Flights+from+AMS+to+LHR
 const JOB = ['Read my resume,', '~ under $150', '~ not a red-eye', 'and read the JD to compare it against,', 'write me a summary resume: how it matches the JD, with a summary of work history blurb, professional skills, soft skills, 3 sections all under 600 words, 200ish each,', '~ plain words only', 'Ask 30m: check it with me,', '~ nothing goes out before I accept', 'write it out'].join('\n');
 const MAP = JSON.stringify({ facts: [...JSON.parse(raw(3)).facts, { name: 'sections', from: 'line 3 rule 1', shape: 'phrase', words: ['Select flight'] }] });
 const state = async (w, id) => (await w.get(`/api/author/${id}`)).json();
-const settleOn = (w, id, phases) => until(async () => { const j = await state(w, id); return phases.includes(j?.phase) ? j : null; });
-const childGone = (w, id) => until(() => {
+const settleOn = (w, id, phases) => untilDraft(w.dir, id, async () => { const j = await state(w, id); return phases.includes(j?.phase) ? j : null; });
+const childGone = (w, id) => untilDraft(w.dir, id, () => {
   try { const p = JSON.parse(readFileSync(path.join(w.dir(id), 'pid.json'), 'utf8')); return isFwdloopAlive(p.pid, p.procStart) !== true; } catch { return true; }
 });
 async function askWorld() {

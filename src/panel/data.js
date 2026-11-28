@@ -29,10 +29,10 @@ import { compareNatural } from '../natural.js';
 import { join, sep } from 'node:path';
 
 import { readFlow, readPlan, readRunPlan, readRunJobCopy, listFlowNames, listRunIds, resolveRunDir, checkFlowName } from '../flow.js';
-import { readFileInside, readdirInside } from '../inside.js';
+import { readFileInside, readdirInside, stampsInside } from '../inside.js';
 import {
   readAudit, readHistory, endRow, readPidRows, readSavedAnswer, processStarted, readRunState, readLog, readHaltRecord, readTriggerRecord, consumedAnswerName, askIdOfConsumedName,
-  endingWord, isBlockedEnding, isGoodEnding, isOpenEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools,
+  endingWord, auditSignWord, isAskRow, isBlockedEnding, isGoodEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools,
 } from '../books.js';
 import {
   readAsk, stopPending,
@@ -258,12 +258,12 @@ export const SIGN_WORDS = {
  * opens with the word ("stuck — …") or is the word itself ("passed") loses that repeat, so it is never said twice.
  * `noWord`: a run the human ended on purpose with rerun wears `[✗]` but is never called "failed" (M4b amendment 3),
  * so it shows its plain line alone.
- * @param {string} glyph a `computeGlyph` sign @param {string} label its plain line @param {boolean} [noWord] @param {{outcome: string|null|undefined, resumable: boolean}|null} [ending] the run's end row outcome and whether it can be continued
+ * @param {string} glyph a `computeGlyph` sign @param {string} label its plain line @param {boolean} [noWord] @param {{outcome: string|null|undefined}|null} [ending] the run's end row outcome
  * @returns {{word: string|null, line: string|null}}
  */
 export function signParts(glyph, label, noWord = false, ending = null) {
   // M20 am1 items 1 and 9: a run that has ended reads the word of its ENDING (the one table, src/books.js); a sign alone gives the word for the rest
-  const word = noWord ? null : ((ending && ending.outcome ? endingWord(ending.outcome, ending.resumable) : null) ?? SIGN_WORDS[glyph] ?? null);
+  const word = noWord ? null : ((ending && ending.outcome ? endingWord(ending.outcome) : null) ?? SIGN_WORDS[glyph] ?? null);
   if (word === null) return { word: null, line: label ?? null };
   if (typeof label !== 'string' || label === word) return { word, line: null };
   if (label.startsWith(`${word} — `)) return { word, line: label.slice(word.length + 3) };
@@ -401,9 +401,9 @@ export function computeGlyph({
     if (historyRow.outcome === 'stopped') {
       return { glyph: '[■]', label: stoppedAtAsk ? `${stoppedAtAsk}${STOPPED_AT_ASK_START_RE.test(stoppedAtAsk) ? ';' : ' —'} Resume to go on` : 'stopped — after the step that was running; Resume to go on' };
     }
-    if (historyRow.outcome === 'cap-halt' && resumable) return { glyph: '[■]', label: 'stopped — the money cap was reached; raise it and Resume' };
-    // M20 am1 item 9: a cap-halt that cannot be resumed wears the stop sign with its own word, never "failed (cap-halt)"
-    if (historyRow.outcome === 'cap-halt') return { glyph: '[■]', label: endingWord('cap-halt', false) ?? '' };
+    // M20 am9 item 2: every cap reads `[■] capped`; one that can be continued says why and what to do. One that cannot (M20 am1 item 9) is never "failed (cap-halt)"
+    if (historyRow.outcome === 'cap-halt' && resumable) return { glyph: '[■]', label: `${endingWord('cap-halt')} — money cap; raise it and Resume` };
+    if (historyRow.outcome === 'cap-halt') return { glyph: '[■]', label: endingWord('cap-halt') ?? '' };
     // M4b amendment 3: a run the human ended on purpose with rerun is not a failure.
     if (historyRow.outcome === 'rerun') return { glyph: '[✗]', label: 'stopped by you (rerun), a fresh run was started' };
     // M4c-fix amendment 1 (c): a run ended because its ask expired is `[!]` expired, never failed (it spent nothing more).
@@ -533,7 +533,7 @@ export function deriveRunModel(auditRows) {
  * @returns {'model call'|'human'|'no model call'}
  */
 export function deriveAuditAction(row) {
-  if (row && Object.prototype.hasOwnProperty.call(row, 'unjudgedCount')) return 'human';
+  if (isAskRow(row)) return 'human';
   if (typeof row?.model === 'string' && row.model.length > 0) return 'model call';
   return 'no model call';
 }
@@ -678,15 +678,12 @@ export function isBlockedVerdict(verdict) {
  * resolved either way). A `refused` (blank-reason) row is its own re-ask,
  * not a resolution, so it reads as `·` like `paused` — the try it belongs to
  * is still open.
- * @param {string|null|undefined} verdict
+ * @param {{verdict: string|null|undefined, gap?: string|null}} row
  * @param {string|null|undefined} closeClass
- * @returns {'✓'|'✗'|'·'}
+ * @returns {'✓'|'✗'|'·'|'■'}
  */
-function markForVerdict(verdict, closeClass) {
-  if (closeClass === 'hitl' && verdict === 'red') return '✗'; // the human's own redo
-  if (isGoodEnding(verdict)) return '✓';
-  if (isOpenEnding(verdict)) return '·';
-  return '✗';
+function markForVerdict(row, closeClass) {
+  return auditSignWord(row.verdict, closeClass, row.gap, isAskRow(row)).mark;
 }
 
 /**
@@ -698,7 +695,7 @@ function markForVerdict(verdict, closeClass) {
  * open, not resolved).
  * @param {string|null} closeClass
  * @param {Array<{verdict:string}>} rows one step's own audit rows, book order
- * @returns {Array<'✓'|'✗'|'·'>}
+ * @returns {Array<'✓'|'✗'|'·'|'■'>}
  */
 export function deriveStepTryMarks(closeClass, rows) {
   if (!rows || !rows.length) return [];
@@ -709,7 +706,7 @@ export function deriveStepTryMarks(closeClass, rows) {
       // No paused row at all is not a shape this step produces in practice
       // (guarded the same way `computeTryCount` already is) — one mark per
       // row rather than hiding that a try happened.
-      return rows.map((r) => markForVerdict(r.verdict, closeClass));
+      return rows.map((r) => markForVerdict(r, closeClass));
     }
     return pausedIdxs.map((idx, i) => {
       // The resolving row is the LAST row before the next `paused` boundary
@@ -722,10 +719,10 @@ export function deriveStepTryMarks(closeClass, rows) {
       const nextPausedIdx = pausedIdxs[i + 1] ?? rows.length;
       const lastIdx = nextPausedIdx - 1;
       if (lastIdx === idx) return '·'; // still paused, no resolution row yet in this run's book
-      return markForVerdict(rows[lastIdx].verdict, closeClass);
+      return markForVerdict(rows[lastIdx], closeClass);
     });
   }
-  return rows.map((r) => markForVerdict(r.verdict, closeClass));
+  return rows.map((r) => markForVerdict(r, closeClass));
 }
 
 /** The name of the one group for audit rows that name no step. */
@@ -745,16 +742,31 @@ function auditStepName(step) {
  * the human asked), `stopped` (the last attempt failed for any other reason). A group only
  * ever exists for a step with at least one row, so `pending` never appears
  * here (unlike the Run tab's map, which also covers never-attempted steps).
- * @param {Array<{verdict:string}>} rows one step's own audit rows, book order
- * @returns {'done'|'waiting'|'stopped'|'user-stopped'}
+ * @param {Array<{verdict:string, class?: string|null, gap?: string|null}>} rows one step's own audit rows, book order
+ * `noted` (M20 am9a: the last row has no sign from the owner and is none of the above, a human redo or a reopen; the heading wears the owner's word, `groupStateText`, never "failed").
+ * `capped` (M20 am9 item 2: the step's own last row is a `cap-halt`; the word is the table's, `endingWord('cap-halt')`).
+ * @returns {string} `done`, `waiting`, `stopped`, `user-stopped`, `noted`, or the table's word for a cap-halt
  */
 export function deriveStepGroupState(rows) {
-  // a Stop's notes (asked / not honoured) say nothing about the step's own state; a step with only notes reads as stopped
-  const own = rows.filter((r) => !isStopNote(r.verdict));
-  const last = own.length > 0 ? own[own.length - 1] : rows[rows.length - 1];
+  const last = lastRowOfGroup(rows);
   if (isWaitingEnding(last.verdict)) return 'waiting';
   if (last.verdict === 'stopped') return 'user-stopped';
-  return isGoodEnding(last.verdict) ? 'done' : 'stopped';
+  if (auditSignWord(last.verdict).sign === '■') return endingWord(last.verdict) ?? 'stopped';
+  if (isGoodEnding(last.verdict)) return 'done';
+  return auditSignWord(last.verdict, last.class, last.gap, isAskRow(last)).sign === null ? 'noted' : 'stopped';
+}
+
+/** a Stop's notes (asked / not honoured) say nothing about the step's own state; a step with only notes reads as its last row @param {Array<{verdict:string, class?: string|null, gap?: string|null}>} rows */
+function lastRowOfGroup(rows) {
+  const own = rows.filter((r) => !isStopNote(r.verdict));
+  return own.length > 0 ? own[own.length - 1] : rows[rows.length - 1];
+}
+
+/** M20 am9a: the heading's own word for a `noted` group: the owner's word for its last row (`redo by you: <gap>`, `reopened by you`); `null` for any other state @param {Array<{verdict:string, class?: string|null, gap?: string|null}>} rows */
+export function groupStateText(rows) {
+  if (deriveStepGroupState(rows) !== 'noted') return null;
+  const last = lastRowOfGroup(rows);
+  return auditSignWord(last.verdict, last.class, last.gap, isAskRow(last)).word;
 }
 
 /**
@@ -826,6 +838,7 @@ export function deriveAuditGroups(enrichedRows) {
     return {
       step,
       state: deriveStepGroupState(rows),
+      stateText: groupStateText(rows),
       closeClass,
       timeMs,
       cost,
@@ -913,14 +926,17 @@ const JOB_EDITED_LINE = 'stopped — the job was edited; start a new run';
  * @param {any} catalogue
  * @param {any} [attempt] the panel's in-memory resume-attempt record for this run, or null
  * @param {(flow: string, runId: string) => boolean} [startingRun] the starter's "this run's start is in phase `starting`" (absent = no)
+ * @param {{history?: {rows: any[]|null}, jobOnlyIfResumable?: boolean}} [opts] M20 am9f: `history` = a box shared by the runs of one flow in one call, filled by the first run that reads the flow's history (read once per flow per call); `jobOnlyIfResumable` = read and signature-check the run's job only when its ending can be resumed (only that ending compares the job; the Inbox needs nothing else of it)
  * @returns {any}
  */
-function loadRunContext(root, flowDir, runDir, flowName, runId, catalogue, attempt = null, startingRun = undefined) {
-  const { read: flowRead, ownCopy } = readRunJob({ root, name: flowName, catalogue, runDir });
+function loadRunContext(root, flowDir, runDir, flowName, runId, catalogue, attempt = null, startingRun = undefined, opts = {}) {
+  let historyRows = opts.history?.rows ?? null;
+  if (historyRows === null) { historyRows = readHistory(flowDir); if (opts.history) opts.history.rows = historyRows; }
+  const historyRow = endRow(historyRows, runDir, runId);
+  const noJob = opts.jobOnlyIfResumable === true && !(historyRow !== null && isResumableEnding(historyRow.outcome));
+  const { read: flowRead, ownCopy } = /** @type {{read: any, ownCopy: boolean}} */ (noJob ? { read: { ok: false, reds: ['not read: this run cannot be resumed'] }, ownCopy: false } : readRunJob({ root, name: flowName, catalogue, runDir }));
   // M4e amendment 5 item 3 / amendment 4 item 6: the run's own signed values (its newest version) lie over the flow's
   const inForce = flowRead.ok ? applyRunValues(flowRead.arbiter, flowName, flowRead.signature.flow, pickRunValues(runDir)) : null;
-  const historyRows = readHistory(flowDir);
-  const historyRow = endRow(historyRows, runDir, runId);
   const halt = readHaltRecord(runDir);
   const auditRows = readAudit(runDir);
   const spendRows = readSpendRows(join(runDir, 'spend.jsonl'));
@@ -1158,7 +1174,7 @@ export function listRuns({ root, catalogue, resumeAttempt, startingRun, now = Da
         runId,
         glyph,
         label,
-        ...signParts(glyph, label, ctx.historyRow?.outcome === 'rerun', ctx.historyRow ? { outcome: ctx.historyRow.outcome, resumable: ctx.resumable === true } : null),
+        ...signParts(glyph, label, ctx.historyRow?.outcome === 'rerun', ctx.historyRow ? { outcome: ctx.historyRow.outcome } : null),
         pulse: glyphPulses({ glyph, label }),
         stuck: glyph === '[II]',
         controls,
@@ -1414,7 +1430,14 @@ function enrichAuditRows(rawRows) {
     thinkingPhrase: thinkingTryWords(row.thinking),   // M4d am26: null for a row that kept no thinking record
     atWhy: deriveAuditAtWhy(row),
     blocked: isBlockedVerdict(row.verdict),
+    ...signWordOf(row),
   }));
+}
+
+/** M20 am9 item 1: the sign and the word the page shows for a row (`sign` null = none), from the one table (src/books.js `auditSignWord`); the page derives neither. @param {{verdict: unknown, class?: string|null, gap?: string|null}} row */
+function signWordOf(row) {
+  const { sign, word } = auditSignWord(row.verdict, row.class, row.gap, isAskRow(row));
+  return { sign, word };
 }
 
 /**
@@ -1676,6 +1699,7 @@ export function getRunDetail({
           newLine: cardLine(group?.fold ?? null),
           lastAnswerAt: group?.fold?.lastAnswer?.at ?? null,
           groupState: group ? group.state : null,
+          groupText: group ? group.stateText : null,
           timeMs: group ? group.timeMs : null,
           cost: group ? group.cost : null,
           costWhy: group ? group.costWhy : null,
@@ -1797,7 +1821,7 @@ export function getRunDetail({
     runId,
     glyph,
     label,
-    ...signParts(glyph, label, ctx.historyRow?.outcome === 'rerun', ctx.historyRow ? { outcome: ctx.historyRow.outcome, resumable: ctx.resumable === true } : null),
+    ...signParts(glyph, label, ctx.historyRow?.outcome === 'rerun', ctx.historyRow ? { outcome: ctx.historyRow.outcome } : null),
     signWords: SIGN_WORDS,
     pulse: glyphPulses({ glyph, label }),
     controls: runControls(ctx, glyph, label),
@@ -1972,7 +1996,7 @@ export function getDraftBlock(flowDir, runDir) {
   const ended = setup.present && setup.rows.some((r) => r.kind === 'sign') ? 'done' : 'not signed';
   const summary = setup.present && totals ? { present: true, ...totals, ended, happened } : { present: false, why: NO_DRAFT_WORDS };
   return {
-    present: setup.present, why: setup.present ? null : NO_DRAFT_WORDS, rows, summary,
+    present: setup.present, why: setup.present ? null : NO_DRAFT_WORDS, rows: rows.map((r) => ({ ...r, ...signWordOf(r) })), summary,
   };
 }
 
@@ -2910,12 +2934,22 @@ export function getRunAsks({
  */
 export function listStops({ root, resumeAttempt, catalogue }) {
   const rows = [];
+  // M20 am9f item 3: a run that has ended and whose files did not change since the last call is answered from the last call's rows. The clock and a live process matter only to a run
+  // with no end row (an ended run's leftover ask.json is never rebuilt into an open ask, `legacyRunAsks`), so those are read again every call. The key is the run's own files and its flow's.
+  const last = stopsCache.get(root);
+  const cache = last !== undefined && last.catalogue === catalogue ? last.runs : new Map();
+  const seen = new Map();
   for (const flowName of listFlowNames(root)) {
     const flowDir = join(root, flowName);
+    const historySig = stampsInside(flowDir, ['.']);
+    const history = { rows: /** @type {any[]|null} */ (null) }; // M20 am9f item 1: each flow's history is read once per call (by the first run that needs it) and shared with its runs
     for (const runId of listRunIds(flowDir)) {
       const run = resolveRunPath(root, flowName, runId);
       if (!run.ok) continue;
-      const ctx = loadRunContext(root, flowDir, run.runDir, flowName, runId, catalogue, null);
+      const sig = `${historySig}|${runFilesSig(run.runDir)}`;
+      const hit = cache.get(run.runDir);
+      if (hit && hit.sig === sig) { seen.set(run.runDir, hit); rows.push(...hit.rows); continue; }
+      const ctx = loadRunContext(root, flowDir, run.runDir, flowName, runId, catalogue, null, undefined, { history, jobOnlyIfResumable: true });
       const end = ctx.historyRow;
       const hasHistoryRow = end !== null;
       const resume = hasHistoryRow ? null : deriveResumeState({ savedAnswer: savedAnswerOf(run.runDir), attempt: resumeAttempt?.(flowName, runId) ?? null, ask: readAsk(run.runDir) });
@@ -2948,13 +2982,20 @@ export function listStops({ root, resumeAttempt, catalogue }) {
         if (newest) newest.working = WORKING_WORD[newest.status];
       }
       for (const r of runAsks) rows.push(r);
+      if (hasHistoryRow) seen.set(run.runDir, { sig, rows: runAsks });
     }
   }
+  stopsCache.set(root, { catalogue, runs: seen });
   return orderStops(rows).map((r) => {
     const glyph = stopGlyph(r);
     return glyph === null ? r : { ...r, glyph, word: SIGN_WORDS[glyph] };
   });
 }
+
+/** M20 am9f: root -> the last `listStops` call's per-run rows (see there) @type {Map<string, {catalogue: any, runs: Map<string, any>}>} */
+const stopsCache = new Map();
+/** the stamp of every file in a run's folder and its asks/ and job/ folders: any file written, replaced, renamed or removed changes it @param {string} runDir */
+const runFilesSig = (runDir) => stampsInside(runDir, ['.', 'asks', 'job']);
 
 /** ask status -> the answer's own word, for "working on your <word>…". */
 const WORKING_WORD = { accepted: 'accept', redo: 'redo', reran: 'rerun' };

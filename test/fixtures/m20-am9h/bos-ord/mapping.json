@@ -1,0 +1,69 @@
+{
+ "facts": [
+  {
+   "name": "Boston place",
+   "from": "line 2",
+   "shape": "place",
+   "words": [
+    "Boston Logan International Airport",
+    "BOS",
+    "Boston"
+   ],
+   "why": "Each flight result's departure is Boston Logan International Airport (BOS), the Boston end of the trip."
+  },
+  {
+   "name": "Chicago place",
+   "from": "line 2",
+   "shape": "place",
+   "words": [
+    "Chicago O'Hare International Airport",
+    "ORD",
+    "Chicago"
+   ],
+   "why": "Each flight result's arrival is Chicago O'Hare International Airport (ORD), the Chicago end of the trip."
+  },
+  {
+   "name": "fare amount",
+   "from": "line 2 rule 1",
+   "shape": "money",
+   "words": [
+    "From"
+   ],
+   "currency": [
+    "$",
+    "US dollars"
+   ],
+   "unit": [
+    "US dollars"
+   ],
+   "why": "Each result shows its fare with a dollar amount, so under $450 can be checked against that amount.",
+   "reading": {
+    "op": "lt",
+    "value": 450
+   }
+  },
+  {
+   "name": "note",
+   "from": "line 2 rule 2",
+   "shape": "phrase",
+   "words": [
+    "Flight details"
+   ],
+   "why": "The page has no note field for a result, so no page words carry a short-note limit."
+  }
+ ],
+ "cannot": [
+  {
+   "from": "line 2 rule 2",
+   "why": "A note under 100 characters is answer writing, not something any page words hold."
+  },
+  {
+   "from": "line 3",
+   "why": "Checking with the person is a step in the answer, not a page fact."
+  },
+  {
+   "from": "line 4",
+   "why": "Writing it out is how the answer is presented, not a page fact."
+  }
+ ]
+}

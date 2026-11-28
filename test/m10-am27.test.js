@@ -78,7 +78,7 @@ const ONE_COUNT = JOB.replace(/\n~ [^\n]*/, '\n~ exactly 3 bullets');
 
 test('(3) countCheck: one count builds the check its own readers name; two counts, a range, a section count build none', () => {
   assert.deepEqual(countCheck('exactly 3 bullets'), { rule: 'listItems', value: 3 });
-  assert.deepEqual(countCheck('under 80 words'), { rule: 'maxWords', value: 80 });
+  assert.deepEqual(countCheck('under 80 words'), { rule: 'maxWords', value: 79 });
   assert.deepEqual(countCheck('at least 50 words'), { rule: 'minWords', value: 50 });
   assert.deepEqual(countCheck('exactly 5 lines'), { rule: 'maxLines', value: 5 });
   assert.equal(countCheck('3 bullets under 80 words'), null);

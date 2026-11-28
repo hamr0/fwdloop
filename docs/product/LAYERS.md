@@ -127,11 +127,12 @@ reason: "No check was picked for it, so you judge it at the Ask." On a rule that
 A page phrase fact with several words signs all of them; a quote passes on any one, on word edges (M19 am5).
 A column tie on a `~` rule asks a closed pick list ("Choose one."), and the answer rewrites the rule in place (M17 am9).
 
-**Still waiting, not built.** (1) The AI's third-try questions that name the rule they are about, so an answer
-can replace or add (waits for bareloop's release; today such an answer adds a rule). (2) The Tickets filter rule is
-still found by a fixed table of words (waits for the same bareloop change).
+**Dropped, not built (hamr, 2026-11-27, never seen failing).** (1) The AI's third-try questions that name the rule they are about
+(today such an answer adds a rule). (2) The Tickets filter rule is still found by a fixed table of words.
 
-**Parked.** "under N words" means `maxWords N`, so N passes (needs hamr's ruling on "under"). A word of a job's
+**Settled (M20 am9d).** "under N words" means at most N-1 (`maxWords N-1`), "more than / over N words" at least N+1.
+
+**Parked.** A word of a job's
 prose that is no rule (such as "aging report") can show in Not checked as a missing column (F198, recorded, not fixed).
 What was proven, by number: F185-F190 (the M16 copy and bareguard's sheet helpers), F191-F197 (one in, one out,
 code-built sheet checks, the table row), F196 (the aging practice walk), F198, F219-F221 (the report and the column tie), F222-F252 (M19: the bot flag, the shape look, the one reader).

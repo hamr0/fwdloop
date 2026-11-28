@@ -9,15 +9,15 @@ import { parseJobBox } from '../src/panel/authorcard.js';
 import { readSetup } from '../src/setup.js';
 import { getDraftBlock } from '../src/panel/data.js';
 import { isFwdloopAlive } from '../src/liveness.js';
-import { killChildrenAfter, until, world } from './m4e-world.mjs';
+import { killChildrenAfter, untilDraft, world } from './m4e-world.mjs';
 import { BOX_JOB } from './m4e-box-fixture.mjs';
 
 killChildrenAfter();
 const JOB = BOX_JOB.replace('200ish each,', '200ish each,\n~ exactly 3 bullets');
 const SUGGEST = JSON.stringify({ checks: [{ line: 3, guardrail: 1, rule: 'listItems', value: 3 }] });
 const state = async (w, id) => (await w.get(`/api/author/${id}`)).json();
-const settle = (w, id, phases) => until(async () => { const j = await state(w, id); return phases.includes(j?.phase) ? j : null; });
-const childGone = (w, id) => until(() => {
+const settle = (w, id, phases) => untilDraft(w.dir, id, async () => { const j = await state(w, id); return phases.includes(j?.phase) ? j : null; });
+const childGone = (w, id) => untilDraft(w.dir, id, () => {
   try { const p = JSON.parse(readFileSync(path.join(w.dir(id), 'pid.json'), 'utf8')); return isFwdloopAlive(p.pid, p.procStart) !== true; } catch { return true; }
 });
 async function asked(suggest = SUGGEST, job = JOB) {

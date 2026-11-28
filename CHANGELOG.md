@@ -5,6 +5,48 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.40.0] - 2026-11-28
+
+M20 amendments 9 to 9h: one table for an Audit row's word and sign, a few wrong words and off-by-one limits found in
+walks, and one writer for the Not checked list. The POCs behind it (F278-F284) are in `docs/logs/FINDINGS.md`.
+
+### Added
+- One table in `src/books.js` holds an Audit row's sign, word and try mark. The server hands each row its sign and
+  word and each try its mark; the page derives none. Every cap-halt now reads `[■] capped` on the Audit row, the try
+  mark (`■`), the step heading and the run row (`capped — money cap; raise it and Resume`), where the Audit row used to
+  read `failed ✗` while the run said stopped.
+
+### Changed
+- A step heading no longer reads `[✗] failed` when its last row did not fail: an Ask step whose last row is a human
+  redo or a reopen wears the owner's word, in grey.
+- `redo by you` shows only when you answered the Ask. A model's red on an Ask step (a text-instead-of-tool round, a
+  provider failure) reads `failed`, and its heading shows the red.
+- The pause red says the plan's slip instead of "add an Ask": it names the step with nothing to do at a line you did
+  not sign as an Ask, and how to fix the plan.
+- "under N words" (also fewer than, below, less than) now means at most N-1 words, and "more than / over N words" at
+  least N+1, in both draft paths. "Under 80 words" proposes at most 79. "no more than N words" now reads a maximum of
+  N (it read a minimum before). Saved drafts that say "under" change by one; signed declarations keep their numbers.
+- The card's MCP refusals show under the Draft button, not under the MCP field. A Tickets list address problem stays
+  under Inputs.
+- The README opens with the software-factory line, and the four trust rules are bullets.
+- The stops list reads each flow's history once per call, and an unchanged ended run is answered from the last call
+  without reading its files. Measured on 196 real runs: 425 ms before, 70 ms after, same output.
+
+### Fixed
+- A rule in another currency stays Not checked and is no longer given a `$` shape field. "under $150" on a euro page
+  used to become a `price` check in dollars, so the honest answer "€42" went red; it now stays Not checked (F283).
+- A look drop (a fact on the page but in none of the results) shows once in the Not checked list, with its reason, not
+  twice (F238). One writer, the check block, writes it.
+
+### Development only (not in the package)
+- POCs F278-F284 are recorded in `docs/logs/FINDINGS.md`. The POC scripts under `poc/` are not part of the package.
+- Internal: `isAskRow` in `books.js` is the one test for a row written by the Ask's answer path; `blockpick` reads each
+  bound word (more than, fewer than, over) through one global regex and `hasBound`, `firstBound`, `saysBound`. No
+  change in behaviour.
+- Test-only: six draft waits follow the draft child instead of a fixed 20 s; the ledger test no longer waits a fixed
+  3.5 s and covers the hash-mismatch refused version; the m19 snapshots and the am8 replay were re-baselined for the
+  am9d edge, line by line, on hamr's word.
+
 ## [0.39.0] - 2026-11-27
 
 M20: the draft times and the NOW row copied from bareloop v0.63.0, a few fixes found in hamr's walks, and one owner for

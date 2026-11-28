@@ -11,10 +11,10 @@ const kept = (g, s) => { const r = keepOrDrop(g, s); assert.equal(r.kept, true, 
 const dropped = (g, s, why) => { const r = keepOrDrop(g, s); assert.equal(r.kept, false, `kept ${JSON.stringify(r)}`); if (why) assert.match(r.why, why); };
 
 test('keep: the checks F144c proved are kept, with exactly their own fields', () => {
-  assert.deepEqual(kept('under 80 words', { line: 5, guardrail: 1, rule: 'maxWords', value: 80 }), { rule: 'maxWords', value: 80 });
+  assert.deepEqual(kept('under 80 words', { line: 5, guardrail: 1, rule: 'maxWords', value: 79 }), { rule: 'maxWords', value: 79 });
   assert.deepEqual(kept('exactly 3 bullets', { rule: 'listItems', value: 3 }), { rule: 'listItems', value: 3 });
   assert.deepEqual(kept('3 sections: Work History, Professional Skills, Soft Skills, all under 600 words', { rule: 'sections', names: ['Work History', 'Professional Skills', 'Soft Skills'] }).names.length, 3);
-  assert.deepEqual(kept('3 sections, about 180 words each, under 600 words', { rule: 'maxWords', value: 600 }), { rule: 'maxWords', value: 600 });
+  assert.deepEqual(kept('3 sections, about 180 words each, under 600 words', { rule: 'maxWords', value: 599 }), { rule: 'maxWords', value: 599 });
 });
 
 test('drop: a rule that is not on bareguard\'s list, or on it but not offered', () => {

@@ -55,24 +55,50 @@ export function guardrailItemCount(g) {
   return /^\d+$/.test(m[1]) ? Number(m[1]) : NUMBER_WORDS[m[1].toLowerCase()];
 }
 
-/** a list-bound word the guardrail uses: the count it names, or the one it stands for ("more than 3" = at least 4, "fewer than 3" = at most 2) */
-const MORE_THAN = /(?<!\b(?:no|not)\s)\bmore\s+than\s+(\d+)\b/i;
+/** a list-bound word the guardrail uses: the count it names, or the one it stands for ("more than 3" = at least 4, "fewer than 3" = at most 2). The bound words are global: read them only through hasBound / firstBound / saysBound, never .test or .exec (a global regex keeps lastIndex between calls) */
+const MORE_THAN = /(?<!\b(?:no|not)\s)\bmore\s+than\s+(\d+)\b/gi;
 
-const FEWER_THAN = /(?<!\b(?:no|not)\s)\b(?:(?:fewer|less)\s+than|under|below)\s+(\d+)\b/i;
+const FEWER_THAN = /(?<!\b(?:no|not)\s)\b(?:(?:fewer|less)\s+than|under|below)\s+(\d+)\b/gi;
+
+/** M20 am9d: "over N" reads like "more than N" for a WORDS rule (a list's "over" stays unread here, am8 item 3) */
+const OVER = /(?<!\b(?:no|not)\s)\bover\s+(\d+)\b/gi;
+
+/** does `text` say N with the word of `re` (one of the strict bound words above)? @param {RegExp} re @param {string} text @param {number} n */
+const saysBound = (re, text, n) => [...String(text).matchAll(re)].some((m) => Number(m[1]) === n);
+/** does `text` use the bound word `re` at all? search ignores and restores lastIndex @param {RegExp} re @param {string} text */
+const hasBound = (re, text) => String(text).search(re) >= 0;
+/** the first match of the bound word `re` in `text`, or undefined; matchAll works on a copy, so lastIndex stays 0 @param {RegExp} re @param {string} text */
+const firstBound = (re, text) => String(text).matchAll(re).next().value;
+const saysMoreThan = (/** @type {string} */ text, /** @type {number} */ n) => saysBound(MORE_THAN, text, n) || saysBound(OVER, text, n);
+
+/** M20 am9d: the whole-output word bound a rule's own words stand for: "under / fewer than / below / less than N words" is at most N-1, "more than / over N words" is at least N+1; "at most / no more than / at least / no fewer than N" stay N. @param {string} text @param {number} n @returns {{rule: 'maxWords'|'minWords', value: number}} */
+function wordsCheck(text, n) {
+  if (/\b(at least|min(?:imum)?|no fewer than)\b/i.test(text) || hasBound(MORE_THAN, text) || hasBound(OVER, text)) return { rule: 'minWords', value: saysMoreThan(text, n) ? n + 1 : n };
+  return { rule: 'maxWords', value: saysBound(FEWER_THAN, text, n) ? n - 1 : n };
+}
 
 /** the direction of a list-items rule's wording: 'max', 'min' or null (exact / not said) @param {string} t @returns {'max'|'min'|null} */
 function listDirection(t) {
-  if (/\b(at\s+most|up\s+to|no\s+more\s+than|not\s+more\s+than|max(?:imum)?(?:\s+of)?)\b/i.test(t) || FEWER_THAN.test(t)) return 'max';
-  if (/\b(at\s+least|min(?:imum)?(?:\s+of)?|no\s+fewer\s+than|not\s+fewer\s+than)\b/i.test(t) || MORE_THAN.test(t)) return 'min';
+  if (/\b(at\s+most|up\s+to|no\s+more\s+than|not\s+more\s+than|max(?:imum)?(?:\s+of)?)\b/i.test(t) || hasBound(FEWER_THAN, t)) return 'max';
+  if (/\b(at\s+least|min(?:imum)?(?:\s+of)?|no\s+fewer\s+than|not\s+fewer\s+than)\b/i.test(t) || hasBound(MORE_THAN, t)) return 'min';
   return null;
 }
 
 /** the numbers a rule may carry: the standalone numbers of the guardrail, plus N+1 for "more than N" (min) and N-1 for "fewer than N" (max) @param {string} rule @param {string} g @returns {number[]} */
 function listBoundNumbers(rule, g) {
   const named = guardrailStandaloneNumbers(g);
-  if (rule === 'minListItems') { const m = MORE_THAN.exec(g); if (m) named.push(Number(m[1]) + 1); }
-  if (rule === 'maxListItems') { const m = FEWER_THAN.exec(g); if (m) named.push(Number(m[1]) - 1); }
+  if (rule === 'minListItems') { const m = firstBound(MORE_THAN, g); if (m) named.push(Number(m[1]) + 1); }
+  if (rule === 'maxListItems') { const m = firstBound(FEWER_THAN, g); if (m) named.push(Number(m[1]) - 1); }
   return named;
+}
+
+/** the numbers a words rule may carry: the guardrail's word numbers, but a number said with a strict word is its bound: "under N words" carries N-1 (not N: that is the rule's own edge, which fails it), "more than / over N words" carries N+1 @param {string} rule @param {string} g @returns {number[]} */
+function wordBoundNumbers(rule, g) {
+  return guardrailWordNumbers(g).map((n) => {
+    if (rule === 'maxWords' && saysBound(FEWER_THAN, g, n)) return n - 1;
+    if (rule === 'minWords' && saysMoreThan(g, n)) return n + 1;
+    return n;
+  });
 }
 
 /** @param {unknown} g @returns {boolean} the rule is a COUNT bareguard checks (words, list items or lines, sections): code reads it, whatever the page look said about it */
@@ -110,7 +136,7 @@ export function keepOrDrop(guardrail, sug) {
     if (NUM_FIELDS.includes(k)) {
       const floor = rule === 'maxListItems' ? 0 : 1; // maxListItems 0 = no bullets (bareguard 0.35); every other count starts at 1
       if (!Number.isInteger(v) || v < floor) return { kept: false, why: `${k} ${JSON.stringify(v)} is not a whole number >= ${floor}` };
-      const named = rule === 'maxWords' || rule === 'minWords' ? guardrailWordNumbers(guardrail)
+      const named = rule === 'maxWords' || rule === 'minWords' ? wordBoundNumbers(rule, guardrail)
         : k === 'wordsPerSection' ? [guardrailWordsPerSection(guardrail)].filter((x) => x !== null)
           : listBoundNumbers(rule, guardrail);
       if (!named.includes(v)) return { kept: false, why: `${k} ${v} is not a number the guardrail names (${named.join(', ') || 'it names none'})` };
@@ -157,11 +183,11 @@ export function countCheck(text) {
   if (items !== null && /\blines?\b/i.test(text) && !/\b(bullets?|items?|points?)\b/i.test(text)) built = { rule: 'maxLines', value: items };
   else if (items !== null) {
     const dir = listDirection(text);
-    if (dir === 'min') built = { rule: 'minListItems', value: MORE_THAN.test(text) ? items + 1 : items };
-    else if (dir === 'max') built = { rule: 'maxListItems', value: FEWER_THAN.test(text) ? items - 1 : items };
+    if (dir === 'min') built = { rule: 'minListItems', value: hasBound(MORE_THAN, text) ? items + 1 : items };
+    else if (dir === 'max') built = { rule: 'maxListItems', value: hasBound(FEWER_THAN, text) ? items - 1 : items };
     else built = { rule: 'listItems', value: items };
   }
-  else if (words.length === 1 && !/\bbetween\b|\d\s*(?:-|–|to)\s*\d/i.test(text)) built = { rule: /\b(at least|min(?:imum)?|more than|over|no fewer than)\b/i.test(text) ? 'minWords' : 'maxWords', value: words[0] };
+  else if (words.length === 1 && !/\bbetween\b|\d\s*(?:-|–|to)\s*\d/i.test(text)) built = wordsCheck(text, words[0]);
   if (built === null) return null;
   const res = keepOrDrop(text, built);
   return res.kept ? res.check : null;

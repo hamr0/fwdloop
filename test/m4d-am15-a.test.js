@@ -99,7 +99,8 @@ test('plain-checks: every rule (and the unknown red) has a one-sentence fix; rea
   // M10 am19: + the unreached-input rule; M4d am38: + the send-line work rule
   assert.equal(PLAN_CHECK_RULES.length, 23);
   for (const r of PLAN_CHECK_RULES) {
-    assert.match(r.fix, /^[A-Z][^.]*(\.|; [^.]*\.)$/, r.fix);
+    // M20 am9c: the pause red's signed fix is two sentences ("Draft again. If you want ...")
+    assert.match(r.fix, /^[A-Z][^.]*(\.|; [^.]*\.|\. If [^.]*\.)$/, r.fix);
     assert.ok(r.fix.length < 90, r.fix);
   }
 });

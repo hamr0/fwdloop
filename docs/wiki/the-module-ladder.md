@@ -4824,3 +4824,123 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 4. **Capped.** Not seen live: a capped run is a cap-halt that cannot be continued (its halt.json missing or not matching), which a normal run never leaves behind, and hamr's panel holds none. Shown by test/m20-a1-capped.test.js (red on the old code) only.
 5. **Second tab.** Item 10 dropped by its own condition (F267: Stop followed in about 1.5 s, Resume in about 6.2 s, bar 10 s).
 6. **Left for later, in the fix ledger:** the runner's `isRedo` spelling (kept apart by name in am8), the blank tag for an unknown origin word (signed in am8b), `listStops` speed (measured, disclosed).
+
+**M20 amendment 9 — SIGNED by hamr 2026-11-27 ("sign m20 am9."), the text exactly as shown (.claude/scratch/m20-am9/m20-am9-sign.md, sha256 d3722c1bd9bd…).**
+
+**M20 amendment 9 — one owner for a row's word and sign; every cap reads [■] capped (F278).** Found 2026-11-27 by a $0 read-only look at 192 real runs after the bareloop v0.64.0 exchange (F278), seen on 7 real runs (aging-live-1/run-1 among them): a cap-halt Audit row reads "failed" ✗ while the same step reads "stopped" and src/books.js ENDINGS says cap-halt is not a failure. The page keeps its own verdict list (src/panel/index.html `verdictWord`, `verdictGlyph`) and every verdict not on it falls to "failed" ✗. hamr 2026-11-27: "consolidate one source"; copy bareloop v0.64.0 (F408: the server mints the sign and word, the page derives none; `src/panel/status.js` every cap is [■] "capped" with its reason "money cap", a Stop is [■] "stopped"). It adds to M20; every other signed line stands except M20 item 10's last sentence ("A resumable cap-halt keeps today's words."), which item 2 replaces.
+
+1. **One owner.** src/books.js ENDINGS is the one table of sign and word for every audit verdict and every run ending. The server hands each Audit row and each try mark its sign and word; the page's `verdictWord` and `verdictGlyph` lists are removed and the page shows what it is handed. A guard test fails if the page or any other src file maps a verdict to a word or a sign itself.
+2. **Every cap reads [■] capped.** A cap-halt, resumable or not, wears [■] and the word "capped" with the reason "money cap", never "failed" ✗ and never "stopped":
+   - run row, can resume: `[■] capped — money cap; raise it and Resume` (today `stopped — the money cap was reached; raise it and Resume`);
+   - run row, cannot resume: `[■] capped` (M20 am1 item 9, unchanged);
+   - Audit row: [■] `capped — money cap` (today ✗ `failed`);
+   - try mark: ■ (today ✗).
+   A Stop stays [■] "stopped". The Run tab's reason (src/summary-words.js `cap-halt`) is unchanged.
+3. **Every other word stays.** For every verdict other than cap-halt the word and sign are unchanged: a before/after snapshot of every real run's Audit rows, try marks and run rows differs only on cap-halt rows.
+4. **Not taken from bareloop v0.64.0:** its legs and "(continued)" step counting (fwd numbers a resumed step's tries after its last, F275, unchanged), F389, F404, F403 (fwd's test/m20-import-loops.test.js already holds zero loops), and the F399 readers (F278: not seen in fwd). The suspected src/diary.js newestChecksOf case is left (not seen).
+
+**Done when:** the guard test fails when its rule is broken on purpose and passes on the built code; a regression test is red on today's page and green after; the item 3 snapshot differs only on cap-halt rows (the 7 F278 runs among them); one real run on deepseek-flash on hamr's real panel that hits its money cap shows [■] capped on the run row, the Audit row and the try mark; the full suite and typecheck are green.
+
+**M20 amendment 9a — SIGNED by hamr 2026-11-27 ("sign m20 am9a."), the text exactly as shown (.claude/scratch/m20-am9a/m20-am9a-sign.md, sha256 ff63454511b7…).**
+
+**M20 amendment 9a — a step heading never reads "failed" when its last row did not fail (F280).** Seen 2026-11-27 by hamr on walk-am9 (run-3) and on 18 real step groups (F280): an Ask step whose last row is a human redo (hitl, red: 6) or a reopen (ask-reopened: 12) heads "[✗] failed" while its row, from the one owner, has no sign. hamr 2026-11-27: "fix it now, like everything else". It adds to am9; every other signed line stands.
+1. **The heading asks the owner.** When the owner (`auditSignWord`) gives a step's last row no sign, the heading wears no sign and the owner's word for that row (`redo by you: <gap>`, `reopened by you`), grey like a stopped heading, never "[✗] failed".
+2. **Every other heading stays:** passed (human checks included), `[·] waiting`, `[■] stopped` (a Stop, am7 item 8), `[■] capped`, failed on a real red, and not done.
+3. **Snapshot:** a before/after of every real run's headings differs only on the 18 F280 groups.
+
+**Done when:** a regression test is red on today's code and green after; the item 3 snapshot holds; walk-am9 (run-3) on hamr's panel shows the Ask step's heading with no ✗; the full suite and typecheck are green.
+
+**M20 amendment 9b — SIGNED by hamr 2026-11-27 ("sign m20 am9b."), the text exactly as shown (.claude/scratch/m20-am9b/m20-am9b-sign.md, sha256 f45b70cd1b63…).**
+
+**M20 amendment 9b — "redo by you" only when you answered (F280b).** Found 2026-11-27 by a $0 look at the 6 F280 hitl+red rows: 3 are a human redo (walk-am9/run-3, m20-walk-8b/run-1, run-2; each has a consumed answer with decision redo), 3 are machine failures on an Ask step (m14-walk-3/run-1, m14-walk-5/run-2, run-3: a text-instead-of-tool round or a provider failure, with a model and tokens). The one owner (`auditSignWord`, am9) words every hitl+red row "redo by you", so the 3 machine failures read as the person's, and since am9a their headings hide a real red. It changes am9's hitl+red wording and am9a item 1 for machine rows only; every other signed line stands.
+1. **The owner asks who wrote the row.** A hitl+red row reads "redo by you: <gap>" with no sign only when it carries `unjudgedCount` (M2 amendment 1 item 2: every row the Ask's answer path writes has it). Without it, the row reads "failed" ✗ with its gap, like any red.
+2. **Headings follow.** Under am9a, a step whose last row is a machine red on an Ask step heads "[✗] failed" again; a human redo keeps the grey "redo by you".
+3. **Snapshot:** before/after differs only on the hitl+red rows with no `unjudgedCount` (the 3 F280b machine groups, and any other such row F280b counted) and their headings.
+
+**Done when:** a regression test is red today and green after (a machine hitl+red reads failed ✗, a human one reads "redo by you"); the snapshot holds; walk-am9 (run-3) still shows "redo by you: longer" and m14-walk-5 (run-2) shows "[✗] failed" on hamr's panel; the full suite and typecheck are green.
+
+**M20 amendment 9c — SIGNED by hamr 2026-11-27 ("sign m20 am9c."), the text exactly as shown (.claude/scratch/m20-am9c/m20-am9c-sign.md, sha256 c6322a771312…).**
+
+**M20 amendment 9c — the pause red says the plan's slip, not "add an Ask".** Found 2026-11-27 by a $0 check of the parked list: the red for a step with nothing to do at a line that is not an Ask (src/declaration.js:1148, "grant it read (or the verb it needs), or make the line an Ask") is shown as "A step pauses at a line you did not sign as an ask. Mark the line you want to stop at with Ask, then Draft again." (src/plain-checks.js:28). The red is in about 40 saved files (ticket-triage-2/3/5, about 10 drafts). It changes only these words; every other signed line stands.
+1. The red reads: "A step in the plan has nothing to do at one of your lines." and the fix: "Draft again. If you want the run to stop for you at that line, start the line with Ask."
+
+**Done when:** a test pins the new words and is red on today's code; the plain-checks guard tests stay green; the full suite and typecheck are green.
+
+**M20 amendment 9d — SIGNED by hamr 2026-11-27 ("sign m20 am9d."), the text exactly as shown (.claude/scratch/m20-am9d/m20-am9d-sign.md, sha256 3b30d009f685…).**
+
+**M20 amendment 9d — "under N words" is at most N−1, "more than N words" is at least N+1.** Found 2026-11-27 by a $0 check of the parked list (B2 and "more than N words"; F175's note). Today a word rule with "under / fewer than / below / less than N" becomes `maxWords N`, and "more than / over N" becomes `minWords N`, so the rule's own edge passes (src/blockpick.js:164; the suggestion prompt, src/checkpick.js:74, says "under N words … use maxWords N"). Lists already read these words strictly (am8 item 3, src/blockpick.js:160-161). It changes M10 am16's "under 80 words: I propose at most 80 words" to at most 79; every other signed line stands.
+1. **One reading for words, as for lists.** "under / fewer than / below / less than N words" checks `maxWords N−1`; "more than / over N words" checks `minWords N+1`. "at most / no more than / up to N" and "at least / no fewer than N" stay N.
+2. **Both paths.** Code's own reader and the AI suggestion end the same: the prompt says it, and keep-or-drop accepts N−1 / N+1 only for those words, nothing else.
+3. **Old signed jobs keep what they signed.** Only new drafts and revises read it the new way.
+
+**Done when:** a test per word (under, fewer than, below, less than, more than, over, at most, at least) is red on today's code where it changes and green after; an 80-word answer reds under "under 80 words" and an 80-word answer passes "at most 80 words"; a $0 rescan of every saved job lists which rules would change; the full suite and typecheck are green.
+
+**M20 amendment 9e — SIGNED by hamr 2026-11-27 ("sign m20 am9e."), the text exactly as shown (.claude/scratch/m20-am9e/m20-am9e-sign.md, sha256 a0f63a4f2942…).**
+
+**M20 amendment 9e — the Job name box joins am14b's list; an MCP refusal goes under the Draft button (as bareloop v0.64.0).** Found 2026-11-25 by review (fix ledger, b0ce4fac) and checked 2026-11-27: a job-name refusal paints under the Job name box (src/authoring.js:357), which M19 am14b item 1's list (Job, Cap $, Model, Inputs) does not name; an MCP refusal paints under the MCP box (src/drafter.js:421), where am14b item 3 puts it under the Draft button. bareloop v0.64.0 names a `name` box and keeps the MCP pick under the Draft button. Every other signed line stands.
+1. M19 am14b item 1's list gains the Job name box: a job-name refusal shows under it (as built; no code change).
+2. An MCP refusal shows under the Draft button, not under the MCP box. A Tickets list-address refusal stays under Inputs.
+
+**Done when:** a test pins both places and is red on today's code for item 2; the cdp panel tests stay green; the full suite and typecheck are green.
+
+**M20 amendment 9f — SIGNED by hamr 2026-11-27 ("sign m20 am9f."), the text exactly as shown (.claude/scratch/m20-am9f/m20-am9f-sign.md, sha256 2c3f57526577…).**
+
+**M20 amendment 9f — the stops list reads each flow once per poll, and only when something changed.** Found 2026-11-27 by review (fix ledger, 3fefd220): `listStops` (src/panel/data.js:2939) builds the full run context for every run on every poll (history re-read per run, job copy signature-verified), measured 179–445 ms per call on 167 runs, polled every 10 s, blocking the panel. hamr 2026-11-27: "10 seconds is too much too", picked A (rebuild only on a change, stop while hidden). It changes no screen words and no rule; every signed line stands.
+1. Each flow's history is read once per call and handed to its runs; the job signature is checked only for a run whose ending can be resumed (M6 am4).
+2. **Same answers:** a before/after of `listStops` over every real run is byte-identical.
+3. **Only when something changed.** Each poll first compares the newest change time of the runs' files with the last poll's; when nothing changed, it answers with the last list and builds nothing. The page stops polling while its tab is hidden and polls once when it shows again.
+
+**Done when:** the before/after is identical on every real run; the time per call is measured before and after on the same runs and is lower; a test proves a flow's history is read once per call (red today); a poll with nothing changed reads no run file (a test, red today); the full suite and typecheck are green.
+
+**M20 am9–am9f — Built after signing — not signed text.**
+- am9f item 3: hamr ruled A on 2026-11-27: the cache answers only for ENDED runs (an end row in history). A run with no end row is always read, because its state can change with the clock or a live process without a file changing. Measured `listStops` 425 ms to about 80 ms median (5 calls, 216 stop rows, 196 runs); output byte-identical.
+- am9e item 2 also covers the card path (src/panel/authorcard.js MCP refusals), since the signed item is general. The `jf-err-mcp` box was removed (nothing else painted it).
+- am9d: keep-or-drop accepts only N−1 for under, fewer than, below and less than, and N+1 for more than and over (the AI's N is dropped). Re-baselined on hamr's word A: the am8 replay fixture (31 lines) and the m19 blocks/drafts snapshots, with the parity test naming the am9d edge. 140 snapshot digests proven by recomputation.
+- am9b: built with `isAskRow` (unjudgedCount) in src/books.js. F281: 41 rows, 0 mismatches; 20 machine rows went back to failed ✗.
+- Walk 2026-11-27 on hamr's real panel: walk-am9 (run-3) cap-halt (Stop at the Ask, Cap $0.04, Resume): run row, Audit row, try mark and heading read [■] capped; the summary_check heading reads "redo by you: longer" grey. m14-walk-5 (run-2) garden_lines reads [✗] failed. aging-live-4 (run-15) ask heading reads "reopened by you" (read from the panel server). A new draft with "~ under 80 words" asked "I propose at most 79 words". Phone layout (390, 320) fine. The MCP refusal is not reachable by hand (an MCP is always picked); tests cover both paths.
+- Full suite at bacbe676: 5528 pass, 0 fail, 6 skipped.
+
+**M20 amendment 9g — SIGNED by hamr 2026-11-27 ("sign m20 am9g."), the text exactly as shown (.claude/scratch/m20-am9g/m20-am9g-sign.md, sha256 10ecf4265270…).**
+
+**M20 amendment 9g — a rule the page says it cannot check stays Not checked; the shape field does not take it.** Found 2026-11-27 live (F283, walk-m20-flights-eur run-1): "~ under $150" on a euro flights page. The truth check left it Not checked for another currency (M17 am1 fix B), then rules first (M19 clause 2, commit 7f23caf9, 2026-11-19) gave it the AI's shape field `price` money "$" at most 150, so the honest answer "€42" went red 4 times ("not a money amount as written", $0.082). Replay at $0: Not checked at fix B and up to 061f3407, shape field from 7f23caf9 on. Dollar pages are not affected (the truth check builds lt 150). bareloop v0.64.0 has the same code. It restores M17 am1's Done-when ("does not check euro prices against $150"); every other signed line stands.
+1. **One verdict for "the page cannot check this".** The other-currency verdict is final: the rule stays Not checked with its sentence ("the amount in your rule is in another currency than the page's prices, so it is not checked."), and the shape look is not asked about it. Every other Not checked reason still takes its shape field, as M19 clause 2.
+2. **One writer, one reader.** The truth check marks the verdict final where it decides it; rules first reads that mark. No new screen words.
+
+**Done when:** a test on the F283 draft is red on today's code and green after; the dollar flights draft still builds lt 150; the euro flights job re-walked on hamr's panel shows line 2 `under $150` Not checked with that sentence and the run reaches its first Ask; the full suite and typecheck are green; loop is told (FYI) with the commit.
+
+**M20 am9g — Built after signing — not signed text.**
+- Built at e7f15ffb: src/checkblock.js sets `final: true` on the other-currency verdict, matchRule returns early on it, shapeCandidates skips it. Tests in test/m17-flights-bang-currency.test.js: the euro test is red on old code (11/12) and green (12/12); the dollar guard test is green both ways.
+- The regression came from 7f23caf9 (M19 S3, rules first); the replay table is in FINDINGS F283.
+- Walk 2026-11-27: walk-m20-flights-eur2 run-1 complete.
+- Full suite 5530 pass, 0 fail at e7f15ffb.
+- loop told (FYI).
+
+**M20 amendment 9h — SIGNED by hamr 2026-11-27 ("sign m20 am9h."), the text exactly as shown (.claude/scratch/m20-am9h/m20-am9h-sign.md, sha256 26a48bab02fe…).**
+
+**M20 amendment 9h — one writer for the Not checked list: the check block.** Found 2026-11-27 live (F238, draft d-00mwzjk4zr-2cce, walk-m20-flights-eur2 line 2): one look drop shows twice, as `[default] destination airport codes — "FCO" is on the page but in none of its results, so it is not checked.` and as `[agent] fact "destination airport codes"` with no reason. Two writers say it: the page look's own lines (src/pagelook.js:78, merged at src/drafter.js:1125-1130) and the check block's `!` row (src/checkblock.js:356, src/blockassemble.js:122). A $0 replay of 64 saved drafts: 36 look drops in 20 drafts, 12 said twice. bareloop v0.64.0 has the same two writers and hides one on screen (`shownNotChecked`); this goes one step further, as M20's one-owner rule. It changes M19 am9 item 4 for rows that come from the look, and M17 P5's note that the look's drop lines stay in the list; every other signed line stands.
+1. **One writer.** The check block alone writes the Not checked list that is shown and saved: the card, the readout, not-checked.json, the sign row and the Audit. The page look's own lines go only to the drafter's prompt, as today. A draft with no check block (a refused draft) shows the look's lines as today.
+2. **A look row says its reason.** A `!` fact row that came from the look reads `line N: "<name>" — <the look's sentence>`, the same words the look's line uses today. Other list rows read as M19 am9 item 4.
+3. **Word notes stay notes.** A look note about one word whose fact is still checked (for example "EUR does not show the same amounts as euros") is written once, by the block, and shows under "How the page was read" as today. It is not a Not checked item.
+4. **Nothing is lost.** Every look drop is said exactly once.
+
+**Done when:** a test on the F238 draft is red on today's code and green after, with one row and its reason; a $0 replay of every saved draft shows every look drop said exactly once and 0 drops lost; every snapshot or fixture diff is listed line by line for hamr before any re-baseline; the full suite and typecheck are green; a practice draft on the euro flights job shows each line 2 drop once, with its reason.
+
+**M20 am9h — Built after signing — not signed text.**
+- Commits ffb2d8a1 and e51f7141. In src/blockassemble.js a look fact row with lookWhy writes `line N: "<name>" — <lookWhy>`, and every look drop not told by a row is pushed once, tagged default.
+- In src/drafter.js the look's page lines leave the shown list when a block exists; sheet-line lines stay. The look lines still reach pageInfoLines, the look-asks early return and the initial extras.
+- Commit 9b07e519 is a test fix.
+- The card's own Not checked row names `fact "<name>"` with the look's sentence as its reason, by agent.
+- Replay: 36/36 said once, 0 lost. Full suite 5533 pass, 0 fail.
+- Practice draft results as in F238 RESULT (docs/logs/FINDINGS.md).
+- loop told FYI 2026-11-28.
+
+**M20 amendment 9i — SIGNED by hamr 2026-11-28 ("sign m20 am9i."), the text exactly as shown (.claude/scratch/m20-am9i/m20-am9i-sign.md, sha256 077bdb87b958…).**
+
+**M20 amendment 9i — a step with the numbers check is told the rule before its first try (as bareloop v0.64.1).** Found 2026-11-28 live (walk-m20-flights-eur2 run-1, walk-m20-flights-eur3 run-1; also walk-m17-flights run-1 2026-11-15): line 4 ("and once I accept, write it out.") went red on try 1 each time on its `$` check "every number in the text is in a quote checked on line 2". The step reached back to the page and wrote numbers no line 2 quote holds (the year 2026, "1 passenger", CO2 figures, prices and times of flights not accepted). The check is right: replayed at $0 on the saved text, the same numbers red. Try 2 passed only because the red told it the rule. bareloop tells the step before try 1 (src/rubricstep.js:182 at v0.64.1); fwdloop never copied that line. The check itself does not change; every other signed line stands.
+1. **Told before try 1.** A step whose check holds the numbers tie (`close.numbersFrom`) is told, in its brief before its first try: "Your words are free, but every number in the text must be copied exactly as it is written in a quote checked on job line N — use no other number." N is the tie's own line list. This is bareloop's sentence, with "a quote you wrote for" read as "a quote checked on", since in fwdloop an earlier step wrote the quotes.
+2. **A third exception.** "A step never sees its close" gains this one exception, next to the cells step told its cite forms (M10 am10) and the page-quoting step told its fact rules. The step is told the rule's words only, never the quotes' check or its result.
+3. **Nothing else changes.** The check, its row words, its gap text and the retry stay as they are.
+
+**Done when:** a pre-registered paid POC on the saved eur2 and eur3 line 4 inputs (the real step path, deepseek-flash, thinking off as on try 1) shows try 1 passing more often with the sentence than without, at the same or lower cost; a test shows the sentence in the brief of a numbers-tie step and in no other step's brief; the full suite and typecheck are green; one real run of the euro flights job passes line 4 on try 1. If the POC shows no help, the amendment is withdrawn and the code is not built.
+
+**M20 amendment 9i — Withdrawn by hamr 2026-11-28.** F284 (docs/logs/FINDINGS.md) failed on the letter: try 1 passed 2 of 8 with the sentence vs 0 of 8 without, but its mean cost per try was $0.0128 vs $0.0102 (bar: at most ×1.10); 6 of 8 tries with the sentence still copied page numbers. As its Done-when says, the code is not built (the unwired writer and harness are reverted, c3e04356). Also noted: the block calls this "a third exception"; M19 S5's list-items brief is already the third.

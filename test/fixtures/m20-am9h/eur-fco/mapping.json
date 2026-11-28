@@ -1,0 +1,74 @@
+{
+ "facts": [
+  {
+   "name": "origin airport codes",
+   "from": "line 2",
+   "shape": "place",
+   "words": [
+    "MAD",
+    "Adolfo Suárez Madrid-Barajas Airport",
+    "Madrid"
+   ],
+   "why": "Each result shows MAD and the Madrid airport, so the flight starts in Madrid."
+  },
+  {
+   "name": "destination airport codes",
+   "from": "line 2",
+   "shape": "place",
+   "words": [
+    "FCO",
+    "Leonardo da Vinci International Airport",
+    "Rome"
+   ],
+   "why": "Each result shows FCO and the Rome airport, so the flight ends in Rome."
+  },
+  {
+   "name": "price labels before amount",
+   "from": "line 2 rule 1",
+   "shape": "money",
+   "words": [
+    "From",
+    "From "
+   ],
+   "currency": [
+    "€",
+    "EUR"
+   ],
+   "unit": [
+    "euros"
+   ],
+   "reading": {
+    "op": "lt",
+    "value": 150
+   },
+   "why": "The amount written after 'From' is the fare, which must be under 150."
+  },
+  {
+   "name": "stops label",
+   "from": "line 2 rule 2",
+   "shape": "phrase",
+   "words": [
+    "Nonstop"
+   ],
+   "why": "The word Nonstop on a result means the flight makes no stops."
+  }
+ ],
+ "cannot": [
+  {
+   "from": "line 3",
+   "why": "Checking with the person is a conversation step, not something the page lists."
+  },
+  {
+   "from": "line 4",
+   "why": "Writing it out after acceptance is an output action, not a page fact."
+  },
+  {
+   "from": "line 5",
+   "why": "Checking the result with the person is a conversation step, not a page fact."
+  },
+  {
+   "from": "line 6",
+   "why": "Writing the result out is an output action, not a page fact."
+  }
+ ]
+}
