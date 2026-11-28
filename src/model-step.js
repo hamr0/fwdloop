@@ -342,17 +342,6 @@ function stoppedResult(cumulative, modelId, modelMatch) {
 }
 
 /**
- * M20 am9i (POC F284, not wired into the runner yet): the one sentence a step with the numbers tie is told before its first try - the rule's words only, never the quotes' check or its result.
- * Third outcome: a close with no numbers tie (or an empty line list) is told nothing, `null`.
- * @param {any} close the step's declared close @returns {string|null}
- */
-export function numbersBrief(close) {
-  const from = close?.numbersFrom;
-  if (!Array.isArray(from) || from.length === 0) return null;
-  return `Your words are free, but every number in the text must be copied exactly as it is written in a quote checked on job line ${from.join(', ')} \u2014 use no other number.`;
-}
-
-/**
  * @param {object} opts
  * @param {string} [opts.slot] - a provider row (the name of a key in the keys file); required when `provider` isn't injected.
  * @param {string} [opts.model] - overrides the slot's default model.
@@ -361,7 +350,7 @@ export function numbersBrief(close) {
  * @param {{in:number,out:number}} [opts.rates]
  * @param {string} [opts.modelId]
  * @param {Record<string,string|undefined>} [opts.env] - the merged shell+keys-file env the key is read from (default process.env).
- * @returns {(executorContext:object, grantedTools:Record<string,any>, stepMeta?:{class?:string, attempt?:number, step?:string|null, cited?:any, sheet?:any[]|null, withText?:boolean, itemShape?:any, line?:number|null, picked?:any[]|null, thinkingMode?:'on'|'off', numbersRule?:string}, seam?:{stopRequested?:() => boolean}) => Promise<any>}
+ * @returns {(executorContext:object, grantedTools:Record<string,any>, stepMeta?:{class?:string, attempt?:number, step?:string|null, cited?:any, sheet?:any[]|null, withText?:boolean, itemShape?:any, line?:number|null, picked?:any[]|null, thinkingMode?:'on'|'off'}, seam?:{stopRequested?:() => boolean}) => Promise<any>}
  */
 export function makeLiveModelStep({
   slot, model, spendPath, provider: injectedProvider, rates: injectedRates, modelId: injectedModelId, env,
@@ -421,8 +410,6 @@ export function makeLiveModelStep({
       ...(stepMeta.class === 'green' && Array.isArray(stepMeta.sheet) ? { answering: sheetBrief(stepMeta.sheet) } : {}),
       // M19 S5 (amendment B, the third brief exception): a step whose line is a list of items is told the answer, each field in plain words and one example item, all written by code; never a verdict, never its other guardrails
       ...(isRec(stepMeta.itemShape) && !stepMeta.cited ? { answering: shapeLineBrief(stepMeta.line ?? 0, stepMeta.itemShape, stepMeta.withText === true) } : {}),
-      // M20 am9i: a step with the numbers tie is told the rule's words before its first try (`numbersBrief`); nothing sets it yet
-      ...(typeof stepMeta.numbersRule === 'string' && stepMeta.numbersRule !== '' ? { numbersRule: stepMeta.numbersRule } : {}),
       // M10 am22: a fact step whose line carries the person's picks also writes the answer the job line asks for, in "text" (their sizes are in the job line)
       ...(stepMeta.class === 'green' && stepMeta.withText === true ? { alsoWrite: 'Also give "text": the written answer the goal asks for, in your own words, grounded in what you found. Never leave it empty.' } : {}),
     });
