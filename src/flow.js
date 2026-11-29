@@ -31,7 +31,7 @@ import { signFlow, verifyFlow } from './signature.js';
 import { validateDeclaration } from './declaration.js';
 import { describeChange } from './signed-diff.js';
 import { stripTrigger } from './trigger-line.js';
-import { readFileInside } from './inside.js';
+import { isInside, readFileInside } from './inside.js';
 
 /** @typedef {import('./types.js').WriteFlowResult} WriteFlowResult */
 /** @typedef {import('./types.js').ReadFlowResult} ReadFlowResult */
@@ -174,7 +174,7 @@ export function resolveRunDir(flowDir, runId) {
   const runDir = path.join(runsDir, /** @type {string} */ (runId));
   const resolvedRunsDir = path.resolve(runsDir);
   const resolvedRunDir = path.resolve(runDir);
-  if (resolvedRunDir !== resolvedRunsDir && !resolvedRunDir.startsWith(resolvedRunsDir + path.sep)) {
+  if (!isInside(resolvedRunDir, resolvedRunsDir)) {
     return { ok: false, red: `run: runId "${runId}" resolves outside the runs directory — refused` };
   }
 
@@ -187,7 +187,7 @@ export function resolveRunDir(flowDir, runId) {
     } catch (err) {
       return { ok: false, red: `run: could not resolve "${runsDir}" — ${err.message}` };
     }
-    if (realRunsDir !== realFlowDir && !realRunsDir.startsWith(realFlowDir + path.sep)) {
+    if (!isInside(realRunsDir, realFlowDir)) {
       return { ok: false, red: `run: "${RUNS_DIR}" is a symlink that resolves outside the flow directory (${realRunsDir}) — refused` };
     }
 
@@ -198,7 +198,7 @@ export function resolveRunDir(flowDir, runId) {
       } catch (err) {
         return { ok: false, red: `run: could not resolve "${runDir}" — ${err.message}` };
       }
-      if (realRunDir !== realRunsDir && !realRunDir.startsWith(realRunsDir + path.sep)) {
+      if (!isInside(realRunDir, realRunsDir)) {
         return { ok: false, red: `run: runId "${runId}" is a symlink that resolves outside the runs directory (${realRunDir}) — refused` };
       }
     }

@@ -2,6 +2,11 @@
 import { lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
+/** The ONE "is this path inside that folder": equal to it, or under it. Both paths are absolute and already resolved the way the caller needs (lexical or real). @param {string} child @param {string} base */
+export function isInside(child, base) {
+  return child === base || child.startsWith(base.endsWith(path.sep) ? base : base + path.sep);
+}
+
 /**
  * F48 round 3 (docs/logs/FINDINGS.md): the ONE mechanism every book reader
  * in src/ and bin/ routes through to read a file that lives inside a run
@@ -42,7 +47,7 @@ export function resolveInside(baseDir, relPath, fast = false) {
   } catch (err) {
     return { ok: false, missing: false, red: `could not resolve "${relPath}" — ${err.message}` };
   }
-  if (realFull !== realBase && !realFull.startsWith(realBase + path.sep)) {
+  if (!isInside(realFull, realBase)) {
     return { ok: false, missing: false, red: `"${relPath}" resolves outside its directory — refused` };
   }
   return { ok: true, full, stat };

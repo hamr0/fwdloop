@@ -48,7 +48,7 @@ import { resetRunStore } from './run-store.js';
 import { fileURLToPath } from 'node:url';
 
 import { readPlan, readRunPlan, runOwnsPlan, resolveRunDir, FLOW_FILES, PANEL_STARTS_DIR, writeRunJobCopy } from './flow.js';
-import { readFileInside, readdirInside, resolveInside } from './inside.js';
+import { isInside, readFileInside, readdirInside, resolveInside } from './inside.js';
 import {
   writeAskArchive, readAcceptedHashesByEmits, serializeArtifact, normalizeDecision, answerTiming, effectiveExpiresAt, withReopen, setAsideAnswer, readAskFile, needsReason,
 } from './ask.js';
@@ -528,8 +528,6 @@ export function rerunSourcesOf(manifest) {
 function realOrResolved(p) {
   try { return realpathSync(p); } catch { return resolve(p); }
 }
-
-const isInside = (child, base) => child === base || child.startsWith(base + sep);
 
 /** The send target's folder (M4e amendment 1, "Destination is any folder").
  *  An absolute `file:/abs/path` is that folder, anywhere on the machine. A

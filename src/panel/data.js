@@ -26,10 +26,10 @@ import {
 import { createHash } from 'node:crypto';
 import { plainPlanCheck, pickPlanRed } from '../plain-checks.js';
 import { compareNatural } from '../natural.js';
-import { join, sep } from 'node:path';
+import { join } from 'node:path';
 
 import { readFlow, readPlan, readRunPlan, readRunJobCopy, listFlowNames, listRunIds, resolveRunDir, checkFlowName } from '../flow.js';
-import { readFileInside, readdirInside, stampsInside } from '../inside.js';
+import { isInside, readFileInside, readdirInside, stampsInside } from '../inside.js';
 import {
   readAudit, readHistory, endRow, readPidRows, readSavedAnswer, processStarted, readRunState, readLog, readHaltRecord, readTriggerRecord, consumedAnswerName, askIdOfConsumedName,
   endingWord, auditSignWord, isAskRow, isBlockedEnding, isGoodEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools,
@@ -116,7 +116,7 @@ export function resolveFlowDir(root, flowName) {
     } catch {
       return refuse(`flow: could not resolve "${flowName}"`);
     }
-    if (realFlowDir !== realRoot && !realFlowDir.startsWith(realRoot + sep)) {
+    if (!isInside(realFlowDir, realRoot)) {
       return refuse(`flow: "${flowName}" is a symlink that resolves outside root — refused`, 'outside-root');
     }
   }
