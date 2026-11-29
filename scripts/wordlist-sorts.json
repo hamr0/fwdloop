@@ -1533,6 +1533,82 @@
    "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
   }
  },
+ "src/checked.js": {
+  "not checked (the AI's own reading)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "Not checked": {
+   "cat": "label",
+   "why": "the Not checked heading word on check rows"
+  },
+  "Each result must be quoted word for word from the saved page \"{}\", and the machine checks every quote, every value and the count against that copy.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "No machine check of the content; you check it after you accept.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "No machine check of the content: you check it at the ask.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "No machine check of the content; the machine checks only that the step happened.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "The machine recomputes each of these from the saved sheet and compares it with what the step gave:": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "Every figure must cite its source cell, or a formula over cells, and the machine recomputes it and compares it with its source.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "The reply is checked as plain text only.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "The whole output is under {} words.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "These section headings are there, in this order: {}.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "Each of those sections is about {} words.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "The output comes in blocks of {} lines.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "Every block carries: {}.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "You picked: {}.{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  }
+ },
  "src/citedcheck.js": {
   "a fact part needs the role of the input its quotes come from": {
    "cat": "person",
@@ -2098,6 +2174,93 @@
    "cat": "person",
    "batch": 3,
    "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  }
+ },
+ "src/citedwords.js": {
+  "{}: the {} {} cannot be used. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the label {} is not one of the labels the page words for \"{}\" kept. A label is picked from those, never typed{}.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  " (there are none - leave the label out)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the label {} is not in the input \"{}\".": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the label {} is in the input \"{}\" only {}, but this line asks for {} results, so a label that sits in each result must be there at least {} times. Pick a label that is counted {} or more times.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "closing label": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: {} is not in the input \"{}\". Copy the closing words from the input, or leave them out.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: {} is not in the input \"{}\". Copy the words the input really uses, or remove the check.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the words {} are in the input \"{}\" only {}, but this line asks for {} results - each result's own quote must say them. Pick words every result says, or drop this check.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the unit {} is not in the input \"{}\". Copy the words the input really uses.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the currency {} is not in the input \"{}\". Copy the sign the input really uses.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "line {}: fact \"{}\" has the number {} in its rule, but {} is not in your words on line {}. A number rule must come from a ~ rule you wrote or a reading you agreed to. Change the ~ rule on line {} to say it, or leave this rule out.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "line {}: the result count has the number {}, but {} is not in your words on line {}. The count is the number you asked for (\"List 3\" is 3 results); say it on the line, or leave the count out.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "line {}: the place {} must be checked with the words {} (the page writes the place with its role: a result that leaves the other way does not say them). Add a phrase fact with exactly those words{}.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  ", and one for each of: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "line {}: your words on line {} set a limit, {} {}, but no {} fact of this check carries it. Add \"rule\": {} to the {} fact that reads {}, or a quote over the limit would pass.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "line {}: the input \"{}\" was not read here to prove the words against it, so a check on it cannot be drafted. A check on quotes works on a saved web page.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
   }
  },
  "src/closers.js": {
@@ -3714,6 +3877,88 @@
    "why": "not-checked row words shown on the card plan block"
   }
  },
+ "src/factwords.js": {
+  "{}: the {} {} cannot be used. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the label {} is not one of the labels the page words for \"{}\" kept. A label is picked from those, never typed{}.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  " (there are none - leave the label out)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the label {} is not in the input \"{}\".": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the label {} is in the input \"{}\" only {}, but this line asks for {} results, so a label that sits in each result must be there at least {} times. Pick a label that is counted {} or more times.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the label {} is not one of the labels the input \"{}\" holds before a {}. A label is picked from that list, never typed{}.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "text value": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  " (the list is empty - leave the label out)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the label {} is in the input \"{}\" only {}, but this line asks for {} results, so a label that sits in each result must be there at least {} times. Pick a label from the list that is counted {} or more times.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "line {}: the fact {} must sign {} {}, as the page look found. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "closing label": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: {} is not in the input \"{}\". Copy the closing words from the input, or leave them out.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: {} is not in the input \"{}\". Copy the words the input really uses, or remove the check.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the words {} are in the input \"{}\" only {}, but this line asks for {} results - each result's own quote must say them. Pick words every result says, or drop this check.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the unit {} is not in the input \"{}\". Copy the words the input really uses.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the currency {} is not in the input \"{}\". Copy the sign the input really uses.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  }
+ },
  "src/flow.js": {
   "changed since signing: ": {
    "cat": "person",
@@ -4598,6 +4843,82 @@
    "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
   }
  },
+ "src/pageask.js": {
+  "drop it": {
+   "cat": "label",
+   "why": "the Drop it choice button word (read by typed choice code)"
+  },
+  "This question has a list to choose from: pick one of the columns, or Drop it. Nothing was saved.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question text shown in the card question box"
+  },
+  "at most": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question text shown in the card question box"
+  },
+  "at least": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question text shown in the card question box"
+  },
+  " I read it as: ": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question text shown in the card question box"
+  },
+  ", or type your own reading (your answer replaces that ~ rule on line {}).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question text shown in the card question box"
+  },
+  " Answer \"{}\", or type how to check it (your answer replaces that ~ rule on line {}).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question text shown in the card question box"
+  },
+  "Your line {} says \"{}\".{}{}{}{}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question text shown in the card question box"
+  },
+  "I can't check this on the page": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question text shown in the card question box"
+  },
+  "Your job has {} rules I can't check or had to guess. Please rewrite it so each one says what to look for. My readings: {}.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question text shown in the card question box"
+  },
+  "you wrote — {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question text shown in the card question box"
+  },
+  "dropped — Not checked": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question text shown in the card question box"
+  },
+  "{} (your answer replaces that ~ rule on line {}), or answer \"drop it\" to leave it Not checked.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question text shown in the card question box"
+  },
+  "Answer \"agree\" to use it, or type your own words": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question text shown in the card question box"
+  },
+  "Type your own words": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question text shown in the card question box"
+  }
+ },
  "src/pagedropwords.js": {
   "\"{}\" is not written on the page.": {
    "cat": "person",
@@ -5478,6 +5799,68 @@
    "why": "run door / re-run refusal say returned in the JSON and shown on the card"
   }
  },
+ "src/panel/authorstart.js": {
+  "The run process ended before it started. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
+  },
+  "There is already a run \"{}\" of this flow. Use a new run id.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
+  },
+  "The flows folder this panel serves does not exist.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
+  },
+  "A run of this flow is already starting. Wait for it.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
+  },
+  "\"{}\" is not a run that holds its own plan. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
+  },
+  "The plan to reuse cannot be read.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
+  },
+  "The signed values could not be saved. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
+  },
+  "The reason this run started could not be saved. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
+  },
+  "The run could not be started ({}). {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
+  },
+  "The resume could not be started ({}). {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
+  },
+  "Only a refused start can be cleared.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
+  },
+  "The refusal could not be cleared.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
+  }
+ },
  "src/panel/authortrigger.js": {
   "This job has not had a good run yet. Run it once by hand and get it right first; then you can set when it runs. Nothing was changed.": {
    "cat": "person",
@@ -6092,6 +6475,82 @@
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   }
  },
+ "src/panel/result.js": {
+  "the saved file is gone": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result tab word or read refusal rendered on the Run tab"
+  },
+  "the saved file changed after the run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result tab word or read refusal rendered on the Run tab"
+  },
+  "The page may have changed since this run.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result tab word or read refusal rendered on the Run tab"
+  },
+  "(you confirmed)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result tab word or read refusal rendered on the Run tab"
+  },
+  "waiting for you": {
+   "cat": "label",
+   "why": "heading word of the result door box on the Run tab"
+  },
+  "the checks passed; is this what you wanted?": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result tab word or read refusal rendered on the Run tab"
+  },
+  "a line needs an integer \"n\" and a \"source\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result tab word or read refusal rendered on the Run tab"
+  },
+  "line {}: \"passed\" is not true or false": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result tab word or read refusal rendered on the Run tab"
+  },
+  "line {}: \"facts\" is not a list": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result tab word or read refusal rendered on the Run tab"
+  },
+  "line {}: a fact needs a \"name\" and a \"sentence\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result tab word or read refusal rendered on the Run tab"
+  },
+  "line {}: fact \"{}\" has a \"kind\" that is not phrase or value": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result tab word or read refusal rendered on the Run tab"
+  },
+  "line {}: \"rows\" is not a list": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result tab word or read refusal rendered on the Run tab"
+  },
+  "line {}: a row needs an integer \"n\" and a \"quote\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result tab word or read refusal rendered on the Run tab"
+  },
+  "line {}, result {}: \"cells\" must be one text per fact ({})": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result tab word or read refusal rendered on the Run tab"
+  },
+  "this run saved no such file": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result tab word or read refusal rendered on the Run tab"
+  }
+ },
  "src/panel/server.js": {
   "<outside root>": {
    "cat": "person",
@@ -6405,6 +6864,78 @@
    "cat": "person",
    "batch": 3,
    "why": "primitive preflight red returned by resolvePrimitives and shown at the run door / CLI"
+  }
+ },
+ "src/provider.js": {
+  "a key name is written in capitals and ends in _KEY": {
+   "cat": "person",
+   "owner": "src/provider.js",
+   "why": "resolveUsableModel say / key name rule: shown on the card, Settings and CLI"
+  },
+  "unknown provider \"{}\" — a provider is the name of a key in your keys file; {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "provider/key refusal printed by CLI and shown as draft/run refusal"
+  },
+  "Tick a model in Settings > Providers with both prices first.": {
+   "cat": "person",
+   "owner": "src/provider.js",
+   "why": "resolveUsableModel say / key name rule: shown on the card, Settings and CLI"
+  },
+  "Name the model with --model <id>: one ticked in Settings > Providers with both prices.": {
+   "cat": "person",
+   "owner": "src/provider.js",
+   "why": "resolveUsableModel say / key name rule: shown on the card, Settings and CLI"
+  },
+  "Tick {} in Settings > Providers with both prices first.": {
+   "cat": "person",
+   "owner": "src/provider.js",
+   "why": "resolveUsableModel say / key name rule: shown on the card, Settings and CLI"
+  },
+  "{} is ticked under more than one key ({}). Add --provider <KEY> to say which.": {
+   "cat": "person",
+   "owner": "src/provider.js",
+   "why": "resolveUsableModel say / key name rule: shown on the card, Settings and CLI"
+  },
+  "spend: asked for model \"{}\" but the provider served \"{}\" ": {
+   "cat": "person",
+   "batch": 6,
+   "why": "process warning printed to the terminal by the CLI when the provider served another model"
+  },
+  "— the signed hash records the request, not what ran": {
+   "cat": "person",
+   "batch": 6,
+   "why": "process warning printed to the terminal by the CLI when the provider served another model"
+  },
+  "global spend cap reached: ${} >= ${} ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "global spend cap throw: becomes the run red shown on the Run tab"
+  },
+  "key: unknown provider \"{}\" — {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "provider/key refusal printed by CLI and shown as draft/run refusal"
+  },
+  "key: {} is not set — export it before running": {
+   "cat": "person",
+   "batch": 4,
+   "why": "provider/key refusal printed by CLI and shown as draft/run refusal"
+  },
+  "key: {} contains a newline — export only the first line of the pass entry": {
+   "cat": "person",
+   "batch": 4,
+   "why": "provider/key refusal printed by CLI and shown as draft/run refusal"
+  },
+  "key: {} contains whitespace/control characters — export only the first line of the pass entry": {
+   "cat": "person",
+   "batch": 4,
+   "why": "provider/key refusal printed by CLI and shown as draft/run refusal"
+  },
+  "Type a Base URL for {} in Settings.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "provider/key refusal printed by CLI and shown as draft/run refusal"
   }
  },
  "src/rowedit.js": {
@@ -7446,6 +7977,68 @@
    "why": "row-edit / shape suggestion refusal shown under the check row on the card"
   }
  },
+ "src/shapelook.js": {
+  "{} (one of {})": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "Only these ~ rules have no check yet: {}. Give a field for no other rule. For each of these, give a field ONLY if that rule's own words give it a limit code can check: a number, a count of characters, words or entries, a list of allowed values, or yes/no. \"Each item has a title\" counts: required, with minChars 1. A rule whose words give no limit gets no field; it stays with the person. \"fromRule\" is the rule's number on the line (1 is its first rule). Extra fields are fine.\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "THE JOB (each ~ rule applies to the line above it):\n{}\n\nTHE INPUTS:\n{}\n\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "A job line whose answer is a LIST OF ITEMS with named fields (for example one item per flight, per resume or per research topic) gets a shape. The lines a shape can be offered for: {}. A line whose answer is not such a list gets none.\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "- \"extraFields\": any other field you think would help (none is fine); its \"fromRule\" is null and code shows it to the person as a suggestion.\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "- \"kind\" is one of the kinds below; \"bounds\" holds only the bounds that kind accepts, taken from that field's own rule. A yes/no rule (\"the flight is nonstop\") is kind boolean with \"equals\": true.\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "- \"itemCountFrom\": the labels of the inputs that give exactly one item each, only when the person wrote it (\"one blurb per resume\"); otherwise [].\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "- A field name is at most {} characters and holds none of . : [ ] ; a list field writes its entries as \"of\": {\"kind\": \"text\", ...bounds}.\n\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "The field kinds (and the bounds each kind accepts):\n{}\n\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "Return ONLY a JSON object, no prose, no code fence, with \"shapes\" empty when no line is a list of items:\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "the AI's look at the shape of the answer was not made: the money for this draft was used up": {
+   "cat": "person",
+   "batch": 4,
+   "why": "shape look failure reason shown on the card"
+  },
+  "the call about the shape of the answer failed: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "shape look failure reason shown on the card"
+  },
+  "about the page": {
+   "cat": "person",
+   "batch": 4,
+   "why": "shape look failure reason shown on the card"
+  },
+  "about the shape of the answer": {
+   "cat": "person",
+   "batch": 4,
+   "why": "shape look failure reason shown on the card"
+  }
+ },
  "src/shaperows.js": {
   "the answer lists exactly {}": {
    "cat": "person",
@@ -7877,6 +8470,70 @@
    "cat": "person",
    "batch": 3,
    "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  }
+ },
+ "src/sheetblock.js": {
+  "empty count": {
+   "cat": "label",
+   "why": "sheet check kind name shown as a row label on the card"
+  },
+  "unique count": {
+   "cat": "label",
+   "why": "sheet check kind name shown as a row label on the card"
+  },
+  "group totals": {
+   "cat": "label",
+   "why": "sheet check kind name shown as a row label on the card"
+  },
+  "percent of total": {
+   "cat": "label",
+   "why": "sheet check kind name shown as a row label on the card"
+  },
+  "days between": {
+   "cat": "label",
+   "why": "sheet check kind name shown as a row label on the card"
+  },
+  "earliest date": {
+   "cat": "label",
+   "why": "sheet check kind name shown as a row label on the card"
+  },
+  "latest date": {
+   "cat": "label",
+   "why": "sheet check kind name shown as a row label on the card"
+  },
+  "all numbers": {
+   "cat": "label",
+   "why": "sheet check kind name shown as a row label on the card"
+  },
+  "all dates": {
+   "cat": "label",
+   "why": "sheet check kind name shown as a row label on the card"
+  },
+  "no empty": {
+   "cat": "label",
+   "why": "sheet check kind name shown as a row label on the card"
+  },
+  "no duplicate": {
+   "cat": "label",
+   "why": "sheet check kind name shown as a row label on the card"
+  },
+  "row count": {
+   "cat": "label",
+   "why": "sheet check kind name shown as a row label on the card"
+  },
+  "row math": {
+   "cat": "label",
+   "why": "sheet check kind name shown as a row label on the card"
+  },
+  "a check": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card"
+  },
+  "did not pass": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card"
   }
  },
  "src/sheetchecks.js": {
