@@ -6,6 +6,7 @@
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { readRunRecord } from './runfile.js';
+import { readRunId } from './flow.js';
 import { readTools } from './diary.js';
 
 const safeDir = (/** @type {string} */ p) => { try { return readdirSync(p); } catch { return []; } };
@@ -28,7 +29,7 @@ export function countMcpUse(root, servers) {
   };
   for (const flow of safeDir(root)) {
     for (const name of safeDir(join(root, flow, 'runs'))) {
-      if (!name.startsWith('run-')) continue;
+      if (readRunId(name) === null) continue;
       const dir = join(root, flow, 'runs', name);
       const key = `${flow}/${name}`;
       try {

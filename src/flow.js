@@ -257,6 +257,22 @@ export function listRunIds(flowDir) {
 }
 
 /**
+ * M21 item 9: the ONE reader of a run id's number. `run-<n>` is run n; a rerun id `run-<n>-rerun-<m>` (and a rerun of a rerun) has the number of the run it
+ * reran and the ordinal of each rerun. Any other id is not a run id of ours: null.
+ * @param {string} runId @returns {{n: number, reruns: number[]}|null}
+ */
+export function readRunId(runId) {
+  const m = /^run-(\d+)((?:-rerun-\d+)*)$/.exec(String(runId));
+  return m === null ? null : { n: Number(m[1]), reruns: [...m[2].matchAll(/\d+/g)].map((x) => Number(x[0])) };
+}
+
+/** the run number when the run id reads exactly `run-N`, else null (a rerun id `run-1-rerun-1` has none) @param {string} runId @returns {number|null} */
+export function runNumberOf(runId) {
+  const r = readRunId(runId);
+  return r !== null && r.reruns.length === 0 ? r.n : null;
+}
+
+/**
  * M4e amendment 3 item 2: the ONE place a run gets its default name. `run-<n>`, counting up per flow (the run lives in its flow's
  * folder, so the name only has to be unique there). `nextRunId` only LOOKS (max existing `run-<n>` + 1; the page's prefill);
  * `claimRunId` CLAIMS: it creates the run folder exclusively (mkdir with no `recursive` on the final component, so a second
@@ -267,8 +283,8 @@ export function listRunIds(flowDir) {
 export function nextRunId(flowDir) {
   let max = 0;
   for (const id of listRunIds(flowDir)) {
-    const m = /^run-([0-9]+)$/.exec(id);
-    if (m) max = Math.max(max, Number(m[1]));
+    const n = runNumberOf(id);
+    if (n !== null) max = Math.max(max, n);
   }
   return `run-${max + 1}`;
 }
@@ -281,7 +297,7 @@ const CLAIM_TRIES = 50;
  * @param {string} flowDir @param {number} [from]
  * @returns {{ok:true, runId:string, runDir:string, n:number}|{ok:false, red:string}}
  */
-export function freeRunId(flowDir, from = Number(nextRunId(flowDir).slice(4))) {
+export function freeRunId(flowDir, from = /** @type {number} */ (runNumberOf(nextRunId(flowDir)))) {
   for (let n = from; n < from + CLAIM_TRIES; n += 1) {
     const runId = `run-${n}`;
     const r = resolveRunDir(flowDir, runId);
@@ -297,7 +313,7 @@ export function freeRunId(flowDir, from = Number(nextRunId(flowDir).slice(4))) {
  */
 export function claimRunId(flowDir) {
   const runsDir = path.join(flowDir, RUNS_DIR);
-  let from = Number(nextRunId(flowDir).slice(4));
+  let from = /** @type {number} */ (runNumberOf(nextRunId(flowDir)));
   for (let i = 0; i < CLAIM_TRIES; i += 1) {
     const f = freeRunId(flowDir, from);
     if (!f.ok) return f;

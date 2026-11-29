@@ -11,6 +11,8 @@
 import path from 'node:path';
 import { readFileInside, readdirInside } from './inside.js';
 import { readPlaceRows } from './runfile.js';
+// fwd: runNumberOf from src/flow.js, the one run-id reader (M21 item 9)
+import { runNumberOf } from './flow.js';
 
 /** the two rule kinds on the menu: the version in a heading, and the date on the same heading line */
 export const PLACE_KINDS = Object.freeze(['headingBetween', 'headingDateAfter']);
@@ -383,9 +385,8 @@ export const LAST_READ_LOOK = 25;
  * @param {{flowDir: string, runId: string}} o @returns {Record<string, string>}
  */
 export function lastRunPlaceRead({ flowDir, runId }) {
-  const num = (/** @type {string} */ id) => { const m = /^run-(\d+)$/.exec(id); return m === null ? null : Number(m[1]); };
-  const me = num(runId);
-  const earlier = readdirInside(flowDir, 'runs').map((id) => ({ id, n: num(id) })).filter((r) => r.n !== null && (me === null || /** @type {number} */ (r.n) < me))
+  const me = runNumberOf(runId);
+  const earlier = readdirInside(flowDir, 'runs').map((id) => ({ id, n: runNumberOf(id) })).filter((r) => r.n !== null && (me === null || /** @type {number} */ (r.n) < me))
     .sort((a, b) => /** @type {number} */ (b.n) - /** @type {number} */ (a.n)).slice(0, LAST_READ_LOOK);
   /** @type {Record<string, string>} */
   const out = {};

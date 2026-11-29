@@ -21,7 +21,7 @@ import { canFlowRun, willNotRunSay } from '../canrun.js';
 import { loadCatalogue } from '../catalogue.js';
 import { ConfigError, readConfig } from '../config.js';
 import {
-  changeSentence, checkFlowName, listFlowNames, listRunIds, nextRunId, planForReuse, readFlow, resolveRunDir, suggestFlowName,
+  changeSentence, checkFlowName, listFlowNames, listRunIds, nextRunId, planForReuse, readFlow, readRunId, resolveRunDir, suggestFlowName,
 } from '../flow.js';
 import { jobKeyOfCard, jobKeyOfSigned } from '../jobkey.js';
 import { spendSummary } from '../monthly.js';
@@ -281,7 +281,8 @@ export function createFlowsDoor(opts) {
     const cat = loadCatalogue();
     if (!cat.ok) return null;
     if (starter.startingFor(name, []) !== null) return startingSay;
-    const ids = listRunIds(join(realRoot, name)).filter((id) => /^run-\d+$/.test(id)).sort((a, b) => Number(b.slice(4)) - Number(a.slice(4)));
+    // newest first: `listRunIds` is in natural order, a rerun id (`run-1-rerun-1`) follows the run it reran
+    const ids = listRunIds(join(realRoot, name)).filter((id) => readRunId(id) !== null).reverse();
     // `canStop` is false for any run with an end row (`runControls`: running and atAsk both need none), so a run that has ended is skipped by the
     // same `endRow` rule `loadRunContext` uses, read fresh each call (no cache), before a whole run context is built for it.
     const flowDir = join(realRoot, name);
