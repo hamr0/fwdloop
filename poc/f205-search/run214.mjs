@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { Loop, HaltError } from 'bare-agent';
 import { parseSignedText } from '../../src/signed-text.js';
 import { LIVE_PROVIDER_OPTIONS } from '../../src/model-step.js';
-import { DRAFT_MAX_TOKENS } from '../../src/drafter.js';
+import { CEILING_OUTPUT_TOKENS } from '../../src/provider.js';
 import { makeProvider, readPriceConfig, resolveUsableModel, checkKeyPreflight } from '../../src/provider.js';
 import { SCRATCH } from './run.mjs';
 import { callApi, PRICE_USD } from './run213.mjs';
@@ -56,7 +56,7 @@ async function modelCall({ provider, rates, goal, pageText }) {
   for (let round = 1; round <= 2 && captured === null; round += 1) {
     const loop = new Loop({ provider, rates, onLlmResult: async (ev) => { events.push(ev); } });
     let res; let threw = null;
-    try { res = await loop.run(messages, [tool], { maxTokens: DRAFT_MAX_TOKENS, thinkingMode: 'off', toolChoice: { name: 'emit_artifact' } }); } catch (e) { threw = e; }
+    try { res = await loop.run(messages, [tool], { maxTokens: CEILING_OUTPUT_TOKENS, thinkingMode: 'off', toolChoice: { name: 'emit_artifact' } }); } catch (e) { threw = e; }
     answers.push({ round, text: typeof res?.text === 'string' ? res.text.slice(0, 2000) : null, stopReason: res?.stopReason ?? null, error: threw && !(captured && threw instanceof HaltError) ? String(threw.message ?? threw).slice(0, 200) : null });
     if (captured === null) messages = [...messages, { role: 'assistant', content: res?.text ?? '' }, { role: 'user', content: NUDGE }];
   }

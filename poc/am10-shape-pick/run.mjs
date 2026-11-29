@@ -20,7 +20,7 @@ const { WIRED_VERBS } = await imp('primitives.js');
 const { csvRolesOf } = await imp('sheetblock.js');
 const { docRolesOf } = await imp('drafter.js');
 const { closeByClass } = await imp('closers.js');
-const { sha256Text } = await imp('citedcheck.js');
+const { sha256Hex: sha256Text } = await imp('sha256.js');
 
 const DRAFT = path.join(repo, '.claude/scratch/m19-walk-YBSm/flows/.drafts/d-00mwqi4sd7-86fe/draft-1');
 const work = mkdtempSync(path.join(tmpdir(), 'am10-'));

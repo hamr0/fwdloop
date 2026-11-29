@@ -6,7 +6,8 @@ import { join, dirname } from 'node:path';
 import { tmpdir, homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { renderSentMd, sendViaPrimitive } from '../../src/send.js';
-import { serializeArtifact, sha256Hex } from '../../src/ask.js';
+import { serializeArtifact } from '../../src/ask.js';
+import { sha256Hex } from '../../src/sha256.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FLOWS = join(homedir(), '.config', 'fwdloop', 'flows');

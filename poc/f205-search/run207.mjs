@@ -9,7 +9,8 @@ import { lookAtPage } from '../../src/pagelook.js';
 import { MAP_SYSTEM, mapPrompt } from '../../src/pagemap.js';
 import { moneyResultLines } from '../../src/pagedry.js';
 import { squash, lineRules } from '../../src/pagebits.js';
-import { hideCounts, DRAFT_MAX_TOKENS } from '../../src/drafter.js';
+import { hideCounts } from '../../src/drafter.js';
+import { CEILING_OUTPUT_TOKENS } from '../../src/provider.js';
 import { LIVE_PROVIDER_OPTIONS } from '../../src/model-step.js';
 import { makeProvider, readPriceConfig, resolveUsableModel, checkKeyPreflight, ceilingCostUsd } from '../../src/provider.js';
 import { fetchSearchPage, SCRATCH } from './run.mjs';
@@ -144,7 +145,7 @@ async function main() {
         const loop = new Loop({ provider, rates, onLlmResult: async (ev) => { events.push(ev); } });
         let res;
         try {
-          res = await loop.run([{ role: 'system', content: MAP_SYSTEM }, { role: 'user', content }], [], { maxTokens: DRAFT_MAX_TOKENS, thinkingMode: attempt === 1 ? 'off' : 'on' });
+          res = await loop.run([{ role: 'system', content: MAP_SYSTEM }, { role: 'user', content }], [], { maxTokens: CEILING_OUTPUT_TOKENS, thinkingMode: attempt === 1 ? 'off' : 'on' });
         } catch (err) { attempts.push({ attempt, error: String(err?.message ?? err) }); return { error: String(err?.message ?? err) }; }
         const cutOff = res?.stopReason === 'max_tokens';
         attempts.push({ attempt, raw: res?.text ?? '', cutOff, stopReason: res?.stopReason ?? null });

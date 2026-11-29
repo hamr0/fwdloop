@@ -5,7 +5,7 @@
 // AND closeByClass(softgreen step, {text: artifact.text}) is green. Config B adds a nonEmpty floor pick (bareloop's hole).
 // Inspired by: borrowed-from: bareloop .claude/scratch/r10/keepboth/POC-RESULTS.md (shape of the 6 samples; no code copied)
 import { closeByClass } from '../../src/closers.js';
-import { sha256Text } from '../../src/citedcheck.js';
+import { sha256Hex as sha256Text } from '../../src/sha256.js';
 
 const page = 'Release notes\n## [1.2.0] - 2026-10-01\nChanged: the exporter now streams rows.\nFixed: a crash on empty input.\n';
 const source = { ok: true, text: page, sha256: sha256Text(page) };

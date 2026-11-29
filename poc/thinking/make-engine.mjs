@@ -35,8 +35,8 @@ export function makeEngine() {
     "const toolSchema = buildEmitArtifactSchema(stepMeta.class, stepMeta.class === 'green' && Boolean(stepMeta.cited), stepMeta.class === 'green' && Array.isArray(stepMeta.sheet) ? stepMeta.sheet : null, stepMeta.class === 'green' && stepMeta.withText === true, isRec(stepMeta.itemShape));",
     "const poc = pocBegin(provider, stepMeta); // POC patch\n    const toolSchema = buildEmitArtifactSchema(stepMeta.class, stepMeta.class === 'green' && Boolean(stepMeta.cited));");
   patch('src/model-step.js',
-    "result = await loop.run(messages, tools, { maxTokens: 16000, ...(thinkingMode ? { thinkingMode } : {}) });",
-    'result = await loop.run(messages, tools, { maxTokens: 16000, ...poc.opts }); // POC patch (the arm decides, not src\'s am25 mode)');
+    "result = await loop.run(messages, tools, { maxTokens: CEILING_OUTPUT_TOKENS, ...(thinkingMode ? { thinkingMode } : {}) });",
+    'result = await loop.run(messages, tools, { maxTokens: CEILING_OUTPUT_TOKENS, ...poc.opts }); // POC patch (the arm decides, not src\'s am25 mode)');
   patch('src/send.js', 'const destination = checkSendDestination(target, ctx);', "const destination = checkSendDestination(pocSendTarget(target), ctx); // POC patch");
   patch('src/send.js', /^import .*$/m.exec(readFileSync(join(repo, 'src/send.js'), 'utf8'))[0], /^import .*$/m.exec(readFileSync(join(repo, 'src/send.js'), 'utf8'))[0] + "\nimport { pocSendTarget } from '../../hook.mjs'; // POC patch");
   patch('src/model-step.js', "import { Loop, HaltError } from 'bare-agent';", "import { Loop, HaltError } from 'bare-agent';\nimport { pocBegin } from '../../hook.mjs'; // POC patch");

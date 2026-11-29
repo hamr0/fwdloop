@@ -11,7 +11,7 @@ import { Loop } from 'bare-agent';
 import { MAP_SYSTEM, mapPrompt, parseMapAnswer } from '../../src/pagemap.js';
 import { makeProvider } from '../../src/provider.js';
 import { LIVE_PROVIDER_OPTIONS } from '../../src/model-step.js';
-import { DRAFT_MAX_TOKENS } from '../../src/drafter.js';
+import { CEILING_OUTPUT_TOKENS } from '../../src/provider.js';
 import { CASES } from './cases.mjs';
 import { mapPromptB, MAP_SYSTEM_B } from './promptB.mjs';
 
@@ -48,7 +48,7 @@ if (dry) {
   try { ({ provider, rates, modelId } = makeProvider('DEEPSEEK_API_KEY', { model: 'deepseek-flash', env, ...LIVE_PROVIDER_OPTIONS })); } catch (e) { stop(`provider: ${e.message}`); }
   if (!rates || !(rates.in > 0) || !(rates.out > 0)) stop('no price for the model: refused, never priced as 0');
 }
-if (preflight) { console.log(`preflight ok: model ${modelId}, rates per 1K in ${rates.in} out ${rates.out}, maxTokens ${DRAFT_MAX_TOKENS}, ${JSON.stringify(LIVE_PROVIDER_OPTIONS)}; no call made`); process.exit(0); }
+if (preflight) { console.log(`preflight ok: model ${modelId}, rates per 1K in ${rates.in} out ${rates.out}, maxTokens ${CEILING_OUTPUT_TOKENS}, ${JSON.stringify(LIVE_PROVIDER_OPTIONS)}; no call made`); process.exit(0); }
 
 // ---- the results file: a tag that already has results is refused, never overwritten
 const file = path.join(OUT, `results-${tag}.jsonl`);
@@ -64,7 +64,7 @@ async function look(arm, c) {
     const events = [];
     const loop = new Loop({ provider, rates, onLlmResult: async (ev) => { events.push(ev); } });
     let res = null;
-    try { res = await loop.run([{ role: 'system', content: ARMS[arm].system }, { role: 'user', content }], [], { maxTokens: DRAFT_MAX_TOKENS, thinkingMode: attempt === 1 ? 'off' : 'on' }); } catch (e) { error = e.message; }
+    try { res = await loop.run([{ role: 'system', content: ARMS[arm].system }, { role: 'user', content }], [], { maxTokens: CEILING_OUTPUT_TOKENS, thinkingMode: attempt === 1 ? 'off' : 'on' }); } catch (e) { error = e.message; }
     const cost = events.length === 0 ? null : events.every((e) => e.costUsd != null) ? events.reduce((s, e) => s + e.costUsd, 0) : null;
     const text = res?.text ?? '';
     const cutOff = res?.stopReason === 'max_tokens';

@@ -8,7 +8,7 @@ import { Loop, HaltError } from 'bare-agent';
 import { parseSignedText } from '../../src/signed-text.js';
 import { makeProvider, sumMeterings } from '../../src/provider.js';
 import { LIVE_PROVIDER_OPTIONS } from '../../src/model-step.js';
-import { DRAFT_MAX_TOKENS } from '../../src/drafter.js';
+import { CEILING_OUTPUT_TOKENS } from '../../src/provider.js';
 
 if (!(process.env.DEEPSEEK_API_KEY ?? '').trim()) { console.error('DEEPSEEK_API_KEY is empty: refusing to start, no call made'); process.exit(2); }
 const CAP = 0.30;
@@ -40,7 +40,7 @@ const jobs = [
 
 // the provider exactly as the drafter builds it: the slot is the KEY NAME
 const { provider, rates, modelId } = makeProvider('DEEPSEEK_API_KEY', { model: 'deepseek-flash', env: process.env, ...LIVE_PROVIDER_OPTIONS });
-console.log(`model ${modelId}; maxTokens ${DRAFT_MAX_TOKENS}; timeoutMs ${LIVE_PROVIDER_OPTIONS.timeoutMs}; thinkingMode off per call`);
+console.log(`model ${modelId}; maxTokens ${CEILING_OUTPUT_TOKENS}; timeoutMs ${LIVE_PROVIDER_OPTIONS.timeoutMs}; thinkingMode off per call`);
 const channel = rowEditChannel(false);
 const meterings = []; let calls = 0; let unmetered = 0;
 const results = [];
@@ -65,7 +65,7 @@ for (const j of jobs.filter((x) => !ASKS || x.id === 'm14-walk-5')) for (let i =
   calls += 1;
   const t0 = Date.now(); let threw = null; let res;
   try {
-    res = await loop.run([{ role: 'system', content: ROW_EDIT_SYSTEM }, { role: 'user', content: userText }], [tool], { maxTokens: DRAFT_MAX_TOKENS, thinkingMode: 'off', toolChoice: { name: base.name } });
+    res = await loop.run([{ role: 'system', content: ROW_EDIT_SYSTEM }, { role: 'user', content: userText }], [tool], { maxTokens: CEILING_OUTPUT_TOKENS, thinkingMode: 'off', toolChoice: { name: base.name } });
   } catch (err) { threw = err; if (events.length === 0) unmetered += 1; }
   const ms = Date.now() - t0;
   const readable = captured && typeof captured === 'object' && Array.isArray(captured.edits) && !(threw && !(threw instanceof HaltError));
