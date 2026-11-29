@@ -4979,3 +4979,15 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 
 **Cap:** P0 and P2 $0; P1 a few cents; practice and real walks about 20 cents; build $0.
 
+
+**M21 amendment 2 — SIGNED by hamr 2026-11-29 ("sign m21 am2"), the text exactly as shown (.claude/scratch/m21-scan/m21-am2-sign.md, sha256 a6f7bc1545d9…).**
+
+**M21 amendment 2 — the build order, and four rulings from P0 (DRAFT, not signed).**
+
+**Why:** P0 (F286) found about 230 sentences that change wording, about 80 of them with new wording, too many to sign as one am1 list. hamr's picks 2026-11-29 (not a signature): rules first, words in batches; keep each signed "Nothing …" form; plain words for the signed jargon except the Sign button's short hash; the card reads seconds.
+
+1. **Order.** P2 (the before-snapshot) → Part B (items 11, 10, 9, 8, 7, 13, 12), the snapshot compared after each and unchanged → am1 in batches, one family at a time (money, asks and answers, run reds, card and draft refusals, page signs and colours, CLI), each batch's list signed by hamr, then built, then the snapshot diff equals exactly that batch → practice walk → hamr's walk → self-review → branch review → release. P0's open corners are finished inside the batch they belong to, before that batch is shown.
+2. **"Nothing …" tails.** One table holds every signed form exactly as signed ("Nothing spent.", "Nothing started.", "Nothing was saved.", "Nothing was signed.", and any other the ladder signs). An unsigned copy takes the signed form that says the same thing. No signed tail changes.
+3. **Signed jargon.** "draft not kept (before M4a-1)", "not recorded (before M4a-2)", "not recorded (before M4a-3)" and "not recorded (signed before amendment 34)" lose their brackets and read "draft not kept" and "not recorded". The Sign button keeps its short hash (`Sign <hash8> & run`), since it is how the person matches the plan they read; it is allow-listed in the developer-word guard with that reason.
+4. **Ask wait.** The card reads a wait the same way the signed text does (s, m or h), through one reader, so a signed job that says `ask 30s:` opens on the card. No signed line changes.
+5. **Nothing else changes.** Items 1-14, Done when, Must fail when, Out of scope and Cap stay as signed.
