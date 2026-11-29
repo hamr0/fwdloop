@@ -15,6 +15,7 @@
 //   schedule-ledger.jsonl                ONE queue file for the life of the job: clock and file rows, each with `sig` = the signing that wrote it
 //   triggers.jsonl                       append-only history of every fire outcome (rows of this signing carry its `sig`)
 // An old trigger LINE inside a job's prose (signed before am20) is never read by this door: nothing fires, nothing arms.
+import { monthlyUnreadableText } from '../refusalwords.js';
 import { realpathSync } from 'node:fs';
 import { sha256Hex } from '../sha256.js';
 import { userInfo } from 'node:os';
@@ -333,7 +334,7 @@ export function createTriggerDoor(opts) {
     const can = canFlowRun(read);
     if (!can.ok) return ({ outcome: 'refused', why: willNotRunSay(flow, String(can.red)) });
     const claim = monthlyClaim(read.arbiter.capUsd);   // the same check the Run door decides on
-    if (claim && 'problem' in claim) return ({ outcome: 'refused', why: `${claim.problem}. Nothing spent.` });
+    if (claim && 'problem' in claim) return ({ outcome: 'refused', why: monthlyUnreadableText(claim.problem) });
     if (claim && !claim.ok) return ({ outcome: 'monthly-exhausted', leftUsd: claim.room.leftUsd, needUsd: claim.room.needUsd, atLeast: claim.room.atLeast === true });
     const roles = (read.arbiter.sources ?? []).map((x) => x.role);
     // M6 am5 item 3: the scheduled run's inputs, when the schedule carries them; else the newest run's (as before). A file trigger's own role is always the arriving file.

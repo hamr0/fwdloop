@@ -431,7 +431,8 @@ test('orchestrator fix 1: a non-finite state.json "spent" refuses the resume, na
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /run "run-1" state\.json field "spent" is not a finite number/);
+  assert.equal(resumed.red, "resume: This run's spend record cannot be read, so it will not be resumed. Nothing spent.");
+  assert.match(resumed.detail, /run "run-1" state\.json field "spent" is not a finite number/);
 });
 
 // A present-but-unparseable state.json "expiresAt" (Date.parse -> NaN) must
@@ -511,7 +512,8 @@ test('debrief fix: a state.json "spent" lower than the run\'s own audit.jsonl su
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /run "run-1" state\.json field "spent" \(\$[\d.]+\) is less than its own audit\.jsonl sum \(\$[\d.]+\)/);
+  assert.equal(resumed.red, "resume: This run's spend record cannot be read, so it will not be resumed. Nothing spent.");
+  assert.match(resumed.detail, /run "run-1" state\.json field "spent" \(\$[\d.]+\) is less than its own audit\.jsonl sum \(\$[\d.]+\)/);
 });
 
 test('debrief fix: an honest state.json "spent" (matching the audit sum) still resumes normally', async () => {

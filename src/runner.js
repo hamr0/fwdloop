@@ -35,6 +35,7 @@
 // many words — worth hamr's ruling if it reads differently.
 // ---------------------------------------------------------------------------
 
+import { SPEND_RECORD_UNREADABLE, capAboveSpentText } from './refusalwords.js';
 import {
   accessSync, closeSync, constants as fsConstants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync,
   realpathSync, renameSync, statSync, unlinkSync, writeFileSync,
@@ -994,7 +995,7 @@ async function runStepTries({
       return {
         ok: false,
         outcome: 'cap-halt',
-        red: `cap-halt: step "${step.goal}" attempt ${attempt} cannot be funded under cap $${capUsd} (spent so far $${spent.value})`,
+        red: `capped — money cap: step "${step.goal}" try ${attempt} could not fit under the cap ($${capUsd}; $${spent.value} spent so far)`,
       };
     }
 
@@ -2510,8 +2511,8 @@ export async function resumeRun({
     if (typeof state.spent !== 'number' || !Number.isFinite(state.spent)) {
       return {
         outcome: 'refused',
-        red: `resume: run "${runId}" state.json field "spent" is not a finite number (got ${JSON.stringify(state.spent)}) — `
-          + 'unknown cost is never rendered as 0; refusing further spend',
+        red: `resume: ${SPEND_RECORD_UNREADABLE}`,
+        detail: `run "${runId}" state.json field "spent" is not a finite number (got ${JSON.stringify(state.spent)}) — unknown cost is never rendered as 0; refusing further spend`,
       };
     }
     // Debrief fix: a negative spend is an impossible cost, never a number
@@ -2529,12 +2530,13 @@ export async function resumeRun({
     // never be trusted to gate further spend under the cap.
     const auditSum = sumAuditUsd(runDir);
     if (!auditSum.ok) {
-      return { outcome: 'refused', red: `resume: run "${runId}" ${auditSum.red}` };
+      return { outcome: 'refused', red: `resume: ${SPEND_RECORD_UNREADABLE}`, detail: `run "${runId}" ${auditSum.red}` };
     }
     if (auditSum.total - state.spent > SPEND_TOLERANCE_USD) {
       return {
         outcome: 'refused',
-        red: `resume: run "${runId}" state.json field "spent" ($${state.spent}) is less than its own audit.jsonl sum ($${auditSum.total}) — `
+        red: `resume: ${SPEND_RECORD_UNREADABLE}`,
+        detail: `run "${runId}" state.json field "spent" ($${state.spent}) is less than its own audit.jsonl sum ($${auditSum.total}) — `
           + "the books are the source of truth for money already spent; refusing rather than trusting state.json's lower figure",
       };
     }
@@ -3023,10 +3025,10 @@ export async function continueRun({
     }
 
     const audit = auditSpend(runDir);
-    if (!audit.ok) return refused(`run "${runId}" ${audit.red}`);
+    if (!audit.ok) return refused(SPEND_RECORD_UNREADABLE, `run "${runId}" ${audit.red}`);
     const capUsd = arbiter.capUsd;
     if (!(capUsd - audit.total > SPEND_TOLERANCE_USD)) {
-      return refused(`the cap $${capUsd} is not above what run "${runId}" has already spent ($${audit.total}) — raise it first; $0 spent now`);
+      return refused(capAboveSpentText(audit.total, 0));
     }
     const recordedHashes = readAcceptedHashesByEmits(runDir);
     if (!recordedHashes.ok) return { outcome: 'refused', red: recordedHashes.red };

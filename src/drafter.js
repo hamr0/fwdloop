@@ -16,6 +16,7 @@
 // prices an unpriced round at the ceiling.
 
 // fwd: isRec from src/isrec.js (M21 item 13)
+import { NO_PRICE_TO_HOLD } from './refusalwords.js';
 import { isRec } from './isrec.js';
 import { Loop, HaltError } from 'bare-agent';
 import { capTooSmallText, usdText } from './draftspend.js';
@@ -437,7 +438,7 @@ export async function draft({
   if (!cat.ok) return fail([`catalogue: ${cat.reds.join('; ')}`]);
   const validationCatalogue = cat.primitives;
   // The hold: the picked model's own Settings prices (or the rates a test injected) times the token bounds - never a table.
-  if (!rates) return fail(['price: this round has no price to hold - tick a model in Settings > Providers with both prices first'], { box: 'model' });
+  if (!rates) return fail([NO_PRICE_TO_HOLD], { box: 'model' });
   const roundCeiling = ceilingCostUsd(rates);
   // M4d am13: the draft is capped by the card's Cap $ (the cap signed in the prose), the same number the run is capped at.
   // One round at its ceiling must fit that cap, or refuse at $0 before any provider call.

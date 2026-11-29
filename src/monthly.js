@@ -22,6 +22,7 @@
 // makes its figure "at least". A row with no `at` (written before M4d, reachable only when an old run is
 // resumed) counts in "to date" only and is counted in `undatedRows`. Model time is the sum of rows' `wallMs`;
 // a row without one (a draft row) adds nothing and marks that figure "at least"; none at all = null.
+import { SPEND_NOT_RECORDED } from './refusalwords.js';
 import {
   mkdirSync, readFileSync,
 } from 'node:fs';
@@ -36,6 +37,9 @@ import { readDirSpendRows } from './draftspend.js';
 import { realpathOfNew } from './inside.js';
 
 export { ConfigError };
+
+/** The hold row could not be written: its message is a whole person-facing sentence, not a config problem to wrap. */
+export class SpendNotRecorded extends ConfigError {}
 
 export const REFUSAL_SENTENCE = 'Nothing spent. Raise the monthly limit in Settings, or wait for next month.';
 export const NOT_RECORDED = 'not recorded';
@@ -305,7 +309,7 @@ export function claimHold({
       holdUsd: limit === null ? 0 : holdUsd, spentAtHold, at: nowIso,
     });
   } catch (/** @type {any} */ e) {
-    throw new ConfigError(`cannot write this hold to ${runsPath(home)} (${e?.code ?? 'error'}) — refusing rather than run with its spend unrecorded or past the monthly limit unchecked`);
+    throw new SpendNotRecorded(SPEND_NOT_RECORDED);
   }
   if (limit === null) return { ok: true, holdId, room };
   const rows = readRuns(home);

@@ -73,7 +73,7 @@ import { capAboveSpentText, capNotAboveSpent } from './authorvalues.js';
 import { createFlowsDoor } from './authorflows.js';
 import { createTriggerDoor } from './authortrigger.js';
 import { createResumeDoor } from './authorresume.js';
-import { TAIL } from '../refusalwords.js';
+import { TAIL, monthlyUnreadableText } from '../refusalwords.js';
 import { createStarter } from './authorstart.js';
 import {
   childAlive, childRunning as childRunningNow, childState, providerKeys, spawnDetached, writePidFile,
@@ -515,7 +515,7 @@ export function createAuthor(opts) {
     }
     // amendment 4 item 1: a cap that does not fit this month refuses here too, at $0, with the one refusal text (the page's red note is only a courtesy)
     const claim = monthlyClaim(Math.max(0, Number(card.capUsd) - priorUsd));
-    if (claim && 'problem' in claim) return { ok: false, reply: { status: 409, body: { ok: false, refused: 'monthly', say: `${claim.problem} — refusing rather than guess the monthly limit. Nothing spent.` } } };
+    if (claim && 'problem' in claim) return { ok: false, reply: { status: 409, body: { ok: false, refused: 'monthly', say: monthlyUnreadableText(claim.problem) } } };
     if (claim && !claim.ok) return { ok: false, reply: { status: 400, body: { ok: false, refused: 'card', refusals: [{ field: 'capUsd', say: monthlyRefusalText(claim.room) }] } } };
     return { ok: true, card, prose: checked.prose };
   }

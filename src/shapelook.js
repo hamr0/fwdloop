@@ -75,7 +75,7 @@ export async function lookAtShape({ texts, jobLines, lineNums, left = [], ceilin
   for (;;) {
     attempts += 1;
     const r = await callModel(content, attempts);
-    if (r.budget === true) return { ok: false, reason: `the AI's look at the shape of the answer was not made: the $${ceilingUsd} ceiling was already spent`, attempts };
+    if (r.budget === true) return { ok: false, reason: "the AI's look at the shape of the answer was not made: the money for this draft was used up", attempts };
     if (r.threw !== undefined) {
       if (isRateLimited(r.threw) && !rateRetried) {
         const wait = rateLimitWaitMs(r.threw);

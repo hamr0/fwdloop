@@ -7,6 +7,7 @@
 // The table here is fwdloop's own: it is keyed by the outcomes fwdloop's history row can hold.
 // fwd: plural from src/plural.js (M21 item 13)
 import { TAIL } from './refusalwords.js';
+import { endingWord } from './books.js';
 import { plural } from './plural.js';
 import { sameMonth } from './monthly.js';
 import { homedir } from 'node:os';
@@ -296,7 +297,7 @@ export function scheduleBlockWords(f) {
     return { line1: head, line2: `${stamp} · refused: ${String(p.why ?? 'it was refused').trim()} · next: fix it in Cancel / modify schedule`, red: true };
   }
   if (!f.last) return { line1: head, line2: `no run yet · ${next}`, red: false };
-  const outcome = f.last.outcome === 'waiting' ? 'waiting for your answer (the next run does not wait)' : `${f.last.outcome}${f.last.catchUp ? ' · catch-up' : ''}`;
+  const outcome = f.last.outcome === 'waiting' ? 'waiting for your answer (the next run does not wait)' : `${endingWord(f.last.outcome) ?? f.last.outcome}${f.last.catchUp ? ' · catch-up' : ''}`;
   return { line1: head, line2: `last ${shortStamp(f.last.at)} · ${f.last.runId} · ${outcome} · ${next}`, red: false };
 }
 

@@ -5,35 +5,20 @@
 //
 // What a run can change without a new flow is exactly these values; a job line, an ask's words or position, or the steps are not a run
 // (the body may not even carry them: an unknown key is refused by name with the new-flow sentence).
+import { monthlyUnreadableText, leastResumeCapUsd, capAboveSpentText } from '../refusalwords.js';
 import { destinationRefusal } from './authorcard.js';
 import { capTooSmallText } from '../draftspend.js';
 import { monthlyRefusalText } from '../monthly.js';
 import { parseWaitMs, valuesHash, sameValues } from '../runvalues.js';
 
+export { leastResumeCapUsd, capAboveSpentText };
+
 export const NEW_FLOW_SAY = 'Only the files, the destination, the money cap and an ask\'s wait can change from one run to the next. A change to a job line, an ask\'s words or the steps is a new flow: use New job.';
 export const RESUME_ONLY_CAP_SAY = 'A resume changes only the cap. New files or a new destination or ask wait is a new run of this flow (Run a signed flow); a change to a job line or an ask is a new flow (New job).';
 const WAIT_SAY = 'The ask wait must be a whole number with s, m or h, such as 30m or 1h.';
 
-/**
- * The smallest cap a Resume accepts: the next whole cent above what is spent, but never under the cap floor. ONE function for the
- * door's refusal and the page's note, so the "at least $X" it names is itself accepted.
- * @param {number} spentUsd @param {number} floorUsd
- */
-export function leastResumeCapUsd(spentUsd, floorUsd) {
-  const aboveSpent = Math.ceil(spentUsd * 100 + 1e-6) / 100;
-  return Math.max(aboveSpent, Math.ceil(floorUsd * 100 - 1e-6) / 100);
-}
-
 /** The one decider (M4d am23/am24): is a cap at or below what is already spent? Used by the Cap note, Draft and a Resume. @param {number} capUsd @param {number} alreadyUsd */
 export const capNotAboveSpent = (capUsd, alreadyUsd) => alreadyUsd > 0 && capUsd <= alreadyUsd + 1e-9;
-
-/**
- * The one sentence for a cap that is not above what is already spent (a Resume's door and note, and the Cap note of a card that belongs to a draft, M4d am23).
- * @param {number} spentUsd @param {number} floorUsd
- */
-export function capAboveSpentText(spentUsd, floorUsd) {
-  return `The cap must be above what is already spent (at least $${leastResumeCapUsd(spentUsd, floorUsd).toFixed(2)}).`;
-}
 
 /** @param {unknown} v */
 const typed = (v) => (typeof v === 'string' ? v.trim() : v);
@@ -110,7 +95,7 @@ export function checkValues({
     // the one monthly check: what this run can still spend (a fresh run: its cap; a resume: the cap above what it already spent)
     const remainingUsd = capUsd - spentUsd;
     const claim = monthlyClaim(remainingUsd);
-    if (claim && 'problem' in claim) return { ok: false, status: 409, refused: 'monthly', say: `${claim.problem} — refusing rather than guess the monthly limit. Nothing spent.`, refusals: [] };
+    if (claim && 'problem' in claim) return { ok: false, status: 409, refused: 'monthly', say: monthlyUnreadableText(claim.problem), refusals: [] };
     if (claim && !claim.ok) no('capUsd', monthlyRefusalText(claim.room));
   }
   if (refusals.length > 0) return { ok: false, status: 400, refusals };

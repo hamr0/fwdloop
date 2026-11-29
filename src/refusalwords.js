@@ -24,3 +24,21 @@ export const MONTHLY_LIMIT_BAD = `The monthly limit must be a number above 0, or
 
 /** No price to hold for a draft round. */
 export const NO_PRICE_TO_HOLD = 'Tick a model in Settings > Providers with both prices first.';
+
+/**
+ * The smallest cap a Resume accepts: the next whole cent above what is spent, but never under the cap floor. ONE function for the
+ * door's refusal and the page's note, so the "at least $X" it names is itself accepted.
+ * @param {number} spentUsd @param {number} floorUsd
+ */
+export function leastResumeCapUsd(spentUsd, floorUsd) {
+  const aboveSpent = Math.ceil(spentUsd * 100 + 1e-6) / 100;
+  return Math.max(aboveSpent, Math.ceil(floorUsd * 100 - 1e-6) / 100);
+}
+
+/**
+ * The one sentence for a cap that is not above what is already spent (a Resume's door and note, and the Cap note of a card that belongs to a draft, M4d am23).
+ * @param {number} spentUsd @param {number} floorUsd
+ */
+export function capAboveSpentText(spentUsd, floorUsd) {
+  return `The cap must be above what is already spent (at least $${leastResumeCapUsd(spentUsd, floorUsd).toFixed(2)}).`;
+}

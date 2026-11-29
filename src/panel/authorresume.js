@@ -10,6 +10,7 @@
 //
 // One writer of each field: `writeRunValues` writes the version file (this door is its only caller for versions >= 1); the runner reads the
 // highest version through `pickRunValues` and nothing else. The agent, the chat notes and the drafter have no path here.
+import { SPEND_RECORD_UNREADABLE_BOX } from '../refusalwords.js';
 import { realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { userInfo } from 'node:os';
@@ -74,7 +75,7 @@ export function createResumeDoor(opts) {
     const base = picked.none ? flowValues(read.arbiter) : picked.record.values;
     const version = picked.none ? 1 : picked.version + 1;
     const spent = auditSpend(rd.runDir);
-    if (!spent.ok) return no(409, { refused: 'books', say: `The run's books cannot be read (${spent.red}). Nothing was signed.` });
+    if (!spent.ok) return no(409, { refused: 'books', say: SPEND_RECORD_UNREADABLE_BOX });
     const hasRound = read.declaration.steps.some((st) => !(read.arbiter.asks ?? []).some((a) => a.line === st.fromLine));
     if (formOnly) return { ok: /** @type {true} */ (true), flow, runId, runDir: rd.runDir, version, base, spentUsd: spent.total, read, hasRound };
     const checked = checkValues({

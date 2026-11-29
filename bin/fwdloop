@@ -19,6 +19,7 @@ import {
   existsSync, readdirSync, realpathSync, rmdirSync,
 } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
+import { monthlyUnreadableText, SPEND_RECORD_UNREADABLE } from '../src/refusalwords.js';
 import { draftHoldUsd } from '../src/draftspend.js';
 import { pathToFileURL } from 'node:url';
 
@@ -42,7 +43,7 @@ import { readModelRecord, readRunModel, LEARNINGS_FILE } from '../src/flowmodel.
 import { readRunInputs, INPUTS_DIR } from '../src/runfile.js';
 import { configDoorHome, defaultFlowsRoot } from '../src/config.js';
 import {
-  claimHold, settleHold, nameRunDir, monthlyRefusalText, ConfigError,
+  claimHold, settleHold, nameRunDir, monthlyRefusalText, ConfigError, SpendNotRecorded,
 } from '../src/monthly.js';
 import { keysForDoor } from '../src/keysfile.js';
 import {
@@ -111,7 +112,7 @@ function takeMonthlyHold({ what, flow, runId, runDir, holdUsd, spentAtHold = 0 }
     });
   } catch (err) {
     if (!(err instanceof ConfigError)) throw err;
-    const words = `${err.message} — refusing to start rather than guess the monthly limit. Nothing spent.`;
+    const words = err instanceof SpendNotRecorded ? err.message : monthlyUnreadableText(err.message);
     if (what === 'draft') refuseDraft('capUsd', words, words);
     fail(words);
   }
@@ -821,7 +822,7 @@ async function cmdContinue(rest) {
 
   // The monthly check: the hold is the cap in force minus what the run's own books say it has spent (never less than 0).
   const spentSoFar = auditSpend(runDir);
-  if (!spentSoFar.ok) fail(`continue: run "${runId}" ${spentSoFar.red}`);
+  if (!spentSoFar.ok) fail(`continue: ${SPEND_RECORD_UNREADABLE}`);
   const hold = takeMonthlyHold({
     what: 'resume', flow: flowName, runId, runDir, holdUsd: Math.max(0, applied.arbiter.capUsd - spentSoFar.total), spentAtHold: spentSoFar.total,
   });
