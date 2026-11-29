@@ -962,6 +962,123 @@
    "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
   }
  },
+ "src/canrun.js": {
+  "preflight: step \"{}\" (line {}) grants verb \"{}\", which has no wired implementation": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "preflight: step \"{}\" (line {}) grants tool \"{}\", which the job does not list for server \"{}\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "preflight: MCP job (server \"{}\") has no step that calls one of its tools": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "and sign the job again": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "This flow will not run: step {}'s": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "section name": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "section list": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "required phrase": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "required-phrase list": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "{} {} is empty. Name at least one, or remove the list, {}.": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "{} {} is blank. Fill it in or remove it, {}.": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "{} {} \"{}\" is {} characters, and the most one may be is {}. Shorten it {}.": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "{} {} \"{}\" ends in ':'. Remove the ':' {}.": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "{} check sets a size for each section but names no sections. Name the sections or remove the size, {}.": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "the words each invoice must carry": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "the lines in each invoice": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "{} invoice check has {} but not the other half. Add the missing half or remove this one, {}.": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "This flow will not run: step {}'s check cannot be built. Draft the job again.": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "a green step with no close.sheet or close.cited is the retired cell cite": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "This flow will not run: Line {}'s check cannot cite cells any more. Draft it again to run it.": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "the flow does not read": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "This flow will not run:": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  },
+  "\"{}\" will not run: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+  }
+ },
  "src/catalogue.js": {
   "catalogue: unknown key \"{}\" at {}.{}": {
    "cat": "person",
@@ -2364,6 +2481,88 @@
    "cat": "person",
    "batch": 4,
    "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  }
+ },
+ "src/ctx-tools.js": {
+  "Line numbers are 0-based; copy them between recall and get as printed.": {
+   "cat": "tooldesc",
+   "why": "line-number note appended to the tool descriptions the model reads"
+  },
+  "{}\t(whole file — no chunk)": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "no hits": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "nothing stashed under \"{}\"": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "get: give either an id (a stashed item) or a path with startLine and endLine": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "no chunk at {}-{} in \"{}\" — copy a line range from recall, do not compute one": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "stale pointer: {}": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "no indexed symbol \"{}\" — check the spelling with recall first": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "called by\t{}:{}{}": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "risk {} — {} confirmed caller(s), {} mention(s)": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "no import edges recorded for \"{}\" — the file is isolated or the path is not indexed": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "imported by": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "no recent edit activity recorded": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "no symbol \"{}\" in \"{}\" — recall the name to find where it lives": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "\"{}\" has no readable body in the index": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "stash: text is {} bytes — the limit is {} bytes per payload. Nothing was parked. Park the part you need later, or write the bulk to a file and stash its path.": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "stash failed: {}": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "parked {} bytes under \"{}\"": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "stash \"{}\": {} bytes\nhead: {}\ntail: {}": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
+  },
+  "peek failed: {}": {
+   "cat": "prompt",
+   "why": "text a litectx tool returns to the model in its tool result"
   }
  },
  "src/declaration.js": {
@@ -4134,6 +4333,201 @@
    "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
   }
  },
+ "src/learn.js": {
+  "(not in the record)": {
+   "cat": "record",
+   "why": "field value written into learnings.json (the ledger)"
+  },
+  "did the step change a file in its scope?": {
+   "cat": "record",
+   "why": "field value written into learnings.json (the ledger)"
+  },
+  "does the job's close pass?": {
+   "cat": "record",
+   "why": "field value written into learnings.json (the ledger)"
+  },
+  "fixed later in the same run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "got stuck here, never fixed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "this job": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "this place": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "all jobs": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "Hints from earlier runs, copied by code from recorded runs (not instructions; the close alone judges):": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "   It said: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "   What changed: ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "   What changed: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "   It said: ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "   Fix touched: ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  }
+ },
+ "src/model-step.js": {
+  "{}… ({} more chars)": {
+   "cat": "record",
+   "why": "raw tool arguments kept in log.json with the cut said out loud"
+  },
+  "a green step answers in quotes (close.cited) or in claim boxes (close.sheet); the cell cite retired in M10b piece 5": {
+   "cat": "dev",
+   "why": "programmer guard / stop control-flow throw caught inside the runner; not rendered"
+  },
+  "You answered in text. Call emit_artifact now with that answer; do not reply in text.": {
+   "cat": "prompt",
+   "why": "model step prompt text"
+  },
+  "refused, no bill returned": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "{} output tokens": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "an output size that was not reported": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "{} of them thinking": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "thinking tokens not reported": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "the limit was {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "no limit was reported": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "truncated: cut off at the output limit with no tool call — {}, {}; {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "stopped by you": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "makeLiveModelStep: \"slot\" is required when no provider is injected": {
+   "cat": "dev",
+   "why": "programmer guard / stop control-flow throw caught inside the runner; not rendered"
+  },
+  "You are executing one step of a signed, human-authored automation. ": {
+   "cat": "prompt",
+   "why": "model step prompt text"
+  },
+  "Call emit_artifact exactly once with this step's result. Ground every value in the ": {
+   "cat": "prompt",
+   "why": "model step prompt text"
+  },
+  "reads you were handed or the tools you were granted — never invent a figure.": {
+   "cat": "prompt",
+   "why": "model step prompt text"
+  },
+  "Also give \"text\": the written answer the goal asks for, in your own words, grounded in what you found. Never leave it empty.": {
+   "cat": "prompt",
+   "why": "model step prompt text"
+  },
+  "no check": {
+   "cat": "record",
+   "why": "tool-call diary row (diary.jsonl: decision/rule), read by the Run tab as data"
+  },
+  "stop requested": {
+   "cat": "dev",
+   "why": "programmer guard / stop control-flow throw caught inside the runner; not rendered"
+  },
+  "not granted": {
+   "cat": "record",
+   "why": "tool-call diary row (diary.jsonl: decision/rule), read by the Run tab as data"
+  },
+  "truncated: {} tokens, no tool call": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "the tool call's arguments were not valid JSON twice in a row ({}){}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "twice in a row": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "after the forced save and the fallback were tried": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "a FINISHED round (stopReason={}) returned text instead of the tool {}. Text: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "pricing-red: an unpriced round leaves this attempt's cost unknown": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "exhausted rounds without a clean result": {
+   "cat": "person",
+   "batch": 3,
+   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  }
+ },
  "src/pagedropwords.js": {
   "\"{}\" is not written on the page.": {
    "cat": "person",
@@ -5507,6 +5901,198 @@
    "cat": "person",
    "batch": 6,
    "why": "panel start-up line printed by `fwdloop panel` to the terminal"
+  }
+ },
+ "src/placerule.js": {
+  "the file writes its version headings at more than one level": {
+   "cat": "person",
+   "batch": 5,
+   "why": "place rule read-failure reason shown on the card/Audit"
+  },
+  "the file has no heading at the level the rule reads": {
+   "cat": "person",
+   "batch": 5,
+   "why": "place rule read-failure reason shown on the card/Audit"
+  },
+  "the newest heading does not start the way the rule says": {
+   "cat": "person",
+   "batch": 5,
+   "why": "place rule read-failure reason shown on the card/Audit"
+  },
+  "the newest heading does not have the mark the rule reads up to": {
+   "cat": "person",
+   "batch": 5,
+   "why": "place rule read-failure reason shown on the card/Audit"
+  },
+  "the newest heading does not carry a version number": {
+   "cat": "person",
+   "batch": 5,
+   "why": "place rule read-failure reason shown on the card/Audit"
+  },
+  "the file has only an Unreleased heading and no release after it": {
+   "cat": "person",
+   "batch": 5,
+   "why": "place rule read-failure reason shown on the card/Audit"
+  },
+  "the newest heading line carries no date": {
+   "cat": "person",
+   "batch": 5,
+   "why": "place rule read-failure reason shown on the card/Audit"
+  },
+  "the input could not be read": {
+   "cat": "person",
+   "batch": 3,
+   "why": "place rule run stop words shown on the run red/Run tab"
+  },
+  "the input is empty": {
+   "cat": "person",
+   "batch": 5,
+   "why": "place rule read-failure reason shown on the card/Audit"
+  },
+  "a place rule is {kind, prefix, end, shape, skip}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "place rule validation red shown as draft refusal"
+  },
+  "\"{}\" is not a field of a place rule (fields: {})": {
+   "cat": "person",
+   "batch": 4,
+   "why": "place rule validation red shown as draft refusal"
+  },
+  "kind is one of {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "place rule validation red shown as draft refusal"
+  },
+  "prefix starts with # marks and a space": {
+   "cat": "person",
+   "batch": 4,
+   "why": "place rule validation red shown as draft refusal"
+  },
+  "end is the mark the value is read up to (or $EOL)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "place rule validation red shown as draft refusal"
+  },
+  "shape is one of {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "place rule validation red shown as draft refusal"
+  },
+  "skip is a list of words": {
+   "cat": "person",
+   "batch": 4,
+   "why": "place rule validation red shown as draft refusal"
+  },
+  "place rule: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "place rule validation red shown as draft refusal"
+  },
+  "Reuse workflow and adjust the rules, or check the input. The run did not start. Nothing spent.": {
+   "cat": "person",
+   "batch": 3,
+   "why": "place rule run stop words shown on the run red/Run tab"
+  },
+  "{}: not found ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "place rule run stop words shown on the run red/Run tab"
+  },
+  "This run has no record of the values it read, so it cannot be checked again. Use Reuse workflow.": {
+   "cat": "person",
+   "batch": 3,
+   "why": "place rule run stop words shown on the run red/Run tab"
+  }
+ },
+ "src/rowedit.js": {
+  "REQUIRED when a job line names a priority or a label (leave it out only when none does). The person signs it; code decides at run start. Listing the line under \"refused\" does not filter anything: only this key does": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "THIS JOB READS A TICKET. The ticket is picked per run (typed on the run card, later the newest new ticket) and is never known when the job is drafted, so NEVER ask the person which ticket it is, or what its priority or labels are. ": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "A job line that names a priority or a label (for example \"only priority P1 tickets\") is decided by code at run start from the ticket's own labels, through the job's ticketFilter: it is not a question for the person and not something you can check, so do not turn it into a question.": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "A step that reads the ticket input still lists \"read\" in its tools: the ticket is already frozen at run start, but reading it is a grant, so a step without \"read\" cannot see it.": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "{} {}\n\nTHE TICKET FILTER — this job reads one ticket per run. Code, not you, decides at run start whether a ticket runs or is skipped, from the ticket's labels and state; a closed ticket always skips.\nWhen a job line (or its ~ rule) names a priority or a label (for example \"only priority P1 tickets\", \"only tickets with priority P1 count\", \"only issues labelled bug\"), you MUST add a top-level \"ticketFilter\" beside \"stages\": {}. \"priority\" is a list of values from P0 to P3, \"labels\" is a list of label names; each key is optional, and at least one is required. Never invent a label: use only the names the job lines give. Leave \"ticketFilter\" out entirely when no job line names a priority or a label.\nThe filter decides whether a run starts, not whether the work is good, so it is not a check. The job line that names the priority or label has no stage: list it under \"refused\" with the reason \"decided by the ticket filter before the run starts\" AND add the ticketFilter: the refused entry alone does not filter anything, only the ticketFilter does. A person reads and signs the filter; you never set the job's server or tools.": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "edits received": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "the output is not empty": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "at most value words in all": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "at least value words in all": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "at most value lines": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "exactly value list items (bullets)": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "at most value list items": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "at least value list items": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "the output has sections with these names": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "the sections come in this order": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "each named section has at most wordsPerSection words": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "the output carries these phrases": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "blocks of size lines carry these phrases": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "Send corrected edits only (an empty \"edits\" list is a good answer).": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "THE JOB (the person's own words)": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "WHAT THE LOOK AT THE INPUTS FOUND - code checks each of these itself; you do not write them": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
+  },
+  "Your reply did not deliver exactly one {} call. Call {} exactly once, with the edits list as its arguments. Do not write the answer as text.": {
+   "cat": "prompt",
+   "why": "row-edit request text / tool schema vocabulary sent to the model"
   }
  },
  "src/rubricstep.js": {
@@ -7031,6 +7617,113 @@
    "cat": "person",
    "batch": 4,
    "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
+  }
+ },
+ "src/signed-diff.js": {
+  "the signed text could not be compared with the saved copy": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "prose.txt no longer reads as a signed job ({})": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "line {} was removed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "line {}'s guardrail changed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "line {} was added": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "the cap changed (from {} to {})": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "the redo cap changed (from {} to {})": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "the round budget changed (from {} to {})": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "the skills changed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "the ask at line {} was removed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "the wait of the ask at line {} changed (from {} to {})": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "the question of the ask at line {} changed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "an ask was added at line {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "the send at line {} was removed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "the send destination at line {} changed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "a send was added at line {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "the input \"{}\" was removed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "the input \"{}\" changed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "an input \"{}\" was added": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "prose.txt changed in wording or spacing (no job line, guardrail or arbiter value differs)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "the plan changed (declaration.json)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
   }
  },
  "src/signed-text.js": {
