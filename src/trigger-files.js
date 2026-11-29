@@ -17,7 +17,7 @@ import {
   existsSync, lstatSync, readFileSync, readdirSync, realpathSync,
 } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { createHash } from 'node:crypto';
+import { sha256Hex } from './sha256.js';
 import { compareNatural } from './natural.js';
 
 import { appendTriggerLedger, readTriggerLedger } from './jsonl-append.js';
@@ -92,12 +92,11 @@ export function recheck(item) {
   if (st.isSymbolicLink() || !st.isFile()) return { state: 'deleted', say: 'it is no longer a regular file (a symlink is refused)' };
   let buf;
   try { buf = readFileSync(p); } catch { return { state: 'deleted', say: 'it was deleted' }; }
-  const sha = sha256(buf);
+  const sha = sha256Hex(buf);
   return sha === item.sha ? { state: 'ok', path: p, sha, size: buf.length } : { state: 'changed', sha };
 }
 
 /** @param {Buffer} buf */
-const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
 /**
  * The target is usable NOW, or an Error naming why: a file that is not a symlink and not something else (a file that does not exist yet
@@ -186,7 +185,7 @@ export function createFileTrigger({ mode, target, ledger, sig }) {
     checkTarget(mode, target);
     for (const p of candidates().files) {
       const buf = readFileSync(p);
-      const sha = sha256(buf);
+      const sha = sha256Hex(buf);
       appendTriggerLedger(ledger, { id: `baseline:${sha}:${basename(p)}`, kind: 'baseline', sha, name: basename(p), size: buf.length, at: Date.now() }, sig); // write-once: re-arming adds nothing
     }
   }
@@ -196,7 +195,7 @@ export function createFileTrigger({ mode, target, ledger, sig }) {
     const buf = readFileSync(p);
     const st2 = lstatSync(p);
     if (`${st2.size}:${st2.mtimeMs}` !== t.key) return 'changed'; // changed while reading: retry next poll
-    const sha = sha256(buf);
+    const sha = sha256Hex(buf);
     if (!arrives(readTriggerLedger(ledger, sig), { sha }, mode)) return null; // ran, still queued, or still the starting point
     return { path: p, sha, size: buf.length };
   }

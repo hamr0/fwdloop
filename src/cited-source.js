@@ -5,9 +5,9 @@
 // read the text comes from. Throws away: nothing for a page or a text file. A .csv input is not served here (it is read as cells).
 // A refusal carries `code`: 'no-manifest' / 'not-an-input' / 'not-text' (this is not a text source of this run) or 'unreadable' (it is one, and it cannot be trusted:
 // the copy is missing or changed); a step that merely READS a role (src/runner.js readArtifactsMapChecked) halts only on 'unreadable'.
-import { createHash } from 'node:crypto';
+import { sha256Hex } from './sha256.js';
 import { basename } from 'node:path';
-import { readFileInside, resolveInside } from './inside.js';
+import { readBytesInside, resolveInside } from './inside.js';
 import { readRunInputs, frozenRel } from './runfile.js';
 import { readDocxSource } from './docx.js';
 
@@ -28,11 +28,12 @@ export function readRunSource(runDir, role, { docx = false } = {}) {
   const lower = entry.frozen.toLowerCase();
   if (docx && lower.endsWith('.docx')) return readRunDocx(runDir, role, entry);
   if (!TEXT_EXTS.some((x) => lower.endsWith(x))) return { ok: false, code: 'not-text', red: `input "${role}": a quote can be checked against a web page, a text file or a .docx here, not "${basename(entry.frozen)}"` };
-  const file = readFileInside(runDir, frozenRel(entry.frozen));
+  const file = readBytesInside(runDir, frozenRel(entry.frozen));
   if (!file.ok) return { ok: false, code: 'unreadable', red: file.missing ? `input "${role}": the frozen copy is missing` : `input "${role}": ${file.red}` };
-  const sha256 = createHash('sha256').update(file.text, 'utf8').digest('hex');
+  // the recorded hash is of the frozen BYTES: check them, then decode for use
+  const sha256 = sha256Hex(file.bytes);
   if (sha256 !== entry.sha256) return { ok: false, code: 'unreadable', red: `input "${role}": the frozen copy changed since it was frozen` };
-  return { ok: true, text: file.text, sha256, frozen: basename(entry.frozen) };
+  return { ok: true, text: file.bytes.toString('utf8'), sha256, frozen: basename(entry.frozen) };
 }
 
 /** the run's own frozen .docx, through the same safe path check as every other read (no symlink, nothing outside the run folder), proved against the recorded sha256

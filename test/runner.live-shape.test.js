@@ -23,7 +23,8 @@ import { writeFlow } from '../src/flow.js';
 import { loadCatalogue } from '../src/catalogue.js';
 import { runFlow } from '../src/runner.js';
 import { makeLiveModelStep } from '../src/model-step.js';
-import { sha256Hex, serializeArtifact } from '../src/ask.js';
+import { serializeArtifact } from '../src/ask.js';
+import { sha256Hex } from '../src/sha256.js';
 import { sandboxSend } from './send-sandbox.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));

@@ -39,7 +39,9 @@ import {
   accessSync, closeSync, constants as fsConstants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync,
   realpathSync, renameSync, statSync, unlinkSync, writeFileSync,
 } from 'node:fs';
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
+// fwd: sha256Hex from src/sha256.js (M21 item 12)
+import { sha256Hex } from './sha256.js';
 import {
   basename, dirname, extname, isAbsolute, join, resolve, sep,
 } from 'node:path';
@@ -50,7 +52,7 @@ import { fileURLToPath } from 'node:url';
 import { readPlan, readRunPlan, runOwnsPlan, resolveRunDir, FLOW_FILES, PANEL_STARTS_DIR, writeRunJobCopy } from './flow.js';
 import { runNumberOf } from './runid.js';
 import { DEFAULT_REDO_CAP } from './signed-text.js';
-import { isInside, readFileInside, readdirInside, resolveInside } from './inside.js';
+import { isInside, readBytesInside, readFileInside, readdirInside, resolveInside } from './inside.js';
 import {
   writeAskArchive, readAcceptedHashesByEmits, serializeArtifact, normalizeDecision, answerTiming, effectiveExpiresAt, withReopen, setAsideAnswer, readAskFile, needsReason,
 } from './ask.js';
@@ -392,7 +394,7 @@ function checkArtifactHappened(step, artifact) {
 // ---------------------------------------------------------------------------
 
 function hashFile(path) {
-  return createHash('sha256').update(readFileSync(path)).digest('hex');
+  return sha256Hex(readFileSync(path));
 }
 
 /** A run dir that already holds `ask.json`/`answer.json` from an earlier run
@@ -714,10 +716,11 @@ function readInputCells(runDir, id) {
   if (!manifest.ok) return manifest.code === 'missing' ? { ok: false, missing: true } : { ok: false, missing: false, red: manifest.red };
   const entry = manifest.entries.find((e) => e?.id === id);
   if (!entry || !isCellsPath(entry.frozen)) return { ok: false, missing: true };
-  const file = readFileInside(runDir, frozenRel(entry.frozen));
+  const file = readBytesInside(runDir, frozenRel(entry.frozen));
   if (!file.ok) return file.missing ? { ok: false, missing: false, red: 'the frozen copy is missing' } : { ok: false, missing: false, red: file.red };
-  if (createHash('sha256').update(file.text).digest('hex') !== entry.sha256) return { ok: false, missing: false, red: 'the frozen copy changed since it was frozen' };
-  return { ok: true, value: { kind: 'cells', ...parseCsv(file.text) } };
+  // the recorded hash is of the frozen BYTES (src/runner.js `hashFile` at freeze): check the bytes, then decode for use (a Windows-1252 file is not UTF-8 text)
+  if (sha256Hex(file.bytes) !== entry.sha256) return { ok: false, missing: false, red: 'the frozen copy changed since it was frozen' };
+  return { ok: true, value: { kind: 'cells', ...parseCsv(file.bytes.toString('utf8')) } };
 }
 
 // ---------------------------------------------------------------------------
@@ -2468,7 +2471,7 @@ export async function resumeRun({
       if (!existsSync(entry.frozen)) {
         return { outcome: 'refused', red: `resume: frozen input "${entry.id}" missing for run "${runId}" (${entry.frozen})` };
       }
-      const sha256 = createHash('sha256').update(readFileSync(entry.frozen)).digest('hex');
+      const sha256 = sha256Hex(readFileSync(entry.frozen));
       if (sha256 !== entry.sha256) {
         return { outcome: 'refused', red: `resume: frozen input "${entry.id}" changed while parked for run "${runId}"` };
       }
@@ -2998,7 +3001,7 @@ export async function continueRun({
 
     for (const entry of halt.inputsManifest ?? []) {
       if (!existsSync(entry.frozen)) return refused(`frozen input "${entry.id}" missing for run "${runId}" (${entry.frozen})`);
-      if (createHash('sha256').update(readFileSync(entry.frozen)).digest('hex') !== entry.sha256) {
+      if (sha256Hex(readFileSync(entry.frozen)) !== entry.sha256) {
         return refused(`frozen input "${entry.id}" changed while halted for run "${runId}"`);
       }
     }

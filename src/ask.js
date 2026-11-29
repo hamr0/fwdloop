@@ -7,7 +7,7 @@ import {
   existsSync, linkSync, mkdirSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { createHash } from 'node:crypto';
+import { sha256Hex } from './sha256.js';
 
 import { appendAudit, consumedAnswerName, readSavedAnswer } from './books.js';
 import { readFileInside, resolveInside, readdirInside } from './inside.js';
@@ -198,15 +198,6 @@ export function readAskEvidence(ask) {
  */
 export function serializeArtifact(artifact) {
   return JSON.stringify(artifact, null, 2);
-}
-
-/**
- * sha256 (hex) of the bytes `serializeArtifact` yields.
- * @param {string} serialised
- * @returns {string}
- */
-export function sha256Hex(serialised) {
-  return createHash('sha256').update(Buffer.from(serialised, 'utf8')).digest('hex');
 }
 
 /**

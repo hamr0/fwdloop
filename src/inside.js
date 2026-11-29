@@ -78,10 +78,22 @@ export function resolveInside(baseDir, relPath, fast = false) {
  * @returns {{ok:true, text:string}|{ok:false, missing:true}|{ok:false, missing:false, red:string}}
  */
 export function readFileInside(baseDir, relPath) {
+  const r = readBytesInside(baseDir, relPath);
+  return r.ok ? { ok: true, text: r.bytes.toString('utf8') } : r;
+}
+
+/**
+ * M21 item 12: `readFileInside` before the decode: the file's BYTES, through the same safe path check. A hash recorded at freeze is of these bytes, so it is
+ * checked on these bytes (a file that is not UTF-8 decodes to different text and would hash differently).
+ * @param {string} baseDir
+ * @param {string} relPath
+ * @returns {{ok:true, bytes:Buffer}|{ok:false, missing:true}|{ok:false, missing:false, red:string}}
+ */
+export function readBytesInside(baseDir, relPath) {
   const resolved = resolveInside(baseDir, relPath);
   if (!resolved.ok) return resolved;
   try {
-    return { ok: true, text: readFileSync(resolved.full, 'utf8') };
+    return { ok: true, bytes: readFileSync(resolved.full) };
   } catch (err) {
     return { ok: false, missing: false, red: `could not read "${relPath}" — ${err.message}` };
   }

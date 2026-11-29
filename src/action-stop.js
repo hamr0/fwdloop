@@ -1,7 +1,8 @@
 // M13 am11 rule 3 / am11a: before the action (the job's last line, a signed send) writes or sends, what goes out is compared by sha256 with what the person
 // accepted at their last Ask IN THIS RUN. ONE function decides (`decideAction`), the words and the wait live here once.
 // Throws away: nothing. Third outcomes: an accept with no recorded sha (null / '') reads as "nothing accepted"; an unreadable outgoing sha reads as unseen.
-import { sha256Hex, serializeArtifact } from './ask.js';
+import { serializeArtifact } from './ask.js';
+import { sha256Hex } from './sha256.js';
 
 export const ACTION_STOP_KIND = 'action-stop';
 export const STOP_CHANGED = 'This changed since you accepted it.';

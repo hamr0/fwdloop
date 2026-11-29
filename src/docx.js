@@ -12,7 +12,8 @@
 // is over raw paragraph markup, not a parsed tree).
 
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+// fwd: sha256Hex from src/sha256.js (M21 item 12)
+import { sha256Hex } from './sha256.js';
 import { inflateRawSync } from 'node:zlib';
 
 const EOCD_SIG = 0x06054b50;
@@ -142,7 +143,7 @@ function loadDocumentXml(path) {
   if (entry.red) return { ok: false, red: entry.red };
   const read = readEntryBytes(buf, entry);
   if (read.red || !read.data) return { ok: false, red: read.red ?? 'no data decoded' };
-  return { ok: true, xml: read.data.toString('utf8'), sha256: createHash('sha256').update(buf).digest('hex') };
+  return { ok: true, xml: read.data.toString('utf8'), sha256: sha256Hex(buf) };
 }
 
 /** @param {string} path @returns {{ok:true,text:string,paragraphs:number}|{ok:false,red:string}} */

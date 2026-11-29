@@ -10,7 +10,8 @@ import { after, before, test } from 'node:test';
 
 import { sendViaPrimitive } from '../src/send.js';
 import { renderReportBody } from '../src/report.js';
-import { serializeArtifact, sha256Hex } from '../src/ask.js';
+import { serializeArtifact } from '../src/ask.js';
+import { sha256Hex } from '../src/sha256.js';
 
 let base;
 let dest;

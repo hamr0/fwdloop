@@ -1,6 +1,7 @@
 // M4d am29 test world (outside the test runner's glob on purpose: a .mjs helper): job2 run end to end with the REAL model step, a fake provider and the
 // real step tools, so every diary row and every check record is what the product writes. $0.
-import { sha256Hex, serializeArtifact } from '../src/ask.js';
+import { serializeArtifact } from '../src/ask.js';
+import { sha256Hex } from '../src/sha256.js';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';

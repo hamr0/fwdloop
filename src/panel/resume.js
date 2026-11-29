@@ -34,7 +34,8 @@
 // redact: it prints only its own error messages (never the key), so a key
 // could reach the log only through a provider error body that echoes it.
 
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
+import { sha256Hex } from '../sha256.js';
 import {
   existsSync, lstatSync, mkdirSync, readFileSync, statSync, unlinkSync,
 } from 'node:fs';
@@ -91,7 +92,7 @@ export function createResumer(opts) {
   const {
     root, env = process.env, loadEnv, bin = BIN, maxTries = RESUME_MAX_TRIES, windowMs = RESUME_WINDOW_MS, slotMs = windowMs / maxTries,
   } = opts;
-  const rootTag = createHash('sha256').update(root).digest('hex').slice(0, 8);
+  const rootTag = sha256Hex(root).slice(0, 8);
   /** @type {Map<string, any>} */
   const attempts = new Map();
   /** Run key -> how many resume CHILD processes of this panel are alive for it. The one writer is

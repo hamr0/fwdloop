@@ -13,7 +13,7 @@
 //
 // ONE function decides which version a run uses (`pickRunValues`) and ONE applies it (`applyRunValues`): the runner (fresh run,
 // answer-resume, continue) and the CLI's monthly hold all call these, never the files directly.
-import { createHash } from 'node:crypto';
+import { sha256Hex } from './sha256.js';
 import { unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -74,9 +74,9 @@ function canonValues(v) {
 export function valuesHash({
   flow, flowSignatureHash, runId = null, version, values,
 }) {
-  return createHash('sha256').update(JSON.stringify({
+  return sha256Hex(JSON.stringify({
     flow, flowSignatureHash, runId, version, values: canonValues(values),
-  })).digest('hex');
+  }));
 }
 
 /** True when `a` and `b` are the same values (cap, destination, every wait). */

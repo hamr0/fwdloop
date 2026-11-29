@@ -2,7 +2,7 @@
 // and records the output they judged. Numbers are identities, not run order: #1 the output exists, #2 the model said done, #3 and up the close's
 // checks. A check that did not run (the done check halts before the others) is not listed. A hitl close has no mechanical check, so it adds none.
 import { plural } from './plural.js';
-import { createHash } from 'node:crypto';
+import { sha256Hex } from './sha256.js';
 import { serializeArtifact } from './ask.js';
 import { labelled } from './checkwords.js';
 import { noJudgment } from './closers.js';
@@ -46,7 +46,7 @@ export function happenedRecord(happened, artifact) {
 /** The output a try judged: the file it is saved as when the step closes, with the size and sha256 of those exact bytes. Never its content. @param {{emits?: string}} step @param {unknown} artifact */
 export function outputRecord(step, artifact) {
   const bytes = serializeArtifact(artifact);
-  return { file: `artifacts/${step?.emits ?? 'step'}.json`, bytes: Buffer.byteLength(bytes, 'utf8'), sha256: createHash('sha256').update(Buffer.from(bytes, 'utf8')).digest('hex') };
+  return { file: `artifacts/${step?.emits ?? 'step'}.json`, bytes: Buffer.byteLength(bytes, 'utf8'), sha256: sha256Hex(bytes) };
 }
 
 /**

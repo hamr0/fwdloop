@@ -13,7 +13,8 @@
 // cannot sign under a different name/dir than the readout showed. It does NOT cover log.json /
 // spend.jsonl (a record of how the draft was made, not of what is signed).
 
-import { createHash } from 'node:crypto';
+// fwd: sha256Hex from src/sha256.js (M21 item 12)
+import { sha256Hex } from './sha256.js';
 import {
   existsSync, mkdirSync, readFileSync, rmdirSync, writeFileSync,
 } from 'node:fs';
@@ -62,7 +63,6 @@ export const PAGES_DIR = 'pages';
 export const PAGE_LOOK_FILE = 'page-look.json';
 export const SIGN_LINE = (dir, hash) => `DRAFTED — NOT SIGNED. To sign: fwdloop sign ${dir} --approve ${hash}`;
 
-const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 /**
  * The one spec hash. sha256 over the four canonical parts, JSON-array framed so no part can
@@ -84,8 +84,8 @@ export function specHash({
   if (!readout.ok) return { ok: false, red: readout.red };
   const target = canonicalBytes('declaration.json', targetText);
   if (!target.ok) return { ok: false, red: 'target.json: is not valid JSON' };
-  const framed = JSON.stringify([sha(prose.bytes), sha(decl.bytes), sha(facts.bytes), sha(readout.bytes), sha(target.bytes)]);
-  return { ok: true, hash: sha(Buffer.from(framed, 'utf8')) };
+  const framed = JSON.stringify([sha256Hex(prose.bytes), sha256Hex(decl.bytes), sha256Hex(facts.bytes), sha256Hex(readout.bytes), sha256Hex(target.bytes)]);
+  return { ok: true, hash: sha256Hex(framed) };
 }
 
 /**

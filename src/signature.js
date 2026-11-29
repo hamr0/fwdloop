@@ -7,7 +7,7 @@
 // This module never reads the clock, never touches disk — the caller (a
 // human-signing step, later) passes signedAt and the file contents.
 
-import { createHash } from 'node:crypto';
+import { sha256Hex } from './sha256.js';
 
 /** @typedef {import('./types.js').CanonicalBytesResult} CanonicalBytesResult */
 /** @typedef {import('./types.js').SignFlowResult} SignFlowResult */
@@ -82,10 +82,6 @@ function sortKeysDeep(value) {
   return value;
 }
 
-function hashHex(bytes) {
-  return createHash('sha256').update(bytes).digest('hex');
-}
-
 /**
  * The one function that computes `signature.flow` — called by both signFlow
  * and verifyFlow, never duplicated (one writer per piece of state).
@@ -110,7 +106,7 @@ function hashHex(bytes) {
  */
 export function computeFlowHash(proseHash, declHash, signedBy, signedAt) {
   const encoded = JSON.stringify([proseHash, declHash, signedBy, signedAt]);
-  return hashHex(Buffer.from(encoded, 'utf8'));
+  return sha256Hex(encoded);
 }
 
 /**
@@ -137,8 +133,8 @@ export function signFlow({ proseText, declarationText, signedBy, signedAt }) {
 
   if (reds.length > 0 || !prose.ok || !declaration.ok) return deepFreeze({ ok: false, reds });
 
-  const proseHash = hashHex(prose.bytes);
-  const declarationHash = hashHex(declaration.bytes);
+  const proseHash = sha256Hex(prose.bytes);
+  const declarationHash = sha256Hex(declaration.bytes);
   const flowHash = computeFlowHash(proseHash, declarationHash, signedBy, signedAt);
 
   return deepFreeze({
@@ -224,7 +220,7 @@ export function verifyFlow({ proseText, declarationText, signature }) {
     if (!prose.ok) {
       reds.push(`signature: ${prose.red}`);
     } else {
-      const found = hashHex(prose.bytes);
+      const found = sha256Hex(prose.bytes);
       if (found !== files['prose.txt']) {
         reds.push(
           `signature: prose.txt does not match its signed hash (signed ${files['prose.txt'].slice(0, 12)}…, found ${found.slice(0, 12)}…)`,
@@ -236,7 +232,7 @@ export function verifyFlow({ proseText, declarationText, signature }) {
     if (!declaration.ok) {
       reds.push(`signature: ${declaration.red}`);
     } else {
-      const found = hashHex(declaration.bytes);
+      const found = sha256Hex(declaration.bytes);
       if (found !== files['declaration.json']) {
         reds.push(
           `signature: declaration.json does not match its signed hash (signed ${files['declaration.json'].slice(0, 12)}…, found ${found.slice(0, 12)}…)`,

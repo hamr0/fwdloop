@@ -23,7 +23,8 @@ import { ncRowsOf } from '../checklook.js';
 import {
   existsSync, realpathSync,
 } from 'node:fs';
-import { createHash } from 'node:crypto';
+// fwd: sha256Hex from src/sha256.js (M21 item 12)
+import { sha256Hex } from '../sha256.js';
 import { plainPlanCheck, pickPlanRed } from '../plain-checks.js';
 import { compareNatural } from '../natural.js';
 import { join } from 'node:path';
@@ -1275,7 +1276,7 @@ export function needsYouTag(glyph, controls, at = null, nowMs = Date.now(), reop
 }
 
 /** The marker file of one Needs-you episode: write-once, named by a hash of the episode key (a reopen / resume starts a NEW episode with another key). @param {string} key */
-export const needsRemovedFile = (key) => `needs-removed-${createHash('sha256').update(key).digest('hex').slice(0, 16)}.json`;
+export const needsRemovedFile = (key) => `needs-removed-${sha256Hex(key).slice(0, 16)}.json`;
 
 /** M11 am11 item 3: the human's Remove, written once for the episode it was written for, or null. @param {string} runDir @param {string} key @returns {{at: string}|null} */
 function readNeedsRemoval(runDir, key) {

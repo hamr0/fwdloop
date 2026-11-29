@@ -8,7 +8,8 @@
 // What it throws away: any file but the ones a signed send wrote; any record field this module does not name (the cited-check record is read by
 // `readCitedChecks` and nothing else). A malformed cited-check record is "no record" for the tab (the lines say "no saved result to show").
 
-import { createHash } from 'node:crypto';
+// fwd: sha256Hex from src/sha256.js (M21 item 12)
+import { sha256Hex } from '../sha256.js';
 import { basename, join } from 'node:path';
 
 import { readFileInside } from '../inside.js';
@@ -177,7 +178,7 @@ export function readDelivered(rec) {
   const r = readFileInside(rec.dir, rec.name);
   if (!r.ok) return { state: 'gone', buf: null };
   const buf = Buffer.from(r.text, 'utf8');
-  if (rec.sha256 === null || createHash('sha256').update(buf).digest('hex') !== rec.sha256) return { state: 'changed', buf: null };
+  if (rec.sha256 === null || sha256Hex(buf) !== rec.sha256) return { state: 'changed', buf: null };
   return { state: 'ok', buf };
 }
 

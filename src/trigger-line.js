@@ -10,7 +10,7 @@
 //
 // No trigger line = By hand (`trigger: null`), so a job signed before M9 parses and hashes exactly as it did. Never cron text.
 // Every regex is a fixed literal, anchored, with no nested quantifiers (signed-text.js's ReDoS rule).
-import { createHash } from 'node:crypto';
+import { sha256Hex } from './sha256.js';
 
 import { validateSchedule } from './trigger-clock.js';
 
@@ -71,7 +71,7 @@ export function stripTrigger(prose) {
  */
 export function triggerHash({ flow, flowSignatureHash, trigger, model = null, destination = null, inputs = null, plan = null }) {
   // M6 am5 item 3: the scheduled model is part of what the click signs; absent = the exact bytes (and hashes) a trigger had before
-  return createHash('sha256').update(JSON.stringify({ m9: 'trigger', flow, flowSignatureHash, trigger, ...(model ? { model } : {}), ...(destination ? { destination } : {}), ...(inputs ? { inputs } : {}), ...(plan ? { plan } : {}) })).digest('hex');
+  return sha256Hex(JSON.stringify({ m9: 'trigger', flow, flowSignatureHash, trigger, ...(model ? { model } : {}), ...(destination ? { destination } : {}), ...(inputs ? { inputs } : {}), ...(plan ? { plan } : {}) }));
 }
 
 /** M9: the file a triggered start writes (once, before the spawn) into the run's own folder: why this run started. `appendHistory` copies it into the run's history row. */

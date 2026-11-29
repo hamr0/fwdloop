@@ -17,7 +17,8 @@
 // fwd: plural from src/plural.js (M21 item 13)
 import { plural } from './plural.js';
 import { isRec } from './isrec.js';
-import { createHash } from 'node:crypto';
+// fwd: sha256Hex from src/sha256.js (M21 item 12)
+import { sha256Hex } from './sha256.js';
 import { createRubric, checkStep } from 'bareguard';
 import { plainWords } from './checkwords.js';
 import { asList, FACT_OPS, boundOk, isAmountShape, isPhraseShape, isLegalCount, MAX_CURRENCIES, MAX_UNITS, MAX_UNIT_CHARS } from './pagebits.js';
@@ -47,7 +48,6 @@ const NAME_RE = /^[A-Za-z][A-Za-z _-]{0,63}$/;
 
 
 /** @param {string} t @returns {string} the sha256 of the text, hex */
-export const sha256Text = (t) => createHash('sha256').update(t, 'utf8').digest('hex');
 
 /**
  * A money unit list with an entry listed twice, equal after the whitespace normalization bareguard's quote matcher applies (bareguard 0.26.0: its
@@ -503,7 +503,7 @@ function plainGap(g, part) {
  * @returns {Promise<{verdict: 'green'|'red'|'stopped', gapLines: string[], fault: string|null, sha256: string, claims: any[], evidence: any[]}>}
  */
 export async function checkCited({ part, text, results }) {
-  const sha256 = sha256Text(text);
+  const sha256 = sha256Hex(text);
   const none = { claims: /** @type {any[]} */ ([]), evidence: /** @type {any[]} */ ([]), sha256 };
   const reds = factPartReds(part);
   if (reds.length) return { verdict: 'stopped', gapLines: [], fault: `the facts to check are not valid: ${reds[0]}`, ...none };

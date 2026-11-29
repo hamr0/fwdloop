@@ -13,13 +13,14 @@
 
 // fwd: isRec from src/isrec.js (M21 item 13)
 import { isRec } from './isrec.js';
-import { createHash } from 'node:crypto';
+// fwd: sha256Hex from src/sha256.js (M21 item 12)
+import { sha256Hex } from './sha256.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createShellTools } from 'bare-agent/tools';
 
 import { checkSendDestination } from './runner.js';
-import { serializeArtifact, sha256Hex } from './ask.js';
+import { serializeArtifact } from './ask.js';
 import { nextFreeName, reportFileText, MAX_SAME_DAY } from './report.js';
 
 const { tools: SHELL_TOOLS } = createShellTools();
@@ -89,5 +90,5 @@ export async function sendViaPrimitive(target, jobName, content, acceptedSha256,
   if (bytes.byteLength === 0) {
     return { ok: false, red: `send: "${path}" wrote 0 bytes` };
   }
-  return { ok: true, path, name: pick.name, bytes: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex'), taken: pick.taken };
+  return { ok: true, path, name: pick.name, bytes: bytes.byteLength, sha256: sha256Hex(bytes), taken: pick.taken };
 }

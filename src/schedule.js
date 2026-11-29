@@ -9,7 +9,8 @@
 // never half); `removeSchedule` the only one that removes it. `dropQueue` / `carryQueue` are the only places a waiting file leaves a queue because
 // the schedule changed. The signing id (`sig`) is `sha256(bound + signedAt)`: the same schedule signed again after a Cancel is a NEW signing, so rows
 // of the earlier one can never carry over. Every ledger row carries the `sig` that wrote it; "since this signing" is a filter on `sig`.
-import { createHash } from 'node:crypto';
+// fwd: sha256Hex from src/sha256.js (M21 item 12)
+import { sha256Hex } from './sha256.js';
 import { renameSync, rmSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 
@@ -41,7 +42,7 @@ export const scheduleFileOf = (flowDir) => join(flowDir, SCHEDULE_FILE);
 export const ledgerOf = (flowDir) => join(flowDir, LEDGER_FILE);
 
 /** @param {string} bound @param {string} signedAt */
-export const sigOf = (bound, signedAt) => createHash('sha256').update(`${bound}\n${signedAt}`).digest('hex');
+export const sigOf = (bound, signedAt) => sha256Hex(`${bound}\n${signedAt}`);
 
 const isFile = (/** @type {any} */ t) => isFileKind(t?.kind);
 const isTicket = (/** @type {any} */ t) => t?.kind === 'new-ticket';

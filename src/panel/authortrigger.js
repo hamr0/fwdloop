@@ -16,7 +16,7 @@
 //   triggers.jsonl                       append-only history of every fire outcome (rows of this signing carry its `sig`)
 // An old trigger LINE inside a job's prose (signed before am20) is never read by this door: nothing fires, nothing arms.
 import { realpathSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { sha256Hex } from '../sha256.js';
 import { userInfo } from 'node:os';
 import { basename, dirname, isAbsolute, join } from 'node:path';
 
@@ -275,7 +275,7 @@ export function createTriggerDoor(opts) {
       if (!pf.same) {
         const declText = pf.read.declarationText;
         if (typeof declText !== 'string') return reply(409, { refused: 'plan', say: `The plan ${planOf} kept cannot be read. Nothing was changed.` });
-        scheduledPlan = { run: planOf, flowHash: String(pf.read.signature.flow), declSha: createHash('sha256').update(declText).digest('hex') };
+        scheduledPlan = { run: planOf, flowHash: String(pf.read.signature.flow), declSha: sha256Hex(declText) };
       }
     }
     return {
@@ -324,7 +324,7 @@ export function createTriggerDoor(opts) {
       const cat = loadCatalogue();
       const rr = resolveRunDir(flowDir, planRec.run);
       const kept = rr.ok && cat.ok ? readRunJobCopy(rr.runDir, cat.primitives) : null;
-      const good = kept && kept.present && kept.ok && kept.signature.flow === planRec.flowHash && typeof kept.declarationText === 'string' && createHash('sha256').update(kept.declarationText).digest('hex') === planRec.declSha;
+      const good = kept && kept.present && kept.ok && kept.signature.flow === planRec.flowHash && typeof kept.declarationText === 'string' && sha256Hex(kept.declarationText) === planRec.declSha;
       if (!good) return ({ outcome: 'refused', why: `The plan of ${planRec.run} is no longer the one that was signed, so nothing started. Set the schedule again.` });
       read = /** @type {any} */ (kept);
       planRun = planRec.run;
