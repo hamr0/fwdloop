@@ -33,7 +33,7 @@ test('R2: no record and no pick is refused by name at $0, nothing started', asyn
   const { flowDir, flow } = await oldFlow(w);
   const r = await w.post('/api/author/run', { flow, inputs: w.inputs() });
   assert.equal(r.status, 400, r.text);
-  assert.deepEqual(r.json().refusals.filter((x) => x.field === 'model').map((x) => x.say), ['Pick a model. Nothing was spent.']);
+  assert.deepEqual(r.json().refusals.filter((x) => x.field === 'model').map((x) => x.say), ['Pick a model. Nothing spent.']);
   assert.deepEqual(w.starts(), []);
   assert.equal(readModelRecord(flowDir), null);
 });
@@ -44,7 +44,7 @@ test('R3: nothing ticked says what to do, nothing started', async () => {
   updateConfig({ models: { DEEPSEEK_API_KEY: [{ model: 'fake-ticked', use: false }] } }, { home: w.home });
   const r = await w.post('/api/author/run', { flow, inputs: w.inputs(), provider: '', model: '' });
   assert.equal(r.status, 400, r.text);
-  assert.deepEqual(r.json().refusals.filter((x) => x.field === 'model').map((x) => x.say), ['Tick a model in Settings > Providers. Nothing was spent.']);
+  assert.deepEqual(r.json().refusals.filter((x) => x.field === 'model').map((x) => x.say), ['Tick a model in Settings > Providers. Nothing spent.']);
   assert.deepEqual(w.starts(), []);
   assert.equal(readModelRecord(flowDir), null);
 });
@@ -54,7 +54,7 @@ test('R4: a pick unticked since the menu was drawn is refused by name', async ()
   const { flow } = await oldFlow(w);
   const r = await w.post('/api/author/run', { flow, inputs: w.inputs(), provider: PICK.provider, model: 'not-ticked' });
   assert.equal(r.status, 400, r.text);
-  assert.deepEqual(r.json().refusals.filter((x) => x.field === 'model').map((x) => x.say), ['Tick not-ticked in Settings > Providers with both prices first. Nothing was spent.']);
+  assert.deepEqual(r.json().refusals.filter((x) => x.field === 'model').map((x) => x.say), ['Tick not-ticked in Settings > Providers with both prices first. Nothing spent.']);
   assert.deepEqual(w.starts(), []);
 });
 
@@ -94,7 +94,7 @@ test('R8: the prepare door (first click of Sign & run) asks the same model quest
   const { flow } = await oldFlow(w);
   const r = await w.post('/api/author/run-prepare', { flow, inputs: w.inputs() });
   assert.equal(r.status, 400, r.text);
-  assert.deepEqual(r.json().refusals.filter((x) => x.field === 'model').map((x) => x.say), ['Pick a model. Nothing was spent.']);
+  assert.deepEqual(r.json().refusals.filter((x) => x.field === 'model').map((x) => x.say), ['Pick a model. Nothing spent.']);
 });
 
 const PAGE = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'panel', 'index.html'), 'utf8');

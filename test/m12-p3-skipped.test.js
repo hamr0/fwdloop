@@ -98,6 +98,6 @@ test('the ended words and the learnings: a skipped run has its own sentence and 
   const { endedWords } = await import('../src/summary-words.js');
   const { isNotRunEnd } = await import('../src/books.js');
   const w = endedWords({ outcome: 'skipped', line: null, destination: null, canResume: false, skipReason: 'closed' });
-  assert.equal(w.reason, 'Skipped: closed. Nothing was spent.');
+  assert.equal(w.reason, 'Skipped: closed. Nothing spent.');
   assert.ok(isNotRunEnd('skipped'));
 });

@@ -367,7 +367,7 @@ export function createTriggerDoor(opts) {
       values = { flow, flowSignatureHash: read.signature.flow, version: 0, values: vals, hash: valuesHash({ flow, flowSignatureHash: read.signature.flow, runId: null, version: 0, values: vals }), signedBy: userInfo().username, at: new Date(now()).toISOString() };
     }
     const modelSays = modelRefusal({ provider: rec.slot, model: rec.model }, loaded);
-    if (modelSays.length > 0) return ({ outcome: 'refused', why: modelSays[0].say.replace(/ Nothing was spent\.$/, '. Nothing started.') });
+    if (modelSays.length > 0) return ({ outcome: 'refused', why: modelSays[0].say.replace(/ Nothing spent\.$/, '. Nothing started.') });
     return { read, planRun, sources, loaded, values, rec, jobRec };
   }
 

@@ -73,6 +73,7 @@ import { capAboveSpentText, capNotAboveSpent } from './authorvalues.js';
 import { createFlowsDoor } from './authorflows.js';
 import { createTriggerDoor } from './authortrigger.js';
 import { createResumeDoor } from './authorresume.js';
+import { TAIL } from '../refusalwords.js';
 import { createStarter } from './authorstart.js';
 import {
   childAlive, childRunning as childRunningNow, childState, providerKeys, spawnDetached, writePidFile,
@@ -478,14 +479,14 @@ export function createAuthor(opts) {
   function modelRefusal(card, loaded) {
     const no = (say) => [{ field: 'model', say }];
     let config;
-    try { config = readPriceConfig(home); } catch { return no('Your settings file (config.json) cannot be read. Fix or remove it, then look again. Nothing was spent.'); }
+    try { config = readPriceConfig(home); } catch { return no(`Your settings file (config.json) cannot be read. Fix or remove it, then look again. ${TAIL.spent}`); }
     const rows = loaded.keyNames ?? [];
     if (typeof card.provider !== 'string' || card.provider === '' || typeof card.model !== 'string' || card.model === '') {
-      return no(tickedLines(config, rows).length === 0 ? 'Tick a model in Settings > Providers. Nothing was spent.' : 'Pick a model. Nothing was spent.');
+      return no(tickedLines(config, rows).length === 0 ? `Tick a model in Settings > Providers. ${TAIL.spent}` : `Pick a model. ${TAIL.spent}`);
     }
-    if (!rows.includes(card.provider)) return no(`${card.provider} is not set up: put its key in your keys file and type its Base URL in Settings > Providers. Nothing was spent.`);
+    if (!rows.includes(card.provider)) return no(`${card.provider} is not set up: put its key in your keys file and type its Base URL in Settings > Providers. ${TAIL.spent}`);
     const u = resolveUsableModel(card.provider, { config, model: card.model });
-    return u.ok ? [] : no(`${u.say} Nothing was spent.`);
+    return u.ok ? [] : no(`${u.say} ${TAIL.spent}`);
   }
 
   /** M13 am11: with a Destination on the card the prose carries a tentative send on the last line; the draft child asks the AI whether it is the action. @param {any} card */
@@ -611,10 +612,10 @@ export function createAuthor(opts) {
       // M6 am6: a Reuse card drafts only when a job field changed; the server compares the card's job with the signed one, here, before any money or folder
       if (body?.reuseOf && typeof body.reuseOf.flow === 'string') {
         const signedKey = flowsDoor.signedJobKey(body.reuseOf.flow);
-        if (signedKey === null) return { status: 400, body: { ok: false, refused: 'reuse-flow', say: `"${body.reuseOf.flow}" is not a signed flow that reads, so it cannot be reused. Nothing was spent.` } };
+        if (signedKey === null) return { status: 400, body: { ok: false, refused: 'reuse-flow', say: `"${body.reuseOf.flow}" is not a signed flow that reads, so it cannot be reused. ${TAIL.spent}` } };
         if (jobKeyOfCard(String(body.job ?? '')) === signedKey) {
           // M6 am9: a RED run (`[✗]`, by the panel's own glyph rule, read here) always drafts, job changed or not; the unchanged job's new plan is a run of the SAME workflow
-          if (!flowsDoor.runIsRed(body.reuseOf.flow, body.reuseOf.fromRun)) return { status: 409, body: { ok: false, refused: 'job-unchanged', say: 'No job field changed, so nothing needs drafting. Use Run or Sign & run. Nothing was spent.' } };
+          if (!flowsDoor.runIsRed(body.reuseOf.flow, body.reuseOf.fromRun)) return { status: 409, body: { ok: false, refused: 'job-unchanged', say: `No job field changed, so nothing needs drafting. Use Run or Sign & run. ${TAIL.spent}` } };
           runOf = { flow: body.reuseOf.flow, fromRun: body.reuseOf.fromRun };
           body = { ...body, flowName: runOf.flow };
         }
@@ -668,7 +669,7 @@ export function createAuthor(opts) {
           bin, argv: ['draft', proseFile, '--out', join(dir, 'draft'), '--root', realpathSync(root), '--name', card.flowName, ...carryFrom, ...modelArgv(card), ...actionArgv(card)], env: loaded.env, logPath: join(dir, 'child.log'),
         });
       } catch (e) {
-        return { status: 500, body: { ok: false, refused: 'spawn', say: `The draft could not be started (${/** @type {any} */ (e)?.code ?? 'error'}). Nothing was spent.`, draftId: id } };
+        return { status: 500, body: { ok: false, refused: 'spawn', say: `The draft could not be started (${/** @type {any} */ (e)?.code ?? 'error'}). ${TAIL.spent}`, draftId: id } };
       }
       child.on('error', () => {}); // a later spawn failure leaves no pid-backed child: the draft then reads as stopped
       writePidFile(dir, child);
@@ -824,7 +825,7 @@ export function createAuthor(opts) {
           logPath: join(dir, draftLogName('revise', n)),
         });
       } catch (e) {
-        return { status: 500, body: { ok: false, refused: 'spawn', say: `The revise could not be started (${/** @type {any} */ (e)?.code ?? 'error'}). Nothing was spent.`, draftId: id } };
+        return { status: 500, body: { ok: false, refused: 'spawn', say: `The revise could not be started (${/** @type {any} */ (e)?.code ?? 'error'}). ${TAIL.spent}`, draftId: id } };
       }
       child.on('error', () => {});
       writePidFile(dir, child);
@@ -925,7 +926,7 @@ export function createAuthor(opts) {
         id, dir, v, vet: redraft.vet, env: loaded.env, undoToo: [answerFile],
         marker: { fromPlan: v.plan, answers: redraft.all.map((x) => ({ line: x.line, question: x.question, answer: x.answer })), ...(redraft.left.length ? { left: redraft.left } : {}) },
         argvOf: (n, proseFile, realRoot) => ['draft', proseFile, '--out', join(dir, `draft-${n}`), '--root', realRoot, '--name', redraft.vet.card.flowName, '--no-questions', ...(redraft.action === null ? [] : ['--action', redraft.action]), ...carryArgv(dir, [], v.plan), ...(redraft.picks.length ? ['--picks', JSON.stringify(redraft.picks)] : []), ...(redraft.left.length ? ['--left', redraft.left.map((x) => `${x.line}.${x.rule}`).join(',')] : []), ...(redraft.columns.length ? ['--columns', JSON.stringify(redraft.columns)] : []), ...modelArgv(redraft.vet.card)],
-        failSay: (code) => `The plan could not be drafted again (${code}). Your answer was not kept; answer again. Nothing was spent.`,
+        failSay: (code) => `The plan could not be drafted again (${code}). Your answer was not kept; answer again. ${TAIL.spent}`,
       });
     },
 

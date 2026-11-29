@@ -25,6 +25,7 @@ import {
   existsSync, mkdirSync, realpathSync, rmdirSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { TAIL } from '../refusalwords.js';
 import { fileURLToPath } from 'node:url';
 
 import { loadCatalogue } from '../catalogue.js';
@@ -48,7 +49,7 @@ const newId = () => `s-${Date.now().toString(36).padStart(10, '0')}-${randomByte
 function writeStartRecord(dir, rec) {
   writeFileSync(join(dir, 'start.json'), `${JSON.stringify({ ...rec, startedAt: new Date().toISOString() }, null, 2)}\n`, { mode: 0o600 });
 }
-const NOTHING_SPENT = 'Nothing spent.';
+const NOTHING_SPENT = TAIL.spent;
 const ENDED_SAY = `The run process ended before it started. ${NOTHING_SPENT}`;
 
 /**

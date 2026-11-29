@@ -6,6 +6,7 @@
 // borrowed-from: bareloop src/panel/server.js@f845ee7 (the reason/next pair per ending, and the honest fixed fallback).
 // The table here is fwdloop's own: it is keyed by the outcomes fwdloop's history row can hold.
 // fwd: plural from src/plural.js (M21 item 13)
+import { TAIL } from './refusalwords.js';
 import { plural } from './plural.js';
 import { sameMonth } from './monthly.js';
 import { homedir } from 'node:os';
@@ -150,7 +151,7 @@ export function endedWords(f) {
     case 'complete':
       return { reason: 'Goal met.', next: destination ? `The result is in ${tilde(destination, home)}.` : 'The result is in the step cards below.' };
     case 'skipped':
-      return { reason: `Skipped: ${typeof skipReason === 'string' && skipReason !== '' ? skipReason : 'the ticket did not match'}. Nothing was spent.`, next: anywayOffered === false ? 'Nothing to do.' : 'Nothing to do. Run it anyway from the ticket list in the Result tab.' };
+      return { reason: `Skipped: ${typeof skipReason === 'string' && skipReason !== '' ? skipReason : 'the ticket did not match'}. ${TAIL.spent}`, next: anywayOffered === false ? 'Nothing to do.' : 'Nothing to do. Run it anyway from the ticket list in the Result tab.' };
     case 'stopped':
       return { reason: 'Stopped by you.', next: resumeOrAgain };
     case 'cap-halt':
@@ -177,9 +178,9 @@ export function endedWords(f) {
     case 'rerun':
       return { reason: 'You ended this run on purpose; a fresh run was started.', next: 'Look at the newest run of this job.' };
     case 'preflight-red':
-      return { reason: 'It did not start: the job could not pass its pre-run checks. Nothing was spent.', ...splitNext([['fix it:', 'what the Audit / logs tab names'], ['then:', 'run it again from the Chat card']]) };
+      return { reason: `It did not start: the job could not pass its pre-run checks. ${TAIL.spent}`, ...splitNext([['fix it:', 'what the Audit / logs tab names'], ['then:', 'run it again from the Chat card']]) };
     case 'refused':
-      return { reason: 'It did not start: the run was refused. Nothing was spent.', ...splitNext([['see why:', 'the Audit / logs tab'], ['then:', 'fix that and run it again from the Chat card']]) };
+      return { reason: `It did not start: the run was refused. ${TAIL.spent}`, ...splitNext([['see why:', 'the Audit / logs tab'], ['then:', 'fix that and run it again from the Chat card']]) };
     default: {
       // an unknown code: say so, name the code (from the books, capped), guess nothing
       const code = String(outcome).replace(/[^\w-]/g, '').slice(0, 40);
