@@ -10570,3 +10570,16 @@ Practice drafts on hamr's panel (job walk-m20-flights-eur3, draft d-00mx02ovg2-0
 (a) read a 1252 file `43 61 66 E9 0A` → "Café\n"; (b) parity: for every byte 0x80-0xFF, a file `41 <b> 42` reads exactly as `decodeInputBytes` reads the same bytes; plus a UTF-8 "Café", an ASCII file and a UTF-8 BOM file; (c) a file starting `EF BB BF` that is invalid UTF-8 later reads exactly as `decodeInputBytes`; (d) cut mid-letter: a UTF-8 file longer than the read cap whose cap lands inside "é" reads as UTF-8 without the half letter, with no U+FFFD and no 1252 letters (Ã), and the truncation note's byte count is the same as in default mode; (e) grep finds "Café" in the 1252 file (default mode: does not); (f) edit Café → Crème in a 1252 file: the bytes on disk are 1252 (`43 72 E8 6D 65`), every other byte is identical; (g) edit to "✓" in a 1252 file: it throws, names U+2713, and the file is byte-identical (sha256 before = after); (h) default mode: read of the 1252 file is byte-identical to installed bare-agent 0.59.0's read (`node_modules/bare-agent`); (i) a model-supplied `decode` arg on read does not change the default-mode output.
 **Bar.** PASS = all of (a)-(i) hold and the harness exits 0. Any one case failing = FAIL, reported to the `agent` session by case; nothing is patched on our side.
 **Must fail when:** a 1252 byte reads differently from `decodeInputBytes`; a cut UTF-8 file reads as 1252 or ends in U+FFFD; an edited 1252 file has any UTF-8 multi-byte letter on disk; a refused edit changes a byte; default mode differs from 0.59.0; the harness imports from node_modules for the branch arm.
+
+### F290 RESULT (2026-11-29; $0, no provider call)
+Harness `poc/m21-am3-decode-upstream/decode.harness.mjs`; bare-agent branch feat/decode-1252 at commit 9699508, imported by absolute path (`src/tools.js`, the `./tools` export); control = installed bare-agent 0.59.0. Run-1 (`run-1.txt`) crashed before any case: `createShellTools` returns `{ tools }`, the harness treated it as an array (a harness bug, no case ran). Run-2 (`run-2.txt`) after reading `.tools`: exit 0.
+- (a) PASS: `43 61 66 E9 0A` reads "Café\n".
+- (b) PASS: all 128 bytes 0x80-0xFF as `41 <b> 42`, plus UTF-8 Café, ASCII and a UTF-8 BOM file, read exactly as `decodeInputBytes` (0 differ).
+- (c) PASS: `EF BB BF 43 61 66 E9 0A` reads "ï»¿Café\n", the same as `decodeInputBytes`.
+- (d) PASS: cap 11 inside "é": body "aaaaaaaaaa", no U+FFFD, no Ã; note "[truncated: 11 more bytes not shown]", the same as default mode.
+- (e) PASS: grep "Café" finds the line with decode on; 0 hits in default mode.
+- (f) PASS: Café -> Crème on disk is `43 72 E8 6D 65 0A`.
+- (g) PASS: edit to "✓" throws "...cannot hold U+2713 — refusing to edit, the file is unchanged"; sha256 before = after.
+- (h) PASS: default-mode read is byte-identical to 0.59.0 (`43 61 66 ef bf bd 0a` both).
+- (i) PASS: a model-supplied `decode` arg leaves the default read unchanged.
+Verdict by the bar: PASS, 9/9 and the harness exits 0. Nothing patched on our side. Report to the `agent` session: branch 9699508 behaves as the pre-registration asks.
