@@ -345,9 +345,9 @@ export function reopenAsk({
   runDir, askId, by, clock,
 }) {
   const nowIso = (typeof clock === 'function' ? clock : () => new Date().toISOString())();
-  if (typeof runDir !== 'string' || runDir.length === 0) return { ok: false, red: 'reopenAsk: "runDir" must be a non-empty string' };
-  if (typeof askId !== 'string' || askId.length === 0) return { ok: false, red: 'reopenAsk: "askId" must be a non-empty string' };
-  if (typeof by !== 'string' || by.length === 0) return { ok: false, red: 'reopenAsk: "by" must name who reopened it' };
+  if (typeof runDir !== 'string' || runDir.length === 0) return refusal(undefined, 'reopenAsk: "runDir" must be a non-empty string');
+  if (typeof askId !== 'string' || askId.length === 0) return refusal(undefined, 'reopenAsk: "askId" must be a non-empty string');
+  if (typeof by !== 'string' || by.length === 0) return refusal(undefined, 'reopenAsk: "by" must name who reopened it');
   const askRead = readAskFile(runDir);
   if (!askRead.ok) return refusal('missing' in askRead && askRead.missing ? 'ask-closed' : 'ask-unreadable', `reopenAsk: no open ask for run ${runDir}`);
   if (askRead.parseError !== null) return refusal('ask-unreadable', `reopenAsk: ask.json for run ${runDir} is not valid JSON — ${askRead.parseError}`);
@@ -413,10 +413,10 @@ export function answerAsk({
   const now = typeof clock === 'function' ? clock : () => new Date().toISOString();
 
   if (typeof runDir !== 'string' || runDir.length === 0) {
-    return { ok: false, red: 'answerAsk: "runDir" must be a non-empty string' };
+    return refusal(undefined, 'answerAsk: "runDir" must be a non-empty string');
   }
   if (typeof askId !== 'string' || askId.length === 0) {
-    return { ok: false, red: 'answerAsk: "askId" must be a non-empty string' };
+    return refusal(undefined, 'answerAsk: "askId" must be a non-empty string');
   }
   if (decision !== 'accept' && decision !== 'redo' && decision !== 'rerun') {
     return refusal('ask-decision-unknown', `answerAsk: unrecognised decision "${givenDecision}"`);
