@@ -5,6 +5,8 @@
 //   The words of a red here name the worker's own value where the reason is a wrong value (`status is "done", not one of: ...`): the value comes from the delivered file, never from bareguard's gap.
 // fwd: isRec from src/isrec.js (M21 item 13)
 // fwd: plural from src/plural.js (M21 item 13)
+// fwd: wordCount from src/wordcount.js (M21 item 13)
+import { wordCount } from './wordcount.js';
 import { plural } from './plural.js';
 import { isRec } from './isrec.js';
 import { upper, SHAPE_HEAD_PARTS, SHAPE_TRUTH_PARTS } from './shaperows.js';
@@ -23,7 +25,7 @@ function cellText(spec, v) {
     case 'text': {
       if (typeof v !== 'string') return '';
       const bounded = ['maxChars', 'minChars', 'maxWords', 'minWords'].some((k) => spec[k] !== undefined && !(k === 'minChars' && spec[k] === 1));
-      const extra = !bounded ? '' : spec.maxWords !== undefined || spec.minWords !== undefined ? ((n) => `${plural(n, 'word', 'words')}`)(v.trim() === '' ? 0 : v.trim().split(/\s+/).length) : `${[...v].length} chars`;
+      const extra = !bounded ? '' : spec.maxWords !== undefined || spec.minWords !== undefined ? ((n) => `${plural(n, 'word', 'words')}`)(wordCount(v)) : `${[...v].length} chars`;
       return join(clip(scalar(v)), extra);
     }
     case 'list': return Array.isArray(v) ? join(clip(v.map(scalar).filter((x) => x !== '').join(', ')), `${plural(v.length, 'entry', 'entries')}`) : '';

@@ -36,6 +36,7 @@
 // No `new RegExp` anywhere in this file — a test in test/signed-text.test.js
 // greps all of src/ for that, and it must keep passing with this file added.
 
+import { wordCount } from './wordcount.js';
 import { isRec } from './isrec.js';
 import { WATCHABLE } from './ticket-shape.js';
 import { buildSoftgreenRubric, isCellsPath } from './closers.js';
@@ -417,7 +418,6 @@ export function checkGuardrailSums(lines) {
 }
 const MAX_SECTION_NAME_WORDS = 8;
 const MAX_SECTION_SHARE_OF_LINE = 0.6;
-const wordCount = (t) => t.trim().split(/\s+/).filter(Boolean).length;
 
 /** M4e amendment 6 item 1 (+ amendment 7 item 1): a step's check cannot fight its own job line. Sections must be found in the line's words
  *  (case-insensitive substring of the goal, first occurrence) and in the line's order; `maxWords` (the AI's pick, amendment 29) must be one

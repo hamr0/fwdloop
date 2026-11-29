@@ -10,6 +10,7 @@
 // Ported from poc/m6a/schema.mjs readInputFacts@867c25b; the docx side now
 // lists headings (the POC had [] for docx).
 
+import { wordCount } from './wordcount.js';
 import { plural } from './plural.js';
 import { readFileSync } from 'node:fs';
 import { readDocxText, readDocxHeadings } from './docx.js';
@@ -50,7 +51,7 @@ export function readInputFacts(sources, { pages = {} } = {}) {
       if (!r.ok) { reds.push(`input "${s.role}": ${r.red}`); continue; }
       const h = readDocxHeadings(s.path);
       if (!h.ok) { reds.push(`input "${s.role}": ${h.red}`); continue; }
-      const words = r.text.trim() === '' ? 0 : r.text.trim().split(/\s+/).length;
+      const words = wordCount(r.text);
       inputFacts[s.role] = h.headings;
       docs[s.role] = r.text;
       list.push({ role: s.role, detail: headingsDetail(h.headings.length) });
@@ -65,7 +66,7 @@ export function readInputFacts(sources, { pages = {} } = {}) {
       list.push({ role: s.role, detail: isCellsPath(s.path) ? `${parseCsv(raw).header.length} columns` : headingsDetail(headings.length) });
       info.push(isCellsPath(s.path)
         ? `- ${s.role}: a CSV file with cells (a step reads it by listing "${s.role}" in its reads; or with "read")`
-        : `- ${s.role}: a text/markdown file, ~${raw.trim().split(/\s+/).length} words, headings: ${headings.join(', ') || '(none)'} (read it with "read")`);
+        : `- ${s.role}: a text/markdown file, ~${wordCount(raw)} words, headings: ${headings.join(', ') || '(none)'} (read it with "read")`);
     }
   }
   return { ok: reds.length === 0, inputFacts, info, list, reds, sheets, docs };
