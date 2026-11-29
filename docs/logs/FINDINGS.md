@@ -10619,6 +10619,20 @@ Exit code 0, 11/11. Verdict by the bar: PASS. Nothing changed on our side except
 
 **F290 installed-package pre-registration (2026-11-29, $0; written BEFORE the run).** bare-agent 0.62.0 is on npm (tag v0.62.0, PR #83). The same harness runs (a)-(k) unchanged against the PUBLISHED tarball: `npm pack bare-agent@0.62.0 --prefer-online`, extracted into a scratch folder outside the repo (fwdloop's node_modules is not touched), with the branch arm pointed at that copy and its package.json version checked = 0.62.0 instead of the git commit. Bar: (a)-(k) all hold and the harness exits 0. Any case failing is FAIL, reported to `agent` by case, and fwdloop does not take 0.62.0.
 
+**F290 installed-package result (2026-11-29).** Harness `poc/m21-am3-decode-upstream/decode.harness.mjs` with `F290_BA_DIR` pointing at the extracted `bare-agent@0.62.0` tarball (package.json version checked = 0.62.0; the package has no dependencies), output in `poc/m21-am3-decode-upstream/run-5.txt`.
+- (a) PASS: `43 61 66 E9 0A` reads "Café\n".
+- (b) PASS: 128 high bytes plus 3 extra files, 0 differ from `decodeInputBytes`.
+- (c) PASS: BOM then 1252 reads "ï»¿Café\n", same as `decodeInputBytes`.
+- (d) PASS: cap 11 inside "é": body "aaaaaaaaaa", no U+FFFD, no Ã, same note as default mode.
+- (e) PASS: grep "Café" finds the line with decode on; 0 hits in default mode.
+- (f) PASS: Café -> Crème on disk is `4372e86d650a`.
+- (g) PASS: edit to U+2713 refused, file unchanged (sha256 before = after).
+- (h) PASS: default read byte-identical to 0.59.0 (`436166efbfbd0a` both).
+- (i) PASS: a model-supplied `decode` arg leaves the default read unchanged.
+- (j) PASS: cap 4 on `43 61 66 E9 20 6D 6F 72 65`: body "Café", no U+FFFD, no Ã, same note as default mode and 0.59.0.
+- (k) PASS: FIFO with writer open, maxBytes 4: returned in 1 ms, body "abcd", note contains "file size unknown"; no writer process left after the run.
+Exit code 0, 11/11, version checked 0.62.0. Verdict by the bar: PASS.
+
 ## F291 PRE-REGISTRATION (2026-11-29, $0, no provider call; written BEFORE the run) — M21 am4 (am1 batch 1, money words): the red-first test and the snapshot diff
 **Question.** Does each am4 sentence read today as the "before" in .claude/scratch/m21-scan/am1-batch1-money.md, and after the build exactly as am4 signs it, with no money figure and no recorded outcome code moving?
 **Method.** P1: one test file `test/m21-am4-money.test.js` that drives the real owners (endedWords, the author.js refusal doors, the runner cap-halt red and resume/continue refusals, monthly.js hold write, authoring.js and bin/fwdloop draft lines, data.js costDisplay / step header / summary / spendWhy, signed-diff.js, factwords.js, shapelook.js, settings.js limit doors, summary-words SCHEDULE line) and the page (index.html through scripts/panel-fixtures/cdp.mjs for the Settings strip, Audit cost cell, Run header, Tickets grid); one assertion per am4 item 1-6 row, each on the signed "after" text. It is run on HEAD c373eaf5 before any src change (must be red on every changing row) and on the build. P2: `snap-after.sh am4` against the after-am3 snapshot.
