@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { decodeInputBytes } from '../../src/inside.js';
 // The branch arm: absolute path (package.json "exports"."./tools" -> ./src/tools.js), never node_modules.
 import * as branch from '/home/hamr/PycharmProjects/bareagent/src/tools.js';
@@ -28,7 +28,7 @@ const mk = (name, bytes) => { const p = join(dir, name); writeFileSync(p, Buffer
 try {
   const head = execFileSync('git', ['-C', BRANCH_DIR, 'rev-parse', '--short', 'HEAD'], { timeout: 20000 }).toString().trim();
   console.log(`bare-agent branch commit: ${head}`);
-  if (head !== 'ddd789e') { console.log(`FAIL expected bare-agent commit ddd789e, got ${head}`); process.exit(1); }
+  if (head !== 'afe5a38') { console.log(`FAIL expected bare-agent commit afe5a38, got ${head}`); process.exit(1); }
 
   // (a)
   const fa = mk('a.txt', [0x43, 0x61, 0x66, 0xE9, 0x0A]);
@@ -104,6 +104,30 @@ try {
   const bodyJ = rj.replace(/\n\n\[truncated[^\]]*\]$/, '');
   const jOk = bodyJ === 'Café' && !rj.includes('�') && !rj.includes('Ã') && note(rj) !== '' && note(rj) === note(rjDef);
   rec('j', jOk, `1252 bytes cap 4: body ${J(bodyJ)}; note ${J(note(rj))} vs default note ${J(note(rjDef))} vs 0.59.0 note ${J(note(rjI))}; U+FFFD ${rj.includes('�')}; Ã ${rj.includes('Ã')}`);
+
+  // (k) FIFO holding maxBytes+1 bytes, writer still open: must return within 5 s (no blocking peek), body first 4 bytes, size-unknown note.
+  const fifo = join(dir, 'k.fifo');
+  execFileSync('mkfifo', [fifo], { timeout: 20000 });
+  // the writer opens the FIFO read-write (never blocks on open), writes 5 bytes and stays open for 30 s
+  const writer = spawn('sh', ['-c', `exec 3<>"${fifo}"; printf abcde >&3; sleep 30`], { stdio: 'ignore' });
+  const wpid = writer.pid;
+  console.log(`(k) writer pid ${wpid}`);
+  try {
+    await new Promise((r) => setTimeout(r, 300));
+    let timer;
+    const timeout = new Promise((r) => { timer = setTimeout(() => r('TIMEOUT'), 5000); });
+    const t0 = Date.now();
+    const rk = await Promise.race([T.shell_read.execute({ path: fifo, maxBytes: 4 }), timeout]);
+    clearTimeout(timer);
+    const ms = Date.now() - t0;
+    if (rk === 'TIMEOUT') rec('k', false, 'read of FIFO with open writer did not return within 5 s (blocked)');
+    else {
+      const bodyK = rk.replace(/\n\n\[truncated[^\]]*\]$/, '');
+      rec('k', bodyK === 'abcd' && /file size unknown/.test(note(rk)), `FIFO cap 4, writer open: returned in ${ms} ms; body ${J(bodyK)}; note ${J(note(rk))} (asserted to contain "file size unknown"; not compared with default mode: a second writer on the FIFO is not made safe)`);
+    }
+  } finally {
+    try { process.kill(wpid, 'SIGKILL'); } catch {}
+  }
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
