@@ -359,6 +359,465 @@
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   }
  },
+ "src/ask.js": {
+  "it is not valid JSON": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "it is not a JSON object": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "it names another ask (\"{}\")": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "it carries no readable saved time": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answer.json cannot be set aside — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "it is missing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answer.json could not be set aside — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answer.json could not be set aside — no free record name": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "reopenAsk: \"runDir\" must be a non-empty string": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "reopenAsk: \"askId\" must be a non-empty string": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "reopenAsk: \"by\" must name who reopened it": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "reopenAsk: no open ask for run {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "reopenAsk: ask.json for run {} is not valid JSON — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "reopenAsk: askId \"{}\" is unknown for run {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "reopenAsk: askId \"{}\" has an unparseable expiresAt — refusing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "reopenAsk: askId \"{}\" carries no readable wait (askedAt/expiresAt) to repeat — refusing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "reopenAsk: askId \"{}\" already answered for run {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "reopenAsk: askId \"{}\" has not expired (it runs until {})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "reopenAsk: askId \"{}\" has an answer saved in time — resume it, it is not expired": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "Could not clear the late answer; nothing was reopened.": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "reopenAsk: askId \"{}\" was already reopened (record {} exists)": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "reopenAsk: could not write the reopen record — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answerAsk: \"runDir\" must be a non-empty string": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answerAsk: \"askId\" must be a non-empty string": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answerAsk: unrecognised decision \"{}\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answerAsk: no open ask for run {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answerAsk: ask.json for run {} — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answerAsk: ask.json for run {} is not valid JSON — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answerAsk: askId \"{}\" is unknown for run {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answerAsk: askId \"{}\" is the stop before the action and takes Accept only (Not now is Stop)": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answerAsk: askId \"{}\" has an unparseable expiresAt \"{}\" for run {} — refusing rather than treating it as not-expired": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answerAsk: askId \"{}\" expired at {} for run {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answerAsk: askId \"{}\" already answered for run {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answerAsk: askId \"{}\" needs a non-blank reason to {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answerAsk: askId \"{}\" cannot be accepted — ask.json carries no readable artifact (evidence.artifact) to hash for run {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answerAsk: askId \"{}\" — a broken saved answer ({}) is in the way — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "answerAsk: could not write {} — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "writeAskArchive: \"runDir\" must be a non-empty string": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "writeAskArchive: \"askId\" must be a non-empty string": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "writeAskArchive: \"{}\" already exists — refusing to overwrite an archived ask": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "writeAskArchive: could not write {} — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "resume: more than one accepted ask ({}, {}) for step output \"{}\" — refusing to guess which hash applies": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "{} is not valid JSON — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  }
+ },
+ "src/authoring.js": {
+  "DRAFTED — NOT SIGNED. To sign: fwdloop sign {} --approve {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "input-facts.json: is not valid JSON": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "target.json: is not valid JSON": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "A question the plan raised is still open. Answer it in the panel (fwdloop panel), then sign the plan it drafts after your answers. Nothing was signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "This plan raised questions, and your answers went into a newer plan. Sign the newest plan, not this one. Nothing was signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "at least ${}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "ASKS (human stops)": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "SEND TARGET (nothing leaves before an accepted ask)": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "REFUSED LINES": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "JOB LINES": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "DRAFT READOUT — NOT SIGNED — flow ": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  " (you dropped it)": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "Drafted by: {} in {} round(s), {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "Flows root: {}  (the flow is written to <flows root>/{} when you sign)": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "Cap per run (signed by you in the prose): {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "  flow type: {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "Tickets MCP": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "  ticket filter: {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "  ticket watch: {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "none (pure stop)": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "     sheet check: {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "     cells only from column '{}' of {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "you picked: {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  " · about {} words each": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "prose: cannot read \"{}\": {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "prose: \"{}\" is empty": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "draft: --root <flows dir> is required": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "draft: \"{}\" is inside the flows root \"{}\" — an unsigned draft would show as a flow; use a --out outside the flows root": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "prose: contains an API key value — refused": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "draft: \"{}\" already exists — never overwritten, use a new dir": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "draft: cannot create \"{}\": {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "draft: cannot book the spend before the call ({}) — nothing was spent": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "pick an MCP for this flow type": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "scrub: {} file(s) in the draft dir contain a key value": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "write failed after the paid round ({}); the draft dir is incomplete and never signable": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "sign: \"{}\" carries a key-leak marker ({}) — never signed": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "sign: \"{}\" contains a key value — nothing signed": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "sign: --approve <hash> is required": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "sign: \"{}\" is not a green draft — {} {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "is missing": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "is refused ({})": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "sign: --approve does not match the draft as it is now (edited since it was drafted, or the wrong hash) — nothing signed": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "sign: spec.hash was not written by the draft for these files — nothing signed": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "sign: draft file is not valid JSON — {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "sign: input source \"{}\" is missing at {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "sign: this draft is named \"{}\", not the workflow \"{}\" it was drafted as a run of — nothing signed": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "sign: the workflow \"{}\" is not a signed flow that reads ({}) — nothing signed": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "sign: the job in this plan is not the job of \"{}\", so it cannot be a run of it (a changed job is a new workflow) — nothing signed": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  }
+ },
  "src/checkblock.js": {
   "not yet matched": {
    "cat": "person",
@@ -1241,6 +1700,192 @@
    "cat": "person",
    "batch": 3,
    "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  }
+ },
+ "src/config.js": {
+  "a test process has no config home for the default jobs folder (set FWDLOOP_CONFIG_HOME or pass --root)": {
+   "cat": "dev",
+   "why": "thrown only in a test process without a config home; printed by the main catch to a developer"
+  },
+  "must be a model id: 1 to 200 characters, no spaces": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "must be one of {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "must be true or false": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "must be empty (the default) or an http(s) address": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "is not a provider field": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "must be a path to an MCP config file": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "must be one line of at most 500 characters": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "must start with / or ~/": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "The model list must be a list of lines.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "Each model line must be an object.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "The model name {}.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "The model \"{}\" is listed twice.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "Use must be on or off.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "Fill both price boxes or clear both.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "A price must be a number, 0 or more.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "Fill both prices to tick this model.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "A model line has no \"{}\" field.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "models must be an object of provider slots": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "models: \"{}\" is not a provider slot name": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "providers must be an object of provider slots": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "providers: \"{}\" is not a provider slot name": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "providers.{} must be an object": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "providers.{}.{} is not a provider field ({})": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "monthlyLimitUsd must be a number above 0 (remove the limit to have none)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "learningHints must be true or false": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "mcpPaths must be a list of paths": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "mcpPaths holds a path twice": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "prices must be an object of provider slots": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "prices: \"{}\" is not a provider slot name": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "prices.{} must be an object": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "prices.{}.{} is not a price field ({})": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "prices.{}.{} must be a number above 0 (USD per 1M tokens)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "{} could not be read ({}) — fix or remove it": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "{} is not readable JSON — fix or remove it": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "{} must hold a JSON object — fix or remove it": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  },
+  "config.json never holds a key value — a secret-shaped string at {} was refused (keys live in the keys file)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
   }
  },
  "src/declaration.js": {
@@ -4540,6 +5185,273 @@
    "cat": "person",
    "batch": 3,
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  }
+ },
+ "src/shapewords.js": {
+  "a number": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "a money amount": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "a date": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "a time": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "a web address": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "plain text": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "true or false": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "an object": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "something else": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{} is not an object with named fields": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{} could not be read": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{} has a field \"{}\" that the job does not ask for": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} is too long ({} {}, at most {})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} is too short ({} {}, at least {})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} has {} entries, at most {} are allowed": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} has {} entries, at least {} are required": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} has too many entries to check ({} against a limit of {})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} has a field \"{}\" that the job does not ask for": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} is not {} as written": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} is missing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} is not the kind of value the job asks for": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} is not one of the allowed values": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} does not have the value the job asks for": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} is below the lowest value allowed": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} is above the highest value allowed": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} is not a list": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} could not be read": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} repeats an earlier entry": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} has no {} list — give a list of items, one object per item": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} in {} could not be read": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} in {} is not a list (it is {}) — give a list of items": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} lists too many items to check ({} against a limit of {})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} lists {} item(s), at least {} are required": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} lists {} item(s), at most {} are allowed": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: and {} more problem(s) in the items": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: the items cannot be checked ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "named fields": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "be read": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "at most": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is missing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is not the kind of value the job asks for": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is not one of the allowed values": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "does not have the value the job asks for": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is below the lowest value allowed": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is above the highest value allowed": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is not a list": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "could not be read": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "repeats an earlier entry": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is not a number as written": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is not a money amount as written": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is not a date as written": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is not a time as written": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is not a web address as written": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
   }
  }
 }
