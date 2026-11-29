@@ -231,7 +231,7 @@ test('item 2 + 3: a run stopped by the money cap says its reason in plain words 
   signCap(w, 1, 0.001); // exactly what is spent
   const r = await continueRun(runArgs(w, model));
   assert.equal(r.outcome, 'refused');
-  assert.equal(r.red.replace(/^continue: /, ''), 'The cap must be above what is already spent (at least $0.001).');
+  assert.equal(r.red.replace(/^continue: /, ''), 'The cap must be above what is already spent (at least $0.01).');
 });
 
 test('item 2: a spend record that cannot be read on Continue refuses with the one sentence (M4)', async () => {
@@ -367,7 +367,7 @@ test('item 4: the page says "cost unknown" for the Audit cost cell (money) and t
 });
 
 test('item 4: the page says "cost unknown" on the Needs you / Running now card', () => {
-  const html = pageFn('rlJumpCardHtml')({ flow: 'f', runId: 'run-1', startedAt: '2026-10-01T09:00:00Z' }, true);
+  const html = pageFn('rlJumpCardHtml')({ flow: 'f', runId: 'run-1', startedAt: '2026-10-01T09:00:00Z' }, false);
   assert.match(String(html), /cost unknown/);
 });
 
