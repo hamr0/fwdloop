@@ -359,6 +359,323 @@
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   }
  },
+ "src/checkblock.js": {
+  "not yet matched": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "the file exists and its text is not empty (code's own floor)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "a ~ rule already says it: line {} rule {} names the number": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "a bound in the rule is not written in your own words": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "your words": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "the amount in your rule is in another currency than the page's prices, so it is not checked.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "the look tied a fact to this rule but gave no limit, and {}, so you judge it at Accept.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "in your words {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "your own words give none code can read": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "the words {} are not in the input": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "your rule {} says it is not needed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "not checked": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "the pick is not a legal check: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "code could not build a legal check from it: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "code could not build the line's fact part: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "the checks of line {} on the sheet": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "the items of line {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "code could not build the line's shape part: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "the name \"{}\" is used twice on this line": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "every number in the text is in a checked quote": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "could not ask whether line {} also wants a note": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "a fence pointer is for a repo job": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "names no ~ rule of this line": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "no path given": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "{} is not on the repo listing": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "the rule's own words do not name {}, or it names a place the run may change": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "out of date": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "that choice is not offered for this question": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "that is not one of the columns offered": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "an answer is needed": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "not one of the choices": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "the edit could not be read: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "\"{}\" is not a row edit (the AI never sends a check or a part)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "names a job line that does not exist": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "more than {} checks proposed": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "an add is a fact, a phrase or a count": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "\"{}\" is not one of the inputs": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "names no input; the job has {}: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "no words given": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "no usable name": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "already on the list: the look's fact \"{}\" is tied to your rule {} on line {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "already on the list: a ~ rule says it (line {} rule {})": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "already on the list": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "no legal number given": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "already on the list: this line has a result count": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "no look fact named \"{}\" on line {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "not a legal reading for that fact shape": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "your rule {} holds more than one amount or range, so one reading would be a wrong check": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "code reads your words in rule {} itself, so that reading is not used": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "already on the list: the look or an earlier reading already reads that rule": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "not a count rule": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "code can check it: code decides what is doable": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "no reason given": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "A suggested check was not built ({} {}): {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "there is no such check on the list": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "that check is already on the card": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "that check is already dropped": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "that check comes from a rule you wrote; edit the job to change it": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "that check is code's own and stays": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "only a check that is on the card can be dropped": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "only a dropped check can be added back": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "Dropping that check would leave line {} with no check, so it stays.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "only a suggested check can be added": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  }
+ },
  "src/citedcheck.js": {
   "a fact part needs the role of the input its quotes come from": {
    "cat": "person",
@@ -2073,6 +2390,353 @@
    "cat": "person",
    "batch": 5,
    "why": "not-checked row words shown on the card plan block"
+  }
+ },
+ "src/flow.js": {
+  "changed since signing: ": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  " What changed: {}.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Job tab / signed-diff note words rendered by the page"
+  },
+  "flow: name must be a string": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: name must not be empty": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: name is {} characters, must be 1..64": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: name must start with a letter or digit, got \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: name character {} (\"{}\") is not one of a-z, 0-9, \"-\", \"_\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "run: runId must be a string": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "run: runId must not be empty": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "run: runId is {} characters, must be 1..128": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "run: runId \"{}\" must start with a letter or digit, got \"{}\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "run: runId \"{}\" character {} (\"{}\") is not one of A-Z, a-z, 0-9, \".\", \"-\", \"_\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "run: runId \"{}\" must not contain \"..\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "run: runId \"{}\" resolves outside the runs directory — refused": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "run: could not resolve \"{}\" — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "run: \"{}\" is a symlink that resolves outside the flow directory ({}) — refused": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "run: runId \"{}\" is a symlink that resolves outside the runs directory ({}) — refused": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "run: could not claim a run name after {} tries": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "run: could not claim a run name — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "flow: {} is missing": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: {} is a symlink, refused": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: {} is not a regular file": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: {} could not be read — {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: {} is empty": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: \"root\" must be a non-empty string": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: declaration could not be serialised — {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: could not check \"{}\" — {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: \"{}\" already exists at {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: could not create directory {} — {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "could not write {} — {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: nothing signed to replace — \"{}\" has no folder here": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: \"{}\" is not a plain folder, refused": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: nothing signed to replace — \"{}\" has no readable signature.json": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: \"{}\" was signed again since you opened it for editing, so this edit is out of date. Nothing was changed. Open the job again and redo the edit.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: {}; the old job could not be fully put back ({}) — its files are in {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: could not stage the new files — {}. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "could not replace the job — {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "the replaced job does not verify ({})": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "The plan {} kept does not match its signature ({}), so it cannot be reused. Nothing was started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "The plan {} kept is not there or does not verify, so it cannot be reused.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "The plan {} kept cannot be read ({}).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "The plan could not be copied into the new run ({}). Nothing was started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: \"{}\" has no signed workflow here, so a plan cannot be signed as a run of it": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: could not write the run's plan — {}. Nothing was signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: the run's plan does not verify ({})": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: directory \"{}\" is missing": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: directory \"{}\" is a symlink, refused": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: \"{}\" is not a directory": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: declaration.json is not valid JSON": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: signature.json is not valid JSON": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: directory \"{}/{}\" is missing": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: directory \"{}/{}\" is a symlink, refused": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: \"{}/{}\" is not a directory": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "flow: directory \"{}/{}\" is not readable ({})": {
+   "cat": "person",
+   "batch": 4,
+   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+  },
+  "job copy: could not read {} ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "job copy: signature.json is not valid JSON": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "job copy: the flow does not match its signature ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "the job was replaced while this run was starting": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "job copy: this run already has its copy — never overwritten": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "job copy: could not write ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
+  },
+  "plan: {} is marked as running its own plan but holds no job/ copy": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Job tab / signed-diff note words rendered by the page"
+  },
+  "plan: this run's kept plan — {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Job tab / signed-diff note words rendered by the page"
+  },
+  "this run has no saved copy of its job (no such run folder)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Job tab / signed-diff note words rendered by the page"
+  },
+  "this run has no saved copy of its job (it started before runs kept one), so it cannot carry on; start a new run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Job tab / signed-diff note words rendered by the page"
+  },
+  "this run's saved copy of its job — {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Job tab / signed-diff note words rendered by the page"
+  },
+  "(signed before amendment 43: no copy to compare)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Job tab / signed-diff note words rendered by the page"
+  },
+  "the saved copy of the signed files is incomplete, so it can't be trusted to compare": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Job tab / signed-diff note words rendered by the page"
+  },
+  "the saved copy of the signed files does not match the signature, so it can't be trusted to compare": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Job tab / signed-diff note words rendered by the page"
+  },
+  "the files match the saved copy; signature.json itself was changed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Job tab / signed-diff note words rendered by the page"
   }
  },
  "src/panel/data.js": {
