@@ -5035,3 +5035,40 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 **Done when:** the item 14 snapshot diff against the after-am3 snapshot holds only these sentences (keys `detail`, `audit`, `listRuns`, and `get` only for a cap figure); every money figure (`$x.xxxx`, `at least $x.xxxx`) is byte-identical; the page and refusal rows the snapshot cannot see each have a test that fails on today's code; the full suite and typecheck are green.
 
 **Must fail when:** any money figure changes; an unknown cost reads $0 or a word other than `cost unknown` (the CLI `cost: unknown` line aside); a signed sentence in item 7 changes; a key outside the listed kinds differs; a run's recorded outcome code changes.
+
+**M21 amendment 5 — SIGNED by hamr 2026-11-29 ("sign m21 am5"), the text exactly as shown (.claude/scratch/m21-scan/m21-am5-sign.md, sha256 5a8512708a37…).**
+
+**M21 amendment 5 — am1 batch 2: the Ask and answer words (DRAFT, not signed).**
+
+**Why:** am2 item 1, batch 2 of am1. Every "before" re-read from the code at HEAD 2026-11-29 (.claude/scratch/m21-scan/am1-batch2-asks.md, sections 2 and 8). No two signed wordings clash in this batch. hamr's picks 2026-11-29 (not a signature): the could-not-save answer sentence drops its tail; the three Audit lines change for new runs only.
+
+1. **The Ask line and its wait.**
+   - The card reads and writes a wait through the one reader the signed text uses (am2 item 4), so `Ask 30s:` opens on the card. The card and the Run door say one sentence: `The ask wait must be a whole number with s, m or h, such as 30m or 1h.`; the card's line refusal ends `(s for seconds, m for minutes, h for hours).`
+   - No wait on an Ask line: `The Ask on line N has no wait. Write it like "Ask 30m:".` (NEW). The old `guardrail: ask at line N` form: `Line N: mark the line itself with "Ask:" (or "Ask 30m:") instead of writing an ask below.` (NEW). A bad Ask mark: `Line N: <what is wrong>: "<line text>"`, with what is wrong in plain words: `there are no words after the mark`, `the wait must be more than 0`, `it is not "Ask:" or "Ask 30m:"` (NEW). `signed-text:`, `arbiter:` and `field "asks"` go.
+   - The sign-page readout and the CLI draft print show an Ask's wait as `(wait 1h)`, not `(ttl 1h)`, through the same reader.
+2. **The answer door.** The answer, reopen and stop doors return a typed code with its facts; one table turns it into the sentence; the panel and the CLI print the same sentence. The page keeps no word list and matches no words. The panel's sentences stay as they are; three that showed only the generic "That did not go through. Reload the page …" now say what is wrong:
+   - `This ask's deadline could not be read.` (NEW)
+   - `This stop takes Accept only. Not now is Stop.` (NEW)
+   - `This ask cannot be read.` (NEW)
+   - The could-not-save answer: `Your answer could not be saved.` (its tail "Nothing was changed." goes; the one exception to am2 item 2, since "Nothing was saved." would say it twice).
+   - On the CLI the expired answer reads `The time to answer ran out.` (the CLI has no reopen verb); the panel keeps `Reopen it to give it more time.`
+   - The askId, run path, file name and system error text go to the developer log, never into the sentence.
+3. **Resume after an answer, and the runner's ask reds.** `resume:`/`continue:` prefixes stay (the CLI batch).
+   - `This run is not waiting for an answer.` / `This run's saved state cannot be read.` / `This run was waiting under a different job.` / `The job could not be read again: <reds>.` / `The job saved with this run is not the job it was waiting under.` / `No answer has been given yet.` / `The saved answer is for a different ask.` / `That answer is not recognised.` (NEW)
+   - A saved answer that cannot be read: `Your saved answer could not be read.` (the panel's existing sentence, for all four forms).
+   - An input that changed or went missing: `The input "<id>" changed while the run waited.` / `The input "<id>" is missing.` (NEW; "frozen" and the path go).
+   - The lock: `This run is already being resumed by another process.` (NEW); the no-holder lock reads the signed `An old resume lock is in the way.` on the resume red and the Resume offer; a lock that cannot be made: `The resume could not start.` (NEW). The resumer that retries on a held lock reads a typed code, not the red's words.
+   - The run red of an Ask nobody answered: `Step "<goal>": nobody answered in time.`; an unrecognised decision: `Step "<goal>": that answer is not recognised.` (NEW); the stop at an Ask reads `stopped by you at the ask of step N` at both sites. A stop that fails: `The stop failed: the Ask could not be set aside.` (NEW).
+   - The panel's line after an answer click prints the server's word and line; `state unknown` reads `not recorded`.
+4. **Words shown for an Ask.**
+   - The Audit Decision cell says `the ask expired` for both an ask-timeout and an ask-expired verdict.
+   - Old asks read `question not kept` and `draft not kept` (am2 item 3).
+   - Evidence that cannot be read shows the Ask tab's existing `no draft on file`; an old-format ask reads `an old ask that can no longer be answered; shown for the record` (NEW); an ask whose step cannot be told: `The step for this ask could not be told.` (NEW).
+   - New runs write the Audit lines `reopened by you at <MM/DD HH:MM>; deadline <MM/DD HH:MM> -> <MM/DD HH:MM>`, `removed by you at <MM/DD HH:MM>`, `stop asked by you at <MM/DD HH:MM>` and `not honoured: the run had already ended` (NEW). Rows already written stay as they are; no stored text is reworded.
+5. **Before the write.** The two backstop reds after the signed stop read `No accepted result was recorded for this accept, so nothing was written.` and `The result changed after you accepted it, so nothing was written.` (NEW); the hashes go to the developer log. The signed stop (`This changed since you accepted it.`, `You have not seen this yet.`, Accept, Not now) does not change.
+6. **Not changed (signed or plain, checked):** `Nobody answered in time.`, `Your answer came after the deadline.`, `Could not clear the late answer; nothing was reopened.`, `Reopen for another <wait>`, `Remove the old lock`, `An old resume lock is in the way.`, `time left`, `paused for you`, `waiting on you (parked, unanswered)`, the stuck and resume labels, the per-surface wait forms (`30 min`, `1h 30m`, `30m`), the draft-question answer door, `Answer it in the panel`.
+7. **Nothing else changes.** Items 1-14 and am2-am4 stay as signed.
+
+**Done when:** a test through each real owner and door fails on today's code for every changed sentence and passes on the build; the item 6 sentences are asserted unchanged; the item 14 snapshot diff against the after-am4 snapshot holds only these sentences (expected: the readout `(wait …)` in `get`); stored Audit rows are byte-identical; the full suite and typecheck are green.
+
+**Must fail when:** a signed sentence in item 6 changes; a stored Audit row's text changes; the page or the resumer still decides by a sentence's words; a recorded outcome or verdict code changes; a key outside the expected kinds differs.
