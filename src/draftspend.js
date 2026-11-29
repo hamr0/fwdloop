@@ -20,6 +20,7 @@
 // fwd: isRec from src/isrec.js (M21 item 13)
 import { isRec } from './isrec.js';
 import { plural } from './plural.js';
+import { usdText } from './refusalwords.js';
 import { renameSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 
@@ -139,8 +140,7 @@ export function draftingSpent(sessionDir, { ceilingUsd = 0, exclude } = {}, seen
   return { usd, notPriced, complete: notPriced === 0 && !missingEarlier, missingEarlier };
 }
 
-/** Money to 4 places, trailing zeros kept to 2 (`0.05`, `0.0016`). @param {number} n */
-export const usdText = (n) => `$${String(Math.round(n * 1e4) / 1e4).replace(/^(\d+)$/, '$1.00').replace(/^(\d+\.\d)$/, '$10')}`;
+export { usdText };
 
 /**
  * M4d amendment 16 items 1, 3, 5: the split of the card's Cap $ at Sign & run. `leftUsd` is what the first run may spend, rounded DOWN to 4 places (never

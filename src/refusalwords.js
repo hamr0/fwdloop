@@ -47,3 +47,6 @@ export function capAboveSpentText(spentUsd, floorUsd) {
 export const COST_UNKNOWN = 'cost unknown';
 export const NO_ROUND_PRICED = 'no model round has been priced yet';
 export const NO_PRICED_SPEND = 'no priced spend yet';
+
+/** Money to 4 places, trailing zeros kept to 2 (`0.05`, `0.0016`). @param {number} n */
+export const usdText = (n) => `$${String(Math.round(n * 1e4) / 1e4).replace(/^(\d+)$/, '$1.00').replace(/^(\d+\.\d)$/, '$10')}`;

@@ -4,7 +4,7 @@
 // that parses to the same lines and arbiter (spacing, blank lines) is named as "wording or spacing", never silently dropped.
 
 import { parseSignedText } from './signed-text.js';
-import { usdText } from './draftspend.js';
+import { usdText } from './refusalwords.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const sec = (ms) => (ms % 3600000 === 0 ? `${ms / 3600000}h` : ms % 60000 === 0 ? `${ms / 60000}m` : `${ms / 1000}s`);
