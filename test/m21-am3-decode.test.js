@@ -71,7 +71,7 @@ for (const [label, name, bytes, want] of cases) {
   test(`${label}: the addressCells / read-by-role primitive path`, async () => {
     const w = await world(name, bytes);
     try {
-      if (!isCsv) return; // a .txt role is served by bare-agent's own shell_read (not ours): see the F289 RESULT
+      if (!isCsv) return; // a .txt role is served by the shell read tool: test/m21-am3-shell-decode.test.js (F293)
       const { tools } = resolvePrimitives(CATALOGUE, ['addressCells'], { runDir: w.run, inputs: [{ id: 'doc', frozen: path.join(w.run, 'inputs', path.basename(w.entry.frozen)) }] });
       const r = await tools.addressCells.execute({ role: 'doc' });
       assert.equal(r.rows[0].cells.A, 'Café beans');
