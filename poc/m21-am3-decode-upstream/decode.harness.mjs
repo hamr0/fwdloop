@@ -28,6 +28,7 @@ const mk = (name, bytes) => { const p = join(dir, name); writeFileSync(p, Buffer
 try {
   const head = execFileSync('git', ['-C', BRANCH_DIR, 'rev-parse', '--short', 'HEAD'], { timeout: 20000 }).toString().trim();
   console.log(`bare-agent branch commit: ${head}`);
+  if (head !== 'ddd789e') { console.log(`FAIL expected bare-agent commit ddd789e, got ${head}`); process.exit(1); }
 
   // (a)
   const fa = mk('a.txt', [0x43, 0x61, 0x66, 0xE9, 0x0A]);
@@ -95,6 +96,14 @@ try {
   // (i) a model-supplied decode arg changes nothing in default mode
   const ri = await D.shell_read.execute({ path: fh, decode: 'utf8-else-1252' });
   rec('i', ri === rh, `default read with decode arg ${J(ri)} vs without ${J(rh)}`);
+  // (j) cut read right after a non-ASCII byte: 1252 bytes "Caf" E9 " more", cap 4 (cuts right after E9)
+  const fj = mk('j.txt', [0x43, 0x61, 0x66, 0xE9, 0x20, 0x6D, 0x6F, 0x72, 0x65]);
+  const rj = await T.shell_read.execute({ path: fj, maxBytes: 4 });
+  const rjDef = await D.shell_read.execute({ path: fj, maxBytes: 4 });
+  const rjI = await I.shell_read.execute({ path: fj, maxBytes: 4 });
+  const bodyJ = rj.replace(/\n\n\[truncated[^\]]*\]$/, '');
+  const jOk = bodyJ === 'Café' && !rj.includes('�') && !rj.includes('Ã') && note(rj) !== '' && note(rj) === note(rjDef);
+  rec('j', jOk, `1252 bytes cap 4: body ${J(bodyJ)}; note ${J(note(rj))} vs default note ${J(note(rjDef))} vs 0.59.0 note ${J(note(rjI))}; U+FFFD ${rj.includes('�')}; Ã ${rj.includes('Ã')}`);
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }
