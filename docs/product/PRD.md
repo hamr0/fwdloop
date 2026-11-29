@@ -697,6 +697,40 @@ Ruled by hamr 2026-11-02 (not a signature): the module number is M14; the memo t
 
 *Signed by hamr 2026-11-25 ("sign m20"); the signed text and its record are in docs/wiki/the-module-ladder.md under M20. The draft above is kept as written.*
 
+**M?? — one owner for every word a person sees, and for each rule written twice (DRAFT, not signed; module number: hamr picks).**
+
+**Why:** hamr 2026-11-29: "too many places for the same thing ... scan whole repo for cleanup opportunities and drifts." A $0 read-only scan of v0.40.0 (F285 in docs/logs/FINDINGS.md) found 54 places where one thing is said or decided in several places; 36 already differ today. bareloop found the same shape the same day (refusal sentences typed at each site, developer words shown to the person) and is fixing it on its own branch. hamr's rulings 2026-11-29 (not a signature): one wording each, with a before/after list to sign; the CLI is in, its words only; the CSV hash bug is proven by a live walk before any fix.
+
+**Part A — every word a person sees has one owner.**
+1. **One owner per kind of sentence.** Every refusal, stop, red reason, Not checked reason and ending sentence a person can see (card, Audit, Run tab, Job tab, Asks, Settings, CLI) is written once. The owners that exist stay the owners: src/reasons.js (Not checked reasons), src/summary-words.js `endedWords` (endings), src/books.js ENDINGS (row words), src/monthly.js `monthlyRefusalText`, src/draftspend.js `capTooSmallText`, src/provider.js `resolveUsableModel`, src/panel/settings.js `BROKEN_CONFIG`, src/ticket-mcp.js `startRefusal`, src/plain-checks.js. Refusals with no owner today go in one new table, src/refusalwords.js, in bareloop's shape (a code and the facts in, the sentence out). A site passes a code and facts, never a sentence. A guard test fails if a src or bin file builds a person-facing sentence outside the owners (a short allow-list, each with its reason).
+2. **One wording each.** Where copies of one sentence differ today, the owner keeps one wording: the signed wording if one is signed; if two signed wordings disagree, hamr rules A or B; else the most-used wording. Developer words are made plain: no person-facing sentence says arbiter, grammar, `signed-text:`, `key:`, `price:`, `config:`, an M, am or F number, "amendment N", a run-folder file name, frozen, hash, drafter, primitive, gate, catalogue, preflight, cap-halt, ceiling or budget. P0 lists every changed sentence before and after; hamr signs that list (am1) before any of it is built. A guard test fails if a listed developer word reaches a person-facing sentence.
+3. **No code decides by matching words.** No code tests a sentence's words to decide what to show (today src/checklook.js:32, the page's `refusalText` word list, the "Nothing was …" `.replace` calls). It reads the code instead.
+4. **The page derives no word, sign or colour** (the signed M20 am9 rule, now also colour). The server hands the page the sign, word and tone of every step group, Audit row, try mark and draft step, and the cost text, cap text, wait text and status line. The page keeps no sign or colour table of its own. A capped row has one colour everywhere.
+5. **The CLI says the panel's words.** The CLI prints the panel's word and plain sentence first (passed, capped, "6m23s left"). Its `key=value` figures (`spentUsd=…`) stay exactly as they are for scripts.
+6. **One formatter each** for spend (with "at least" and unknown), cap, wait (one writer and one reader for the card and the signed text), duration, and "today" (local time on the CLI as on the panel). F273 item 5 stays as ruled: the grid's `$0` and the Runs list's `$0.0000` stay apart.
+
+**Part B — one owner per rule written twice (no screen change, except where am1 lists one).**
+7. **Bound words.** One reader for "under / fewer than / at most N" (the `FEWER_THAN` family in src/blockpick.js); src/shaperows.js and `underNumbers` use it, so "not under 5" reads the same everywhere.
+8. **Page address.** One reader of "is this a whole web address"; the card's page-or-file split uses it, so `http://` is refused on the card as at signing.
+9. **Run number.** One reader of a run id and its number (src/flow.js `checkRunId`, src/report.js `runNumberOf`); the live-run block finds rerun runs.
+10. **Inside a folder.** One helper in src/inside.js for "is this path inside that folder" and "the real path of a path that may not exist yet".
+11. **Append-only books.** src/mcp-checks.js appends and reads through src/jsonl-append.js, like every other book.
+12. **One hash helper.** One sha256 helper for every hash. A frozen input is checked on its bytes, as it was hashed (built only if P1 is red; dropped and reported if P1 is green).
+13. **Small helpers.** One each, every copy calling it: `isRec` (src/isrec.js), plural words, same month, "is this ask past its deadline", word count, the JSON-object read of an AI answer, the 16000-token round tied to `CEILING_OUTPUT_TOKENS`, the redo-cap default, and the 15-minute ticket look written from `TICKET_LOOK_MS`.
+14. **Nothing else changes.** Every run, draft and job on hamr's real flows root reads the same before and after, except the sentences on the signed am1 list: the before/after snapshot diff is exactly that list.
+
+**POCs before build (pre-registered in docs/logs/FINDINGS.md):** P0 ($0): map every person-facing sentence site to its owner, with the before and after wording and the signed text it matches (the am1 list); confirm each Part B premise in code; an item P0 disproves is dropped and reported, not built. P1 (live, a few cents on deepseek-flash, run by hamr): a small job whose step reads a CSV saved as Windows-1252 ("Café"), on hamr's panel; red "the frozen copy changed since it was frozen" on an untouched file = item 12's fix is built; green = dropped. P2 ($0): the before-snapshot of every run, draft and job on hamr's real flows root (item 14).
+
+**Done when:** each guard test fails when its rule is broken on purpose and passes on the built code; the item 14 snapshot diff is exactly the am1 list; P1's job runs green on the fixed code (if item 12 is built); a practice walk and hamr's walk on his real panel show the new words on the card, Audit, Run tab and CLI, at 1280, 390 and 320 wide; the full suite and typecheck are green.
+
+**Must fail when:** a person-facing sentence is built outside an owner; a listed developer word reaches a person; code decides by matching a sentence's words; the page computes a sign, word or colour; a screen word changes that is not on the signed am1 list; a signed sentence changes without hamr's A/B or am1; a CLI `key=value` figure changes; a new run-folder or draft file is added; item 12's fix is built without a red P1.
+
+**Out of scope:** copying bareloop's refusal table (fwd builds its own in the same shape; the two are compared after both are released); run-folder JSON clean-up (its own parked module); repairing old runs (they read as today, with the am1 words); new features or new screens.
+
+**Cap:** P0 and P2 $0; P1 a few cents; practice and real walks about 20 cents; build $0.
+
+**Order:** P0 → am1 list signed → P1 → P2 → Part B smallest first (11, 10, 9, 8, 7, 13, then 12 if P1 is red), snapshot compared after each → Part A (6, 4, then 1-3 owner by owner, then 5), snapshot compared after each → practice walk → hamr's walk → self-review → branch review → release.
+
 ## Guiding principles — borrowed from bareloop, reminders not features
 
 Signed by hamr 2026-09-15. Lifted from bareloop `docs/logs/CYBERNETICS.md@4bd52fe` (Ashby, Beer,
