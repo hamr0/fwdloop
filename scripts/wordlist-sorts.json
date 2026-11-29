@@ -1,1 +1,362 @@
-{}
+{
+ "bin/fwdloop": {
+  "NODE_ENV=test is set without FWDLOOP_CONFIG_HOME, so the keys file, prices and monthly limit would be skipped. Nothing spent. Unset NODE_ENV, or set FWDLOOP_CONFIG_HOME.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "ended or parked": {
+   "cat": "record",
+   "why": "hold-settle reason written to the monthly spend ledger, never shown"
+  },
+  "draft refused at $0 — {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "the jobs folder \"{}\"": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "{}: {} does not exist": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "{}: {} cannot be resolved: {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "This run started on {}; a resume keeps it. Nothing spent.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "This run was signed with its model ({} · {}); --model cannot change it.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "FWDLOOP_TEST_MODEL_STEP module \"{}\" has no default export function": {
+   "cat": "dev",
+   "why": "thrown only under the test-only module hook, printed by the main catch to a developer"
+  },
+  "This job has no model recorded. Name one with --model <id>, a model ticked in Settings > Providers with both prices.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "{} — refusing to start rather than guess the price. Nothing spent.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "--source \"{}\" is not \"role=path\"": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "--source \"{}\" has an empty path": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "fwdloop answer {} accept|redo \"<reason>\"|rerun \"<reason>\" --root {}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "fwdloop: ask-expired — run cancelled, spentUsd={}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "run: a flow name is required — fwdloop run <flow> [--root <dir>] --source <role>=<path> ...": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "run: flow \"{}\" declares source role \"{}\" — pass --source {}=<path>": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "run: --source role \"{}\" is not declared by flow \"{}\" (known roles: {})": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "run: flow \"{}\" has more than one ticket list ({}); a run reads one. Nothing started.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "run: --anyway belongs with --ticket <number>. Nothing started.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "run: --ticket {}, but flow \"{}\" has no ticket-list input. Nothing started.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "run: flow \"{}\" does not list {} among its signed tools, so the newest ticket cannot be found. Nothing started.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "run: {} Nothing started.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "run: --ticket \"{}\" is not a ticket number ({}). Nothing started.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "run: source \"{}\" is unreadable at {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "run: run dir \"{}\" already exists — use a new --run-id": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "ask.json could not be parsed — {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "ask.json expiresAt \"{}\" is not a parseable date": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "inbox: no open asks\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "flow={} run={} [legacy (not answerable)] — {}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "{}s left": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "show: an askId is required — fwdloop show <askId> [--root <dir>]": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "show: no open ask found for askId \"{}\" under {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "show: no ask.json for askId \"{}\"": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "show: ask.json for askId \"{}\" — {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "show: ask.json for askId \"{}\" is not valid JSON — {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "\n(no evidence recorded on this ask — {})\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "\n--- artifact under review ---\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "answer: an askId is required — fwdloop answer <askId> accept|redo \"<reason>\"|rerun \"<reason>\"": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "answer: a decision (accept|redo|rerun) is required for askId \"{}\"": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "answer: no open ask found for askId \"{}\" under {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "resume: a runId is required — fwdloop resume <runId> --flow <name> [--root <dir>]": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "resume: --flow <name> is required": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "resume: no run dir for runId \"{}\" under flow \"{}\"": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "continue: a runId is required — fwdloop continue <runId> --flow <name> [--root <dir>]": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "continue: --flow <name> is required": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "continue: no run dir for runId \"{}\" under flow \"{}\"": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "draft: --action takes check or known, got \"{}\"": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "draft: --flow-type takes plain, mcp or tickets, got \"{}\"": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "draft: --mcp goes with --flow-type mcp or tickets": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "draft: a prose file is required — fwdloop draft <prose.txt> --out <draftDir> --root <flowsDir> --name <flow>": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "draft: --{} is required": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "draft: --left takes <line>.<rule> pairs like 1.2,3.1, got \"{}\"": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "draft: --columns takes a JSON list of {line, word, column}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "draft: --picks takes a JSON list of {line, rule, check|null, added?, own?}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "{} — refusing to draft rather than guess the price. Nothing spent.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "prose: \"{}\" is empty": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "prose: cannot read \"{}\": ENOENT": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "draft dir: {}  cost: {}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "fwdloop: draft RED ({}) — {}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "DRAFTED — NOT SIGNABLE YET: the plan raised a question. Answer it in the panel (fwdloop panel); the panel drafts again with your answers.\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "sign: a draft dir is required — fwdloop sign <dir> --approve <hash>": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "sign refused — {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "sign refused — the draft has no readable target.json name": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "signed: {} as {} of {} (by {})\nrun it: fwdloop run {} [--root <dir>] --run-id {} --source <role>=<path> ...\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "learn: expected \"seed\" — fwdloop learn seed --root <flows folder>": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "learn seed": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "learn seed: a test process has no config home (set FWDLOOP_CONFIG_HOME)": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "runs read: {}\nnotes added: {}\nruns skipped: {} (already in: {}, still waiting: {}, no end: {}, unreadable: {}, noise: {})\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "learn seed: stopped, the ledger is not usable — {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "{}: --root needs a folder": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "unknown verb \"{}\" — expected draft | sign | run | inbox | show | answer | resume | continue | panel | learn | start | stop | restart | status | install | update (or none, for the menu)": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  }
+ }
+}
