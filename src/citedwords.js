@@ -9,6 +9,8 @@
 // Pure: no I/O, no model. Compared white-space blind. Third outcome, named: a source with no page-read (md text, a page the look never read) is a red
 // `unread` - a check whose words were never proved against the source is never signed. What this throws away: nothing; every red is a sentence.
 
+// fwd: plural from src/plural.js (M21 item 13)
+import { plural } from './plural.js';
 import { asList, boundInWords, countExact, countPhrase, isAmountShape, normLabel, wordsSaidOn } from './pagebits.js';
 import { validReading } from './pagerules.js';
 import { ruleWords } from './pageask.js';
@@ -68,7 +70,7 @@ export function factWordReds({
       } else if (Number.isInteger(part.count?.min) && countExact(text, label) < part.count.min) {
         const n = part.count.min;
         const seen = countExact(text, label);
-        red('label-rare', `${who}: the label ${JSON.stringify(label)} is in the input "${src}" only ${seen} time${seen === 1 ? '' : 's'}, but this line asks for ${n} results, so a label that sits in each result must be there at least ${n} times. Pick a label that is counted ${n} or more times.`);
+        red('label-rare', `${who}: the label ${JSON.stringify(label)} is in the input "${src}" only ${plural(seen, 'time', 'times')}, but this line asks for ${n} results, so a label that sits in each result must be there at least ${n} times. Pick a label that is counted ${n} or more times.`);
       }
     }
     if (f.until !== undefined) dropRed('closing label', f.until);
@@ -81,7 +83,7 @@ export function factWordReds({
       if (seen < 1) red('word-missing', `${who}: ${shown} is not in the input "${src}". Copy the words the input really uses, or remove the check.`);
       else if (Number.isInteger(part.count?.min) && seen < part.count.min) {
         const n = part.count.min;
-        red('phrase-rare', `${who}: the words ${shown} are in the input "${src}" only ${seen} time${seen === 1 ? '' : 's'}, but this line asks for ${n} results - each result's own quote must say them. Pick words every result says, or drop this check.`);
+        red('phrase-rare', `${who}: the words ${shown} are in the input "${src}" only ${plural(seen, 'time', 'times')}, but this line asks for ${n} results - each result's own quote must say them. Pick words every result says, or drop this check.`);
       }
     }
     for (const u of asList(f.unit)) dropRed('unit', u);

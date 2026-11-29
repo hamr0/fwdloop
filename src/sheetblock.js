@@ -7,6 +7,7 @@
 // A green "found" is the step's OWN claimed value in plain words (a number, or a count of rows / days / bands / groups); a string claim (a looked-up cell) is never
 // repeated, because it is cell text. A red "found" is bareguard's gap words (row numbers and counts), never a cell's text.
 // Third outcomes, named: a line the run never reached (no record) carries no verdict; a check the record lacks carries none (the page shows no mark).
+import { plural } from './plural.js';
 import { labelled, tagged, sheetByOf } from './checkwords.js';
 import { isDeepStrictEqual } from 'node:util';
 import { rubricVocabulary } from 'bareguard';
@@ -45,7 +46,6 @@ export function sheetCheckName(check) {
 export function sheetFoundWords(check, claims) {
   if (!isRec(check) || typeof check.claim !== 'string' || !isRec(claims) || !isRec(/** @type {any} */ (claims)[check.claim])) return null;
   const box = /** @type {Record<string, any>} */ (/** @type {any} */ (claims)[check.claim]);
-  const plural = (/** @type {number} */ n, /** @type {string} */ one, /** @type {string} */ many) => `${n} ${n === 1 ? one : many}`;
   if (typeof box.value === 'number' || typeof box.value === 'boolean') return typeof box.value === 'boolean' ? (box.value ? 'yes' : 'no') : String(box.value);
   if (Array.isArray(box.rows)) return plural(box.rows.length, 'row', 'rows');
   if (Array.isArray(box.keys)) return plural(box.keys.length, 'row', 'rows');

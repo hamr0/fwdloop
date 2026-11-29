@@ -10,6 +10,7 @@
 // Ported from poc/m6a/schema.mjs readInputFacts@867c25b; the docx side now
 // lists headings (the POC had [] for docx).
 
+import { plural } from './plural.js';
 import { readFileSync } from 'node:fs';
 import { readDocxText, readDocxHeadings } from './docx.js';
 import { isCellsPath } from './closers.js';
@@ -33,7 +34,7 @@ export function readInputFacts(sources, { pages = {} } = {}) {
   const docs = {};
   const info = [];
   const list = [];
-  const headingsDetail = (n) => `${n} heading${n === 1 ? '' : 's'}`;
+  const headingsDetail = (n) => `${plural(n, 'heading', 'headings')}`;
   const reds = [];
   for (const s of sources ?? []) {
     if (s.kind === 'page') {

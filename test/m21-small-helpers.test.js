@@ -16,3 +16,20 @@ test('13a guard: the plain-object predicate is written once (src/isrec.js)', () 
   assert.deepEqual(find(/typeof ([\w.?]+) === 'object' && !Array\.isArray\(\1\)/, allow), []);
   assert.deepEqual(find(/\b(?:const (?:isObj|isObject|isRec|isPlainObject) = (?!isRec\()|function (?:isObj|isObject|isRec|isPlainObject)\b)/, allow), []);
 });
+
+import { plural } from '../src/plural.js';
+test('13b: plural is "n noun", the form of the three named copies it replaced', () => {
+  assert.equal(plural(0, 'round', 'rounds'), '0 rounds');
+  assert.equal(plural(1, 'round', 'rounds'), '1 round');
+  assert.equal(plural(2, 'try', 'tries'), '2 tries');
+});
+
+test('13b guard: no "n noun + s" written by hand beside a count (the allow-list says why each stays)', () => {
+  const allow = new Map([
+    ['src/learn.js', 'bareloop-borrowed file whose import closure is pinned to learn.js + redact.js (test/m8-learn-b1.test.js)'],
+    ['src/shapelook.js', 'the plural is of the rules, the count is not printed beside the noun (would change the sentence)'],
+    ['src/launcher.js', 'line 208: `panel` + `s` with no count printed (would change the sentence)'],
+  ]);
+  assert.deepEqual(find(/\$\{[\w.?]+\} \$\{[\w.?]+ === 1 \? '\w+' : '\w+'\}|\$\{([\w.?]+)\} [\w ]+\$\{\1 === 1 \? '' : 's'\}/, allow), []);
+  assert.deepEqual(find(/\b(?:const|let) plural = /, new Map([['src/plural.js', 'the one owner']])), []);
+});

@@ -7,6 +7,8 @@
 // Rows of one shape line: a `[you]` row per `~` rule that has a field (the rule's own row, kind `rule`), an `[agent]` row per extra field (kind `shape`, key `L<n>.shape.<name>`), and the line's `[default]` row (key
 // `L<n>.$shape`): the answer is a list of items, with the item count when the person's words gave one.
 // fwd: isRec from src/isrec.js (M21 item 13)
+// fwd: plural from src/plural.js (M21 item 13)
+import { plural } from './plural.js';
 import { isRec } from './isrec.js';
 import { createRubric, rubricVocabulary } from 'bareguard';
 import { lineRules, isAmountShape } from './pagebits.js';
@@ -21,7 +23,7 @@ export const shapeDefaultKey = (line) => `L${line}.$shape`;
 
 /** the words of the `[default]` row of a shape line, drawn only when the person's words gave an item count (hamr 2026-11-18: the card's `$` row is the Not checked line): `exactly 2 items` @param {{min?: number, max?: number}|null} [count] @returns {string|null} */
 export function shapeDefaultWords(count = null) {
-  if (count && Number.isInteger(count.min) && count.min === count.max) return `the answer lists exactly ${count.min} item${count.min === 1 ? '' : 's'}`;
+  if (count && Number.isInteger(count.min) && count.min === count.max) return `the answer lists exactly ${plural(count.min, 'item', 'items')}`;
   return null;
 }
 
@@ -45,7 +47,7 @@ export function itemCountOf(text) {
 export function shapeCountWords(part) {
   const lo = Number.isInteger(part.minItems) ? /** @type {number} */ (part.minItems) : null;
   const hi = Number.isInteger(part.maxItems) ? /** @type {number} */ (part.maxItems) : null;
-  const s = (/** @type {number} */ n) => `${n} item${n === 1 ? '' : 's'}`;
+  const s = (/** @type {number} */ n) => `${plural(n, 'item', 'items')}`;
   if (lo !== null && lo === hi) return shapeDefaultWords({ min: lo, max: lo });
   const w = [...(lo !== null ? [`at least ${s(lo)}`] : []), ...(hi !== null ? [`at most ${s(hi)}`] : [])];
   return w.length ? `the answer lists ${w.join(' and ')}` : null;

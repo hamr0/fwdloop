@@ -5,6 +5,7 @@
 // schedule's signed tool, and it writes nothing. The ledger rows (arrived / ran / baseline / unreadable) are the scheduler's, written by the functions
 // below, the same rows as the file trigger's (src/trigger-files.js): a ticket is `sha: ticket:<number>` (a re-arrival by a watched change: `ticket:<number>:<n>`)
 // and `name: #<number>`, so `queueOf`, `recordRan` and `recordDropped` work on it unchanged.
+import { plural } from './plural.js';
 import { createMCPBridge, discoverServers } from 'bare-agent/mcp';
 
 import { configForServer, remoteRefusal, mcpStartOpts, startRefusal, firstLine, isDeviceLogin } from './ticket-mcp.js';
@@ -175,7 +176,7 @@ export function recordLook(ledger, sig, look, at) {
   }
   // a look that read, after one that could not: one `looked` row ends the problem even when nothing is new (the only look row that is not found tickets)
   // M13 piece 7 (9.7): ticket numbers over the cap were ignored by the look; ONE reason is recorded on the same row
-  const note = look.ignored?.length ? `ignored ${look.ignored.length} ticket number${look.ignored.length === 1 ? '' : 's'} over ${TICKET_MAX.toLocaleString('en-US')}: ${look.ignored.slice(0, 5).join(', ')}` : null;
+  const note = look.ignored?.length ? `ignored ${plural(look.ignored.length, 'ticket number', 'ticket numbers')} over ${TICKET_MAX.toLocaleString('en-US')}: ${look.ignored.slice(0, 5).join(', ')}` : null;
   if (note !== null || lookProblemOf(readTriggerLedger(ledger, sig))) appendTriggerLedger(ledger, /** @type {any} */ ({ id: `looked:${at}`, kind: 'looked', sha: `looked:${at}`, name: '', size: 0, at, ...(note !== null ? { why: note } : {}) }), sig);
   const arrived = [];
   const watch = (/** @type {{state: string, labels: string[]}} */ w) => ({ state: w.state, labels: w.labels });

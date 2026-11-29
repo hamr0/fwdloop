@@ -1,6 +1,7 @@
 // M4d am29 items 4-8: the Audit step fold, the Run summary's two lines and the step card's one line, all derived HERE from the run's files on disk
 // (audit.jsonl's try rows + the three diaries in src/diary.js). Nothing here calls a model ($0 replay), and the page only draws what this returns,
 // so the Audit rows, the summary and the cards can only agree. A run from before am29 has no diaries: no fold, `—` on the new lines, nothing made up.
+import { plural } from './plural.js';
 import { readCalls, readTools, readChecks, newestChecksOf } from './diary.js';
 import { isStopNote, isHumanNo, isAskRow } from './books.js';
 
@@ -21,7 +22,6 @@ export function loadDiaries(runDir) {
 }
 
 const money = (n) => (typeof n === 'number' ? `$${n.toFixed(4)}` : 'cost unknown');
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /** The Decision words of a model call row. @param {any} c */
 function callDecision(c) {

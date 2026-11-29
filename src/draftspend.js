@@ -16,6 +16,8 @@
 // The record is shaped like a spend row, so `spendRowCost` (src/provider.js, the one cost rule) prices it:
 //   { kind:'draft-live', provider, model, price, tokens, costUsd (metered floor, null when unpriced), rounds, calls,
 //     spendComplete (false while a call is in flight or any call is unmetered/unpriced), inFlight, at, startedAt, updatedAt }
+// fwd: plural from src/plural.js (M21 item 13)
+import { plural } from './plural.js';
 import { renameSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 
@@ -146,7 +148,7 @@ export const usdText = (n) => `$${String(Math.round(n * 1e4) / 1e4).replace(/^(\
 export function potSplit(capUsd, spent) {
   const leftUsd = Math.max(0, Math.floor((capUsd - spent.usd) * 1e4 + 1e-6) / 1e4);
   const drafting = spent.notPriced > 0
-    ? `drafting spent at most ${usdText(spent.usd)} (${spent.notPriced} round${spent.notPriced === 1 ? '' : 's'} not priced)`
+    ? `drafting spent at most ${usdText(spent.usd)} (${plural(spent.notPriced, 'round', 'rounds')} not priced)`
     : `drafting spent ${usdText(spent.usd)}`;
   return { capUsd, spentUsd: spent.usd, notPriced: spent.notPriced, leftUsd, line: `Cap ${usdText(capUsd)} · ${drafting} · this run up to ${usdText(leftUsd)}` };
 }

@@ -14,6 +14,8 @@
 // Third outcomes, each named, never green: `stopped` (the rubric could not be built, or bareguard stopped), a source that is not the frozen text.
 
 // fwd: isRec from src/isrec.js (M21 item 13)
+// fwd: plural from src/plural.js (M21 item 13)
+import { plural } from './plural.js';
 import { isRec } from './isrec.js';
 import { createHash } from 'node:crypto';
 import { createRubric, checkStep } from 'bareguard';
@@ -381,7 +383,7 @@ export function writtenSpans(part, evidence) {
 export function countSentence(part) {
   const c = isRec(part.count) ? part.count : null;
   if (!c) return null;
-  const n = (/** @type {number} */ v) => `${v} result${v === 1 ? '' : 's'}`;
+  const n = (/** @type {number} */ v) => `${plural(v, 'result', 'results')}`;
   if (c.min !== undefined && c.max !== undefined) return c.min === c.max ? `fact · results — exactly ${n(c.min)}, each quoted from "${part.source}"` : `fact · results — ${c.min} to ${c.max} results, each quoted from "${part.source}"`;
   return c.min !== undefined ? `fact · results — at least ${n(c.min)}, each quoted from "${part.source}"` : `fact · results — at most ${n(c.max)}, each quoted from "${part.source}"`;
 }
@@ -409,7 +411,7 @@ export function factBrief(f) {
  */
 export function citedBrief(part) {
   const c = isRec(part.count) ? part.count : null;
-  const n = (/** @type {number} */ v) => `${v} result${v === 1 ? '' : 's'}`;
+  const n = (/** @type {number} */ v) => `${plural(v, 'result', 'results')}`;
   const howMany = c === null ? null : c.min !== undefined && c.max !== undefined ? (c.min === c.max ? `Give exactly ${n(c.min)}.` : `Give ${c.min} to ${c.max} results.`) : c.min !== undefined ? `Give at least ${n(c.min)}.` : `Give at most ${n(c.max)}.`;
   const money = Array.isArray(part.facts) && part.facts.some((/** @type {any} */ f) => f.shape === 'money');
   return {

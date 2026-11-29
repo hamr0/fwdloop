@@ -5,6 +5,8 @@
 // ENDED / NEXT shape borrowed from bareloop's ENDED block (P5) — `endedFor` in bareloop src/panel/server.js:
 // borrowed-from: bareloop src/panel/server.js@f845ee7 (the reason/next pair per ending, and the honest fixed fallback).
 // The table here is fwdloop's own: it is keyed by the outcomes fwdloop's history row can hold.
+// fwd: plural from src/plural.js (M21 item 13)
+import { plural } from './plural.js';
 import { homedir } from 'node:os';
 import { basename } from 'node:path';
 import { isFileKind } from './trigger-files.js';
@@ -335,7 +337,7 @@ export function scheduleAuditWords(f) {
   const listed = f.fires.filter((r) => startedNothing(r) || droppedByChange(r)).reverse();
   const sign = f.running ? '[\u25B6]' : (f.block.red ? '[\u2717]' : '[\u00B7]');
   const k = tries.length;
-  const head = [f.block.line1, f.from ? `from ${f.from}` : null, k > 0 ? `${k} ${k === 1 ? 'try' : 'tries'} started nothing` : null].filter((x) => x !== null).join(' \u00b7 ');
+  const head = [f.block.line1, f.from ? `from ${f.from}` : null, k > 0 ? `${plural(k, 'try', 'tries')} started nothing` : null].filter((x) => x !== null).join(' \u00b7 ');
   const kind = startedKind(f.rec);
   let what = 'by hand.';
   if (kind === 'clock') what = `started by the schedule \u00b7 ${f.rec.words ?? f.rec.trigger ?? 'a schedule'}${f.rec.catchUp === true ? ' \u00b7 catch-up' : ''}`;

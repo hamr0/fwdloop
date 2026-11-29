@@ -2,6 +2,8 @@
 // The part of the rubric step the check block calls: the shape reds of a step's parts, the limit reader (code reads ONE amount or ONE range from the person's rule words)
 // and the default cited text. The rest of the rubric step (building, grading and reading a step file) is not wanted here.
 // fwd: isRec from src/isrec.js (M21 item 13)
+// fwd: plural from src/plural.js (M21 item 13)
+import { plural } from './plural.js';
 import { isRec } from './isrec.js';
 import { lineRules } from './pagebits.js';
 import { factShapeReds } from './citedcheck.js';
@@ -313,7 +315,7 @@ export function shapeLineBrief(n, shape, alsoText = false) {
   const fields = shape.fields.filter(isRec);
   // M19 am11 item 3: the count as it is signed (`exactly N items`, `at least N items`, `at most N items`)
   const lo = Number.isInteger(shape.minItems) ? shape.minItems : null; const hi = Number.isInteger(shape.maxItems) ? shape.maxItems : null;
-  const s = (/** @type {number} */ k) => `${k} item${k === 1 ? '' : 's'}`;
+  const s = (/** @type {number} */ k) => `${plural(k, 'item', 'items')}`;
   const count = lo !== null && lo === hi ? `exactly ${s(lo)}` : lo !== null || hi !== null ? [...(lo !== null ? [`at least ${s(lo)}`] : []), ...(hi !== null ? [`at most ${s(hi)}`] : [])].join(' and ') : 'one item for every one you find';
   return [
     alsoText
