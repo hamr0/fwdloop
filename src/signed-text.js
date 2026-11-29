@@ -68,7 +68,7 @@ const INT_RE = /^\d+$/;
 const DECIMAL_RE = /^\d+(?:\.\d+)?$/;
 const UNIT_MS = Object.freeze({ s: 1000, m: 60000, h: 3600000 });
 const DEFAULT_ASK_TTL_MS = 30 * 60000;
-const DEFAULT_REDO_CAP = 3;
+export const DEFAULT_REDO_CAP = 3;
 const DEFAULT_SKILLS = Object.freeze(['core']);
 const DEFAULT_ROUND_BUDGET_MS = 120000;
 

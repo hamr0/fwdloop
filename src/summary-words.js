@@ -11,6 +11,7 @@ import { sameMonth } from './monthly.js';
 import { homedir } from 'node:os';
 import { basename } from 'node:path';
 import { isFileKind } from './trigger-files.js';
+import { TICKET_LOOK_MS } from './trigger-tickets.js';
 
 /** @typedef {import('./trigger-line.js').Trigger} Trigger */
 
@@ -78,7 +79,7 @@ export function nextInWords(ms, now) {
 export const SCHEDULE_WAITING_SAY = 'Schedule waiting for a green run';
 
 /** M13 item 9b.3: the one line for a look that could not read, with its cause (never "0 new"). @param {{at: number, why: string}} p */
-export const lookProblemWords = (p) => `could not read the tickets: ${String(p.why).trim().replace(/\.$/, '')}. It looks again in 15 minutes.`;
+export const lookProblemWords = (p) => `could not read the tickets: ${String(p.why).trim().replace(/\.$/, '')}. It looks again in ${TICKET_LOOK_MS / 60_000} minutes.`;
 
 /**
  * NEXT of a job with a trigger. One sentence, first match wins:

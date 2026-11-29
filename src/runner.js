@@ -49,6 +49,7 @@ import { fileURLToPath } from 'node:url';
 
 import { readPlan, readRunPlan, runOwnsPlan, resolveRunDir, FLOW_FILES, PANEL_STARTS_DIR, writeRunJobCopy } from './flow.js';
 import { runNumberOf } from './runid.js';
+import { DEFAULT_REDO_CAP } from './signed-text.js';
 import { isInside, readFileInside, readdirInside, resolveInside } from './inside.js';
 import {
   writeAskArchive, readAcceptedHashesByEmits, serializeArtifact, normalizeDecision, answerTiming, effectiveExpiresAt, withReopen, setAsideAnswer, readAskFile, needsReason,
@@ -1377,7 +1378,7 @@ export async function runFlow({
   }
   const { arbiter } = applied;
   const capUsd = arbiter.capUsd;
-  const redoCap = arbiter.redoCap ?? 3;
+  const redoCap = arbiter.redoCap ?? DEFAULT_REDO_CAP;
   const effectiveCeilingUsd = holdOf(ceilingUsd);
   const askLines = new Map((arbiter.asks ?? []).map((a) => [a.line, a]));
   const sendLines = new Map((arbiter.sends ?? []).map((s) => [s.line, s]));
@@ -2757,7 +2758,7 @@ export async function resumeRun({
     };
 
     const capUsd = arbiter.capUsd;
-    const redoCap = arbiter.redoCap ?? 3;
+    const redoCap = arbiter.redoCap ?? DEFAULT_REDO_CAP;
     const effectiveCeilingUsd = holdOf(ceilingUsd);
 
     const step = steps[state.stepIndex];
@@ -3088,7 +3089,7 @@ export async function continueRun({
       signatureHash: halt.signatureHash,
       inputsManifest: halt.inputsManifest,
       capUsd,
-      redoCap: arbiter.redoCap ?? 3,
+      redoCap: arbiter.redoCap ?? DEFAULT_REDO_CAP,
       effectiveCeilingUsd: holdOf(ceilingUsd),
       primitives,
       businessDate,

@@ -66,7 +66,7 @@ import { buildSheetChecks, unbuiltSheetLines } from './sheetbuild.js';
 import { ticketRuleField, proposalReds, withTicketRows } from './ticketrows.js';
 import { TICKET_FIELDS } from './checklistsign.js';
 import {
-  makeProvider, ModelRefusal, sumMeterings, ceilingCostUsd, priceRecord,
+  makeProvider, ModelRefusal, sumMeterings, ceilingCostUsd, priceRecord, CEILING_OUTPUT_TOKENS,
 } from './provider.js';
 import { LIVE_PROVIDER_OPTIONS } from './model-step.js';
 import { ConfigError } from './config.js';
@@ -75,7 +75,6 @@ import { repairTrailingBraces } from './jsonbrace.js';
 
 export const MAX_STRUCTURE_RETRIES = 2;
 export const MAX_REVISIONS = 2;
-export const DRAFT_MAX_TOKENS = 16000;
 export const DRAFT_SKILLS = Object.freeze(['core']);
 
 export const CLASSES = Object.freeze(['green', 'softgreen', 'hitl']);
@@ -521,7 +520,7 @@ export async function draft({
       let res;
       let threw = null;
       try {
-        res = await forcedLoop.run([{ role: 'system', content: sys }, ...messages], [tool], { maxTokens: DRAFT_MAX_TOKENS, thinkingMode: 'off', toolChoice: { name: spec.name } });
+        res = await forcedLoop.run([{ role: 'system', content: sys }, ...messages], [tool], { maxTokens: CEILING_OUTPUT_TOKENS, thinkingMode: 'off', toolChoice: { name: spec.name } });
       } catch (err) {
         threw = err;
         if (roundEvents.length === 0) unmetered += 1;
@@ -619,7 +618,7 @@ export async function draft({
     let res;
     let threw = null;
     try {
-      res = await mapLoop.run([{ role: 'system', content: system }, { role: 'user', content }], [], { maxTokens: DRAFT_MAX_TOKENS, thinkingMode: attempt === 1 ? draftThinking : 'on' });
+      res = await mapLoop.run([{ role: 'system', content: system }, { role: 'user', content }], [], { maxTokens: CEILING_OUTPUT_TOKENS, thinkingMode: attempt === 1 ? draftThinking : 'on' });
     } catch (err) {
       threw = err;
       if (roundEvents.length === 0) unmetered += 1;
@@ -950,7 +949,7 @@ export async function draft({
         [tool],
         // M4d am4: thinking 'on' forces no tool (provider default 'auto'; a text reply goes to the structure retry); 'off' forces it.
         // M4d am7 item 3: `thinkingMode` is bareagent's switch ('on' | 'off'); we send no raw `thinking` field anywhere.
-        { maxTokens: DRAFT_MAX_TOKENS, thinkingMode: draftThinking, ...(draftThinking === 'on' ? {} : { toolChoice: { name: TOOL } }) },
+        { maxTokens: CEILING_OUTPUT_TOKENS, thinkingMode: draftThinking, ...(draftThinking === 'on' ? {} : { toolChoice: { name: TOOL } }) },
       );
     } catch (err) {
       threw = err;

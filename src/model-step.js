@@ -36,7 +36,7 @@ import { shapeBriefOf, shapeLineBrief } from './rubricstep.js';
 import { sheetAnswerProps, sheetBrief } from './sheetclaims.js';
 
 import {
-  makeProvider, ModelRefusal, sumMeterings, appendSpendRow, classifyModelId, priceRecord,
+  makeProvider, ModelRefusal, sumMeterings, appendSpendRow, classifyModelId, priceRecord, CEILING_OUTPUT_TOKENS,
 } from './provider.js';
 import { isRec } from './isrec.js';
 
@@ -538,7 +538,7 @@ export function makeLiveModelStep({
       try {
         // eslint-disable-next-line no-await-in-loop
         // M4d am25: the thinking switch is the runner's decision (`stepMeta.thinkingMode`, 'on' | 'off'); bareagent sends it. Absent = send none (a caller that decides nothing).
-        result = await loop.run(messages, tools, { maxTokens: 16000, ...(thinkingMode ? { thinkingMode } : {}) });
+        result = await loop.run(messages, tools, { maxTokens: CEILING_OUTPUT_TOKENS, ...(thinkingMode ? { thinkingMode } : {}) });
       } catch (err) {
         // M4d am37: the same refused forced call, when the Loop threw it instead of reporting it (see below)
         if (forcedAsked && round === 2 && roundMeterings.length === 0 && !isTransportFailure(err) && err?.code !== 'EDEADLINE') {

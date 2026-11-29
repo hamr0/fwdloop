@@ -105,3 +105,26 @@ test('13a guard (negated form): no `x === null || typeof x !== "object" || Array
     ['src/shapelook.js', "bareloop's text is pinned to the tag byte for byte (test/m19-shapelook-strings.test.js)"],
   ])), []);
 });
+
+import { CEILING_OUTPUT_TOKENS } from '../src/provider.js';
+import { DEFAULT_REDO_CAP } from '../src/signed-text.js';
+import { TICKET_LOOK_MS } from '../src/trigger-tickets.js';
+import { lookProblemWords } from '../src/summary-words.js';
+test('13g/13h/13i: the numbers are written once and the sentences read them', () => {
+  assert.equal(CEILING_OUTPUT_TOKENS, 16000);
+  assert.equal(DEFAULT_REDO_CAP, 3);
+  assert.equal(TICKET_LOOK_MS, 15 * 60_000);
+  assert.match(lookProblemWords({ why: 'x' }), new RegExp(`in ${TICKET_LOOK_MS / 60_000} minutes\\.$`));
+});
+
+test('13g guard: the 16000-token round is CEILING_OUTPUT_TOKENS, never a literal beside it', () => {
+  assert.deepEqual(find(/\b16_?000\b/, new Map([['src/provider.js', 'the one owner']])), []);
+});
+
+test('13h guard: the redo-cap default is DEFAULT_REDO_CAP (src/signed-text.js), never a literal `?? 3`', () => {
+  assert.deepEqual(find(/redoCap \?\? \d/), []);
+});
+
+test('13i guard: no sentence types the ticket look interval by hand', () => {
+  assert.deepEqual(find(/\b15 (?:min|minutes)\b/, new Map([['src/trigger-tickets.js', 'the owner (its comment says the number)'], ['src/panel/scheduler.js', 'line 80 is a code comment, not a sentence a person reads']])), []);
+});

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { readSchedule, ledgerOf } from '../schedule.js';
 import { compareNatural } from '../natural.js';
 import { readRunInputs } from '../runfile.js';
-import { recordAnyway } from '../trigger-tickets.js';
+import { recordAnyway, TICKET_LOOK_MS } from '../trigger-tickets.js';
 import { isTicketNumber, TICKET_NUMBER_WORDS } from '../ticket-shape.js';
 import { readTriggerLedger } from '../jsonl-append.js';
 
@@ -69,7 +69,7 @@ export function ticketListOf({ flowDir, runId, runIdsOf, glyphOf, atOf = () => n
   }
   const rows = [...byNumber.values()].sort((a, b) => b.at - a.at || b.number - a.number);
   return {
-    line: `When a new ticket arrives in ${sched.trigger.role} · looks every 15 min`,
+    line: `When a new ticket arrives in ${sched.trigger.role} · looks every ${TICKET_LOOK_MS / 60_000} min`,
     list: sched.trigger.list,
     groups: TICKET_GROUPS.map((g) => ({ ...g, rows: rows.filter((r) => r.group === g.key) })),
   };
