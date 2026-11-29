@@ -4991,3 +4991,21 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 3. **Signed jargon.** "draft not kept (before M4a-1)", "not recorded (before M4a-2)", "not recorded (before M4a-3)" and "not recorded (signed before amendment 34)" lose their brackets and read "draft not kept" and "not recorded". The Sign button keeps its short hash (`Sign <hash8> & run`), since it is how the person matches the plan they read; it is allow-listed in the developer-word guard with that reason.
 4. **Ask wait.** The card reads a wait the same way the signed text does (s, m or h), through one reader, so a signed job that says `ask 30s:` opens on the card. No signed line changes.
 5. **Nothing else changes.** Items 1-14, Done when, Must fail when, Out of scope and Cap stay as signed.
+
+**M21 amendment 3 — SIGNED by hamr 2026-11-29 ("sign m21 am3"), the text exactly as shown (.claude/scratch/m21-scan/m21-am3-sign.md, sha256 a89349cc7425…).**
+
+**M21 amendment 3 — a non-UTF-8 text input reads with its own letters (DRAFT, not signed).**
+
+**Why:** hamr's re-walk of `hash-csv` run-3 (2026-11-29) on the item 12 fix: the Windows-1252 CSV now runs green, but the step's own output holds "Caf�" (the letter é lost) beside the model's "Café". Every reader decodes an input file's bytes as UTF-8, so a byte that is not UTF-8 becomes �. hamr 2026-11-29: fix it in M21 (B).
+
+1. **One decoder.** One function turns an input file's bytes into text: if the bytes are valid UTF-8 they are read as UTF-8, exactly as today; otherwise they are read as Windows-1252. No other guess, no new package (Node's own `TextDecoder`). Every reader of a text input's bytes calls it: the draft's file facts (src/input-facts.js), the run's CSV and text reads (src/runner.js `readInputCells`, src/cited-source.js), the sheet checks (src/sheetrun.js), and any other reader P0 finds. A guard test fails if a src file decodes an input file's bytes another way (a short allow-list, each with its reason).
+2. **The hash stays on the bytes.** Item 12 holds: the frozen copy's bytes are hashed and checked; the text is decoded only after.
+3. **Nothing else changes.** A UTF-8 file reads byte-for-byte as today: the item 14 snapshot stays unchanged.
+
+**POC before build (pre-registered in docs/logs/FINDINGS.md):** P0 ($0): every place that turns an input file's bytes into text, with `file:line`. P1 ($0, the real run path): the Windows-1252 CSV and a Windows-1252 .txt read "Café" at every reader P0 lists; the UTF-8 copies read as today.
+
+**Done when:** the P1 test fails on today's code and passes on the built code; the snapshot is unchanged; hamr's re-run of `hash-csv` on the Windows-1252 file shows "Café", and no "�", in the step's output; the full suite and typecheck are green.
+
+**Must fail when:** a UTF-8 file reads differently from today; any reader still turns an input's non-UTF-8 bytes into �; the hash is taken on decoded text; a new package is added.
+
+**Out of scope:** other encodings (UTF-16, Shift-JIS and the rest: they read as Windows-1252, as any non-UTF-8 file does); .docx (it has its own reader); the file's name.
