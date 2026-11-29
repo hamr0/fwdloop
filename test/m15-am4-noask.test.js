@@ -80,7 +80,7 @@ test('Must-fail 2: a work line changed on disk after the Accept is refused by sh
   writeFileSync(f, readFileSync(f, 'utf8').replace('NOTE ONE', 'NOTE ONX'));
   const res = await resumeRun(args(r, 'am4-2b'));
   assert.equal(res.outcome, 'red');
-  assert.match(res.red, /changed after it was accepted/);
+  assert.match(res.red, /changed after you accepted it/); // M21 am5 item 5
   assert.deepEqual(shipped(), []);
 });
 

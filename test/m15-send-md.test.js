@@ -119,7 +119,7 @@ test('am2 (5) in the report: every value is present, in order, none changed', ()
 test('the hash binding stays: a changed accepted artifact is refused and nothing is written', async () => {
   const r = await sendOf({ text: 'changed' }, 'changed', sha256Hex(serializeArtifact({ text: 'what was accepted' })));
   assert.equal(r.ok, false);
-  assert.match(r.red, /changed after it was accepted/);
+  assert.match(r.red, /changed after you accepted it/); // M21 am5 item 5
   assert.equal(readdirSync(dest).length, 1, 'only the first test\'s file is there: nothing was written by this send');
 });
 

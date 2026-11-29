@@ -159,3 +159,7 @@ export const lockRemovedGapText = (at) => `removed by you at ${at}`;
 /** @param {string} at */
 export const stopAskedGapText = (at) => `stop asked by you at ${at}`;
 export const STOP_NOT_HONOURED_GAP = 'not honoured: the run had already ended';
+
+// M21 am5 item 5: the two reds after the signed stop before the write (src/send.js). The hashes go to the result's `detail`, never into the sentence.
+export const NO_ACCEPT_RECORDED = 'No accepted result was recorded for this accept, so nothing was written.';
+export const RESULT_CHANGED_AFTER_ACCEPT = 'The result changed after you accepted it, so nothing was written.';

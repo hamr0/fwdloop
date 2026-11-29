@@ -15,6 +15,7 @@
 import { isRec } from './isrec.js';
 // fwd: sha256Hex from src/sha256.js (M21 item 12)
 import { sha256Hex } from './sha256.js';
+import { NO_ACCEPT_RECORDED, RESULT_CHANGED_AFTER_ACCEPT } from './refusalwords.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createShellTools } from 'bare-agent/tools';
@@ -69,11 +70,11 @@ export async function sendViaPrimitive(target, jobName, content, acceptedSha256,
   // anything is written to the destination.
   const serialised = serializeArtifact(content);
   if (typeof acceptedSha256 !== 'string' || acceptedSha256.length === 0) {
-    return { ok: false, red: 'send: no accepted-artifact hash was recorded for this accept — refused (nothing shipped)' };
+    return { ok: false, red: NO_ACCEPT_RECORDED, detail: 'send: no accepted-artifact hash was recorded for this accept' };
   }
   const actualSha256 = sha256Hex(serialised);
   if (actualSha256 !== acceptedSha256) {
-    return { ok: false, red: `send: the artifact changed after it was accepted (accepted sha256 ${acceptedSha256}, about to send ${actualSha256}) — refused (nothing shipped)` };
+    return { ok: false, red: RESULT_CHANGED_AFTER_ACCEPT, detail: `send: the artifact changed after it was accepted (accepted sha256 ${acceptedSha256}, about to send ${actualSha256})` };
   }
 
   const report = ctx.report;
