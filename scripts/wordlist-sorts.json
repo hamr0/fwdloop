@@ -358,5 +358,872 @@
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   }
+ },
+ "src/declaration.js": {
+  "declaration: flowType must be plain, mcp or tickets": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: flowType \"plain\" takes no \"mcp\" server": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: flowType \"{}\" needs an \"mcp\" server": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"ticketFilter\" belongs to a Tickets MCP job": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"ticketWatch\" belongs to a Tickets MCP job": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"mcp\" must be an object {server, tools}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: unknown key \"{}\" at declaration.mcp.{}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: mcp.server must be a plain server name (letters, digits, _ or -)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: mcp.tools must be a non-empty list of tool names": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: mcp.tools names {}, which is not a plain tool name": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: mcp.tools names \"{}\" twice": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"ticketFilter\" must be an object with \"priority\" and/or \"labels\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"ticketFilter\" filters tickets read through the job's \"mcp\" tools, but the job lists no \"mcp\" server": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: unknown key \"{}\" at declaration.ticketFilter.{}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: ticketFilter.{} must be a non-empty list": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: ticketFilter.{} names {}, which is not {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "a priority from P0 to P3": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "a label name (1 to 100 characters)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"ticketWatch\" must be a non-empty list of fields ({})": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"ticketWatch\" watches tickets read through the job's \"mcp\" tools, but the job lists no \"mcp\" server": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: ticketWatch names {}, which is not a field that can be watched ({})": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: ticketWatch names \"{}\" twice": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: arbiter field \"{}\" at {}.{} — the drafter cannot author it": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: unknown key \"{}\" at {}.{}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "a non-empty array of checks, each an object with a text rule of bareguard's list": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "a positive integer": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "a non-empty array of non-empty strings": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: arbiter field \"{}\" at {} — the drafter cannot author it": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: unknown shape key \"{}\" at {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: shape key \"{}\" at {} must be {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "no steps array": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration.steps[{}].close.shape must be an object": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "guardrailClasses line {} proposes class \"{}\", which is not one of ": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{} (an invented proposal, never normalised to hitl)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "fromLine {} must be an integer": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "fromLine {} does not name any of the signed numbered lines": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "line {} is the send line (it writes out what you accepted at the Ask before it, and no AI runs there), so it cannot carry the guardrail \"{}\". Put the guardrail on the line that makes the result.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "line {}'s guardrail gives {} words for each section but not how many sections. Say the number of sections in the guardrail.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "line {}'s guardrail asks about {} words for each of {} sections ({}) but under {} words in total. Change the guardrail.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.close.shape.sections names \"{}\", which is not in the job line's words — change the job line on the card to change what it names": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {} the job line says {}; the check says {} — change the job line on the card to change the order": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {} the guardrail says {} sections; the check has {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.close.shape.sections names \"{}\" ({} words) — a section name is a short phrase from the job line, at most {} words": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.close.shape.sections names \"{}\", which is the job line or most of it — a section name is a short phrase from the line": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.close.shape.sections \"{}\" contains \"{}\" — one section name may not contain another": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {} the check has wordsPerSection {}; the guardrail says {} — change the guardrail on the card to change it": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "no size for each section": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{} words each": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {} the guardrail says {} words each; the check has no wordsPerSection": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.close.shape has wordsPerSection but no sections — it needs the section names to check each one": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.close.shape has {} but no {} — they work as a pair, so the check needs both": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: line {}'s check says {} words; the guardrail has no {}.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: line {}'s guardrail asks about {} words for each of {} sections ({}) but the check says {} words in total. Change the guardrail.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {} is blank — every entry needs real text": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {} is {} characters; the most one entry may be is {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {} names \"{}\", which ends in \":\" and can never match a heading (the \":\" is dropped from the heading line, not from the name) — drop the \":\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.close.shape cannot be built into a check — {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"pickedLines\" must be a non-empty list of line numbers": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{} is for a step that checks facts (quotes or a sheet) only; this step's check is \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}: line {} is not one of the lines you picked checks for (pickedLines), so a count check cannot sit beside its fact check": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{} must be {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{} cannot be built into a check - {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{} must be an object {fields, minItems, maxItems}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}: \"{}\" is not a field of a list-of-items check (fields, minItems, maxItems)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}: this step's check is \"{}\", which is not the class its line earns": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{} is for a step whose answer is checked; this step's check is \"hitl\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}: a list-of-items line whose check reads its reply cannot also carry a text check (close.shape); its answer has no text": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}: a line is a list-of-items line or a sheet line, not both": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{} must be a non-empty list of distinct job line numbers": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}: line {} checks quotes, so it has no text whose numbers could be tied to other lines": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}: line {} is not before line {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}: line {} is not a line that checks quotes, so its quotes cannot hold line {}'s numbers": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{} must be an object {source, facts, count}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{} is for a green step only (its quotes are checked against the page); this step's check is \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}.source \"{}\" is not one of the signed source roles": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}.source \"{}\" is not in {}.reads - the step must read the input its quotes come from": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{} is for a green step only (its cells are checked); this step's check is \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{} must be a list of 1 to 10 {source, column}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}[{}] must be {source, column}, both words": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}[{}].source \"{}\" is not a signed spreadsheet input": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}[{}].source \"{}\" is not in {}.reads - the step must read the sheet its cells come from": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: line {}: '{}' is not a real column of \"{}\" (its columns: {}). Copy a column name exactly.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "use the column '{}' for '": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: line {}: a check must use the column '{}' of \"{}\" - the column you agreed to for this line.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: line {}: the check must name the column '{}' of \"{}\" in close.columns - the code kept it for this line{}, and every cell must come from it.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  " (the column you agreed to)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{} is for a green step only (its sheet is checked by bareguard); this step's check is \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{} must be a list of 1 to {} bareguard checks": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}[{}] must be a check object": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}[{}].rule must be one of {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}[{}].table {} is not a signed spreadsheet input": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "{}[{}].table \"{}\" is not in {}.reads - the step must read the sheet its checks come from": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: must be an object": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: caller-supplied \"arbiter\" must be an object (parseSignedText output)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: caller-supplied \"lines\" must be an array (parseSignedText output)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: caller-supplied \"catalogue\" must be an array of {verb, skill, class}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"steps\" must be a non-empty array": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"guardrailClasses\" is required (an object keyed by line number; {} is fine)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: guardrailClasses key \"{}\" does not name a signed line with a guardrail": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: guardrailClasses line {} value {} is not one of {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"guardrailClasses\" must be an object keyed by line number": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: unjudgeable key \"{}\" must be an integer line number": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: unjudgeable reason for line {} must be a non-empty string": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: unjudgeable names line {}, which has no guardrail to be unjudgeable about": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: line {} is marked unjudgeable but guardrailClasses proposes \"{}\" ": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "— unjudgeable never upgrades or downgrades the class, it can only explain a hitl": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"unjudgeable\" must be an object keyed by line number": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"refused\" is required (an array of {line, reason}; [] is fine)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: refused[{}] must be an object {line, reason}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: refused[{}].line must be an integer line number": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: refused[{}].line {} does not name any signed numbered line": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: refused[{}].reason must be a non-empty string": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"refused\" must be an array of {line, reason}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"inputFacts\" is required (an object keyed by source role; {} is fine)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: inputFacts role \"{}\" is not one of the signed source roles": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: inputFacts[\"{}\"] must be an array of strings": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: \"inputFacts\" must be an object keyed by source role": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {} must be an object": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.goal must be a non-empty string": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.goal is not its signed line {} verbatim (expected {}, got {}) — the goal is the human's line, never reworded": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.mcpTools must be a list of the job's MCP tool names": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.mcpTools names tools, but the job lists no \"mcp\" server": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.mcpTools names \"{}\", which the job's mcp.tools does not list": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.primitives must be an array of catalogue verbs": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.primitives names \"{}\", which is not in the catalogue": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.primitives \"{}\" is in the catalogue but not wired (no implementation yet)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.primitives \"{}\" needs skill \"{}\", which is not signed (skills: {})": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.reads must be an array of artifact ids": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.emits must be a non-empty string": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.emits \"{}\" is a duplicate — one writer per artifact": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {} reads document input \"{}\" — leave it out of reads and grant \"read\" (\"readDocx\" for .docx); only a step that quotes it lists it": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {} reads artifact \"{}\" that no earlier step declared": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.emits \"{}\" is also a signed input — one id, one meaning": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.fromLine is required (an integer naming a real line, or null)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.fromLine must be an integer or null": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.close must be an object": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.close.class {} is not one of {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.close.class \"{}\" does not match \"{}\", ": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "which is what fromLine derives to — a step cannot claim a class its own guardrail does not produce": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.close.shape must be an object": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.close.shape: a step that checks facts carries no count check of the drafter's own; only a check you picked (close.picked, on a line recorded in pickedLines) can sit beside its fact check": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: step {}'s check reads its reply, so it can't write files. The send step writes the result out.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "it reads nothing": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "it reads only {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "a spreadsheet input, and this job signs none": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: Line {}'s check needs cells, but {}. Line {} must read {}.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: Line {}'s check cannot cite cells any more. Line {} must carry close.sheet: bareguard's checks of {}.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "the output of an earlier step, and no earlier step makes one": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "its first read, {}, is not made by an earlier step": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: Line {} asks you to check something, but {}. Line {} must read {}.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.picks must be an object keyed by source role": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.picks names role \"{}\", which is missing from declaration.inputFacts": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.picks[\"{}\"] must be an array of strings": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: {}.picks[\"{}\"] names \"{}\" — invented name, not in ": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: ask at line {} has no step bound to it": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: ask at line {} has {} steps bound to it — exactly 1 required": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: ask at line {} step's effective class is \"{}\" — must be \"hitl\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: ask at line {} (steps[{}]) is a stop only — granting primitive(s) ": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "[{}] is work, which belongs on its own line": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: steps[{}] (line {}) grants \"checkpoint\" — the pause belongs to the runner, never the drafter": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: steps[{}] (line {}) is a pause (no primitives, hitl) at an unsigned line: grant it \"read\" (or the verb it needs), or make the line an Ask": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: signed ask at line {} does not name a real numbered line": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: signed send at line {} does not name a real numbered line": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: line {} is the signed ask slot and cannot be refused": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: line {} is the signed send slot and cannot be refused": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: send at line {} has no step bound to it": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: send at line {} has {} steps bound to it (steps[{}]) — exactly 1 required": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: send at line {} (steps[{}]) is not granted a catalogue primitive of class \"write\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: send at line {} (steps[{}]) has no step before it to write out": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: send at line {} (steps[{}]) must read the output of the step before it (\"{}\"), got [{}]": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: step \"{}\" (line {}) is hitl after the last signed ask — nothing may leave unseen": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: job line {} (\"{}\") is neither served by any step's fromLine nor refused with a reason": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "Input \"{}\" is read by no step.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  }
  }
 }
