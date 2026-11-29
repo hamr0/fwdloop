@@ -16,6 +16,7 @@ import { getRunAsks, listStops } from '../src/panel/data.js';
 import { sandboxSend } from './send-sandbox.js';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
 import { PAGE_WORDS_PRELUDE } from './page-words.mjs';
+import { askRefusalText, refusedSay } from '../src/refusalwords.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.join(HERE, '..');
@@ -210,21 +211,18 @@ test('issue 3: redo or rerun with an empty reason shows "Please write a reason f
 test('issue 3: no refusal the page can show contains an HTTP status, a refusal code, an askId or a path', async () => {
   const id = '2a73404e-8e11-4e19-a6ce-afce20bcab3a';
   const run = '/home/x/flows/job2/runs/r1';
+  // M21 am5 item 2: a refused answer or reopen carries its typed code, and the server turns it into the sentence the page prints
   const library = [
-    `answerAsk: askId "${id}" needs a non-blank reason to redo`, `answerAsk: askId "${id}" expired at 2026-10-04T07:14:07.572Z for run ${run}`,
-    `answerAsk: askId "${id}" already answered for run ${run}`, `answerAsk: askId "${id}" is unknown for run ${run}`, `answerAsk: no open ask for run ${run}`,
-    'answerAsk: unrecognised decision "x"', `answerAsk: askId "${id}" cannot be accepted — ask.json carries no readable artifact (evidence.artifact) to hash for run ${run}`,
-    `answerAsk: could not write ${run}/answer.json — EACCES`, `answerAsk: askId "${id}" — a broken saved answer (x) is in the way — answer.json could not be set aside — y`,
-    `reopenAsk: askId "${id}" has not expired (it runs until 2026-10-04T08:00:00Z)`, `reopenAsk: askId "${id}" has an answer saved in time — resume it, it is not expired`,
-    `reopenAsk: askId "${id}" was already reopened (record 1 exists)`, `reopenAsk: no open ask for run ${run}`, `reopenAsk: askId "${id}" is unknown for run ${run}`,
-    `reopenAsk: askId "${id}" already answered for run ${run}`, `reopenAsk: could not write the reopen record — EACCES`, 'something nobody planned for',
+    ['ask-reason-needed', { decision: 'redo' }], ['ask-expired', { reopen: true }], ['ask-answered'], ['ask-closed'], ['ask-decision-unknown'], ['ask-nothing-to-accept'],
+    ['answer-not-saved'], ['ask-unreadable'], ['ask-deadline-unreadable'], ['ask-stop-accept-only'], ['reopen-not-expired'], ['reopen-answer-saved'], ['reopen-already'],
+    ['reopen-late-not-cleared'], [undefined],
   ];
   const named = ['already-resuming', 'no-saved-answer', 'run-ended', 'flow-outside-root', 'bad-flow', 'bad-runId', 'askid-required', 'body-not-json', 'body-too-large',
     'origin-not-own', 'host-not-own-address', 'internal'];
   const refusalText = new Function(`${['refusalText', 'blankReasonText'].map(fnSrc).join('\n')} return refusalText;`)();
   const bodies = [
-    ...library.map((red) => ({ status: 409, body: { ok: false, refused: 'library', red } })),
-    ...named.map((refused) => ({ status: 409, body: { ok: false, refused, red: `${refused}: ${id} at ${run}` } })),
+    ...library.map(([code, facts]) => ({ status: 409, body: { ok: false, refused: 'library', code, say: askRefusalText(code, facts), red: `answerAsk: askId "${id}" for run ${run}` } })),
+    ...named.map((refused) => ({ status: 409, body: { ok: false, refused, say: refusedSay(refused), red: `${refused}: ${id} at ${run}` } })),
     { status: 500, body: null, text: 'Internal Server Error' }, { status: 405, body: null, text: 'method not allowed' }, { status: 0, body: undefined },
   ];
   for (const r of bodies) {
@@ -232,7 +230,7 @@ test('issue 3: no refusal the page can show contains an HTTP status, a refusal c
     assert.doesNotMatch(t, /HTTP|\b[1-5]\d\d\b|askId|[0-9a-f]{8}-[0-9a-f]{4}|\/home|answerAsk|reopenAsk|[a-z]+-[a-z]+: /, `${JSON.stringify(r.body)} -> ${t}`);
     assert.match(t, /^[A-Z].*[.]$/, `a sentence: ${t}`);
   }
-  assert.equal(refusalText({ status: 409, body: { refused: 'library', red: `answerAsk: askId "${id}" needs a non-blank reason to redo` } }, 'redo'), 'Please write a reason for the redo.');
+  assert.equal(refusalText({ status: 409, body: { refused: 'library', code: 'ask-reason-needed', say: askRefusalText('ask-reason-needed', { decision: 'redo' }), red: `answerAsk: askId "${id}" needs a non-blank reason to redo` } }, 'redo'), 'Please write a reason for the redo.');
   // the fetch itself failing (network) is plain too
   const { send, calls } = clickScope(async () => { throw new Error('fetch failed'); });
   send(boxRoot('x', { hidden: true, textContent: '' }), ASK, CTX, 'redo');

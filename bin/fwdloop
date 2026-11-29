@@ -19,7 +19,7 @@ import {
   existsSync, readdirSync, realpathSync, rmdirSync,
 } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
-import { monthlyUnreadableText, SPEND_RECORD_UNREADABLE } from '../src/refusalwords.js';
+import { monthlyUnreadableText, SPEND_RECORD_UNREADABLE, askRefusalText } from '../src/refusalwords.js';
 import { draftHoldUsd } from '../src/draftspend.js';
 import { pathToFileURL } from 'node:url';
 
@@ -668,7 +668,7 @@ function cmdAnswer(rest) {
   const result = answerAsk({
     runDir, askId, decision, reason,
   });
-  if (!result.ok) fail(result.red);
+  if (!result.ok) fail(askRefusalText(result.code, result.facts));
 
   process.stdout.write(`answered: askId=${askId} decision=${normalizeDecision(decision)}\n`);
 }

@@ -66,3 +66,56 @@ const ASK_MARK_WHY = Object.freeze({
 export const askMarkBadText = (line, why, text) => `Line ${line}: ${ASK_MARK_WHY[why]}: "${text}"`;
 /** The retired `guardrail: ask at line N` form. @param {number} line */
 export const askOldFormText = (line) => `Line ${line}: mark the line itself with "Ask:" (or "Ask 30m:") instead of writing an ask below.`;
+
+// M21 am5 item 2: the answer, reopen and stop doors. A door returns `{ code, facts }`; this table is the only place a code becomes its sentence, for the panel and the CLI alike.
+// The developer detail (askId, run path, file name, system error) stays in the door's own `detail` and the developer log, never in a sentence here.
+const ASK_SAY = Object.freeze({
+  'ask-closed': 'This ask is no longer open.',
+  'ask-answered': 'This ask was already answered.',
+  'ask-deadline-unreadable': 'This ask\'s deadline could not be read.',
+  'ask-stop-accept-only': 'This stop takes Accept only. Not now is Stop.',
+  'ask-nothing-to-accept': 'There is no draft to accept.',
+  'ask-decision-unknown': 'That answer is not recognised.',
+  'answer-not-saved': 'Your answer could not be saved.',
+  'ask-unreadable': 'This ask cannot be read.',
+  'reopen-not-expired': 'This ask has not run out of time yet.',
+  'reopen-answer-saved': 'Your answer is saved. Continue the run instead.',
+  'reopen-late-not-cleared': 'Could not clear the late answer; nothing was reopened.',
+  'reopen-already': 'This ask was already reopened.',
+});
+const REASON_SAY = Object.freeze({
+  redo: 'Please write a reason for the redo.',
+  rerun: 'Please write a reason for the rerun.',
+});
+/** What a person reads when a door gives no code, or one this table does not know. */
+export const ASK_REFUSAL_DEFAULT = 'That did not go through. Reload the page to see where this run stands.';
+/**
+ * The sentence of an answer, reopen or stop refusal. `facts.decision` names a redo or rerun that needs a reason; `facts.reopen` is true on the panel, where an expired ask can be reopened (the CLI has no reopen verb).
+ * @param {string|undefined} code @param {{ decision?: string, reopen?: boolean }} [facts]
+ */
+export function askRefusalText(code, facts = {}) {
+  if (code === 'ask-expired') return facts.reopen === true ? 'The time to answer ran out. Reopen it to give it more time.' : 'The time to answer ran out.';
+  if (code === 'ask-reason-needed') return REASON_SAY[facts.decision ?? 'redo'] ?? REASON_SAY.redo;
+  return (typeof code === 'string' && Object.prototype.hasOwnProperty.call(ASK_SAY, code) ? ASK_SAY[/** @type {keyof typeof ASK_SAY} */ (code)] : undefined) ?? ASK_REFUSAL_DEFAULT;
+}
+
+// The refusals the panel server names (`refused`), as the page used to spell them. The server sends the sentence; the page prints it.
+const REFUSED_SAY = Object.freeze({
+  'already-resuming': 'This run is already carrying on. Wait a moment, then look again.',
+  'no-saved-answer': 'There is no saved answer to continue from.',
+  'run-ended': 'This run has already ended.',
+  'lock-has-holder': 'Something is working on this run now, so the old lock was left alone. Look again in a moment.',
+  'no-lock': 'The old lock is already gone. Continue the run instead.',
+  'lock-outside-run': 'That run can\'t be found.',
+  'flow-outside-root': 'That run can\'t be found.',
+  'bad-flow': 'That run can\'t be found.',
+  'bad-runId': 'That run can\'t be found.',
+  'askid-required': 'That click was not understood. Reload the page and try again.',
+  'body-not-json': 'That click was not understood. Reload the page and try again.',
+  'body-too-large': 'That is too long to send. Please shorten your reason.',
+  'origin-not-own': 'The panel does not recognise this page. Reload it.',
+  'host-not-own-address': 'The panel does not recognise this page. Reload it.',
+  internal: 'Something went wrong inside the panel. Nothing was changed.',
+});
+/** The sentence of a refusal the panel server names, or undefined when it names none of these. @param {string} name */
+export const refusedSay = (name) => (Object.prototype.hasOwnProperty.call(REFUSED_SAY, name) ? REFUSED_SAY[/** @type {keyof typeof REFUSED_SAY} */ (name)] : undefined);

@@ -126,7 +126,7 @@ test('(xv) a blank reason on redo is refused by name; the refusal says redo, nev
     assert.doesNotMatch(lib.red, /reject/i);
     const c = cli(['answer', run.askId, word, '--root', run.root]);
     assert.notEqual(c.status, 0);
-    assert.match(c.stderr, /needs a non-blank reason to redo/);
+    assert.match(c.stderr, /Please write a reason for the redo\./);
     assert.doesNotMatch(c.stderr, /reject/i);
   }
   assert.equal(existsSync(path.join(run.runDir, 'answer.json')), false, 'nothing written');

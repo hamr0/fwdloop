@@ -319,6 +319,15 @@ export function withReopen(runDir, ask) {
 }
 
 /**
+ * M21 am5 item 2: a refusal of the answer, reopen or stop door: a typed `code` and its `facts` (src/refusalwords.js turns them into the sentence),
+ * with `red` the developer detail (askId, run path, system error), which is never shown to a person.
+ * @param {string|undefined} code @param {string} red @param {{ decision?: string }} [facts]
+ */
+const refusal = (code, red, facts) => ({
+  ok: /** @type {false} */ (false), code, red, ...(facts === undefined ? {} : { facts }),
+});
+
+/**
  * Reopen an expired ask: a fresh window of the same signed length, starting now, on the same ask (the same draft;
  * nothing about the run changes). Human only — the caller names who (`by`); no runner, agent or resume path calls this.
  * Refused, by name, when: there is no such open ask, its answer was already taken, it has not expired, or a saved
@@ -326,7 +335,7 @@ export function withReopen(runDir, ask) {
  * as a record (`answer.<askId>.late.<n>.json`, never deleted). Two clicks race on the record's exclusive create:
  * the loser is refused "already reopened", so a double click opens one window, not two.
  * @param {{ runDir: string, askId: string, by: string, clock?: () => string }} opts
- * @returns {{ ok: true, expiresAt: string, n: number, setAside: string|null } | { ok: false, red: string }}
+ * @returns {{ ok: true, expiresAt: string, n: number, setAside: string|null } | ReturnType<typeof refusal>}
  */
 export function reopenAsk({
   runDir, askId, by, clock,
@@ -336,21 +345,21 @@ export function reopenAsk({
   if (typeof askId !== 'string' || askId.length === 0) return { ok: false, red: 'reopenAsk: "askId" must be a non-empty string' };
   if (typeof by !== 'string' || by.length === 0) return { ok: false, red: 'reopenAsk: "by" must name who reopened it' };
   const askRead = readAskFile(runDir);
-  if (!askRead.ok) return { ok: false, red: `reopenAsk: no open ask for run ${runDir}` };
-  if (askRead.parseError !== null) return { ok: false, red: `reopenAsk: ask.json for run ${runDir} is not valid JSON — ${askRead.parseError}` };
+  if (!askRead.ok) return refusal('missing' in askRead && askRead.missing ? 'ask-closed' : 'ask-unreadable', `reopenAsk: no open ask for run ${runDir}`);
+  if (askRead.parseError !== null) return refusal('ask-unreadable', `reopenAsk: ask.json for run ${runDir} is not valid JSON — ${askRead.parseError}`);
   const raw = askRead.value;
-  if (raw === null || typeof raw !== 'object' || raw.askId !== askId) return { ok: false, red: `reopenAsk: askId "${askId}" is unknown for run ${runDir}` };
+  if (raw === null || typeof raw !== 'object' || raw.askId !== askId) return refusal('ask-closed', `reopenAsk: askId "${askId}" is unknown for run ${runDir}`);
   const ask = withReopen(runDir, raw);
-  if (Number.isNaN(Date.parse(ask.expiresAt))) return { ok: false, red: `reopenAsk: askId "${askId}" has an unparseable expiresAt — refusing` };
-  if (ask.waitMs === null) return { ok: false, red: `reopenAsk: askId "${askId}" carries no readable wait (askedAt/expiresAt) to repeat — refusing` };
-  if (existsSync(join(runDir, consumedAnswerName(askId)))) return { ok: false, red: `reopenAsk: askId "${askId}" already answered for run ${runDir}` };
-  if (askDeadlineState(ask.expiresAt, nowIso) === 'open') return { ok: false, red: `reopenAsk: askId "${askId}" has not expired (it runs until ${ask.expiresAt})` };
+  if (Number.isNaN(Date.parse(ask.expiresAt))) return refusal('ask-deadline-unreadable', `reopenAsk: askId "${askId}" has an unparseable expiresAt — refusing`);
+  if (ask.waitMs === null) return refusal('ask-deadline-unreadable', `reopenAsk: askId "${askId}" carries no readable wait (askedAt/expiresAt) to repeat — refusing`);
+  if (existsSync(join(runDir, consumedAnswerName(askId)))) return refusal('ask-answered', `reopenAsk: askId "${askId}" already answered for run ${runDir}`);
+  if (askDeadlineState(ask.expiresAt, nowIso) === 'open') return refusal('reopen-not-expired', `reopenAsk: askId "${askId}" has not expired (it runs until ${ask.expiresAt})`);
   const saved = readSavedAnswer(runDir);
   let timing = null;
   if (saved.ok) {
     // a broken answer, or one for another ask, is set aside below
     timing = !saved.broken && saved.askId === askId ? answerTiming(saved.answeredAt, ask.expiresAt) : 'unreadable';
-    if (timing === 'on-time') return { ok: false, red: `reopenAsk: askId "${askId}" has an answer saved in time — resume it, it is not expired` };
+    if (timing === 'on-time') return refusal('reopen-answer-saved', `reopenAsk: askId "${askId}" has an answer saved in time — resume it, it is not expired`);
   }
   // Amendment 3 (b): the stale answer is moved aside FIRST. If that fails nothing is written (no record, no audit
   // row, the clock stays), so a stale answer can never count as fresh under a new deadline. If the record write then
@@ -358,7 +367,7 @@ export function reopenAsk({
   let setAside = null;
   if (saved.ok) {
     const moved = setAsideAnswer(runDir, askId, timing === 'late' ? 'late' : 'broken');
-    if (!moved.ok) return { ok: false, red: 'Could not clear the late answer; nothing was reopened.' };
+    if (!moved.ok) return refusal('reopen-late-not-cleared', 'Could not clear the late answer; nothing was reopened.');
     setAside = moved.name;
   }
   // The record: write-once, keyed by askId and its number. The exclusive create is the one gate.
@@ -374,8 +383,8 @@ export function reopenAsk({
   try {
     writeFileSync(join(runDir, `reopen.${askId}.${n}.json`), JSON.stringify(record, null, 2), { flag: 'wx' });
   } catch (err) {
-    if (err.code === 'EEXIST') return { ok: false, red: `reopenAsk: askId "${askId}" was already reopened (record ${n} exists)` };
-    return { ok: false, red: `reopenAsk: could not write the reopen record — ${err.message}` };
+    if (err.code === 'EEXIST') return refusal('reopen-already', `reopenAsk: askId "${askId}" was already reopened (record ${n} exists)`);
+    return refusal(undefined, `reopenAsk: could not write the reopen record — ${err.message}`);
   }
   // The run's audit book names the reopen too (amendment 1 (b): "the audit records who reopened it and when"),
   // through the one audit writer; a pure note (cost 0, no model), shaped like the stale-answer row.
@@ -391,7 +400,7 @@ export function reopenAsk({
 
 /**
  * @param {{ runDir: string, askId: string, decision: 'accept'|'redo'|'reject'|'rerun', reason?: string, clock?: () => string }} opts
- * @returns {{ ok: true, setAside: string|null } | { ok: false, red: string }}
+ * @returns {{ ok: true, setAside: string|null } | ReturnType<typeof refusal>}
  */
 export function answerAsk({
   runDir, askId, decision: givenDecision, reason, clock,
@@ -406,7 +415,7 @@ export function answerAsk({
     return { ok: false, red: 'answerAsk: "askId" must be a non-empty string' };
   }
   if (decision !== 'accept' && decision !== 'redo' && decision !== 'rerun') {
-    return { ok: false, red: `answerAsk: unrecognised decision "${givenDecision}"` };
+    return refusal('ask-decision-unknown', `answerAsk: unrecognised decision "${givenDecision}"`);
   }
 
   // F48 round 3: routed through `readFileInside` — a symlinked `ask.json`
@@ -415,21 +424,21 @@ export function answerAsk({
   const askRead = readAskFile(runDir);
   if (!askRead.ok) {
     if (askRead.missing) {
-      return { ok: false, red: `answerAsk: no open ask for run ${runDir}` };
+      return refusal('ask-closed', `answerAsk: no open ask for run ${runDir}`);
     }
-    return { ok: false, red: `answerAsk: ask.json for run ${runDir} — ${askRead.red}` };
+    return refusal('ask-unreadable', `answerAsk: ask.json for run ${runDir} — ${askRead.red}`);
   }
   if (askRead.parseError !== null) {
-    return { ok: false, red: `answerAsk: ask.json for run ${runDir} is not valid JSON — ${askRead.parseError}` };
+    return refusal('ask-unreadable', `answerAsk: ask.json for run ${runDir} is not valid JSON — ${askRead.parseError}`);
   }
   const ask = askRead.value;
   if (ask.askId !== askId) {
-    return { ok: false, red: `answerAsk: askId "${askId}" is unknown for run ${runDir}` };
+    return refusal('ask-closed', `answerAsk: askId "${askId}" is unknown for run ${runDir}`);
   }
 
   // M13 am11: the stop before the action takes Accept only; "Not now" is the Stop (the run ends stopped, nothing written)
   if (ask.kind === 'action-stop' && decision !== 'accept') {
-    return { ok: false, red: `answerAsk: askId "${askId}" is the stop before the action and takes Accept only (Not now is Stop)` };
+    return refusal('ask-stop-accept-only', `answerAsk: askId "${askId}" is the stop before the action and takes Accept only (Not now is Stop)`);
   }
 
   const nowIso = now();
@@ -438,12 +447,12 @@ export function answerAsk({
   // below would silently treat garbage as "still open forever". Refuse by
   // name instead, naming the askId and the bad value.
   if (Number.isNaN(Date.parse(ask.expiresAt))) {
-    return { ok: false, red: `answerAsk: askId "${askId}" has an unparseable expiresAt "${ask.expiresAt}" for run ${runDir} — refusing rather than treating it as not-expired` };
+    return refusal('ask-deadline-unreadable', `answerAsk: askId "${askId}" has an unparseable expiresAt "${ask.expiresAt}" for run ${runDir} — refusing rather than treating it as not-expired`);
   }
   // The deadline is the reopened one when the ask was reopened (`effectiveExpiresAt`, the one reader).
   const expiresAt = effectiveExpiresAt(runDir, askId, ask.expiresAt);
   if (askDeadlineState(expiresAt, nowIso) === 'past') {
-    return { ok: false, red: `answerAsk: askId "${askId}" expired at ${expiresAt} for run ${runDir}` };
+    return refusal('ask-expired', `answerAsk: askId "${askId}" expired at ${expiresAt} for run ${runDir}`);
   }
 
   const answerPath = join(runDir, 'answer.json');
@@ -451,12 +460,12 @@ export function answerAsk({
   // it must still refuse a second answer naming the SAME askId, never only
   // while answer.json happens to still be sitting there.
   if (existsSync(join(runDir, consumedAnswerName(askId)))) {
-    return { ok: false, red: `answerAsk: askId "${askId}" already answered for run ${runDir}` };
+    return refusal('ask-answered', `answerAsk: askId "${askId}" already answered for run ${runDir}`);
   }
 
   const trimmedReason = typeof reason === 'string' ? reason.trim() : '';
   if (needsReason(decision) && trimmedReason.length === 0) {
-    return { ok: false, red: `answerAsk: askId "${askId}" needs a non-blank reason to ${decision}` };
+    return refusal('ask-reason-needed', `answerAsk: askId "${askId}" needs a non-blank reason to ${decision}`, { decision });
   }
 
   const payload = { askId, decision, answeredAt: nowIso };
@@ -470,7 +479,7 @@ export function answerAsk({
   if (decision === 'accept') {
     const artifact = ask.evidence && typeof ask.evidence === 'object' ? ask.evidence.artifact : undefined;
     if (!isRec(artifact)) {
-      return { ok: false, red: `answerAsk: askId "${askId}" cannot be accepted — ask.json carries no readable artifact (evidence.artifact) to hash for run ${runDir}` };
+      return refusal('ask-nothing-to-accept', `answerAsk: askId "${askId}" cannot be accepted — ask.json carries no readable artifact (evidence.artifact) to hash for run ${runDir}`);
     }
     payload.artifactSha256 = sha256Hex(serializeArtifact(artifact));
   }
@@ -489,7 +498,7 @@ export function answerAsk({
     const why = brokenAnswerWhy(savedRead, askId);
     if (why !== null) {
       const moved = setAsideAnswer(runDir, askId, 'broken');
-      if (!moved.ok) return { ok: false, red: `answerAsk: askId "${askId}" — a broken saved answer (${why}) is in the way — ${moved.red}` };
+      if (!moved.ok) return refusal('answer-not-saved', `answerAsk: askId "${askId}" — a broken saved answer (${why}) is in the way — ${moved.red}`);
       setAside = moved.name;
     }
   }
@@ -497,9 +506,9 @@ export function answerAsk({
     writeFileSync(answerPath, JSON.stringify(payload, null, 2), { flag: 'wx' });
   } catch (err) {
     if (err.code === 'EEXIST') {
-      return { ok: false, red: `answerAsk: askId "${askId}" already answered for run ${runDir}` };
+      return refusal('ask-answered', `answerAsk: askId "${askId}" already answered for run ${runDir}`);
     }
-    return { ok: false, red: `answerAsk: could not write ${answerPath} — ${err.message}` };
+    return refusal('answer-not-saved', `answerAsk: could not write ${answerPath} — ${err.message}`);
   }
   return { ok: true, setAside };
 }

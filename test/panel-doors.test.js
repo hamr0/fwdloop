@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
+import { askRefusalText, refusedSay } from '../src/refusalwords.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(HERE, '..', 'src', 'panel', 'index.html'), 'utf8');
@@ -65,9 +66,9 @@ test('doors: try-again is offered ONLY for not-started (never for doors/starting
 });
 
 test('refusals: every one is a plain sentence — no HTTP status, refusal code, askId or path (M4c-fix walk issue 3)', () => {
-  assert.equal(refusalText({ status: 409, body: { ok: false, refused: 'library', red: 'answerAsk: askId "x" is unknown for run /r' }, text: '' }),
+  assert.equal(refusalText({ status: 409, body: { ok: false, refused: 'library', code: 'ask-closed', say: askRefusalText('ask-closed'), red: 'answerAsk: askId "x" is unknown for run /r' }, text: '' }),
     'This ask is no longer open.');
-  assert.equal(refusalText({ status: 403, body: { refused: 'origin-not-own', red: 'origin-not-own: http://evil.example' }, text: '' }),
+  assert.equal(refusalText({ status: 403, body: { refused: 'origin-not-own', say: refusedSay('origin-not-own'), red: 'origin-not-own: http://evil.example' }, text: '' }),
     'The panel does not recognise this page. Reload it.');
   assert.equal(refusalText({ status: 405, body: null, text: 'method not allowed' }), 'That did not go through. Reload the page to see where this run stands.');
 });
