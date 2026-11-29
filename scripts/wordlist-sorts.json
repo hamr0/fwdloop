@@ -2739,6 +2739,575 @@
    "why": "Job tab / signed-diff note words rendered by the page"
   }
  },
+ "src/launcher.js": {
+  "Not updated. To update later: npm install -g fwdloop@latest": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "no fwdloop folder yet": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "no settings file yet": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "config.json cannot be read": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "no keys file yet": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "the keys file is readable by other users": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "the keys file cannot be read": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "node {} or newer is needed": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "not running": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  " (version {} — stop and start to use {})": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "not installed": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "{}{}{} in all": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "{} need you": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "{} the run list could not be read": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "fwdloop needs node {} or newer; this is node {}. Nothing was changed.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "{} (only you can open it)": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "{} (the keys file, only you can read it)": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "{} set so only you can read it": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "{} (your settings)": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "{}. Install did not touch it.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Already set up. This does not update fwdloop. Pick 6 update for that.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Could not reach npm to check. Try again later.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "You have the newest fwdloop ({}).": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "fwdloop {} is out. You have {}.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Update now? (y/n) ": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "The update did not finish. Run it yourself: npm install -g fwdloop@latest": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Updated to {}. Then pick 3 restart.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Updated to {}. Then run fwdloop restart.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Panel not running.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "{} — opening the page.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "{} — open it in your browser.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Panel already running at {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "It is version {}; this fwdloop is {}. Run fwdloop stop, then fwdloop start, to use {}.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Port {} is taken and not answering. To see what holds it: lsof -i :{}. If it is a stuck fwdloop, end it: kill <pid>": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Every port from {} to {} is taken by something else, so the panel was not started.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "{} is taken, using {}.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Could not start the panel: {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "The panel did not answer within {} seconds. See {}.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Panel started": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Unknown option {} — fwdloop {} takes only --yes. It stops every panel it finds.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "{} open in the panel and will be lost.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "1 draft is": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "{} drafts are": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Runs keep going. Scheduled runs wait until the panel is started again.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Stop the panel? [y/N] ": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Not stopped.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "The panel at {} reported no usable pid, so it was not stopped.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Could not stop the panel at {} (pid {}): {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "The panel at {} (pid {}) stopped.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "The panel at {} (pid {}) did not stop.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "The panel at {} still answers after {} seconds (pid {}).": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "{} panels stopped.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "Panel stopped.": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  },
+  "unknown choice {} — one of: 1, 2, 3, 4, 5, 6, q": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+  }
+ },
+ "src/panel/author.js": {
+  "The draft process ended before it finished (it was stopped from outside). Nothing was signed and nothing was sent. Draft again.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The drafter's plan did not pass the checks. Nothing was signed and nothing was sent. Fix the job and draft again; this draft is kept on disk and is never reused.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "Your answers are saved, but the plan was not drafted again with them (the process did not start). Nothing was signed. Draft again from the card.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The plan drafted with your answers did not pass the checks. Nothing can be signed until a plan is green. Your answers are kept in the card: change it and draft again.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "Write an answer. A question can't be skipped; the plan waits for it.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "An answer is needed here — there is no skip. Type it in the box below and press Send.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "Write the answer on one line. It is added to your job as one guardrail line.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The revised plan did not pass the checks. Nothing can be signed until a plan is green. Your edits are kept: change the card and draft again.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "{}: not enough for one run round at its worst case, {}. Raise Cap $.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "a check dropped": {
+   "cat": "person",
+   "batch": 5,
+   "why": "timeline name of a draft step, rendered on the draft readout"
+  },
+  "a check added": {
+   "cat": "person",
+   "batch": 5,
+   "why": "timeline name of a draft step, rendered on the draft readout"
+  },
+  "drafted again with your answers": {
+   "cat": "person",
+   "batch": 5,
+   "why": "timeline name of a draft step, rendered on the draft readout"
+  },
+  "This draft is {}, not a finished plan, so it cannot be signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The draft has no readable flow name. Nothing was signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "Your settings file (config.json) cannot be read. Fix or remove it, then look again. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "Tick a model in Settings > Providers. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "Pick a model. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "{} is not set up: put its key in your keys file and type its Base URL in Settings > Providers. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "Your settings file (config.json) cannot be read. Fix or remove it, then look again.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "Tick a model in Settings > Providers.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "\"{}\" is not a signed flow that reads, so it cannot be reused. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "No job field changed, so nothing needs drafting. Use Run or Sign & run. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The flows folder this panel serves does not exist.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "startedOverFrom must be the id of an earlier draft (a string).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "A draft is already running. Wait for it, or abandon it, before starting another.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The draft could not be started ({}). {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The plan on disk is not the one you were shown (its hash differs). Nothing was signed. Reload and read the plan again.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "This plan becomes the next run of its workflow by itself; a run name cannot be typed. Nothing was signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The plan could not be read to check its schedule. Nothing was signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The draft did not pass the signing checks. Nothing was signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "{} The flow is signed; start it from \"Run a signed flow\".": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The run did not start.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "A revise takes the card only; a note is not accepted. Edit the card fields and draft again. Nothing was sent.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "A plan is already being drafted. Wait for it.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "A question the plan raised is still open. Answer it first; it is not a revise.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "This draft is {}, so it cannot be revised. Draft again from the card.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "This draft has used its {} revises. Start over: it keeps the fields and gives {} new revises.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The draft process is still finishing. Try again in a moment.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "A draft is already running. Wait for it, or abandon it, before revising.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The revise could not be started ({}). {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "This draft has no question waiting for an answer.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "That is not the question now open. Reload and answer the one shown.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "This page is out of date. Reload it and answer again. Nothing was saved.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "That answer is not one of the choices. Nothing was saved.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "That choice is not offered for this question. Nothing was saved.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "This answer contains an API key. Keys go in Settings only. Nothing was saved.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "That question is about the job line, not one of your ~ rules, so there is nothing to drop. Agree, or type your own words. Nothing was saved.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "An answer is about a job line the card no longer has. Draft again from the card. Nothing was signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "A draft is already running. Wait for it, or abandon it, before answering.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "That question already has an answer.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The answer could not be saved. Nothing was sent.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The plan could not be drafted again ({}). Your answer was not kept; answer again. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "This draft is {}, not a finished plan, so its checks cannot be changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "That is not one of the choices. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "That check is not on the list. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The changed plan could not be saved ({}). Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "This draft is already {}.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The panel cannot tell whether the draft process is still running, so it did not stop anything.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "The draft process did not stop. Nothing was marked abandoned.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  }
+ },
  "src/panel/data.js": {
   "flow: could not resolve \"{}\"": {
    "cat": "person",
@@ -3169,6 +3738,272 @@
    "cat": "person",
    "batch": 5,
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  }
+ },
+ "src/rubricstep.js": {
+  "an object {step, parts}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "the number of the job line this stage serves (an integer, 1 or more)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "an array of {text, class, ...} — one entry per constraint the person put on this line (may be empty)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "\"{}\" is not a field of a part — fields: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "the part, in the person's own words (a non-empty string)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "one of {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "the numbers of the confirmed checks this part carries out (distinct integers, 1 or more)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "the numbers of the line's ~ rules this part carries out (distinct integers, 1 or more)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "only a fact part carries the as-seen example": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "only a shape part carries the fields and the item count of a list of items": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "a non-empty array of web domains the rule is about": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "a non-empty array of section names": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "a non-empty array of words or phrases": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "the label of the input a quote must come from": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "the numbers of the earlier fact lines whose checked quotes the text's numbers come from (distinct integers, 1 or more)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "an integer, 1 or more": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "one shape part per step: the fields of a list of items all go in one": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "a sheet line holds sheet checks: a shape part is not allowed beside them": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft validation red (expected shape): fed to the drafter AND shown as draft refusal reds"
+  },
+  "less than": {
+   "cat": "dev",
+   "why": "word list matched against the person's own rule text to find a bound; code only, never shown"
+  },
+  "fewer than": {
+   "cat": "dev",
+   "why": "word list matched against the person's own rule text to find a bound; code only, never shown"
+  },
+  "at most": {
+   "cat": "dev",
+   "why": "word list matched against the person's own rule text to find a bound; code only, never shown"
+  },
+  "up to": {
+   "cat": "dev",
+   "why": "word list matched against the person's own rule text to find a bound; code only, never shown"
+  },
+  "no more than": {
+   "cat": "dev",
+   "why": "word list matched against the person's own rule text to find a bound; code only, never shown"
+  },
+  "more than": {
+   "cat": "dev",
+   "why": "word list matched against the person's own rule text to find a bound; code only, never shown"
+  },
+  "at least": {
+   "cat": "dev",
+   "why": "word list matched against the person's own rule text to find a bound; code only, never shown"
+  },
+  "no less than": {
+   "cat": "dev",
+   "why": "word list matched against the person's own rule text to find a bound; code only, never shown"
+  },
+  "no fewer than": {
+   "cat": "dev",
+   "why": "word list matched against the person's own rule text to find a bound; code only, never shown"
+  },
+  "the amount is in another currency than the page fact": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / check row words shown on the card and Audit"
+  },
+  "a one-sided or negated time (before, after, not) is not a range code can read": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / check row words shown on the card and Audit"
+  },
+  "a 12-hour time (am or pm) is not read, write it like 06:00": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / check row words shown on the card and Audit"
+  },
+  "more than one time range in the rule": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / check row words shown on the card and Audit"
+  },
+  "no range between two times in the rule": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / check row words shown on the card and Audit"
+  },
+  "a range whose end is not after its start is not read": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / check row words shown on the card and Audit"
+  },
+  "a negated limit (not, except, without) is not read": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / check row words shown on the card and Audit"
+  },
+  "no amount with a currency sign or word in the rule": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / check row words shown on the card and Audit"
+  },
+  "more than one amount in the rule": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / check row words shown on the card and Audit"
+  },
+  "a range whose end is not above its start is not read": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / check row words shown on the card and Audit"
+  },
+  "the rule gives an amount but no direction (under, over, at most, at least, between)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / check row words shown on the card and Audit"
+  },
+  "code reads a limit only for money or time": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / check row words shown on the card and Audit"
+  },
+  "every claim is backed by a quote copied from \"{}\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / check row words shown on the card and Audit"
+  },
+  "line {} writes a note — the note must be there": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / check row words shown on the card and Audit"
+  },
+  "a row points at a check the close does not run: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "list-of-checks mismatch red shown as draft/sign refusal"
+  },
+  "a check in the close has no row: line {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "list-of-checks mismatch red shown as draft/sign refusal"
+  },
+  "The list of checks does not match the signed close ({}). Nothing was signed — draft again.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "list-of-checks mismatch red shown as draft/sign refusal"
+  },
+  "<as the quote writes it>": {
+   "cat": "prompt",
+   "why": "step brief / emit_artifact request text told to the model"
+  },
+  "  Each result ALSO carries these fields (named exactly as written; a field marked optional may be left out when it does not apply):": {
+   "cat": "prompt",
+   "why": "step brief / emit_artifact request text told to the model"
+  },
+  "  One example result: {}": {
+   "cat": "prompt",
+   "why": "step brief / emit_artifact request text told to the model"
+  },
+  "<words copied from the page>": {
+   "cat": "prompt",
+   "why": "step brief / emit_artifact request text told to the model"
+  },
+  "at least {}": {
+   "cat": "prompt",
+   "why": "step brief / emit_artifact request text told to the model"
+  },
+  "at most {}": {
+   "cat": "prompt",
+   "why": "step brief / emit_artifact request text told to the model"
+  },
+  "one item for every one you find": {
+   "cat": "prompt",
+   "why": "step brief / emit_artifact request text told to the model"
+  },
+  "Job line {} is a TEXT line AND a LIST line. Call emit_artifact exactly once with this step's result: {\"text\": \"...\", \"results\": [{...}, {...}]}: \"text\" as for any text line, and \"results\" is the list of items. One object per item: {}.": {
+   "cat": "prompt",
+   "why": "step brief / emit_artifact request text told to the model"
+  },
+  "Job line {} is a LIST line. Call emit_artifact exactly once with this step's result: {\"results\": [{...}, {...}]} — no \"text\", no \"cites\". One object per item: {}.": {
+   "cat": "prompt",
+   "why": "step brief / emit_artifact request text told to the model"
+  },
+  "  Every item has these fields, named exactly as written (a field marked optional may be left out when it does not apply):": {
+   "cat": "prompt",
+   "why": "step brief / emit_artifact request text told to the model"
+  },
+  "  One example item: {}": {
+   "cat": "prompt",
+   "why": "step brief / emit_artifact request text told to the model"
+  },
+  "  Write each value as plain text or a plain number or yes/no (true or false) as the field says, never as a sentence about the value.": {
+   "cat": "prompt",
+   "why": "step brief / emit_artifact request text told to the model"
+  },
+  "the answer": {
+   "cat": "person",
+   "batch": 3,
+   "why": "subject of a shape gap sentence (plainShapeGap) shown as the try error on Audit"
   }
  },
  "src/runner.js": {
