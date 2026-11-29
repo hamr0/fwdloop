@@ -51,3 +51,44 @@ test('lists title/placeholder/aria-label/alt values of 2+ words from html markup
   const got = out.trim().split('\n').map((l) => JSON.parse(l)).map((r) => [r.line, r.kind, r.text]);
   assert.deepEqual(got, [[2, 'html-attr', 'Type a name here'], [2, 'html-attr', 'Name box']]);
 });
+
+test('--check: an unsorted literal fails, a sorted one passes, a stale entry is reported', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'wordlist-'));
+  mkdirSync(join(dir, 'src'));
+  writeFileSync(join(dir, 'src', 'a.js'), "const a = 'hello there';\nconst b = 'second sentence here';\n");
+  const sortsFile = join(dir, 'sorts.json');
+  const run = (sorts) => {
+    writeFileSync(sortsFile, JSON.stringify(sorts));
+    try {
+      return { code: 0, out: execFileSync(process.execPath, [join(process.cwd(), 'scripts/wordlist.mjs'), '--check', '--sorts', sortsFile, 'src'], { cwd: dir, encoding: 'utf8', timeout: 60000 }) };
+    } catch (e) { return { code: e.status, out: e.stdout }; }
+  };
+  // one of two sorted: fails and names the other
+  const one = run({ 'src/a.js': { 'hello there': { cat: 'dev' } } });
+  assert.equal(one.code, 1);
+  assert.match(one.out, /unsorted \(not sorted\) src\/a\.js:2 "second sentence here"/);
+  assert.doesNotMatch(one.out, /hello there/);
+  // a person row with neither owner nor batch is not sorted
+  assert.equal(run({ 'src/a.js': { 'hello there': { cat: 'person' }, 'second sentence here': { cat: 'label' } } }).code, 1);
+  // both sorted: passes
+  const all = run({ 'src/a.js': { 'hello there': { cat: 'person', batch: 4 }, 'second sentence here': { cat: 'label' } } });
+  assert.equal(all.code, 0);
+  // a saved entry no row matches is reported as stale
+  const stale = run({ 'src/a.js': { 'hello there': { cat: 'dev' }, 'second sentence here': { cat: 'dev' }, 'gone text now': { cat: 'dev' } } });
+  assert.equal(stale.code, 1);
+  assert.match(stale.out, /stale src\/a\.js "gone text now"/);
+});
+
+test('--check: rules sort owner-file, description and *_SYSTEM rows with no saved entry', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'wordlist-'));
+  mkdirSync(join(dir, 'src'));
+  writeFileSync(join(dir, 'src', 'reasons.js'), "export const r = { left: 'a person reads this' };\n");
+  writeFileSync(join(dir, 'src', 'x.js'), "const s = { description: 'what the model reads' };\nconst A_SYSTEM = 'You map a job';\n");
+  writeFileSync(join(dir, 'src', 'y.js'), "const t = { title: 'not a rule row' };\n");
+  const sortsFile = join(dir, 'sorts.json');
+  writeFileSync(sortsFile, '{}');
+  let out = '';
+  try { execFileSync(process.execPath, [join(process.cwd(), 'scripts/wordlist.mjs'), '--check', '--sorts', sortsFile, 'src'], { cwd: dir, encoding: 'utf8', timeout: 60000 }); } catch (e) { out = e.stdout; }
+  assert.equal(out.trim().split('\n').filter((l) => l.startsWith('unsorted')).length, 1);
+  assert.match(out, /src\/y\.js:1 "not a rule row"/);
+});

@@ -6,7 +6,9 @@
 // {file, line, kind, text, ctx}. The TypeScript parser skips comments.
 // Usage: node scripts/wordlist.mjs [file-or-folder ...]   (default: the repo's)
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { applyRules, BATCHES, CATS, MIXED_OWNER_FILES, OWNER_FILES } from './wordlist-rules.mjs';
 import ts from 'typescript';
 
 const lineAt = (s, i) => s.slice(0, i).split('\n').length - 1;
@@ -143,9 +145,43 @@ export function wordlist(roots, stats) {
   return out.map(({ file, line, kind, text, ctx }) => ({ file, line, kind, text, ctx }));
 }
 
+// Sort every row: a rule first, then the saved hand-sorted list
+// ({file: {text: {cat, owner?, batch?, why?}}}). Returns what the check prints.
+export function checkRows(rows, sorts) {
+  const unsorted = [];
+  const seen = new Set();
+  const stale = [];
+  for (const r of rows) {
+    seen.add(r.file + '\n' + r.text);
+    if (applyRules(r)) continue;
+    const e = sorts[r.file]?.[r.text];
+    if (!e) { unsorted.push({ ...r, note: 'not sorted' }); continue; }
+    const bad = !CATS.includes(e.cat) ? `unknown cat "${e.cat}"`
+      : e.cat === 'person' && !OWNER_FILES.includes(e.owner) && !MIXED_OWNER_FILES.includes(e.owner) && !BATCHES.includes(e.batch)
+        ? 'person needs an owner file or batch 3-6' : '';
+    if (bad) unsorted.push({ ...r, note: bad });
+  }
+  for (const [file, texts] of Object.entries(sorts)) {
+    for (const text of Object.keys(texts)) if (!seen.has(file + '\n' + text)) stale.push({ file, text });
+  }
+  return { unsorted, stale };
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
-  const roots = args.length ? args : ['src/', 'bin/fwdloop'];
+  const check = args.includes('--check');
+  const si = args.indexOf('--sorts');
+  const sortsPath = si >= 0 ? args[si + 1] : join(dirname(fileURLToPath(import.meta.url)), 'wordlist-sorts.json');
+  const rest = args.filter((a, i) => a !== '--check' && a !== '--sorts' && !(si >= 0 && i === si + 1));
+  const roots = rest.length ? rest : ['src/', 'bin/fwdloop'];
   const rows = wordlist(roots);
-  process.stdout.write(rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
+  if (!check) {
+    process.stdout.write(rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
+  } else {
+    const { unsorted, stale } = checkRows(rows, JSON.parse(readFileSync(sortsPath, 'utf8')));
+    for (const r of unsorted) process.stdout.write(`unsorted (${r.note}) ${r.file}:${r.line} ${JSON.stringify(r.text)}\n`);
+    for (const e of stale) process.stdout.write(`stale ${e.file} ${JSON.stringify(e.text)}\n`);
+    process.stdout.write(`${rows.length} rows, ${unsorted.length} unsorted, ${stale.length} stale\n`);
+    process.exit(unsorted.length || stale.length ? 1 : 0);
+  }
 }
