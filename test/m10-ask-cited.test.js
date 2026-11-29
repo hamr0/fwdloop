@@ -47,10 +47,10 @@ test('readAskEvidence: the old M2 and M3 text shapes still read, and an unknown 
   assert.equal(readAskEvidence({ evidence: { artifact: { text: 'the draft' }, unjudged: [{ step: 's', artifact: { text: 'u' } }] } }).draft.text, 'the draft');
   assert.equal(readAskEvidence({ evidence: { text: 'old' } }).draft.text, 'old');
   const u = readAskEvidence({ evidence: { somethingElse: 1 } });
-  assert.match(u.why, /unrecognised shape: keys \["somethingElse"\]/);
+  assert.equal(u.why, 'no draft on file'); // M21 am5 item 4
   assert.equal(u.results, undefined);
   // an artifact whose "results" is not a list of {quote, values} is not the cited shape
-  assert.match(readAskEvidence({ evidence: { artifact: { results: 'x' } } }).why, /unrecognised shape/);
+  assert.equal(readAskEvidence({ evidence: { artifact: { results: 'x' } } }).why, 'no draft on file');
 });
 
 test('getRunAsks: the ask carries the Result tab\'s line for the cited results (3 rows, proof from the run\'s record), the unjudged cells, and no error line', () => {

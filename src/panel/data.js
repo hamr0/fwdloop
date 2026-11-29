@@ -26,7 +26,7 @@ import {
 // fwd: sha256Hex from src/sha256.js (M21 item 12)
 import { sha256Hex } from '../sha256.js';
 import {
-  COST_UNKNOWN, NO_ROUND_PRICED, NO_PRICED_SPEND, ANSWER_UNREADABLE, OLD_LOCK_SAY,
+  COST_UNKNOWN, NO_ROUND_PRICED, NO_PRICED_SPEND, ANSWER_UNREADABLE, OLD_LOCK_SAY, QUESTION_NOT_KEPT, DRAFT_NOT_KEPT, OLD_ASK_WHY, ASK_STEP_UNKNOWN_WHY,
 } from '../refusalwords.js';
 import { plainPlanCheck, pickPlanRed } from '../plain-checks.js';
 import { compareNatural } from '../natural.js';
@@ -2603,14 +2603,14 @@ function legacyRunAsks(runDir, hasHistoryRow) {
     rows.push({
       askId,
       question: null,
-      questionWhy: 'question not kept (before M4a-1)',
+      questionWhy: QUESTION_NOT_KEPT,
       askedAt: null,
       expiresAt: null,
       status: decisionStatus(parsed.decision) ?? `unrecognised: ${parsed.decision}`,
       reason: typeof parsed.reason === 'string' ? parsed.reason : null,
       answeredAt: typeof parsed.answeredAt === 'string' ? parsed.answeredAt : null,
       archived: false,
-      evidence: { draft: null, unjudged: [], why: 'draft not kept (before M4a-1)' },
+      evidence: { draft: null, unjudged: [], why: DRAFT_NOT_KEPT },
     });
   }
 
@@ -2635,7 +2635,7 @@ function legacyRunAsks(runDir, hasHistoryRow) {
           answeredAt: null,
           archived: false,
           evidence: flattenEvidence(readAskEvidence(askJson)),
-          why: 'pre-M3 ask.json (no askId/expiresAt) — not answerable, shown for visibility only',
+          why: OLD_ASK_WHY,
         });
       } else {
         const expired = askDeadlineState(askJson.expiresAt, Date.now()) === 'past';
@@ -2739,17 +2739,16 @@ function runAsksInOrder(runDir, hasHistoryRow, auditRows, endedExpired = false, 
 export function deriveAskStepInfo(orderedAsks, auditRows, declSteps) {
   const pausedRows = auditRows.filter((r) => r.verdict === 'paused');
   if (pausedRows.length !== orderedAsks.length) {
-    const why = `ask count (${orderedAsks.length}) does not match this run's own "paused" audit rows (${pausedRows.length}) — step/line not determinable without guessing`;
-    return orderedAsks.map(() => ({ step: null, line: null, why }));
+    return orderedAsks.map(() => ({ step: null, line: null, why: ASK_STEP_UNKNOWN_WHY }));
   }
   return orderedAsks.map((ask, i) => {
     const stepEmits = typeof pausedRows[i].step === 'string' ? pausedRows[i].step : null;
     if (stepEmits === null) {
-      return { step: null, line: null, why: 'this ask\'s paused audit row names no step' };
+      return { step: null, line: null, why: ASK_STEP_UNKNOWN_WHY };
     }
     const declStep = Array.isArray(declSteps) ? declSteps.find((s) => s.emits === stepEmits) : undefined;
     if (!declStep || typeof declStep.fromLine !== 'number') {
-      return { step: stepEmits, line: null, why: 'no declared step with a numbered line matches this ask\'s own step' };
+      return { step: stepEmits, line: null, why: ASK_STEP_UNKNOWN_WHY };
     }
     return { step: stepEmits, line: declStep.fromLine, why: null };
   });

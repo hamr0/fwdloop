@@ -235,8 +235,9 @@ test('amendment 1 (b): a reopen is recorded in the run\'s audit book (who, when,
   assert.equal(row.usd, 0);
   assert.equal(row.spendComplete, true);
   assert.equal(row.model, null);
-  assert.match(row.gap, /human via panel/);
-  assert.ok(row.gap.includes(run.askId) && row.gap.includes(prev) && row.gap.includes(ok.json().expiresAt), row.gap);
+  // M21 am5 item 4: the line a NEW reopen writes is in the signed words (who is the reopen record's `by`, asserted above)
+  assert.match(row.gap, /^reopened by you at \d\d\/\d\d \d\d:\d\d; deadline \d\d\/\d\d \d\d:\d\d -> \d\d\/\d\d \d\d:\d\d$/);
+  assert.notEqual(prev, ok.json().expiresAt, 'a new deadline');
   assert.equal(Number.isNaN(Date.parse(row.at)), false);
   assert.equal(after1.reduce((a, r) => a + r.usd, 0), sumBefore, 'a cost-0 row leaves the book total unchanged');
   const aud = await rq(port, { url: `/api/runs/${run.flow}/${run.runId}/audit`, headers: own });

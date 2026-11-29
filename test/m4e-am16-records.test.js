@@ -201,7 +201,7 @@ test('C11 {"at":"last tuesday"} stops cleanly with full records', async () => {
   assert.equal(r.outcome, 'stopped', r.red);
   const rows = readAudit(w.runDir).filter((x) => /^stop/.test(x.verdict));
   assert.deepEqual(rows.map((x) => x.verdict), ['stop-asked', 'stopped']);
-  assert.match(rows[0].gap, /^stop asked \(you\) at \d{4}-\d\d-\d\dT/, rows[0].gap);
+  assert.match(rows[0].gap, /^stop asked by you at \d\d\/\d\d \d\d:\d\d$/, rows[0].gap);
   assert.ok(!Number.isNaN(Date.parse(rows[0].at)), `row time ${rows[0].at}`);
   assert.equal(readHaltRecord(w.runDir).ok, true);
   assert.equal(lastHist(w).outcome, 'stopped');

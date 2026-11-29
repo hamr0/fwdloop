@@ -11,6 +11,10 @@ import { sha256Hex } from './sha256.js';
 
 import { appendAudit, consumedAnswerName, readSavedAnswer } from './books.js';
 import { readFileInside, resolveInside, readdirInside } from './inside.js';
+import {
+  NO_DRAFT_WHY, DRAFT_NOT_KEPT, reopenedGapText,
+} from './refusalwords.js';
+import { shortStamp } from './summary-words.js';
 
 /**
  * M4c amendment 3: the ONE rule for "was this answer saved in time" — the
@@ -100,7 +104,7 @@ export function readAskEvidence(ask) {
     return {
       draft: null,
       unjudged: [],
-      why: 'this ask was parked before evidence was recorded (pre-F45 finding 2)',
+      why: NO_DRAFT_WHY,
     };
   }
 
@@ -108,7 +112,7 @@ export function readAskEvidence(ask) {
     return {
       draft: null,
       unjudged: [],
-      why: `ask.json "evidence" is neither an object nor absent — unrecognised shape: ${typeof evidence}`,
+      why: NO_DRAFT_WHY,
     };
   }
 
@@ -166,7 +170,7 @@ export function readAskEvidence(ask) {
       draft: null,
       unjudged: readUnjudged(),
       claims: evidence.artifact,
-      why: `ask.json "evidence" has neither ".artifact.text" (M3) nor ".text" (M2) — unrecognised shape: keys ${JSON.stringify(Object.keys(evidence))}`,
+      why: NO_DRAFT_WHY,
     };
   }
 
@@ -175,7 +179,7 @@ export function readAskEvidence(ask) {
   return {
     draft: null,
     unjudged: [],
-    why: `ask.json "evidence" has neither ".artifact.text" (M3) nor ".text" (M2) — unrecognised shape: keys ${JSON.stringify(Object.keys(evidence))}`,
+    why: NO_DRAFT_WHY,
   };
 }
 
@@ -390,7 +394,7 @@ export function reopenAsk({
   // through the one audit writer; a pure note (cost 0, no model), shaped like the stale-answer row.
   appendAudit(runDir, {
     step: 'ask', attempt: raw.attempt ?? null, class: null, verdict: 'ask-reopened',
-    gap: `reopened by ${by} at ${nowIso} (ask ${askId}); deadline ${ask.expiresAt} -> ${expiresAt}`,
+    gap: reopenedGapText(shortStamp(nowIso), shortStamp(ask.expiresAt), shortStamp(expiresAt)),
     usd: 0, spendComplete: true, wallMs: 0, model: null, modelMatch: null, strike: false, at: nowIso, tokens: null, tools: null, refused: [],
   });
   return {
@@ -656,9 +660,9 @@ export function listArchivedAsks(runDir) {
   const asksDirResolved = resolveInside(runDir, 'asks');
   if (!asksDirResolved.ok) {
     if (asksDirResolved.missing) {
-      return { archived: false, why: 'draft not kept (before M4a-1)' };
+      return { archived: false, why: DRAFT_NOT_KEPT };
     }
-    return { archived: false, why: `listArchivedAsks: ${asksDirResolved.red}` };
+    return { archived: false, why: NO_DRAFT_WHY };
   }
 
   const entries = readdirInside(runDir, 'asks');
@@ -667,19 +671,15 @@ export function listArchivedAsks(runDir) {
   for (const entry of entries.sort()) {
     if (!entry.endsWith('.json')) continue; // eslint-disable-line no-continue
     const askId = entry.slice(0, -'.json'.length);
-    const archivePath = join(runDir, 'asks', entry);
     const archived = readArchivedAsk(runDir, entry);
     let ask;
     if (!archived.ok && archived.code === 'unreadable') {
-      const archiveRead = archived.read;
       asks.push({
         askId, question: undefined, askedAt: undefined, expiresAt: undefined,
         evidence: {
           draft: null,
           unjudged: [],
-          why: archiveRead.missing
-            ? `${archivePath} is missing`
-            : `${archivePath} — ${archiveRead.red}`,
+          why: NO_DRAFT_WHY,
         },
         answer: { status: 'open' },
       });
@@ -688,7 +688,7 @@ export function listArchivedAsks(runDir) {
     if (!archived.ok) {
       asks.push({
         askId, question: undefined, askedAt: undefined, expiresAt: undefined,
-        evidence: { draft: null, unjudged: [], why: `${archivePath} is not valid JSON — ${archived.message}` },
+        evidence: { draft: null, unjudged: [], why: NO_DRAFT_WHY },
         answer: { status: 'open' },
       });
       continue; // eslint-disable-line no-continue

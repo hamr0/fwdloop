@@ -111,7 +111,7 @@ test('readAskEvidence: no "evidence" key at all (pre-F45 legacy park) — real a
   assert.equal(draft, null);
   assert.deepEqual(unjudged, []);
   assert.equal(typeof why, 'string');
-  assert.match(why, /pre-F45/);
+  assert.equal(why, 'no draft on file'); // M21 am5 item 4: one sentence for evidence that cannot be read
 });
 
 test('readAskEvidence: an unrecognised evidence shape is a named "why", never a crash, never an invented value', () => {
@@ -119,7 +119,7 @@ test('readAskEvidence: an unrecognised evidence shape is a named "why", never a 
   assert.equal(draft, null);
   assert.deepEqual(unjudged, []);
   assert.equal(typeof why, 'string');
-  assert.match(why, /unrecognised shape/);
+  assert.equal(why, 'no draft on file');
 });
 
 test('readAskEvidence: evidence.unjudged with a malformed entry drops that entry rather than showing a blank row, and never crashes', () => {

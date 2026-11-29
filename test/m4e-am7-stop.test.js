@@ -76,7 +76,7 @@ test('am7 (e) between tries: a Stop that lands during try 1 of a retrying step e
   assert.equal(calls.filter((c) => c === 'resume-summary').length, 1, 'try 2 never called the model');
   const rows = stopRows(w.runDir);
   assert.deepEqual(rows.map((x) => x.verdict), ['stop-asked', 'stopped']);
-  assert.match(rows[0].gap, /^stop asked \(you\) at \d{4}-\d\d-\d\dT/);
+  assert.match(rows[0].gap, /^stop asked by you at \d\d\/\d\d \d\d:\d\d$/);
   assert.equal(rows[1].gap, 'stopped after turn 2 of try 1 of step 3');
   assert.equal(existsSync(path.join(w.runDir, STOP_FILE)), false, 'the request is consumed, never left');
   const hist = readHistory(w.flowDir).at(-1);
@@ -191,22 +191,22 @@ test('am7 (e) a Stop at a step boundary now leaves rows too: "stopped after step
   const gated = async (ctx, ...rest) => { const out = await fn(ctx, ...rest); seen += 1; if (seen === 2) requestStop(w.runDir); return out; };
   const r = await runFlow({ ...args(w, gated), sources: w.sources });
   assert.equal(r.outcome, 'stopped', r.red);
-  assert.deepEqual(stopRows(w.runDir).map((x) => x.gap.replace(/ at .*/, '')), ['stop asked (you)', 'stopped after step 2']);
+  assert.deepEqual(stopRows(w.runDir).map((x) => x.gap.replace(/ at .*/, '')), ['stop asked by you', 'stopped after step 2']);
 });
 
-test('am7 (e) not honoured: a Stop during the try that ends the step red (struck-out, as in hamr\'s walk) leaves "stop asked" and "not honoured: the run ended (struck-out) first"', async () => {
+test('am7 (e) not honoured: a Stop during the try that ends the step red (struck-out, as in hamr\'s walk) leaves "stop asked" and "not honoured: the run had already ended"', async () => {
   const w = mk('nh');
   const { fn } = fake({ plan: () => 'red', onCall: (n) => { if (n === 3) requestStop(w.runDir); } });
   const r = await runFlow({ ...args(w, fn), sources: w.sources });
   assert.equal(r.outcome, 'struck-out', r.red);
   const rows = stopRows(w.runDir);
   assert.deepEqual(rows.map((x) => x.verdict), ['stop-asked', 'stop-not-honoured']);
-  assert.equal(rows[1].gap, 'not honoured: the run ended (struck-out) first');
+  assert.equal(rows[1].gap, 'not honoured: the run had already ended');
   assert.equal(existsSync(path.join(w.runDir, STOP_FILE)), false);
   assert.ok(Math.abs(readHistory(w.flowDir).at(-1).spentUsd - auditSum(w.runDir)) < 1e-9, 'books balance');
 });
 
-test('am7 (e) amendment 13 replaced "(paused)": a Stop as the run parks stops it at the ask; a Stop that lands as the run COMPLETES still leaves "not honoured: the run ended (complete) first"', async () => {
+test('am7 (e) amendment 13 replaced "(paused)": a Stop as the run parks stops it at the ask; a Stop that lands as the run COMPLETES still leaves "not honoured: the run had already ended"', async () => {
   const w = mk('np');
   const { fn } = fake();
   const parkAndStop = async () => { requestStop(w.runDir); return { decision: 'park' }; };
@@ -220,7 +220,7 @@ test('am7 (e) amendment 13 replaced "(paused)": a Stop as the run parks stops it
   const send = async (...a) => { requestStop(w.runDir); return sendViaPrimitive(...a); };
   const done = await resumeRun(args(w, fn, { sendStep: send }));
   assert.equal(done.outcome, 'complete', done.red);
-  assert.equal(stopRows(w.runDir).at(-1).gap, 'not honoured: the run ended (complete) first');
+  assert.equal(stopRows(w.runDir).at(-1).gap, 'not honoured: the run had already ended');
   assert.equal(stopRows(w.runDir).length, 4, 'two Stops, two rows each');
 });
 

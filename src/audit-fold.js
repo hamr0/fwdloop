@@ -40,6 +40,8 @@ function checkDecision(checks) {
   return failed.length === 0 ? `✓ all ${checks.length} passed` : `✗ ${failed.map((c) => `#${c.n}`).join(' ')} failed`;
 }
 
+const ASK_EXPIRED_WORDS = 'the ask expired';
+
 /** What the human did, in the signed words, from the ask step's own audit row; `null` for a row that is not an answer. @param {any} r */
 export function humanWords(r) {
   if (r.verdict === 'paused') return 'paused for you';
@@ -47,8 +49,8 @@ export function humanWords(r) {
   if (r.verdict === 'red') return `you said redo: "${r.gap ?? ''}"`;
   if (r.verdict === 'stopped') return 'you cancelled';
   if (r.verdict === 'refused') return String(r.gap ?? 'refused');
-  if (r.verdict === 'ask-timeout') return 'the ask timed out';
-  if (r.verdict === 'ask-expired') return 'the ask expired';
+  if (r.verdict === 'ask-timeout') return ASK_EXPIRED_WORDS; // M21 am5 item 4: one word for nobody answering
+  if (r.verdict === 'ask-expired') return ASK_EXPIRED_WORDS;
   return null;
 }
 

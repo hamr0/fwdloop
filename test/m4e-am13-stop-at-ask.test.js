@@ -84,7 +84,7 @@ const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 function assertStoppedAtAsk(w, label) {
   const rows = stopRows(w.runDir);
   assert.deepEqual(rows.map((x) => x.verdict), ['stop-asked', 'stopped'], `${label}: rows ${JSON.stringify(rows.map((x) => x.gap))}`);
-  assert.match(rows[0].gap, /^stop asked \(you\) at \d{4}-\d\d-\d\dT/, label);
+  assert.match(rows[0].gap, /^stop asked by you at \d\d\/\d\d \d\d:\d\d$/, label);
   assert.equal(rows[1].gap, AT_ASK, label);
   assert.equal(existsSync(path.join(w.runDir, 'ask.json')), false, `${label}: no ask.json left waiting`);
   assert.equal(existsSync(path.join(w.runDir, STOP_FILE)), false, `${label}: the request is consumed`);
@@ -372,7 +372,7 @@ test('am13 (h) a Stop whose time is missing (`at` null) still stops AT the ask (
   }
 });
 
-test('am13 (g) not honoured stays for a run that COMPLETES first: a Stop landing as the signed send closes leaves "not honoured: the run ended (complete) first"', async () => {
+test('am13 (g) not honoured stays for a run that COMPLETES first: a Stop landing as the signed send closes leaves "not honoured: the run had already ended"', async () => {
   const w = await parked('g1');
   assert.equal(answerAsk({ runDir: w.runDir, askId: w.ask.askId, decision: 'accept' }).ok, true);
   const send = async (...a) => { requestStop(w.runDir); return sendViaPrimitive(...a); };
@@ -380,7 +380,7 @@ test('am13 (g) not honoured stays for a run that COMPLETES first: a Stop landing
   assert.equal(done.outcome, 'complete', done.red);
   const rows = stopRows(w.runDir);
   assert.deepEqual(rows.map((x) => x.verdict), ['stop-asked', 'stop-not-honoured']);
-  assert.equal(rows[1].gap, 'not honoured: the run ended (complete) first');
+  assert.equal(rows[1].gap, 'not honoured: the run had already ended');
 });
 
 test('am13 (g) not honoured stays for a run that HALTS first: a Stop during the try that strikes the step out leaves "(struck-out)"', async () => {
@@ -390,7 +390,7 @@ test('am13 (g) not honoured stays for a run that HALTS first: a Stop during the 
   assert.equal(r.outcome, 'struck-out', r.red);
   const rows = stopRows(w.runDir);
   assert.deepEqual(rows.map((x) => x.verdict), ['stop-asked', 'stop-not-honoured']);
-  assert.equal(rows[1].gap, 'not honoured: the run ended (struck-out) first');
+  assert.equal(rows[1].gap, 'not honoured: the run had already ended');
 });
 
 test('am13 control: a run with no Stop parks as before — ask written, no stop rows, the paused row present', async () => {

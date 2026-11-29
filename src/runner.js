@@ -35,8 +35,9 @@
 // many words — worth hamr's ruling if it reads differently.
 // ---------------------------------------------------------------------------
 
+import { shortStamp } from './summary-words.js';
 import {
-  SPEND_RECORD_UNREADABLE, capAboveSpentText, askRefusalText, stoppedAtAskText,
+  SPEND_RECORD_UNREADABLE, capAboveSpentText, askRefusalText, stoppedAtAskText, stopAskedGapText, STOP_NOT_HONOURED_GAP,
 } from './refusalwords.js';
 import {
   accessSync, closeSync, constants as fsConstants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync,
@@ -182,13 +183,12 @@ export function stopPending(runDir) {
  * @param {object} o
  * @param {string} o.runDir
  * @param {() => string} o.now
- * @param {string} o.outcome how the run ended (the words of the not-honoured row)
  * Every row names the step it is about (the audit groups by it): the stop's own `step` (the step its words name; null = none, e.g.
  * "stopped before step 1"), else its book's step; with no stop, the step the run ended on (the last row that names one).
  * @param {{where:string, step?:string|null, book?:Record<string, any>}|null} [o.stop]
  */
 function settleStop({
-  runDir, now, outcome, stop = null,
+  runDir, now, stop = null,
 }) {
   const req = readStopRequest(runDir, now);
   if (!req && !stop) return;
@@ -198,14 +198,14 @@ function settleStop({
     step, attempt: null, class: null, usd: 0, spendComplete: true, wallMs: 0, model: null, modelMatch: null, strike: false, tokens: null, tools: null, refused: [],
   };
   appendAudit(runDir, {
-    ...note, verdict: 'stop-asked', gap: `stop asked (you) at ${req?.at ?? 'an unrecorded time'}`, at: req?.at ?? now(),
+    ...note, verdict: 'stop-asked', gap: stopAskedGapText((req?.at ? shortStamp(req.at) : '') || 'an unrecorded time'), at: req?.at ?? now(),
   });
   appendAudit(runDir, stop
     ? {
       ...note, ...stop.book, step, verdict: 'stopped', gap: stop.where, at: now(),
     }
     : {
-      ...note, verdict: 'stop-not-honoured', gap: `not honoured: the run ended (${outcome}) first`, at: now(),
+      ...note, verdict: 'stop-not-honoured', gap: STOP_NOT_HONOURED_GAP, at: now(),
     });
   clearStop(runDir);
 }
@@ -2225,7 +2225,7 @@ async function foldFromStep({
     writeLog(runDir, {
       runId, outcome: 'complete', attempts: attemptsLog, artifacts,
     });
-    settleStop({ runDir, now, outcome: 'complete' });
+    settleStop({ runDir, now });
   } finally {
     // Amendment 16 C6/C7: the history end row is written last, and always.
     appendHistory(flowDir, {
@@ -3045,7 +3045,7 @@ export async function continueRun({
 
     // Consume-once BEFORE acting (the answer's own rule, F44): the rename is a one-winner gate on top of the lock.
     renameSync(join(runDir, HALT_FILE), join(runDir, nextHaltConsumedName(runDir)));
-    settleStop({ runDir, now, outcome: halt.outcome ?? 'halted' }); // a request left over from before the halt is not this continue's
+    settleStop({ runDir, now }); // a request left over from before the halt is not this continue's
     recordPid(runDir, 'continue', now());
 
     const spent = { value: audit.total };
@@ -3327,7 +3327,7 @@ function haltRun({
           ...(Number.isInteger(resumeAt.redone) ? { redone: resumeAt.redone } : {}),
         }, null, 2)}\n`, { flag: 'wx' });
       }
-      settleStop({ runDir, now, outcome, stop }); // amendment 7 item 8: every Stop leaves its rows
+      settleStop({ runDir, now, stop }); // amendment 7 item 8: every Stop leaves its rows
     }
   } finally {
     // The history end row is the LAST write and is always written (amendment 16 C7): a reader that sees it finds the run settled, and a

@@ -42,7 +42,7 @@ test('readAskEvidence: the claim boxes of a sheet step are handed on (claims), t
   assert.equal(e.unjudged.length, 1);
   assert.equal(e.unjudged[0].emits, 'aging_report');
   assert.match(e.unjudged[0].text, /^Aging report read: 8 open invoices/);
-  assert.match(e.why, /unrecognised shape/);
+  assert.equal(e.why, 'no draft on file'); // M21 am5 item 4
   assert.equal(readAskEvidence({ evidence: { somethingElse: 1 } }).claims, undefined, 'a shape with no artifact carries no claims');
   assert.equal(readAskEvidence({ evidence: { artifact: { text: 'x' } } }).claims, undefined, 'the M3 text shape carries no claims');
 });
@@ -71,7 +71,7 @@ test('getRunAsks: claims that match no sheet step keep the old why (never a gues
   }
   const ev = getRunAsks({ root, flow: 'm10b-aging', runId: 'run-1', catalogue: CAT }).asks[0].evidence;
   assert.equal(ev.sheet, undefined);
-  assert.match(ev.why, /unrecognised shape/);
+  assert.equal(ev.why, 'no draft on file');
 });
 
 // ---- the page, in a real browser at 1280, 390 and 320 ---------------------------------------------------------------------------------------------

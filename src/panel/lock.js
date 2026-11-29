@@ -5,6 +5,8 @@ import { realpathSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { isInside } from '../inside.js';
 import { appendAudit } from '../books.js';
+import { lockRemovedGapText } from '../refusalwords.js';
+import { shortStamp } from '../summary-words.js';
 import { readResumeLock } from '../liveness.js';
 
 /**
@@ -36,7 +38,7 @@ export function removeOldLock({ root, runDir, nowIso = new Date().toISOString() 
   }
   appendAudit(runDir, {
     step: 'ask', attempt: null, class: null, verdict: 'lock-removed',
-    gap: `removed by human via panel at ${nowIso}`,
+    gap: lockRemovedGapText(shortStamp(nowIso)),
     usd: 0, spendComplete: true, wallMs: 0, model: null, modelMatch: null, strike: false, at: nowIso, tokens: null, tools: null, refused: [],
   });
   return { ok: true, at: nowIso };

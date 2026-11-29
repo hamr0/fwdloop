@@ -143,3 +143,19 @@ export const refusedSay = (name) => (Object.prototype.hasOwnProperty.call(REFUSE
 
 /** A run stopped by the person at its Ask: the red the run ends with (the recorded `where`, `stopped at the ask of step N`, is the ledger's own). @param {number} step the 1-based step */
 export const stoppedAtAskText = (step) => `stopped by you at the ask of step ${step}`;
+
+// M21 am5 item 4: the words shown for an Ask. The old-ask and evidence words (Ask tab), and the Audit gap lines NEW runs write (a stored row is never reworded).
+export const QUESTION_NOT_KEPT = 'question not kept';
+export const DRAFT_NOT_KEPT = 'draft not kept';
+/** Evidence of an ask that cannot be read: one sentence for every cause (the cause goes to the developer, never here). */
+export const NO_DRAFT_WHY = 'no draft on file';
+export const OLD_ASK_WHY = 'an old ask that can no longer be answered; shown for the record';
+export const ASK_STEP_UNKNOWN_WHY = 'The step for this ask could not be told.';
+// The Audit gap lines. The caller passes each time already written `MM/DD HH:MM` (`shortStamp`, src/summary-words.js).
+/** @param {string} at @param {string} was @param {string} now */
+export const reopenedGapText = (at, was, now) => `reopened by you at ${at}; deadline ${was} -> ${now}`;
+/** @param {string} at */
+export const lockRemovedGapText = (at) => `removed by you at ${at}`;
+/** @param {string} at */
+export const stopAskedGapText = (at) => `stop asked by you at ${at}`;
+export const STOP_NOT_HONOURED_GAP = 'not honoured: the run had already ended';

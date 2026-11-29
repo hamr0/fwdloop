@@ -1533,7 +1533,7 @@ describe('listStops (M4a-1: every stop across every flow)', () => {
     assert.equal(row.open, false);
     assert.equal(row.timeLeftMs, null);
     assert.equal(row.evidence.draft, null);
-    assert.match(row.evidence.why, /draft not kept \(before M4a-1\)/);
+    assert.equal(row.evidence.why, 'draft not kept'); // M21 am5 item 4
     // negative: the question is not invented from the still-on-disk
     // ask.json either — the brief's consumed-answer shape names only
     // askId/decision/reason/answeredAt.
@@ -1544,7 +1544,7 @@ describe('listStops (M4a-1: every stop across every flow)', () => {
     const row = rows.find((r) => r.flow === FLOW && r.runId === 'run-legacy');
     assert.ok(row);
     assert.equal(row.status, 'unanswered');
-    assert.match(row.why, /pre-M3/);
+    assert.equal(row.why, 'an old ask that can no longer be answered; shown for the record');
   });
 
   test('an M3-shape ask surfaces its unjudged artifact, with both its goal ("step") and its real id ("emits")', () => {
@@ -1670,7 +1670,7 @@ describe('getRunAsks (M4a-1: the Ask tab)', () => {
     const ask = result.asks[0];
     assert.equal(ask.archived, false);
     assert.equal(ask.evidence.draft, null);
-    assert.match(ask.evidence.why, /draft not kept \(before M4a-1\)/);
+    assert.equal(ask.evidence.why, 'draft not kept');
     assert.equal(ask.question, null);
   });
 
@@ -1735,7 +1735,7 @@ describe('getRunAsks (M4a-1: the Ask tab)', () => {
     const result = getRunAsks({ root: ROOT, flow: FLOW, runId: 'run-ask-steps' });
     assert.equal(result.asks[0].stepName, 'resume-text');
     assert.equal(result.asks[0].stepLine, null);
-    assert.match(result.asks[0].stepWhy, /no declared step/);
+    assert.equal(result.asks[0].stepWhy, 'The step for this ask could not be told.');
   });
 
   test('review #3: ask/paused-row count mismatch refuses to guess a step — null + a stated why, for every ask', () => {
@@ -1745,7 +1745,7 @@ describe('getRunAsks (M4a-1: the Ask tab)', () => {
     assert.equal(result.asks.length, 1);
     assert.equal(result.asks[0].stepName, null);
     assert.equal(result.asks[0].stepLine, null);
-    assert.match(result.asks[0].stepWhy, /does not match/);
+    assert.equal(result.asks[0].stepWhy, 'The step for this ask could not be told.');
   });
 
   test('PROOF (review #3 can fail): deriveAskStepInfo pairs by POSITION, not by re-reading the CURRENT ask.json — reverting to "always use the first paused row" would misname the second ask', () => {
