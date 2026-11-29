@@ -5072,3 +5072,29 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 **Done when:** a test through each real owner and door fails on today's code for every changed sentence and passes on the build; the item 6 sentences are asserted unchanged; the item 14 snapshot diff against the after-am4 snapshot holds only these sentences (expected: the readout `(wait …)` in `get`); stored Audit rows are byte-identical; the full suite and typecheck are green.
 
 **Must fail when:** a signed sentence in item 6 changes; a stored Audit row's text changes; the page or the resumer still decides by a sentence's words; a recorded outcome or verdict code changes; a key outside the expected kinds differs.
+
+
+**M21 amendment 6 — SIGNED by hamr 2026-11-29 ("sign m21 am6"), the text exactly as shown (.claude/scratch/m21-scan/m21-am6-sign.md, sha256 1ba92b8a10da…).**
+
+**M21 amendment 6 — a mechanical word list, and a survey for every rule written twice (DRAFT, not signed).**
+
+**Why:** hamr 2026-11-29 asked fwd, through the `loop` session, to do the same cleanup bareloop is doing on its branch fix/plain-source-refusals; hamr's word 2026-11-29 (not a signature): "A", all of it in M21, in batches. bareloop's lesson: a builder reading code to find leftover sentences missed some three times, so the list must come from a script. A $0 check on HEAD ea83cfeb: the import-loop guard (test/m20-import-loops.test.js, M20 am3b item 14) reads only `import … from` and `export … from`, and misses the 61 `import('./…')` type imports in src/ and bin/. fwd uses its own facts; bareloop's findings are not copied.
+
+1. **A mechanical word list, before batch 3.** A script lists every string and template literal with two or more words in src/ and bin/, with its file and line. Each one is sorted as one of: person-facing (owned by an item 1 owner), model prompt, developer error, UI label, tool description, or stored record. A literal nobody sorted fails the run. Batches 3 to 6 are drafted from this list, not from reading code. The item 1 guard test reads every src/ and bin/ file and is proven to fail on a planted sentence.
+2. **Import loops see type imports.** The item 14 guard of M20 am3b also follows `import('./…')` type imports, and counts each group of files that reach each other once. A new loop it finds is listed with its reason or broken in batch 8.
+3. **A read-only survey ($0, nothing under src/, bin/ or test/ changes),** pre-registered in docs/logs/FINDINGS.md. It lists, from fwd's own code:
+   - near-identical function bodies (names made neutral, then compared);
+   - helpers written by hand more than once: readers of append-only .jsonl files (what each does with a bad line), money formatting (how many decimals), safe file writes (file mode, what happens to the temp file), "is this path inside that folder" (beyond item 10), git calls and their time limits, duration formatting, and reading the clock;
+   - places that read a record their own way instead of through its owner.
+   For each copy it says whether it behaves the same as the others. A survey claim about money is checked against real runs on hamr's flows root before it is listed; no item in this amendment changes a cost.
+4. **One rule per job, signed before it is built.** From the survey, hamr signs one list (batch 7): for each job, the one owner, and where copies behave differently, the one rule kept, the safest. A copy whose behaviour would change on a screen or in a file is named on that list. Nothing from the survey is built before that list is signed.
+5. **Order.** Item 1 runs before batch 3. Then batches 3 to 6 as am2 item 1. Then item 2, then item 3, then batch 7 (item 4) is signed, then built as batch 8. Then the practice walk, hamr's walk, self-review, branch review and release, as am2 item 1.
+6. **Nothing else changes.** Items 1-14 and am2-am5 stay as signed. The item 14 snapshot diff after batch 8 is exactly what the batch 7 list names.
+
+**Done when:** the word list has no unsorted literal; the item 1 guard fails on a planted sentence in any src/ or bin/ file and passes on the build; the import-loop guard fails on a planted type-import loop; the survey is in FINDINGS with every copy marked same or different; every batch 8 owner has a test that fails on today's code; the snapshot diff after batch 8 is exactly the batch 7 list; the full suite and typecheck are green.
+
+**Must fail when:** a two-word literal in src/ or bin/ is unsorted; a person-facing sentence sits outside an owner; a type-import loop is not seen; survey code is built before batch 7 is signed; a cost changes; a screen word, file or record changes that batch 7 does not name; a new run-folder or draft file is added.
+
+**Out of scope:** copying bareloop's findings or code before its release tag (we compare after both ship); run-folder JSON clean-up (its own parked module); model prompts; new features or screens.
+
+**Cap:** $0 (word list, guards, survey and build); walks as in the M21 scope's Cap.
