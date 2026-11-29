@@ -1793,6 +1793,720 @@
    "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
   }
  },
+ "src/drafter.js": {
+  "use the guardrail's ceiling for the whole output": {
+   "cat": "dev",
+   "why": "exported constant, referenced only by test/drafter-ceiling-rule.test.js; no render path in src"
+  },
+  "You may add \"questions\" to this reply. Ask only about a job line named in the refusals above, and only if that line cannot be drafted without the answer": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "(an undefined size, format, destination, or what \"done\" means). Each question is {line, question}: \"line\" is the number of the job line it is about.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "If the refusals can be fixed without asking, fix them and leave \"questions\" out. Never ask about a trigger, cap, ask position or TTL, allow-list or send target (signed, not yours).": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "Still emit the complete corrected declaration.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "questions is not a list": {
+   "cat": "record",
+   "why": "dropped-question reason / try outcome kept in the draft log.json, never rendered"
+  },
+  "no line": {
+   "cat": "record",
+   "why": "dropped-question reason / try outcome kept in the draft log.json, never rendered"
+  },
+  "line {} is not a line try 2's checks failed on": {
+   "cat": "record",
+   "why": "dropped-question reason / try outcome kept in the draft log.json, never rendered"
+  },
+  "blank question": {
+   "cat": "record",
+   "why": "dropped-question reason / try outcome kept in the draft log.json, never rendered"
+  },
+  "third question": {
+   "cat": "record",
+   "why": "dropped-question reason / try outcome kept in the draft log.json, never rendered"
+  },
+  " [SIGNED ASK — a human stop]": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  " [no guardrail]": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- A step whose line has a \"green\" guardrail must list the CSV input's role in its reads (for example reads: [\"aging\"]), because only an input with cells can be checked against its sheet; a text output of an earlier step has no cells. A green step that reads only other steps is refused.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "{} CSV inputs in this job: {}. close.columns = [{source, column}] names the exact column(s) of the CSV header that the step's values come from. Where the Inputs list says a line \"is column 'X'\", that line's step must name that column. A step that has close.sheet is not held to close.columns by a word that merely matches a header (such as a bucket name); but when a line carries a rule \"use the column 'X' for ...\", at least one of that line's close.sheet checks must use that column. Leave close.columns out when the line names no column.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "{} This job signs no CSV input, so a guardrail that needs a sheet check cannot be classed green here: class it \"hitl\".": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- A document input ({}) is never listed in reads. A step that needs the document is granted \"read\" (\"readDocx\" for a .docx) and reads it by its role through that tool; its reads stay empty or hold only earlier outputs.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- Use compress when a step only needs what a function IS (its signature and doc) rather than how it works: it returns the head without the body, far cheaper than reading the file. Code only.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- Use stash to park a bulky intermediate result under an id instead of carrying it from step to step; it lasts this run only and each parked item has a size limit.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- Use peek to look at the start and end of something parked with stash without loading all of it.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "You are the fwdloop drafter. Answer ONLY by calling {} — never plain text. You author steps only.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "Primitive menu (a grant list; a verb not listed does not exist):": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "When to use them:": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- Steps share one artifact space. Each step: primitives (verbs it needs, [] if none), reads (artifact ids emitted by an EARLIER step, or the role of a CSV input listed under Inputs), emits (ONE new unique artifact id), fromLine (the ONE job line it serves), close. The machine fills each step's goal with that signed line, verbatim — you never write a goal.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- Every numbered job line must be served by a step (fromLine = that line) or listed in \"refused\" with a reason.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- guardrailClasses: for each job line that HAS a guardrail, classify its wording once: \"green\" (every figure must be checkable against its source: a sheet figure by the bareguard checks of the sheet), \"softgreen\" (the human declared a SHAPE the output must take), \"hitl\" (an ask/accept/review gate, or anything you are not sure of). When unsure, \"hitl\".": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- close.class MUST equal the class of the guardrail on that step's fromLine (guardrailClasses[fromLine]); a line with no guardrail is \"hitl\". A step cannot claim a class its own line does not earn.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- You write no check. A shape guardrail (a word count, a list size, headings) is settled before you draft: the human picks each check from a list and code puts the picked checks in the plan, so there is no close.shape for you to write. Still answer close.class and guardrailClasses as above; code sets the class of a line whose guardrail it settled from what the human picked.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- The send line (the job's action: its last line, when it writes out everything before it) ships the output of the step right before it; it has no guardrail and no check of its own.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- A step whose check reads its reply (softgreen) answers in its reply text and is never granted `write`, `edit` or any other write-class verb; only the send step at the end writes files out.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- Signed ask line(s): {}. For each, emit EXACTLY ONE step: fromLine = that line, close.class \"hitl\", primitives []. It is a stop only — never grant a primitive on it, and never emit a pause at any other line.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- Signed send line(s): {}. That step is drafted like any other: grant the write primitive and read the artifact of the step that comes right before it. Its target and position are signed, not yours.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- An ask step must read the output of an earlier step, the thing you are asked to check: its FIRST read is what the human sees at the ask (for example reads: [\"bucket_assignment\"], the nearest earlier step's emits). An ask that reads nothing, or reads something no earlier step makes, is refused. Reading is not a grant: the ask still grants no primitive.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- Nothing hitl may come after the last signed ask except the send step.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- You never author a trigger, cap, ask position or TTL, allow-list, send target, or what \"done\" means.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "Inputs, mechanically read (facts, not guesses):": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "The numbered job lines:": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "(no signed line)": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "The declaration you just emitted was REFUSED by the validator. Fix every one of these and call ": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "{} again with the complete corrected declaration:\n{}": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "config: draftThinking must be on | off, got {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+  },
+  "config: actionMode must be check | known, got {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+  },
+  "Cap {} less {} already spent on drafting leaves {}, below one drafting round's worst case for {}, ${}. Raise Cap $ or pick another model.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+  },
+  "draft: a web page input needs a folder to keep its drafting copy": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+  },
+  "the draft budget is spent": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+  },
+  "structure: truncated: the round hit the output cap with no completed tool call": {
+   "cat": "record",
+   "why": "dropped-question reason / try outcome kept in the draft log.json, never rendered"
+  },
+  "structure: no usable tool call (text instead of the tool)": {
+   "cat": "record",
+   "why": "dropped-question reason / try outcome kept in the draft log.json, never rendered"
+  },
+  "  You chose to leave these Not checked; never claim them as checked:": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "  Code matched the job's words to the {} of \"{}\": {}": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "  Code could not make these a check on \"{}\", so they are Not checked; never claim them as checked:": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "at least {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+  },
+  "I can't check this": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+  },
+  "{} Spent so far: {}.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+  },
+  "the shape look did not complete: {}; going on without a shape": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+  },
+  "\n\nTHE SHEET CHECKS\n{}{}": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "- {}: a web page": {
+   "cat": "prompt",
+   "why": "code reads back its own prompt line to place it (matching words in the drafter prompt)"
+  },
+  "declaration captured": {
+   "cat": "dev",
+   "why": "control-flow throw used to capture the tool call, caught inside the drafter, never shown"
+  },
+  "Your last reply was cut off at the output limit before a complete tool call. Call {} now with a complete, valid JSON declaration.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "\n\nThe last declaration you emitted was still refused by the validator; keep fixing these too:\n{}": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "Your last reply was not a usable tool call ({}). Call {} now with a complete, valid JSON declaration.": {
+   "cat": "prompt",
+   "why": "drafter prompt text sent to the model"
+  },
+  "truncated: the round hit the output cap with no completed tool call": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+  },
+  "the tool call's arguments were not valid JSON ({})": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+  },
+  "no usable tool call (text instead of the tool)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+  },
+  "line {} has no green step that reads a sheet": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+  },
+  "declaration: the draft carries {}, which code sets from the check on the list. Remove the field from the draft": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+  },
+  "declaration: the draft carries \"close.sheet\", which code builds from the checks suggested on the list. Remove the field from the draft": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+  },
+  "not checked · \"{}\" — {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "not-checked row words shown on the card plan block"
+  }
+ },
+ "src/panel/data.js": {
+  "flow: could not resolve \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel API refusal returned to the page (refuse) and shown on the card"
+  },
+  "flow: \"{}\" is a symlink that resolves outside root — refused": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel API refusal returned to the page (refuse) and shown on the card"
+  },
+  "reason unknown: the panel restarted, so it has no record of the resume attempt": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "your answer is saved; the run is picking it up": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "your answer is saved; the run stopped before using it": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "resume took over the answer": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "waiting on you (parked, unanswered)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "stuck — your answer is saved; the run stopped before using it": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "stuck — an old resume lock is in the way": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "Please answer again; the broken one is kept aside.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "crashed after taking your answer — start a fresh run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "{}{} Resume to go on": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "stopped — after the step that was running; Resume to go on": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "{} — money cap; raise it and Resume": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "stopped by you (rerun), a fresh run was started": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "ask expired — nobody answered in time": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "unknown outcome": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "working on your answer": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "ask expired, not resumed yet": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "answered, not resumed yet": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "the process working on this run is gone (no end row was written)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "running (no pid record; its books changed in the last 10 minutes)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "running or died: unknown (parked state with no open ask and no history row)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "running or died: unknown (no pid record, books older than 10 minutes)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "at least ${}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "model call": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "no model call": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "not recorded (before M4a-3)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "no spend.jsonl row recorded input tokens": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "no spend.jsonl row recorded output tokens": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "no spend.jsonl row recorded cache-read tokens": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "stopped — the job was edited; start a new run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "not read: this run cannot be resumed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "{} — Resume to go on": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "still running — not finished yet": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "this flow has no runs yet": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "running — no priced spend yet": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "running — start time not recorded (no pid record)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "no history row yet (parked or died before one was written)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "AI working · {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "readFlow refused: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "declaration.json has no steps array": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "no audit.jsonl rows yet for this step": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "run \"{}\" completed (history row present) but log.json is missing": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "log.json has not been written yet (parked before any close, or still running)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "run completed clean — there is no stop reason to show": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "stopped by you (rerun), a fresh run was started — there is no failure to show": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "stopped by you": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "waiting on you: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "no question recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "run has not stopped on a red/not-done step (still parked, waiting, or clean so far)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "history row has no wallMs recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "no history row yet (parked or died before completion)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "no audit.jsonl row in this run has ever named a model (no model step has run yet)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "no history row (parked or died before completion)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "no draft record": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "This run started before runs kept a copy of their job, so this shows the job as it is now.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "model not recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "your card": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "your note": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "draft red": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "change red": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "starting over{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "start over red": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "revise red": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "redraft red": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "redrafting with your answers{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "your answer": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "you dropped a check": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "you added a check": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "ask wait {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "you were asked: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "you said: {}{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "start over": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "answers redraft {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "ask waits {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "signed to run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "signed to resume": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "not signed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "audit.jsonl is empty or missing — no attempt has been made yet": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "This run's saved copy of its job does not match its signature, so it is not shown: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "no audit.jsonl row for this run has ever named a model": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "signature.json is missing signedBy/signedAt/flow (hash)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "no such run, or it has no result tab": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "Your answer came after the deadline.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "Nobody answered in time.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  }
+ },
  "src/runner.js": {
   "an unrecorded time": {
    "cat": "person",
