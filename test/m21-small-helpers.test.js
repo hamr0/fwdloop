@@ -47,3 +47,61 @@ test('13c: sameMonth takes a Date, a millisecond count or an ISO string on eithe
 test('13c guard: only src/monthly.js compares year and month', () => {
   assert.deepEqual(find(/getFullYear\(\) (===|\*)/, new Map([['src/monthly.js', 'the one owner']])), []);
 });
+
+import { askDeadlineState } from '../src/ask.js';
+test('13d: askDeadlineState is strict at the edge (AT the deadline is still open) and names its third outcome', () => {
+  const e = '2026-11-29T10:00:00.000Z';
+  const ms = Date.parse(e);
+  assert.equal(askDeadlineState(e, ms - 1), 'open');
+  assert.equal(askDeadlineState(e, ms), 'open'); // identical timestamps: not past
+  assert.equal(askDeadlineState(e, ms + 1), 'past');
+  assert.equal(askDeadlineState(e, e), 'open'); // an ISO clock reads the same
+  assert.equal(askDeadlineState(e, '2026-11-29T10:00:00.001Z'), 'past');
+  for (const bad of [undefined, null, 'garbage', 12345, '']) assert.equal(askDeadlineState(bad, ms), 'unreadable', String(bad));
+  assert.equal(askDeadlineState(e, 'garbage'), 'unreadable');
+  assert.equal(askDeadlineState(e, NaN), 'unreadable');
+});
+
+test('13d guard: no file compares an ask deadline with a clock by hand (src/ask.js owns it)', () => {
+  const re = /Date\.now\(\) [<>]=? (?:expiresMs|Date\.parse\()|Date\.parse\([\w.]*expiresAt\) [<>]=? Date\.now\(\)|Date\.parse\(nowIso\) [<>]=? Date\.parse\(/;
+  assert.deepEqual(find(re), []);
+});
+
+import { wordCount } from '../src/wordcount.js';
+test('13e: wordCount counts runs of non-space characters; empty or blank is 0', () => {
+  assert.equal(wordCount(''), 0);
+  assert.equal(wordCount('   \n '), 0);
+  assert.equal(wordCount('one'), 1);
+  assert.equal(wordCount('  two   words\nhere '), 3);
+});
+
+test('13e guard: no file counts words by splitting on whitespace by hand (closers.js counts as bareguard does, on purpose)', () => {
+  assert.deepEqual(find(/\.split\(\/\\s\+\/\)(?:\.filter\(Boolean\))?\.length/, new Map([['src/wordcount.js', 'the one owner']])), []);
+});
+
+import { readAnswerObject } from '../src/jsonbrace.js';
+import { parseMapAnswer } from '../src/pagemap.js';
+import { parseShapeAnswer } from '../src/shapelook.js';
+import { parseSheetAnswer } from '../src/sheetlook.js';
+test('13f: readAnswerObject is one JSON object or {ok:false}; the three look readers use it', () => {
+  assert.deepEqual(readAnswerObject(' {"a":1} '), { ok: true, value: { a: 1 } });
+  for (const bad of ['[1]', '"x"', 'null', '7', '{"a":', '', undefined, null]) assert.deepEqual(readAnswerObject(bad), { ok: false }, String(bad));
+  for (const read of [parseMapAnswer, parseSheetAnswer, parseShapeAnswer]) {
+    for (const bad of ['[]', 'null', '"x"', '{', '{}', '{"facts":5,"shapes":5}']) assert.deepEqual(read(bad), { ok: false }, `${read.name} ${bad}`);
+  }
+  assert.equal(parseShapeAnswer('{"shapes":[]}').ok, true);
+  assert.equal(parseMapAnswer('{"facts":[]}').ok, true);
+});
+
+test('13f guard: only src/jsonbrace.js opens an AI answer as JSON with the `String(text ?? "").trim()` prelude', () => {
+  assert.deepEqual(find(/JSON\.parse\(String\(text \?\? ''\)\.trim\(\)\)/, new Map([
+    ['src/jsonbrace.js', 'the one owner'],
+    ['src/shapelook.js', "bareloop's text from SHAPE_CALL_LABEL through parseShapeAnswer is pinned to the tag byte for byte (test/m19-shapelook-strings.test.js)"],
+  ])), []);
+});
+
+test('13a guard (negated form): no `x === null || typeof x !== "object" || Array.isArray(x)` by hand', () => {
+  assert.deepEqual(find(/([\w.?]+) === null \|\| typeof \1 !== 'object' \|\| Array\.isArray\(\1\)|!([\w.?]+) \|\| typeof \2 !== 'object' \|\| Array\.isArray\(\2\)/, new Map([
+    ['src/shapelook.js', "bareloop's text is pinned to the tag byte for byte (test/m19-shapelook-strings.test.js)"],
+  ])), []);
+});

@@ -17,6 +17,8 @@
 //   { kind:'draft-live', provider, model, price, tokens, costUsd (metered floor, null when unpriced), rounds, calls,
 //     spendComplete (false while a call is in flight or any call is unmetered/unpriced), inFlight, at, startedAt, updatedAt }
 // fwd: plural from src/plural.js (M21 item 13)
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { plural } from './plural.js';
 import { renameSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -51,7 +53,7 @@ export function readDraftSpend(dir) {
   if (!r.ok) return r.missing ? null : unknownRow();
   try {
     const j = JSON.parse(r.text);
-    if (!j || typeof j !== 'object' || Array.isArray(j)) return unknownRow();
+    if (!isRec(j)) return unknownRow();
     return j;
   } catch { return unknownRow(); }
 }

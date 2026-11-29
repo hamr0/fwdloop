@@ -13,8 +13,8 @@ import { isRec } from './isrec.js';
 import path from 'node:path';
 import { readFileInside, readdirInside } from './inside.js';
 import { readPlaceRows } from './runfile.js';
-// fwd: runNumberOf from src/flow.js, the one run-id reader (M21 item 9)
-import { runNumberOf } from './flow.js';
+// fwd: runNumberOf from src/runid.js, the one run-id reader (M21 item 9)
+import { runNumberOf } from './runid.js';
 
 /** the two rule kinds on the menu: the version in a heading, and the date on the same heading line */
 export const PLACE_KINDS = Object.freeze(['headingBetween', 'headingDateAfter']);
@@ -53,7 +53,7 @@ const SEMVER_HEADING = /^(#{1,6}) \[?v?(\d+\.\d+\.\d+)(?!\d|\.\d)/;
  * @param {unknown} rule @returns {string|null}
  */
 export function placeRuleProblem(rule) {
-  if (rule === null || typeof rule !== 'object' || Array.isArray(rule)) return 'a place rule is {kind, prefix, end, shape, skip}';
+  if (!isRec(rule)) return 'a place rule is {kind, prefix, end, shape, skip}';
   const r = /** @type {Record<string, any>} */ (rule);
   for (const k of Object.keys(r)) if (!PLACE_FIELDS.includes(k)) return `"${k}" is not a field of a place rule (fields: ${PLACE_FIELDS.join(', ')})`;
   if (!PLACE_KINDS.includes(r.kind)) return `kind is one of ${PLACE_KINDS.join(' | ')}`;

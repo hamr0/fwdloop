@@ -11,6 +11,8 @@
 // in-memory content handed in — so a write that silently truncates to 0
 // bytes reds here, not upstream).
 
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -55,7 +57,7 @@ export async function sendViaPrimitive(target, jobName, content, acceptedSha256,
   if (content === undefined) {
     return { ok: false, red: 'send: no content to send (artifact missing or its read was refused) — refused' };
   }
-  if (content === null || typeof content !== 'object' || Array.isArray(content)) {
+  if (!isRec(content)) {
     return { ok: false, red: `send: content is not an artifact object (got ${JSON.stringify(content)}) — refused` };
   }
 

@@ -23,7 +23,7 @@ export const shapeDefaultKey = (line) => `L${line}.$shape`;
 
 /** the words of the `[default]` row of a shape line, drawn only when the person's words gave an item count (hamr 2026-11-18: the card's `$` row is the Not checked line): `exactly 2 items` @param {{min?: number, max?: number}|null} [count] @returns {string|null} */
 export function shapeDefaultWords(count = null) {
-  if (count && Number.isInteger(count.min) && count.min === count.max) return `the answer lists exactly ${plural(count.min, 'item', 'items')}`;
+  if (count && Number.isInteger(count.min) && count.min === count.max) return `the answer lists exactly ${plural(/** @type {number} */ (count.min), 'item', 'items')}`;
   return null;
 }
 

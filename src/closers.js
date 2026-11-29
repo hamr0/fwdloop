@@ -78,7 +78,7 @@ export async function closeCited(part, artifact, source) {
       const red = source && source.ok === false ? source.red : `input "${part?.source}": the run gave the check no saved copy to read`;
       return /** @type {CloseVerdict} */ ({ verdict: 'unparseable', red: `cited close: ${red}`, cited: { part, check: { verdict: 'stopped', gapLines: [], fault: red, sha256: '', claims: [], evidence: [] } } });
     }
-    if (!artifact || typeof artifact !== 'object' || Array.isArray(artifact)) {
+    if (!isRec(artifact)) {
       return /** @type {CloseVerdict} */ ({ verdict: 'unparseable', red: 'cited artifact must be an object shaped {results: [{quote, values}]}' });
     }
     const check = await checkCited({ part, text: source.text, results: artifact.results });
@@ -100,7 +100,7 @@ export async function closeCited(part, artifact, source) {
  */
 export async function closeItemShape(step, artifact) {
   try {
-    if (!artifact || typeof artifact !== 'object' || Array.isArray(artifact)) {
+    if (!isRec(artifact)) {
       return /** @type {CloseVerdict} */ ({ verdict: 'unparseable', red: 'itemShape artifact must be an object shaped {results: [...]}' });
     }
     const fact = step?.close?.class === 'green' && step.close.cited ? step.close.cited : null;
