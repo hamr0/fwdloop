@@ -10603,6 +10603,20 @@ Exit code 0, 10/10. Verdict by the bar: PASS. Nothing changed on our side except
 
 **F290 re-run 2 pre-registration (2026-11-29, $0; written BEFORE the re-run).** bare-agent's second self-review found that the peek past the cap could block for ever on a size-unknown read (a FIFO with its writer open). The fix is feat/decode-1252 @ afe5a38: the peek runs only on known-size regular files, as a positional read. The same harness re-runs at afe5a38 with (a)-(j) unchanged, plus a new case (k): a FIFO (mkfifo in the harness's own temp dir) holding exactly maxBytes+1 bytes, with its writer still open, read in decode mode at maxBytes 4, must return within 5 s; the body must be the first 4 bytes and the note the size-unknown truncation note. The writer is closed and the FIFO removed afterwards. Bar: (a)-(k) all hold and the harness exits 0; any one failing is FAIL, reported to `agent` by case.
 
+**F290 re-run 2 result (2026-11-29).** Harness `poc/m21-am3-decode-upstream/decode.harness.mjs` at bare-agent afe5a38 (commit checked by the harness), output in `poc/m21-am3-decode-upstream/run-4.txt`.
+- (a) PASS: `43 61 66 E9 0A` reads "Café\n".
+- (b) PASS: 128 high bytes plus 3 extra files, 0 differ from `decodeInputBytes`.
+- (c) PASS: BOM then 1252 reads "ï»¿Café\n", same as `decodeInputBytes`.
+- (d) PASS: cap 11 inside "é": body "aaaaaaaaaa", no U+FFFD, no Ã; note "[truncated: 11 more bytes not shown]", same as default.
+- (e) PASS: grep "Café" finds the line with decode on; 0 hits in default mode.
+- (f) PASS: Café -> Crème on disk is `4372e86d650a`.
+- (g) PASS: edit to U+2713 throws "...cannot hold U+2713 — refusing to edit, the file is unchanged"; sha256 before = after.
+- (h) PASS: default read byte-identical to 0.59.0 (`436166efbfbd0a` both).
+- (i) PASS: a model-supplied `decode` arg leaves the default read unchanged.
+- (j) PASS: cap 4 on `43 61 66 E9 20 6D 6F 72 65`: body "Café", no U+FFFD, no Ã; note "[truncated: 5 more bytes not shown]", same as default and 0.59.0.
+- (k) PASS: FIFO with writer open (5 bytes written, writer held open 30 s), maxBytes 4: returned in 2 ms (bar 5 s), body "abcd", note "[truncated at 4 bytes: file size unknown]". The note was asserted to contain "file size unknown" and not compared with default mode (no second writer was made safe). The writer was killed by PID in a finally block; `ps` shows none left.
+Exit code 0, 11/11. Verdict by the bar: PASS. Nothing changed on our side except the harness (commit pin afe5a38, case (k) added). Report to the `agent` session: afe5a38 behaves as the pre-registration asks.
+
 ## F291 PRE-REGISTRATION (2026-11-29, $0, no provider call; written BEFORE the run) — M21 am4 (am1 batch 1, money words): the red-first test and the snapshot diff
 **Question.** Does each am4 sentence read today as the "before" in .claude/scratch/m21-scan/am1-batch1-money.md, and after the build exactly as am4 signs it, with no money figure and no recorded outcome code moving?
 **Method.** P1: one test file `test/m21-am4-money.test.js` that drives the real owners (endedWords, the author.js refusal doors, the runner cap-halt red and resume/continue refusals, monthly.js hold write, authoring.js and bin/fwdloop draft lines, data.js costDisplay / step header / summary / spendWhy, signed-diff.js, factwords.js, shapelook.js, settings.js limit doors, summary-words SCHEDULE line) and the page (index.html through scripts/panel-fixtures/cdp.mjs for the Settings strip, Audit cost cell, Run header, Tickets grid); one assertion per am4 item 1-6 row, each on the signed "after" text. It is run on HEAD c373eaf5 before any src change (must be red on every changing row) and on the build. P2: `snap-after.sh am4` against the after-am3 snapshot.
