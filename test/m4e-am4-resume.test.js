@@ -129,7 +129,7 @@ test('am4 (e) runner: a cap at or below what is already spent is refused by name
   signCap(w, 1, 0.001); // exactly what is spent
   const r = await continueRun(args(w, fn));
   assert.equal(r.outcome, 'refused');
-  assert.match(r.red, /not above what run "run-1" has already spent/);
+  assert.equal(r.red, "continue: The cap must be above what is already spent (at least $0.01).");
   assert.deepEqual(calls, ['resume-text']);
   assert.equal(existsSync(path.join(w.runDir, HALT_FILE)), true, 'refused before the halt record was consumed');
   assert.equal(readAudit(w.runDir).length, 2, 'no row was added (the first step and the cap-halt row)');

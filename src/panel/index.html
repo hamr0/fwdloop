@@ -1770,7 +1770,7 @@
   // formatter) because this is browser script, which cannot import a
   // node:fs-using ESM module. ----
   function money(n, spendComplete){
-    if(typeof n !== "number") return "unknown";
+    if(typeof n !== "number") return "cost unknown";
     var text = "$" + n.toFixed(4);
     return spendComplete === false ? "at least " + text : text;
   }
@@ -1969,7 +1969,7 @@
   // per-step attribution invented here. Tool-call counts are never shown —
   // no fwdloop book holds them (hamr's own instruction: omit, don't fake 0).
   function spendSummaryText(spendSummary){
-    if(!spendSummary || spendSummary.empty) return (spendSummary && spendSummary.why) || "no spend.jsonl rows yet";
+    if(!spendSummary || spendSummary.empty) return spendSummary ? spendSummary.why : "";
     var bits = [spendSummary.rounds + " round" + (spendSummary.rounds === 1 ? "" : "s")];
     bits.push("tokens in " + (typeof spendSummary.tokensIn === "number" ? spendSummary.tokensIn : "unknown"));
     bits.push("tokens out " + (typeof spendSummary.tokensOut === "number" ? spendSummary.tokensOut : "unknown"));
@@ -2175,7 +2175,7 @@
   // The words for a run card's spend and time — every card of the runs list says the same
   // thing, from the same server fields.
   function runSpendText(r){
-    return r.spend || r.spendWhy || "unknown";
+    return r.spend || r.spendWhy || "cost unknown";
   }
   // M4e amendment 7 item 5: a run's wall time in plain units ("6m23s"), the ONE formatter (`duration`); unrecorded = no part, never a made-up one.
   function runWallText(r){
@@ -2287,7 +2287,7 @@
   }
   // line 1 and 2 of a Running now / Needs you card; both jump to the run (rlJump). The tag is a label (a span), never a button.
   function rlJumpCardHtml(r, need){
-    var cost = r.spend || "unknown";
+    var cost = r.spend || "cost unknown";
     var faint = r.startedAt ? '<span data-rl-since="' + escapeXml(r.startedAt) + '"></span>' : 'time unknown';
     return '<button class="rl-card ' + (need ? 'rl-need' : 'rl-live') + '" type="button" data-rl-jump="' + escapeXml(r.flow + "|" + r.runId) + '"' + (need ? ' data-rl-need="1"' : '') + ' data-testid="rl-' + (need ? 'need' : 'live') + '-' + escapeXml(r.flow) + '-' + escapeXml(r.runId) + '">' +
       '<span class="rl-l1"><span class="' + dotClass(r.glyph, r.pulse) + '"></span><span class="rl-nm" title="' + escapeXml(r.flow) + '">' + escapeXml(r.flow) + '</span> <span class="rl-rest">&middot;</span> <span class="rl-rn">' + escapeXml(r.runId) + '</span>' +   // M11 am12: job, a middle dot, run-N (Running now and Needs you only)
@@ -2920,7 +2920,7 @@
   }
   function tgStatsHTML(st){
     var c = st.counts;
-    return '<p class="tg-stats" data-testid="grid-stats"><b>' + c.wait + '</b> needs you · <b>' + c.stop + '</b> stopped · <b>' + c.done + '</b> passed · <b>' + c.skip + '</b> skipped · spent <b>' + escapeXml(st.spent === null ? "unknown" : st.spent) + '</b></p>';
+    return '<p class="tg-stats" data-testid="grid-stats"><b>' + c.wait + '</b> needs you · <b>' + c.stop + '</b> stopped · <b>' + c.done + '</b> passed · <b>' + c.skip + '</b> skipped · spent <b>' + escapeXml(st.spent === null ? "cost unknown" : st.spent) + '</b></p>';
   }
   function tgTableHTML(g){
     var h = '<div class="grid-wrap"><table class="grid tg" data-testid="grid-table"><thead><tr><th class="r">run</th><th class="t">every step<span class="hint">exists, done</span></th><th class="t">output judged</th><th class="t">cost</th><th class="t">time</th></tr></thead><tbody>';
@@ -3144,7 +3144,7 @@
     // wallMs (never derived/guessed) — a died/parked run or one whose
     // history row predates the field both say why instead (fix #5).
     var capText = typeof detail.capUsd === "number" ? ("$" + detail.capUsd.toFixed(2)) : "unknown";
-    var spendText = detail.spend || (detail.glyph === "[▶]" ? "no priced spend yet" : "unknown — no spend recorded yet");
+    var spendText = detail.spend || (detail.glyph === "[▶]" ? "no priced spend yet" : "cost unknown");
     var wallText = typeof detail.wallMs === "number" ? ("took " + duration(detail.wallMs)) : (detail.wallMsWhy || "wall time unknown");
     document.getElementById("run-counters").innerHTML =
       escapeXml(spendText) + " of " + escapeXml(capText) + " cap &middot; " + escapeXml(wallText);
@@ -7587,12 +7587,12 @@
   // painted only when it is opened, a tab is chosen, or a button here is pressed — and a price/limit box the
   // person has typed in ("dirty") is never overwritten by a repaint. No key value ever reaches this page. ----
   function fmtUsd(n, atLeast){
-    if(typeof n !== "number" || !isFinite(n)) return "unknown";
-    return (atLeast ? "≥" : "") + "$" + n.toFixed(4);
+    if(typeof n !== "number" || !isFinite(n)) return "cost unknown";
+    return (atLeast ? "at least " : "") + "$" + n.toFixed(4);
   }
   function fmtMinutes(m, atLeast){
     if(typeof m !== "number" || !isFinite(m)) return "not recorded";
-    return (atLeast ? "≥" : "") + (m < 10 ? m.toFixed(1) : String(Math.round(m))) + " min";
+    return (atLeast ? "at least " : "") + (m < 10 ? m.toFixed(1) : String(Math.round(m))) + " min";
   }
   // borrowed-from: bareloop src/panel/index.html@5a5a811 (tokensText)
   function tokensText(n){

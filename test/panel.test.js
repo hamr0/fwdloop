@@ -688,7 +688,7 @@ describe('summarizeSpendRows (hamr review #1: run-level spend.jsonl totals)', ()
   test('zero rows: empty with a why, never a fabricated zero total', () => {
     const s = summarizeSpendRows([]);
     assert.equal(s.empty, true);
-    assert.match(s.why, /no rows/);
+    assert.match(s.why, /no model round has been priced yet/);
   });
 
   test('rounds/tokens sum across every row when every row carries them', () => {
@@ -1333,7 +1333,7 @@ describe('getRunAudit', () => {
     // run-partial's own row has usd:null, so nothing priced at all — cost
     // stays null with a why, never a made-up "at least $0".
     assert.equal(g.cost, null);
-    assert.match(g.costWhy, /no row in this step has a known cost/);
+    assert.match(g.costWhy, /^cost unknown$/);
   });
 
   test('a group with a pre-M4a-2 row (tokens missing, not null) withholds the WHOLE group\'s token total, never a partial sum shown as complete', () => {

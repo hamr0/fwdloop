@@ -42,3 +42,8 @@ export function leastResumeCapUsd(spentUsd, floorUsd) {
 export function capAboveSpentText(spentUsd, floorUsd) {
   return `The cap must be above what is already spent (at least $${leastResumeCapUsd(spentUsd, floorUsd).toFixed(2)}).`;
 }
+
+// M21 am4 item 4: the cost words. A cost that is not known is never $0 and always reads COST_UNKNOWN; a floor reads "at least $X".
+export const COST_UNKNOWN = 'cost unknown';
+export const NO_ROUND_PRICED = 'no model round has been priced yet';
+export const NO_PRICED_SPEND = 'no priced spend yet';

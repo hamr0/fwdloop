@@ -25,6 +25,7 @@ import {
 } from 'node:fs';
 // fwd: sha256Hex from src/sha256.js (M21 item 12)
 import { sha256Hex } from '../sha256.js';
+import { COST_UNKNOWN, NO_ROUND_PRICED, NO_PRICED_SPEND } from '../refusalwords.js';
 import { plainPlanCheck, pickPlanRed } from '../plain-checks.js';
 import { compareNatural } from '../natural.js';
 import { join } from 'node:path';
@@ -58,7 +59,7 @@ import { hasResultCards, checkTypeOf, buildResult, downloadOf, readCitedChecks }
 import { ticketListOf, ticketScheduleOf } from './tickets.js';
 import { buildJobGrid, runMoney } from './jobgrid.js';
 import { readChecks, readTryStarts } from '../diary.js';
-import { mmss, stepped } from '../draftspend.js';
+import { mmss, stepped, usdText } from '../draftspend.js';
 import { readRerunWords, readRunInputs } from '../runfile.js';
 import { filterUnsure } from '../ticket-labels.js';
 import { readSchedule } from '../schedule.js';
@@ -448,6 +449,9 @@ export function computeGlyph({
   return { glyph: '[?]', label: 'running or died: unknown (no pid record, books older than 10 minutes)' };
 }
 
+/** A cap in an Audit row: a typed or signed number reads with its two decimals (`$5.00`), anything else as typed. @param {unknown} x */
+const capCell = (x) => (x !== '' && x !== null && Number.isFinite(Number(x)) ? usdText(Number(x)) : `$${x ?? '?'}`);
+
 /**
  * "$X.XXXX" or, when the book itself says the number is a floor
  * (`spendComplete:false`), "at least $X.XXXX" — never a bare total presented
@@ -459,7 +463,7 @@ export function computeGlyph({
  */
 export function costDisplay(spentUsd, spendComplete) {
   if (typeof spentUsd !== 'number') {
-    return { ok: false, why: 'spentUsd is not a number' };
+    return { ok: false, why: COST_UNKNOWN };
   }
   if (spendComplete === false) {
     return { ok: true, display: `at least $${spentUsd.toFixed(4)}` };
@@ -814,7 +818,7 @@ export function deriveAuditGroups(enrichedRows) {
     let cost = null;
     let costWhy = null;
     if (priced.length === 0) {
-      costWhy = 'no row in this step has a known cost yet';
+      costWhy = COST_UNKNOWN;
     } else {
       const sum = priced.reduce((acc, r) => acc + r.usd, 0);
       const partial = priced.some((r) => r.spendComplete === false);
@@ -870,7 +874,7 @@ export function deriveAuditGroups(enrichedRows) {
  */
 export function summarizeSpendRows(spendRows) {
   if (!Array.isArray(spendRows) || spendRows.length === 0) {
-    return { empty: true, why: 'spend.jsonl has no rows yet (no model round has been priced)' };
+    return { empty: true, why: NO_ROUND_PRICED };
   }
   const rounds = spendRows.reduce((acc, r) => acc + (typeof r.rounds === 'number' ? r.rounds : 0), 0);
   const sumTokenField = (field) => {
@@ -1186,7 +1190,7 @@ export function listRuns({ root, catalogue, resumeAttempt, startingRun, now = Da
         resume: ctx.resume,
         spend,
         spendWhy: (!ctx.historyRow && spend === null)
-          ? (isRunningNow(ctx, glyph) ? 'running — no priced spend yet' : 'no history row yet and no priced spend.jsonl rows — nothing to floor')
+          ? (isRunningNow(ctx, glyph) ? 'running — no priced spend yet' : NO_PRICED_SPEND)
           : null,
         waiting: waitingAsk !== null,
         waitingAskId: waitingAsk ? waitingAsk.ask.askId : null,
@@ -1956,7 +1960,7 @@ export function getDraftBlock(flowDir, runDir) {
       else if (r.kind === 'sign') happened.push(`signed (${r.signedBy ?? 'you'})`);
       if (r.kind === 'card') {
         const c = r.card && typeof r.card === 'object' ? r.card : {};
-        const gap = [`flow ${c.flowName ?? '?'}`, `cap $${c.capUsd ?? '?'}`, c.destination ? `destination ${c.destination}` : null, c.askWait ? `ask wait ${c.askWait}` : null,
+        const gap = [`flow ${c.flowName ?? '?'}`, `cap ${capCell(c.capUsd)}`, c.destination ? `destination ${c.destination}` : null, c.askWait ? `ask wait ${c.askWait}` : null,
           typeof c.inputs === 'string' && c.inputs.trim() ? `inputs: ${c.inputs.trim().replace(/\n+/g, ' / ')}` : null, `job: ${String(c.job ?? '').trim().replace(/\n+/g, ' / ')}`].filter(Boolean).join(' · ');
         rows.push(human(r, n, { action: 'card (you)', gap }));
       } else if (r.kind === 'note') rows.push(human(r, n, { action: 'note (you)', gap: String(r.text ?? '') }));
@@ -1981,7 +1985,7 @@ export function getDraftBlock(flowDir, runDir) {
     const { version, record: rec } = e;
     const v = rec.values;
     const waits = Object.entries(v.askWaits).map(([line, wait]) => ({ line, wait: String(wait), waitMs: parseWaitMs(wait) }));
-    const head = [`cap $${v.capUsd}`, v.destination ? `destination ${v.destination}` : null].filter(Boolean);
+    const head = [`cap ${capCell(v.capUsd)}`, v.destination ? `destination ${v.destination}` : null].filter(Boolean);
     const gap = [...head, waits.length ? `ask waits ${waits.map((w) => `line ${w.line}: ${w.wait}`).join(', ')}` : null].filter(Boolean).join(' · ');
     happened.push(`${version === 0 ? 'signed to run' : 'signed to resume'} (${rec.signedBy ?? 'you'})`);
     rows.push(human({ at: rec.at }, rows.length + 1, { action: `${version === 0 ? 'Sign & run' : 'Sign & resume'} (${rec.signedBy ?? 'you'})`, gap, ...(waits.length ? { gapHead: head, gapWaits: waits } : {}) }));

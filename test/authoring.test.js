@@ -135,7 +135,7 @@ test('draft: an unpriced round is booked null, never 0', async () => {
   assert.equal(r.costUsd, null);
   const row = readSpendRows(path.join(dir, 'spend.jsonl'))[0];
   assert.equal(row.costUsd, null);
-  assert.match(readFileSync(path.join(dir, 'readout.txt'), 'utf8'), /UNKNOWN/);
+  assert.match(readFileSync(path.join(dir, 'readout.txt'), 'utf8'), /cost unknown/);
 });
 
 const KEY = 'sk-test-SECRETSECRET-0123456789';
@@ -687,7 +687,7 @@ test('draft: validator-red then a thrown provider call books spendComplete:false
   assert.ok(rows[0].costUsd > 0, 'the priced floor is kept');
   const lg = readJson(path.join(s.dir, 'log.json'));
   assert.equal(lg.spendComplete, false);
-  assert.match(r.stdout, /cost: at least \$0\.\d{4} \(incomplete/);
+  assert.match(r.stdout, /cost: at least \$0\.\d{4}\n/);
   assert.ok(!/cost: \$/.test(r.stdout), r.stdout);
 });
 

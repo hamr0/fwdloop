@@ -4,6 +4,7 @@
 // that parses to the same lines and arbiter (spacing, blank lines) is named as "wording or spacing", never silently dropped.
 
 import { parseSignedText } from './signed-text.js';
+import { usdText } from './draftspend.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const sec = (ms) => (ms % 3600000 === 0 ? `${ms / 3600000}h` : ms % 60000 === 0 ? `${ms / 60000}m` : `${ms / 1000}s`);
@@ -31,7 +32,7 @@ export function describeChange({ oldProse, newProse, oldDecl, newDecl }) {
       for (const n of after.keys()) if (!before.has(n)) out.push(`line ${n} was added`);
       const x = a.arbiter;
       const y = b.arbiter;
-      if (x.capUsd !== y.capUsd) out.push(`the cap changed (from $${x.capUsd} to $${y.capUsd})`);
+      if (x.capUsd !== y.capUsd) out.push(`the cap changed (from ${usdText(x.capUsd)} to ${usdText(y.capUsd)})`);
       if (x.redoCap !== y.redoCap) out.push(`the redo cap changed (from ${x.redoCap} to ${y.redoCap})`);
       if (x.roundBudgetMs !== y.roundBudgetMs) out.push(`the round budget changed (from ${sec(x.roundBudgetMs)} to ${sec(y.roundBudgetMs)})`);
       if (!same(x.skills, y.skills)) out.push('the skills changed');

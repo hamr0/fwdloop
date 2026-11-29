@@ -1049,7 +1049,8 @@ async function cmdDraft(rest) {
     ...pick,
     ...injected,
   });
-  const cost = result.costUsd === null ? 'UNKNOWN' : costText(Number(result.costUsd), result.spendComplete);
+  // the label before it already says cost, so the CLI line reads `cost: unknown`
+  const cost = result.costUsd === null ? 'unknown' : costText(Number(result.costUsd), result.spendComplete);
   if (!result.wrote) {
     refuseDraft(result.box ?? null, result.reds.join('; '));
   }

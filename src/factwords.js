@@ -2,6 +2,7 @@
 // THE FOUND-ONCE CHECK: code proves, at $0, that every word a fact check depends on is really in the person's source, and that every label (anchor) is one PICKED
 // from the list code made from that source (src/labelscan.js), never typed. Nothing is graded here and no model is involved.
 // fwd: plural from src/plural.js (M21 item 13)
+import { TAIL } from './refusalwords.js';
 import { plural } from './plural.js';
 import { labelOnList, scanLabels } from './labelscan.js';
 import { asList, normLabel, countExact, countPhrase } from './pagebits.js';
@@ -43,7 +44,7 @@ export function checkFactWords({ part, text, line, scan = scanLabels(text), kept
   /** @type {{code: string, detail: string}[]} */
   const reds = [];
   const src = part.source;
-  const red = (/** @type {string} */ code, /** @type {string} */ msg) => reds.push({ code, detail: `line ${line}: ${msg} Nothing was signed.` });
+  const red = (/** @type {string} */ code, /** @type {string} */ msg) => reds.push({ code, detail: `line ${line}: ${msg} ${TAIL.signed}` });
   for (const f of Array.isArray(part.facts) ? part.facts : []) {
     const who = `fact "${f.name}"`;
     // a word the page rules DROPPED (and no other fact kept) can never come back through the drafter (idea A core, spec 4.3)
@@ -88,7 +89,7 @@ export function checkFactWords({ part, text, line, scan = scanLabels(text), kept
       if (mine.length && !mine.some((k) => (k.lang === undefined || k.lang === f.lang) && (k.decimal === undefined || k.decimal === (f.decimal ?? '.')))) {
         const k = mine[0];
         const [field, value] = k.lang !== undefined && k.lang !== f.lang ? ['lang', k.lang] : ['decimal', k.decimal];
-        reds.push({ code: 'rubric-fact-form-unsigned', detail: `line ${line}: the fact ${JSON.stringify(f.name)} must sign ${field} ${JSON.stringify(value)}, as the page look found. Nothing spent.` });
+        reds.push({ code: 'rubric-fact-form-unsigned', detail: `line ${line}: the fact ${JSON.stringify(f.name)} must sign ${field} ${JSON.stringify(value)}, as the page look found. ${TAIL.signed}` });
       }
     }
     if (f.until !== undefined) dropRed('closing label', f.until);

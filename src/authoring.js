@@ -15,6 +15,8 @@
 
 // fwd: sha256Hex from src/sha256.js (M21 item 12)
 import { sha256Hex } from './sha256.js';
+import { COST_UNKNOWN } from './refusalwords.js';
+import { usdText } from './draftspend.js';
 import {
   existsSync, mkdirSync, readFileSync, rmdirSync, writeFileSync,
 } from 'node:fs';
@@ -131,8 +133,8 @@ export function fmtTtl(ms) {
 
 /** One cost renderer: an incomplete total is "at least", never a bare number. */
 export const costText = (n, spendComplete = true) => {
-  if (n == null) return 'UNKNOWN (unpriced round)';
-  return spendComplete === false ? `at least $${n.toFixed(4)} (incomplete: a provider call is unpriced)` : `$${n.toFixed(4)}`;
+  if (n == null) return COST_UNKNOWN;
+  return spendComplete === false ? `at least $${n.toFixed(4)}` : `$${n.toFixed(4)}`;
 };
 const usd = costText;
 
@@ -176,9 +178,9 @@ export function buildReadout({
 }) {
   const out = [];
   out.push(`${READOUT_HEADER_PREFIX}"${name}"`, '');
-  out.push(`Drafted by: ${modelId ?? '?'} in ${rounds} round(s), cost ${usd(costUsd, spendComplete)}`);
+  out.push(`Drafted by: ${modelId ?? '?'} in ${rounds} round(s), ${costUsd == null ? COST_UNKNOWN : `cost ${usd(costUsd, spendComplete)}`}`);
   if (typeof root === 'string') out.push(`Flows root: ${root}  (the flow is written to <flows root>/${name} when you sign)`);
-  out.push(`Cap per run (signed by you in the prose): $${arbiter.capUsd}`, '');
+  out.push(`Cap per run (signed by you in the prose): ${usdText(arbiter.capUsd)}`, '');
   out.push(READOUT_HEADS.inputs);
   for (const s of arbiter.sources) {
     const h = declaration.inputFacts?.[s.role];
