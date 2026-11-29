@@ -312,7 +312,8 @@ test('am13 (e) an answer saved to the OLD ask is never used: Stop moves it aside
   writeFileSync(path.join(w.runDir, 'answer.json'), JSON.stringify({ askId: w.ask.askId, decision: 'accept', answeredAt: new Date().toISOString() }));
   const refused = await resumeRun(args(w, w.model.fn));
   assert.equal(refused.outcome, 'refused');
-  assert.match(refused.red, /does not match open askId/);
+  assert.match(refused.red, /The saved answer is for a different ask\./); // M21 am5 item 3
+  assert.match(refused.detail, /does not match open askId/);
   assert.equal(existsSync(path.join(w.runDir, `answer.${w.ask.askId}.consumed.json`)), false);
   assert.equal(readJson(path.join(w.runDir, 'ask.json')).askId, fresh.askId);
   assert.equal(existsSync(path.join(w.dest, 'job2-run-1-send.json')) || readdirSync(w.dest).length > 0, false, 'nothing was sent');

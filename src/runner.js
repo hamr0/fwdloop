@@ -35,7 +35,9 @@
 // many words — worth hamr's ruling if it reads differently.
 // ---------------------------------------------------------------------------
 
-import { SPEND_RECORD_UNREADABLE, capAboveSpentText } from './refusalwords.js';
+import {
+  SPEND_RECORD_UNREADABLE, capAboveSpentText, askRefusalText, stoppedAtAskText,
+} from './refusalwords.js';
 import {
   accessSync, closeSync, constants as fsConstants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync,
   realpathSync, renameSync, statSync, unlinkSync, writeFileSync,
@@ -1687,7 +1689,7 @@ async function runAskSlot({
       return {
         type: 'halted',
         outcome: 'stopped',
-        red: `stopped by you at the ask of step ${stepIndex + 1} ("${step.goal}")`,
+        red: stoppedAtAskText(stepIndex + 1),
         stop: { where: `stopped at the ask of step ${stepIndex + 1}`, step: step.emits ?? step.goal ?? null },
         redone,
       };
@@ -1795,7 +1797,7 @@ async function runAskSlot({
       return {
         type: 'halted',
         outcome: 'ask-timeout',
-        red: `ask-timeout: step "${step.goal}" expired waiting for a human answer`,
+        red: askRefusalText('ask-nobody-answered', { goal: step.goal }),
       };
     }
 
@@ -1870,7 +1872,7 @@ async function runAskSlot({
     return {
       type: 'halted',
       outcome: 'red',
-      red: `ask: step "${step.goal}" got an unrecognised decision "${answer.decision}"`,
+      red: askRefusalText('ask-answer-unrecognised', { goal: step.goal }),
     };
   }
 }
@@ -2280,12 +2282,23 @@ function releaseResumeLock(runDir, lockPath) {
 }
 
 /**
+ * M21 am5 item 3: a refusal of a resume, continue or stop. `code` and `facts` are the typed reason (src/refusalwords.js turns them into the sentence), `red` is the
+ * CLI prefix and that sentence, `detail` the developer words (path, error text), never shown to a person. The panel's resumer reads `code`, never the words.
+ * @param {string} prefix @param {string} code @param {{ id?: string, reds?: string }|undefined} [facts] @param {string} [detail]
+ */
+function refusedWith(prefix, code, facts, detail) {
+  return {
+    outcome: /** @type {'refused'} */ ('refused'), code, ...(facts ? { facts } : {}), red: `${prefix}: ${askRefusalText(code, facts)}`, ...(detail ? { detail } : {}),
+  };
+}
+
+/**
  * M4c amendment 2 (d): create `resume.lock` with `wx` and write the holder into it.
  * An existing lock is read: holder alive (or cannot be told) -> refuse by name
  * ("locked by another resumer", the panel's one retried refusal); no readable
  * holder -> refuse by name with the lock path; holder gone -> unlink and retake
  * with `wx` once (a racing second taker loses cleanly on EEXIST).
- * @returns {Promise<{ok:true, lockFd:number}|{ok:false, red:string}>}
+ * @returns {Promise<{ok:true, lockFd:number}|{ok:false, code:string, detail:string}>}
  */
 async function takeResumeLock(runDir, runId, lockPath) {
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -2296,11 +2309,11 @@ async function takeResumeLock(runDir, runId, lockPath) {
         // (`releaseResumeLock` would skip it: it unlinks only a lock whose holder names this process).
         try { unlinkSync(lockPath); } catch { /* already gone */ }
         try { closeSync(lockFd); } catch { /* ignore */ }
-        return { ok: false, red: `resume: could not record the lock holder in ${lockPath} — ${err.message}` };
+        return { ok: false, code: 'resume-lock-failed', detail: `could not record the lock holder in ${lockPath} — ${err.message}` };
       }
       return { ok: true, lockFd };
     } catch (err) {
-      if (err.code !== 'EEXIST') return { ok: false, red: `resume: could not create lock ${lockPath} — ${err.message}` };
+      if (err.code !== 'EEXIST') return { ok: false, code: 'resume-lock-failed', detail: `could not create lock ${lockPath} — ${err.message}` };
     }
     let lock = readResumeLock(runDir);
     if (lock.state === 'empty') {
@@ -2310,10 +2323,10 @@ async function takeResumeLock(runDir, runId, lockPath) {
       lock = readResumeLock(runDir);
     }
     if (lockMayBeHeld(lock.state)) {
-      return { ok: false, red: `resume: run "${runId}" is locked by another resumer (pid ${lock.pid}, ${lockPath})` };
+      return { ok: false, code: 'resume-locked', detail: `run "${runId}" is locked by another resumer (pid ${lock.pid}, ${lockPath})` };
     }
     if (lock.state === 'empty') {
-      return { ok: false, red: `resume: run "${runId}" has a resume lock ${LOCK_NO_HOLDER} (${lockPath}) — it predates the holder record, so it cannot be told apart from a live resume; remove that file by hand if no resume is running` };
+      return { ok: false, code: 'resume-lock-old', detail: `run "${runId}" has a resume lock ${LOCK_NO_HOLDER} (${lockPath}) — it predates the holder record, so it cannot be told apart from a live resume; remove that file by hand if no resume is running` };
     }
     if (lock.state === 'dead') {
       // Re-read right before the unlink: a racing taker may have cleared this lock and retaken it
@@ -2326,7 +2339,7 @@ async function takeResumeLock(runDir, runId, lockPath) {
       }
     }
   }
-  return { ok: false, red: `resume: run "${runId}" is locked by another resumer (${lockPath})` };
+  return { ok: false, code: 'resume-locked', detail: `run "${runId}" is locked by another resumer (${lockPath})` };
 }
 
 /** Two roots are the same flow location when their real paths agree: a run parked through a symlinked `--root`
@@ -2414,7 +2427,7 @@ export async function resumeRun({
   const lockPath = join(runDir, 'resume.lock');
 
   const took = await takeResumeLock(runDir, runId, lockPath);
-  if (!took.ok) return { outcome: 'refused', red: took.red };
+  if (!took.ok) return refusedWith('resume', took.code, undefined, took.detail);
   const { lockFd } = took;
 
   try {
@@ -2427,9 +2440,9 @@ export async function resumeRun({
     const stateResult = readRunState(runDir, { strict: true });
     if (!stateResult.ok) {
       if (stateResult.missing) {
-        return { outcome: 'refused', red: `resume: no parked state for run "${runId}" (${statePath})` };
+        return refusedWith('resume', 'resume-not-waiting', undefined, `no parked state for run "${runId}" (${statePath})`);
       }
-      return { outcome: 'refused', red: `resume: state.json for run "${runId}" — ${stateResult.red}` };
+      return refusedWith('resume', 'resume-state-unreadable', undefined, `state.json for run "${runId}" — ${stateResult.red}`);
     }
     const state = stateResult.state;
 
@@ -2447,16 +2460,13 @@ export async function resumeRun({
     // was asked to resume is refused by name, never re-read from wherever
     // the state file happens to point.
     if (!sameRoot(state.flow?.root, root) || state.flow?.name !== name) {
-      return {
-        outcome: 'refused',
-        red: `resume: run "${runId}" was parked against flow "${state.flow?.root}/${state.flow?.name}", `
-          + `not the requested "${root}/${name}" — refusing rather than reading a different flow than asked`,
-      };
+      return refusedWith('resume', 'resume-other-job', undefined, `run "${runId}" was parked against flow "${state.flow?.root}/${state.flow?.name}", `
+          + `not the requested "${root}/${name}" — refusing rather than reading a different flow than asked`);
     }
 
     const read = readRunPlan({ root, name, catalogue, runDir });
     if (!read.ok) {
-      return { outcome: 'refused', red: `resume: flow re-read failed for run "${runId}": ${read.reds.join('; ')}` };
+      return refusedWith('resume', 'resume-job-unreadable', { reds: read.reds.join('; ') }, `flow re-read failed for run "${runId}"`);
     }
     const { declaration, signature } = read;
     // M4e amendment 5 item 3 / amendment 4 item 6: the run's own signed values (its highest version) lie over the flow's.
@@ -2465,16 +2475,16 @@ export async function resumeRun({
     const { arbiter } = applied;
 
     if (signature.flow !== state.signatureHash) {
-      return { outcome: 'refused', red: `resume: signature mismatch for run "${runId}" — its saved copy of the job is not the job it was parked under` };
+      return refusedWith('resume', 'resume-job-changed', undefined, `signature mismatch for run "${runId}" — its saved copy of the job is not the job it was parked under`);
     }
 
     for (const entry of state.inputsManifest ?? []) {
       if (!existsSync(entry.frozen)) {
-        return { outcome: 'refused', red: `resume: frozen input "${entry.id}" missing for run "${runId}" (${entry.frozen})` };
+        return refusedWith('resume', 'input-missing', { id: entry.id }, `frozen input "${entry.id}" missing for run "${runId}" (${entry.frozen})`);
       }
       const sha256 = sha256Hex(readFileSync(entry.frozen));
       if (sha256 !== entry.sha256) {
-        return { outcome: 'refused', red: `resume: frozen input "${entry.id}" changed while parked for run "${runId}"` };
+        return refusedWith('resume', 'input-changed', { id: entry.id }, `frozen input "${entry.id}" changed while parked for run "${runId}"`);
       }
     }
 
@@ -2566,30 +2576,30 @@ export async function resumeRun({
     const savedAnswer = readSavedAnswer(runDir);
     if (!savedAnswer.ok) {
       if (savedAnswer.missing) {
-        return { outcome: 'refused', red: `resume: no answer yet for run "${runId}"` };
+        return refusedWith('resume', 'resume-no-answer', undefined, `no answer yet for run "${runId}"`);
       }
-      return { outcome: 'refused', red: `resume: answer.json for run "${runId}" — ${savedAnswer.red}` };
+      return refusedWith('resume', 'resume-answer-unreadable', undefined, `answer.json for run "${runId}" — ${savedAnswer.red}`);
     }
     if (savedAnswer.parseError !== null) {
-      return { outcome: 'refused', red: `resume: answer.json for run "${runId}" is not valid JSON — ${savedAnswer.parseError}` };
+      return refusedWith('resume', 'resume-answer-unreadable', undefined, `answer.json for run "${runId}" is not valid JSON — ${savedAnswer.parseError}`);
     }
     let answer = savedAnswer.value;
     // Valid JSON that is not an object (`null`, a number, a string, an array) has no askId to read: refused by name.
     if (!savedAnswer.isObject) {
-      return { outcome: 'refused', red: `resume: answer.json for run "${runId}" is not a JSON object (it holds ${answer === null ? 'null' : Array.isArray(answer) ? 'an array' : `a ${typeof answer}`})` };
+      return refusedWith('resume', 'resume-answer-unreadable', undefined, `answer.json for run "${runId}" is not a JSON object (it holds ${answer === null ? 'null' : Array.isArray(answer) ? 'an array' : `a ${typeof answer}`})`);
     }
     // M4b amendment 3: a consumed/saved answer that says `reject` (an older
     // version's file) is read as `redo`; the file on disk is never rewritten.
     answer = { ...answer, decision: normalizeDecision(answer.decision) };
     if (answer.askId !== state.askId) {
-      return { outcome: 'refused', red: `resume: answer askId "${answer.askId}" does not match open askId "${state.askId}" for run "${runId}"` };
+      return refusedWith('resume', 'resume-answer-other-ask', undefined, `answer askId "${answer.askId}" does not match open askId "${state.askId}" for run "${runId}"`);
     }
 
     // M4c amendment 3: an answer's saved time, never the restart's clock, says whether it was on time. A missing or
     // unreadable one is refused by name here, before the consume, so the answer stays replayable.
     const timing = savedAnswer.broken ? 'unreadable' : answerTiming(answer.answeredAt, effectiveExpiresAt(runDir, state.askId, state.expiresAt));
     if (timing === 'unreadable') {
-      return { outcome: 'refused', red: `resume: answer.json for run "${runId}" has a missing or unreadable answeredAt ("${answer.answeredAt}") — refusing rather than treating it as on time` };
+      return refusedWith('resume', 'resume-answer-unreadable', undefined, `answer.json for run "${runId}" has a missing or unreadable answeredAt ("${answer.answeredAt}") — refusing rather than treating it as on time`);
     }
 
     // M4e amendment 13: a Stop asked STRICTLY before this answer was saved was asked of a run that was waiting (it landed after the
@@ -2724,7 +2734,7 @@ export async function resumeRun({
     }
 
     if (answer.decision !== 'accept' && answer.decision !== 'redo') {
-      return { outcome: 'refused', red: `resume: unrecognised decision "${answer.decision}" for run "${runId}"` };
+      return refusedWith('resume', 'ask-decision-unknown', undefined, `unrecognised decision "${answer.decision}" for run "${runId}"`);
     }
 
     // Reconstruct the fold's accumulators from disk + state.json — never
@@ -2976,7 +2986,7 @@ export async function continueRun({
 
   const lockPath = join(runDir, 'resume.lock');
   const took = await takeResumeLock(runDir, runId, lockPath);
-  if (!took.ok) return { outcome: 'refused', red: took.red };
+  if (!took.ok) return refusedWith('resume', took.code, undefined, took.detail);
   const { lockFd } = took;
 
   try {
@@ -3002,9 +3012,9 @@ export async function continueRun({
     const { arbiter } = applied;
 
     for (const entry of halt.inputsManifest ?? []) {
-      if (!existsSync(entry.frozen)) return refused(`frozen input "${entry.id}" missing for run "${runId}" (${entry.frozen})`);
+      if (!existsSync(entry.frozen)) return refusedWith('continue', 'input-missing', { id: entry.id }, `frozen input "${entry.id}" missing for run "${runId}" (${entry.frozen})`);
       if (sha256Hex(readFileSync(entry.frozen)) !== entry.sha256) {
-        return refused(`frozen input "${entry.id}" changed while halted for run "${runId}"`);
+        return refusedWith('continue', 'input-changed', { id: entry.id }, `frozen input "${entry.id}" changed while halted for run "${runId}"`);
       }
     }
 
@@ -3142,13 +3152,15 @@ function stopAtAsk(o) {
     flowDir, runDir, runId, capUsd, startedAt, now, nowMs, signatureHash, spent, spendComplete = true, attempts = [], artifacts = {},
     stepIndex, stepEmits, flowRoot, flowName, inputsManifest, unjudged, redone, parkedAskId = null,
   } = o;
-  const red = `stopped by you at the ask of step ${stepIndex + 1}`;
+  const red = stoppedAtAskText(stepIndex + 1);
   if (parkedAskId !== null) {
     try { renameSync(join(runDir, 'ask.json'), join(runDir, `ask.${parkedAskId}.stopped.json`)); } catch (err) {
       // Amendment 16 C8: only "file not found" means another stopper won the rename (it writes the rows). Any other error is a failed
       // stop: said plainly with the error named, nothing written, the run left as it was.
       if (err?.code === 'ENOENT') return { outcome: 'stopped', red, spentUsd: spent.value };
-      return { outcome: 'stop-failed', red: `the stop failed: could not set the ask aside (${err?.code ?? 'error'}: ${err?.message ?? err})`, spentUsd: spent.value };
+      return {
+        outcome: 'stop-failed', code: 'stop-failed', red: askRefusalText('stop-failed'), detail: `could not set the ask aside (${err?.code ?? 'error'}: ${err?.message ?? err})`, spentUsd: spent.value,
+      };
     }
     try { renameSync(join(runDir, 'state.json'), join(runDir, `state.${parkedAskId}.stopped.json`)); } catch { /* no state: nothing to set aside */ }
     if (existsSync(join(runDir, 'answer.json'))) setAsideAnswer(runDir, parkedAskId, 'late');
@@ -3188,7 +3200,7 @@ export async function stopParkedRun({
 
   const lockPath = join(runDir, 'resume.lock');
   const took = await takeResumeLock(runDir, runId, lockPath);
-  if (!took.ok) return { outcome: 'refused', red: took.red };
+  if (!took.ok) return refusedWith('resume', took.code, undefined, took.detail);
   const { lockFd } = took;
   try {
     const ask = readAsk(runDir);

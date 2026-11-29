@@ -248,7 +248,7 @@ test('job #2 live-shape: an ask timeout halts the run "ask-timeout", a pause spe
   });
 
   assert.equal(result.outcome, 'ask-timeout');
-  assert.match(result.red, /ask-timeout: step .* expired waiting for a human answer/);
+  assert.match(result.red, /^Step ".*": nobody answered in time\.$/); // M21 am5 item 3
 
   const historyRows = readFileSync(path.join(root, 'job2', 'history.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
   const last = historyRows[historyRows.length - 1];

@@ -25,7 +25,9 @@ import {
 } from 'node:fs';
 // fwd: sha256Hex from src/sha256.js (M21 item 12)
 import { sha256Hex } from '../sha256.js';
-import { COST_UNKNOWN, NO_ROUND_PRICED, NO_PRICED_SPEND } from '../refusalwords.js';
+import {
+  COST_UNKNOWN, NO_ROUND_PRICED, NO_PRICED_SPEND, ANSWER_UNREADABLE, OLD_LOCK_SAY,
+} from '../refusalwords.js';
 import { plainPlanCheck, pickPlanRed } from '../plain-checks.js';
 import { compareNatural } from '../natural.js';
 import { join } from 'node:path';
@@ -242,7 +244,7 @@ export const answerPickedUp = (resume, askId) => resume != null && resume.askId 
 export const WAITING_LABEL = 'waiting on you (parked, unanswered)';
 export const STUCK_LABEL = 'stuck — your answer is saved; the run stopped before using it';
 export const STUCK_LOCK_LABEL = 'stuck — an old resume lock is in the way';
-export const BROKEN_LABEL = 'Your saved answer could not be read.';
+export const BROKEN_LABEL = ANSWER_UNREADABLE;
 export const BROKEN_ANSWER_WHY = 'Please answer again; the broken one is kept aside.';
 export const CRASHED_LABEL = 'crashed after taking your answer — start a fresh run';
 
@@ -286,7 +288,7 @@ function stopGlyph(r) {
  *  action. `lock-no-holder`: the resume lock has no recorded holder, so trying again can never work. */
 export const STUCK_REASONS = {
   retry: { label: STUCK_LABEL, why: null },
-  'lock-no-holder': { label: STUCK_LOCK_LABEL, why: 'the resume lock has no recorded holder (a lock from before holders were recorded, or a torn write)' },
+  'lock-no-holder': { label: STUCK_LOCK_LABEL, why: OLD_LOCK_SAY },
 };
 
 /**

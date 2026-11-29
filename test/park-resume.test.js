@@ -309,7 +309,7 @@ test('negative (iii): a frozen input changed while parked makes resume refuse, n
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /frozen input "resume" changed while parked/);
+  assert.match(resumed.red, /The input "resume" changed while the run waited\./);
 });
 
 // ---------------------------------------------------------------------------
@@ -372,7 +372,7 @@ test('negative (v): two concurrent resumeRun calls — exactly one proceeds, the
   const outcomes = [a.outcome, b.outcome].sort();
   assert.deepEqual(outcomes, ['complete', 'refused']);
   const refused = a.outcome === 'refused' ? a : b;
-  assert.match(refused.red, /run "run-1" is locked by another resumer/);
+  assert.match(refused.red, /This run is already being resumed by another process\./);
 });
 
 // ---------------------------------------------------------------------------
@@ -399,8 +399,8 @@ test('an empty resume.lock (a pre-amendment killed resumer) is a red naming it a
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /resume lock with no recorded holder/);
-  assert.ok(resumed.red.includes(lockPath), 'names the lock path');
+  assert.match(resumed.red, /An old resume lock is in the way\./);
+  assert.ok(resumed.detail.includes(lockPath), 'the developer detail names the lock path');
   assert.ok(existsSync(lockPath), 'an empty lock must never be deleted/stolen by a refused resumer');
 });
 
@@ -569,7 +569,8 @@ test('F48 round 3 follow-up: a state.json symlinked to a forged outside file is 
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /state\.json for run "run-1" — "state\.json" is a symlink, refused/);
+  assert.match(resumed.red, /This run's saved state cannot be read\./);
+  assert.match(resumed.detail, /state\.json for run "run-1" — "state\.json" is a symlink, refused/);
   assert.notEqual(resumed.outcome, 'complete');
   rmSync(outsideDir, { recursive: true, force: true });
 });
@@ -811,7 +812,8 @@ test('orchestrator fix 6: resumeRun refuses when the parked state\'s recorded fl
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /was parked against flow .*some-other-flow.*not the requested .*job2/);
+  assert.match(resumed.red, /This run was waiting under a different job\./);
+  assert.match(resumed.detail, /was parked against flow .*some-other-flow.*not the requested .*job2/);
 });
 
 // ---------------------------------------------------------------------------

@@ -61,7 +61,7 @@ test('item 9 (vi): an answer.json that is null, a number, a string or an array i
     writeFileSync(path.join(runDir, 'answer.json'), body);
     const r = cliRaw(['resume', 'run-1', '--flow', 'job2', '--root', root]);
     assert.notEqual(r.status, 0, body);
-    assert.match(r.stderr, /answer\.json for run "run-1" is not a JSON object/, `${body}: ${r.stderr}`);
+    assert.match(r.stderr, /Your saved answer could not be read\./, `${body}: ${r.stderr}`); // M21 am5 item 3
     assert.doesNotMatch(r.stderr, /TypeError|at \w+ \(/, `${body}: no crash trace`);
     assert.equal(readFileSync(path.join(runDir, 'answer.json'), 'utf8'), body, 'the refused file is left as it was');
   }
@@ -111,7 +111,7 @@ test('item 14: a run parked through a symlinked --root (state.json holds the lin
   writeFileSync(path.join(runDir2, 'state.json'), JSON.stringify({ ...st2, flow: { ...st2.flow, root: other } }));
   const r2 = cliRaw(['resume', 'run-1', '--flow', 'job2', '--root', path.dirname(path.dirname(path.dirname(runDir2)))]);
   assert.notEqual(r2.status, 0);
-  assert.match(r2.stderr, /was parked against flow/);
+  assert.match(r2.stderr, /This run was waiting under a different job\./);
 });
 
 // ---- item 15 (lock part): two resumers never delete each other's lock ---------------------------

@@ -69,6 +69,10 @@ export const askOldFormText = (line) => `Line ${line}: mark the line itself with
 
 // M21 am5 item 2: the answer, reopen and stop doors. A door returns `{ code, facts }`; this table is the only place a code becomes its sentence, for the panel and the CLI alike.
 // The developer detail (askId, run path, file name, system error) stays in the door's own `detail` and the developer log, never in a sentence here.
+/** A saved answer that cannot be read (the Ask tab's label and the resume's red say this one sentence). */
+export const ANSWER_UNREADABLE = 'Your saved answer could not be read.';
+/** The signed words for a resume lock with no holder (the resume red and the Resume offer). */
+export const OLD_LOCK_SAY = 'An old resume lock is in the way.';
 const ASK_SAY = Object.freeze({
   'ask-closed': 'This ask is no longer open.',
   'ask-answered': 'This ask was already answered.',
@@ -82,6 +86,18 @@ const ASK_SAY = Object.freeze({
   'reopen-answer-saved': 'Your answer is saved. Continue the run instead.',
   'reopen-late-not-cleared': 'Could not clear the late answer; nothing was reopened.',
   'reopen-already': 'This ask was already reopened.',
+  // item 3: resume after an answer, the lock, and the stop
+  'resume-not-waiting': 'This run is not waiting for an answer.',
+  'resume-state-unreadable': 'This run\'s saved state cannot be read.',
+  'resume-other-job': 'This run was waiting under a different job.',
+  'resume-job-changed': 'The job saved with this run is not the job it was waiting under.',
+  'resume-no-answer': 'No answer has been given yet.',
+  'resume-answer-unreadable': ANSWER_UNREADABLE,
+  'resume-answer-other-ask': 'The saved answer is for a different ask.',
+  'resume-locked': 'This run is already being resumed by another process.',
+  'resume-lock-old': OLD_LOCK_SAY,
+  'resume-lock-failed': 'The resume could not start.',
+  'stop-failed': 'The stop failed: the Ask could not be set aside.',
 });
 const REASON_SAY = Object.freeze({
   redo: 'Please write a reason for the redo.',
@@ -91,10 +107,15 @@ const REASON_SAY = Object.freeze({
 export const ASK_REFUSAL_DEFAULT = 'That did not go through. Reload the page to see where this run stands.';
 /**
  * The sentence of an answer, reopen or stop refusal. `facts.decision` names a redo or rerun that needs a reason; `facts.reopen` is true on the panel, where an expired ask can be reopened (the CLI has no reopen verb).
- * @param {string|undefined} code @param {{ decision?: string, reopen?: boolean }} [facts]
+ * @param {string|undefined} code @param {{ decision?: string, reopen?: boolean, reds?: string, id?: string, goal?: string }} [facts]
  */
 export function askRefusalText(code, facts = {}) {
   if (code === 'ask-expired') return facts.reopen === true ? 'The time to answer ran out. Reopen it to give it more time.' : 'The time to answer ran out.';
+  if (code === 'resume-job-unreadable') return `The job could not be read again: ${facts.reds ?? ''}.`;
+  if (code === 'input-changed') return `The input "${facts.id}" changed while the run waited.`;
+  if (code === 'input-missing') return `The input "${facts.id}" is missing.`;
+  if (code === 'ask-nobody-answered') return `Step "${facts.goal}": nobody answered in time.`;
+  if (code === 'ask-answer-unrecognised') return `Step "${facts.goal}": that answer is not recognised.`;
   if (code === 'ask-reason-needed') return REASON_SAY[facts.decision ?? 'redo'] ?? REASON_SAY.redo;
   return (typeof code === 'string' && Object.prototype.hasOwnProperty.call(ASK_SAY, code) ? ASK_SAY[/** @type {keyof typeof ASK_SAY} */ (code)] : undefined) ?? ASK_REFUSAL_DEFAULT;
 }
@@ -119,3 +140,6 @@ const REFUSED_SAY = Object.freeze({
 });
 /** The sentence of a refusal the panel server names, or undefined when it names none of these. @param {string} name */
 export const refusedSay = (name) => (Object.prototype.hasOwnProperty.call(REFUSED_SAY, name) ? REFUSED_SAY[/** @type {keyof typeof REFUSED_SAY} */ (name)] : undefined);
+
+/** A run stopped by the person at its Ask: the red the run ends with (the recorded `where`, `stopped at the ask of step N`, is the ledger's own). @param {number} step the 1-based step */
+export const stoppedAtAskText = (step) => `stopped by you at the ask of step ${step}`;

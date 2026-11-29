@@ -337,7 +337,8 @@ test('(d) try-again with a LIVE holder refuses by name and leaves the lock and t
   writeFileSync(lockOf(root, 'r1'), h.lockText);
   const r = await cli(['resume', 'r1', '--flow', 'job2', '--root', root]).done;
   assert.notEqual(r.code, 0);
-  assert.match(r.out, new RegExp(`locked by another resumer \\(pid ${h.pid}, `));
+  assert.match(r.out, /This run is already being resumed by another process\./); // M21 am5 item 3: the pid and path are developer detail now, not on the screen
+  assert.equal(r.code, 75, 'the lock refusal ends with the lock exit code (the panel retries on it, never on the words)');
   assert.equal(readFileSync(lockOf(root, 'r1'), 'utf8'), h.lockText, 'lock untouched');
   assert.ok(existsSync(path.join(runDirOf(root, 'r1'), 'answer.json')), 'answer untouched');
   assert.equal(consumed(root, 'r1').length, 0);
@@ -350,8 +351,8 @@ test('(d) an EMPTY lock (pre-amendment) is refused by name with its path, never 
   writeFileSync(lockOf(root, 'r1'), '');
   const r = await cli(['resume', 'r1', '--flow', 'job2', '--root', root]).done;
   assert.notEqual(r.code, 0);
-  assert.match(r.out, /resume lock with no recorded holder/);
-  assert.ok(r.out.includes(lockOf(root, 'r1')), 'names the lock path');
+  assert.match(r.out, /An old resume lock is in the way\./);
+  assert.ok(!r.out.includes(lockOf(root, 'r1')), 'M21 am5 item 3: the lock path is developer detail, not on the screen');
   assert.ok(existsSync(lockOf(root, 'r1')));
   assert.equal(readFileSync(lockOf(root, 'r1'), 'utf8'), '');
   assert.equal(consumed(root, 'r1').length, 0);
@@ -372,7 +373,7 @@ test('(d) a symlinked lock is never followed: read as empty, refused', async () 
   assert.equal(readResumeLock(runDirOf(root, 'r1')).state, 'empty');
   const r = await cli(['resume', 'r1', '--flow', 'job2', '--root', root]).done;
   assert.notEqual(r.code, 0);
-  assert.match(r.out, /no recorded holder/);
+  assert.match(r.out, /An old resume lock is in the way\./);
 });
 
 test('(d) two concurrent try-agains on a dead holder\'s lock: exactly one resumes, never two at once', async () => {

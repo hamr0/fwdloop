@@ -4937,10 +4937,12 @@
     if(fresh) return { done: true, cls: "info", text: "the run is parked at a new ask — the doors above are for it" };
     if(detail && detail.glyph === "[✓]") return { done: true, cls: "info", text: "run finished [✓] — the sent artifact is in the Run tab" };
     if(detail && detail.outcome === "rerun") return { done: true, cls: "info", text: "rerun: this run ended and a fresh run was started — find it in Runs" };
+    // M21 am5 item 3: an ended run reads the server's own word and line (a capped run is "capped", not "stopped"); the page picks no word
+    if(detail && (detail.glyph === "[✗]" || detail.glyph === "[■]") && typeof detail.word === "string" && detail.word !== "") return { done: true, cls: "info", text: detail.word + (detail.line ? " — " + detail.line : "") };
     if(detail && detail.glyph === "[✗]") return { done: true, cls: "info", text: "run ended [✗] " + (detail.label || "") };
     if(detail && detail.glyph === "[■]") return { done: true, cls: "info", text: "run stopped [■] — " + (detail.line || detail.label || "") };
     var st = asks && asks.resume ? asks.resume.label : null;
-    return { done: false, cls: "info", text: (st || "answer applied") + " — run: " + ((detail && detail.label) || "state unknown") };
+    return { done: false, cls: "info", text: (st || "answer applied") + " — run: " + ((detail && detail.label) || "not recorded") };
   }
   // A watch outcome never overwrites a refusal the human has not yet clicked past (M4c item 7).
   function sayLive(flow, runId, o){
