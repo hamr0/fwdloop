@@ -146,7 +146,7 @@ test('issue 2: a stuck run is one button "Continue the run" and one line saying 
   const stuck = renderBlock(open, { askId: 'a', state: 'not-started', label: 'x', reason: 'reason unknown: the panel restarted, so it has no record of the resume attempt' });
   assert.deepEqual(stuck.buttons, ['Continue the run']);
   assert.deepEqual(stuck.lines, ['Your answer is saved; the run stopped before using it.']);
-  const lock = renderBlock(open, { askId: 'a', state: 'not-started', label: 'x', lockPath: '/r/job2/runs/r1/resume.lock' });
+  const lock = renderBlock(open, { askId: 'a', state: 'not-started', label: 'x', lockPath: '/r/job2/runs/r1/resume.lock', lockWhy: 'An old resume lock is in the way.' });
   assert.deepEqual(lock.buttons, ['Remove the old lock']);
   assert.deepEqual(lock.lines, ['An old resume lock is in the way.']);
   const all = JSON.stringify([stuck, lock]);

@@ -4938,9 +4938,7 @@
     if(detail && detail.glyph === "[✓]") return { done: true, cls: "info", text: "run finished [✓] — the sent artifact is in the Run tab" };
     if(detail && detail.outcome === "rerun") return { done: true, cls: "info", text: "rerun: this run ended and a fresh run was started — find it in Runs" };
     // M21 am5 item 3: an ended run reads the server's own word and line (a capped run is "capped", not "stopped"); the page picks no word
-    if(detail && (detail.glyph === "[✗]" || detail.glyph === "[■]") && typeof detail.word === "string" && detail.word !== "") return { done: true, cls: "info", text: detail.word + (detail.line ? " — " + detail.line : "") };
-    if(detail && detail.glyph === "[✗]") return { done: true, cls: "info", text: "run ended [✗] " + (detail.label || "") };
-    if(detail && detail.glyph === "[■]") return { done: true, cls: "info", text: "run stopped [■] — " + (detail.line || detail.label || "") };
+    if(detail && (detail.glyph === "[✗]" || detail.glyph === "[■]")) return { done: true, cls: "info", text: (detail.word ? detail.word + " — " : "") + (detail.line || "") };
     var st = asks && asks.resume ? asks.resume.label : null;
     return { done: false, cls: "info", text: (st || "answer applied") + " — run: " + ((detail && detail.label) || "not recorded") };
   }
@@ -5215,7 +5213,7 @@
         return { kind: "starting", text: "Your answer is saved; the run is starting up." };
       }
       if(resume.state === "not-started"){
-        return { kind: "stuck", lockPath: resume.lockPath || null };
+        return { kind: "stuck", lockPath: resume.lockPath || null, lockWhy: resume.lockWhy || "" };
       }
       return { kind: "none", why: resume.label + "." };
     }
@@ -5453,7 +5451,7 @@
       }
       root.appendChild(bar2);
       root.appendChild(textDiv("hint", model.lockPath
-        ? "An old resume lock is in the way."
+        ? model.lockWhy
         : "Your answer is saved; the run stopped before using it."));
     } else {
       root.appendChild(textDiv("hint", model.why));

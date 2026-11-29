@@ -87,7 +87,7 @@ test('live: outcomes are read from the books — stuck stops quietly, a new open
   // the SAME ask still open is not "re-parked"
   assert.equal(liveOutcome('a1', { glyph: '[·]', label: 'l' }, asks([openAsk], { state: 'starting', label: 'your answer is saved; the run is picking it up' })).done, false);
   assert.match(liveOutcome('a1', { glyph: '[✓]' }, asks([], null)).text, /finished \[✓\]/);
-  assert.match(liveOutcome('a1', { glyph: '[✗]', label: 'failed (red)' }, asks([], null)).text, /ended \[✗\] failed \(red\)/);
+  assert.match(liveOutcome('a1', { glyph: '[✗]', label: 'failed (red)', word: 'failed', line: 'red' }, asks([], null)).text, /^failed — red$/);
   assert.match(liveOutcome('a1', { glyph: '[✗]', label: 'stopped by you', outcome: 'rerun' }, asks([], null)).text, /fresh run was started/);
   const waiting = liveOutcome('a1', { glyph: '[?]', label: 'running or died: unknown' }, asks([{ askId: 'a1', open: false }], { state: 'took-over', label: 'resume took over the answer' }));
   assert.equal(waiting.done, false);

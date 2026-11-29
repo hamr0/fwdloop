@@ -2870,7 +2870,7 @@ export function getRunAsks({
         ...resume,
         label: st.label,
         ...(resume.reason === RESUME_REASON_UNKNOWN && st.why ? { reason: st.why } : {}),
-        ...(st.reason === 'lock-no-holder' ? { lockPath: st.lockPath } : {}),
+        ...(st.reason === 'lock-no-holder' ? { lockPath: st.lockPath, lockWhy: st.why } : {}),
       };
       runStuckNow = true;
     }
