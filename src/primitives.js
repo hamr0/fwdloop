@@ -43,7 +43,9 @@ import { decodeInputBytes, readdirInside } from './inside.js';
 // gap the lexical-only `isPathAllowed` this module used to run could not:
 // a symlink planted inside the run dir after the gate check but before the
 // real open used to be followed silently.
-const { tools: SHELL_TOOLS } = createShellTools({ noFollowSymlinks: true });
+// bare-agent >=0.62.0: `decode: 'utf8-else-1252'` makes shell_read/grep/edit read a Windows-1252 file as its own letters
+// (edit writes it back in 1252); write stays UTF-8. The same decode the other readers use (inside.js decodeInputBytes).
+const { tools: SHELL_TOOLS } = createShellTools({ noFollowSymlinks: true, decode: 'utf8-else-1252' });
 
 function shellTool(name) {
   const found = SHELL_TOOLS.find((t) => t.name === name);
