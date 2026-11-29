@@ -516,8 +516,8 @@ const ALLOWLIST = {
     names: { readdirSync: 1, statSync: 1 },
   },
   'src/mcp-checks.js': {
-    reason: "M13 piece 3 (hamr 2026-10-31): the ONE reader/appender of `<configHome>/mcp-checks.jsonl`, the append-only log of `check tools` presses, a regular file beside config.json outside any run/flow dir: one appendFileSync per press (never a rewrite), one readFileSync to find the newest line per MCP, one mkdirSync of the config home.",
-    names: { appendFileSync: 1, mkdirSync: 1, readFileSync: 1 },
+    reason: "M13 piece 3 (hamr 2026-10-31): the ONE reader/appender of `<configHome>/mcp-checks.jsonl`, the append-only log of `check tools` presses, a regular file beside config.json outside any run/flow dir: appends and reads through src/jsonl-append.js (M21 item 11), so only one mkdirSync of the config home is its own.",
+    names: { mkdirSync: 1 },
   },
   'src/learnstore.js': {
     reason: "M8 item 3 (copied from bareloop v0.46.0): the ONE reader/writer of the per-user learnings ledger `<configHome>/learn/ledger.json`, a regular file OUTSIDE any run/flow dir, not a book: one read (existsSync + readFileSync), and an atomic replace (temp file + rename, mode 0600 by writeFileSync and chmodSync after mkdirSync of its folder). No run/flow book is read here.",
