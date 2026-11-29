@@ -7,7 +7,9 @@ import { createHash } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { decodeInputBytes } from '../../src/inside.js';
 // The branch arm: absolute path (package.json "exports"."./tools" -> ./src/tools.js), never node_modules.
-import * as branch from '/home/hamr/PycharmProjects/bareagent/src/tools.js';
+// F290_BA_DIR set: the branch arm is the extracted published tarball (<dir>/src/tools.js) instead.
+const BA_DIR = process.env.F290_BA_DIR;
+const branch = await import(`${BA_DIR || '/home/hamr/PycharmProjects/bareagent'}/src/tools.js`);
 // The default control: installed bare-agent 0.59.0.
 import * as installed from 'bare-agent/tools';
 
@@ -26,9 +28,15 @@ const J = (s) => JSON.stringify(s);
 const dir = mkdtempSync(join(tmpdir(), 'f290-'));
 const mk = (name, bytes) => { const p = join(dir, name); writeFileSync(p, Buffer.from(bytes)); return p; };
 try {
+  if (BA_DIR) {
+    const v = JSON.parse(readFileSync(join(BA_DIR, 'package.json'), 'utf8')).version;
+    console.log(`bare-agent package version: ${v}`);
+    if (v !== '0.62.0') { console.log(`FAIL expected bare-agent 0.62.0, got ${v}`); process.exit(1); }
+  } else {
   const head = execFileSync('git', ['-C', BRANCH_DIR, 'rev-parse', '--short', 'HEAD'], { timeout: 20000 }).toString().trim();
   console.log(`bare-agent branch commit: ${head}`);
   if (head !== 'afe5a38') { console.log(`FAIL expected bare-agent commit afe5a38, got ${head}`); process.exit(1); }
+  }
 
   // (a)
   const fa = mk('a.txt', [0x43, 0x61, 0x66, 0xE9, 0x0A]);
