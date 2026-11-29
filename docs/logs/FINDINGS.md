@@ -10588,6 +10588,19 @@ Verdict by the bar: PASS, 9/9 and the harness exits 0. Nothing patched on our si
 
 **F290 re-run pre-registration (2026-11-29, $0; written BEFORE the re-run).** bare-agent's self-review found a lost letter at the cap: a 1252 file cut right after a non-ASCII byte dropped that byte as if it were half a UTF-8 letter. The fix is feat/decode-1252 @ ddd789e (a cut read peeks up to 3 bytes past the cap to choose the encoding). The same harness is re-run at ddd789e with cases (a)-(i) unchanged, plus one new case: (j) the 1252 bytes `43 61 66 E9 20 6D 6F 72 65` read at maxBytes 4 give the body "Café" (no U+FFFD, no Ã), and the truncation note is the same as default mode's for the same cap. Bar: (a)-(j) all hold and the harness exits 0; any one failing = FAIL, reported to `agent` by case.
 
+**F290 re-run result (2026-11-29).** Harness `poc/m21-am3-decode-upstream/decode.harness.mjs` at bare-agent ddd789e (commit checked by the harness), output in `poc/m21-am3-decode-upstream/run-3.txt`.
+- (a) PASS: `43 61 66 E9 0A` reads "Café\n".
+- (b) PASS: 128 high bytes plus 3 extra files, 0 differ from `decodeInputBytes`.
+- (c) PASS: BOM then 1252 reads "ï»¿Café\n", same as `decodeInputBytes`.
+- (d) PASS: cap 11 inside "é": body "aaaaaaaaaa", no U+FFFD, no Ã; note "[truncated: 11 more bytes not shown]", same as default.
+- (e) PASS: grep "Café" finds the line with decode on; 0 hits in default mode.
+- (f) PASS: Café -> Crème on disk is `4372e86d650a`.
+- (g) PASS: edit to U+2713 throws "...cannot hold U+2713 — refusing to edit, the file is unchanged"; sha256 before = after.
+- (h) PASS: default read byte-identical to 0.59.0 (`436166efbfbd0a` both).
+- (i) PASS: a model-supplied `decode` arg leaves the default read unchanged.
+- (j) PASS: `43 61 66 E9 20 6D 6F 72 65` at maxBytes 4 reads body "Café", no U+FFFD, no Ã; note "[truncated: 5 more bytes not shown]", same as default mode (and 0.59.0).
+Exit code 0, 10/10. Verdict by the bar: PASS. Nothing changed on our side except the harness (commit pin ddd789e, case (j) added). Report to the `agent` session: ddd789e behaves as the re-run pre-registration asks.
+
 ## F291 PRE-REGISTRATION (2026-11-29, $0, no provider call; written BEFORE the run) — M21 am4 (am1 batch 1, money words): the red-first test and the snapshot diff
 **Question.** Does each am4 sentence read today as the "before" in .claude/scratch/m21-scan/am1-batch1-money.md, and after the build exactly as am4 signs it, with no money figure and no recorded outcome code moving?
 **Method.** P1: one test file `test/m21-am4-money.test.js` that drives the real owners (endedWords, the author.js refusal doors, the runner cap-halt red and resume/continue refusals, monthly.js hold write, authoring.js and bin/fwdloop draft lines, data.js costDisplay / step header / summary / spendWhy, signed-diff.js, factwords.js, shapelook.js, settings.js limit doors, summary-words SCHEDULE line) and the page (index.html through scripts/panel-fixtures/cdp.mjs for the Settings strip, Audit cost cell, Run header, Tickets grid); one assertion per am4 item 1-6 row, each on the signed "after" text. It is run on HEAD c373eaf5 before any src change (must be red on every changing row) and on the build. P2: `snap-after.sh am4` against the after-am3 snapshot.
