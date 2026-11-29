@@ -118,10 +118,10 @@ test('cards: Running now / Needs you jump; the tag is a label; the Scheduled car
   assert.match(bare, /<div class="rl-card" data-testid="rl-sched-x"/, 'a job with no run has nothing to open: not a button');
 });
 
-test('Running now: an unknown cost reads "unknown" (never $0, never the long reason)', () => {
+test('Running now: an unknown cost reads "cost unknown" (never $0, never the long reason)', () => {
   const rows = [run('aging', 5, { glyph: '[▶]', live: true, word: 'running', label: 'running', startedAt: '2026-10-13T10:00:00.000Z', at: null, spend: null, spendWhy: 'running — no priced spend yet' })];
   const t = text(lib.rlTopHtml(model(payload(rows, [meta('aging')])))).replace(/\s+/g, ' ');
-  assert.match(t, /· unknown/);
+  assert.match(t, /· cost unknown/);
   assert.doesNotMatch(t, /\$0\b|no priced spend/);
 });
 
