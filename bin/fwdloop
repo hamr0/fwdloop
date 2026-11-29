@@ -46,7 +46,7 @@ import {
 } from '../src/monthly.js';
 import { keysForDoor } from '../src/keysfile.js';
 import {
-  answerAsk, readAskEvidence, normalizeDecision, stripControl, withReopen, readAskFile,
+  answerAsk, readAskEvidence, normalizeDecision, stripControl, withReopen, readAskFile, askDeadlineState,
 } from '../src/ask.js';
 import { panelMain } from '../src/panel/server.js';
 import { launcherMain } from '../src/launcher.js';
@@ -560,7 +560,7 @@ function cmdInbox(rest) {
         // eslint-disable-next-line no-continue
         continue;
       }
-      const expired = Date.now() > Date.parse(ask.expiresAt);
+      const expired = askDeadlineState(ask.expiresAt, Date.now()) === 'past';
       const timeLeftMs = Date.parse(ask.expiresAt) - Date.now();
       rows.push({
         askId: ask.askId, flow, runId, question: ask.question, status: expired ? 'expired' : 'open', timeLeftMs,

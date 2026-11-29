@@ -259,6 +259,21 @@ export function setAsideAnswer(runDir, askId, kind) {
 const REOPEN_RE = /^reopen\.(.+)\.(\d+)\.json$/;
 
 /**
+ * M21 item 13: the ONE "is this ask past its deadline": the deadline (an ISO string) against a clock the CALLER names (a millisecond count or an ISO
+ * string: the caller keeps its own clock). The edge is strict, as `answerTiming` has it: AT the deadline is still open.
+ *   past       - the deadline parses and `now` is after it
+ *   open       - the deadline parses and `now` is not after it
+ *   unreadable - the deadline is not a string that parses, or `now` does not: never `past`, never decided here (each caller keeps its own refusal or "open" for it)
+ * @param {unknown} expiresAt @param {number|string} now @returns {'past'|'open'|'unreadable'}
+ */
+export function askDeadlineState(expiresAt, now) {
+  const e = typeof expiresAt === 'string' ? Date.parse(expiresAt) : NaN;
+  const t = typeof now === 'string' ? Date.parse(now) : Number(now);
+  if (Number.isNaN(e) || Number.isNaN(t)) return 'unreadable';
+  return t > e ? 'past' : 'open';
+}
+
+/**
  * The deadline an ask is judged against: the newest valid reopen record's `expiresAt`, else `original`.
  * A record that is unreadable, names another ask, or holds no parseable `expiresAt` is ignored.
  * @param {string} runDir @param {string} askId @param {string} original the ask's own `expiresAt`
@@ -338,7 +353,7 @@ export function reopenAsk({
   if (Number.isNaN(Date.parse(ask.expiresAt))) return { ok: false, red: `reopenAsk: askId "${askId}" has an unparseable expiresAt — refusing` };
   if (ask.waitMs === null) return { ok: false, red: `reopenAsk: askId "${askId}" carries no readable wait (askedAt/expiresAt) to repeat — refusing` };
   if (existsSync(join(runDir, consumedAnswerName(askId)))) return { ok: false, red: `reopenAsk: askId "${askId}" already answered for run ${runDir}` };
-  if (Date.parse(nowIso) <= Date.parse(ask.expiresAt)) return { ok: false, red: `reopenAsk: askId "${askId}" has not expired (it runs until ${ask.expiresAt})` };
+  if (askDeadlineState(ask.expiresAt, nowIso) === 'open') return { ok: false, red: `reopenAsk: askId "${askId}" has not expired (it runs until ${ask.expiresAt})` };
   const saved = readSavedAnswer(runDir);
   let timing = null;
   if (saved.ok) {
@@ -436,7 +451,7 @@ export function answerAsk({
   }
   // The deadline is the reopened one when the ask was reopened (`effectiveExpiresAt`, the one reader).
   const expiresAt = effectiveExpiresAt(runDir, askId, ask.expiresAt);
-  if (Date.parse(nowIso) > Date.parse(expiresAt)) {
+  if (askDeadlineState(expiresAt, nowIso) === 'past') {
     return { ok: false, red: `answerAsk: askId "${askId}" expired at ${expiresAt} for run ${runDir}` };
   }
 
@@ -463,7 +478,7 @@ export function answerAsk({
   // none (nothing is shipped on them).
   if (decision === 'accept') {
     const artifact = ask.evidence && typeof ask.evidence === 'object' ? ask.evidence.artifact : undefined;
-    if (artifact === null || typeof artifact !== 'object' || Array.isArray(artifact)) {
+    if (!isRec(artifact)) {
       return { ok: false, red: `answerAsk: askId "${askId}" cannot be accepted — ask.json carries no readable artifact (evidence.artifact) to hash for run ${runDir}` };
     }
     payload.artifactSha256 = sha256Hex(serializeArtifact(artifact));
@@ -699,7 +714,7 @@ export function listArchivedAsks(runDir) {
       // M4e amendment 13: a human stopped the run at this ask; no wait can expire on it.
       answer = { status: 'stopped' };
     } else if (typeof ask.expiresAt === 'string' && !Number.isNaN(Date.parse(ask.expiresAt))
-      && Date.now() > Date.parse(effectiveExpiresAt(runDir, askId, ask.expiresAt))) {
+      && askDeadlineState(effectiveExpiresAt(runDir, askId, ask.expiresAt), Date.now()) === 'past') {
       answer = { status: 'expired' };
     } else {
       answer = { status: 'unanswered' };

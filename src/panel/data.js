@@ -72,7 +72,7 @@ import {
   runLiveness, booksFresh, readResumeLock, lockMayBeHeld,
 } from '../liveness.js';
 import {
-  readAskEvidence, listArchivedAsks, normalizeDecision, DECISION_STATUS, decisionStatus, answerTiming,
+  readAskEvidence, listArchivedAsks, normalizeDecision, DECISION_STATUS, decisionStatus, answerTiming, askDeadlineState,
 } from '../ask.js';
 
 /** `{ ok:false, red }` result shape every exported function here can return
@@ -198,7 +198,7 @@ export function deriveResumeState({ savedAnswer: savedOnDisk, attempt, ask = nul
   // An answer.json naming another ask than the open one is not this run's answer (answerAsk refuses to write one; a
   // hand-placed file can): the run reads as what it is, waiting at the open ask. Readers never move the file.
   const saved = savedOnDisk && ask && typeof ask.askId === 'string' && savedOnDisk.askId !== ask.askId ? null : savedOnDisk;
-  const pastDeadline = !!(ask && saved && ask.askId === saved.askId && Date.parse(ask.expiresAt) < Date.now());
+  const pastDeadline = !!(ask && saved && ask.askId === saved.askId && askDeadlineState(ask.expiresAt, Date.now()) === 'past');
   if (saved && pastDeadline && answerTiming(saved.answeredAt, ask.expiresAt) !== 'on-time') return null;
   const tries = attempt ? attempt.tries : null;
   const maxTries = attempt ? attempt.maxTries : null;
@@ -422,8 +422,7 @@ export function computeGlyph({
   // stays on disk until resume writes its own history row — "no history
   // row" alone never means died.
   if (askJson && !consumedAnswerExists) {
-    const expiresMs = typeof askJson.expiresAt === 'string' ? Date.parse(askJson.expiresAt) : NaN;
-    if (Number.isFinite(expiresMs) && Date.now() > expiresMs) {
+    if (askDeadlineState(askJson.expiresAt, Date.now()) === 'past') {
       return { glyph: '[!]', label: 'ask expired, not resumed yet' };
     }
     return { glyph: '[·]', label: WAITING_LABEL };
@@ -2632,8 +2631,7 @@ function legacyRunAsks(runDir, hasHistoryRow) {
           why: 'pre-M3 ask.json (no askId/expiresAt) — not answerable, shown for visibility only',
         });
       } else {
-        const expiresMs = typeof askJson.expiresAt === 'string' ? Date.parse(askJson.expiresAt) : NaN;
-        const expired = !Number.isNaN(expiresMs) && Date.now() > expiresMs;
+        const expired = askDeadlineState(askJson.expiresAt, Date.now()) === 'past';
         rows.push({
           askId: currentAskId,
           question: askJson.question ?? null,
