@@ -1,13 +1,25 @@
 // M21 am6 item 1: the mechanical word list. Lists every string / template
 // literal with two or more words in src/**/*.js, bin/fwdloop and the inline
-// <script> blocks + visible text of src/panel/index.html, one JSON line each:
+// <script> blocks + visible text of src/panel/index.html, plus title/placeholder/
+// aria-label/alt values (kind html-attr), one JSON line each. A literal that is
+// pure markup (under 2 words once tags are removed) is not listed.
 // {file, line, kind, text, ctx}. The TypeScript parser skips comments.
 // Usage: node scripts/wordlist.mjs [file-or-folder ...]   (default: the repo's)
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import ts from 'typescript';
 
+const lineAt = (s, i) => s.slice(0, i).split('\n').length - 1;
 const TWO_WORDS = /\p{L}+(?:\s+\p{L}+)+/u;
+// M21 am6 item 1 (stage 1): attribute values a person can see or hear.
+const ATTR_RE = /(?<![\w-])(title|placeholder|aria-label|alt)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+// a whole tag, or a tag cut off at the end of a string piece. Only real HTML tag
+// names count, so "<outside root>" or "<as the quote writes it>" stay words.
+const HTML_TAGS = 'a|abbr|b|br|button|code|col|colgroup|details|div|em|fieldset|form|h[1-6]|hr|i|img|input|kbd|label|legend|li|ol|optgroup|option|p|path|pre|select|small|span|strong|sub|summary|sup|svg|table|tbody|td|textarea|tfoot|th|thead|tr|u|ul';
+const TAG_RE = new RegExp('</?(?:' + HTML_TAGS + ')\\b[^>]*(?:>|$)', 'gi');
+// words left once HTML tags are removed (attributes go with their tag); the end
+// of a tag cut earlier in the string (`ab c">`) goes too
+const textOnly = (s) => s.replace(TAG_RE, ' ').replace(/^[^<>]*["'][^<>"']*>/, ' ');
 const SKIP_UP = new Set([
   ts.SyntaxKind.ParenthesizedExpression, ts.SyntaxKind.BinaryExpression,
   ts.SyntaxKind.ConditionalExpression, ts.SyntaxKind.AsExpression,
@@ -49,12 +61,18 @@ function ctxOf(node) {
   return 'other';
 }
 
-function scanJs(src, file, lineBase, out) {
+function scanJs(src, file, lineBase, out, stats) {
   const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   const emit = (node, kind, text) => {
-    if (!TWO_WORDS.test(text)) return;
     const pos = sf.getLineAndCharacterOfPosition(node.getStart(sf));
-    out.push({ file, line: pos.line + 1 + lineBase, col: pos.character, kind, text, ctx: ctxOf(node) });
+    const row = { file, line: pos.line + 1 + lineBase, col: pos.character, kind, text, ctx: ctxOf(node) };
+    for (const a of text.matchAll(ATTR_RE)) {
+      const v = a[2] ?? a[3];
+      if (TWO_WORDS.test(v)) out.push({ ...row, line: row.line + lineAt(text, a.index), kind: 'html-attr', text: v });
+    }
+    if (!TWO_WORDS.test(text)) return;
+    if (!TWO_WORDS.test(textOnly(text))) { stats?.dropped.push(row); return; }
+    out.push(row);
   };
   const visit = (node) => {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) return;
@@ -68,15 +86,13 @@ function scanJs(src, file, lineBase, out) {
   visit(sf);
 }
 
-const lineAt = (s, i) => s.slice(0, i).split('\n').length - 1;
-
-function scanHtml(src, file, out) {
+function scanHtml(src, file, out, stats) {
   const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
   let m;
   while ((m = scriptRe.exec(src))) {
     if (/\bsrc\s*=/.test(m[1])) continue;
     const start = m.index + m[0].indexOf('>') + 1;
-    scanJs(m[2], file, lineAt(src, start), out);
+    scanJs(m[2], file, lineAt(src, start), out, stats);
   }
   // blank script/style/comments (keep newlines) so what is left is markup + text
   const blank = (s) => s.replace(/[^\n]/g, ' ');
@@ -85,6 +101,12 @@ function scanHtml(src, file, out) {
     .replace(/<style\b[\s\S]*?<\/style>/gi, blank)
     .replace(/<!--[\s\S]*?-->/g, blank);
   const tagRe = /<[^>]*>/g;
+  const tagAttrs = (tag, at) => {
+    for (const a of tag.matchAll(ATTR_RE)) {
+      const v = a[2] ?? a[3];
+      if (TWO_WORDS.test(v)) out.push({ file, line: lineAt(rest, at + a.index) + 1, col: 0, kind: 'html-attr', text: v, ctx: 'other' });
+    }
+  };
   let last = 0;
   const textNode = (a, b) => {
     const raw = rest.slice(a, b);
@@ -93,7 +115,7 @@ function scanHtml(src, file, out) {
     const lead = raw.length - raw.trimStart().length;
     out.push({ file, line: lineAt(rest, a + lead) + 1, col: 0, kind: 'html-text', text, ctx: 'other' });
   };
-  while ((m = tagRe.exec(rest))) { textNode(last, m.index); last = m.index + m[0].length; }
+  while ((m = tagRe.exec(rest))) { tagAttrs(m[0], m.index); textNode(last, m.index); last = m.index + m[0].length; }
   textNode(last, rest.length);
 }
 
@@ -105,7 +127,8 @@ function walk(p, acc) {
   return acc;
 }
 
-export function wordlist(roots) {
+// stats (optional): {dropped: []} collects the pure-markup JS rows that are not listed
+export function wordlist(roots, stats) {
   const files = [];
   for (const r of roots) {
     if (statSync(r).isFile()) files.push(r); else walk(r, files);
@@ -114,7 +137,7 @@ export function wordlist(roots) {
   for (const f of files) {
     const src = readFileSync(f, 'utf8');
     const rel = relative(process.cwd(), f) || f;
-    if (f.endsWith('.html')) scanHtml(src, rel, out); else scanJs(src, rel, 0, out);
+    if (f.endsWith('.html')) scanHtml(src, rel, out, stats); else scanJs(src, rel, 0, out, stats);
   }
   out.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line || a.col - b.col));
   return out.map(({ file, line, kind, text, ctx }) => ({ file, line, kind, text, ctx }));

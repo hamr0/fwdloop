@@ -19,6 +19,9 @@ test('lists two-word strings and templates with ctx, skips one-word and comments
     "function f() { throw new Error('it broke badly'); }",
     "const o = { say: 'nothing was sent' };",
     "const g = () => { return 'two words'; };",
+    "const h = '<button title=\"Save the job\">Go</button>';",
+    "const m = '<div class=\"pv-cell nolbl\">';",
+    "const n = '<outside root>';",
     '',
   ].join('\n'));
   const out = execFileSync(process.execPath, ['scripts/wordlist.mjs', file], { encoding: 'utf8', timeout: 60000 });
@@ -30,5 +33,21 @@ test('lists two-word strings and templates with ctx, skips one-word and comments
     [5, 'string', 'it broke badly', 'throw'],
     [6, 'string', 'nothing was sent', 'object-key:say'],
     [7, 'string', 'two words', 'return'],
+    [8, 'html-attr', 'Save the job', 'const:h'],
+    [10, 'string', '<outside root>', 'const:n'],
   ]);
+});
+
+test('lists title/placeholder/aria-label/alt values of 2+ words from html markup', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'wordlist-'));
+  const file = join(dir, 'page.html');
+  writeFileSync(file, [
+    '<div class="pv-cell nolbl" data-title="not an attr here">',
+    '<input placeholder="Type a name here" aria-label="Name box" title="one">',
+    '</div>',
+    '',
+  ].join('\n'));
+  const out = execFileSync(process.execPath, ['scripts/wordlist.mjs', file], { encoding: 'utf8', timeout: 60000 });
+  const got = out.trim().split('\n').map((l) => JSON.parse(l)).map((r) => [r.line, r.kind, r.text]);
+  assert.deepEqual(got, [[2, 'html-attr', 'Type a name here'], [2, 'html-attr', 'Name box']]);
 });
