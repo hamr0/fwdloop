@@ -576,6 +576,63 @@
    "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
   }
  },
+ "src/audit-fold.js": {
+  "cost unknown": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Audit row word rendered by the page"
+  },
+  "no rule recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Audit row word rendered by the page"
+  },
+  "the ask expired": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Audit row word rendered by the page"
+  },
+  "paused for you": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Audit row word rendered by the page"
+  },
+  "you accepted": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Audit row word rendered by the page"
+  },
+  "you said redo: \"{}\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Audit row word rendered by the page"
+  },
+  "you cancelled": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Audit row word rendered by the page"
+  },
+  "you said rerun: \"{}\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Audit row word rendered by the page"
+  },
+  "model call": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Audit row word rendered by the page"
+  },
+  "last answer: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Audit row word rendered by the page"
+  },
+  "{} · checks on the last try {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Audit row word rendered by the page"
+  }
+ },
  "src/authoring.js": {
   "DRAFTED — NOT SIGNED. To sign: fwdloop sign {} --approve {}": {
    "cat": "person",
@@ -816,6 +873,63 @@
    "cat": "person",
    "batch": 4,
    "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  }
+ },
+ "src/blockpick.js": {
+  "unreadable suggestion": {
+   "cat": "person",
+   "batch": 4,
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "rule \"{}\" is not on bareguard's list": {
+   "cat": "person",
+   "batch": 4,
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "rule \"{}\" is on bareguard's list but is not offered here": {
+   "cat": "person",
+   "batch": 4,
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "{} does not take {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "{} {} is not a whole number >= {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "{} {} is not a number the guardrail names ({})": {
+   "cat": "person",
+   "batch": 4,
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "it names none": {
+   "cat": "person",
+   "batch": 4,
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "{} is not a list of words": {
+   "cat": "person",
+   "batch": 4,
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "{} \"{}\" is not in the guardrail's words": {
+   "cat": "person",
+   "batch": 4,
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "{} word \"{}\" is not a word of the guardrail": {
+   "cat": "person",
+   "batch": 4,
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "the guardrail says {} sections; the check has {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "dropped-suggestion reason shown on the card"
   }
  },
  "src/books.js": {
@@ -1607,6 +1721,129 @@
    "cat": "person",
    "batch": 5,
    "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  }
+ },
+ "src/checklistsign.js": {
+  "the quote check (close.cited)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "check list sign red returned to the sign door / card"
+  },
+  "the list-of-items check (close.itemShape)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "check list sign red returned to the sign door / card"
+  },
+  "the picked check {} (close.picked)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "check list sign red returned to the sign door / card"
+  },
+  "the numbers tie (close.numbersFrom)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "check list sign red returned to the sign door / card"
+  },
+  "the sheet check {} (close.sheet)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "check list sign red returned to the sign door / card"
+  },
+  "declaration: \"checkList\" must be a list of rows": {
+   "cat": "person",
+   "batch": 4,
+   "why": "check list sign red returned to the sign door / card"
+  },
+  "declaration: checkList line {}: a row points at a check the close does not run ({}). Nothing was signed - draft again.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "check list sign red returned to the sign door / card"
+  },
+  "declaration: checkList line {}: {} is in the close but has no row on the list. Nothing was signed - draft again.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "check list sign red returned to the sign door / card"
+  },
+  "declaration: checkList line {}: close.shape.{} is a check that is not on the list. Nothing was signed - draft again.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "check list sign red returned to the sign door / card"
+  },
+  "declaration: checkList: a row says \"{}\" is its check, but the plan has no \"{}\". Nothing was signed - draft again.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "check list sign red returned to the sign door / card"
+  },
+  "declaration: \"{}\" is not the check of any rule on the list. Nothing was signed - draft again.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "check list sign red returned to the sign door / card"
+  }
+ },
+ "src/checkwords.js": {
+  "[you picked]": {
+   "cat": "label",
+   "why": "tag word shown beside a check row"
+  },
+  "the answer is not empty": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words shown on the card and Audit"
+  },
+  "at most {} words": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words shown on the card and Audit"
+  },
+  "at least {} words": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words shown on the card and Audit"
+  },
+  "at most {} lines": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words shown on the card and Audit"
+  },
+  "exactly {} list items": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words shown on the card and Audit"
+  },
+  "at most {} list items": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words shown on the card and Audit"
+  },
+  "at least {} list items": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words shown on the card and Audit"
+  },
+  "sections named {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words shown on the card and Audit"
+  },
+  "sections named {}, in that order": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words shown on the card and Audit"
+  },
+  "sections named {}, each about {} words": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words shown on the card and Audit"
+  },
+  "the answer carries {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words shown on the card and Audit"
+  },
+  "blocks of {} lines, each carrying {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words shown on the card and Audit"
   }
  },
  "src/citedcheck.js": {
@@ -3595,6 +3832,120 @@
    "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
   }
  },
+ "src/docx.js": {
+  "no End Of Central Directory record (0x06054b50) found": {
+   "cat": "person",
+   "batch": 3,
+   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
+  },
+  "central directory entry {} missing signature (0x02014b50)": {
+   "cat": "person",
+   "batch": 3,
+   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
+  },
+  "{} not found in zip central directory": {
+   "cat": "person",
+   "batch": 3,
+   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
+  },
+  "entry too large: declared {} bytes exceeds cap {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
+  },
+  "local file header missing signature (0x04034b50) at offset {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
+  },
+  "compressed data runs past end of file (truncated)": {
+   "cat": "person",
+   "batch": 3,
+   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
+  },
+  "inflate exceeded cap {} bytes": {
+   "cat": "person",
+   "batch": 3,
+   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
+  },
+  "inflate failed: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
+  },
+  "unsupported compression method {} (only 0=stored, 8=deflate)": {
+   "cat": "person",
+   "batch": 3,
+   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
+  },
+  "size mismatch: expected {} bytes, got {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
+  },
+  "CRC-32 mismatch: decompressed data does not match stored checksum": {
+   "cat": "person",
+   "batch": 3,
+   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
+  },
+  "cannot read file: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
+  },
+  "no data decoded": {
+   "cat": "person",
+   "batch": 3,
+   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
+  }
+ },
+ "src/draft-steps.js": {
+  "cost unknown": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft step timeline word rendered by the page on the draft readout"
+  },
+  "at least ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft step timeline word rendered by the page on the draft readout"
+  },
+  "the reply came back broken; one free retry": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft step timeline word rendered by the page on the draft readout"
+  },
+  "the drafter": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft step timeline word rendered by the page on the draft readout"
+  },
+  "plan checks · fixed by the AI after {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft step timeline word rendered by the page on the draft readout"
+  },
+  "plan checks": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft step timeline word rendered by the page on the draft readout"
+  },
+  "plan checks · a question for you": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft step timeline word rendered by the page on the draft readout"
+  },
+  "plan checks · {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft step timeline word rendered by the page on the draft readout"
+  },
+  "fixed by the AI after {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft step timeline word rendered by the page on the draft readout"
+  }
+ },
  "src/drafter.js": {
   "use the guardrail's ceiling for the whole output": {
    "cat": "dev",
@@ -4843,6 +5194,58 @@
    "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
   }
  },
+ "src/monthly.js": {
+  "Nothing spent. Raise the monthly limit in Settings, or wait for next month.": {
+   "cat": "person",
+   "owner": "src/monthly.js",
+   "why": "monthlyRefusalText / spend readout words shown on the card and CLI"
+  },
+  "not recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "spend readout word shown on the page"
+  },
+  "process gone": {
+   "cat": "person",
+   "batch": 5,
+   "why": "spend readout word shown on the page"
+  },
+  "needs ${} ({} left monthly)": {
+   "cat": "person",
+   "owner": "src/monthly.js",
+   "why": "monthlyRefusalText / spend readout words shown on the card and CLI"
+  },
+  "{}{} left monthly": {
+   "cat": "person",
+   "owner": "src/monthly.js",
+   "why": "monthlyRefusalText / spend readout words shown on the card and CLI"
+  },
+  "at most ": {
+   "cat": "person",
+   "owner": "src/monthly.js",
+   "why": "monthlyRefusalText / spend readout words shown on the card and CLI"
+  },
+  "over the monthly limit": {
+   "cat": "person",
+   "batch": 4,
+   "why": "refusal reason shown on the card"
+  },
+  ", ${} held by {} in progress": {
+   "cat": "person",
+   "owner": "src/monthly.js",
+   "why": "monthlyRefusalText / spend readout words shown on the card and CLI"
+  },
+  "a run": {
+   "cat": "person",
+   "owner": "src/monthly.js",
+   "why": "monthlyRefusalText / spend readout words shown on the card and CLI"
+  },
+  "Max ${} left this month (monthly limit ${}{}); this needs ${}.\n{}": {
+   "cat": "person",
+   "owner": "src/monthly.js",
+   "why": "monthlyRefusalText / spend readout words shown on the card and CLI"
+  }
+ },
  "src/pageask.js": {
   "drop it": {
    "cat": "label",
@@ -5797,6 +6200,73 @@
    "cat": "person",
    "batch": 4,
    "why": "run door / re-run refusal say returned in the JSON and shown on the card"
+  }
+ },
+ "src/panel/authorresume.js": {
+  "The flows folder this panel serves does not exist.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
+  },
+  "The catalogue could not be loaded. Nothing was signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
+  },
+  "\"{}\" is not a signed flow that passes its checks, so a run of it will not resume.{}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
+  },
+  "There is no such run.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
+  },
+  "This run is still running. Stop it first, or wait for it to end; a Resume is for a run that stopped.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
+  },
+  "This run did not stop at its cap or by Stop, so there is nothing to resume. Start a new run instead.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
+  },
+  "This run is already carrying on. Wait a moment, then look again.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
+  },
+  "{}. Nothing was signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
+  },
+  "Not resumed. Fix the marked box.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
+  },
+  "What you were shown is not what is on disk now (its hash differs). Nothing was signed. Look again, then sign.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
+  },
+  "{}. Nothing was started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
+  },
+  "{} The new cap is signed; try Resume again.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
+  },
+  "The resume did not start.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
   }
  },
  "src/panel/authorstart.js": {
@@ -6786,6 +7256,63 @@
    "cat": "person",
    "batch": 3,
    "why": "place rule run stop words shown on the run red/Run tab"
+  }
+ },
+ "src/planrebuild.js": {
+  "The inputs of this plan have changed since it was drafted, so its checks cannot be changed here. Draft again from the card. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "card check-list change refusal shown under the check list"
+  },
+  "This plan has no list of checks to change. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "card check-list change refusal shown under the check list"
+  },
+  "This plan could not be read. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "card check-list change refusal shown under the check list"
+  },
+  "not checked · \"{}\" — {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "not-checked row words on the card"
+  },
+  "The catalogue could not be read. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "card check-list change refusal shown under the check list"
+  },
+  "The changed list did not pass the plan's checks ({}). Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "card check-list change refusal shown under the check list"
+  },
+  "that check comes from a rule you wrote; edit the job to change it": {
+   "cat": "person",
+   "batch": 4,
+   "why": "card check-list change refusal shown under the check list"
+  },
+  "there is no such check on the list": {
+   "cat": "person",
+   "batch": 4,
+   "why": "card check-list change refusal shown under the check list"
+  },
+  "only a suggested check can be added": {
+   "cat": "person",
+   "batch": 4,
+   "why": "card check-list change refusal shown under the check list"
+  },
+  "{}{}{} Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "card check-list change refusal shown under the check list"
+  },
+  "The changed plan could not be hashed. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "card check-list change refusal shown under the check list"
   }
  },
  "src/primitives.js": {
@@ -8813,6 +9340,73 @@
    "why": "sheet offer text told to the drafter model"
   }
  },
+ "src/sheetrun.js": {
+  "this run has no frozen inputs": {
+   "cat": "person",
+   "batch": 3,
+   "why": "sheet close red: audit try error shown on Audit and run red"
+  },
+  "input \"{}\": this run froze no input with that name": {
+   "cat": "person",
+   "batch": 3,
+   "why": "sheet close red: audit try error shown on Audit and run red"
+  },
+  "input \"{}\": this run recorded no table fingerprint for it at its start": {
+   "cat": "person",
+   "batch": 3,
+   "why": "sheet close red: audit try error shown on Audit and run red"
+  },
+  "input \"{}\": the frozen copy is missing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "sheet close red: audit try error shown on Audit and run red"
+  },
+  "the run gave the check no saved sheet to read": {
+   "cat": "person",
+   "batch": 3,
+   "why": "sheet close red: audit try error shown on Audit and run red"
+  },
+  "sheet close: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "sheet close red: audit try error shown on Audit and run red"
+  },
+  "a sheet step must answer with an object, one field per check named in its job": {
+   "cat": "person",
+   "batch": 3,
+   "why": "sheet close red: audit try error shown on Audit and run red"
+  },
+  "sheet close stopped: input {} - the saved sheet no longer gives the table this run recorded at its start": {
+   "cat": "person",
+   "batch": 3,
+   "why": "sheet close red: audit try error shown on Audit and run red"
+  },
+  "sheet close stopped: the {} check stopped ({}{})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "sheet close red: audit try error shown on Audit and run red"
+  },
+  "no detail": {
+   "cat": "person",
+   "batch": 3,
+   "why": "sheet close red: audit try error shown on Audit and run red"
+  },
+  "a sheet check failed": {
+   "cat": "person",
+   "batch": 3,
+   "why": "sheet close red: audit try error shown on Audit and run red"
+  },
+  "sheet close crashed: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "sheet close red: audit try error shown on Audit and run red"
+  },
+  "line {}: the table check \"{}\" already fails on the input \"{}\" ({}), so this step could never pass. A table check judges the input sheet itself; to check what the step gives, use a cells check.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet check declaration red shown as draft refusal"
+  }
+ },
  "src/signature.js": {
   "{}: content must be a string": {
    "cat": "person",
@@ -9170,6 +9764,125 @@
    "cat": "person",
    "batch": 4,
    "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  }
+ },
+ "src/ticket-mcp.js": {
+  "{} did not start: {}": {
+   "cat": "person",
+   "owner": "src/ticket-mcp.js",
+   "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
+  },
+  "the home folder could not be used ({})": {
+   "cat": "person",
+   "owner": "src/ticket-mcp.js",
+   "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
+  },
+  "{} is a remote server, not supported yet": {
+   "cat": "person",
+   "owner": "src/ticket-mcp.js",
+   "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
+  },
+  "no message": {
+   "cat": "person",
+   "owner": "src/ticket-mcp.js",
+   "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
+  },
+  "ticket number {} is not {}": {
+   "cat": "person",
+   "owner": "src/ticket-mcp.js",
+   "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
+  },
+  "the job does not list issue_read, the tool that reads a ticket": {
+   "cat": "person",
+   "owner": "src/ticket-mcp.js",
+   "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
+  },
+  "{} is not in ~/.mcp.json": {
+   "cat": "person",
+   "owner": "src/ticket-mcp.js",
+   "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
+  },
+  "{} does not offer {}": {
+   "cat": "person",
+   "owner": "src/ticket-mcp.js",
+   "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
+  },
+  "{} does not offer issue_read": {
+   "cat": "person",
+   "owner": "src/ticket-mcp.js",
+   "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
+  },
+  "{}: issue_read failed: {}": {
+   "cat": "person",
+   "owner": "src/ticket-mcp.js",
+   "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
+  },
+  "GitHub token unavailable — the server asked for a login (is pass locked?)": {
+   "cat": "person",
+   "owner": "src/ticket-mcp.js",
+   "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
+  },
+  "{}: issue_read returned nothing for {}": {
+   "cat": "person",
+   "owner": "src/ticket-mcp.js",
+   "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
+  }
+ },
+ "src/trigger-files.js": {
+  "its folder is gone": {
+   "cat": "person",
+   "batch": 4,
+   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
+  },
+  "it was deleted": {
+   "cat": "person",
+   "batch": 4,
+   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
+  },
+  "it is no longer a regular file (a symlink is refused)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
+  },
+  "file to watch {} is a symlink; a symlink is refused": {
+   "cat": "person",
+   "batch": 4,
+   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
+  },
+  "{} is not a file": {
+   "cat": "person",
+   "batch": 4,
+   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
+  },
+  "folder to watch {} does not exist": {
+   "cat": "person",
+   "batch": 4,
+   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
+  },
+  "{} is not a folder": {
+   "cat": "person",
+   "batch": 4,
+   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
+  },
+  "The folder of {} does not exist.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
+  },
+  "file trigger mode \"{}\" is not one of new, updated": {
+   "cat": "person",
+   "batch": 4,
+   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
+  },
+  "a symlink is refused": {
+   "cat": "person",
+   "batch": 4,
+   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
+  },
+  "not a regular file": {
+   "cat": "person",
+   "batch": 4,
+   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
   }
  }
 }
