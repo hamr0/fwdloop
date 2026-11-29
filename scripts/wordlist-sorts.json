@@ -1702,6 +1702,203 @@
    "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
   }
  },
+ "src/closers.js": {
+  "input \"{}\": the run gave the check no saved copy to read": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "cited close: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "cited artifact must be an object shaped {results: [{quote, values}]}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "cited close stopped: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "cited close crashed: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "itemShape artifact must be an object shaped {results: [...]}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "itemShape close crashed: the {} check stopped ({}{})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "itemShape close crashed: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "softgreen artifact has key(s) {}{} besides \"text\"; the check reads \"text\" only, so put the whole answer in \"text\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "extra key(s): {}{}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "no line is exactly the heading \"{}\" (a heading is a line that is only that text, optionally after #)": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "section heading \"{}\" is out of order": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "{} more section(s) are missing or out of order": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "text has no non-empty lines to check against linesPerInvoice": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "text has {} non-empty line(s), not a multiple of linesPerInvoice {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "invoice block starting at line {} is missing \"{}\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "{} more missing word(s)": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "not met: {}{}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "the {} check failed ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "no detail": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "{} more section(s) are outside the range": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "the answer has only a \"text\" field": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words (what a check holds) shown on the card and Audit check rows"
+  },
+  "at most {} words": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words (what a check holds) shown on the card and Audit check rows"
+  },
+  "the sections are there, in order: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words (what a check holds) shown on the card and Audit check rows"
+  },
+  "each section is about {} words": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words (what a check holds) shown on the card and Audit check rows"
+  },
+  "{} lines per block, each carrying: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check description words (what a check holds) shown on the card and Audit check rows"
+  },
+  "[an object that cannot be read]": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "softgreen artifact must be an object shaped {text: string}, got {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "softgreen close crashed: the {} check stopped ({}{})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "softgreen close crashed: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "every number in the text is in a quote checked on line {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "numbers check: the answer must be shaped {text: string} so its numbers can be read, got {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "numbers check crashed: the quotes of line {} are not available to this run": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "line {}'s answer is not there yet, so the numbers in line {}'s text cannot be tied to it": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "line {}: \"text\" has number(s) {} that no checked quote of line {} holds - use only numbers from those quotes, written as they write them": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "no text: the answer has no \"text\" for your checks to read": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "no text": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "closeByClass: a green step with no close.sheet or close.cited is the retired cell cite": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "closeByClass: unknown close class {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  }
+ },
  "src/config.js": {
   "a test process has no config home for the default jobs folder (set FWDLOOP_CONFIG_HOME or pass --root)": {
    "cat": "dev",
@@ -3953,6 +4150,375 @@
    "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
   }
  },
+ "src/panel/authorcard.js": {
+  "Arbiter guardrails (belong to no line; human-signed, tighten-only — never authored or claimed by the drafter):": {
+   "cat": "person",
+   "batch": 5,
+   "why": "unsure: text written into the signed job/arbiter block (a record) and also shown on the Job tab / card; leaning person"
+  },
+  "starts with ~ but no step is above it. A ~ line belongs to the step above, so put a step first.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "is only a ~. Write the guardrail after it.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "has an ask wait of 0. The wait must be above 0.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "is an ask with no question after the colon.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "guardrail: cap ${} per run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "unsure: text written into the signed job/arbiter block (a record) and also shown on the Job tab / card; leaning person"
+  },
+  "guardrail: send at line {} to file:{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "unsure: text written into the signed job/arbiter block (a record) and also shown on the Job tab / card; leaning person"
+  },
+  "This job has a setting the card has no box for, so it cannot be opened for editing here.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "is not there (no file at that path, or a link that points at nothing).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "cannot be looked at ({}).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "is a folder or something that is not a plain file — type the path of one file.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "is a file this panel is not allowed to read.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "write it as name: path (for example resume: /home/me/resume.md).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "This input row is empty. Fill it in or remove it.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "This input has a path but no role. Give it a name such as \"resume\".": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "The role \"{}\" must be lowercase letters, digits, \"-\" or \"_\", starting with a letter.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "The role \"{}\" is used twice. Each input needs its own role.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "The input \"{}\" has a role but no path.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "The path for \"{}\" has a character that cannot be in a path.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "The address for \"{}\" must be a full http:// or https:// address with no spaces.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "The path for \"{}\" must be a full path starting with \"/\".": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "The path for \"{}\" {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "The destination folder has a character that cannot be in a path.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "{}. Use lowercase letters, digits, \"-\" or \"_\".": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "There is already a flow named \"{}\" here. Pick a name that is not used yet.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "The job is empty. Write one step per line.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "The job contains an \"Arbiter guardrails\" heading. The cap, the destination and the inputs go in their own boxes, not in the job text.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "The cap must be a number above 0 (dollars per run).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "Destination is empty. Name the folder the accepted result is sent to, at the last step.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "Flow type must be plain, MCP or Tickets MCP.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "Pick an MCP.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "{} is not an MCP fwdloop can start (Settings > MCP lists the ones found).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "Tickets needs the ticket list address as an Inputs line (for example issues: https://github.com/owner/repo/issues).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "Only a Tickets MCP job can start on a new ticket.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "Pick when it runs from the choices.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "The time must be an hour 0-23 and a minute 0-59, like 09:00.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "This box contains an API key. Keys go in Settings only. Nothing was saved.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal/say returned by the card door and shown under the box"
+  }
+ },
+ "src/panel/authortrigger.js": {
+  "This job has not had a good run yet. Run it once by hand and get it right first; then you can set when it runs. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "The input \"{}\" is not a ticket list (a GitHub issues list address), so no new ticket can start a run from it. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "This job names no MCP server, so the ticket list cannot be looked at. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "Only a Tickets MCP job can start on a new ticket. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "This job's signed tools do not include {}, the tool that looks for new tickets, so a new ticket cannot start a run. Draft the job again as a Tickets MCP job. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "The flows folder this panel serves does not exist.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "\"{}\" is not a signed flow that passes its checks, so its trigger cannot be set. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "The input \"{}\" is a web page, not a file, so no file arrival can start a run from it. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "{} Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "This flow has no send step, so there is no destination to schedule. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "This flow needs an input named \"{}\". Add it.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "This flow has no input named \"{}\" (it takes: {}).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "\"{}\" is not a run name. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "The catalogue could not be read. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "Nothing was started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "The plan {} kept cannot be read. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "By hand": {
+   "cat": "person",
+   "batch": 5,
+   "why": "trigger word shown on the card/schedule line"
+  },
+  "The plan of {} is no longer the one that was signed, so nothing started. Set the schedule again.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "There is no earlier run of this job to take the input \"{}\" from. Run it by hand once with that input. Nothing started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "The input \"{}\" is not there ({}). Nothing started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "This job has no model recorded, so it cannot start by itself. Run it by hand once from the Chat card and pick a model. Nothing started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "{} Nothing started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  ". Nothing started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "What you were shown is not what is on the card now (its hash differs). Nothing was signed. Look again, then sign.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "The schedule was not signed: {}. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "This month's limit has no room for this job's cap. Nothing started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "The run did not start. Nothing started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "Ticket #{} started now; the schedule is still off until a green run.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  " Nothing was signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "When a new ticket arrives needs exactly one ticket list in Inputs. Nothing was signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "The input \"{}\" is a web page, not a file, so no file arrival can start a run from it. Nothing was signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "{} Nothing was signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "Pick when it runs from the choices. Nothing was signed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "Started by the trigger: {}{}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run reason written to the run and shown on the Run tab (Started by the trigger)"
+  },
+  "The run did not start.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  }
+ },
  "src/panel/data.js": {
   "flow: could not resolve \"{}\"": {
    "cat": "person",
@@ -4383,6 +4949,141 @@
    "cat": "person",
    "batch": 5,
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  }
+ },
+ "src/panel/server.js": {
+  "<outside root>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "unsure: placeholder path word the panel returns for a path outside the root and the page shows; leaning person"
+  },
+  "already resuming — this run has a resume in progress; wait for it to end": {
+   "cat": "person",
+   "batch": 3,
+   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+  },
+  "an answer must name the askId the page was showing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+  },
+  "answer saved; the resume was started in the background — its state is in the run's data (`resume`), not in this reply": {
+   "cat": "person",
+   "batch": 3,
+   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+  },
+  "a reopen must name the askId the page was showing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+  },
+  "this run has ended — there is nothing to reopen": {
+   "cat": "person",
+   "batch": 3,
+   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+  },
+  "human via panel": {
+   "cat": "record",
+   "why": "\"by\" field of the reopen record written to the run folder"
+  },
+  "this run has no saved, unconsumed answer — a resume would have nothing to apply": {
+   "cat": "person",
+   "batch": 3,
+   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+  },
+  "This run is not running, so there is nothing to stop.": {
+   "cat": "person",
+   "batch": 3,
+   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+  },
+  "The run is still starting — it has not written its log yet. Try again in a moment.": {
+   "cat": "person",
+   "batch": 3,
+   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+  },
+  "the catalogue failed to load": {
+   "cat": "person",
+   "batch": 4,
+   "why": "panel door refusal shown on the card"
+  },
+  "there is no such run": {
+   "cat": "person",
+   "batch": 3,
+   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+  },
+  "internal error": {
+   "cat": "person",
+   "batch": 5,
+   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+  },
+  "method not allowed — GET/HEAD for reads; the only writes are POST /api/answer, POST /api/resume, POST /api/reopen, POST /api/remove-lock, POST /api/stop, POST /api/needs-remove, POST /api/settings/... and POST /api/author/...": {
+   "cat": "person",
+   "batch": 5,
+   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+  },
+  "bad request": {
+   "cat": "person",
+   "batch": 5,
+   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+  },
+  "panel page missing on disk": {
+   "cat": "person",
+   "batch": 5,
+   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+  },
+  "version unknown": {
+   "cat": "person",
+   "batch": 5,
+   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+  },
+  "catalogue failed to load: {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "panel start-up line printed by `fwdloop panel` to the terminal"
+  },
+  "no such run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+  },
+  "no such run, or it has no result tab": {
+   "cat": "person",
+   "batch": 5,
+   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+  },
+  "no such job": {
+   "cat": "person",
+   "batch": 5,
+   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+  },
+  "not found": {
+   "cat": "person",
+   "batch": 5,
+   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+  },
+  "createPanelServer: \"root\" is required (the flows directory to serve)": {
+   "cat": "dev",
+   "why": "programmer guard thrown by createPanelServer at start-up; never shown by the page"
+  },
+  "--port must be a valid TCP port, got {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "panel start-up line printed by `fwdloop panel` to the terminal"
+  },
+  "fwdloop panel — (root: {}) (Ctrl-C to stop)": {
+   "cat": "person",
+   "batch": 6,
+   "why": "panel start-up line printed by `fwdloop panel` to the terminal"
+  },
+  "fwdloop panel: port {} is already in use — pass --port to use a different one (never picked automatically)": {
+   "cat": "person",
+   "batch": 6,
+   "why": "panel start-up line printed by `fwdloop panel` to the terminal"
+  },
+  "fwdloop panel: failed to start — {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "panel start-up line printed by `fwdloop panel` to the terminal"
   }
  },
  "src/rubricstep.js": {
