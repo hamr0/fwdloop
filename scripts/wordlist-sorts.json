@@ -1780,6 +1780,43 @@
    "why": "check list sign red returned to the sign door / card"
   }
  },
+ "src/checkrows.js": {
+  "the file exists and its text is not empty (code's own floor)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words shown on the card and Audit"
+  },
+  "the file exists (code's own floor); this line lists items, so it has no text check": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words shown on the card and Audit"
+  },
+  "every number in the text is in a quote checked on line {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words shown on the card and Audit"
+  },
+  "every claim quotes its input": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words shown on the card and Audit"
+  },
+  "every number matches a quote": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words shown on the card and Audit"
+  },
+  "the note": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words shown on the card and Audit"
+  },
+  "The card shows different checks from the plan on line {}. Nothing was signed - draft again.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "card/plan mismatch sign refusal"
+  }
+ },
  "src/checkwords.js": {
   "[you picked]": {
    "cat": "label",
@@ -1844,6 +1881,33 @@
    "cat": "person",
    "batch": 5,
    "why": "check description words shown on the card and Audit"
+  }
+ },
+ "src/cited-source.js": {
+  "input \"{}\": this run has no frozen inputs": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited input red: written as the run red/try error shown on Audit"
+  },
+  "input \"{}\": this run froze no input with that name": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited input red: written as the run red/try error shown on Audit"
+  },
+  "input \"{}\": a quote can be checked against a web page, a text file or a .docx here, not \"{}\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited input red: written as the run red/try error shown on Audit"
+  },
+  "input \"{}\": the frozen copy is missing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited input red: written as the run red/try error shown on Audit"
+  },
+  "input \"{}\": the frozen copy changed since it was frozen": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited input red: written as the run red/try error shown on Audit"
   }
  },
  "src/citedcheck.js": {
@@ -4228,6 +4292,53 @@
    "why": "not-checked row words shown on the card plan block"
   }
  },
+ "src/draftspend.js": {
+  "An earlier draft of this job is missing, so its spend can't be counted.": {
+   "cat": "person",
+   "owner": "src/draftspend.js",
+   "why": "capTooSmallText / earlier-draft say: draft refusal shown on the card"
+  },
+  "drafting spent at most {} ({} not priced)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft spend readout words shown on the card and CLI"
+  },
+  "drafting spent {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft spend readout words shown on the card and CLI"
+  },
+  "Cap {} · {} · this run up to {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft spend readout words shown on the card and CLI"
+  },
+  "Cap {} is below one {} round's worst case for {}, ${}. Raise Cap $ or pick another model.": {
+   "cat": "person",
+   "owner": "src/draftspend.js",
+   "why": "capTooSmallText / earlier-draft say: draft refusal shown on the card"
+  },
+  "{} so far": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft spend readout words shown on the card and CLI"
+  },
+  "Drafting so far: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft spend readout words shown on the card and CLI"
+  },
+  "Drafted in {} · {}{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft spend readout words shown on the card and CLI"
+  },
+  "at least ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft spend readout words shown on the card and CLI"
+  }
+ },
  "src/factwords.js": {
   "{}: the {} {} cannot be used. {}": {
    "cat": "person",
@@ -4657,6 +4768,44 @@
    "why": "Job tab / signed-diff note words rendered by the page"
   }
  },
+ "src/input-facts.js": {
+  "input \"{}\": the web page was not fetched": {
+   "cat": "person",
+   "batch": 4,
+   "why": "input read red shown as draft refusal"
+  },
+  "a web page, {} characters": {
+   "cat": "person",
+   "batch": 5,
+   "why": "input detail words shown on the card"
+  },
+  "- {}: a web page ({}), saved at drafting, {} characters": {
+   "cat": "prompt",
+   "why": "input fact line told to the drafter model"
+  },
+  "- {}: a .docx file, {} paragraphs, ~{} words, headings: {} (read it with \"readDocx\")": {
+   "cat": "prompt",
+   "why": "input fact line told to the drafter model"
+  },
+  "input \"{}\": cannot read file: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "input read red shown as draft refusal"
+  },
+  "input \"{}\": \"{}\" is empty": {
+   "cat": "person",
+   "batch": 4,
+   "why": "input read red shown as draft refusal"
+  },
+  "- {}: a CSV file with cells (a step reads it by listing \"{}\" in its reads; or with \"read\")": {
+   "cat": "prompt",
+   "why": "input fact line told to the drafter model"
+  },
+  "- {}: a text/markdown file, ~{} words, headings: {} (read it with \"read\")": {
+   "cat": "prompt",
+   "why": "input fact line told to the drafter model"
+  }
+ },
  "src/inputlook.js": {
   "the quote must say {}: {}": {
    "cat": "prompt",
@@ -5066,6 +5215,48 @@
    "cat": "person",
    "batch": 5,
    "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  }
+ },
+ "src/memo.js": {
+  "What happened so far in this run (written by code, from the record)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
+  },
+  "(older lines cut to fit)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
+  },
+  " — user says \"{}\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
+  },
+  "the start": {
+   "cat": "person",
+   "batch": 5,
+   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
+  },
+  "ask {} (after step {}): {}{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
+  },
+  "last try: {}{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
+  },
+  "earlier try": {
+   "cat": "person",
+   "batch": 5,
+   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
+  },
+  "earlier failure": {
+   "cat": "person",
+   "batch": 5,
+   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
   }
  },
  "src/model-step.js": {
@@ -6513,6 +6704,38 @@
    "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
   }
  },
+ "src/panel/authorvalues.js": {
+  "Only the files, the destination, the money cap and an ask's wait can change from one run to the next. A change to a job line, an ask's words or the steps is a new flow: use New job.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-values door refusal shown on the card"
+  },
+  "A resume changes only the cap. New files or a new destination or ask wait is a new run of this flow (Run a signed flow); a change to a job line or an ask is a new flow (New job).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-values door refusal shown on the card"
+  },
+  "The cap must be a number above 0 (dollars per run).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-values door refusal shown on the card"
+  },
+  "The destination must be the full path of a folder.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-values door refusal shown on the card"
+  },
+  "This flow has no send step, so it has no destination to change. A destination needs a new flow (New job).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-values door refusal shown on the card"
+  },
+  "This flow has no ask on line {}.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-values door refusal shown on the card"
+  }
+ },
  "src/panel/data.js": {
   "flow: could not resolve \"{}\"": {
    "cat": "person",
@@ -7156,6 +7379,52 @@
    "why": "panel start-up line printed by `fwdloop panel` to the terminal"
   }
  },
+ "src/panel/tickets.js": {
+  "Needs you": {
+   "cat": "label",
+   "why": "group heading on the tickets grid"
+  },
+  "When a new ticket arrives in {} · looks every {} min": {
+   "cat": "person",
+   "batch": 5,
+   "why": "schedule line words shown on the grid"
+  },
+  "Please write a reason to run it anyway.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "Run-it-anyway door refusal shown on the tickets grid"
+  },
+  "Keep the reason under {} characters. Nothing started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "Run-it-anyway door refusal shown on the tickets grid"
+  },
+  "Name the job, the run and the ticket number ({}). Nothing started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "Run-it-anyway door refusal shown on the tickets grid"
+  },
+  "Ticket #{} is not a skipped ticket of this list. Nothing started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "Run-it-anyway door refusal shown on the tickets grid"
+  },
+  "The ticket was not queued. Nothing started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "Run-it-anyway door refusal shown on the tickets grid"
+  },
+  "Ticket #{} is queued; it runs when its turn comes.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "Run-it-anyway door refusal shown on the tickets grid"
+  },
+  "Job \"{}\" has no live ticket schedule, so Run it anyway has no queue to join. Nothing started.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "Run-it-anyway door refusal shown on the tickets grid"
+  }
+ },
  "src/placerule.js": {
   "the file writes its version headings at more than one level": {
    "cat": "person",
@@ -7463,6 +7732,48 @@
    "cat": "person",
    "batch": 4,
    "why": "provider/key refusal printed by CLI and shown as draft/run refusal"
+  }
+ },
+ "src/report.js": {
+  "### The AI's answer (not checked — you judge it at Accept)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
+  },
+  "### The answer": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
+  },
+  "Line {}: you accepted this at the Ask.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
+  },
+  "saved under a new name because {} was already taken": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
+  },
+  " (computed by code from the rows named)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
+  },
+  "from the page: \"{}\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
+  },
+  "Count of": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
+  },
+  "### Checked by code": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
   }
  },
  "src/rowedit.js": {
@@ -8357,6 +8668,165 @@
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   }
  },
+ "src/runvalues.js": {
+  "signed values: the hash does not match the values — nothing written": {
+   "cat": "person",
+   "batch": 3,
+   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
+  },
+  "signed values: version {} of this run already exists — never overwritten": {
+   "cat": "person",
+   "batch": 3,
+   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
+  },
+  "signed values: could not write {} ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
+  },
+  "signed values: {} — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
+  },
+  "signed values: {} is not valid JSON — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
+  },
+  "signed values: {} does not have the shape of a signed values record": {
+   "cat": "person",
+   "batch": 3,
+   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
+  },
+  "signed values: {} does not match its own hash — it was changed after it was signed": {
+   "cat": "person",
+   "batch": 3,
+   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
+  },
+  "signed values: {} was signed for another flow or another signature of this flow — refusing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
+  },
+  "signed values: the destination does not fit this flow (it has no single send folder to change) — refusing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
+  },
+  "signed values: the ask waits do not name this flow's asks — refusing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
+  }
+ },
+ "src/schedule-choices.js": {
+  "By hand": {
+   "cat": "label",
+   "why": "schedule choice label in the card menu"
+  },
+  "Every day at HH:MM": {
+   "cat": "label",
+   "why": "schedule choice label in the card menu"
+  },
+  "Weekdays at HH:MM": {
+   "cat": "label",
+   "why": "schedule choice label in the card menu"
+  },
+  "Every <day> at HH:MM": {
+   "cat": "label",
+   "why": "schedule choice label in the card menu"
+  },
+  "When <file> is updated": {
+   "cat": "label",
+   "why": "schedule choice label in the card menu"
+  },
+  "When a new file arrives in <folder>": {
+   "cat": "label",
+   "why": "schedule choice label in the card menu"
+  },
+  "When a new ticket arrives in <input name>": {
+   "cat": "label",
+   "why": "schedule choice label in the card menu"
+  },
+  "When a new ticket arrives": {
+   "cat": "label",
+   "why": "schedule choice label in the card menu"
+  }
+ },
+ "src/schedule-shape.js": {
+  "Pick when it runs from the choices. A schedule is not typed as text. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "schedule door refusal shown under the schedule box"
+  },
+  "A \"{}\" trigger takes a kind, a role and a {}, not \"{}\". Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "schedule door refusal shown under the schedule box"
+  },
+  "This job has no input named \"{}\" (it takes: {}). Pick one of those. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "schedule door refusal shown under the schedule box"
+  },
+  "The {} must be a full path on one line, like /home/you/inbox. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "schedule door refusal shown under the schedule box"
+  },
+  "A \"new-ticket\" trigger takes a kind and a role, not \"{}\". Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "schedule door refusal shown under the schedule box"
+  },
+  "A ticket schedule can watch only {}. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "schedule door refusal shown under the schedule box"
+  },
+  "{}. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "schedule door refusal shown under the schedule box"
+  }
+ },
+ "src/send.js": {
+  "send: bare-agent/tools does not export a \"shell_write\" tool": {
+   "cat": "dev",
+   "why": "install/packaging guard at send tool build"
+  },
+  "send: no content to send (artifact missing or its read was refused) — refused": {
+   "cat": "person",
+   "batch": 3,
+   "why": "send red/detail: audit row shown on Audit and run red"
+  },
+  "send: content is not an artifact object (got {}) — refused": {
+   "cat": "person",
+   "batch": 3,
+   "why": "send red/detail: audit row shown on Audit and run red"
+  },
+  "send: no accepted-artifact hash was recorded for this accept": {
+   "cat": "person",
+   "batch": 3,
+   "why": "send red/detail: audit row shown on Audit and run red"
+  },
+  "send: the artifact changed after it was accepted (accepted sha256 {}, about to send {})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "send red/detail: audit row shown on Audit and run red"
+  },
+  "send: no report body was given for this send — refused (nothing shipped)": {
+   "cat": "person",
+   "batch": 3,
+   "why": "send red/detail: audit row shown on Audit and run red"
+  },
+  "send: every same-day name for \"{}\" is taken (up to -{}) — never overwritten (nothing shipped)": {
+   "cat": "person",
+   "batch": 3,
+   "why": "send red/detail: audit row shown on Audit and run red"
+  }
+ },
  "src/shapebuild.js": {
   "No field was picked for it, so you judge it at Accept.": {
    "cat": "person",
@@ -8564,6 +9034,48 @@
    "cat": "person",
    "batch": 4,
    "why": "shape look failure reason shown on the card"
+  }
+ },
+ "src/shaperesult.js": {
+  "{} is empty": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape result gap sentence: try error shown on Audit"
+  },
+  "{} is too long ({} {}, {})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape result gap sentence: try error shown on Audit"
+  },
+  "{} is too short ({} {}, at least {})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape result gap sentence: try error shown on Audit"
+  },
+  "{} is {}, not one of: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape result gap sentence: try error shown on Audit"
+  },
+  "not a word": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape result gap sentence: try error shown on Audit"
+  },
+  "{} is missing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape result gap sentence: try error shown on Audit"
+  },
+  "not what the job asks for": {
+   "cat": "person",
+   "batch": 3,
+   "why": "shape result gap sentence: try error shown on Audit"
+  },
+  "Not checked: {} ({})": {
+   "cat": "person",
+   "batch": 5,
+   "why": "not-checked line shown on the Result tab"
   }
  },
  "src/shaperows.js": {
@@ -9061,6 +9573,53 @@
    "cat": "person",
    "batch": 5,
    "why": "sheet check row words shown on the card"
+  }
+ },
+ "src/sheetbuild.js": {
+  "suggestion refused: {}: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet suggestion refusal shown on the card under the check row"
+  },
+  "\"{}\" is not one of the line's sheets": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet suggestion refusal shown on the card under the check row"
+  },
+  "field {} is not a {} field": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet suggestion refusal shown on the card under the check row"
+  },
+  "'{}' is not a column of \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet suggestion refusal shown on the card under the check row"
+  },
+  "{} {} ({}) is not in your words": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet suggestion refusal shown on the card under the check row"
+  },
+  "no answer box for this check": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet suggestion refusal shown on the card under the check row"
+  },
+  "the table check already fails on the sheet": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet suggestion refusal shown on the card under the check row"
+  },
+  "a suggestion is not an object": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet suggestion refusal shown on the card under the check row"
+  },
+  "line {} is not a sheet line": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet suggestion refusal shown on the card under the check row"
   }
  },
  "src/sheetchecks.js": {
@@ -9766,6 +10325,90 @@
    "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
   }
  },
+ "src/thinking.js": {
+  "can't change this for this model": {
+   "cat": "person",
+   "batch": 5,
+   "why": "thinking status say stored in the audit row and shown on Audit"
+  },
+  "thinking off (not verified for this model)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "thinking status say stored in the audit row and shown on Audit"
+  },
+  "thinking on (the model thought anyway)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "thinking status say stored in the audit row and shown on Audit"
+  },
+  "thinking on (this model can't change it)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "thinking status say stored in the audit row and shown on Audit"
+  },
+  "thinking off (not confirmed)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "thinking status say stored in the audit row and shown on Audit"
+  },
+  "thinking {} (no reply)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "thinking status say stored in the audit row and shown on Audit"
+  },
+  "always on": {
+   "cat": "person",
+   "batch": 5,
+   "why": "thinking status say stored in the audit row and shown on Audit"
+  },
+  "on retries": {
+   "cat": "person",
+   "batch": 5,
+   "why": "thinking status say stored in the audit row and shown on Audit"
+  }
+ },
+ "src/ticket-draft.js": {
+  "- {}: one ticket's text (a signed input, already frozen at run start; read it by listing \"{}\" in a step's reads, do not fetch it)": {
+   "cat": "prompt",
+   "why": "ticket/MCP flow-type brief told to the drafter"
+  },
+  "  A step that reads \"{}\" still lists \"read\" in its primitives: the ticket is frozen, but reading it is a grant.": {
+   "cat": "prompt",
+   "why": "ticket/MCP flow-type brief told to the drafter"
+  },
+  "  Flow type: Tickets. The ticket is already frozen under \"{}\" by the job's own tools (\"{}\" reads it, \"{}\" looks for new ones); no step needs them. A step lists a tool in \"mcpTools\" ONLY if that step calls the tool live; leave \"mcpTools\" out of every other step. The job's server and tool list are set by the program, not by you.": {
+   "cat": "prompt",
+   "why": "ticket/MCP flow-type brief told to the drafter"
+  },
+  "- Flow type: MCP (generic). The job's MCP server is \"{}\" and its tools are: {}. The job's server and tool list are set by the program, not by you.": {
+   "cat": "prompt",
+   "why": "ticket/MCP flow-type brief told to the drafter"
+  },
+  "  A step lists a tool in \"mcpTools\" ONLY if that step calls the tool live, using the exact tool name above; at least one step must list at least one tool. Leave \"mcpTools\" out of every other step.": {
+   "cat": "prompt",
+   "why": "ticket/MCP flow-type brief told to the drafter"
+  },
+  "Tickets needs the ticket list address as an Inputs line (for example issues: https://github.com/owner/repo/issues)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "ticket draft refusal shown on the card"
+  },
+  "press check tools in Settings > MCP first": {
+   "cat": "person",
+   "batch": 4,
+   "why": "ticket draft refusal shown on the card"
+  },
+  "the MCP \"{}\" is not a server fwdloop can start ({})": {
+   "cat": "person",
+   "batch": 4,
+   "why": "ticket draft refusal shown on the card"
+  },
+  "none found": {
+   "cat": "person",
+   "batch": 4,
+   "why": "ticket draft refusal shown on the card"
+  }
+ },
  "src/ticket-mcp.js": {
   "{} did not start: {}": {
    "cat": "person",
@@ -9828,6 +10471,36 @@
    "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
   }
  },
+ "src/trigger-clock.js": {
+  "schedule must be an object like { kind, hour, minute }, not text": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "schedule kind \"{}\" is not one of {}": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "schedule field \"{}\" is not allowed on a {} schedule": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "schedule hour must be a whole number 0-23": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "schedule minute must be a whole number 0-59": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "schedule day must be one of {}": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "recordFire needs a due result with fire true": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  }
+ },
  "src/trigger-files.js": {
   "its folder is gone": {
    "cat": "person",
@@ -9883,6 +10556,38 @@
    "cat": "person",
    "batch": 4,
    "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
+  }
+ },
+ "src/trigger-line.js": {
+  "has an empty path": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger line red shown as draft refusal"
+  },
+  "is not \"daily HH:MM\", \"weekdays HH:MM\", \"weekly <day> HH:MM\", \"file-updated <role> = file:<path>\" or \"new-file <role> = file:<folder>\": \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger line red shown as draft refusal"
+  },
+  "guardrail: trigger weekly {} {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "unsure: text written into the signed arbiter block (a record) and shown on the Job tab; leaning person"
+  },
+  "guardrail: trigger file-updated {} = file:{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "unsure: text written into the signed arbiter block (a record) and shown on the Job tab; leaning person"
+  },
+  "guardrail: trigger new-ticket {} = tickets:{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "unsure: text written into the signed arbiter block (a record) and shown on the Job tab; leaning person"
+  },
+  "guardrail: trigger new-file {} = file:{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "unsure: text written into the signed arbiter block (a record) and shown on the Job tab; leaning person"
   }
  }
 }
