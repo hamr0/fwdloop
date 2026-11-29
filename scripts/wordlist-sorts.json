@@ -7511,6 +7511,2088 @@
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   }
  },
+ "src/panel/index.html": {
+  "fwdloop panel": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "automate a job — it has humans in it": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Toggle light/dark theme": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Settings views": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "lines in": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  ", then Reload keys &mdash; each row below says whether its key is set. Only names are listed; keys never reach this page.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Open keys folder": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Reload keys": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "API SHAPE": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "BASE URL": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "OLD MAX_TOKENS": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "⟳ refresh models (free) · old max_tokens: tick if the server wants the old field name": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Path and MCP": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "+ add a path": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Read only. fwdloop never edits these files and never shows keys. A project folder's .mcp.json is never read.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "check tools starts the server once, only when pressed.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "&mdash; = no hint; shown, not blocked. Hints are info only.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "$ month / to date": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Tokens month / to date": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Monthly money limit ($)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "blank = no limit": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Limits are yours. The agent can never change them. A run whose cap is more than what is left this month does not start.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Per-provider breakdown": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "minutes month / to date": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Job navigation": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Left panel views": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Job card": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "What to do": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "New job": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Run a signed flow": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Reading your models…": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Thinking on": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Flow name": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "lowercase letters, digits, - or _": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "The job": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Read my resume&#10;~keep it under 600 words&#10;Ask: check it with me&#10;Write it out": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "One step per line. A": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "line under a step is its rule; add at least one.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "stops for you (": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "waits 2h). The last line writes the result to the Destination.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "One line per file: a name, a colon, its full path starting with /, or a web address (http:// or https://). The page never reads the file.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Flow type": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Tickets MCP": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "manage in Settings &gt; MCP": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Day of the week": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Which of the job's inputs": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "File or folder": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "off until the first green run, then turns on": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "the first run reads the newest ticket at the time it starts; older tickets never run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Where the accepted result is placed, at the last step.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "per run": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Ask wait": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "For each": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "step. Number + m or h.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Signed flow": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "type part of a flow or run name (run-2)…": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Model to run this job with": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Change anything here. A changed job line, guardrail, ask or step drafts a new workflow; a changed destination, cap, wait or model signs a new run; new files just run.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Name of the new workflow": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "A changed job is a new workflow. This is the next free name; type another if you like.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "When this job runs": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "A different destination, cap or ask wait is signed for this run only: two clicks. The flow's own values never change.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Run id": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Drop it": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Choose a column": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Or type a new rule:": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Your answer": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Your answer, on one line": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Start over": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Only your click signs.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "filters below act on answered and expired only": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "search also finds Scheduled; ◷ shows only Scheduled": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Active workflow": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "(none selected)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Workflow views": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "select a run from the list": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "select a run first": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Audit filter": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Audit view": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "Job card — signed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "= the approved plan": {
+   "cat": "label",
+   "why": "static heading, field label, button or aria-label in the page markup"
+  },
+  "use strict": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "This flow is outside the panel's folder.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "The panel does not recognise this page. Reload it.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "This run is no longer there.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Could not load this; reload the page.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "cost unknown": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "at least ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "ask waits ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "tokens not recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " not green": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " a run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " a run, time not recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " a run, cost not recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " · cost and time not recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "calls unknown": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "model call": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "time unknown": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "human check": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "human checks unknown": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no draft record": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "not signed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "not started": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "tokens in ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "tokens out ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "map-chip s-": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  " in Audit\">": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "step map": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Running now": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "Needs you": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  " scheduled job": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"rl-hint\">no scheduled job matches</div>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "goal met": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no runs yet": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " older runs (": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " more matches. Add a date or run number to narrow it.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " more matches on ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  ". Add a run number to narrow it.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " more matches, ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  ". Add a date or run number to narrow it.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " more older runs. Search to find one.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " more runs on ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  ". Search to find one.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " more older runs, ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "· run in the last ": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  " quiet jobs (": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  ") · no run in ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"hint\">no runs listed yet — no flow under this root has been run</div>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "search job, run, status, question or reason…": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "job, run-23, or date 10/13": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "stopped, can be resumed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "waiting on a human": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "died or unknown": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "all time": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "scheduled jobs only": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Not checked: none": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Not checked:": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Not checked": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "The job line": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "no saved result to show": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<details data-testid=\"result-proof\"><summary>proof — the page's own words</summary><div class=\"ro-value\" data-testid=\"result-quote\" style=\"overflow-wrap:anywhere\">": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "The checks": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "<br><span class=\"hint\">✓ = code checked it against the saved page</span>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "What the step checked": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "Quotes from ": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "Page read": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "\" target=\"_blank\" rel=\"noopener noreferrer\">": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "&view=1\" target=\"_blank\" rel=\"noopener noreferrer\">": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "this job has no output checks": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "\" aria-label=\"show the steps of ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "\">Run it anyway</button>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "reason (needed to run it anyway)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  ">Run it anyway</button></div>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "</b> needs you · <b>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"grid-wrap\"><table class=\"grid tg\" data-testid=\"grid-table\"><thead><tr><th class=\"r\">run</th><th class=\"t\">every step<span class=\"hint\">exists, done</span></th><th class=\"t\">output judged</th><th class=\"t\">cost</th><th class=\"t\">time</th></tr></thead><tbody>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"hint\">newest first inside each bucket</div></div>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Please write a reason to run it anyway.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Not queued. Nothing started.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Could not reach the panel. Nothing started.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"rs-warn\" data-testid=\"result-gap\">The check said: ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"job-card\"><h4>Not checked</h4>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"job-card\"><h4>How the page was read</h4>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "How the page was read · ": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "<div class=\"job-card\" id=\"result-door-card\" data-testid=\"result-door\"><h4>Your call</h4><div class=\"field\"><div class=\"ro-value\"><b class=\"st-word\">": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<button class=\"btn\" type=\"button\" data-testid=\"result-rerun-open\">Rerun with my words</button></div>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "your words for the rerun": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "e.g. only morning flights, and show the airline": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Write what you want done differently, then press Rerun.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no priced spend yet": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "wall time unknown": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no steps recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no model call recorded yet": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "time not recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "not recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "not attempted yet": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Reuse workflow": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "Cancel / modify schedule": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "Schedule run": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "stopping after this step…": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "The run could not be stopped.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "answer-msg refused": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "Reopen for another ": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "badge cyan": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "not allowed: ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "not granted, called anyway": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "am am-glyph": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "am am-time": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "am am-detail": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "mark green": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "no rows": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "btn small": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "load more": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no verdict": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<tr class=\"hint-row\"><td class=\"q\">told from earlier runs</td>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " · told from earlier runs\">": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<tr class=\"hint-row memo-row\"><td class=\"q\">told in this run</td>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " · told in this run\">": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  ": no verdict\">": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "not run (first-red-wins stopped the close)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "every step": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  ": failed - click to read its errors\">": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "\">every step: exists, done</button></td>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "show first ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " more lines": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " · told from earlier runs · ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " · told in this run · ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"audit-fold-label\">rounds per try</div><div class=\"fold-list\">": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"hint\">no rounds recorded</div>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " &middot; output judged: ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<details class=\"rounds-fold\" style=\"margin-left:0\" data-testid=\"judged-all\"><summary>all tries</summary><div class=\"rf-body\">": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "never fixed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "btn audit-part-toggle audit-learn-fold": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "What the planner was told from earlier runs · ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Read-only. Given to the planner at the draft (": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " characters). No worker sees it.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "rounds-table learn-hint": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "It said:": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Fix touched:": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "What changed:": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Done when every check below passes": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Add back": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  " (you dropped it)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "NOT CHECKED": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check group heading words built in index.html and shown on the card and Audit"
+  },
+  "you judge these at Accept": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check group heading words built in index.html and shown on the card and Audit"
+  },
+  "<div class=\"ck-g jp-sug\" data-testid=\"plan-suggested\"><div class=\"ck-h\">SUGGESTED · add if you want it</div>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"jl\" data-testid=\"plan-job-level\"><span class=\"num\"></span><span class=\"lbl\">Every line</span>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "How the page was read": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "not checked": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no result recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " not checked": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "audit-group audit-fold closed": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "audit-fold-name keep": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "audit-fold-tail wrap": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "<div data-testid=\"audit-checks-readnotes\" style=\"margin:6px 0\"><div><b>How the page was read</b></div>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"jl\" data-testid=\"audit-job-level\"><span class=\"lbl\">Every line</span>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "badge sign-badge ": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  " rows in this run's audit trail": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no audit rows for this run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " · machine check": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "after you accept": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "you check": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " · from line ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "may do: ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "nothing (pure stop)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"jl\" data-testid=\"plan-job-level\"><span class=\"lbl\">Every line</span>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "plan-fold plan-notchecked": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "not recorded (signed before amendment 34)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "the AI listed nothing": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "plan-fold plan-readnotes": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "job could not be resolved": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "This is the job as this run started it.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no signed prose lines": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "ro-value sub": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "~ writes out to ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "flow type · ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "ticket filter · ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "watched field · ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no signed asks": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "model used: ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " (from this run's rows)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " per run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " · redo up to ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no signed sources": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no signed sends": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "fwdloop was updated to v": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  ". Reload this page.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "the run is parked at a new ask — the doors above are for it": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "run finished [✓] — the sent artifact is in the Run tab": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "rerun: this run ended and a fresh run was started — find it in Runs": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "answer applied": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no outcome after ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " minutes of watching — reload the page to check the run's books": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "time left: ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "working on your ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "hist-row inbox-row s": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "amber pulse": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "stuck pulse": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "grey pulse": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "waiting on you": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "working on your answer": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "answered and expired": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"hint\">nothing waiting on you — no stops recorded under this root</div>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "inbox-h rl-cap rl-cap-": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "working on your redo… draft ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " is coming": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "shipping draft ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "ending this run, starting a fresh one…": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no answer doors: this ask expired — reopen it to answer": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "This ask is ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  ". There is nothing left to answer.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Your answer is saved; the run is starting up.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "#ask-list textarea[data-testid='answer-reason']": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "Could not reach the panel, so nothing is confirmed. Check it is still running; the header above shows what the books say.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Please write a reason for the ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "That did not go through. Reload the page to see where this run stands.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "your earlier saved answer was broken; it is kept aside. This answer is saved.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "continuing the run…": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "asked the run to continue — waiting to see that it picked up your answer": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Only do this if nothing else is working on this run. Remove it?": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "removing the old lock…": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "old lock removed; asked the run to continue — waiting to see that it picked up your answer": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "reopened until ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "; your late answer is kept aside": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Remove from Needs you": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "Not now": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "reason (needed for redo and rerun)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "accept ships this draft; redo: redo the last step with your reason; rerun: end this run and start a fresh one from the top": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "dot amber pulse": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "Remove the old lock": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "Continue the run": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "Your answer is saved; the run stopped before using it.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "ro-value scroll": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "no draft on file": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no artifact text on file": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "your answers so far": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "step not determinable": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "dot stuck pulse": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "question not recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "the filter was unsure about this ticket": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "this run has never parked on a human — no asks recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " — spends up to $": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Start drafting": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Cancel schedule": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Sign schedule": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Run now": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Fix and draft again": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Draft again": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " revise left": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " revises left": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "One of the checks on the plan failed.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "the drafter": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  ", run cap $": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "drafting with ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "drafted with ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "drafted again with your answers": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "waiting for your second click": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "waiting for your signature": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "waiting for your answer (": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "plan checks": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "starting the run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "A question the plan raised (": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "), about job line ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "About job line ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Your answers": {
+   "cat": "label",
+   "why": "button, heading or field label rendered by the page"
+  },
+  "built by the machine from the plan's checks": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "The drafter listed nothing.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Not started. Fix the marked boxes. Nothing spent.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "The request failed. Nothing was sent.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "A web page: its address is signed with the job and can't be changed here.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "The Inputs line says what to read; it may be empty for a generic MCP job.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "optional for MCP": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "The cap is checked against the model once the job has a step.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "” after a failed run. Draft a new plan, read it, then sign: it becomes the next run of “": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "”, which is not changed.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "” with a changed job. Draft it, read the new plan, then sign: it becomes a new workflow and “": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "” is not touched.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  ". Pick another to run it with that model (signed with the run).": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "No model is recorded for this job. Pick the one to run it with; it is then remembered for this job.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Where the accepted result is placed, at the last step. A different folder is signed for this run only.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "This flow has no send step, so there is no destination to set.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "By hand": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "cancel schedule": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "No signed flow has a passed run yet.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "No flow or run matches \"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "No signed flow has a passed run yet. Run a job first, or use Reuse workflow on one of its runs.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Could not read your models. Trying again…": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Could not read your models. Reload the page.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Tick a model in Settings > Providers.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "\n\nPlan hash: ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " writes everything before it": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "No revises left: Start over keeps the fields and gives 2 new ones.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Not drafted: fix the red line above.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Could not reach the panel. Nothing was sent.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " The flow is signed; start it from \"Run a signed flow\".": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "The panel could not find this start. Look in the Runs tab to see whether the run began.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "This run cannot be resumed.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Finish or clear what is on the card first, then Resume.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "No model is recorded for this job.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no send step": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "no ask": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Already spent $": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  ". Same run, same steps, nothing is redrawn; a new cap is signed for this run. Other changes are a new run or a new job.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "This run cannot be reused.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Finish or clear what is on the card first, then Reuse workflow.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Could not open it here. Your keys folder: ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"pv-cell\"><span class=\"pv-lbl\">API shape</span><select data-prov=\"shape\" data-testid=\"prov-shape\" aria-label=\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " API shape": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"pv-cell pv-c-url\"><span class=\"pv-lbl\">Base URL</span><input type=\"text\" data-prov=\"baseUrl\" data-testid=\"prov-baseurl\" aria-label=\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " Base URL": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "type the Base URL": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"type the Base URL\"></div>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"pv-cell\"><span class=\"pv-lbl\">Old max_tokens</span><label class=\"pv-legacy\"><input type=\"checkbox\" data-prov=\"legacyMaxTokens\" data-testid=\"prov-legacy\" aria-label=\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " legacy max_tokens": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Refresh models for ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"pv-mhead\" aria-hidden=\"true\"><span class=\"pv-um\"><span class=\"pv-uh\">USE</span><span>MODEL</span></span><span class=\"pv-pair\"><span>IN $/1M</span><span>OUT $/1M</span></span><span class=\"pv-tok\">TOKENS</span></div>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"pv-more\"><button class=\"pv-add\" type=\"button\" data-act=\"typed-open\" data-testid=\"model-typed-open\">+ type a model name</button>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " model name": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "type a model name": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "\" placeholder=\"type a model name\"> ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " price in per 1M tokens": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " price out per 1M tokens": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "failed — type a name": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "none ticked": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "hint pv-more": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  " Type the model name below.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "No models yet. Press ⟳ to refresh models, or type a name.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "set in file": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "found in shell": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "not set": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "refused — see above": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Type a Base URL for ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " in Settings.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "pv-status pv-ok": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "pv-status hint": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
+  },
+  "saved — applies from the next model call": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Runs from before Settings existed are not counted here.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " older spend row has no date; it counts in to date only.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " older spend rows have no date; they count in to date only.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<tr><td colspan=\"4\" class=\"hint\">no spend yet</td></tr>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "saved — no monthly limit": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "saved — the limit is now $": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "never used": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  " · last used ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<span class=\"hint\">remote server, not supported yet</span>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<span class=\"hint\">same name as above, not used</span>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "never checked": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "\" data-testid=\"mcp-check\">check tools</button>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"pv-mhead mc-t\" aria-hidden=\"true\"><span>TOOL</span><span>HINT</span><span class=\"n\">USED</span></div>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"pv-more\"><span class=\"hint\">Press check tools to list its tools.</span></div>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "<div class=\"pv-head mc-k\" aria-hidden=\"true\"><span>PATH / MCP</span><span>TOOLS</span><span>CHECKED</span><span></span></div>": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "can't be read": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "not found": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "type a path to an MCP config file": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Type a path first.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  }
+ },
  "src/panel/jobgrid.js": {
   "at least {}": {
    "cat": "person",
