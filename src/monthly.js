@@ -62,7 +62,8 @@ export function readRuns(home) {
 const tokensOf = (t) => (t && typeof t === 'object'
   ? ['inputTokens', 'outputTokens', 'cacheReadTokens', 'cacheCreationTokens'].reduce((n, k) => n + (Number.isFinite(t[k]) ? t[k] : 0), 0)
   : 0);
-const sameMonth = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+/** M21 item 13: the ONE "same local year and month"; each side is a Date, a millisecond count or an ISO string. @param {Date|number|string} a @param {Date|number|string} b */
+export const sameMonth = (a, b) => { const x = new Date(a); const y = new Date(b); return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth(); };
 
 /** Every run/draft dir the record names (deduped by realpath), including dirs a settle note adds. */
 function namedDirs(rows) {

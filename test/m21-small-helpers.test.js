@@ -33,3 +33,17 @@ test('13b guard: no "n noun + s" written by hand beside a count (the allow-list 
   assert.deepEqual(find(/\$\{[\w.?]+\} \$\{[\w.?]+ === 1 \? '\w+' : '\w+'\}|\$\{([\w.?]+)\} [\w ]+\$\{\1 === 1 \? '' : 's'\}/, allow), []);
   assert.deepEqual(find(/\b(?:const|let) plural = /, new Map([['src/plural.js', 'the one owner']])), []);
 });
+
+import { sameMonth } from '../src/monthly.js';
+test('13c: sameMonth takes a Date, a millisecond count or an ISO string on either side; an unreadable one is not the same month', () => {
+  const a = new Date(2026, 10, 3, 12);
+  assert.equal(sameMonth(a, new Date(2026, 10, 29)), true);
+  assert.equal(sameMonth(a.getTime(), new Date(2026, 10, 29).toISOString()), true);
+  assert.equal(sameMonth(a, new Date(2026, 11, 1)), false);
+  assert.equal(sameMonth(a, new Date(2025, 10, 3)), false);
+  assert.equal(sameMonth(NaN, a), false);
+});
+
+test('13c guard: only src/monthly.js compares year and month', () => {
+  assert.deepEqual(find(/getFullYear\(\) (===|\*)/, new Map([['src/monthly.js', 'the one owner']])), []);
+});

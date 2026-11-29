@@ -7,6 +7,7 @@
 // The table here is fwdloop's own: it is keyed by the outcomes fwdloop's history row can hold.
 // fwd: plural from src/plural.js (M21 item 13)
 import { plural } from './plural.js';
+import { sameMonth } from './monthly.js';
 import { homedir } from 'node:os';
 import { basename } from 'node:path';
 import { isFileKind } from './trigger-files.js';
@@ -96,9 +97,8 @@ export function scheduledNextFor(f) {
   const say = (text, red = false) => ({ text, red });
   if (waitingLine !== null) return say(`Waiting for your answer at line ${waitingLine}; the next run waits too.`);
   const last = lastOutcome && typeof lastOutcome === 'object' ? lastOutcome : null;
-  const sameMonth = last !== null && typeof last.at === 'string' && Number.isFinite(Date.parse(last.at))
-    && new Date(Date.parse(last.at)).getFullYear() === new Date(now).getFullYear() && new Date(Date.parse(last.at)).getMonth() === new Date(now).getMonth();
-  if (last !== null && last.outcome === 'monthly-exhausted' && sameMonth && typeof last.leftUsd === 'number' && typeof last.needUsd === 'number') {
+  const thisMonth = last !== null && typeof last.at === 'string' && Number.isFinite(Date.parse(last.at)) && sameMonth(last.at, now);
+  if (last !== null && last.outcome === 'monthly-exhausted' && thisMonth && typeof last.leftUsd === 'number' && typeof last.needUsd === 'number') {
     const left = last.atLeast === true ? `at most ${money(last.leftUsd)} left` : `${money(last.leftUsd)} left`;
     return say(`Paused: not enough money left this month (${left}, a run needs up to ${money(last.needUsd)}). Raise the monthly limit in Settings, or it starts again on the 1st.`, true);
   }
@@ -288,8 +288,7 @@ export function scheduleBlockWords(f) {
     const stamp = `last ${shortStamp(p.at)}`;
     if (p.outcome === 'busy') return { line1: head, line2: `${stamp} · busy: ${SCHEDULE_BUSY_SAY} · ${next}`, red: false };
     if (p.outcome === 'monthly-exhausted') {
-      const month = (/** @type {number} */ ms) => { const d = new Date(ms); return d.getFullYear() * 12 + d.getMonth(); };
-      const still = month(Date.parse(p.at)) === month(f.nowMs ?? Date.now());
+      const still = sameMonth(Date.parse(p.at), f.nowMs ?? Date.now());
       return { line1: head, line2: `${stamp} · ${monthUsedUpWords(p)} · ${still ? 'next: raise the limit in Settings, or it starts on the 1st' : next}`, red: still };
     }
     return { line1: head, line2: `${stamp} · refused: ${String(p.why ?? 'it was refused').trim()} · next: fix it in Cancel / modify schedule`, red: true };
