@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs';
 import { readDocxText, readDocxHeadings } from './docx.js';
 import { isCellsPath } from './closers.js';
 import { parseCsv } from './csv.js';
+import { decodeInputBytes } from './inside.js';
 
 /**
  * @param {Array<{kind?:string, role:string, path:string}>} sources arbiter.sources
@@ -58,7 +59,7 @@ export function readInputFacts(sources, { pages = {} } = {}) {
       info.push(`- ${s.role}: a .docx file, ${r.paragraphs} paragraphs, ~${words} words, headings: ${h.headings.join(', ') || '(none)'} (read it with "readDocx")`);
     } else {
       let raw;
-      try { raw = readFileSync(s.path, 'utf8'); } catch (e) { reds.push(`input "${s.role}": cannot read file: ${e.message}`); continue; }
+      try { raw = decodeInputBytes(readFileSync(s.path)); } catch (e) { reds.push(`input "${s.role}": cannot read file: ${e.message}`); continue; }
       if (raw.trim() === '') { reds.push(`input "${s.role}": "${s.path}" is empty`); continue; }
       const headings = raw.split(/\r?\n/).filter((l) => /^#{1,6}\s+\S/.test(l)).map((l) => l.replace(/^#{1,6}\s*/, '').trim());
       inputFacts[s.role] = headings;

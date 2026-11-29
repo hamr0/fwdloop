@@ -7,7 +7,7 @@
 // Throws away: bareguard's `full` (expected values, evidence) is not kept - the red keeps the gaps, which name rows and counts and never a cell's text.
 import { createRubric, checkStep, runTableChecks, renderGaps, tableSha } from 'bareguard';
 import { parseCsv, sheetTable } from './csv.js';
-import { readFileInside } from './inside.js';
+import { decodeInputBytes, readBytesInside } from './inside.js';
 import { readRunInputs, frozenRel } from './runfile.js';
 import { sheetCheckSentence, bareguardChecks } from './sheetchecks.js';
 import { sheetCheckName, sheetFoundWords } from './sheetblock.js';
@@ -29,8 +29,8 @@ export function sheetRolesOf(steps) {
  * @param {string} runDir @param {string} name the frozen file's name @returns {string|null}
  */
 export function tableShaOfFrozen(runDir, name) {
-  const file = readFileInside(runDir, frozenRel(name));
-  return file.ok ? tableSha(sheetTable(parseCsv(file.text))) : null;
+  const file = readBytesInside(runDir, frozenRel(name));
+  return file.ok ? tableSha(sheetTable(parseCsv(decodeInputBytes(file.bytes)))) : null;
 }
 
 const SHA_RE = /^[0-9a-f]{64}$/;
@@ -54,9 +54,9 @@ export function readRunSheets(runDir, checks) {
     const entry = Array.isArray(entries) ? entries.find((e) => e?.id === role) : undefined;
     if (!entry || typeof entry.frozen !== 'string') return { ok: false, red: `input "${role}": this run froze no input with that name` };
     if (typeof entry.tableSha !== 'string' || !SHA_RE.test(entry.tableSha)) return { ok: false, red: `input "${role}": this run recorded no table fingerprint for it at its start` };
-    const file = readFileInside(runDir, frozenRel(entry.frozen));
+    const file = readBytesInside(runDir, frozenRel(entry.frozen));
     if (!file.ok) return { ok: false, red: file.missing ? `input "${role}": the frozen copy is missing` : `input "${role}": ${file.red}` };
-    tables[role] = sheetTable(parseCsv(file.text));
+    tables[role] = sheetTable(parseCsv(decodeInputBytes(file.bytes)));
     inputs.push({ name: role, sha256: entry.tableSha });
   }
   return { ok: true, tables, inputs };

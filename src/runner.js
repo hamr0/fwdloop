@@ -52,7 +52,7 @@ import { fileURLToPath } from 'node:url';
 import { readPlan, readRunPlan, runOwnsPlan, resolveRunDir, FLOW_FILES, PANEL_STARTS_DIR, writeRunJobCopy } from './flow.js';
 import { runNumberOf } from './runid.js';
 import { DEFAULT_REDO_CAP } from './signed-text.js';
-import { isInside, readBytesInside, readFileInside, readdirInside, resolveInside } from './inside.js';
+import { decodeInputBytes, isInside, readBytesInside, readFileInside, readdirInside, resolveInside } from './inside.js';
 import {
   writeAskArchive, readAcceptedHashesByEmits, serializeArtifact, normalizeDecision, answerTiming, effectiveExpiresAt, withReopen, setAsideAnswer, readAskFile, needsReason,
 } from './ask.js';
@@ -494,8 +494,8 @@ export function readRunPlaceRules(runDir, steps, manifest, earlier = {}) {
   if (facts.length === 0) return { ok: /** @type {true} */ (true), rows: null, values: {} };
   const read = readPlaceRules(facts.map((fact) => {
     const entry = manifest.find((e) => e?.id === fact.source);
-    const file = entry && typeof entry.frozen === 'string' ? readFileInside(runDir, frozenRel(entry.frozen)) : null;
-    return { fact, text: file && file.ok ? file.text : null, was: earlier[fact.key] ?? valueInWords(fact.place, fact.phrase) };
+    const file = entry && typeof entry.frozen === 'string' ? readBytesInside(runDir, frozenRel(entry.frozen)) : null;
+    return { fact, text: file && file.ok ? decodeInputBytes(file.bytes) : null, was: earlier[fact.key] ?? valueInWords(fact.place, fact.phrase) };
   }));
   if (!read.proceed) return { ok: /** @type {false} */ (false), words: stopWords(read.rows) };
   return { ok: /** @type {true} */ (true), rows: read.rows.map(({ name: _n, ...r }) => r), values: read.values };
@@ -720,7 +720,7 @@ function readInputCells(runDir, id) {
   if (!file.ok) return file.missing ? { ok: false, missing: false, red: 'the frozen copy is missing' } : { ok: false, missing: false, red: file.red };
   // the recorded hash is of the frozen BYTES (src/runner.js `hashFile` at freeze): check the bytes, then decode for use (a Windows-1252 file is not UTF-8 text)
   if (sha256Hex(file.bytes) !== entry.sha256) return { ok: false, missing: false, red: 'the frozen copy changed since it was frozen' };
-  return { ok: true, value: { kind: 'cells', ...parseCsv(file.bytes.toString('utf8')) } };
+  return { ok: true, value: { kind: 'cells', ...parseCsv(decodeInputBytes(file.bytes)) } };
 }
 
 // ---------------------------------------------------------------------------

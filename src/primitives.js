@@ -33,7 +33,7 @@ import { readDocxText } from './docx.js';
 import { parseCsv } from './csv.js';
 import { makeCtxTools } from './ctx-tools.js';
 import { diaryPaths } from './diary.js';
-import { readdirInside } from './inside.js';
+import { decodeInputBytes, readdirInside } from './inside.js';
 
 // bare-agent >=0.47.0: `noFollowSymlinks: true` makes shell_read/write/edit/
 // grep throw `err.code === 'ELOOP'` when the path's FINAL component is a
@@ -294,7 +294,7 @@ function addressCellsPrimitiveTool(inputsByRole) {
     execute: async ({ role }) => {
       const frozen = inputsByRole[role];
       if (!frozen) throw new Error(`addressCells: no frozen input for role "${role}" (available: ${roles.join(', ')})`);
-      const text = readFileSync(frozen, 'utf8');
+      const text = decodeInputBytes(readFileSync(frozen));
       const { header, rows } = parseCsv(text);
       return { kind: 'cells', header, rows };
     },
