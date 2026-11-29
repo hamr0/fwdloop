@@ -5009,3 +5009,29 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 **Must fail when:** a UTF-8 file reads differently from today; any reader still turns an input's non-UTF-8 bytes into �; the hash is taken on decoded text; a new package is added.
 
 **Out of scope:** other encodings (UTF-16, Shift-JIS and the rest: they read as Windows-1252, as any non-UTF-8 file does); .docx (it has its own reader); the file's name.
+
+**M21 amendment 4 — SIGNED by hamr 2026-11-29 ("sign m21 am4"), the text exactly as shown (.claude/scratch/m21-scan/m21-am4-sign.md, sha256 a12f6b1974d5…).**
+
+**M21 amendment 4 — am1 batch 1: the money words (DRAFT, not signed).**
+
+**Why:** am2 item 1 builds am1 in batches, each batch's list signed before it is built; money is first. P0 (F286, re-run note) maps 485 sentences; this is the money part, every "before" re-read from the code at HEAD 2026-11-29 (.claude/scratch/m21-scan/am1-batch1-money.md). hamr's picks 2026-11-29 (not a signature): an unknown cost reads `cost unknown`; Settings says "at least", not `≥`; the fact-form refusal ends "Nothing was signed.".
+
+1. **"Nothing spent." tail.** Every unsigned "Nothing was spent." on a screen reads "Nothing spent." (am2 item 2: the signed form): the Run tab ENDED line for a skipped, refused or pre-run-check run (src/summary-words.js), and the model pick, "nothing needs drafting" and "could not be started" refusals on the New job card (src/panel/author.js). The words before the tail do not change in this batch. Rows already reading "Nothing spent." stay.
+2. **Monthly limit, price and spend-record refusals.**
+   - Monthly limit unreadable (schedule, CLI start): `<problem> — refusing rather than guess the monthly limit. Nothing spent.`, the sentence two of its four copies already say.
+   - No price to hold (draft): `Tick a model in Settings > Providers with both prices first.` (`price:` dropped).
+   - The run's spend cannot be recorded at start: `This run's spend could not be recorded, so it did not start. Nothing spent.` (NEW).
+   - The run's spend record cannot be read on resume or continue: `This run's spend record cannot be read, so it will not be resumed. Nothing spent.`; on the Resume box `This run's spend record cannot be read. Nothing was signed.` (NEW). The detail stays in the developer log.
+   - Continue with a cap not above what is spent: the signed Resume sentence `The cap must be above what is already spent (at least $<X>).`
+   - A bad monthly limit in Settings: `The monthly limit must be a number above 0, or empty for no limit. Nothing was saved.` for both copies.
+   - The AI's shape look not made for lack of money: `the AI's look at the shape of the answer was not made: the money for this draft was used up` ("ceiling" dropped; NEW).
+3. **A money-cap stop.** The run red reads `capped — money cap: step "<goal>" try <N> could not fit under the cap ($<C>; $<S> spent so far)` (NEW, from the signed `capped — money cap`). The Run tab SCHEDULE line shows the Runs-list word (`capped`, `passed`), not the raw outcome code. The outcome code in the run's records does not change.
+4. **Cost words, one formatter.** A cost not known reads `cost unknown` on every screen (sign page, Audit, Run header, Runs and Needs you lists, Tickets grid `spent cost unknown`, Settings); the CLI draft line reads `cost: unknown`. `UNKNOWN (unpriced round)` and `(incomplete: a provider call is unpriced)` go. A floor reads `at least $X` everywhere, Settings included (no `≥`; minutes `at least 12 min`). "spend.jsonl has no rows yet …" reads `no model round has been priced yet`; "no history row yet and no priced spend.jsonl rows …" reads `no priced spend yet`; the page keeps no copy of these. Never $0 for unknown (hard line).
+5. **Cap figures.** A cap reads with two decimals (`$5.00`) on the sign-page readout, "the cap changed (from $5.00 to $8.00)" and the Audit draft rows. The `Sign <hash8> & run · $<cap>` button keeps the typed cap. The Settings monthly-limit save note is not in this batch.
+6. **The fact-form refusal** (src/factwords.js) ends "Nothing was signed.", like its neighbours.
+7. **Not changed (signed, checked):** `drafting spent at most $X (N rounds not priced)`, `Spent so far: <spend or unknown>`, `Max $L left this month …`, `needs $X ($Y left monthly)`, the capped words `capped — money cap; raise it and Resume`.
+8. **Nothing else changes.** Items 1-14 and am2/am3 stay as signed.
+
+**Done when:** the item 14 snapshot diff against the after-am3 snapshot holds only these sentences (keys `detail`, `audit`, `listRuns`, and `get` only for a cap figure); every money figure (`$x.xxxx`, `at least $x.xxxx`) is byte-identical; the page and refusal rows the snapshot cannot see each have a test that fails on today's code; the full suite and typecheck are green.
+
+**Must fail when:** any money figure changes; an unknown cost reads $0 or a word other than `cost unknown` (the CLI `cost: unknown` line aside); a signed sentence in item 7 changes; a key outside the listed kinds differs; a run's recorded outcome code changes.
