@@ -359,6 +359,29 @@
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   }
  },
+ "src/action-line.js": {
+  "The job:": {
+   "cat": "prompt",
+   "why": "action-line request text"
+  },
+  "Your job has no last step that writes it out. I suggest: \"{}\". ": {
+   "cat": "person",
+   "batch": 4,
+   "why": "suggested last step sentence shown on the card"
+  }
+ },
+ "src/action-stop.js": {
+  "This changed since you accepted it.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "ask stop words shown on the Asks tab"
+  },
+  "You have not seen this yet.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "ask stop words shown on the Asks tab"
+  }
+ },
  "src/ask.js": {
   "it is not valid JSON": {
    "cat": "person",
@@ -633,6 +656,13 @@
    "why": "Audit row word rendered by the page"
   }
  },
+ "src/auditchecks.js": {
+  "no result recorded": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Audit word shown on Audit"
+  }
+ },
  "src/authoring.js": {
   "DRAFTED — NOT SIGNED. To sign: fwdloop sign {} --approve {}": {
    "cat": "person",
@@ -873,6 +903,49 @@
    "cat": "person",
    "batch": 4,
    "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  }
+ },
+ "src/blockasks.js": {
+  "Line {}, guardrail \"{}\": I propose {}. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question text shown in the card question box"
+  },
+  "questionsOfBlock: unexpected ask kind \"{}\" on row {}": {
+   "cat": "dev",
+   "why": "programmer guard on an unknown ask kind; only a code bug throws it"
+  }
+ },
+ "src/blockassemble.js": {
+  "you judge it at the Ask": {
+   "cat": "person",
+   "batch": 5,
+   "why": "not-checked row words on the card"
+  },
+  "not checked": {
+   "cat": "person",
+   "batch": 5,
+   "why": "not-checked row words on the card"
+  },
+  "not checked · \"{}\" — {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "not-checked row words on the card"
+  }
+ },
+ "src/blockdraft.js": {
+  "  [{} of {} reds withheld — the cap is {}]": {
+   "cat": "prompt",
+   "why": "row-edit feedback text told to the model"
+  },
+  "MEASURED EDITS — some of your edits were refused; each refusal is its own and your other edits stand:": {
+   "cat": "prompt",
+   "why": "row-edit feedback text told to the model"
+  },
+  "The plan code built from your checks did not pass its own gate ({}). That is a fault in the build, not in your job: nothing was spent on a close.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "plan-code gate fault shown as draft refusal"
   }
  },
  "src/blockpick.js": {
@@ -1723,6 +1796,22 @@
    "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
   }
  },
+ "src/checklist.js": {
+  "It names a version or a date from the input, true only for the input as it is today, so you judge it at Accept.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / row words shown on the card"
+  },
+  "empty list: nothing to check": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason / row words shown on the card"
+  },
+  "The job:": {
+   "cat": "prompt",
+   "why": "suggest-ledger-checks request text"
+  }
+ },
  "src/checklistsign.js": {
   "the quote check (close.cited)": {
    "cat": "person",
@@ -1925,6 +2014,13 @@
    "cat": "person",
    "batch": 5,
    "why": "check description words shown on the card and Audit"
+  }
+ },
+ "src/cited-record.js": {
+  "one of the words {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words shown on the card"
   }
  },
  "src/cited-source.js": {
@@ -2989,6 +3085,13 @@
    "cat": "person",
    "batch": 4,
    "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
+  }
+ },
+ "src/csv.js": {
+  "bad cell ref \"{}\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "unsure: cell-ref throw is caught by closers and printed as \"crashed: <message>\" in the try error"
   }
  },
  "src/ctx-tools.js": {
@@ -4942,6 +5045,13 @@
    "why": "path check red returned as the run red and shown on the Run tab"
   }
  },
+ "src/jsonl-append.js": {
+  "ledger row {} already written": {
+   "cat": "person",
+   "batch": 3,
+   "why": "unsure: ledger append guard thrown; callers catch and turn it into a red or crash text that reaches the Run tab"
+  }
+ },
  "src/keysfile.js": {
   "Your keys file can be read by other users. Run: chmod 600 {}": {
    "cat": "person",
@@ -5329,6 +5439,49 @@
    "why": "learnings ledger problem shown in Settings / learn seed refusal"
   }
  },
+ "src/line-checks.js": {
+  "not a JSON object": {
+   "cat": "person",
+   "batch": 3,
+   "why": "line checks read red shown on Audit"
+  },
+  "not valid JSON": {
+   "cat": "person",
+   "batch": 3,
+   "why": "line checks read red shown on Audit"
+  },
+  "{}: \"{}\" has no list of \"lines\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "line checks read red shown on Audit"
+  }
+ },
+ "src/liveness.js": {
+  "with no recorded holder": {
+   "cat": "person",
+   "batch": 5,
+   "why": "lock state word shown on the Run tab"
+  }
+ },
+ "src/mcp-pick.js": {
+  "press check tools in Settings > MCP first": {
+   "cat": "person",
+   "batch": 4,
+   "why": "MCP pick refusal shown on the card"
+  },
+  "{} is not in any MCP config (Settings > MCP lists the ones found)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "MCP pick refusal shown on the card"
+  }
+ },
+ "src/mcp-sources.js": {
+  "Your settings file (config.json) cannot be read, so added paths are not shown.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "Settings MCP problem shown in Settings"
+  }
+ },
  "src/memo.js": {
   "What happened so far in this run (written by code, from the record)": {
    "cat": "person",
@@ -5369,6 +5522,13 @@
    "cat": "person",
    "batch": 5,
    "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
+  }
+ },
+ "src/minrule.js": {
+  "Add at least one rule (~) for this job — for example what the result must include, or what must stay true.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft refusal shown under the Job box"
   }
  },
  "src/model-step.js": {
@@ -7390,6 +7550,18 @@
    "why": "resume lock removal refusal shown on the Run tab"
   }
  },
+ "src/panel/needsyou.js": {
+  "there is no such run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Needs you card refusal shown on the page"
+  },
+  "this run is not in Needs you with a card that can be removed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Needs you card refusal shown on the page"
+  }
+ },
  "src/panel/result.js": {
   "the saved file is gone": {
    "cat": "person",
@@ -7689,6 +7861,13 @@
    "cat": "person",
    "batch": 4,
    "why": "Run-it-anyway door refusal shown on the tickets grid"
+  }
+ },
+ "src/pickrecord.js": {
+  "kept from last draft": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row word shown on the card"
   }
  },
  "src/placerule.js": {
@@ -9077,6 +9256,13 @@
    "cat": "person",
    "batch": 4,
    "why": "schedule door refusal shown under the schedule box"
+  }
+ },
+ "src/schedule.js": {
+  "{} was waiting when the schedule changed, so it will not run. Drop it in again to run it.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "schedule note shown on the page"
   }
  },
  "src/send.js": {
@@ -10811,6 +10997,18 @@
    "why": "ticket draft refusal shown on the card"
   }
  },
+ "src/ticket-labels.js": {
+  "the ticket text is not readable as fields, so no label could be checked": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason shown on the ticket row"
+  },
+  "a priority label is not on the P0-P3 scale, or two priorities are present": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason shown on the ticket row"
+  }
+ },
  "src/ticket-mcp.js": {
   "{} did not start: {}": {
    "cat": "person",
@@ -10871,6 +11069,42 @@
    "cat": "person",
    "owner": "src/ticket-mcp.js",
    "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
+  }
+ },
+ "src/ticket-next.js": {
+  "No open ticket at {}.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "ticket look say shown on the run card"
+  },
+  "Nothing new: no ticket newer than #{} has come in.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "ticket look say shown on the run card"
+  }
+ },
+ "src/ticket-shape.js": {
+  "{} is not a GitHub issues address (the issues page of one repository)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "ticket list address refusal shown on the card"
+  },
+  "a whole number from 1 to {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "ticket list address refusal shown on the card"
+  }
+ },
+ "src/ticketrows.js": {
+  "ticket watch: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "ticket check row words on the card"
+  },
+  "ticket filter: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "ticket check row words on the card"
   }
  },
  "src/trigger-clock.js": {
@@ -10990,6 +11224,135 @@
    "cat": "person",
    "batch": 5,
    "why": "unsure: text written into the signed arbiter block (a record) and shown on the Job tab; leaning person"
+  }
+ },
+ "src/trigger-tickets.js": {
+  "label added: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "ticket change note shown on the tickets grid/Run tab"
+  },
+  "label removed: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "ticket change note shown on the tickets grid/Run tab"
+  },
+  "{} is not in ~/.mcp.json": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
+  },
+  "{} did not start: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
+  },
+  "{} does not offer {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
+  },
+  "no ticket list in the answer": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
+  },
+  "GitHub token unavailable — is pass locked?": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
+  },
+  "no ticket list in the answer (it was empty)": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
+  },
+  "no ticket list in the answer: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
+  },
+  "the list at {} came back empty; an empty list is unreadable, not \"no new tickets\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
+  },
+  "more than {} pages of new tickets in one look": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
+  },
+  "it could not read the list": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
+  },
+  "ticket number": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
+  },
+  "ticket numbers": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
+  },
+  "Ticket #{} is already queued. Nothing more was queued.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "ticket queue door refusal shown on the tickets grid"
+  }
+ },
+ "src/try-checks.js": {
+  "every step": {
+   "cat": "person",
+   "batch": 5,
+   "why": "try check row words shown on the Audit check grid"
+  },
+  "the output exists and isn't empty": {
+   "cat": "person",
+   "batch": 5,
+   "why": "try check row words shown on the Audit check grid"
+  },
+  "the model said done: true": {
+   "cat": "person",
+   "batch": 5,
+   "why": "try check row words shown on the Audit check grid"
+  },
+  "the step's guardrail": {
+   "cat": "person",
+   "batch": 5,
+   "why": "try check row words shown on the Audit check grid"
+  },
+  "it said done: false": {
+   "cat": "person",
+   "batch": 5,
+   "why": "try check row words shown on the Audit check grid"
+  },
+  "no true/false done": {
+   "cat": "person",
+   "batch": 5,
+   "why": "try check row words shown on the Audit check grid"
+  },
+  "the close could run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "try check row words shown on the Audit check grid"
+  },
+  "every result is quoted from the saved copy and passes its rules": {
+   "cat": "person",
+   "batch": 5,
+   "why": "try check row words shown on the Audit check grid"
+  },
+  "every cited field matches its source": {
+   "cat": "person",
+   "batch": 5,
+   "why": "try check row words shown on the Audit check grid"
+  },
+  "no result": {
+   "cat": "person",
+   "batch": 5,
+   "why": "try check row words shown on the Audit check grid"
   }
  },
  "src/whole-job.js": {
