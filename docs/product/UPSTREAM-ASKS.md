@@ -108,6 +108,7 @@ it · the fix (upstream commit/PR) · the version fwdloop consumed.**
   spot of am3 stays open until bare-agent ships the option. It blocks nothing else. fwdloop
   validates with a pre-registered $0 POC on agent's branch before release, and again on the
   installed package after.
+  - *Status 2026-11-29: shipped in bare-agent 0.62.0 as `createShellTools({ decode: 'utf8-else-1252' })` for shell_read, shell_grep and shell_edit (shell_write stays UTF-8; shell_edit writes a 1252 file back in 1252). Validated by F290 on the branch and the installed package (11/11). Used in fwdloop at 0e33d594 (src/primitives.js), proven by F293 (test/m21-am3-shell-decode.test.js). The 8th reader of M21 am3 is closed.*
 
 ## Watch list (not asks — becomes one only when a run proves it)
 
