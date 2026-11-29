@@ -17,6 +17,7 @@
 // pattern. This file never constructs a RegExp dynamically at runtime.
 
 import { parseTrigger, isTriggerLine } from './trigger-line.js';
+import { isWholeWebUrl } from './weburl.js';
 
 /** @typedef {import('./types.js').SignedTextResult} SignedTextResult */
 
@@ -380,7 +381,7 @@ function parseArbiter(arbiterRawLines, lineNumbers, reds, asks) {
       const path = colon === -1 ? '' : rhs.slice(colon + 1).trim();
       if (kind.toLowerCase() === 'page') {
         // M10 am3: a web page's address is signed with the job (`source <role> = page:<http(s) address>`);
-        if (!/^https?:\/\/[^\s/?#]+/i.test(path)) {
+        if (!isWholeWebUrl(path)) {
           reds.push(`arbiter: line ${fileLine} field "sources" page address must be a full http:// or https:// address: "${text}"`);
           continue;
         }

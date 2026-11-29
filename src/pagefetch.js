@@ -42,11 +42,6 @@ const CHROME_ROLES = new Set(['banner', 'navigation', 'contentinfo']);
 /** our own deadline around one whole fetch (a hung browser leaves no trace; this is the only thing that fires on the absence of an answer) */
 export const PAGE_FETCH_TIMEOUT_MS = 90_000;
 
-/** @param {unknown} v @returns {boolean} an http(s) address (the one spelling of "this Inputs value is a web address") */
-export function isWebUrl(v) {
-  return typeof v === 'string' && /^https?:\/\//i.test(v.trim());
-}
-
 /** M10 am3: the web pages a signed job names, role -> address (`source <role> = page:<address>`). The ONE reader of which roles are pages and what their signed address is.
  *  @param {{sources?: Array<{role: string, kind?: string, path: string}>}} arbiter @returns {Record<string, string>} */
 export function pageAddressesOf(arbiter) {

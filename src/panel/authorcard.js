@@ -19,7 +19,7 @@ import { isFlowType } from '../declaration.js';
 import { sameRuleWords } from '../blockpick.js';
 import { isShapeAsk } from '../pageask.js';
 import { isColumnChoiceRule, columnChoiceParts, swapColumnWord } from '../sheetoffer.js';
-import { isWebUrl } from '../pagefetch.js';
+import { isWebUrl, isWholeWebUrl } from '../weburl.js';
 import { checkSendDestination } from '../runner.js';
 import { parseSignedText } from '../signed-text.js';
 import { capTooSmallText } from '../draftspend.js';
@@ -273,11 +273,6 @@ export function cardFields(body) {
   };
 }
 
-/** M10 am3: is this web address whole (a host after the scheme, no spaces)? The ONE reader of a typed page address. @param {string} v */
-export function pageAddressOk(v) {
-  return /^https?:\/\/[^\s/?#]+\S*$/i.test(v);
-}
-
 /** The Run-a-signed-flow door's rows (a role is fixed by the signed flow): what the page sent, as `{role, path}`. @param {any} v */
 export function runInputRows(v) {
   return (Array.isArray(v) ? v : []).map((r) => ({ role: str(r?.role).trim(), path: str(r?.path).trim() }));
@@ -382,7 +377,7 @@ export function checkInputRows(rows) {
     if (row.path === '') { no(`The input "${row.role}" has a role but no path.`); return; }
     if (CONTROL_RE.test(row.path)) { no(`The path for "${row.role}" has a character that cannot be in a path.`); return; }
     if (isWebUrl(row.path)) { // M10 am3: a web page's address is signed with the job; there is no file to look at
-      if (!pageAddressOk(row.path)) no(`The address for "${row.role}" must be a full http:// or https:// address with no spaces.`);
+      if (!isWholeWebUrl(row.path)) no(`The address for "${row.role}" must be a full http:// or https:// address with no spaces.`);
       return;
     }
     if (!isAbsolute(row.path)) { no(`The path for "${row.role}" must be a full path starting with "/".`); return; }

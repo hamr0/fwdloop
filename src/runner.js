@@ -81,7 +81,8 @@ import { citedPlaceFactsOf, bindCitedPlaceValues, readPlaceRules, valueInWords, 
 import { buildMemo } from './memo.js';
 import { wholeJobAskIndex, wholeJobText, reportContextOf, sendBodyOf } from './whole-job.js';
 import { ACTION_STOP_KIND, decideAction, lastAcceptedSha, stopWaitMs } from './action-stop.js';
-import { fetchPageText, isWebUrl } from './pagefetch.js';
+import { fetchPageText } from './pagefetch.js';
+import { isWebUrl } from './weburl.js';
 import { readTicketMcp, configForServer, remoteRefusal, mcpStartOpts, startRefusal, firstLine } from './ticket-mcp.js';
 import { createMCPBridge, discoverServers } from 'bare-agent/mcp';
 import { mcpToolName } from './primitives.js';

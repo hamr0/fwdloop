@@ -24,6 +24,8 @@ import {
 import { join, dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { SHAPE_IDS } from './providershapes.js';
+// fwd: isWholeWebUrl from src/weburl.js, the one reader of a whole web address (M21 item 8)
+import { isWholeWebUrl } from './weburl.js';
 
 /** A plain-words config failure (bad value, secret-shaped string, unreadable file). */
 export class ConfigError extends Error {}
@@ -121,7 +123,7 @@ export function providerFieldProblem(field, v) {
   } else if (field === 'legacyMaxTokens') {
     if (typeof v !== 'boolean') return 'must be true or false';
   } else if (field === 'baseUrl') {
-    if (typeof v !== 'string' || !(v === '' || /^https?:\/\/\S+$/.test(v))) return 'must be empty (the default) or an http(s) address';
+    if (typeof v !== 'string' || !(v === '' || isWholeWebUrl(v))) return 'must be empty (the default) or an http(s) address';
   } else return 'is not a provider field';
   return null;
 }
