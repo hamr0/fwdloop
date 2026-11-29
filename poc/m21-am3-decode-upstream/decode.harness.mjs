@@ -14,7 +14,7 @@ import * as installed from 'bare-agent/tools';
 const BRANCH_DIR = '/home/hamr/PycharmProjects/bareagent';
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 const hex = (b) => Buffer.from(b).toString('hex');
-const toolsOf = (mod, extra) => Object.fromEntries(mod.createShellTools({ noFollowSymlinks: true, ...extra }).map((t) => [t.name, t]));
+const toolsOf = (mod, extra) => Object.fromEntries(mod.createShellTools({ noFollowSymlinks: true, ...extra }).tools.map((t) => [t.name, t]));
 const T = toolsOf(branch, { decode: 'utf8-else-1252' });   // branch, decode on
 const D = toolsOf(branch, {});                              // branch, default control
 const I = toolsOf(installed, {});                           // installed 0.59.0
