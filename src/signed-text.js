@@ -84,7 +84,7 @@ const DEFAULT_ROUND_BUDGET_MS = 120000;
  *
  * @param {string} text
  * @returns {{ attempted: false }
- *   | { attempted: true, ok: false, error: string }
+ *   | { attempted: true, ok: false, error: 'no-words'|'wait-zero'|'bad-mark' }
  *   | { attempted: true, ok: true, ttlMs: number, ttlSigned: boolean, question: string }}
  */
 function parseAskMark(text) {
