@@ -8,6 +8,8 @@
 //
 // This module is the graduation (a REWRITE, never a copy) of the round-3 POC (F321). Pure except `lastPlaceRead`, which reads earlier runs' spines.
 
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import path from 'node:path';
 import { readFileInside, readdirInside } from './inside.js';
 import { readPlaceRows } from './runfile.js';
@@ -216,7 +218,6 @@ export function fitPlacePhrase(words, text) {
 // ---- the facts a spec carries -----------------------------------------------------------------------------------------------------------
 
 /** @param {unknown} v @returns {v is Record<string, any>} */
-const isRec = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /**
  * @typedef {{key: string, name: string, source: string, stage: number, part: number, fact: number, place: PlaceRule, phrase: string}} PlaceFact

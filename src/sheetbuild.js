@@ -10,6 +10,8 @@
 // What this throws away: a suggestion's `id`, `claim`, `text` (and its `covers`: an agent row's is only the rule no rule row holds); a refused suggestion's check (only its reason is kept, on the rules it named).
 // Third outcomes, named: a suggestion that is not an object, names no rule or op bareguard has, a table it cannot read, a column that is no header: refused with that helper's words; a rule that no
 // check holds is Not checked with the last refusal that named it, or the no-pick sentence (`REASON.noPick`).
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { rubricVocabulary, claimSchema, groundedLiterals } from 'bareguard';
 import { SHEET_RULES, sheetCheckColumns, sheetCheckReds, bareguardChecks } from './sheetchecks.js';
 import { tableChecksFailingOnInput } from './sheetrun.js';
@@ -19,7 +21,6 @@ import { wordsSaidOn } from './pagebits.js';
 import { REASON } from './reasons.js';
 
 const V = /** @type {any} */ (rubricVocabulary);
-const isRec = (/** @type {unknown} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** the fields of a suggestion code does not read: it names every check itself */
 export const SUGGESTION_DROPPED = Object.freeze(['id', 'claim', 'text', 'covers']);

@@ -13,6 +13,8 @@
 // says why in its `trace`; the phrases left are ALL signed, R2c). The evidence offsets are bareguard's and are carried out for the Result tab's proof fold; no verdict is derived from them.
 // Third outcomes, each named, never green: `stopped` (the rubric could not be built, or bareguard stopped), a source that is not the frozen text.
 
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { createHash } from 'node:crypto';
 import { createRubric, checkStep } from 'bareguard';
 import { plainWords } from './checkwords.js';
@@ -41,7 +43,6 @@ export const phraseWordsOf = (f) => (Array.isArray(f.anyOf) ? f.anyOf.map(String
 export const quotedWords = (words) => words.map((w) => `"${w}"`).join(', ');
 const NAME_RE = /^[A-Za-z][A-Za-z _-]{0,63}$/;
 
-const isRec = (/** @type {unknown} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** @param {string} t @returns {string} the sha256 of the text, hex */
 export const sha256Text = (t) => createHash('sha256').update(t, 'utf8').digest('hex');

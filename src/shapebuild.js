@@ -13,13 +13,14 @@
 // What this throws away: a refused field or bound (only its plain reason is kept, in `refused`, and on the rule that named it); the AI's `required` on an AI-added field's bounds; a second field for one rule.
 // Not built (named): the `object` kind (src/shapemenu.js); an item count read from the person's words alone (a number, not a label): the spec says "else the count comes only from the person's words" and gives no
 // mechanism, so none is invented here. The part code signs from this (`buildShapePartOf`) and the run's brief are clauses 5 and 6, waiting for the bareguard release that carries `itemShape`.
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { createRubric } from 'bareguard';
 import { lineRules, wordsSaidOn } from './pagebits.js';
 import { underNumbers, atMostNumbers } from './blockpick.js';
 import { SHAPE_KINDS, ENTRY_KINDS, GROUNDED_BOUNDS, UPPER_BOUNDS, COUNT_BOUNDS, nameWhy, shapeNameRules } from './shapemenu.js';
 
 /** @param {unknown} v @returns {v is Record<string, any>} */
-const isRec = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** why a `~` rule no field holds is Not checked, when no field named it (judged at Accept, not at an Ask) */
 export const NO_FIELD_WHY = 'No field was picked for it, so you judge it at Accept.';

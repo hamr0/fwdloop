@@ -5,6 +5,8 @@
 // the block's own `rowChoice`, assembles the checks again and hands back the files of a NEW plan. It makes no provider call, builds no provider, spawns nothing. The rebuild is only trusted when,
 // before the choice, it reproduces the saved plan's list exactly; if an input changed since the draft the person is told so and nothing is written.
 // What this throws away: nothing of the old plan (it is never rewritten, records are write-once).
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import path from 'node:path';
 import { parseSignedText } from './signed-text.js';
 import { readDraftLog, readJsonFile } from './flow.js';
@@ -39,7 +41,6 @@ export const REBUILD_CHANGED_SAY = 'The inputs of this plan have changed since i
 /** a plan that has no list (drafted before M16) */
 export const NO_LIST_SAY = 'This plan has no list of checks to change. Nothing was changed.';
 
-const isRec = (/** @type {unknown} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /**
  * Rebuild the block of a saved plan at $0. `choices` = the Drop/Add choices the plan was made with (its record's `rowChoices`).

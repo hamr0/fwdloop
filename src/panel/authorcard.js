@@ -9,6 +9,8 @@
 //
 // Every refusal is `{ field, say }`: the box it names and a plain sentence. A refusal spends $0 and creates
 // nothing — this module writes nothing at all.
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from '../isrec.js';
 import {
   accessSync, constants as fsConstants, lstatSync, realpathSync, statSync,
 } from 'node:fs';
@@ -265,7 +267,7 @@ export function cardFields(body) {
     // M13 piece 4: the Flow type (plain | mcp | tickets) and the MCP pick; sent only when the card names one, signed with the job
     ...(str(b.flowType).trim() !== '' && str(b.flowType).trim() !== 'plain' ? { flowType: str(b.flowType).trim(), mcp: str(b.mcp).trim() } : {}),
     // M13 piece 5 (item 7): the Schedule row, signed with the job. Absent = By hand (no schedule.json). Only the typed fields are kept.
-    ...(b.schedule && typeof b.schedule === 'object' && !Array.isArray(b.schedule)
+    ...(isRec(b.schedule)
       ? { schedule: b.schedule.kind === 'new-ticket' ? { kind: 'new-ticket' } : {
         // only the typed fields the page sent, so a file choice carries no time and a clock choice no file (`shapeOf` refuses a field the kind does not take)
         kind: b.schedule.kind, ...Object.fromEntries(['hour', 'minute', 'day', 'role', 'path', 'folder'].filter((k) => b.schedule[k] !== undefined).map((k) => [k, b.schedule[k]])),

@@ -2,6 +2,7 @@
 // one evidence reader, and the one decision table. (M2 piece 2's in-process file-checkpoint step was removed by M20 am3
 // item 5: the runner parks an ask and the Resume path reads the answer.)
 
+import { isRec } from './isrec.js';
 import {
   existsSync, linkSync, mkdirSync, unlinkSync, writeFileSync,
 } from 'node:fs';
@@ -82,9 +83,9 @@ export function decisionStatus(decision) {
 // ---------------------------------------------------------------------------
 
 /** @param {unknown} c @returns {c is Record<string, unknown>} a non-empty plain object of cells */
-const isPlainCells = (c) => !!c && typeof c === 'object' && !Array.isArray(c) && Object.keys(c).length > 0;
+const isPlainCells = (c) => isRec(c) && Object.keys(c).length > 0;
 /** @param {unknown} r @returns {boolean} a non-empty list of `{quote: string, values: object}` */
-const isResults = (r) => Array.isArray(r) && r.length > 0 && r.every((x) => x && typeof x.quote === 'string' && x.values && typeof x.values === 'object' && !Array.isArray(x.values));
+const isResults = (r) => Array.isArray(r) && r.length > 0 && r.every((x) => x && typeof x.quote === 'string' && isRec(x.values));
 
 /**
  * @param {any} ask the parsed ask.json object (or its `evidence` field's
@@ -160,7 +161,7 @@ export function readAskEvidence(ask) {
 
   // M10b am4: a step with sheet checks answers in claim boxes, an object with no text. They are handed on as `claims` (the panel matches them to the step's checks);
   // the `why` stays, for the caller that finds no sheet step for them.
-  if (evidence.artifact && typeof evidence.artifact === 'object' && !Array.isArray(evidence.artifact)) {
+  if (isRec(evidence.artifact)) {
     return {
       draft: null,
       unjudged: readUnjudged(),

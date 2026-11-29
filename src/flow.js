@@ -19,6 +19,7 @@
 // Never throws on bad input or a filesystem error: every failure path is
 // caught and returned as a red naming the file or path involved.
 
+import { isRec } from './isrec.js';
 import {
   accessSync, constants as fsConstants, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync,
   renameSync, rmSync, writeFileSync,
@@ -347,7 +348,7 @@ export function readDraftLog(dir, rel = '') {
 export function readJsonFile(dir, rel) {
   const r = readFileInside(dir, rel);
   if (!r.ok) return null;
-  try { const j = JSON.parse(r.text); return j !== null && typeof j === 'object' && !Array.isArray(j) ? j : null; } catch { return null; }
+  try { const j = JSON.parse(r.text); return isRec(j) ? j : null; } catch { return null; }
 }
 
 function readTextFile(filePath, label, reds) {

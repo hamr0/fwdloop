@@ -1,6 +1,8 @@
 // borrowed-from: bareloop src/rubricstep.js@v0.56.0 (3383cce) (rubricStepShapeReds, readLimit, holdsManyBounds, defaultCitedText, NEGATING_RE, boundInWords and what they call; the five patterns built from text are literals here, src/ builds none, test/signed-text.test.js; fwd's own boundInWords and lineRules, src/pagebits.js, are an older copy: boundInWords reads time and date bounds only in this one)
 // The part of the rubric step the check block calls: the shape reds of a step's parts, the limit reader (code reads ONE amount or ONE range from the person's rule words)
 // and the default cited text. The rest of the rubric step (building, grading and reading a step file) is not wanted here.
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { lineRules } from './pagebits.js';
 import { factShapeReds } from './citedcheck.js';
 import { shapeShapeReds, shapeFieldSentence, shapeExampleItem } from './shaperows.js';
@@ -61,7 +63,6 @@ const PART_FIELDS = Object.freeze(['text', 'class', 'check', 'value', 'names', '
 /** @typedef {{code: string, path: string, detail: string}} ShapeRed */
 
 /** @param {unknown} v @returns {v is Record<string, any>} */
-const isRec = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** @param {unknown} v @returns {v is string} */
 const nonEmpty = (v) => typeof v === 'string' && v.trim() !== '';

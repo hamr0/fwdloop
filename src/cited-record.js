@@ -7,11 +7,12 @@
 // Extra keys the reader ignores and the separate checker (scripts/check-cited-run.mjs) reads: per line `check` {sha256 of the frozen text, the signed facts,
 // the count} and per row `values`.
 // Throws away: bareguard's evidence beyond the marks of the claim's own spans; nothing: a red line keeps its judged rows (am9); only a stopped check has none.
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { writeLineSection, readLineSection } from './line-checks.js';
 import { moneyAs } from './pageask.js';
 import { factSentence, countSentence, quotedWords, CITED_ID } from './citedcheck.js';
 
-const isRec = (/** @type {unknown} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /**
  * What a result's check read, from bareguard's `full.evidence` entry for the claim, for the proof fold. `null` = no evidence, or an entry that is not about

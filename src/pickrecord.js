@@ -3,6 +3,8 @@
 // and to its guardrail's exact words, never to a line or rule number: both are recomputed on the new card. This file is the only writer of a record's entries
 // (`entriesFromAnswers`) and the only reader that decides keep-or-ask (`matchRecord`); the logic is the one F146 / F146b proved (poc/m10-am17/keep-picks-am18.mjs).
 // Throws away: line and rule numbers (recomputed), the model's words (it never sees a pick), a pick whose line or guardrail words no longer match.
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import path from 'node:path';
 import { readFileInside } from './inside.js';
 import { readJsonFile } from './flow.js';
@@ -133,7 +135,7 @@ export function readShapeDropped(file) {
  */
 export function readSheetDropped(file) {
   const j = readJsonFile(path.dirname(file), path.basename(file));
-  return Array.isArray(j?.sheetDropped) ? j.sheetDropped.filter((/** @type {any} */ d) => d && typeof d.key === 'string' && Number.isInteger(d.line) && d.check && typeof d.check === 'object' && !Array.isArray(d.check)) : null;
+  return Array.isArray(j?.sheetDropped) ? j.sheetDropped.filter((/** @type {any} */ d) => d && typeof d.key === 'string' && Number.isInteger(d.line) && isRec(d.check)) : null;
 }
 
 /**
@@ -170,7 +172,7 @@ export function readKept(dir, rel = '.') {
   if (!g.ok) return { kept: null, torn: false };
   let j;
   try { j = JSON.parse(g.text); } catch { return { kept: null, torn: true }; }
-  return { kept: j !== null && typeof j === 'object' && !Array.isArray(j) && Array.isArray(j.kept) ? j.kept : null, torn: false };
+  return { kept: isRec(j) && Array.isArray(j.kept) ? j.kept : null, torn: false };
 }
 
 /**

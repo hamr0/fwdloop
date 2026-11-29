@@ -3,6 +3,8 @@
 // never from a row copy: one row per signed check part, words from fwd's own sentence writers (src/citedcheck.js, src/shaperows.js, src/checkwords.js), the tag and key from the signed list row that built the part.
 // The Not checked rows are a list of their own (am8 item 3), named by am8 item 2 and am9 items 1 to 4; the draft's own ledger rows (am8 item 1) give the words of a row, else its key's tail.
 // What this throws away: the row proofs (`can`, `pick`, parts) and the draft-time words; a Drop flag is joined by key from the saved card, never decided here.
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { factSentence, countSentence } from './citedcheck.js';
 import { plainWords } from './checkwords.js';
 import { closePartsOf, cardLinesOf } from './checklistsign.js';
@@ -13,7 +15,6 @@ import { kindOfCheck } from './checklook.js';
 import { rulesOfLine } from './sheetblock.js';
 import { KEPT_WORDS } from './pickrecord.js';
 
-const isRec = (/** @type {unknown} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** the words of a line's floor row (src/cardlist.js drew them first; the reader is their one owner now) */
 export const FLOOR_WORDS = "the file exists and its text is not empty (code's own floor)";
@@ -121,7 +122,7 @@ export function stepRowsOf({ declaration, st, lines, kept = [], idx = 0 }) {
   const picked = Array.isArray(close.picked) ? close.picked : isRec(close.shape) && Array.isArray(close.shape.picked) ? close.shape.picked : [];
   for (const c of picked) {
     const own = owner(builtOn(line).filter((r) => isRec(r.part) && r.part.part === idx));
-    const isKept = kept.some((k) => k.line === line && isRec(k.check) && plainWords(k.check) === plainWords(c));
+    const isKept = kept.some((k) => k.line === line && isRec(k.check) && plainWords(/** @type {any} */ (k.check)) === plainWords(c));
     out.push({ line, key: own?.key ?? `L${line}.pick.${idx}`, by: own?.by ?? 'agent', state: 'built', kind: 'truth', text: `${plainWords(c)}${isKept ? ` · ${KEPT_WORDS}` : ''}`, reason: null, idx, part: `L${line}:pick:${idx}` });
     idx += 1;
   }

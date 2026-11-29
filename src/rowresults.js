@@ -10,12 +10,13 @@
 //   itemShape, item `#<i>:<field>:<reason>`        ->  the row of that field (a `~` rule row, or an `!` extra field's row); a whole-field gap, or an item with no field, the line's `$ shape` row
 // A gap that names no single row (a quote-level gap of a fact part: the quote carries no fact index; a part with no results at all) is NEVER spread over rows: it is returned in `unclaimed`, in plain words,
 // and the line shows it as its own item. When the file itself could not be read (the floor is red), the line's other rows were not looked at: they read `unread`, never passed.
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { plainFactItem } from './citedcheck.js';
 import { plainStepGap } from './rubricstep.js';
 import { plainShapeItem, itemFieldOf } from './shapewords.js';
 import { shapePartOf, shapeRowKey, shapeDefaultKey } from './shaperows.js';
 
-const isRec = (/** @type {unknown} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** the check kinds a row may be, for the rows a step file is judged by */
 const LINE_KINDS = ['rule', 'fact', 'phrase', 'count', 'cited', 'numbers', 'note', 'floor', 'sheet', 'shape'];

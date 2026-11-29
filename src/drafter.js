@@ -15,6 +15,8 @@
 // Unknown cost is never 0: sumMeterings gives null, and the budget check
 // prices an unpriced round at the ceiling.
 
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { Loop, HaltError } from 'bare-agent';
 import { capTooSmallText, usdText } from './draftspend.js';
 import { parseSignedText, unsignedAskTtls } from './signed-text.js';
@@ -213,7 +215,7 @@ export function buildRoundSchema(menu, { questions = false, ticket = undefined }
 export function linesNamedByReds(reds, declaration, lineNums) {
   const found = new Set();
   const steps = Array.isArray(declaration?.steps) ? declaration.steps : [];
-  const stepLine = (i) => (isPlainObject(steps[i]) && Number.isInteger(steps[i].fromLine) ? steps[i].fromLine : null);
+  const stepLine = (i) => (isRec(steps[i]) && Number.isInteger(steps[i].fromLine) ? steps[i].fromLine : null);
   for (const red of reds) {
     for (const m of red.matchAll(/\bline (\d+)\b/g)) found.add(Number(m[1]));
     for (const m of red.matchAll(/guardrailClasses key "(\d+)"|unjudgeable key "(\d+)"/g)) found.add(Number(m[1] ?? m[2]));
@@ -233,7 +235,7 @@ export function normalizeQuestions(raw, failedLines) {
   if (raw === undefined || raw === null) return { kept, dropped };
   if (!Array.isArray(raw)) return { kept, dropped: [{ reason: 'questions is not a list', raw }] };
   for (const q of raw) {
-    if (!isPlainObject(q) || !Number.isInteger(q.line)) { dropped.push({ reason: 'no line', raw: q }); continue; }
+    if (!isRec(q) || !Number.isInteger(q.line)) { dropped.push({ reason: 'no line', raw: q }); continue; }
     if (!failedLines.includes(q.line)) { dropped.push({ reason: `line ${q.line} is not a line try 2's checks failed on`, raw: q }); continue; }
     if (typeof q.question !== 'string' || q.question.trim() === '') { dropped.push({ reason: 'blank question', raw: q }); continue; }
     if (kept.length >= MAX_QUESTIONS) { dropped.push({ reason: 'third question', raw: q }); continue; }
@@ -347,8 +349,6 @@ function reviseMessage(reds) {
   return 'The declaration you just emitted was REFUSED by the validator. Fix every one of these and call '
     + `${TOOL} again with the complete corrected declaration:\n${reds.map((r) => `- ${r}`).join('\n')}`;
 }
-
-function isPlainObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
 
 /**
  * Draft one declaration. `provider`/`rates`/`modelId` may be injected (tests,
@@ -530,12 +530,12 @@ export async function draft({
       entry = /** @type {Record<string, any>} */ ({ round: log.length + 1, kind });
       if (res?.thinkingApplied !== undefined) entry.thinkingApplied = res.thinkingApplied;
       if (res?.thinkingStatus !== undefined) entry.thinkingStatus = res.thinkingStatus;
-      if (threw && !(isPlainObject(captured) && threw instanceof HaltError)) {
+      if (threw && !(isRec(captured) && threw instanceof HaltError)) {
         entry.outcome = `provider-red: ${threw.message}`;
         log.push(entry);
         return { early: earlyStop([`provider-red: ${threw.message}`], 'provider-red') };
       }
-      if (!isPlainObject(captured)) {
+      if (!isRec(captured)) {
         // the raw answer is kept (log.json), the cut-off said out loud
         const malformed = provider?.lastMalformedToolCall ?? null;
         entry.outcome = res?.stopReason === 'max_tokens' ? 'structure: truncated: the round hit the output cap with no completed tool call' : 'structure: no usable tool call (text instead of the tool)';
@@ -554,7 +554,7 @@ export async function draft({
       entry.outcome = 'answered';
       entry.args = captured;
       log.push(entry);
-      return { args: captured, entry };
+      return { args: /** @type {any} */ (captured), entry };
     }
     return { args: null, entry };
   };
@@ -861,7 +861,7 @@ export async function draft({
         const reds = proposalReds(f, got.args[f]);
         if (reds.length === 0) { ticketProposal[f] = got.args[f]; delete ticketProposal.refused[f]; } else ticketProposal.refused[f] = reds[0];
       }
-      if (sheetTurn && Array.isArray(got.args.sheetChecks)) sheetSuggested = got.args.sheetChecks.filter((/** @type {any} */ x) => x && typeof x === 'object' && !Array.isArray(x));
+      if (sheetTurn && Array.isArray(got.args.sheetChecks)) sheetSuggested = got.args.sheetChecks.filter((/** @type {any} */ x) => isRec(x));
       const rec = block.applyDelta({ label: `row-edit-${rev + 1}`, edits: editsOf(got.args) });
       block.reconcile();
       got.entry.edits = editRecord(rec);
@@ -998,7 +998,7 @@ export async function draft({
     };
     /** @type {string | null} the structure reason, kept while a brace-repaired answer waits for the validator */
     let braceWhy = null;
-    if (!isPlainObject(captured)) {
+    if (!isRec(captured)) {
       const malformed = provider?.lastMalformedToolCall ?? null;
       const why = result?.stopReason === 'max_tokens' ? 'truncated: the round hit the output cap with no completed tool call'
         : malformed ? `the tool call's arguments were not valid JSON (${malformed.error})`
@@ -1037,7 +1037,7 @@ export async function draft({
     }
     // M6a amendment 1 (F50): the goal is the signed line, set by the machine; whatever the model sent is overwritten.
     if (Array.isArray(declaration.steps)) {
-      declaration.steps = declaration.steps.map((st) => (isPlainObject(st) ? { ...st, goal: goalForLine(st.fromLine, lines) } : st));
+      declaration.steps = declaration.steps.map((st) => (isRec(st) ? { ...st, goal: goalForLine(st.fromLine, lines) } : st));
     }
     // M13 am9 item 4: the last Ask before the action reads every step; code sets it, whatever the model sent
     if (Array.isArray(declaration.steps)) declaration.steps = readEveryStep(declaration.steps, arbiter);
@@ -1046,7 +1046,7 @@ export async function draft({
     delete declaration.pickedLines; // the record of picked fact lines is code's too (assembleFromBlock)
     if (Array.isArray(declaration.steps)) {
       declaration.steps = declaration.steps.map((st) => {
-        if (!isPlainObject(st) || !isPlainObject(st.close) || (st.close.shape === undefined && st.close.picked === undefined)) return st;
+        if (!isRec(st) || !isRec(st.close) || (st.close.shape === undefined && st.close.picked === undefined)) return st;
         // M10 am22 (3): `close.picked` is code's from the list (assembleFromBlock, next); one the drafter sent is dropped here too
         const { shape: _drop, picked: _dropPicked, ...close } = st.close;
         return { ...st, close };
@@ -1059,7 +1059,7 @@ export async function draft({
     let carriedSheet = false;
     if (sheetTables) {
       declaration.steps = (Array.isArray(declaration.steps) ? declaration.steps : []).map((/** @type {any} */ st) => {
-        if (!isPlainObject(st) || !isPlainObject(st.close)) return st;
+        if (!isRec(st) || !isRec(st.close)) return st;
         const { sheet: carried, ...close } = st.close;
         if (carried !== undefined) carriedSheet = true;
         return { ...st, close };
@@ -1075,7 +1075,7 @@ export async function draft({
     let sheetHitl = null;
     if (sheetTables) {
       // a suggestion for a line with no green step that reads a sheet has nowhere to go (recorded, as before)
-      const placedLines = new Set((Array.isArray(declaration.steps) ? declaration.steps : []).filter((/** @type {any} */ st) => isPlainObject(st) && isPlainObject(st.close) && st.close.class === 'green' && Array.isArray(st.reads) && st.reads.some((/** @type {string} */ r) => sheetRoleList.includes(r))).map((/** @type {any} */ st) => st.fromLine));
+      const placedLines = new Set((Array.isArray(declaration.steps) ? declaration.steps : []).filter((/** @type {any} */ st) => isRec(st) && isRec(st.close) && st.close.class === 'green' && Array.isArray(st.reads) && st.reads.some((/** @type {string} */ r) => sheetRoleList.includes(r))).map((/** @type {any} */ st) => st.fromLine));
       const unplaced = sheetSuggested.filter((x) => !placedLines.has(x.line)).map((x) => ({ line: x.line, helper: 'line', why: `line ${String(x.line)} has no green step that reads a sheet` }));
       // M17 am5 / P5: a sheet step the builder built no check for is closed here (its class is the assembly's decision), its rules Not checked below
       const closed = closeUnbuiltSheetSteps(declaration, unbuiltSheetLines({ declaration, lines, roles: sheetRoleList, notChecked: sheetBuilt?.notChecked ?? {} }));

@@ -27,6 +27,7 @@
 // One at a time with no lock table: `start` is fully synchronous (check live -> create the folder -> spawn ->
 // write pid.json, no await between), so two requests that arrive together run one after the other and the second
 // sees the first's live child and is refused. A dead child never blocks (its pid is read, never assumed).
+import { isRec } from '../isrec.js';
 import { ncRowsOf } from '../checklook.js';
 import { planCard } from '../checkrows.js';
 import { randomBytes } from 'node:crypto';
@@ -143,7 +144,6 @@ export function createAuthor(opts) {
 
   /** every file text scrubbed of the keys, as the draft child writes them @param {Record<string, string>} files @param {string[]} keys */
   const scrubbed = (files, keys) => Object.fromEntries(Object.entries(files).map(([f, t]) => [f, scrub(t, keys)]));
-  const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
   /**
    * The monthly room for a cap, from the ONE read-only check the CLI's door also decides on (`checkMonthlyRoom`, src/monthly.js).
@@ -415,7 +415,7 @@ export function createAuthor(opts) {
     const planLines = parsed?.ok === true ? parsed.lines.map((/** @type {any} */ l) => ({ n: l.n, text: l.text, rules: l.guardrail ? l.guardrail.split('; ') : [] })) : [];
     // M13 am11: the job's action (its last line, when the AI named it or the person agreed or typed it), drawn as `› line <n> writes everything before it [agent]` (no Drop, am11c)
     const act = readDraftLog(dir, rel)?.action;
-    const action = isObj(act) && Number.isInteger(act.line) && act.dropped !== true ? { line: act.line, ...(act.by === 'agent' || act.by === 'you' ? { by: act.by } : {}) } : null;
+    const action = isRec(act) && Number.isInteger(act.line) && act.dropped !== true ? { line: act.line, ...(act.by === 'agent' || act.by === 'you' ? { by: act.by } : {}) } : null;
     return {
       ...(action ? { action } : {}), checked: checkedLines(decl, opts), notChecked: { ...view, ...(ncFile.by ? { by: ncFile.by } : {}), rows: ncRowsOf(view.items, ncFile.by ?? {}) }, ...(list ? { list, planLines, always: [...EVERY_STEP_TEXTS] } : {}),
     };

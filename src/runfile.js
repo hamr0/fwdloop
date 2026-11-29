@@ -2,6 +2,7 @@
 // `thinking` (the job's "Thinking on" box as it was at the start, M4d am25) and `inputs` (the manifest `freezeInputs` made, M3/M10). Written once, by
 // `writeRunStart` and nothing else; every reader of those three goes through this file's readers (`readRunModel` is in src/flowmodel.js, which owns the provider's
 // key-name check). Kept free of the provider on purpose: the learnings note code reads `inputs` and must reach no provider module.
+import { isRec } from './isrec.js';
 import { writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { readFileInside } from './inside.js';
@@ -23,7 +24,7 @@ export function readRunRecord(runDir) {
   if (!r.ok) return r.missing ? { ok: false, code: 'missing', red: `no ${RUN_FILE}` } : { ok: false, code: 'unreadable', red: `${RUN_FILE}: ${r.red}` };
   try {
     const j = JSON.parse(r.text);
-    return j !== null && typeof j === 'object' && !Array.isArray(j) ? { ok: true, rec: j } : { ok: false, code: 'invalid', red: `${RUN_FILE} is not a JSON object` };
+    return isRec(j) ? { ok: true, rec: j } : { ok: false, code: 'invalid', red: `${RUN_FILE} is not a JSON object` };
   } catch (err) { return { ok: false, code: 'invalid', red: `${RUN_FILE} is not valid JSON — ${/** @type {any} */ (err).message}` }; }
 }
 

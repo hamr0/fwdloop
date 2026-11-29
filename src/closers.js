@@ -43,6 +43,8 @@
 // reading, flagged there as an interpretation call, not a rule from the
 // signed text).
 
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { createRubric, checkStep, numbersInQuote } from 'bareguard';
 import { plainWords } from './checkwords.js';
 import { checkCited } from './citedcheck.js';
@@ -374,7 +376,7 @@ async function closeByClassOwn(step, artifact, ctx) {
  * @param {any} step @param {unknown} artifact @param {Parameters<typeof closeOne>[2]} ctx @returns {Promise<CloseVerdict>}
  */
 async function closeFactAndPicks(step, artifact, ctx) {
-  const rec = artifact && typeof artifact === 'object' && !Array.isArray(artifact);
+  const rec = isRec(artifact);
   const { text, ...factArtifact } = rec ? /** @type {Record<string, any>} */ (artifact) : /** @type {Record<string, any>} */ ({});
   const fact = /** @type {any} */ (await closeOne(step, rec ? factArtifact : artifact, ctx));
   // am22 (2): missing text is red, never green. Code adds the `nonEmpty` floor to the person's picks (a count like "at most 80 words" passes an empty text), so empty = missing.

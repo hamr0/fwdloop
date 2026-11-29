@@ -18,6 +18,7 @@
 // history); both throw (never silently coerce) on a violation, so a bad
 // caller fails loudly at the one place that would otherwise hide it.
 
+import { isRec } from './isrec.js';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -76,7 +77,7 @@ export function readSavedAnswer(runDir) {
   try { value = JSON.parse(text); } catch (err) {
     return { ok: true, value: undefined, parseError: err.message, isObject: false, askId: null, decision: null, answeredAt: null, broken: true };
   }
-  const isObject = value !== null && typeof value === 'object' && !Array.isArray(value);
+  const isObject = isRec(value);
   const askId = isObject && typeof value.askId === 'string' && value.askId.length > 0 ? value.askId : null;
   const answeredAt = isObject && typeof value.answeredAt === 'string' ? value.answeredAt : null;
   return {

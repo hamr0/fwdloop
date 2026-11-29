@@ -36,6 +36,7 @@
 // No `new RegExp` anywhere in this file — a test in test/signed-text.test.js
 // greps all of src/ for that, and it must keep passing with this file added.
 
+import { isRec } from './isrec.js';
 import { WATCHABLE } from './ticket-shape.js';
 import { buildSoftgreenRubric, isCellsPath } from './closers.js';
 import { factPartReds } from './citedcheck.js';
@@ -141,7 +142,7 @@ const MCP_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 function checkMcp(declaration, reds) {
   if (!Object.hasOwn(declaration, 'mcp')) return null;
   const m = declaration.mcp;
-  if (!isPlainObject(m)) {
+  if (!isRec(m)) {
     reds.push('declaration: "mcp" must be an object {server, tools}');
     return null;
   }
@@ -169,7 +170,7 @@ function checkMcp(declaration, reds) {
 export function checkTicketFilter(declaration, reds) {
   if (!Object.hasOwn(declaration, 'ticketFilter')) return;
   const f = declaration.ticketFilter;
-  if (!isPlainObject(f) || Object.keys(f).length === 0) {
+  if (!isRec(f) || Object.keys(f).length === 0) {
     reds.push('declaration: "ticketFilter" must be an object with "priority" and/or "labels"');
     return;
   }
@@ -206,11 +207,6 @@ export function checkTicketWatch(declaration, reds) {
   }
 }
 
-/** @returns {value is Record<string, any>} */
-function isPlainObject(value) {
-  return !!value && typeof value === 'object' && !Array.isArray(value);
-}
-
 /** Unknown-key + arbiter-key refusal for one object's OWN keys (not
  *  recursive) — arbiter words get their own, distinguishable red wording so
  *  it can never be mistaken for a plain unknown key. */
@@ -236,7 +232,7 @@ const SHAPE_TYPE_CHECKS = Object.freeze({
   // M10 am16: the checks the person picked, set by code (src/blockassemble.js), each one a bareguard rule with only that rule's own fields
   picked: {
     expected: 'a non-empty array of checks, each an object with a text rule of bareguard\'s list',
-    check: (v) => Array.isArray(v) && v.length > 0 && v.every((c) => isPlainObject(c) && typeof c.rule === 'string' && OFFERED_RULES.includes(c.rule)),
+    check: (v) => Array.isArray(v) && v.length > 0 && v.every((c) => isRec(c) && typeof c.rule === 'string' && OFFERED_RULES.includes(c.rule)),
   },
   wordsPerSection: {
     expected: 'a positive integer',
@@ -269,7 +265,7 @@ function scanForArbiterKeys(value, path, reds) {
     value.forEach((entry, i) => scanForArbiterKeys(entry, `${path}[${i}]`, reds));
     return;
   }
-  if (isPlainObject(value)) {
+  if (isRec(value)) {
     for (const key of Object.keys(value)) {
       const childPath = `${path}.${key}`;
       if (ARBITER_KEYS.includes(key)) {
@@ -319,17 +315,17 @@ function checkShapeKeys(shape, path, reds) {
  * own red for the same malformed input.
  */
 export function checkShapes(declaration) {
-  const steps = isPlainObject(declaration) && Array.isArray(declaration.steps) ? declaration.steps : null;
+  const steps = isRec(declaration) && Array.isArray(declaration.steps) ? declaration.steps : null;
   if (steps === null) {
     return { verdict: 'red', reds: ['no steps array'], shapedSteps: 0 };
   }
   const reds = [];
   let shapedSteps = 0;
   steps.forEach((step, i) => {
-    if (!isPlainObject(step?.close) || !('shape' in step.close)) return;
+    if (!isRec(step?.close) || !('shape' in step.close)) return;
     const shape = step.close.shape;
     shapedSteps += 1;
-    if (isPlainObject(shape)) {
+    if (isRec(shape)) {
       checkShapeKeys(shape, `declaration.steps[${i}].close.shape`, reds);
     } else {
       reds.push(`declaration.steps[${i}].close.shape must be an object`);
@@ -546,7 +542,7 @@ function checkPickedLines(declaration, reds) {
  */
 function checkPickedKey(step, label, effectiveClass, reds, declaration) {
   const at = `declaration: ${label}.close.picked`;
-  if (step.close.class !== 'green' || effectiveClass !== 'green' || !(isPlainObject(step.close.cited) || Array.isArray(step.close.sheet) || isPlainObject(step.close.itemShape))) {
+  if (step.close.class !== 'green' || effectiveClass !== 'green' || !(isRec(step.close.cited) || Array.isArray(step.close.sheet) || isRec(step.close.itemShape))) {
     reds.push(`${at} is for a step that checks facts (quotes or a sheet) only; this step's check is "${step.close.class ?? effectiveClass}"`);
     return;
   }
@@ -566,11 +562,11 @@ function checkPickedKey(step, label, effectiveClass, reds, declaration) {
 function checkItemShapeKey(step, label, effectiveClass, reds) {
   const at = `declaration: ${label}.close.itemShape`;
   const part = step.close.itemShape;
-  if (!isPlainObject(part)) { reds.push(`${at} must be an object {fields, minItems, maxItems}`); return; }
+  if (!isRec(part)) { reds.push(`${at} must be an object {fields, minItems, maxItems}`); return; }
   for (const k of Object.keys(part)) if (!['fields', 'minItems', 'maxItems'].includes(k)) reds.push(`${at}: "${k}" is not a field of a list-of-items check (fields, minItems, maxItems)`);
   if (step.close.class !== effectiveClass) reds.push(`${at}: this step's check is "${step.close.class ?? effectiveClass}", which is not the class its line earns`);
   if (step.close.class === 'hitl') reds.push(`${at} is for a step whose answer is checked; this step's check is "hitl"`);
-  const fact = isPlainObject(step.close.cited) ? step.close.cited : null;
+  const fact = isRec(step.close.cited) ? step.close.cited : null;
   if (fact === null && step.close.class === 'softgreen' && step.close.shape !== undefined) reds.push(`${at}: a list-of-items line whose check reads its reply cannot also carry a text check (close.shape); its answer has no text`);
   if (fact === null && Array.isArray(step.close.sheet)) reds.push(`${at}: a line is a list-of-items line or a sheet line, not both`);
   shapeShapeReds(part, at, (_c, path, d) => reds.push(`${path}: ${d}`), fact);
@@ -585,10 +581,10 @@ function checkNumbersFromKey(step, label, steps, reds) {
   const at = `declaration: ${label}.close.numbersFrom`;
   const v = step.close.numbersFrom;
   if (!Array.isArray(v) || v.length === 0 || !v.every((n) => Number.isInteger(n) && n > 0) || new Set(v).size !== v.length) { reds.push(`${at} must be a non-empty list of distinct job line numbers`); return; }
-  if (isPlainObject(step.close.cited)) reds.push(`${at}: line ${step.fromLine} checks quotes, so it has no text whose numbers could be tied to other lines`);
+  if (isRec(step.close.cited)) reds.push(`${at}: line ${step.fromLine} checks quotes, so it has no text whose numbers could be tied to other lines`);
   for (const n of v) {
     if (!Number.isInteger(step.fromLine) || n >= step.fromLine) reds.push(`${at}: line ${n} is not before line ${step.fromLine}`);
-    else if (!steps.some((st) => isPlainObject(st) && st.fromLine === n && st.close?.class === 'green' && isPlainObject(st.close?.cited))) reds.push(`${at}: line ${n} is not a line that checks quotes, so its quotes cannot hold line ${step.fromLine}'s numbers`);
+    else if (!steps.some((st) => isRec(st) && st.fromLine === n && st.close?.class === 'green' && isRec(st.close?.cited))) reds.push(`${at}: line ${n} is not a line that checks quotes, so its quotes cannot hold line ${step.fromLine}'s numbers`);
   }
 }
 
@@ -602,7 +598,7 @@ function checkNumbersFromKey(step, label, steps, reds) {
 function checkCitedKey(step, label, c, reds) {
   const at = `declaration: ${label}.close.cited`;
   const part = step.close.cited;
-  if (!isPlainObject(part)) { reds.push(`${at} must be an object {source, facts, count}`); return; }
+  if (!isRec(part)) { reds.push(`${at} must be an object {source, facts, count}`); return; }
   if (step.close.class !== 'green' || c.effectiveClass !== 'green') reds.push(`${at} is for a green step only (its quotes are checked against the page); this step's check is "${step.close.class ?? c.effectiveClass}"`);
   for (const r of factPartReds(part)) reds.push(`${at}: ${r}`);
   if (typeof part.source === 'string' && part.source.trim() !== '') {
@@ -632,7 +628,7 @@ function checkColumnsKey(step, label, c, reds) {
     if (step.close.class !== 'green' || c.effectiveClass !== 'green') reds.push(`${at} is for a green step only (its cells are checked); this step's check is "${step.close.class ?? c.effectiveClass}"`);
     if (!Array.isArray(cols) || cols.length === 0 || cols.length > 10) { reds.push(`${at} must be a list of 1 to 10 {source, column}`); return; }
     for (const [j, e] of cols.entries()) {
-      if (!isPlainObject(e) || Object.keys(e).some((k) => k !== 'source' && k !== 'column') || typeof e.source !== 'string' || typeof e.column !== 'string' || e.column.trim() === '') {
+      if (!isRec(e) || Object.keys(e).some((k) => k !== 'source' && k !== 'column') || typeof e.source !== 'string' || typeof e.column !== 'string' || e.column.trim() === '') {
         reds.push(`${at}[${j}] must be {source, column}, both words`);
       } else if (!c.cellsRoles.includes(e.source)) {
         reds.push(`${at}[${j}].source "${e.source}" is not a signed spreadsheet input`);
@@ -643,7 +639,7 @@ function checkColumnsKey(step, label, c, reds) {
   }
   const sw = c.sheetWords;
   if (!sw || !Number.isInteger(step.fromLine)) return;
-  const list = Array.isArray(cols) ? cols.filter((e) => isPlainObject(e) && typeof e.column === 'string') : [];
+  const list = Array.isArray(cols) ? cols.filter((e) => isRec(e) && typeof e.column === 'string') : [];
   for (const e of list) {
     const header = sw.headers?.[e.source];
     if (Array.isArray(header) && !header.includes(e.column)) reds.push(`declaration: line ${step.fromLine}: '${e.column}' is not a real column of "${e.source}" (its columns: ${header.map((h) => `'${h}'`).join(', ')}). Copy a column name exactly.`);
@@ -679,7 +675,7 @@ function checkSheetKey(step, label, c, reds) {
   if (!Array.isArray(list) || list.length === 0 || list.length > MAX_SHEET_CHECKS) { reds.push(`${at} must be a list of 1 to ${MAX_SHEET_CHECKS} bareguard checks`); return; }
   let shapeOk = true;
   for (const [j, e] of list.entries()) {
-    if (!isPlainObject(e)) { reds.push(`${at}[${j}] must be a check object`); shapeOk = false; continue; }
+    if (!isRec(e)) { reds.push(`${at}[${j}] must be a check object`); shapeOk = false; continue; }
     scanForArbiterKeys(e, `${at}[${j}]`, reds);
     if (!SHEET_RULES.includes(e.rule)) { reds.push(`${at}[${j}].rule must be one of ${SHEET_RULES.join(', ')}`); shapeOk = false; }
     if (typeof e.table !== 'string' || !c.cellsRoles.includes(e.table)) { reds.push(`${at}[${j}].table ${JSON.stringify(e.table)} is not a signed spreadsheet input`); shapeOk = false; }
@@ -735,10 +731,10 @@ export function validateDeclaration(declaration, context = {}) {
   const { arbiter, lines, catalogue, wired, verbatimGoals, fitJobLine, pageWords, sheetWords, addedCounts } = context;
   const reds = [];
 
-  if (!isPlainObject(declaration)) {
+  if (!isRec(declaration)) {
     return deepFreeze({ ok: false, reds: ['declaration: must be an object'] });
   }
-  if (!isPlainObject(arbiter)) {
+  if (!isRec(arbiter)) {
     reds.push('declaration: caller-supplied "arbiter" must be an object (parseSignedText output)');
   }
   if (!Array.isArray(lines)) {
@@ -785,11 +781,11 @@ export function validateDeclaration(declaration, context = {}) {
   // --- guardrailClasses (REQUIRED — the harness always writes it; empty {}
   // is fine, missing entirely is not) ------------------------------------
   // M19 am15 (F257): a line with no `~` of the person's own may carry a class only when the plan's list holds a built `!` check on that line (one the person Added, or one code built from the line's own words, M19 am15a)
-  const addedLines = new Set((Array.isArray(declaration.checkList) ? declaration.checkList : []).filter((r) => isPlainObject(r) && r.by === 'agent' && r.state === 'built' && r.kind !== 'floor' && Number.isInteger(r.line)).map((r) => r.line));
+  const addedLines = new Set((Array.isArray(declaration.checkList) ? declaration.checkList : []).filter((r) => isRec(r) && r.by === 'agent' && r.state === 'built' && r.kind !== 'floor' && Number.isInteger(r.line)).map((r) => r.line));
   let guardrailClasses = {};
   if (!Object.prototype.hasOwnProperty.call(declaration, 'guardrailClasses')) {
     reds.push('declaration: "guardrailClasses" is required (an object keyed by line number; {} is fine)');
-  } else if (isPlainObject(declaration.guardrailClasses)) {
+  } else if (isRec(declaration.guardrailClasses)) {
     guardrailClasses = declaration.guardrailClasses;
     for (const key of Object.keys(guardrailClasses)) {
       const n = Number(key);
@@ -813,7 +809,7 @@ export function validateDeclaration(declaration, context = {}) {
     // nothing to read
   } else if (Array.isArray(declaration.unjudgeable) && declaration.unjudgeable.length === 0) {
     // am41 item 1 (F63): an empty list carries no data; it counts as {}. A non-empty list falls to the red below.
-  } else if (isPlainObject(declaration.unjudgeable)) {
+  } else if (isRec(declaration.unjudgeable)) {
     unjudgeable = declaration.unjudgeable;
     for (const [key, reason] of Object.entries(unjudgeable)) {
       const n = Number(key);
@@ -830,7 +826,7 @@ export function validateDeclaration(declaration, context = {}) {
         reds.push(`declaration: unjudgeable names line ${n}, which has no guardrail to be unjudgeable about`);
         continue;
       }
-      const proposed = isPlainObject(declaration.guardrailClasses) ? declaration.guardrailClasses[key] : undefined;
+      const proposed = isRec(declaration.guardrailClasses) ? declaration.guardrailClasses[key] : undefined;
       if (proposed !== undefined && proposed !== 'hitl') {
         reds.push(`declaration: line ${n} is marked unjudgeable but guardrailClasses proposes "${proposed}" `
           + '— unjudgeable never upgrades or downgrades the class, it can only explain a hitl');
@@ -847,7 +843,7 @@ export function validateDeclaration(declaration, context = {}) {
   } else if (Array.isArray(declaration.refused)) {
     refused = declaration.refused;
     refused.forEach((entry, i) => {
-      if (!isPlainObject(entry)) {
+      if (!isRec(entry)) {
         reds.push(`declaration: refused[${i}] must be an object {line, reason}`);
         return;
       }
@@ -869,7 +865,7 @@ export function validateDeclaration(declaration, context = {}) {
   let inputFacts = {};
   if (!Object.prototype.hasOwnProperty.call(declaration, 'inputFacts')) {
     reds.push('declaration: "inputFacts" is required (an object keyed by source role; {} is fine)');
-  } else if (isPlainObject(declaration.inputFacts)) {
+  } else if (isRec(declaration.inputFacts)) {
     inputFacts = declaration.inputFacts;
     for (const [role, listing] of Object.entries(inputFacts)) {
       if (!sourceRoles.includes(role)) {
@@ -897,7 +893,7 @@ export function validateDeclaration(declaration, context = {}) {
 
   steps.forEach((step, i) => {
     const label = `steps[${i}]`;
-    if (!isPlainObject(step)) {
+    if (!isRec(step)) {
       reds.push(`declaration: ${label} must be an object`);
       stepInfo.push({
         emits: null, effectiveClass: 'hitl', fromLine: null, primitives: [], reads: [],
@@ -1010,7 +1006,7 @@ export function validateDeclaration(declaration, context = {}) {
 
     // close
     if (step.close !== undefined && step.close !== null) {
-      if (!isPlainObject(step.close)) {
+      if (!isRec(step.close)) {
         reds.push(`declaration: ${label}.close must be an object`);
       } else {
         checkOwnKeys(step.close, CLOSE_ALLOWED, `declaration.${label}.close`, reds);
@@ -1024,7 +1020,7 @@ export function validateDeclaration(declaration, context = {}) {
           }
         }
         if (step.close.shape !== undefined && step.close.shape !== null) {
-          if (!isPlainObject(step.close.shape)) {
+          if (!isRec(step.close.shape)) {
             reds.push(`declaration: ${label}.close.shape must be an object`);
           } else {
             checkShapeKeys(step.close.shape, `declaration.${label}.close.shape`, reds);
@@ -1052,7 +1048,7 @@ export function validateDeclaration(declaration, context = {}) {
     // M4d amendment 8: a step whose check is green (every figure cites a source cell) must read an input with cells; a text
     // output of an earlier step has no cells to cite.
     // M10 am7: a green step that cites quotes (`close.cited`) reads a web page, which has no cells; its source is checked above.
-    if (fitJobLine === true && effectiveClass === 'green' && reads !== null && !reads.some((r) => cellsRoles.includes(r)) && !isPlainObject(step.close?.cited) && !isPlainObject(step.close?.itemShape)) {
+    if (fitJobLine === true && effectiveClass === 'green' && reads !== null && !reads.some((r) => cellsRoles.includes(r)) && !isRec(step.close?.cited) && !isRec(step.close?.itemShape)) {
       const n = fromLine;
       const reading = reads.length === 0 ? 'it reads nothing' : `it reads only ${reads.join(', ')}`;
       const want = cellsRoles.length === 0 ? 'a spreadsheet input, and this job signs none' : cellsRoles.join(' or ');
@@ -1062,7 +1058,7 @@ export function validateDeclaration(declaration, context = {}) {
     // M10b piece 5 (item 8): the old cell cite retires for CSV. A green step that reads a spreadsheet answers in bareguard's claim boxes (`close.sheet`);
     // one with neither `close.sheet` nor `close.cited` would be the old cite close, which a new plan no longer offers. Signed flows keep running (fitJobLine only).
     if (fitJobLine === true && effectiveClass === 'green' && reads !== null && reads.some((r) => cellsRoles.includes(r))
-      && !isPlainObject(step.close?.cited) && !isPlainObject(step.close?.itemShape) && !Array.isArray(step.close?.sheet)) {
+      && !isRec(step.close?.cited) && !isRec(step.close?.itemShape) && !Array.isArray(step.close?.sheet)) {
       reds.push(`declaration: Line ${fromLine}'s check cannot cite cells any more. Line ${fromLine} must carry close.sheet: bareguard's checks of ${reads.filter((r) => cellsRoles.includes(r)).join(' or ')}.`);
     }
 
@@ -1077,7 +1073,7 @@ export function validateDeclaration(declaration, context = {}) {
 
     // picks — the listing rule, generalised
     if (step.picks !== undefined) {
-      if (!isPlainObject(step.picks)) {
+      if (!isRec(step.picks)) {
         reds.push(`declaration: ${label}.picks must be an object keyed by source role`);
       } else {
         for (const [role, names] of Object.entries(step.picks)) {
