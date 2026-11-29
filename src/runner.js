@@ -176,9 +176,9 @@ export function stopPending(runDir) {
 
 /**
  * M4e amendment 7 item 8: the ONE writer of a Stop's audit rows, and the one place a request is cleared — a Stop is never cleared
- * silently. A pending request leaves "stop asked (you) at <time>" and then its outcome: `stop` given = honoured (`verdict:'stopped'`,
+ * silently. A pending request leaves "stop asked by you at <MM/DD HH:MM>" and then its outcome: `stop` given = honoured (`verdict:'stopped'`,
  * `stop.where` its words, `stop.book` the cut try's own row fields so the call in flight is booked); otherwise `not honoured: the run
- * ended (<outcome>) first`. No pending request and no `stop` = no rows. The notes cost 0; a booked call's cost rides the `stopped` row.
+ * had already ended` (M21 am5 item 4; rows written before it keep their older words). No pending request and no `stop` = no rows. The notes cost 0; a booked call's cost rides the `stopped` row.
  *
  * @param {object} o
  * @param {string} o.runDir
@@ -3142,7 +3142,7 @@ export async function continueRun({
  * (`parkedAskId` null: nothing was written for the ask) or the ask was already parked (`parkedAskId` set: the open ask and its
  * state are set aside as `ask.<id>.stopped.json` / `state.<id>.stopped.json` so no wait can expire and no answer can reach them;
  * the rename of `ask.json` is the one-winner gate, like an answer's). A saved answer to that ask is set aside, never used. The
- * rows are `settleStop`'s ("stop asked (you) at <time>", then "stopped at the ask of step N"); `halt.json` points at the ask
+ * rows are `settleStop`'s ("stop asked by you at <MM/DD HH:MM>", then "stopped at the ask of step N"); `halt.json` points at the ask
  * step, with the redo count carried, so Resume asks again, fresh, with no model call.
  * @param {Record<string, any>} o
  * @returns {any}
