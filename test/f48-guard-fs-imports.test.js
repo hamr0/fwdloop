@@ -309,8 +309,8 @@ const ALLOWLIST = {
     },
   },
   'src/inside.js': {
-    reason: 'M20 am3f: the safe-read implementation itself (resolveInside, readFileInside, readdirInside), moved verbatim out of src/flow.js: the one gateway every book reader is expected to route through, plus its own symlink-guard checks (lstat, realpath of the base and the target)',
-    names: { lstatSync: 1, readdirSync: 1, readFileSync: 1, realpathSync: 2 },
+    reason: 'M20 am3f: the safe-read implementation itself (resolveInside, readFileInside, readdirInside), moved verbatim out of src/flow.js: the one gateway every book reader is expected to route through, plus its own symlink-guard checks (lstat, realpath of the base and the target), plus the one real path of a path that may not exist yet (realpathOfNew)',
+    names: { lstatSync: 1, readdirSync: 1, readFileSync: 1, realpathSync: 3 },
   },
   'src/runner.js': {
     reason: 'writes/checks for run-dir bookkeeping (mkdir/write/rename/copy/lock create + stale-lock clear + cleanup, M4c amendment 2) plus three documented gated/business reads: hashFile (business source), the frozen-input re-hash (already sha256-pinned at freeze time), and the answer.json read (resolveInside-guarded immediately above); M4e amendment 1: checkSendDestination realpaths/stats the send FOLDER (a business destination, not a book) and the refused folders; the flow-folder test (existsSync of a FLOW_FILES file under the root child); M4e amendment 4 item 4: requestStop (one `wx` write of stop.request), clearStop (its one unlink) and the halt record (one `wx` write of halt.json, only for a cap-halt or stopped run); `continueRun` (Resume) repeats resumeRun\'s frozen-input re-hash (existsSync + readFileSync), its lock close and consumes halt.json by one rename; M4e amendment 13: `stopParkedRun` takes the resume lock (one more close) and `stopAtAsk` sets the stopped ask aside by two renames (ask.json, state.json -> ask/state.<askId>.stopped.json) after existsSync checks for a consumed answer and a saved answer.json; M10 item 1 (reviewed): `freezePage` writes a fetched web page\'s text as the run\'s own frozen input (one mkdir, one write, one stat of the frozen copy; the sha256 is then taken by hashFile)',
@@ -360,9 +360,9 @@ const ALLOWLIST = {
     },
   },
   'src/monthly.js': {
-    reason: 'M4d piece 3: the ONE writer/reader of the per-person runs.jsonl (~/.config/fwdloop), a regular file OUTSIDE any run/flow dir, not a book: one read of that file, mkdir (dir 0700) and the append (0600) through src/jsonl-append.js, and realpathSync to record a run dir by its real path (longest existing prefix). Every run/draft dir\'s own spend.jsonl is read through readSpendRows (readFileInside), never fs directly.',
+    reason: 'M4d piece 3: the ONE writer/reader of the per-person runs.jsonl (~/.config/fwdloop), a regular file OUTSIDE any run/flow dir, not a book: one read of that file, mkdir (dir 0700) and the append (0600) through src/jsonl-append.js. Every run/draft dir\'s own spend.jsonl is read through readSpendRows (readFileInside), never fs directly.',
     names: {
-      mkdirSync: 1, readFileSync: 1, realpathSync: 1,
+      mkdirSync: 1, readFileSync: 1,
     },
   },
   'src/trigger-files.js': {
@@ -408,7 +408,7 @@ const ALLOWLIST = {
   'src/authoring.js': {
     reason: 'M6a: `fwdloop draft`/`sign` — creates the NEW draft dir and writes its files (writes only; rmdirSync removes only the just-claimed EMPTY dir on a $0 pre-flight refusal), reads the caller-named prose file (a business input, not a book), and existsSync checks on the dir/input sources. Every read of a draft dir\'s own files goes through readFileInside/readdirInside (src/flow.js).',
     names: {
-      existsSync: 2, mkdirSync: 2, readFileSync: 1, realpathSync: 1, rmdirSync: 1, writeFileSync: 3,
+      existsSync: 2, mkdirSync: 2, readFileSync: 1, rmdirSync: 1, writeFileSync: 3,
     },
   },
   'src/primitives.js': {

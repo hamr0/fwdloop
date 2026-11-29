@@ -8,6 +8,23 @@ export function isInside(child, base) {
 }
 
 /**
+ * The ONE "real path of a path that may not exist yet": the real path of its nearest existing ancestor plus the rest. Climbs on EVERY error
+ * (a missing folder, a folder it may not search, a loop); at the filesystem root it gives the plain absolute path. @param {string} p
+ */
+export function realpathOfNew(p) {
+  const abs = path.resolve(p);
+  const rest = [];
+  let cur = abs;
+  for (;;) {
+    try { return path.join(realpathSync(cur), ...rest.reverse()); } catch { /* not there yet */ }
+    const up = path.dirname(cur);
+    if (up === cur) return abs;
+    rest.push(path.basename(cur));
+    cur = up;
+  }
+}
+
+/**
  * F48 round 3 (docs/logs/FINDINGS.md): the ONE mechanism every book reader
  * in src/ and bin/ routes through to read a file that lives inside a run
  * dir or flow dir — closing the symlink-escape class at the source instead

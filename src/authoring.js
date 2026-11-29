@@ -15,7 +15,7 @@
 
 import { createHash } from 'node:crypto';
 import {
-  existsSync, mkdirSync, readFileSync, realpathSync, rmdirSync, writeFileSync,
+  existsSync, mkdirSync, readFileSync, rmdirSync, writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
 
@@ -32,7 +32,7 @@ import { loadCatalogue } from './catalogue.js';
 import { WIRED_VERBS } from './primitives.js';
 import { canonicalBytes } from './signature.js';
 import { writeFlow, writeRunPlan, readFlow, readJsonFile, checkFlowName, readDraftLog } from './flow.js';
-import { isInside, readFileInside, readdirInside } from './inside.js';
+import { isInside, readFileInside, readdirInside, realpathOfNew } from './inside.js';
 import { jobKeyOfSigned } from './jobkey.js';
 import { checkSendDestination } from './runner.js';
 import { checkKeyPreflight, appendSpendRow } from './provider.js';
@@ -282,20 +282,6 @@ export function buildReadout({
     if (typeof l.guardrail === 'string' && l.guardrail.trim() !== '') out.push(`  ~ ${l.guardrail}`);
   }
   return `${out.join('\n')}\n`;
-}
-
-/** realpath of a path that may not exist yet: the real path of its nearest existing ancestor plus the rest. */
-function realpathOfNew(p) {
-  const rest = [];
-  let cur = path.resolve(p);
-  for (;;) {
-    try { return path.join(realpathSync(cur), ...rest.reverse()); } catch (e) {
-      const up = path.dirname(cur);
-      if (up === cur || e.code === 'EACCES') return path.resolve(p);
-      rest.push(path.basename(cur));
-      cur = up;
-    }
-  }
 }
 
 /** Read the prose file. Refuses (a red, never a throw) on unreadable or blank. */

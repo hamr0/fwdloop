@@ -23,9 +23,9 @@
 // resumed) counts in "to date" only and is counted in `undatedRows`. Model time is the sum of rows' `wallMs`;
 // a row without one (a draft row) adds nothing and marks that figure "at least"; none at all = null.
 import {
-  mkdirSync, readFileSync, realpathSync,
+  mkdirSync, readFileSync,
 } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 import { readConfig, configHome, ConfigError } from './config.js';
@@ -33,6 +33,7 @@ import { isFwdloopAlive, procStartOf } from './liveness.js';
 import { spendRowCost } from './provider.js';
 import { appendRow as appendLine } from './jsonl-append.js';
 import { readDirSpendRows } from './draftspend.js';
+import { realpathOfNew } from './inside.js';
 
 export { ConfigError };
 
@@ -40,20 +41,6 @@ export const REFUSAL_SENTENCE = 'Nothing spent. Raise the monthly limit in Setti
 export const NOT_RECORDED = 'not recorded';
 
 const runsPath = (home) => join(configHome(home), 'runs.jsonl');
-
-/** realpath of the longest existing prefix of `p`, the rest appended (a run dir does not exist yet at claim time). @param {string} p */
-export function realpathLoose(p) {
-  const abs = resolve(p);
-  const rest = [];
-  let cur = abs;
-  for (;;) {
-    try { return join(realpathSync(cur), ...rest.reverse()); } catch { /* not there yet */ }
-    const up = dirname(cur);
-    if (up === cur) return abs;
-    rest.push(basename(cur));
-    cur = up;
-  }
-}
 
 function appendRow(home, row) {
   mkdirSync(configHome(home), { recursive: true, mode: 0o700 });
@@ -312,7 +299,7 @@ export function claimHold({
   const holdId = randomUUID();
   try {
     appendRow(home, {
-      kind: 'hold', holdId, what, flow, runId, runDir: realpathLoose(runDir), pid: process.pid, procStart: procStartOf('self'),
+      kind: 'hold', holdId, what, flow, runId, runDir: realpathOfNew(runDir), pid: process.pid, procStart: procStartOf('self'),
       // No limit set: $0 is held and no check runs, but the row still names the run dir so its spend is counted.
       holdUsd: limit === null ? 0 : holdUsd, spentAtHold, at: nowIso,
     });
@@ -343,7 +330,7 @@ export function nameRunDir({
   if (!holdId) return;
   try {
     appendRow(home, {
-      kind: 'named', holdId, at: new Date(now()).toISOString(), alsoRunDirs: [realpathLoose(runDir)],
+      kind: 'named', holdId, at: new Date(now()).toISOString(), alsoRunDirs: [realpathOfNew(runDir)],
     });
   } catch { /* see above */ }
 }
@@ -391,7 +378,7 @@ export function settleHold({
   if (!holdId) return;
   try {
     appendRow(home, {
-      kind: 'settled', holdId, at: new Date(now()).toISOString(), why, ...(alsoRunDirs?.length ? { alsoRunDirs: alsoRunDirs.map(realpathLoose) } : {}),
+      kind: 'settled', holdId, at: new Date(now()).toISOString(), why, ...(alsoRunDirs?.length ? { alsoRunDirs: alsoRunDirs.map(realpathOfNew) } : {}),
     });
   } catch { /* see above */ }
   rollSettled({ home, now });
