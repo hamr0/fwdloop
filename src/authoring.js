@@ -16,6 +16,7 @@
 // fwd: sha256Hex from src/sha256.js (M21 item 12)
 import { sha256Hex } from './sha256.js';
 import { COST_UNKNOWN } from './refusalwords.js';
+import { waitText } from './waitwords.js';
 import { usdText } from './draftspend.js';
 import {
   existsSync, mkdirSync, readFileSync, rmdirSync, writeFileSync,
@@ -120,15 +121,6 @@ export function sweepForSecrets(dir, secrets) {
     if (r.ok && live.some((s) => r.text.includes(s))) leaks += 1;
   }
   return leaks;
-}
-
-/** Exact signed TTL with its unit, never rounded: 2h / 30m / 20s / 1500ms (the largest unit that divides it exactly). */
-export function fmtTtl(ms) {
-  if (!Number.isFinite(ms)) return String(ms);
-  if (ms % 3600000 === 0 && ms > 0) return `${ms / 3600000}h`;
-  if (ms % 60000 === 0 && ms > 0) return `${ms / 60000}m`;
-  if (ms % 1000 === 0) return `${ms / 1000}s`;
-  return `${ms}ms`;
 }
 
 /** One cost renderer: an incomplete total is "at least", never a bare number. */
@@ -268,7 +260,7 @@ export function buildReadout({
     if (rest.length) out.push(`  ${LOOK.everyLine.toUpperCase()}`, ...rest);
   }
   out.push('', READOUT_HEADS.asks);
-  for (const a of arbiter.asks) out.push(`  line ${a.line}: "${a.question}" (ttl ${fmtTtl(a.ttlMs)})`);
+  for (const a of arbiter.asks) out.push(`  line ${a.line}: "${a.question}" (wait ${waitText(a.ttlMs)})`);
   if (arbiter.asks.length === 0) out.push('  none');
   out.push('', READOUT_HEADS.sends);
   for (const s of arbiter.sends) out.push(`  line ${s.line} -> ${s.target.kind}:${s.target.path}`);

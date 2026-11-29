@@ -164,10 +164,10 @@ test('(d) M13 am11: a destination is a tentative send at the LAST typed line (th
 
 test('(e) an ask wait that is not a number with m or h is refused on the card, by its own box; a good one is written out on every default Ask', () => {
   const s = scene();
-  for (const bad of ['', '1', 'h', '0h', '1d', '30s', '1.5h', 'soon', undefined]) {
+  for (const bad of ['', '1', 'h', '0h', '1d', '1.5h', 'soon', undefined]) {
     const r = checkCard(s.card({ askWait: bad }), { root: s.root });
     assert.deepEqual(refusedFields(r), ['askWait'], String(bad));
-    assert.match(r.refusals[0].say, /number with m or h/);
+    assert.match(r.refusals[0].say, /whole number with s, m or h/);
   }
   const prose = cardToProse(s.card({ job: 'one\nAsk: is it right?\nAsk 5m: and now?\ntwo', askWait: '2H' }));
   assert.match(prose, /\n2\. ask 2h: is it right\?\n/, 'the default wait is written into the signed text');

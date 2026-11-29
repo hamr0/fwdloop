@@ -18,6 +18,7 @@
 
 import { parseTrigger, isTriggerLine } from './trigger-line.js';
 import { isWholeWebUrl } from './weburl.js';
+import { askWaitMissingText, askMarkBadText, askOldFormText } from './refusalwords.js';
 
 /** @typedef {import('./types.js').SignedTextResult} SignedTextResult */
 
@@ -94,7 +95,7 @@ function parseAskMark(text) {
   if (def) {
     const question = def[1].trim();
     if (question.length === 0) {
-      return { attempted: true, ok: false, error: 'has no words after the mark' };
+      return { attempted: true, ok: false, error: 'no-words' };
     }
     return { attempted: true, ok: true, ttlMs: DEFAULT_ASK_TTL_MS, ttlSigned: false, question };
   }
@@ -104,14 +105,14 @@ function parseAskMark(text) {
     const unit = timed[2].toLowerCase();
     const question = timed[3].trim();
     if (value <= 0) {
-      return { attempted: true, ok: false, error: 'wait must be greater than 0' };
+      return { attempted: true, ok: false, error: 'wait-zero' };
     }
     if (question.length === 0) {
-      return { attempted: true, ok: false, error: 'has no words after the mark' };
+      return { attempted: true, ok: false, error: 'no-words' };
     }
     return { attempted: true, ok: true, ttlMs: value * UNIT_MS[unit], ttlSigned: true, question };
   }
-  return { attempted: true, ok: false, error: 'is not "ask:" or "ask <int><s|m|h>:"' };
+  return { attempted: true, ok: false, error: 'bad-mark' };
 }
 
 /**
@@ -125,7 +126,7 @@ function parseAskMark(text) {
 export function unsignedAskTtls(arbiter) {
   return (arbiter?.asks ?? [])
     .filter((a) => a.ttlSigned !== true)
-    .map((a) => `signed-text: the ask on line ${a.line} has no signed wait — write it as "ask <int><s|m|h>:" (e.g. "ask 30m:"); the wait is never a code default`);
+    .map((a) => askWaitMissingText(a.line));
 }
 
 /**
@@ -183,7 +184,7 @@ export function parseSignedText(rawText) {
       const mark = parseAskMark(rawLineText);
       if (mark.attempted) {
         if (!mark.ok) {
-          reds.push(`signed-text: line ${fileLine} field "asks" ${mark.error}: "${rawLineText}"`);
+          reds.push(askMarkBadText(fileLine, mark.error, rawLineText));
         } else {
           lineText = mark.question;
           asks.push({ line: n, ttlMs: mark.ttlMs, ttlSigned: mark.ttlSigned, question: mark.question });
@@ -278,7 +279,7 @@ function parseArbiter(arbiterRawLines, lineNumbers, reds, asks) {
       // M1 amendment 3 item 5: this bottom-block form is retired — the ask
       // is now a mark on the numbered line itself. One red naming it, never
       // also falling through to the generic "not in the grammar" red below.
-      reds.push(`arbiter: line ${fileLine} field "asks" "guardrail: ask at line N" is no longer grammar — mark the numbered line itself with "ask:" (or "ask <int><s|m|h>:") instead: "${text}"`);
+      reds.push(askOldFormText(fileLine));
       continue;
     }
 

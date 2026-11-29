@@ -14,7 +14,7 @@ STEPS
      grants: none (pure stop) | reads: x | emits: y | check: hitl
 
 ASKS (human stops)
-  line 2: "ok?" (ttl 1h)
+  line 2: "ok?" (wait 1h)
 
 SEND TARGET (nothing leaves before an accepted ask)
   line 3 -> file:/out

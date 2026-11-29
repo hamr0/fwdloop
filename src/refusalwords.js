@@ -50,3 +50,19 @@ export const NO_PRICED_SPEND = 'no priced spend yet';
 
 /** Money to 4 places, trailing zeros kept to 2 (`0.05`, `0.0016`). @param {number} n */
 export const usdText = (n) => `$${String(Math.round(n * 1e4) / 1e4).replace(/^(\d+)$/, '$1.00').replace(/^(\d+\.\d)$/, '$10')}`;
+
+// M21 am5 item 1: the Ask line and its wait. One wait sentence for the card and the Run door; the three Ask-mark reds and the old "ask at line N" form.
+export const ASK_WAIT_BAD = 'The ask wait must be a whole number with s, m or h, such as 30m or 1h.';
+/** The card's refusal of an Ask line it cannot read (the `Line N ("...")` frame is the card's). */
+export const ASK_FORM_BAD = 'is not an ask. Write it as "Ask: question" or "Ask 2h: question" (s for seconds, m for minutes, h for hours).';
+/** @param {number} line */
+export const askWaitMissingText = (line) => `The Ask on line ${line} has no wait. Write it like "Ask 30m:".`;
+const ASK_MARK_WHY = Object.freeze({
+  'no-words': 'there are no words after the mark',
+  'wait-zero': 'the wait must be more than 0',
+  'bad-mark': 'it is not "Ask:" or "Ask 30m:"',
+});
+/** A bad Ask mark. @param {number} line @param {'no-words'|'wait-zero'|'bad-mark'} why @param {string} text */
+export const askMarkBadText = (line, why, text) => `Line ${line}: ${ASK_MARK_WHY[why]}: "${text}"`;
+/** The retired `guardrail: ask at line N` form. @param {number} line */
+export const askOldFormText = (line) => `Line ${line}: mark the line itself with "Ask:" (or "Ask 30m:") instead of writing an ask below.`;

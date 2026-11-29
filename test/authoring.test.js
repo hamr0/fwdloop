@@ -520,7 +520,7 @@ test('ttl: a draft whose ask has no signed wait is refused at $0 by name — no 
   assert.equal(r.wrote, false);
   assert.equal(provider.calls.length, 0);
   assert.equal(existsSync(dir), false);
-  assert.match(r.reds.join(' '), /the ask on line 4 has no signed wait/);
+  assert.match(r.reds.join(' '), /The Ask on line 4 has no wait/);
 });
 
 test('ttl: sign refuses a draft whose prose ask has no signed wait, even with everything re-hashed; no flow', async () => {
@@ -530,21 +530,21 @@ test('ttl: sign refuses a draft whose prose ask has no signed wait, even with ev
   const s = signDraft({ dir, approve: rehash(dir), signedBy: 'alice' });
   assert.notEqual(r.hash, undefined);
   assert.equal(s.ok, false);
-  assert.match(s.reds.join(' '), /the ask on line 4 has no signed wait/);
+  assert.match(s.reds.join(' '), /The Ask on line 4 has no wait/);
   noFlow(root);
 });
 
 test('ttl: a signed "ask 30m:" is accepted and the readout shows the wait the human typed', async () => {
   const { r, dir } = await makeDraft();
   assert.equal(r.ok, true, JSON.stringify(r.reds));
-  assert.match(readFileSync(path.join(dir, 'readout.txt'), 'utf8'), /\(ttl 30m\)/);
+  assert.match(readFileSync(path.join(dir, 'readout.txt'), 'utf8'), /\(wait 30m\)/);
 });
 
 test('ttl: a signed "ask 20s:" reads back as 20s, never rounded to 0 min', async () => {
   const fx = job2Fixture();
   const { r, dir } = await makeDraft({ prose: fx.prose.replace('4. ask 30m:', '4. ask 20s:') });
   assert.equal(r.ok, true, JSON.stringify(r.reds));
-  assert.match(readFileSync(path.join(dir, 'readout.txt'), 'utf8'), /\(ttl 20s\)/);
+  assert.match(readFileSync(path.join(dir, 'readout.txt'), 'utf8'), /\(wait 20s\)/);
 });
 
 test('sign: editing target.json after draft changes the hash — refused, no flow', async () => {

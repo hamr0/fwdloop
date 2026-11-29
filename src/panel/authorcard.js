@@ -24,6 +24,8 @@ import { isColumnChoiceRule, columnChoiceParts, swapColumnWord } from '../sheeto
 import { isWebUrl, isWholeWebUrl } from '../weburl.js';
 import { checkSendDestination } from '../runner.js';
 import { parseSignedText } from '../signed-text.js';
+import { parseWaitMs, waitText } from '../waitwords.js';
+import { ASK_WAIT_BAD, ASK_FORM_BAD } from '../refusalwords.js';
 import { capTooSmallText } from '../draftspend.js';
 import { startableMcpServers, mcpConfigFor } from '../mcp-sources.js';
 import { mcpPickFor } from '../mcp-pick.js';
@@ -52,10 +54,8 @@ function capText(n) {
 
 const str = (v) => (typeof v === 'string' ? v : '');
 
-/** The ask wait the card takes (amendment 2 item 5): a whole number above 0 with `m` or `h`, nothing else. */
-const WAIT_RE = /^(\d+)([mh])$/i;
-/** @param {string} t @returns {boolean} */
-export const isAskWait = (t) => { const m = WAIT_RE.exec(t); return m !== null && Number(m[1]) > 0; };
+/** The ask wait the card takes (M21 am5 item 1): what the signed text reads, through the one reader (`parseWaitMs`). @param {string} t @returns {boolean} */
+export const isAskWait = (t) => parseWaitMs(t) !== null && !/\s/.test(t); // the card writes the wait into `ask <wait>:` as typed, so no space inside
 
 /** The first 40 characters of a line, for a refusal sentence. @param {string} t */
 const snip = (t) => (t.length > 40 ? `${t.slice(0, 40)}…` : t);
@@ -86,8 +86,8 @@ export function parseJobBox(text) {
     }
     const n = steps.length + 1;
     if (/^ask[: ]/i.test(t)) {
-      const m = /^ask(?:\s+(\d+)\s*([mh]))?\s*:\s*(.*)$/i.exec(t);
-      if (!m) no('is not an ask. Write it as "Ask: question" or "Ask 2h: question" (m for minutes, h for hours).');
+      const m = /^ask(?:\s+(\d+)\s*([smh]))?\s*:\s*(.*)$/i.exec(t);
+      if (!m) no(ASK_FORM_BAD);
       else if (m[1] !== undefined && Number(m[1]) <= 0) no('has an ask wait of 0. The wait must be above 0.');
       else if (m[3] === '') no('is an ask with no question after the colon.');
       else steps.push({ n, text: t, ask: { wait: m[1] === undefined ? null : `${Number(m[1])}${m[2].toLowerCase()}`, question: m[3] }, guardrails: [] });
@@ -295,17 +295,11 @@ export function cardToProse(card) {
   return `${out.join('\n')}\n`;
 }
 
-/** An ask wait in ms as the card spells it (`30m`, `2h`), or null when it is not a whole number of minutes. @param {number} ms */
-function waitText(ms) {
-  if (!Number.isInteger(ms) || ms <= 0 || ms % 60000 !== 0) return null;
-  return ms % 3600000 === 0 ? `${ms / 3600000}h` : `${ms / 60000}m`;
-}
-
 /**
  * M6: a signed job turned back into the card's fields (the job box, inputs box, destination, cap, ask wait), from `parseSignedText`'s `lines` and
  * `arbiter`. The ONE rule of fidelity is mechanical: the card is offered only if writing it again (`cardToProse` -> `parseSignedText`) gives back the
  * SAME lines and the SAME arbiter (an old unsigned `ask:` wait is the one thing allowed to differ: it comes back signed at its 30m). A setting the
- * card has no box for (a redo cap, a second send, a send off the last line, a wait in seconds) makes the answer `{ok:false, say}`; nothing is dropped.
+ * card has no box for (a redo cap, a second send, a send off the last line) makes the answer `{ok:false, say}`; nothing is dropped.
  * @param {{ lines: {n: number, text: string, guardrail: string}[], arbiter: any }} signed
  * @returns {{ ok: true, card: { job: string, inputs: string, destination: string, capUsd: string, askWait: string } } | { ok: false, say: string }}
  */
@@ -317,9 +311,7 @@ export function cardFromSigned({ lines, arbiter }) {
   for (const l of lines) {
     const ak = asks.get(l.n);
     if (ak) {
-      const w = waitText(ak.ttlMs);
-      if (w === null) return no();
-      firstWait ??= w;
+      firstWait ??= waitText(ak.ttlMs);
     }
     if (ak) jobLines.push(`Ask ${waitText(ak.ttlMs)}: ${l.text}`);
     else jobLines.push(l.text);
@@ -457,8 +449,8 @@ export function checkCard(card, { root, keys = [], home, runOf }) {
     no('job', 'The job contains an "Arbiter guardrails" heading. The cap, the destination and the inputs go in their own boxes, not in the job text.');
   } else for (const r of parseJobBox(card.job).refusals) no('job', r.say);
 
-  // ask wait: a number with m or h (it is written out on every ask line)
-  if (!isAskWait(card.askWait)) no('askWait', 'The ask wait must be a number with m or h, such as 30m or 1h.');
+  // ask wait: a number with s, m or h (it is written out on every ask line)
+  if (!isAskWait(card.askWait)) no('askWait', ASK_WAIT_BAD);
 
   // cap
   if (typeof card.capUsd === 'string' || typeof card.capUsd === 'number') {

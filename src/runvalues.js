@@ -14,6 +14,7 @@
 // ONE function decides which version a run uses (`pickRunValues`) and ONE applies it (`applyRunValues`): the runner (fresh run,
 // answer-resume, continue) and the CLI's monthly hold all call these, never the files directly.
 import { sha256Hex } from './sha256.js';
+import { parseWaitMs, waitText } from './waitwords.js';
 import { unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -23,23 +24,7 @@ import { DEFAULT_ACTION_WAIT_MS } from './action-stop.js';
 
 const VALUES_FILE_RE = /^signed-values(?:-r(\d+))?\.json$/;
 
-const WAIT_RE = /^(\d+)\s*([smh])$/i;
-const UNIT_MS = { s: 1000, m: 60_000, h: 3_600_000 };
-
-/** An ask wait as the signed text spells it (`<int>` then `s`, `m` or `h`), in ms; null when it is not that or not above 0. @param {unknown} text */
-export function parseWaitMs(text) {
-  const m = typeof text === 'string' ? WAIT_RE.exec(text.trim()) : null;
-  if (m === null) return null;
-  const n = Number(m[1]);
-  return n > 0 && Number.isSafeInteger(n) ? n * UNIT_MS[m[2].toLowerCase()] : null;
-}
-
-/** The wait text for a ttl in ms (`2h`, `30m`, `45s`). @param {number} ms */
-export function waitText(ms) {
-  if (ms % 3_600_000 === 0 && ms > 0) return `${ms / 3_600_000}h`;
-  if (ms % 60_000 === 0 && ms > 0) return `${ms / 60_000}m`;
-  return `${Math.round(ms / 1000)}s`;
-}
+export { parseWaitMs, waitText };
 
 /**
  * The values a flow's own signature gives: the cap, the ONE send's destination folder (null when the flow has no single file send, so a

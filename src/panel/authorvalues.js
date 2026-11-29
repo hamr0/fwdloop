@@ -9,13 +9,13 @@ import { monthlyUnreadableText, leastResumeCapUsd, capAboveSpentText } from '../
 import { destinationRefusal } from './authorcard.js';
 import { capTooSmallText } from '../draftspend.js';
 import { monthlyRefusalText } from '../monthly.js';
+import { ASK_WAIT_BAD } from '../refusalwords.js';
 import { parseWaitMs, valuesHash, sameValues } from '../runvalues.js';
 
 export { leastResumeCapUsd, capAboveSpentText };
 
 export const NEW_FLOW_SAY = 'Only the files, the destination, the money cap and an ask\'s wait can change from one run to the next. A change to a job line, an ask\'s words or the steps is a new flow: use New job.';
 export const RESUME_ONLY_CAP_SAY = 'A resume changes only the cap. New files or a new destination or ask wait is a new run of this flow (Run a signed flow); a change to a job line or an ask is a new flow (New job).';
-const WAIT_SAY = 'The ask wait must be a whole number with s, m or h, such as 30m or 1h.';
 
 /** The one decider (M4d am23/am24): is a cap at or below what is already spent? Used by the Cap note, Draft and a Resume. @param {number} capUsd @param {number} alreadyUsd */
 export const capNotAboveSpent = (capUsd, alreadyUsd) => alreadyUsd > 0 && capUsd <= alreadyUsd + 1e-9;
@@ -79,13 +79,13 @@ export function checkValues({
 
   const askWaits = { ...base.askWaits };
   if (!capOnly && b.askWaits !== undefined && b.askWaits !== null) {
-    if (typeof b.askWaits !== 'object' || Array.isArray(b.askWaits)) no('askWaits', WAIT_SAY);
+    if (typeof b.askWaits !== 'object' || Array.isArray(b.askWaits)) no('askWaits', ASK_WAIT_BAD);
     else {
       for (const [line, raw] of Object.entries(b.askWaits)) {
         if (!Object.hasOwn(base.askWaits, line)) { no(`askWaits.${line}`, `This flow has no ask on line ${line}.`); continue; }
         const t = typeof raw === 'string' ? raw.trim() : '';
         if (t === '') continue; // blank = the value in force
-        if (parseWaitMs(t) === null) no(`askWaits.${line}`, WAIT_SAY);
+        if (parseWaitMs(t) === null) no(`askWaits.${line}`, ASK_WAIT_BAD);
         else askWaits[line] = t.toLowerCase();
       }
     }

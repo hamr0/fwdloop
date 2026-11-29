@@ -189,9 +189,10 @@ function mutationCase(field, name, text) {
   test(`mutation: ${field} — ${name}`, () => {
     const result = parseSignedText(text);
     assert.equal(result.ok, false, `expected a red for ${field}/${name}, got green`);
-    const needle = `field "${field}"`;
+    // M21 am5 item 1: an Ask-mark red names its line ("Line N: ..."), no longer the field `asks`
+    const needle = field === 'asks' ? 'Line ' : `field "${field}"`;
     assert.ok(
-      result.reds.some((r) => r.includes(needle)),
+      result.reds.some((r) => (field === 'asks' ? /^Line \d+: /.test(r) : r.includes(needle))),
       `expected a red naming ${needle}, got:\n${result.reds.join('\n')}`,
     );
   });
@@ -452,8 +453,8 @@ describe('the ask mark (M1 amendment 3)', () => {
         const result = parseSignedText(text);
         assert.equal(result.ok, false, `expected red for "${lineText}"`);
         assert.ok(
-          result.reds.some((r) => r.includes('line 3') && r.includes('field "asks"')),
-          `expected a red naming line 3 and field "asks", got:\n${result.reds.join('\n')}`,
+          result.reds.some((r) => r.startsWith('Line 3: ')),
+          `expected a red naming Line 3, got:\n${result.reds.join('\n')}`,
         );
       });
     }
@@ -487,8 +488,8 @@ describe('the ask mark (M1 amendment 3)', () => {
     const result = parseSignedText(text);
     assert.equal(result.ok, false);
     assert.equal(result.reds.length, 1, `expected exactly one red, got:\n${result.reds.join('\n')}`);
-    assert.ok(result.reds[0].includes('line 5'));
-    assert.ok(result.reds[0].includes('ask:'));
+    assert.ok(result.reds[0].startsWith('Line 5: '));
+    assert.ok(result.reds[0].includes('"Ask:"'));
   });
 
   test('a marked line may carry its own guardrail — both are kept', () => {

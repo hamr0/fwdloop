@@ -79,7 +79,6 @@ test('cardFromSigned: a job with something the card has no box for is refused in
     'a redo cap': `${base}guardrail: redo cap 2\n`,
     'a skills line': `${base}guardrail: skills core,files\n`,
     'a send that is not at the last line': proseOf(s.card({ job: 'Read it\nAsk 30m: ok?\nWrite it\nTidy it' }), s.root).replace('send at line 4', 'send at line 3'),
-    'a wait in seconds': base.replace('ask 30m:', 'ask 90s:'),
   };
   for (const [what, prose] of Object.entries(cases)) {
     const parsed = parseSignedText(prose);
