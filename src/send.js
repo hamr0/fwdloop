@@ -38,7 +38,7 @@ const WRITE_TOOL = FOUND_WRITE_TOOL;
  *   (`answerAsk`, M4b piece 3). Required: none recorded (an answer written by an
  *   older version, or no accept in this process) refuses by name.
  * @param {{root?: string, runDir?: string, report?: {runNo: number|null, now?: Date, body: string}}} [ctx] the flow root and this run's folder, for the destination refusals; the report's body, run number and day
- * @returns {Promise<{ok:true, path:string, name:string, bytes:number, sha256:string, taken:string|null} | {ok:false, red:string}>}
+ * @returns {Promise<{ok:true, path:string, name:string, bytes:number, sha256:string, taken:string|null} | {ok:false, red:string, detail?:string}>}
  */
 export async function sendViaPrimitive(target, jobName, content, acceptedSha256, ctx = {}) {
   const destination = checkSendDestination(target, ctx);
