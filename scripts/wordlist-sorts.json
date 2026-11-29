@@ -359,6 +359,573 @@
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   }
  },
+ "src/citedcheck.js": {
+  "a fact part needs the role of the input its quotes come from": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "a fact part needs 1 to {} facts{}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  " (it has {}; a place counts one fact for each phrase it needs, so a line with many places or many rules is too much for one check)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "a fact part's asSeen is {input, lines: [..], labels: [..]}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "a fact part has no field \"{}\" - its fields are {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{}: needs a name": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": \"{}\" is not a field of a fact - its fields are {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": a fact's name is letters, spaces, \"_\" or \"-\" only (no digits), at most 64 characters": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{}: the name \"{}\" is used twice": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": the shape is not one of {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": anyOf is two or more different words, and a fact carries either anyOf or phrase (no place rule with anyOf)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": the word {} must start and end with a letter or digit": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": a phrase fact needs its words": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": money needs a unit or a currency": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": only money has a unit or a currency": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": a phrase is fixed words the quote must contain; it has no {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": only a phrase fact carries phrase": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": lang is for a date fact, one of {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": decimal is for a number or money fact, \".\" or \",\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "only a phrase fact carries a place rule": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": aiProposal is true or false": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": until closes a text fact that has an anchor, and nothing else": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": at most {} currencies": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": at most {} units of {} characters": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{} \"{}\": the rule is not under / over / between with a bound of the fact's kind": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "the result count is {min, max}: whole numbers, 1 or more, min no more than max": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "facts from {}": {
+   "cat": "record",
+   "why": "goal field of the check spec JSON handed to bareguard, never rendered"
+  },
+  "fact \"{}\" with one of the words {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words (factSentence/countSentence) shown on the card and Audit check rows"
+  },
+  "{} in the newest \"{}\" heading (last read {})": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words (factSentence/countSentence) shown on the card and Audit check rows"
+  },
+  "must say \"{}\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words (factSentence/countSentence) shown on the card and Audit check rows"
+  },
+  "money in {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words (factSentence/countSentence) shown on the card and Audit check rows"
+  },
+  "month names in {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words (factSentence/countSentence) shown on the card and Audit check rows"
+  },
+  "decimal comma": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words (factSentence/countSentence) shown on the card and Audit check rows"
+  },
+  "as the quote writes it": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words (factSentence/countSentence) shown on the card and Audit check rows"
+  },
+  "the words after \"{}\" up to \"{}\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words (factSentence/countSentence) shown on the card and Audit check rows"
+  },
+  "quoted from \"{}\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words (factSentence/countSentence) shown on the card and Audit check rows"
+  },
+  " — AI's proposal — check it": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words (factSentence/countSentence) shown on the card and Audit check rows"
+  },
+  "\"{}\" is not a field of a fact part — fields: text, class, covers, rules, {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "the label of the input the quotes come from": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "the as-seen example: {input, lines: [..], labels: [..]}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "a list of 1 to {} facts {name, shape, ...}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "\"{}\" is a field of the PART, not of a fact - write the numbers once on the fact part (\"{}\": [..]) and take it off every fact. Fact fields: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "\"{}\" is not a field of a fact — fields: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "the fact's name: letters, spaces, \"_\" or \"-\" only (no digits), at most 64 characters": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "the name \"{}\" is used twice on this line": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "one of {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "true when the AI turned the person's words into this number": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "money names at least one of unit (words the input writes after the amount, e.g. \"US dollars\") or currency (\"$\", \"€\" or \"£\"); each may be one value or a list": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "only money has a unit or a currency": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "a non-empty string copied from the input, or a non-empty list of them": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "at most {} units ({} given)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "a unit is at most {} characters": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "one of $ | € | £, or a list of them": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "at most {} currencies ({} given)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "the currencies are not repeated": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "only a date fact carries lang (the language the page writes its month names in); leave it out for a date written 2026-10-26": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "only a number or money fact carries decimal (the mark the page writes before the decimals)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "one of \".\" | \",\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "two or more different words, each starting and ending with a letter or digit, any one of which the quote must contain; a fact carries anyOf or phrase, not both": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "the fixed words the quote must contain, copied from the input": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "a phrase is fixed words the quote must contain; it has no anchor, until or rule": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "only a phrase fact carries phrase": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "a label copied VERBATIM from the input": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "until needs an anchor": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "until closes a text fact only": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "a text fact is bind only: it has no rule": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "between needs lo and hi (numbers for number/money, strings for date/time) and no value": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "a comparison needs value (a number for number/money, a string for date/time)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "{min?, max?} — how many results the person asked for (integers, 1 or more, min no more than max)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "fact-part validation red: fed to the drafter AND shown as draft/sign refusal reds"
+  },
+  "fact · results — exactly {}, each quoted from \"{}\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words (factSentence/countSentence) shown on the card and Audit check rows"
+  },
+  "fact · results — {} to {} results, each quoted from \"{}\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words (factSentence/countSentence) shown on the card and Audit check rows"
+  },
+  "fact · results — at least {}, each quoted from \"{}\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words (factSentence/countSentence) shown on the card and Audit check rows"
+  },
+  "fact · results — at most {}, each quoted from \"{}\"": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words (factSentence/countSentence) shown on the card and Audit check rows"
+  },
+  "{} - no value to write; the quote you copy must say one of: {}": {
+   "cat": "prompt",
+   "why": "factBrief/citedBrief/toldPicks: what a page-quoting step is told, in its model request"
+  },
+  "{} - no value to write; the quote you copy must say \"{}\"": {
+   "cat": "prompt",
+   "why": "factBrief/citedBrief/toldPicks: what a page-quoting step is told, in its model request"
+  },
+  "an amount in {}": {
+   "cat": "prompt",
+   "why": "factBrief/citedBrief/toldPicks: what a page-quoting step is told, in its model request"
+  },
+  "the words right after \"{}\" up to \"{}\"": {
+   "cat": "prompt",
+   "why": "factBrief/citedBrief/toldPicks: what a page-quoting step is told, in its model request"
+  },
+  "right after \"{}\"": {
+   "cat": "prompt",
+   "why": "factBrief/citedBrief/toldPicks: what a page-quoting step is told, in its model request"
+  },
+  "must be {}": {
+   "cat": "prompt",
+   "why": "factBrief/citedBrief/toldPicks: what a page-quoting step is told, in its model request"
+  },
+  "Give exactly {}.": {
+   "cat": "prompt",
+   "why": "factBrief/citedBrief/toldPicks: what a page-quoting step is told, in its model request"
+  },
+  "Give at least {}.": {
+   "cat": "prompt",
+   "why": "factBrief/citedBrief/toldPicks: what a page-quoting step is told, in its model request"
+  },
+  "Give at most {}.": {
+   "cat": "prompt",
+   "why": "factBrief/citedBrief/toldPicks: what a page-quoting step is told, in its model request"
+  },
+  "Answer with \"results\": one entry per thing you found, each {\"quote\": <the words of that one result, copied word for word from the input \"{}\">, \"values\": {<fact name>: <the value, written exactly as the quote writes it>}}. A quote that is not in the input word for word is refused.{}": {
+   "cat": "prompt",
+   "why": "factBrief/citedBrief/toldPicks: what a page-quoting step is told, in its model request"
+  },
+  " A money value is only the digits of the amount (\"30\", not \"30 US dollars\" and not \"$30\").": {
+   "cat": "prompt",
+   "why": "factBrief/citedBrief/toldPicks: what a page-quoting step is told, in its model request"
+  },
+  "Your \"text\" must have exactly {} list items; a list item is its own line starting with \"1.\" or \"- \" followed by a space and its text.": {
+   "cat": "prompt",
+   "why": "factBrief/citedBrief/toldPicks: what a page-quoting step is told, in its model request"
+  },
+  "Your \"text\" must not be empty.": {
+   "cat": "prompt",
+   "why": "factBrief/citedBrief/toldPicks: what a page-quoting step is told, in its model request"
+  },
+  "Your \"text\" must have {}.": {
+   "cat": "prompt",
+   "why": "factBrief/citedBrief/toldPicks: what a page-quoting step is told, in its model request"
+  },
+  "{}: the quote is not found word for word in \"{}\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "{}: the quote is empty — copy the words from \"{}\" that hold the facts": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "{}: the quote is too long — copy only that one result's own words, not more": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "{}: the number {} is not in the quote the way the value writes it — write each value as the quote writes it (for example \"9:27 AM\", not \"09:27\")": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the value in the quote is {} what the rule allows{}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the quote holds no {}{}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the quote holds more than one {} — quote only the words that hold this one": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "a {} in the quote is not written in a form the check can read": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the label \"{}\" is not in the quote": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the label \"{}\" is in the quote more than once": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "\"{}\" does not follow the label \"{}\" in the quote": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the quote does not say \"{}\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the quote says none of {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the quote says none of the words": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "no value was given in \"values\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the value is not written as a value of this kind{}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  " - write only the digits of the amount (for example 30), no unit or sign": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the value is not in the quote as a whole word": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "this value is not one of the signed facts": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the value is not what the quote holds ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  " is not ": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the step has no results — add one result per thing you found: {\"quote\": ..., \"values\": {...}}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the results hold too many different quotes to check ({} against a limit of {})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the results cannot be checked ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "{} result(s) are listed, at least {} are required": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "{} results are listed, at most {} are allowed": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the facts to check are not valid: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the check could not be built: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  },
+  "the check stopped": {
+   "cat": "person",
+   "batch": 3,
+   "why": "cited check red: told to the step AND shown as the try error on Audit / run red"
+  }
+ },
  "src/declaration.js": {
   "declaration: flowType must be plain, mcp or tickets": {
    "cat": "person",
@@ -1224,6 +1791,542 @@
    "cat": "person",
    "batch": 4,
    "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  }
+ },
+ "src/runner.js": {
+  "an unrecorded time": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "executor: unknown field \"{}\" — only {} may cross a step boundary": {
+   "cat": "dev",
+   "why": "buildExecutorContext/findForbiddenInContext guard on the step context object; fires only on a code bug, never rendered"
+  },
+  "{} is a function": {
+   "cat": "dev",
+   "why": "buildExecutorContext/findForbiddenInContext guard on the step context object; fires only on a code bug, never rendered"
+  },
+  "{}.{} is a forbidden identifier": {
+   "cat": "dev",
+   "why": "buildExecutorContext/findForbiddenInContext guard on the step context object; fires only on a code bug, never rendered"
+  },
+  "executorContext contains the shape heading text \"{}\"": {
+   "cat": "dev",
+   "why": "buildExecutorContext/findForbiddenInContext guard on the step context object; fires only on a code bug, never rendered"
+  },
+  "step \"{}\" artifact has no boolean \"done\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "no blocker given": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "step \"{}\" reports done: false — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "happened: {} produced nothing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "happened: {} produced an empty string": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "happened: {} produced empty text": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "happened: {} produced no fields": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "happened: {} produced an empty object": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "preflight: run dir {} already holds {} from an earlier run — use a new runId": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "freeze: input \"{}\": the job lists no MCP tools": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "freeze: input \"{}\" is unreadable at {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "freeze: input \"{}\" cannot be read as a table (a row with more or fewer cells than the header, or a repeated column name); fix the sheet": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "destination: send target \"{}\" is not a \"file:<path>\" target": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "destination: send target \"{}\" resolves outside the repo ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "destination: send target \"{}\" is a symlink that resolves outside the repo ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "not a directory": {
+   "cat": "dev",
+   "why": "throw caught by the next catch and swallowed; the red below it is what shows"
+  },
+  "destination: send target \"{}\" is not an existing folder ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "the run's own folder (its records and inputs)": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "the fwdloop config folder": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "destination: send target \"{}\" is the flow root ({}) — refused": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "a flow folder": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "the panel drafts folder": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "the panel starts folder": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "destination: send target \"{}\" is {} ({}) — refused": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "destination: send target directory \"{}\" is not writable ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "writeArtifact: artifact \"{}\" already exists in this run ({}) — refused": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "artifact \"{}\" is not valid JSON — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "the frozen copy is missing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "the frozen copy changed since it was frozen": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "stopped after turn {} of try {} of step {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "stopped after try {} of step {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "stopped after step {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "stopped before step 1": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "stopped by you — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "capped — money cap: step \"{}\" try {} could not fit under the cap (${}; ${} spent so far)": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "transport fault twice": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "model step failed with no artifact": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "pricing-red: step \"{}\" attempt {} returned no cost (never \"?? 0\")": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "attempt-fallback: step \"{}\" — exhausted attempts": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "{} is not in ~/.mcp.json": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "{} did not start: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "{} does not offer {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "{} has no gate in this run's tools (the run's primitives were not built with the job's mcp)": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "learnings record: {}": {
+   "cat": "record",
+   "why": "learnings record text written into learnings.json"
+  },
+  "stopped at the ask of step {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "a redo/rerun needs a reason": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "redo cap {} reached at step \"{}\" after {} redos": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "stopped by you before step {} (\"{}\")": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "send: no arbiter slot bound to line {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "send: step \"{}\" has no step before it to write out": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "send: artifact \"{}\" is missing for step \"{}\" — refusing to send": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "send: artifact \"{}\" for step \"{}\" — {} — refusing to send": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "ask: prior artifact \"{}\" is missing for step \"{}\" — refusing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "ask: prior artifact \"{}\" for step \"{}\" — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "audit.jsonl carries a row whose \"usd\" is not a finite number (got {}) — refusing to sum past an unpriced round": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "could not record the lock holder in {} — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "could not create lock {} — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "run \"{}\" is locked by another resumer (pid {}, {})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "run \"{}\" has a resume lock {} ({}) — it predates the holder record, so it cannot be told apart from a live resume; remove that file by hand if no resume is running": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "run \"{}\" is locked by another resumer ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "no parked state for run \"{}\" ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "state.json for run \"{}\" — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "run \"{}\" was parked against flow \"{}/{}\", ": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "not the requested \"{}/{}\" — refusing rather than reading a different flow than asked": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "flow re-read failed for run \"{}\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "signature mismatch for run \"{}\" — its saved copy of the job is not the job it was parked under": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "frozen input \"{}\" missing for run \"{}\" ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "frozen input \"{}\" changed while parked for run \"{}\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "resume: artifact \"{}\" missing for run \"{}\" — cannot resume": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "resume: artifact \"{}\" for run \"{}\" — {} — ": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "refusing rather than treating a refused read as \"not done\" and re-running it": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "run \"{}\" state.json field \"spent\" is not a finite number (got {}) — unknown cost is never rendered as 0; refusing further spend": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "resume: run \"{}\" state.json field \"spent\" is negative ({}) — ": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "an impossible cost is never trusted by the cap; refusing further spend": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "run \"{}\" state.json field \"spent\" (${}) is less than its own audit.jsonl sum (${}) — ": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "the books are the source of truth for money already spent; refusing rather than trusting state.json's lower figure": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "resume: run \"{}\" state.json field \"expiresAt\" (\"{}\") is not a parseable date — ": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "refusing rather than treating it as not-expired": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "no answer yet for run \"{}\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "answer.json for run \"{}\" — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "answer.json for run \"{}\" is not valid JSON — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "answer.json for run \"{}\" is not a JSON object (it holds {})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "an array": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "answer askId \"{}\" does not match open askId \"{}\" for run \"{}\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "answer.json for run \"{}\" has a missing or unreadable answeredAt (\"{}\") — refusing rather than treating it as on time": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "resume: rerun answer for run \"{}\" carries a blank reason": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "resume: rerun target run \"{}\" already exists for run \"{}\" — refused": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "unrecognised decision \"{}\" for run \"{}\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "stop before the action": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask question text stored in ask.json and shown on the Asks tab"
+  },
+  "run \"{}\" was not stopped or cap-halted by this version (no halt record) — there is nothing to continue; start a new run": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "run \"{}\" was halted against flow \"{}/{}\", not the requested \"{}/{}\" — refusing rather than reading a different flow than asked": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "run \"{}\" halt.json field \"stepIndex\" is not a step number": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "flow re-read failed for run \"{}\": {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "signature mismatch for run \"{}\" — its saved copy of the job is not the job it was halted under": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "frozen input \"{}\" changed while halted for run \"{}\"": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "run \"{}\" halt.json names step {}, past this flow's {} steps": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "artifact \"{}\" missing for run \"{}\" — cannot continue": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "artifact \"{}\" for run \"{}\" — {} — refusing rather than treating a refused read as \"not done\" and re-running it": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "could not set the ask aside ({}: {})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "run \"{}\" is not waiting at an ask": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "run \"{}\" already took its answer": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "run \"{}\" has ended": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "run \"{}\" state.json field \"stepIndex\" is not a step number": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   }
  }
 }
