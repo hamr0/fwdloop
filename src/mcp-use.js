@@ -6,7 +6,7 @@
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { readRunRecord } from './runfile.js';
-import { readRunId } from './flow.js';
+import { readRunId } from './runid.js';
 import { readTools } from './diary.js';
 
 const safeDir = (/** @type {string} */ p) => { try { return readdirSync(p); } catch { return []; } };

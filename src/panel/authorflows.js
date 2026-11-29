@@ -21,8 +21,9 @@ import { canFlowRun, willNotRunSay } from '../canrun.js';
 import { loadCatalogue } from '../catalogue.js';
 import { ConfigError, readConfig } from '../config.js';
 import {
-  changeSentence, checkFlowName, listFlowNames, listRunIds, nextRunId, planForReuse, readFlow, readRunId, resolveRunDir, suggestFlowName,
+  changeSentence, checkFlowName, listFlowNames, listRunIds, nextRunId, planForReuse, readFlow, resolveRunDir, suggestFlowName,
 } from '../flow.js';
+import { readRunId } from '../runid.js';
 import { jobKeyOfCard, jobKeyOfSigned } from '../jobkey.js';
 import { spendSummary } from '../monthly.js';
 import { userInfo } from 'node:os';
