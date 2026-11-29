@@ -22,6 +22,8 @@ test('lists two-word strings and templates with ctx, skips one-word and comments
     "const h = '<button title=\"Save the job\">Go</button>';",
     "const m = '<div class=\"pv-cell nolbl\">';",
     "const n = '<outside root>';",
+    "const p = 'arbiter: line {} field \"capUsd\" must be > 0, got {}';",
+    "const q = ' in Audit\\\">';",
     '',
   ].join('\n'));
   const out = execFileSync(process.execPath, ['scripts/wordlist.mjs', file], { encoding: 'utf8', timeout: 60000 });
@@ -35,6 +37,8 @@ test('lists two-word strings and templates with ctx, skips one-word and comments
     [7, 'string', 'two words', 'return'],
     [8, 'html-attr', 'Save the job', 'const:h'],
     [10, 'string', '<outside root>', 'const:n'],
+    [11, 'string', 'arbiter: line {} field "capUsd" must be > 0, got {}', 'const:p'],
+    [12, 'string', ' in Audit">', 'const:q'],
   ]);
 });
 

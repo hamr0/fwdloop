@@ -20,8 +20,12 @@ const ATTR_RE = /(?<![\w-])(title|placeholder|aria-label|alt)\s*=\s*(?:"([^"]*)"
 const HTML_TAGS = 'a|abbr|b|br|button|code|col|colgroup|details|div|em|fieldset|form|h[1-6]|hr|i|img|input|kbd|label|legend|li|ol|optgroup|option|p|path|pre|select|small|span|strong|sub|summary|sup|svg|table|tbody|td|textarea|tfoot|th|thead|tr|u|ul';
 const TAG_RE = new RegExp('</?(?:' + HTML_TAGS + ')\\b[^>]*(?:>|$)', 'gi');
 // words left once HTML tags are removed (attributes go with their tag); the end
-// of a tag cut earlier in the string (`ab c">`) goes too
-const textOnly = (s) => s.replace(TAG_RE, ' ').replace(/^[^<>]*["'][^<>"']*>/, ' ');
+// of a tag cut earlier in the string (`nolbl">`) goes too, unless it holds words (` in Audit">`)
+const textOnly = (s) => {
+  const t = s.replace(TAG_RE, ' ');
+  const cut = /^([^<>"']*)["']\s*\/?>/.exec(t);
+  return cut && !TWO_WORDS.test(cut[1]) ? t.slice(cut[0].length) : t;
+};
 const SKIP_UP = new Set([
   ts.SyntaxKind.ParenthesizedExpression, ts.SyntaxKind.BinaryExpression,
   ts.SyntaxKind.ConditionalExpression, ts.SyntaxKind.AsExpression,
