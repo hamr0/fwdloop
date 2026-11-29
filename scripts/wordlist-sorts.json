@@ -1780,6 +1780,50 @@
    "why": "check list sign red returned to the sign door / card"
   }
  },
+ "src/checklook.js": {
+  "NOT CHECKED": {
+   "cat": "label",
+   "why": "heading word of the check look block on the card"
+  },
+  "you judge these at Accept": {
+   "cat": "label",
+   "why": "heading word of the check look block on the card"
+  },
+  "SUGGESTED · add if you want it": {
+   "cat": "label",
+   "why": "heading word of the check look block on the card"
+  },
+  "Every line": {
+   "cat": "label",
+   "why": "heading word of the check look block on the card"
+  },
+  "you judge it at Accept": {
+   "cat": "person",
+   "batch": 5,
+   "why": "check row words shown on the card"
+  }
+ },
+ "src/checkpick.js": {
+  "The job:": {
+   "cat": "prompt",
+   "why": "suggest-checks request text"
+  },
+  "no entry": {
+   "cat": "person",
+   "batch": 4,
+   "why": "check pick question/reason shown in the card question box"
+  },
+  "I can't check this. Your own words, or Not checked?": {
+   "cat": "person",
+   "batch": 4,
+   "why": "check pick question/reason shown in the card question box"
+  },
+  "Line {}, guardrail \"{}\": I propose {}. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "check pick question/reason shown in the card question box"
+  }
+ },
  "src/checkrows.js": {
   "the file exists and its text is not empty (code's own floor)": {
    "cat": "person",
@@ -4876,6 +4920,53 @@
    "why": "what the look at the inputs found, as told to the drafter model"
   }
  },
+ "src/inside.js": {
+  "\"{}\" is a symlink, refused": {
+   "cat": "person",
+   "batch": 3,
+   "why": "path check red returned as the run red and shown on the Run tab"
+  },
+  "could not resolve \"{}\" — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "path check red returned as the run red and shown on the Run tab"
+  },
+  "\"{}\" resolves outside its directory — refused": {
+   "cat": "person",
+   "batch": 3,
+   "why": "path check red returned as the run red and shown on the Run tab"
+  },
+  "could not read \"{}\" — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "path check red returned as the run red and shown on the Run tab"
+  }
+ },
+ "src/keysfile.js": {
+  "Your keys file can be read by other users. Run: chmod 600 {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "keys file refusal/problem shown in Settings and the CLI status"
+  },
+  "# fwdloop keys — type NAME=value by hand; this file is never shown or written by fwdloop.\n": {
+   "cat": "record",
+   "why": "comment header written into the keys file as data"
+  },
+  "# One line per provider key, e.g. MY_PROVIDER_API_KEY=... ; each key becomes a row in Settings > Providers.\n": {
+   "cat": "record",
+   "why": "comment header written into the keys file as data"
+  },
+  "Your keys file {} is not a regular file.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "keys file refusal/problem shown in Settings and the CLI status"
+  },
+  "Your keys file {} could not be read ({}).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "keys file refusal/problem shown in Settings and the CLI status"
+  }
+ },
  "src/launcher.js": {
   "Not updated. To update later: npm install -g fwdloop@latest": {
    "cat": "person",
@@ -5217,6 +5308,27 @@
    "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
   }
  },
+ "src/learnstore.js": {
+  "learnings ledger: a test process has no config home (set FWDLOOP_CONFIG_HOME or pass one)": {
+   "cat": "dev",
+   "why": "thrown only in a test process without a config home"
+  },
+  "{} is not a version-1 learnings ledger — fix or remove it": {
+   "cat": "person",
+   "batch": 4,
+   "why": "learnings ledger problem shown in Settings / learn seed refusal"
+  },
+  "{} is not readable JSON ({}) — fix or remove it": {
+   "cat": "person",
+   "batch": 4,
+   "why": "learnings ledger problem shown in Settings / learn seed refusal"
+  },
+  "parse error": {
+   "cat": "person",
+   "batch": 4,
+   "why": "learnings ledger problem shown in Settings / learn seed refusal"
+  }
+ },
  "src/memo.js": {
   "What happened so far in this run (written by code, from the record)": {
    "cat": "person",
@@ -5435,6 +5547,28 @@
    "cat": "person",
    "owner": "src/monthly.js",
    "why": "monthlyRefusalText / spend readout words shown on the card and CLI"
+  }
+ },
+ "src/noteask.js": {
+  "THE JOB:\n{}\n\n": {
+   "cat": "prompt",
+   "why": "note-ask request text sent to the model"
+  },
+  "For EACH line answer ONE question: does the line also ask for written words (a note, a sentence, a paragraph, a summary) beyond the facts found on the page (items, numbers, dates, quoted words)? ": {
+   "cat": "prompt",
+   "why": "note-ask request text sent to the model"
+  },
+  "A line that only asks to list, find or give items with their fields is \"no\". ": {
+   "cat": "prompt",
+   "why": "note-ask request text sent to the model"
+  },
+  "Call {} once with one entry per line: {\"line\": <line number>, \"writtenWords\": \"yes\" or \"no\"}. ": {
+   "cat": "prompt",
+   "why": "note-ask request text sent to the model"
+  },
+  "Example: for \"LINE 1: List the 3 newest posts with title and date\" and \"LINE 2: Write a two-sentence recap of the newest post\" the entries are line 1 \"no\" and line 2 \"yes\".": {
+   "cat": "prompt",
+   "why": "note-ask request text sent to the model"
   }
  },
  "src/pageask.js": {
@@ -5742,6 +5876,33 @@
    "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
   }
  },
+ "src/pagelook.js": {
+  "the call about the page failed: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look failure reason shown on the card"
+  },
+  "{}: place phrases (every one must be its own phrase fact) {}": {
+   "cat": "prompt",
+   "why": "page look lines told to the drafter model"
+  },
+  ", limit read from your words: {}": {
+   "cat": "prompt",
+   "why": "page look lines told to the drafter model"
+  },
+  "(read by its unit)": {
+   "cat": "prompt",
+   "why": "page look lines told to the drafter model"
+  },
+  "- {}: a web page ({}), saved at drafting, {} characters. Code checked the page's own words for the job's rules and kept only words the saved page proves.": {
+   "cat": "prompt",
+   "why": "page look lines told to the drafter model"
+  },
+  "  Code could not make these a check, so they are Not checked; never claim them as checked:": {
+   "cat": "prompt",
+   "why": "page look lines told to the drafter model"
+  }
+ },
  "src/pagemap.js": {
   "THE JOB (each ~ rule applies to the line above it):\n{}\n\n": {
    "cat": "prompt",
@@ -5815,6 +5976,28 @@
    "cat": "person",
    "batch": 4,
    "why": "page look failure refusal shown on the card"
+  }
+ },
+ "src/pageplace.js": {
+  "{}: growth stops, the word before it is the start of a line": {
+   "cat": "dev",
+   "why": "notes/trace returned by placePhrases but pagelook.js never reads them (grep notes/trace in src/pagelook.js: 0); developer trace only"
+  },
+  "{}: growth stops, {} comes before it {} of {} times, under 90%": {
+   "cat": "dev",
+   "why": "notes/trace returned by placePhrases but pagelook.js never reads them (grep notes/trace in src/pagelook.js: 0); developer trace only"
+  },
+  "{}: growth stops at markup in {}": {
+   "cat": "dev",
+   "why": "notes/trace returned by placePhrases but pagelook.js never reads them (grep notes/trace in src/pagelook.js: 0); developer trace only"
+  },
+  "R2a drop {} in {}": {
+   "cat": "dev",
+   "why": "notes/trace returned by placePhrases but pagelook.js never reads them (grep notes/trace in src/pagelook.js: 0); developer trace only"
+  },
+  "R2b drop {} {}%": {
+   "cat": "dev",
+   "why": "notes/trace returned by placePhrases but pagelook.js never reads them (grep notes/trace in src/pagelook.js: 0); developer trace only"
   }
  },
  "src/panel/author.js": {
@@ -7168,6 +7351,45 @@
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   }
  },
+ "src/panel/jobgrid.js": {
+  "at least {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "job grid word rendered by the page"
+  },
+  "output judged: {}{}{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "job grid word rendered by the page"
+  },
+  "cost unknown, not shown as $0": {
+   "cat": "person",
+   "batch": 5,
+   "why": "job grid word rendered by the page"
+  }
+ },
+ "src/panel/lock.js": {
+  "there is no resume lock to remove": {
+   "cat": "person",
+   "batch": 3,
+   "why": "resume lock removal refusal shown on the Run tab"
+  },
+  "the resume lock has a recorded holder ({}) — not removed": {
+   "cat": "person",
+   "batch": 3,
+   "why": "resume lock removal refusal shown on the Run tab"
+  },
+  "the resume lock is not inside this run — not removed": {
+   "cat": "person",
+   "batch": 3,
+   "why": "resume lock removal refusal shown on the Run tab"
+  },
+  "the resume lock has a recorded holder — not removed": {
+   "cat": "person",
+   "batch": 3,
+   "why": "resume lock removal refusal shown on the Run tab"
+  }
+ },
  "src/panel/result.js": {
   "the saved file is gone": {
    "cat": "person",
@@ -7242,6 +7464,50 @@
    "cat": "person",
    "batch": 5,
    "why": "Result tab word or read refusal rendered on the Run tab"
+  }
+ },
+ "src/panel/resume.js": {
+  "resume log dir {} is not a directory owned by this user": {
+   "cat": "person",
+   "batch": 3,
+   "why": "resume failure reason shown on the Run tab"
+  },
+  "spawn failed: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "resume failure reason shown on the Run tab"
+  },
+  "the resume process (pid {}) had not taken over the answer within {} ms{}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "resume failure reason shown on the Run tab"
+  },
+  "the resume exited (code {}{}) without taking over the answer and printed nothing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "resume failure reason shown on the Run tab"
+  },
+  "the panel could not start the resume: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "resume failure reason shown on the Run tab"
+  }
+ },
+ "src/panel/scheduler.js": {
+  "{} did not run: {}.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "schedule status say shown on the page"
+  },
+  "{} did not run: it changed before its turn; the new version arrives again.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "schedule status say shown on the page"
+  },
+  "ticket look: its result could not be saved: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ticket look failure shown on the Run tab"
   }
  },
  "src/panel/server.js": {
@@ -8132,6 +8398,28 @@
    "why": "subject of a shape gap sentence (plainShapeGap) shown as the try error on Audit"
   }
  },
+ "src/runfile.js": {
+  "{} is not a JSON object": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run file read red shown on the Run tab and CLI"
+  },
+  "{} is not valid JSON — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run file read red shown on the Run tab and CLI"
+  },
+  "{} has no inputs": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run file read red shown on the Run tab and CLI"
+  },
+  "{}: inputs is not a list": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run file read red shown on the Run tab and CLI"
+  }
+ },
  "src/runner.js": {
   "an unrecorded time": {
    "cat": "person",
@@ -8827,6 +9115,28 @@
    "why": "send red/detail: audit row shown on Audit and run red"
   }
  },
+ "src/setup.js": {
+  "the plan did not pass the checks": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run setup red/gap shown on the Run tab"
+  },
+  "no result was recorded": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run setup red/gap shown on the Run tab"
+  },
+  "setup: {} already exists — never overwritten": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run setup red/gap shown on the Run tab"
+  },
+  "setup: could not write {} ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run setup red/gap shown on the Run tab"
+  }
+ },
  "src/shapebuild.js": {
   "No field was picked for it, so you judge it at Accept.": {
    "cat": "person",
@@ -9034,6 +9344,28 @@
    "cat": "person",
    "batch": 4,
    "why": "shape look failure reason shown on the card"
+  }
+ },
+ "src/shapemenu.js": {
+  "a field name is needed": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question / field name refusal shown in the card"
+  },
+  "a field name is at most {} characters": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question / field name refusal shown in the card"
+  },
+  "a field name cannot hold \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question / field name refusal shown in the card"
+  },
+  "\"{}\" is a word the checker uses for its own gaps, so it cannot name a field": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question / field name refusal shown in the card"
   }
  },
  "src/shaperesult.js": {
@@ -9764,6 +10096,54 @@
    "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
   }
  },
+ "src/sheetclaims.js": {
+  "Answer with one field for each name in \"fields\", in the shape shown for it. Give the values themselves, worked out from the input - never a cell reference and never a formula. The values shown only illustrate the shape; use the real ones from the input and the job line.": {
+   "cat": "prompt",
+   "why": "answer instruction in the sheet step request"
+  },
+  "no rows": {
+   "cat": "person",
+   "batch": 5,
+   "why": "computed-count line written into the Result text and shown on the Result tab"
+  },
+  "Count of {}: {} (computed by code from the rows named)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "computed-count line written into the Result text and shown on the Result tab"
+  },
+  "Total of {}: {} (computed by code from the rows named)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "computed-count line written into the Result text and shown on the Result tab"
+  },
+  "Total of {}: not computed (row {} has no number in the column \"{}\")": {
+   "cat": "person",
+   "batch": 5,
+   "why": "computed-count line written into the Result text and shown on the Result tab"
+  }
+ },
+ "src/sheetfind.js": {
+  "no column '{}'; '{}' has numbers in {} of {} rows. Use it?{}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question / field name refusal shown in the card"
+  },
+  "I found {} columns matching '{}': {}. Choose one. (your answer replaces that ~ rule on line {}).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question / field name refusal shown in the card"
+  },
+  " Answer \"agree\", or type your own words (your answer replaces that ~ rule on line {}).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question / field name refusal shown in the card"
+  },
+  " Answer \"agree\", or type your own words (your answer becomes the agent's check on line {}).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft question / field name refusal shown in the card"
+  }
+ },
  "src/sheetlook.js": {
   "THE SHEET OR DOCUMENT:": {
    "cat": "prompt",
@@ -9964,6 +10344,28 @@
    "cat": "person",
    "batch": 4,
    "why": "sheet check declaration red shown as draft refusal"
+  }
+ },
+ "src/sign-confirm.js": {
+  "sign needs an interactive terminal — run it yourself": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI sign prompt/refusal printed to the terminal"
+  },
+  "typed name does not match": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI sign prompt/refusal printed to the terminal"
+  },
+  "{} (no answer)": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI sign prompt/refusal printed to the terminal"
+  },
+  "Signing flow \"{}\". Type the flow name to confirm: ": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI sign prompt/refusal printed to the terminal"
   }
  },
  "src/signature.js": {
@@ -10588,6 +10990,33 @@
    "cat": "person",
    "batch": 5,
    "why": "unsure: text written into the signed arbiter block (a record) and shown on the Job tab; leaning person"
+  }
+ },
+ "src/whole-job.js": {
+  "ask: the report cannot read the saved sheet — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "report/ask red: audit/run red shown on the Run tab and Asks"
+  },
+  "{}the saved output \"{}\" of step \"{}\" is missing — refusing to show the whole job": {
+   "cat": "person",
+   "batch": 3,
+   "why": "report/ask red: audit/run red shown on the Run tab and Asks"
+  },
+  "{}the saved output \"{}\" of step \"{}\" — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "report/ask red: audit/run red shown on the Run tab and Asks"
+  },
+  "send: the accepted answer is not the whole-job text — refusing to write a report from it": {
+   "cat": "person",
+   "batch": 3,
+   "why": "report/ask red: audit/run red shown on the Run tab and Asks"
+  },
+  "send: no reader for the run's saved outputs was given — refusing to write a report": {
+   "cat": "person",
+   "batch": 3,
+   "why": "report/ask red: audit/run red shown on the Run tab and Asks"
   }
  }
 }
