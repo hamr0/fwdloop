@@ -818,6 +818,287 @@
    "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
   }
  },
+ "src/books.js": {
+  "answer.json is missing": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  },
+  "{}: \"{}\" must not be undefined — never \"?? 0\"": {
+   "cat": "dev",
+   "why": "recordRow field guard thrown when code passes a bad row; only a code bug reaches it"
+  },
+  "{}: \"{}\" is null but spendComplete is not false — a null {} is only allowed with spendComplete:false": {
+   "cat": "dev",
+   "why": "recordRow field guard thrown when code passes a bad row; only a code bug reaches it"
+  },
+  "{}: \"{}\" must be a number or null, got {}": {
+   "cat": "dev",
+   "why": "recordRow field guard thrown when code passes a bad row; only a code bug reaches it"
+  },
+  "{}: \"at\" must be a valid ISO timestamp string, got {}": {
+   "cat": "dev",
+   "why": "recordRow field guard thrown when code passes a bad row; only a code bug reaches it"
+  },
+  "{}: \"tokens\" must not be undefined — pass null (no model call) or a {inputTokens,outputTokens,cacheReadTokens} object": {
+   "cat": "dev",
+   "why": "recordRow field guard thrown when code passes a bad row; only a code bug reaches it"
+  },
+  "{}: \"tokens\" is null but \"model\" is \"{}\" — a model-call row must carry its tokens": {
+   "cat": "dev",
+   "why": "recordRow field guard thrown when code passes a bad row; only a code bug reaches it"
+  },
+  "{}: \"tokens\" must be null or an object, got {}": {
+   "cat": "dev",
+   "why": "recordRow field guard thrown when code passes a bad row; only a code bug reaches it"
+  },
+  "{}: \"tokens.{}\" must be a non-negative integer, got {}": {
+   "cat": "dev",
+   "why": "recordRow field guard thrown when code passes a bad row; only a code bug reaches it"
+  },
+  "{}: \"tools\" must not be undefined — pass null (no model call) or a {toolName: count} object": {
+   "cat": "dev",
+   "why": "recordRow field guard thrown when code passes a bad row; only a code bug reaches it"
+  },
+  "{}: \"tools\" is null but \"model\" is \"{}\" — a model-call row must carry its tool tally": {
+   "cat": "dev",
+   "why": "recordRow field guard thrown when code passes a bad row; only a code bug reaches it"
+  },
+  "{}: \"tools\" must be null or an object, got {}": {
+   "cat": "dev",
+   "why": "recordRow field guard thrown when code passes a bad row; only a code bug reaches it"
+  },
+  "{}: \"tools.{}\" must be a non-negative integer, got {}": {
+   "cat": "dev",
+   "why": "recordRow field guard thrown when code passes a bad row; only a code bug reaches it"
+  },
+  "{}: \"ungranted\" must be an array of strings when present, got {}": {
+   "cat": "dev",
+   "why": "recordRow field guard thrown when code passes a bad row; only a code bug reaches it"
+  },
+  "not recorded (before M4a-2)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "why note for an unrecorded field, shown on the Audit/Run tab"
+  },
+  "not recorded (before M4a-3)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "why note for an unrecorded field, shown on the Audit/Run tab"
+  },
+  "audit.jsonl line is not valid JSON — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  },
+  "stopped by you": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  },
+  "capped — money cap": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  },
+  "expired waiting for you": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  },
+  "refused — no reason given": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  },
+  "not done": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  },
+  "human check": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  },
+  "paused for you": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  },
+  "reopened by you": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  },
+  "old lock removed by you": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  },
+  "stop asked by you": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  },
+  "stop not honoured": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  },
+  "redo by you{}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  },
+  "halt.json is not valid JSON — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  },
+  "is not valid JSON — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+  }
+ },
+ "src/catalogue.js": {
+  "catalogue: unknown key \"{}\" at {}.{}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: {} must be an object": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: {}.{} is required": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: {}.verb must be a non-empty string": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: {}.{} must be a non-empty string": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: {}.class must be one of {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: {}.method must be a non-empty string": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: {}.tool must be a non-empty string": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: {} carries both \"method\" and \"tool\" — an entry may name only one": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: input must be a string": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: invalid JSON — {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: must be an object": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: \"version\" is required": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: \"version\" must be exactly 1, got {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: \"primitives\" must be an array": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: \"plumbing\" must be an array": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: verb \"{}\" is duplicated at primitives[{}] and primitives[{}]": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: plumbing name \"{}\" clashes with a primitive verb of the same name": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "catalogue: could not read catalogue.json — {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "entry is missing a package or symbol to resolve": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "own module lands in src at M2": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "could not import \"{}\" — {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "{}#{} is not an exported class (verb/name \"{}\")": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "{}#{} has no method \"{}\" (verb/name \"{}\")": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "{}#{} is not an exported factory (verb/name \"{}\")": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "{}#{}() does not produce a tool named \"{}\" (verb/name \"{}\")": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  },
+  "{} has no exported function \"{}\" (verb/name \"{}\")": {
+   "cat": "person",
+   "batch": 4,
+   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+  }
+ },
  "src/checkblock.js": {
   "not yet matched": {
    "cat": "person",
@@ -3853,6 +4134,148 @@
    "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
   }
  },
+ "src/pagedropwords.js": {
+  "\"{}\" is not written on the page.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "The page never shows a number right after or right before \"{}\".": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "The page never shows an amount next to \"{}\", so it was not used to write the price.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" is written more than once inside one line of the page, so one result cannot show it once.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" does not show the same values as \"{}\", so it was not used as a second way to read it.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" was listed twice, as a unit and as a currency; it is used once, as the {}.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" was listed twice, as a unit and as a currency; it is used once, as the first way to write the price.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" does not show the same amounts as \"{}\", so it was not used as a second way to write the price.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "One result is one record; ask for N results instead.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" would read the same value as \"{}\". The page gives no second label for it.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "No word on this page reads \"{}\" safely.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "Only the first 3 currencies are used; \"{}\" was left out.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "Only the first 10 units are used; \"{}\" was left out.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" is longer than 100 characters, so it was not used.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "the price rule could not read a price in the page's results, so it is not checked.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "the page never shows a time right after \"{}\", so it is not checked.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "the page shows no month name in {}, so the date is not checked.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "the page shows no amount written with a comma before the decimals, so it is not checked.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" is on the page but in none of its results, so it is not checked.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "there is no column '{}'": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "no column fits '{}'": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "two columns fit '{}' equally": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "the sheet look named '{}', which is not a word in your job, so it was not used.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "you didn't take the offered column": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "there is no heading '{}'": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "The AI named a kind of value for \"{}\" that a check cannot read.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "not checked · \"{}\" — {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "not-checked row shown on the card"
+  },
+  "\"{}\" was left out.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  }
+ },
  "src/panel/author.js": {
   "The draft process ended before it finished (it was stopped from outside). Nothing was signed and nothing was sent. Draft again.": {
    "cat": "person",
@@ -5888,6 +6311,319 @@
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   }
  },
+ "src/shapebuild.js": {
+  "No field was picked for it, so you judge it at Accept.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason shown on the card check row"
+  },
+  "The field picked for it has no limit from your words, so it checks nothing; you judge it at Accept.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Not checked reason shown on the card check row"
+  },
+  "{} must be a whole number, 0 or more": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "{} must be a number": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "{} must be written as text for a {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "values must be 1 to 50 different words": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "{} must be true or false": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "equals must be true or false": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "{} is not a bound of a {} field": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "a list entry cannot be a list": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "a list holds {} entries": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "equals needs a rule of your own on this field": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "{} {} is not in a rule of yours for this field": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "\"{}\" is not in your rule for this field": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "{} {} is not in your rule for this field": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "{} is below {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "field refused: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "an entry of {} is not an object": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "the name \"{}\" is used twice": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "a nested object field is not offered yet": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "{} is not a field kind on the menu": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "rule {} already has a field": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "{}: no limit from your rule": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "{} is not an input of this job": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "the count is not in your words (say \"per\" or \"each\" and the input, e.g. \"one summary per resume\")": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "no shape was suggested for the line": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "a suggestion is not an object": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "line {} is not a line a shape can be offered for": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  },
+  "more than one shape was suggested for the line; the first is used": {
+   "cat": "person",
+   "batch": 4,
+   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+  }
+ },
+ "src/shaperows.js": {
+  "the answer lists exactly {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "at least {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "at most {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "the answer lists {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "whether each one is true": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "you judge it at Accept": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "Shape checks": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "code checks each item's form, not whether it is true": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "at most {}{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "not empty": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "at least {} characters": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "at least {} words": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "a number": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "an amount of money": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "a date": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "a time": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "a web address": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "one of: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "yes or no": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "at least {} entries": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "no repeats": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "a list of {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "a value": {
+   "cat": "person",
+   "batch": 5,
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "a non-empty list of fields: {name, spec, rule?, row?}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "the field name \"{}\" is used twice": {
+   "cat": "person",
+   "batch": 4,
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "\"{}\" is a key of the fact results on this line, so it cannot name a shape field": {
+   "cat": "person",
+   "batch": 4,
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "one of {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "the number of the ~ rule the field comes from (an integer, 1 or more)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "\"agent\" (the tag of a field code made its own row) or absent": {
+   "cat": "person",
+   "batch": 4,
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "a whole number of items": {
+   "cat": "person",
+   "batch": 4,
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "maxItems is below minItems": {
+   "cat": "person",
+   "batch": 4,
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "bareguard refuses this shape: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "Example text": {
+   "cat": "dev",
+   "why": "dummy sample value used to test a shape at $0; never shown"
+  }
+ },
  "src/shapewords.js": {
   "a number": {
    "cat": "person",
@@ -6153,6 +6889,318 @@
    "cat": "person",
    "batch": 3,
    "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  }
+ },
+ "src/sheetchecks.js": {
+  "{} is empty": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "{} is not empty": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "a check that is not readable": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  " as of {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "count of rows{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "count of {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "sum of {}{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "sum of {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "average of {}{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "average of {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "band on {}{}: {}{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "days since {}{}{}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "a date cell": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "no duplicate {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "no empty {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "every {} is a number": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "every {} is a date": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "the sheet has {} rows": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "declaration: line {}: the sheet check{} \"covers\" must list rule numbers of line {}'s guardrail (it has {}, counted from 1)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "{} '{}' is not a real column of \"{}\" (its columns: {}). Copy a column name exactly.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "{} the sheet check reads \"{}\", which has no saved copy to test against": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "{} bareguard cannot read \"{}\" as a table (a row with more or fewer cells than the header, or a repeated column name); fix the sheet": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "{} bareguard refuses the sheet check{}: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "as of": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "row math b": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "declaration: line {}: the sheet check{} has the number {} ({}), but {} is not in your words on line {}. A number in a check must come from the job line or a ~ rule you wrote. Say it there, or leave the condition out.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "declaration: line {}: the sheet check{} has the date {} ({}), but {} is not a date in your words on line {}. A date in a check must be written on the job line or a ~ rule, as YYYY-MM-DD. Say it there, or leave it out.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "declaration: line {}: every sheet check on this step is a table check, which judges the sheet itself and leaves the step nothing to answer. Pair it with at least one cells check that has a claim (for example rows, countIf, sumIf or band).": {
+   "cat": "person",
+   "batch": 4,
+   "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
+  }
+ },
+ "src/signed-text.js": {
+  "signed-text: input must be a string": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} \"{}\" is not in the grammar": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "signed-text: line {} number {} is not increasing after {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "signed-text: line {} \"guardrail:\" has no numbered line above it": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "signed-text: line {} is a second \"guardrail:\" for line {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "signed-text: line {} \"{}\" is neither a numbered line nor a guardrail": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: missing \"Arbiter guardrails\" heading (field \"capUsd\" is required)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"capUsd\" is not \"cap $<decimal> per run\": \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"capUsd\" must be > 0, got {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"capUsd\" is duplicated (cap is allowed exactly once)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "redo cap": {
+   "cat": "dev",
+   "why": "grammar keyword matched against the person's own signed line; code only, never shown"
+  },
+  "arbiter: line {} field \"redoCap\" is not \"redo cap <int>\": \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"redoCap\" must be 1..3, got {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"redoCap\" is duplicated (allowed at most once)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"sends\" is not \"send at line <int> to <target>\": \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"sends\" names line {}, which is not one of the numbered lines": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"sends\" duplicates a send at line {} (at most one send per line)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"sends\" send target kind \"{}\" is not available until M9": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"sends\" has an empty path": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"skills\" is not \"skills <name>[, <name>...]\": \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"skills\" name \"{}\" is not [a-z][a-z0-9_-]*": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"skills\" is duplicated (allowed at most once)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"sources\" carries more than one source (\";\"/\",\" joined), one source per line: \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"sources\" is not \"source <role> = file:<path>\": \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"sources\" duplicates role \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"sources\" page address must be a full http:// or https:// address: \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"sources\" source kind \"{}\" is not available until M9": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"sources\" has an empty path": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"trigger\" is duplicated (allowed at most once)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "round budget": {
+   "cat": "dev",
+   "why": "grammar keyword matched against the person's own signed line; code only, never shown"
+  },
+  "arbiter: line {} field \"roundBudgetMs\" is not \"round budget <int><s|m|h>\": \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: line {} field \"roundBudgetMs\" is duplicated (allowed at most once)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: field \"capUsd\" is required (\"cap $<decimal> per run\") and is missing": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "arbiter: field \"trigger\" names the input \"{}\", which is not one of the job's inputs (inputs: [{}])": {
+   "cat": "person",
+   "batch": 4,
+   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
   }
  }
 }
