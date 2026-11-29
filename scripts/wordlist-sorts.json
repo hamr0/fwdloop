@@ -404,169 +404,136 @@
    "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
   },
   "answer.json cannot be set aside — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "it is missing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answer.json could not be set aside — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answer.json could not be set aside — no free record name": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "reopenAsk: \"runDir\" must be a non-empty string": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "reopenAsk: \"askId\" must be a non-empty string": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "reopenAsk: \"by\" must name who reopened it": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "reopenAsk: no open ask for run {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "reopenAsk: ask.json for run {} is not valid JSON — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "reopenAsk: askId \"{}\" is unknown for run {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "reopenAsk: askId \"{}\" has an unparseable expiresAt — refusing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "reopenAsk: askId \"{}\" carries no readable wait (askedAt/expiresAt) to repeat — refusing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "reopenAsk: askId \"{}\" already answered for run {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "reopenAsk: askId \"{}\" has not expired (it runs until {})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "reopenAsk: askId \"{}\" has an answer saved in time — resume it, it is not expired": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "Could not clear the late answer; nothing was reopened.": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "reopenAsk: askId \"{}\" was already reopened (record {} exists)": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "reopenAsk: could not write the reopen record — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answerAsk: \"runDir\" must be a non-empty string": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answerAsk: \"askId\" must be a non-empty string": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answerAsk: unrecognised decision \"{}\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answerAsk: no open ask for run {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answerAsk: ask.json for run {} — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answerAsk: ask.json for run {} is not valid JSON — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answerAsk: askId \"{}\" is unknown for run {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answerAsk: askId \"{}\" is the stop before the action and takes Accept only (Not now is Stop)": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answerAsk: askId \"{}\" has an unparseable expiresAt \"{}\" for run {} — refusing rather than treating it as not-expired": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answerAsk: askId \"{}\" expired at {} for run {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answerAsk: askId \"{}\" already answered for run {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answerAsk: askId \"{}\" needs a non-blank reason to {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answerAsk: askId \"{}\" cannot be accepted — ask.json carries no readable artifact (evidence.artifact) to hash for run {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answerAsk: askId \"{}\" — a broken saved answer ({}) is in the way — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "answerAsk: could not write {} — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "writeAskArchive: \"runDir\" must be a non-empty string": {
    "cat": "person",
@@ -1080,63 +1047,63 @@
   },
   "stopped by you": {
    "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+   "owner": "src/books.js",
+   "why": "ENDINGS row word (books.js owner): shown on Audit rows"
   },
   "capped — money cap": {
    "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+   "owner": "src/books.js",
+   "why": "ENDINGS row word (books.js owner): shown on Audit rows"
   },
   "expired waiting for you": {
    "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+   "owner": "src/books.js",
+   "why": "ENDINGS row word (books.js owner): shown on Audit rows"
   },
   "refused — no reason given": {
    "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+   "owner": "src/books.js",
+   "why": "ENDINGS row word (books.js owner): shown on Audit rows"
   },
   "not done": {
    "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+   "owner": "src/books.js",
+   "why": "ENDINGS row word (books.js owner): shown on Audit rows"
   },
   "human check": {
    "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+   "owner": "src/books.js",
+   "why": "ENDINGS row word (books.js owner): shown on Audit rows"
   },
   "paused for you": {
    "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+   "owner": "src/books.js",
+   "why": "ENDINGS row word (books.js owner): shown on Audit rows"
   },
   "reopened by you": {
    "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+   "owner": "src/books.js",
+   "why": "ENDINGS row word (books.js owner): shown on Audit rows"
   },
   "old lock removed by you": {
    "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+   "owner": "src/books.js",
+   "why": "ENDINGS row word (books.js owner): shown on Audit rows"
   },
   "stop asked by you": {
    "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+   "owner": "src/books.js",
+   "why": "ENDINGS row word (books.js owner): shown on Audit rows"
   },
   "stop not honoured": {
    "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+   "owner": "src/books.js",
+   "why": "ENDINGS row word (books.js owner): shown on Audit rows"
   },
   "redo by you{}": {
    "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+   "owner": "src/books.js",
+   "why": "ENDINGS row word (books.js owner): shown on Audit rows"
   },
   "halt.json is not valid JSON — {}": {
    "cat": "person",
@@ -1241,9 +1208,8 @@
    "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
   },
   "a green step with no close.sheet or close.cited is the retired cell cite": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
+   "cat": "dev",
+   "why": "`why` of unbuildable (developer detail returned as `detail`); the sentence shown is the sibling `say` \"This flow will not run: ...\""
   },
   "This flow will not run: Line {}'s check cannot cite cells any more. Draft it again to run it.": {
    "cat": "person",
@@ -1510,29 +1476,24 @@
    "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
   },
   "a fence pointer is for a repo job": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "names no ~ rule of this line": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "no path given": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "{} is not on the repo listing": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "the rule's own words do not name {}, or it names a place the run may change": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "out of date": {
    "cat": "person",
@@ -1565,44 +1526,36 @@
    "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
   },
   "\"{}\" is not a row edit (the AI never sends a check or a part)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "names a job line that does not exist": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "more than {} checks proposed": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "an add is a fact, a phrase or a count": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "\"{}\" is not one of the inputs": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "names no input; the job has {}: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "no words given": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "no usable name": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "already on the list: the look's fact \"{}\" is tied to your rule {} on line {}": {
    "cat": "person",
@@ -1620,54 +1573,44 @@
    "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
   },
   "no legal number given": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "already on the list: this line has a result count": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "no look fact named \"{}\" on line {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "not a legal reading for that fact shape": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "your rule {} holds more than one amount or range, so one reading would be a wrong check": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "code reads your words in rule {} itself, so that reading is not used": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "already on the list: the look or an earlier reading already reads that rule": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "not a count rule": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "code can check it: code decides what is doable": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "no reason given": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+   "cat": "prompt",
+   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
   "A suggested check was not built ({} {}): {}": {
    "cat": "person",
@@ -7081,14 +7024,12 @@
  },
  "src/panel/data.js": {
   "flow: could not resolve \"{}\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel API refusal returned to the page (refuse) and shown on the card"
+   "cat": "dev",
+   "why": "121/124: `red` of resolveFlowDir used only as refuse() detail (server.js:161-162, 613), the page reads refusedSay; others: data.js field (tokensInWhy, tokensOutWhy, cacheReadTokensWhy, attemptsWhy, modelWroteWhy) that index.html never reads (grep: 0 hits)"
   },
   "flow: \"{}\" is a symlink that resolves outside root — refused": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel API refusal returned to the page (refuse) and shown on the card"
+   "cat": "dev",
+   "why": "121/124: `red` of resolveFlowDir used only as refuse() detail (server.js:161-162, 613), the page reads refusedSay; others: data.js field (tokensInWhy, tokensOutWhy, cacheReadTokensWhy, attemptsWhy, modelWroteWhy) that index.html never reads (grep: 0 hits)"
   },
   "reason unknown: the panel restarted, so it has no record of the resume attempt": {
    "cat": "person",
@@ -7221,19 +7162,16 @@
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   },
   "no spend.jsonl row recorded input tokens": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "dev",
+   "why": "121/124: `red` of resolveFlowDir used only as refuse() detail (server.js:161-162, 613), the page reads refusedSay; others: data.js field (tokensInWhy, tokensOutWhy, cacheReadTokensWhy, attemptsWhy, modelWroteWhy) that index.html never reads (grep: 0 hits)"
   },
   "no spend.jsonl row recorded output tokens": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "dev",
+   "why": "121/124: `red` of resolveFlowDir used only as refuse() detail (server.js:161-162, 613), the page reads refusedSay; others: data.js field (tokensInWhy, tokensOutWhy, cacheReadTokensWhy, attemptsWhy, modelWroteWhy) that index.html never reads (grep: 0 hits)"
   },
   "no spend.jsonl row recorded cache-read tokens": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "dev",
+   "why": "121/124: `red` of resolveFlowDir used only as refuse() detail (server.js:161-162, 613), the page reads refusedSay; others: data.js field (tokensInWhy, tokensOutWhy, cacheReadTokensWhy, attemptsWhy, modelWroteWhy) that index.html never reads (grep: 0 hits)"
   },
   "stopped — the job was edited; start a new run": {
    "cat": "person",
@@ -7291,19 +7229,16 @@
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   },
   "no audit.jsonl rows yet for this step": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "dev",
+   "why": "121/124: `red` of resolveFlowDir used only as refuse() detail (server.js:161-162, 613), the page reads refusedSay; others: data.js field (tokensInWhy, tokensOutWhy, cacheReadTokensWhy, attemptsWhy, modelWroteWhy) that index.html never reads (grep: 0 hits)"
   },
   "run \"{}\" completed (history row present) but log.json is missing": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "dev",
+   "why": "121/124: `red` of resolveFlowDir used only as refuse() detail (server.js:161-162, 613), the page reads refusedSay; others: data.js field (tokensInWhy, tokensOutWhy, cacheReadTokensWhy, attemptsWhy, modelWroteWhy) that index.html never reads (grep: 0 hits)"
   },
   "log.json has not been written yet (parked before any close, or still running)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "dev",
+   "why": "121/124: `red` of resolveFlowDir used only as refuse() detail (server.js:161-162, 613), the page reads refusedSay; others: data.js field (tokensInWhy, tokensOutWhy, cacheReadTokensWhy, attemptsWhy, modelWroteWhy) that index.html never reads (grep: 0 hits)"
   },
   "run completed clean — there is no stop reason to show": {
    "cat": "person",
@@ -9613,24 +9548,20 @@
  },
  "src/panel/lock.js": {
   "there is no resume lock to remove": {
-   "cat": "person",
-   "batch": 3,
-   "why": "resume lock removal refusal shown on the Run tab"
+   "cat": "dev",
+   "why": "`red` of removeOldLock, passed as the detail of refuse() (server.js:267); the page reads say from refusedSay(refused name), never .red"
   },
   "the resume lock has a recorded holder ({}) — not removed": {
-   "cat": "person",
-   "batch": 3,
-   "why": "resume lock removal refusal shown on the Run tab"
+   "cat": "dev",
+   "why": "`red` of removeOldLock, passed as the detail of refuse() (server.js:267); the page reads say from refusedSay(refused name), never .red"
   },
   "the resume lock is not inside this run — not removed": {
-   "cat": "person",
-   "batch": 3,
-   "why": "resume lock removal refusal shown on the Run tab"
+   "cat": "dev",
+   "why": "`red` of removeOldLock, passed as the detail of refuse() (server.js:267); the page reads say from refusedSay(refused name), never .red"
   },
   "the resume lock has a recorded holder — not removed": {
-   "cat": "person",
-   "batch": 3,
-   "why": "resume lock removal refusal shown on the Run tab"
+   "cat": "dev",
+   "why": "`red` of removeOldLock, passed as the detail of refuse() (server.js:267); the page reads say from refusedSay(refused name), never .red"
   }
  },
  "src/panel/needsyou.js": {
@@ -9772,38 +9703,32 @@
    "why": "unsure: placeholder path word the panel returns for a path outside the root and the page shows; leaning person"
   },
   "already resuming — this run has a resume in progress; wait for it to end": {
-   "cat": "person",
-   "batch": 3,
-   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+   "cat": "dev",
+   "why": "detail argument of refuse() / `red` of a refusal body (server.js:116); the page reads `say` from refusedSay(name) (refusalwords.js), never `.red`"
   },
   "an answer must name the askId the page was showing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+   "cat": "dev",
+   "why": "detail argument of refuse() / `red` of a refusal body (server.js:116); the page reads `say` from refusedSay(name) (refusalwords.js), never `.red`"
   },
   "answer saved; the resume was started in the background — its state is in the run's data (`resume`), not in this reply": {
-   "cat": "person",
-   "batch": 3,
-   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+   "cat": "dev",
+   "why": "`note` of the 202 answer reply: it says its own state is in `resume`, not in this reply; index.html reads answered/resume fields, no site renders body.note of this reply"
   },
   "a reopen must name the askId the page was showing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+   "cat": "dev",
+   "why": "detail argument of refuse() / `red` of a refusal body (server.js:116); the page reads `say` from refusedSay(name) (refusalwords.js), never `.red`"
   },
   "this run has ended — there is nothing to reopen": {
-   "cat": "person",
-   "batch": 3,
-   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+   "cat": "dev",
+   "why": "detail argument of refuse() / `red` of a refusal body (server.js:116); the page reads `say` from refusedSay(name) (refusalwords.js), never `.red`"
   },
   "human via panel": {
    "cat": "record",
    "why": "\"by\" field of the reopen record written to the run folder"
   },
   "this run has no saved, unconsumed answer — a resume would have nothing to apply": {
-   "cat": "person",
-   "batch": 3,
-   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+   "cat": "dev",
+   "why": "detail argument of refuse() / `red` of a refusal body (server.js:116); the page reads `say` from refusedSay(name) (refusalwords.js), never `.red`"
   },
   "This run is not running, so there is nothing to stop.": {
    "cat": "person",
@@ -9816,14 +9741,12 @@
    "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
   },
   "the catalogue failed to load": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel door refusal shown on the card"
+   "cat": "dev",
+   "why": "detail argument of refuse() / `red` of a refusal body (server.js:116); the page reads `say` from refusedSay(name) (refusalwords.js), never `.red`"
   },
   "there is no such run": {
-   "cat": "person",
-   "batch": 3,
-   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
+   "cat": "dev",
+   "why": "detail argument of refuse() / `red` of a refusal body (server.js:116); the page reads `say` from refusedSay(name) (refusalwords.js), never `.red`"
   },
   "internal error": {
    "cat": "person",
@@ -10978,69 +10901,56 @@
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
   "could not record the lock holder in {} — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "could not create lock {} — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "run \"{}\" is locked by another resumer (pid {}, {})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "run \"{}\" has a resume lock {} ({}) — it predates the holder record, so it cannot be told apart from a live resume; remove that file by hand if no resume is running": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "run \"{}\" is locked by another resumer ({})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "no parked state for run \"{}\" ({})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "state.json for run \"{}\" — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "run \"{}\" was parked against flow \"{}/{}\", ": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "not the requested \"{}/{}\" — refusing rather than reading a different flow than asked": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "flow re-read failed for run \"{}\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "signature mismatch for run \"{}\" — its saved copy of the job is not the job it was parked under": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "frozen input \"{}\" missing for run \"{}\" ({})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "frozen input \"{}\" changed while parked for run \"{}\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "resume: artifact \"{}\" missing for run \"{}\" — cannot resume": {
    "cat": "person",
@@ -11058,9 +10968,8 @@
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
   "run \"{}\" state.json field \"spent\" is not a finite number (got {}) — unknown cost is never rendered as 0; refusing further spend": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "resume: run \"{}\" state.json field \"spent\" is negative ({}) — ": {
    "cat": "person",
@@ -11073,14 +10982,12 @@
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
   "run \"{}\" state.json field \"spent\" (${}) is less than its own audit.jsonl sum (${}) — ": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "the books are the source of truth for money already spent; refusing rather than trusting state.json's lower figure": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "resume: run \"{}\" state.json field \"expiresAt\" (\"{}\") is not a parseable date — ": {
    "cat": "person",
@@ -11093,39 +11000,32 @@
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
   "no answer yet for run \"{}\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "answer.json for run \"{}\" — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "answer.json for run \"{}\" is not valid JSON — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "answer.json for run \"{}\" is not a JSON object (it holds {})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "an array": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "answer askId \"{}\" does not match open askId \"{}\" for run \"{}\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "answer.json for run \"{}\" has a missing or unreadable answeredAt (\"{}\") — refusing rather than treating it as on time": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "resume: rerun answer for run \"{}\" carries a blank reason": {
    "cat": "person",
@@ -11138,9 +11038,8 @@
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
   "unrecognised decision \"{}\" for run \"{}\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "stop before the action": {
    "cat": "person",
@@ -11173,9 +11072,8 @@
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
   "frozen input \"{}\" changed while halted for run \"{}\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "run \"{}\" halt.json names step {}, past this flow's {} steps": {
    "cat": "person",
@@ -11193,9 +11091,8 @@
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
   "could not set the ask aside ({}: {})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "run \"{}\" is not waiting at an ask": {
    "cat": "person",
@@ -11364,14 +11261,12 @@
    "why": "send red/detail: audit row shown on Audit and run red"
   },
   "send: no accepted-artifact hash was recorded for this accept": {
-   "cat": "person",
-   "batch": 3,
-   "why": "send red/detail: audit row shown on Audit and run red"
+   "cat": "dev",
+   "why": "`detail` beside `red` (an owner constant); no site reads a send result .detail (grep .detail: none in bin or panel)"
   },
   "send: the artifact changed after it was accepted (accepted sha256 {}, about to send {})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "send red/detail: audit row shown on Audit and run red"
+   "cat": "dev",
+   "why": "`detail` beside `red` (an owner constant); no site reads a send result .detail (grep .detail: none in bin or panel)"
   },
   "send: no report body was given for this send — refused (nothing shipped)": {
    "cat": "person",
@@ -11420,137 +11315,137 @@
   "{} must be a whole number, 0 or more": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "{} must be a number": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "{} must be written as text for a {}": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "values must be 1 to 50 different words": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "{} must be true or false": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "equals must be true or false": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "{} is not a bound of a {} field": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "a list entry cannot be a list": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "a list holds {} entries": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "equals needs a rule of your own on this field": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "{} {} is not in a rule of yours for this field": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "\"{}\" is not in your rule for this field": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "{} {} is not in your rule for this field": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "{} is below {}": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "field refused: {}": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "an entry of {} is not an object": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "the name \"{}\" is used twice": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "a nested object field is not offered yet": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "{} is not a field kind on the menu": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "rule {} already has a field": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "{}: no limit from your rule": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "{} is not an input of this job": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "the count is not in your words (say \"per\" or \"each\" and the input, e.g. \"one summary per resume\")": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "no shape was suggested for the line": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "a suggestion is not an object": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "line {} is not a line a shape can be offered for": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "more than one shape was suggested for the line; the first is used": {
    "cat": "person",
    "batch": 4,
-   "why": "row-edit / shape suggestion refusal shown under the check row on the card"
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   }
  },
  "src/shapelook.js": {
@@ -12180,47 +12075,47 @@
   "suggestion refused: {}: {}": {
    "cat": "person",
    "batch": 4,
-   "why": "sheet suggestion refusal shown on the card under the check row"
+   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "\"{}\" is not one of the line's sheets": {
    "cat": "person",
    "batch": 4,
-   "why": "sheet suggestion refusal shown on the card under the check row"
+   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "field {} is not a {} field": {
    "cat": "person",
    "batch": 4,
-   "why": "sheet suggestion refusal shown on the card under the check row"
+   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "'{}' is not a column of \"{}\"": {
    "cat": "person",
    "batch": 4,
-   "why": "sheet suggestion refusal shown on the card under the check row"
+   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "{} {} ({}) is not in your words": {
    "cat": "person",
    "batch": 4,
-   "why": "sheet suggestion refusal shown on the card under the check row"
+   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "no answer box for this check": {
    "cat": "person",
    "batch": 4,
-   "why": "sheet suggestion refusal shown on the card under the check row"
+   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "the table check already fails on the sheet": {
    "cat": "person",
    "batch": 4,
-   "why": "sheet suggestion refusal shown on the card under the check row"
+   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "a suggestion is not an object": {
    "cat": "person",
    "batch": 4,
-   "why": "sheet suggestion refusal shown on the card under the check row"
+   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "line {} is not a sheet line": {
    "cat": "person",
    "batch": 4,
-   "why": "sheet suggestion refusal shown on the card under the check row"
+   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   }
  },
  "src/sheetchecks.js": {
