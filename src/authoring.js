@@ -16,7 +16,7 @@
 // fwd: sha256Hex from src/sha256.js (M21 item 12)
 import { sha256Hex } from './sha256.js';
 import {
-  COST_UNKNOWN, OPEN_QUESTION_CLI, OPEN_QUESTION_PANEL, ANSWERED_QUESTION, DRAFT_INPUTS_NOT_JSON, DRAFT_TARGET_NOT_JSON, jobTextUnreadableText, jobTextEmptyText, DRAFT_ROOT_REQUIRED,
+  COST_UNKNOWN, costText, OPEN_QUESTION_CLI, OPEN_QUESTION_PANEL, ANSWERED_QUESTION, DRAFT_INPUTS_NOT_JSON, DRAFT_TARGET_NOT_JSON, jobTextUnreadableText, jobTextEmptyText, DRAFT_ROOT_REQUIRED,
   draftInsideFlowsText, JOB_TEXT_HAS_KEY, draftFolderTakenText, draftFolderNotCreatedText, spendNotBookedText, draftKeyLeakText, draftNotWrittenText, draftHoldsKeyText, draftContainsKeyText,
   APPROVE_REQUIRED, draftNotGreenText, APPROVE_MISMATCH, DRAFT_CHECK_RECORD_BAD, draftFileNotJsonText, toolsListUnreadableSignText, inputMissingAtText, draftNamedOtherText,
   workflowNotReadableText, jobNotJobOfText,
@@ -127,13 +127,6 @@ export function sweepForSecrets(dir, secrets) {
   return leaks;
 }
 
-/** One cost renderer: an incomplete total is "at least", never a bare number. */
-export const costText = (n, spendComplete = true) => {
-  if (n == null) return COST_UNKNOWN;
-  return spendComplete === false ? `at least $${n.toFixed(4)}` : `$${n.toFixed(4)}`;
-};
-const usd = costText;
-
 /** The readout's section headings: the ONE list. buildReadout writes them from here and `readoutHeadIndexes` finds them by it,
  *  so the panel's bold and the template cannot drift (M4e amendment 7 item 3). */
 const READOUT_HEADS = {
@@ -174,7 +167,7 @@ export function buildReadout({
 }) {
   const out = [];
   out.push(`${READOUT_HEADER_PREFIX}"${name}"`, '');
-  out.push(`Drafted by: ${modelId ?? '?'} in ${rounds} round(s), ${costUsd == null ? COST_UNKNOWN : `cost ${usd(costUsd, spendComplete)}`}`);
+  out.push(`Drafted by: ${modelId ?? '?'} in ${rounds} round(s), ${costUsd == null ? COST_UNKNOWN : `cost ${costText(costUsd, spendComplete)}`}`);
   if (typeof root === 'string') out.push(`Flows root: ${root}  (the flow is written to <flows root>/${name} when you sign)`);
   out.push(`Cap per run (signed by you in the prose): ${usdText(arbiter.capUsd)}`, '');
   out.push(READOUT_HEADS.inputs);

@@ -2,6 +2,7 @@
 // (audit.jsonl's try rows + the three diaries in src/diary.js). Nothing here calls a model ($0 replay), and the page only draws what this returns,
 // so the Audit rows, the summary and the cards can only agree. A run from before am29 has no diaries: no fold, `—` on the new lines, nothing made up.
 import { plural } from './plural.js';
+import { costText } from './refusalwords.js';
 import { readCalls, readTools, readChecks, newestChecksOf } from './diary.js';
 import { isStopNote, isHumanNo, isAskRow, toneOf } from './books.js';
 
@@ -21,11 +22,9 @@ export function loadDiaries(runDir) {
   };
 }
 
-const money = (n) => (typeof n === 'number' ? `$${n.toFixed(4)}` : 'cost unknown');
-
 /** The Decision words of a model call row. @param {any} c */
 function callDecision(c) {
-  const bits = [money(c.costUsd)];
+  const bits = [costText(c.costUsd)];
   if (c.tokens) bits.push(`${c.tokens.in + c.tokens.out + c.tokens.cache} tokens`);
   if (typeof c.ms === 'number') bits.push(`${(c.ms / 1000).toFixed(1)}s`);
   return bits.join(' · ');

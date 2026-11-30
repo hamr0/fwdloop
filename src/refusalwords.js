@@ -48,6 +48,11 @@ export function capAboveSpentText(spentUsd, floorUsd) {
 
 // M21 am4 item 4: the cost words. A cost that is not known is never $0 and always reads COST_UNKNOWN; a floor reads "at least $X".
 export const COST_UNKNOWN = 'cost unknown';
+/** M21 am11 item 2: the ONE four-decimal money text (server side): `$0.0016`, `at least $0.0016` (a floor: `spendComplete` false), `cost unknown` for anything that is not a number (never `$0`). @param {unknown} n @param {boolean} [spendComplete] */
+export const costText = (n, spendComplete = true) => {
+  if (typeof n !== 'number') return COST_UNKNOWN;
+  return spendComplete === false ? `at least $${n.toFixed(4)}` : `$${n.toFixed(4)}`;
+};
 export const NO_ROUND_PRICED = 'no model round has been priced yet';
 export const NO_PRICED_SPEND = 'no priced spend yet';
 

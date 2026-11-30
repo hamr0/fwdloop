@@ -8,6 +8,7 @@
 // Third outcomes: no log -> null (nothing to list); a cost that is null reads "cost unknown", an incomplete sum reads "at least $X", never 0.
 
 import { plural } from './plural.js';
+import { costText } from './refusalwords.js';
 
 // M21 am9 item 3: what the draft line names when no model id was recorded (one word for the draft and the revise lists)
 const NO_MODEL_ID_WORD = 'the AI';
@@ -24,11 +25,6 @@ export const draftLogName = (kind, n) => `${kind === 'answers' ? 'redraft' : 're
 export const DRAFT_LOG_RE = /^(revise|redraft)-\d+\.log$/;
 
 const REBUILD_RE = /^declaration: steps\[(\d+)\]\.close\.shape cannot be built into a check — (.*)$/s;
-
-function money(log) {
-  if (typeof log.costUsd !== 'number') return 'cost unknown';
-  return `${log.spendComplete === false ? 'at least ' : ''}$${log.costUsd.toFixed(4)}`;
-}
 
 /**
  * The tries of a draft, one per round, oldest first. The free retry after a broken reply (a `structure-retry` round) keeps the number of the try it
@@ -83,7 +79,7 @@ export function draftStepList({ log, declaration, questionOpen = false }) {
   const n = typeof log.rounds === 'number' ? log.rounds : 0;
   const who = typeof log.modelId === 'string' && log.modelId !== '' ? log.modelId : NO_MODEL_ID_WORD;
   const reds = Array.isArray(log.reds) ? log.reds.map(String) : [];
-  const facts = ['drafted', who, `${plural(n, 'round', 'rounds')}`, money(log)];
+  const facts = ['drafted', who, `${plural(n, 'round', 'rounds')}`, costText(log.costUsd, log.spendComplete)];
   if (!gotPlan && reds.length > 0) facts.push(reds[0]); // no plan at all (provider red, cut off): its own words, there is no checker text
   out.push({ id: 'drafted', label: facts.join(' · '), status: /** @type {'done'|'failed'} */ (gotPlan || (questionOpen && reds.length === 0) ? 'done' : 'failed'), details: [] }); // a draft that stopped to ask (the page look's question, no plan yet) has not failed
 
@@ -132,7 +128,7 @@ export function reviseStepList({ log, name }) {
   const rounds = Array.isArray(log.log) ? log.log : [];
   const n = typeof log.rounds === 'number' ? log.rounds : 0;
   const who = typeof log.modelId === 'string' && log.modelId !== '' ? log.modelId : NO_MODEL_ID_WORD;
-  const facts = [name, who, `${plural(n, 'round', 'rounds')}`, money(log)];
+  const facts = [name, who, `${plural(n, 'round', 'rounds')}`, costText(log.costUsd, log.spendComplete)];
   const reds = Array.isArray(log.reds) ? log.reds.map(String) : [];
   if (log.ok === true) {
     const tries = triesOf(rounds);

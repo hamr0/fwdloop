@@ -27,7 +27,7 @@ import {
 import { sha256Hex } from '../sha256.js';
 import { durationText, waitText, plainWaitText, capText } from '../timewords.js';
 import {
-  COST_UNKNOWN, NO_ROUND_PRICED, NO_PRICED_SPEND, ANSWER_UNREADABLE, OLD_LOCK_SAY, QUESTION_NOT_KEPT, DRAFT_NOT_KEPT, OLD_ASK_WHY, ASK_STEP_UNKNOWN_WHY, joinReds,
+  COST_UNKNOWN, costText, NO_ROUND_PRICED, NO_PRICED_SPEND, ANSWER_UNREADABLE, OLD_LOCK_SAY, QUESTION_NOT_KEPT, DRAFT_NOT_KEPT, OLD_ASK_WHY, ASK_STEP_UNKNOWN_WHY, joinReds,
   NOT_RECORDED, TIME_NOT_RECORDED, RUN_PROCESS_GONE, RUN_PARKED_UNKNOWN, RUN_UNKNOWN_OLD, RUN_FRESH_NO_PROCESS, RUN_START_NOT_RECORDED, noEndingYetText, MODEL_NOT_YET, MODEL_NEVER_RECORDED,
   NO_ATTEMPT_YET, SIGNATURE_INCOMPLETE, jobUnreadableText, JOB_PLAN_NO_STEPS,
 } from '../refusalwords.js';
@@ -504,10 +504,7 @@ export function costDisplay(spentUsd, spendComplete) {
   if (typeof spentUsd !== 'number') {
     return { ok: false, why: COST_UNKNOWN };
   }
-  if (spendComplete === false) {
-    return { ok: true, display: `at least $${spentUsd.toFixed(4)}` };
-  }
-  return { ok: true, display: `$${spentUsd.toFixed(4)}` };
+  return { ok: true, display: costText(spentUsd, spendComplete) };
 }
 
 /**
