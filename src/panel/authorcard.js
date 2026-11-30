@@ -25,7 +25,9 @@ import { isWebUrl, isWholeWebUrl } from '../weburl.js';
 import { checkSendDestination } from '../runner.js';
 import { parseSignedText } from '../signed-text.js';
 import { parseWaitMs, waitText } from '../waitwords.js';
-import { ASK_WAIT_BAD, ASK_FORM_BAD, jobHasHeadingText } from '../refusalwords.js';
+import {
+  ASK_WAIT_BAD, ASK_FORM_BAD, jobHasHeadingText, CAP_NOT_ABOVE_ZERO,
+} from '../refusalwords.js';
 import { capTooSmallText } from '../draftspend.js';
 import { startableMcpServers, mcpConfigFor } from '../mcp-sources.js';
 import { mcpPickFor } from '../mcp-pick.js';
@@ -454,12 +456,12 @@ export function checkCard(card, { root, keys = [], home, runOf }) {
 
   // cap
   if (typeof card.capUsd === 'string' || typeof card.capUsd === 'number') {
-    if (!(Number.isFinite(Number(card.capUsd)) && Number(card.capUsd) > 0)) no('capUsd', 'The cap must be a number above 0 (dollars per run).');
+    if (!(Number.isFinite(Number(card.capUsd)) && Number(card.capUsd) > 0)) no('capUsd', CAP_NOT_ABOVE_ZERO);
     else {
       const floor = capFloorOf(parseJobBox(card.job).steps.some((s) => s.ask === null), home, card);
       if (Number(card.capUsd) < floor.usd) no('capUsd', capTooSmallText('drafting', Number(card.capUsd), floor.usd, String(floor.model)));
     }
-  } else no('capUsd', 'The cap must be a number above 0 (dollars per run).');
+  } else no('capUsd', CAP_NOT_ABOVE_ZERO);
 
   // destination: one folder, required (M13 am6); the accepted result is sent there at the last step
   const dest = card.destination;

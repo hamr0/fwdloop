@@ -74,7 +74,7 @@ import { createFlowsDoor } from './authorflows.js';
 import { createTriggerDoor } from './authortrigger.js';
 import { createResumeDoor } from './authorresume.js';
 import {
-  TAIL, monthlyUnreadableText, OPEN_QUESTION_PANEL, SHOWN_PLAN_CHANGED, DRAFT_RED_SAY,
+  TAIL, monthlyUnreadableText, OPEN_QUESTION_PANEL, SHOWN_PLAN_CHANGED, DRAFT_RED_SAY, FLOWS_FOLDER_MISSING, draftAlreadyRunningText, DRAFT_STILL_FINISHING, STALE_QUESTION, CHOICE_NOT_OFFERED,
 } from '../refusalwords.js';
 import { createStarter } from './authorstart.js';
 import {
@@ -626,7 +626,7 @@ export function createAuthor(opts) {
       const { loaded, keys } = keysNow();
       if (!loaded.ok) return { status: 409, body: { ok: false, refused: 'keys-file', say: String(loaded.refusal) } };
       const dd = draftsDir();
-      if (dd === null) return { status: 400, body: { ok: false, refused: 'root', say: 'The flows folder this panel serves does not exist.' } };
+      if (dd === null) return { status: 400, body: { ok: false, refused: 'root', say: FLOWS_FOLDER_MISSING } };
       // M4d am19 item 3 / am21 items 1-2: a Start over keeps the pot. The month is checked for the cap LEFT after the earlier session's drafting (the chain behind it too);
       // an earlier draft that is gone is never counted as $0: refused here, at $0, in words
       const startedFrom = body?.startedOverFrom;
@@ -650,7 +650,7 @@ export function createAuthor(opts) {
       for (const id of listIds()) {
         const v = view(id, keys);
         if (v && LIVE_PHASES.has(v.phase)) {
-          return { status: 409, body: { ok: false, refused: 'draft-live', draftId: id, say: 'A draft is already running. Wait for it, or abandon it, before starting another.' } };
+          return { status: 409, body: { ok: false, refused: 'draft-live', draftId: id, say: draftAlreadyRunningText('starting another') } };
         }
       }
       const id = newId();
@@ -804,7 +804,7 @@ export function createAuthor(opts) {
       // only a draft whose first plan was green has revises (`withRevises` is the one reader that sets them)
       if (!Array.isArray(v.revises)) return { status: 409, body: { ok: false, refused: 'not-revisable', say: `This draft is ${v.phase}, so it cannot be revised. Draft again from the card.` } };
       if (v.revisesLeft <= 0) return { status: 409, body: { ok: false, refused: 'no-revises-left', say: `This draft has used its ${MAX_REVISES} revises. Start over: it keeps the fields and gives ${MAX_REVISES} new revises.` } };
-      if (childRunning(dir)) return { status: 409, body: { ok: false, refused: 'draft-live', say: 'The draft process is still finishing. Try again in a moment.' } };
+      if (childRunning(dir)) return { status: 409, body: { ok: false, refused: 'draft-live', say: DRAFT_STILL_FINISHING } };
       if (draftingSpent(dir).missingEarlier) return { status: 400, body: { ok: false, refused: 'earlier-missing', say: EARLIER_MISSING_SAY } };
       const vet = vetCard(body, loaded, draftedSoFar(dir, v.card), readJsonFile(dir, RUN_OF_FILE)?.flow);
       if (!vet.ok) return vet.reply;
@@ -812,7 +812,7 @@ export function createAuthor(opts) {
         if (other === id) continue;
         const ov = view(other, keys);
         if (ov && LIVE_PHASES.has(ov.phase)) {
-          return { status: 409, body: { ok: false, refused: 'draft-live', draftId: other, say: 'A draft is already running. Wait for it, or abandon it, before revising.' } };
+          return { status: 409, body: { ok: false, refused: 'draft-live', draftId: other, say: draftAlreadyRunningText('revising') } };
         }
       }
       const n = Math.max(0, ...v.revises.map((x) => x.n)) + 1;
@@ -853,11 +853,11 @@ export function createAuthor(opts) {
       if (dir === null || v === null || v.card === null) return { status: 404, body: { ok: false, refused: 'no-such-draft' } };
       if (v.phase !== 'questions-open') return { status: 409, body: { ok: false, refused: 'no-question-open', say: 'This draft has no question waiting for an answer.' } };
       const b = body && typeof body === 'object' ? body : {};
-      if (b.k !== v.openK) return { status: 409, body: { ok: false, refused: 'stale-question', say: 'That is not the question now open. Reload and answer the one shown.' } };
+      if (b.k !== v.openK) return { status: 409, body: { ok: false, refused: 'stale-question', say: STALE_QUESTION } };
       const planDir = join(dir, v.plan);
       const full = readQuestions(planDir).questions;
       const q = full.find((x) => x.k === v.openK);
-      if (q === undefined) return { status: 409, body: { ok: false, refused: 'stale-question', say: 'That is not the question now open. Reload and answer the one shown.' } };
+      if (q === undefined) return { status: 409, body: { ok: false, refused: 'stale-question', say: STALE_QUESTION } };
       // M10 piece 3 (am2): a question the page look raised takes bareloop's answer words. A blank answer gets bareloop's sentence; a newline is folded to a
       // space (one `~` line is one line) instead of refused. Every other question keeps its own gate (blank, one line).
       const look = q.source === 'look';
@@ -872,14 +872,14 @@ export function createAuthor(opts) {
         // M17 am9 item 3: a column tie is a closed question. `column` is taken only as the name of one of ITS OWN tied columns; `rule` and `agree` are refused on it; `column` on any other question is not offered
         if (Array.isArray(q.columns) && q.columns.length > 0) {
           if (choice === 'rule' || choice === 'agree' || (choice === 'column' && !(typeof b.answer === 'string' && q.columns.includes(b.answer)))) return { status: 400, body: { ok: false, refused: 'bad-choice', say: TIE_PICK_SAY } };
-        } else if (choice === 'column') return { status: 400, body: { ok: false, refused: 'bad-choice', say: `That choice is not offered for this question. ${TAIL.saved}` } };
-        if ((choice === 'agree' && !proposes) || (choice === 'drop' && !look)) return { status: 400, body: { ok: false, refused: 'bad-choice', say: `That choice is not offered for this question. ${TAIL.saved}` } };
+        } else if (choice === 'column') return { status: 400, body: { ok: false, refused: 'bad-choice', say: CHOICE_NOT_OFFERED } };
+        if ((choice === 'agree' && !proposes) || (choice === 'drop' && !look)) return { status: 400, body: { ok: false, refused: 'bad-choice', say: CHOICE_NOT_OFFERED } };
       }
       const answer = choice === 'column' ? /** @type {string} */ (b.answer) : choice === 'agree' ? 'agree' : choice === 'drop' ? DROP_IT : typeof b.answer === 'string' ? (look ? b.answer.replace(/\s*\n\s*/g, ' ') : b.answer).trim().replace(/^(?:~\s*)+/, '') : '';
       if (answer === '') return { status: 400, body: { ok: false, refused: 'blank-answer', say: look ? LOOK_BLANK_ANSWER_SAY : BLANK_ANSWER_SAY } };
       if (!look && /[\r\n]/.test(answer)) return { status: 400, body: { ok: false, refused: 'one-line', say: ONE_LINE_ANSWER_SAY } };
       if (keys.some((k) => k.length >= 8 && answer.includes(k))) return { status: 400, body: { ok: false, refused: 'key', say: `This answer contains an API key. Keys go in Settings only. ${TAIL.saved}` } };
-      if (childRunning(dir)) return { status: 409, body: { ok: false, refused: 'draft-live', say: 'The draft process is still finishing. Try again in a moment.' } };
+      if (childRunning(dir)) return { status: 409, body: { ok: false, refused: 'draft-live', say: DRAFT_STILL_FINISHING } };
       const last = v.questions.filter((x) => !x.answered).length === 1;
       const answerFile = join(planDir, ANSWER_FILE(v.openK));
       const at = new Date().toISOString();
@@ -910,7 +910,7 @@ export function createAuthor(opts) {
         for (const other of listIds()) {
           if (other === id) continue;
           const ov = view(other, keys);
-          if (ov && LIVE_PHASES.has(ov.phase)) return { status: 409, body: { ok: false, refused: 'draft-live', draftId: other, say: 'A draft is already running. Wait for it, or abandon it, before answering.' } };
+          if (ov && LIVE_PHASES.has(ov.phase)) return { status: 409, body: { ok: false, refused: 'draft-live', draftId: other, say: draftAlreadyRunningText('answering') } };
         }
         // M10 am16 (4): what a shape guardrail's answers picked, for the redraft: the check an agree took, or the person's own words (a `~` rule, no check). A rule left Not checked rides `left`.
         redraft = { vet, all, picks: grown.picks, left: grown.left, columns: grown.columns, action: act === undefined ? (vet.card.destination === '' ? null : 'check') : act.action };
@@ -951,7 +951,7 @@ export function createAuthor(opts) {
       const b = body && typeof body === 'object' ? body : {};
       if (!isRowChoice(b.op)) return { status: 400, body: { ok: false, refused: 'bad-choice', say: 'That is not one of the choices. Nothing was changed.' } };
       if (typeof b.key !== 'string' || b.key === '' || b.key.length > 200) return { status: 400, body: { ok: false, refused: 'bad-row', say: 'That check is not on the list. Nothing was changed.' } };
-      if (childRunning(dir)) return { status: 409, body: { ok: false, refused: 'draft-live', say: 'The draft process is still finishing. Try again in a moment.' } };
+      if (childRunning(dir)) return { status: 409, body: { ok: false, refused: 'draft-live', say: DRAFT_STILL_FINISHING } };
       // the plan was drafted with questions on, unless it is the redraft after answers (it never asks); a plan made by a Drop or an Add keeps the one it came from
       const cur = PLAN_DIR_RE.exec(v.plan)?.[1];
       const marker = cur === undefined ? null : readRedraftMarker(dir, Number(cur));

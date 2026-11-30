@@ -230,6 +230,7 @@
  * @typedef {object} ReadFlowRed
  * @property {false} ok
  * @property {string[]} reds
+ * @property {string[]} [changed] M21 am8 item 9: what changed since signing, in plain words, one per change (the typed field `changeSentence` reads; the same words ride in `reds` with the prefix `changed since signing: `)
  */
 
 /** @typedef {ReadFlowOk | ReadFlowRed} ReadFlowResult */

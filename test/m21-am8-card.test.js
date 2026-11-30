@@ -877,7 +877,7 @@ rtest('item 11: the card\'s box refusals, the doors\' plain sentences, the money
   exactly(STATE_UNREADABLE, 'This run\'s saved state cannot be read.');
   for (const [file, sentence] of [
     ['src/panel/authorcard.js', 'There is already a flow named'],
-    ['src/panel/author.js', 'Your answers are saved, but the plan was not drafted again with them (the process did not start). Nothing was signed. Draft again from the card.'],
+    ['src/panel/author.js', 'Your answers are saved, but the plan was not drafted again with them (the process did not start). ${TAIL.signed} Draft again from the card.'],
     ['src/panel/author.js', 'The draft process ended before it finished (it was stopped from outside).'],
     ['src/keysfile.js', 'Your keys file can be read by other users. Run: chmod 600 '],
     ['src/mcp-pick.js', 'press check tools in Settings > MCP first'],

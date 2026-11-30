@@ -57,9 +57,9 @@ const RUNS_DIR = 'runs';
 const SIGNED_COPY_DIR = 'signed';
 const CHANGED_PREFIX = 'changed since signing: ';
 
-/** The plain "what changed" sentences inside a readFlow refusal (am43), joined for a sentence a human reads; '' when there are none. @param {string[]} reds */
-export function changeSentence(reds) {
-  const xs = reds.filter((r) => typeof r === 'string' && r.startsWith(CHANGED_PREFIX)).map((r) => r.slice(CHANGED_PREFIX.length));
+/** The plain "what changed" sentences of a readFlow refusal (am43: its typed `changed` field), joined for a sentence a human reads; '' when there are none. @param {string[]|undefined} changed */
+export function changeSentence(changed) {
+  const xs = Array.isArray(changed) ? changed : [];
   return xs.length > 0 ? ` What changed: ${xs.join('; ')}.` : '';
 }
 
@@ -854,7 +854,10 @@ function readFlowOnce({ root, name, catalogue }) {
   const verified = verifyFlow({
     proseText, declarationText, signature: signatureJson,
   });
-  if (!verified.ok) return { ok: false, reds: [...verified.reds, ...explainEdit(dir, signatureJson, /** @type {string} */ (proseText), /** @type {string} */ (declarationText))] };
+  if (!verified.ok) {
+    const changed = explainEdit(dir, signatureJson, /** @type {string} */ (proseText), /** @type {string} */ (declarationText));
+    return { ok: false, reds: [...verified.reds, ...changed.map((c) => `${CHANGED_PREFIX}${c}`)], changed };
+  }
 
   return interpretSigned({
     proseText: /** @type {string} */ (proseText), declarationJson, signatureJson, catalogue, dir,
@@ -999,7 +1002,7 @@ export function readRunJobCopy(runDir, catalogue) {
 
 /**
  * Amendment 43: after a failed verify, name what changed by comparing with the copy `writeFlow` kept at sign. The copy is trusted ONLY if it
- * verifies against signature.json itself; otherwise it is never compared. Returns extra reds (plain sentences); never throws.
+ * verifies against signature.json itself; otherwise it is never compared. Returns the plain sentences of what changed (`readFlow` keeps them in its typed `changed` field); never throws.
  * @param {string} dir @param {any} signature @param {string} proseText @param {string} declarationText
  * @returns {string[]}
  */
@@ -1007,15 +1010,15 @@ function explainEdit(dir, signature, proseText, declarationText) {
   const oldProse = readFileInside(dir, `${SIGNED_COPY_DIR}/prose.txt`, 'job');
   const oldDecl = readFileInside(dir, `${SIGNED_COPY_DIR}/declaration.json`, 'job');
   if (!oldProse.ok && oldProse.missing && !oldDecl.ok && oldDecl.missing) {
-    return [CHANGED_PREFIX + '(signed before amendment 43: no copy to compare)'];
+    return ['(signed before amendment 43: no copy to compare)'];
   }
-  if (!oldProse.ok || !oldDecl.ok) return [CHANGED_PREFIX + "the saved copy of the signed files is incomplete, so it can't be trusted to compare"];
+  if (!oldProse.ok || !oldDecl.ok) return ["the saved copy of the signed files is incomplete, so it can't be trusted to compare"];
   if (!verifyFlow({ proseText: oldProse.text, declarationText: oldDecl.text, signature }).ok) {
-    return [CHANGED_PREFIX + "the saved copy of the signed files does not match the signature, so it can't be trusted to compare"];
+    return ["the saved copy of the signed files does not match the signature, so it can't be trusted to compare"];
   }
   const changes = describeChange({ oldProse: oldProse.text, newProse: proseText, oldDecl: oldDecl.text, newDecl: declarationText });
-  if (changes.length === 0) return [CHANGED_PREFIX + 'the files match the saved copy; signature.json itself was changed'];
-  return changes.map((c) => `${CHANGED_PREFIX}${c}`);
+  if (changes.length === 0) return ['the files match the saved copy; signature.json itself was changed'];
+  return changes;
 }
 
 /**

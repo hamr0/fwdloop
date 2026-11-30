@@ -9,7 +9,7 @@ import { monthlyUnreadableText, leastResumeCapUsd, capAboveSpentText } from '../
 import { destinationRefusal } from './authorcard.js';
 import { capTooSmallText } from '../draftspend.js';
 import { monthlyRefusalText } from '../monthly.js';
-import { ASK_WAIT_BAD } from '../refusalwords.js';
+import { ASK_WAIT_BAD, CAP_NOT_ABOVE_ZERO } from '../refusalwords.js';
 import { parseWaitMs, valuesHash, sameValues } from '../runvalues.js';
 
 export { leastResumeCapUsd, capAboveSpentText };
@@ -56,7 +56,7 @@ export function checkValues({
   const capIn = typed(b.capUsd);
   if (capIn !== undefined && capIn !== '' && capIn !== null) {
     const n = Number(capIn);
-    if (!(Number.isFinite(n) && n > 0)) no('capUsd', 'The cap must be a number above 0 (dollars per run).');
+    if (!(Number.isFinite(n) && n > 0)) no('capUsd', CAP_NOT_ABOVE_ZERO);
     else capUsd = n;
   }
   if (refusals.length === 0) {

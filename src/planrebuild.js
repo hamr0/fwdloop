@@ -35,7 +35,9 @@ import { parseShapeAnswer, SHAPE_CALL_LABEL } from './shapelook.js';
 import { lineRules } from './pagebits.js';
 import { buildReadout, specHash, PAGES_DIR } from './authoring.js';
 import { NOT_CHECKED_FILE, SPEC_HASH_FILE, readNotCheckedFile, readPlanTexts } from './draftfiles.js';
-import { TOOLS_UNREADABLE } from './refusalwords.js';
+import {
+  TOOLS_UNREADABLE, PLAN_UNREADABLE,
+} from './refusalwords.js';
 
 /** what a person is told when the saved inputs no longer give the saved list: nothing is written */
 export const REBUILD_CHANGED_SAY = 'The inputs of this plan have changed since it was drafted, so its checks cannot be changed here. Draft again from the card. Nothing was changed.';
@@ -51,7 +53,7 @@ export const NO_LIST_SAY = 'This plan has no list of checks to change. Nothing w
 export function rebuildBlock({ planDir, asks }) {
   const no = (/** @type {string} */ say) => ({ ok: /** @type {const} */ (false), say });
   const { proseText, parsed, declaration } = readPlanTexts(planDir);
-  if (proseText === null || !parsed || !parsed.ok || !isRec(declaration)) return no('This plan could not be read. Nothing was changed.');
+  if (proseText === null || !parsed || !parsed.ok || !isRec(declaration)) return no(PLAN_UNREADABLE);
   // the lines the block was given; a CSV job's sheet lines (M16 am4) have rows on the list too, but the block never had them
   const lineSet = listLinesOf(declaration);
   if (cardLinesOf(declaration).size === 0) return no(NO_LIST_SAY);
@@ -72,10 +74,10 @@ export function rebuildBlock({ planDir, asks }) {
   const texts = { ...(facts.docs ?? {}), ...Object.fromEntries(Object.entries(pages).map(([role, pg]) => [role, pg.text])) };
   // the lines the block was given are the lines the saved list has rows on
   const all = blockJobLines(proseText, undefined, []);
-  if (!all.ok) return no('This plan could not be read. Nothing was changed.');
+  if (!all.ok) return no(PLAN_UNREADABLE);
   const tied = all.jobLines.filter((l) => !lineSet.has(l.n)).map((l) => l.n);
   const plan = blockJobLines(proseText, undefined, tied);
-  if (!plan.ok) return no('This plan could not be read. Nothing was changed.');
+  if (!plan.ok) return no(PLAN_UNREADABLE);
   const blockLineNums = new Set(plan.jobLines.map((l) => l.n));
   const inBlock = (/** @type {{line: number}} */ x) => blockLineNums.has(x.line);
   // M19 S3: a sheet line is the block's too; the draft saved what code built from the AI's sheet suggestions (log.json `sheetBuilt`), so the block holds its sheet rows again without a call. A plan that has sheet checks
@@ -200,7 +202,7 @@ export function rowEditPlan({ planDir, op, key, asks = true }) {
   const target = readJsonFile(planDir, 'target.json');
   const inputFactsText = readFileInside(planDir, 'input-facts.json', 'named');
   const targetText = readFileInside(planDir, 'target.json', 'named');
-  if (!targetText.ok || !inputFactsText.ok || !isRec(target)) return { ok: false, say: 'This plan could not be read. Nothing was changed.', refused: 'rebuild' };
+  if (!targetText.ok || !inputFactsText.ok || !isRec(target)) return { ok: false, say: PLAN_UNREADABLE, refused: 'rebuild' };
   const dj = (/** @type {unknown} */ o) => `${JSON.stringify(o, null, 2)}\n`;
   const declarationText = dj(after.declaration);
   // the "Not checked" list: what the old plan listed, less what the old list made, plus what the changed list makes (the AI's own list stays)

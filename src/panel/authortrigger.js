@@ -16,7 +16,7 @@
 //   triggers.jsonl                       append-only history of every fire outcome (rows of this signing carry its `sig`)
 // An old trigger LINE inside a job's prose (signed before am20) is never read by this door: nothing fires, nothing arms.
 import {
-  monthlyUnreadableText, toolsListUnreadableText, TOOLS_UNREADABLE, SHOWN_CARD_CHANGED, TAIL,
+  monthlyUnreadableText, toolsListUnreadableText, TOOLS_UNREADABLE, SHOWN_CARD_CHANGED, TAIL, FLOWS_FOLDER_MISSING, notSignedFlowText, inputNeededText, inputNotTakenText,
 } from '../refusalwords.js';
 import { realpathSync } from 'node:fs';
 import { sha256Hex } from '../sha256.js';
@@ -199,12 +199,12 @@ export function createTriggerDoor(opts) {
   function inspect(body) {
     const reply = (/** @type {number} */ status, /** @type {Record<string, any>} */ b) => ({ ok: /** @type {false} */ (false), reply: { status, body: { ok: false, ...b } } });
     const realRoot = realRootOrNull();
-    if (realRoot === null) return reply(400, { refused: 'root', say: 'The flows folder this panel serves does not exist.' });
+    if (realRoot === null) return reply(400, { refused: 'root', say: FLOWS_FOLDER_MISSING });
     const flow = typeof body?.flow === 'string' ? body.flow : '';
     const named = checkFlowName(flow);
     if (!named.ok) return reply(400, { refused: 'flow', say: named.red });
     const read = readSigned(realRoot, flow);
-    if (!read.ok) return reply(400, { refused: 'flow', say: `"${flow}" is not a signed flow that passes its checks, so its trigger cannot be set. Nothing was changed.` });
+    if (!read.ok) return reply(400, { refused: 'flow', say: `${notSignedFlowText(flow, 'its trigger cannot be set')} Nothing was changed.` });
     const roles = (read.arbiter.sources ?? []).map((s) => s.role);
     const shaped = shapeOf(body?.trigger === undefined ? 'missing' : body.trigger, roles);
     if (!shaped.ok) return reply(400, { refused: 'bad-trigger', say: shaped.say });
@@ -256,8 +256,8 @@ export function createTriggerDoor(opts) {
         const declared = roles;
         const bad = [...checkInputRows(rows)];
         rows.forEach((r, n) => { if (Object.hasOwn(pages, r.role) && r.path !== pages[r.role]) bad.push({ field: `inputs.${n}`, say: pageAddressRefusal(r.role, pages[r.role]) }); });
-        for (const role of declared) if (!Object.hasOwn(pages, role) && !rows.some((r) => r.role === role)) bad.push({ field: 'inputs', say: `This flow needs an input named "${role}". Add it.` });
-        for (const r of rows) if (!declared.includes(r.role)) bad.push({ field: 'inputs', say: `This flow has no input named "${r.role}" (it takes: ${declared.join(', ') || 'none'}).` });
+        for (const role of declared) if (!Object.hasOwn(pages, role) && !rows.some((r) => r.role === role)) bad.push({ field: 'inputs', say: inputNeededText(role) });
+        for (const r of rows) if (!declared.includes(r.role)) bad.push({ field: 'inputs', say: inputNotTakenText(r.role, declared.join(', ') || 'none') });
         if (bad.length > 0) return reply(400, { refused: 'bad-inputs', say: `${bad[0].say} Nothing was changed.`, refusals: bad });
         scheduledInputs = declared.map((role) => ({ role, path: Object.hasOwn(pages, role) ? pages[role] : /** @type {{path: string}} */ (rows.find((r) => r.role === role)).path }));
       }

@@ -25,7 +25,9 @@ import {
   existsSync, mkdirSync, realpathSync, rmdirSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { TAIL, valuesNotSavedSay } from '../refusalwords.js';
+import {
+  TAIL, valuesNotSavedSay, FLOWS_FOLDER_MISSING, runExistsText, RUN_ALREADY_STARTING,
+} from '../refusalwords.js';
 import { fileURLToPath } from 'node:url';
 
 import { loadCatalogue } from '../catalogue.js';
@@ -69,7 +71,7 @@ export function createStarter(opts) {
     if (!c.ok) return { ok: false, say: c.red };
     const r = resolveRunDir(join(realpathSync(root), flow), runId);
     if (!r.ok) return { ok: false, say: r.red };
-    if (existsSync(r.runDir)) return { ok: false, say: `There is already a run "${runId}" of this flow. Use a new run id.` };
+    if (existsSync(r.runDir)) return { ok: false, say: runExistsText(runId) };
     return { ok: true, runDir: r.runDir };
   }
 
@@ -149,7 +151,7 @@ export function createStarter(opts) {
    * @returns {{ status: number, body: any }|null}
    */
   function canStart({ flow, runId, planRun = false }, loaded) {
-    if (startsDir() === null) return { status: 400, body: { ok: false, refused: 'root', say: 'The flows folder this panel serves does not exist.' } };
+    if (startsDir() === null) return { status: 400, body: { ok: false, refused: 'root', say: FLOWS_FOLDER_MISSING } };
     if (!planRun) {
       const flowDir = join(realpathSync(root), flow);
       if (runId === '') {
@@ -161,7 +163,7 @@ export function createStarter(opts) {
       }
     }
     const startingId = startingFor(flow, providerKeys(loaded));
-    if (startingId !== null) return { status: 409, body: { ok: false, refused: 'start-live', startId: startingId, say: 'A run of this flow is already starting. Wait for it.' } };
+    if (startingId !== null) return { status: 409, body: { ok: false, refused: 'start-live', startId: startingId, say: RUN_ALREADY_STARTING } };
     return null;
   }
 
@@ -213,7 +215,7 @@ export function createStarter(opts) {
       if (values !== null || trigger !== null || planOf !== null) {
         // the run folder holds its signed values (and a triggered start's reason) from before the first step: a claimed one already exists,
         // a typed id's is made here (exclusively: a folder that appeared meanwhile refuses)
-        try { if (claimedDir === null) mkdirSync(runDirOf()); } catch { return { status: 400, body: { ok: false, refused: 'run-id', say: `There is already a run "${runId}" of this flow. Use a new run id.` } }; }
+        try { if (claimedDir === null) mkdirSync(runDirOf()); } catch { return { status: 400, body: { ok: false, refused: 'run-id', say: runExistsText(runId) } }; }
       }
       if (planOf !== null) {
         // M6 am9: this run executes the plan another run kept: a verified copy goes into its folder BEFORE the spawn (the source is read through the same safe door)
@@ -261,10 +263,10 @@ export function createStarter(opts) {
     startContinue({ flow, runId, version }, loaded) {
       const { env } = loaded;
       const sd = startsDir();
-      if (sd === null) return { status: 400, body: { ok: false, refused: 'root', say: 'The flows folder this panel serves does not exist.' } };
+      if (sd === null) return { status: 400, body: { ok: false, refused: 'root', say: FLOWS_FOLDER_MISSING } };
       const keys = providerKeys(loaded);
       const startingId = startingFor(flow, keys);
-      if (startingId !== null) return { status: 409, body: { ok: false, refused: 'start-live', startId: startingId, say: 'A run of this flow is already starting. Wait for it.' } };
+      if (startingId !== null) return { status: 409, body: { ok: false, refused: 'start-live', startId: startingId, say: RUN_ALREADY_STARTING } };
       const id = newId();
       const dir = join(sd, id);
       mkdirSync(sd, { recursive: true, mode: 0o700 });

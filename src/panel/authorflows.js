@@ -20,7 +20,7 @@ import { endRow, readHistory, isGoodEnding } from '../books.js';
 import { canFlowRun, willNotRunSay } from '../canrun.js';
 import { loadCatalogue } from '../catalogue.js';
 import {
-  toolsListUnreadableText, TAIL, TOOLS_UNREADABLE, SHOWN_CARD_CHANGED,
+  toolsListUnreadableText, TAIL, TOOLS_UNREADABLE, SHOWN_CARD_CHANGED, FLOWS_FOLDER_MISSING, notSignedFlowText, inputNeededText, inputNotTakenText,
 } from '../refusalwords.js';
 import { ConfigError, readConfig } from '../config.js';
 import {
@@ -184,13 +184,13 @@ export function createFlowsDoor(opts) {
     const keys = providerKeys(loaded);
     const reply = (status, b) => ({ ok: /** @type {false} */ (false), reply: { status, body: { ok: false, ...b } } });
     const realRoot = realRootOrNull();
-    if (realRoot === null) return reply(400, { refused: 'root', say: 'The flows folder this panel serves does not exist.' });
+    if (realRoot === null) return reply(400, { refused: 'root', say: FLOWS_FOLDER_MISSING });
     const flow = typeof body?.flow === 'string' ? body.flow : '';
     const named = checkFlowName(flow);
     if (!named.ok) return reply(400, { refused: 'flow', refusals: [{ field: 'flow', say: named.red }] });
     const read0 = readSigned(realRoot, flow);
     if (!read0.ok) {
-    return reply(400, { refused: 'flow', refusals: [{ field: 'flow', say: `"${flow}" is not a signed flow that passes its checks, so it will not run.${changeSentence(read0.reds.map((r) => scrub(String(r), keys)))}` }], reds: plainReds(read0.reds).map((r) => scrub(String(r), keys)) });
+    return reply(400, { refused: 'flow', refusals: [{ field: 'flow', say: `${notSignedFlowText(flow, 'it will not run')}${changeSentence((read0.changed ?? []).map((r) => scrub(String(r), keys)))}` }], reds: plainReds(read0.reds).map((r) => scrub(String(r), keys)) });
     }
     // M6 am9: a reuse of a run runs THAT run's plan. A plan that is the workflow's own changes nothing; a different kept plan is read (verified) and everything below
     // (the roles, the values, the hash the second click carries) is that plan's; the start then gives the new run a verified copy of it. One that does not verify refuses.
@@ -237,10 +237,10 @@ export function createFlowsDoor(opts) {
     });
     const declared = (read.arbiter.sources ?? []).map((s) => s.role);
     for (const role of declared) {
-    if (!Object.hasOwn(pages, role) && !rows.some((r) => r.role === role)) refusals.push({ field: 'inputs', say: `This flow needs an input named "${role}". Add it.` });
+    if (!Object.hasOwn(pages, role) && !rows.some((r) => r.role === role)) refusals.push({ field: 'inputs', say: inputNeededText(role) });
     }
     rows.forEach((r, n) => {
-    if (r.role !== '' && !declared.includes(r.role)) refusals.push({ field: `inputs.${n}`, say: `This flow has no input named "${r.role}" (it takes: ${declared.join(', ') || 'none'}).` });
+    if (r.role !== '' && !declared.includes(r.role)) refusals.push({ field: `inputs.${n}`, say: inputNotTakenText(r.role, declared.join(', ') || 'none') });
     });
     const runId = typeof body?.runId === 'string' ? body.runId.trim() : '';
     if (runId !== '') {
@@ -412,7 +412,7 @@ export function createFlowsDoor(opts) {
     runAgain(flow, runId) {
       const no = (status, say, extra = {}) => ({ status, body: { ok: false, refused: 'run-again', say, ...extra } });
       const realRoot = realRootOrNull();
-      if (realRoot === null) return no(400, 'The flows folder this panel serves does not exist.');
+      if (realRoot === null) return no(400, FLOWS_FOLDER_MISSING);
       // a missing query value is refused by name, never passed on as null
       if (typeof flow !== 'string' || flow === '') return no(400, 'Say which flow to run again.');
       if (typeof runId !== 'string' || runId === '') return no(400, 'Say which run to run again.');

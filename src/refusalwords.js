@@ -712,3 +712,22 @@ export const keyNotSetText = (name) => `${name} is not set. Export it before run
 export const keyNewlineText = (name) => `${name} contains a newline. Export only the first line of the pass entry.`;
 /** @param {string} name */
 export const keySpacesText = (name) => `${name} contains spaces or control characters. Export only the first line of the pass entry.`;
+
+// item 9: the same words typed in several doors, written once (src/panel/author*.js, src/planrebuild.js)
+export const FLOWS_FOLDER_MISSING = 'The flows folder this panel serves does not exist.';
+/** @param {unknown} id */
+export const runExistsText = (id) => `There is already a run "${id}" of this flow. Use a new run id.`;
+/** @param {'starting another'|'revising'|'answering'} before */
+export const draftAlreadyRunningText = (before) => `A draft is already running. Wait for it, or abandon it, before ${before}.`;
+export const RUN_ALREADY_STARTING = 'A run of this flow is already starting. Wait for it.';
+/** @param {string} role */
+export const inputNeededText = (role) => `This flow needs an input named "${role}". Add it.`;
+/** @param {string} role @param {string} takes the input names the flow takes, joined */
+export const inputNotTakenText = (role, takes) => `This flow has no input named "${role}" (it takes: ${takes}).`;
+/** @param {string} flow @param {'it will not run'|'a run of it will not resume'|'its trigger cannot be set'} what */
+export const notSignedFlowText = (flow, what) => `"${flow}" is not a signed flow that passes its checks, so ${what}.`;
+export const CAP_NOT_ABOVE_ZERO = 'The cap must be a number above 0 (dollars per run).';
+export const STALE_QUESTION = 'That is not the question now open. Reload and answer the one shown.';
+export const CHOICE_NOT_OFFERED = `That choice is not offered for this question. ${TAIL.saved}`;
+export const DRAFT_STILL_FINISHING = 'The draft process is still finishing. Try again in a moment.';
+export const PLAN_UNREADABLE = 'This plan could not be read. Nothing was changed.';
