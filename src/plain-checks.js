@@ -62,3 +62,17 @@ export function plainPlanCheck(raw) {
   const reason = (say.endsWith(fix) ? say.slice(0, -fix.length) : say).trim().replace(/\.$/, '');
   return { say, reason, fix, raw: text };
 }
+
+/**
+ * M21 am8 item 8 (option A): the reds a person is shown under a refusal (a `> ` line under a door, a CLI print) say the plain sentence of a raw checker red that a plain rule matches.
+ * The raw text stays in exactly two places: the Audit draft row's raw lines and the Chat card's details fold. A red that no plain rule matches keeps its raw text (no fact is lost), and a red that is its own plain
+ * sentence (a rule whose `say` is null) is unchanged. The drafter's retry text is never read through this: it is told the raw reds, byte for byte.
+ * @param {ReadonlyArray<unknown>} reds @returns {string[]}
+ */
+export function plainReds(reds) {
+  return (Array.isArray(reds) ? reds : []).map((r) => {
+    const text = String(r);
+    const rule = PLAN_CHECK_RULES.find((x) => x.re.test(text));
+    return rule === undefined || rule.say === null ? text : rule.say;
+  });
+}

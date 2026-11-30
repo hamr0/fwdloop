@@ -80,6 +80,7 @@ import { createStarter } from './authorstart.js';
 import {
   childAlive, childRunning as childRunningNow, childState, providerKeys, spawnDetached, writePidFile,
 } from './spawn.js';
+import { plainReds } from '../plain-checks.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BIN = join(HERE, '..', '..', 'bin', 'fwdloop');
@@ -749,7 +750,7 @@ export function createAuthor(opts) {
       });
       if (!result.ok) {
         const keys = providerKeys(loaded);
-        return { status: 409, body: { ok: false, refused: 'sign-refused', say: 'The draft did not pass the signing checks. Nothing was signed.', reds: result.reds.map((r) => scrub(String(r), keys)) } };
+        return { status: 409, body: { ok: false, refused: 'sign-refused', say: 'The draft did not pass the signing checks. Nothing was signed.', reds: plainReds(result.reds).map((r) => scrub(String(r), keys)) } };
       }
       if (asRunOf !== undefined) runId = result.runId;
       writeFileSync(join(dir, 'signed.json'), `${JSON.stringify({

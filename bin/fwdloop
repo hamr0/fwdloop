@@ -64,6 +64,7 @@ import { ticketListsOf, isTicketNumber, TICKET_NUMBER_WORDS } from '../src/ticke
 import { flowTypeOf, isFlowType } from '../src/declaration.js';
 import { LOOK_TOOL } from '../src/ticket-draft.js';
 import { newestUnrunTicket } from '../src/ticket-next.js';
+import { plainReds } from '../src/plain-checks.js';
 
 // This CLI drives no fixed provider (M4d amendment 6). A job runs with the model recorded beside it as its DEFAULT (M4d am33: `run --model` picks any other ticked model for that run) (`model.json`, written when it was drafted:
 // the provider is the name of a key, its key is read from the env under that name and never printed); `draft` takes `--model` (+ `--provider`).
@@ -376,7 +377,7 @@ async function cmdRun(rest) {
 
   const planRunDir = (id) => { if (typeof id !== 'string') return null; const c = resolveRunDir(join(root, flowName), id); return c.ok ? c.runDir : null; }; // am9: a run that keeps its own plan reads it
   const read = readPlan({ root, name: flowName, catalogue, runDir: planRunDir(values['run-id']) });
-  if (!read.ok) fail(`flow "${flowName}": ${joinReds(read.reds)}`);
+  if (!read.ok) fail(`flow "${flowName}": ${joinReds(plainReds(read.reds))}`);
   const { declaration } = read;
 
   let parsedSources;
@@ -704,7 +705,7 @@ async function cmdResume(rest) {
 
   const planRunDir = (id) => { if (typeof id !== 'string') return null; const c = resolveRunDir(join(root, flowName), id); return c.ok ? c.runDir : null; }; // am9: a run that keeps its own plan reads it
   const read = planRunDir(runId) === null ? readPlan({ root, name: flowName, catalogue, runDir: null }) : readRunPlan({ root, name: flowName, catalogue, runDir: /** @type {string} */ (planRunDir(runId)) }); // M9 am12: the run's own saved job (a bad runId is refused by name just below)
-  if (!read.ok) fail(`flow "${flowName}": ${joinReds(read.reds)}`);
+  if (!read.ok) fail(`flow "${flowName}": ${joinReds(plainReds(read.reds))}`);
   const { declaration } = read;
 
   const runIdCheck = resolveRunDir(join(root, flowName), runId);
@@ -803,7 +804,7 @@ async function cmdContinue(rest) {
 
   const planRunDir = (id) => { if (typeof id !== 'string') return null; const c = resolveRunDir(join(root, flowName), id); return c.ok ? c.runDir : null; }; // am9: a run that keeps its own plan reads it
   const read = planRunDir(runId) === null ? readPlan({ root, name: flowName, catalogue, runDir: null }) : readRunPlan({ root, name: flowName, catalogue, runDir: /** @type {string} */ (planRunDir(runId)) }); // M9 am12: the run's own saved job (a bad runId is refused by name just below)
-  if (!read.ok) fail(`flow "${flowName}": ${joinReds(read.reds)}`);
+  if (!read.ok) fail(`flow "${flowName}": ${joinReds(plainReds(read.reds))}`);
   const { declaration } = read;
 
   const runIdCheck = resolveRunDir(join(root, flowName), runId);
@@ -1060,7 +1061,7 @@ async function cmdDraft(rest) {
   process.stdout.write(`draft dir: ${resolve(values.out)}  cost: ${cost}\n`);
   // M10 piece 3: a draft that stopped to ask what the page look raised is not red: it waits for the person's answers (the panel takes them)
   if (!result.ok && result.stop !== 'look-asks') {
-    process.stderr.write(`fwdloop: draft RED (${result.stop ?? 'scrub'}) — ${result.reds.join('; ')}\n`);
+    process.stderr.write(`fwdloop: draft RED (${result.stop ?? 'scrub'}) — ${joinReds(plainReds(result.reds))}\n`);
     process.exitCode = 1;
     return;
   }
@@ -1096,7 +1097,7 @@ async function cmdSign(rest) {
     // M6 am9: a red run's redraft of an unchanged job is signed as the plan of a new run of that workflow (--run-of <workflow>); the same TTY and typed name above
     ...(values['run-of'] ? { asRunOf: { flow: values['run-of'] } } : {}),
   });
-  if (!result.ok) fail(`sign refused — ${result.reds.join('; ')}`);
+  if (!result.ok) fail(`sign refused — ${joinReds(plainReds(result.reds))}`);
   if (result.runId) {
     process.stdout.write(`signed: ${result.runDir} as ${result.runId} of ${values['run-of']} (by ${result.signature.signedBy})\nrun it: fwdloop run ${values['run-of']} [--root <dir>] --run-id ${result.runId} --source <role>=<path> ...\n`);
     return;

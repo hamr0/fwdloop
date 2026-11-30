@@ -43,6 +43,7 @@ import { providerKeys } from './spawn.js';
 import { pageAddressesOf, pageAddressRefusal } from '../pagefetch.js';
 import { readModelRecord, writeModelRecord } from '../flowmodel.js';
 import { readRunInputs, RUN_FILE } from '../runfile.js';
+import { plainReds } from '../plain-checks.js';
 
 /** M6 amendment 1: the sentence the page shows and the sign route refuses with, for a job with a run running or waiting at its ask. @param {string} runId */
 export const editBlockedSay = (runId) => `finish or stop ${runId} first`;
@@ -189,7 +190,7 @@ export function createFlowsDoor(opts) {
     if (!named.ok) return reply(400, { refused: 'flow', refusals: [{ field: 'flow', say: named.red }] });
     const read0 = readSigned(realRoot, flow);
     if (!read0.ok) {
-    return reply(400, { refused: 'flow', refusals: [{ field: 'flow', say: `"${flow}" is not a signed flow that passes its checks, so it will not run.${changeSentence(read0.reds.map((r) => scrub(String(r), keys)))}` }], reds: read0.reds.map((r) => scrub(String(r), keys)) });
+    return reply(400, { refused: 'flow', refusals: [{ field: 'flow', say: `"${flow}" is not a signed flow that passes its checks, so it will not run.${changeSentence(read0.reds.map((r) => scrub(String(r), keys)))}` }], reds: plainReds(read0.reds).map((r) => scrub(String(r), keys)) });
     }
     // M6 am9: a reuse of a run runs THAT run's plan. A plan that is the workflow's own changes nothing; a different kept plan is read (verified) and everything below
     // (the roles, the values, the hash the second click carries) is that plan's; the start then gives the new run a verified copy of it. One that does not verify refuses.
