@@ -10737,3 +10737,153 @@ Not yet done: the real-browser walk at 1280, 390 and 320 (the am9 Done-when).
 **What counts as "same behaviour".** Same on the named axis for every input the code can meet, read from the code and, for money, shown the same on the real rows: a copy that differs only in a constant (a different file name, a different message) is "same"; a copy that differs in decimals, in unknown handling, in file mode, in cleanup, in symlink handling, in the bad-line outcome or in the time limit is "different". A heuristic hit that reads differently on inspection is listed as "not a copy" with the reason. A category whose copies cannot all be found by grep says so ("could not settle") rather than guess.
 **Bar.** Every copy listed has file:line and an explicit same/different; every category has a count; every "different" money copy has a real-data line (rows read, rows where the two spellings disagree); `git diff src/ bin/ test/` empty; no secret printed. No pass/fail verdict: the survey is the list hamr rules on in batch 7 (am6 item 4).
 **Must fail when:** a file under src/, bin/ or test/ changes; a money claim is listed without the real-data check; a copy is marked "same" without its behaviour read; a cost changes; a key or flow input is printed.
+
+## F298 RESULT (2026-11-30, $0, no provider call, nothing under src/, bin/ or test/ changed) — M21 am6 item 3: the survey of rules written twice
+**What was run.** HEAD a494db64 (F298 pre-registration on 0ea2fd35). 169 files (src/**/*.js, bin/fwdloop; the page's inline script only where a copy of a server formatter is named). Scripts: .claude/scratch/m21-survey/ (dups.mjs, dups2.mjs, fuzzy.mjs, fuzzy2.mjs, clock.mjs, writes.mjs, money.mjs, caps.mjs; gitignored). Method as pre-registered; two steps were added to it: a token-shingle similarity pass (Jaccard of 5-token runs, functions of 60 or more tokens) to catch near copies the exact hash cannot, and a TypeScript-AST pass for clock reads and `writeFileSync` calls. `git diff src/ bin/ test/` is empty. "Same" below = same on the named axis for every input the code can meet.
+
+### Counts per category
+| category | copies found | behave the same | behave differently |
+|---|---|---|---|
+| near-identical function bodies (names and literals made neutral) | 12 groups, 28 function sites | all 12 (also with literals kept) | 0 |
+| near but not identical (similarity 0.6 to 0.99) | 15 pairs (13 inside src/pickrecord.js, 1 inside flow.js, 1 across citedwords/factwords) | | see 1b |
+| .jsonl readers (hand-written parsers) | 8 + 1 line-folder | | 5 differ on the bad-line or non-object outcome, 2 on the gateway |
+| money formatters | 18 sites in 5 families | 8 (the `$0.0000` family) | 3 families |
+| safe (temp + rename) writes | 6 | 0 pair is identical | all 6 differ in temp name, mode, chmod or cleanup |
+| other `writeFileSync` sites | 49 (32 write-once `wx`, 17 in place) | | mode: 0600 on 23, default on 26 |
+| "is this path inside that folder", beyond item 10 | 3 lexical + 5 realpath-with-fallback (47 `realpathSync` calls in all) | | the fallbacks differ (4 ways) |
+| git calls and time limits | 0 git calls; 3 spawn sites (no limit, detached on purpose); 6 time limits of other kinds | | n/a |
+| duration formatters | 9 | 2 (page copy of `durationText`; `sec` in signed-diff for whole units) | 7 shapes, 2 of them share the name `waitText` |
+| clock reads | 101 direct reads (`Date.now()` 42, `new Date()` 35, `Date.now` as a value 24) | stamps and ms all read the same clock | 3 forms; 56 are not injectable |
+| records read around their owner | 13 | | 8 |
+
+### 1. Near-identical function bodies
+Exact (after renaming identifiers and literals; every group is also identical with the literals kept):
+| group | file:line | same? | note |
+|---|---|---|---|
+| `deepFreeze` x4 | src/catalogue.js:340, src/declaration.js:1264, src/signature.js:246, src/signed-text.js:461 | same | one owner would be a util; 4 copies of a 5-line recursion |
+| `recordAudit` x3 | src/runner.js:1503 (runFlow), :2763 (resumeRun), :3061 (continueRun) | same text, each closes over its own run's lists | 570 characters each; the largest copy |
+| `planRunDir` x3 | bin/fwdloop:352, :680, :779 | same | `resolveRunDir(...)` then `.runDir` or null |
+| `readSigned` x2 | src/panel/authorflows.js:173, src/panel/authortrigger.js:189 | same | with their `realRootOrNull` (authorflows.js:169, authortrigger.js:186; also same) and one anonymous 172-character body each (authorflows.js:236, authortrigger.js:258) |
+| `view` x2 | src/panel/author.js:444, src/panel/authorstart.js:115 | same | the draft-folder reader |
+| `find` x2 | src/learn.js:530, :698 | same | union-find |
+| five pairs of small callbacks in one file | src/pagerules.js:265/270, src/checkblock.js:118/320, src/auditchecks.js:71/74, src/rubricstep.js:305/326, src/panel/authorflows.js:320/326 | same shape | a repeated inline callback; not a helper copy |
+
+1b. Near but not identical (similarity 0.6 to 0.99): src/pickrecord.js `readRecordFile`:106, `readRowChoices`:116, `readShapeDropped`:126, `readSheetDropped`:136, `readColumns`:146 (five readers of one carried record, 0.69 to 0.86, differ in the field read and the entry check); `dropRed` src/citedwords.js:56 and src/factwords.js:51 (0.75; differ in the code word `word-dropped` / `rubric-fact-word-dropped` and the null check on `kept`); `checkFlowName` / `checkRunId` src/flow.js:80/:125 (0.67, two different name rules); `listLinesOf` / `cardLinesOf` src/checklistsign.js:60/:66; `answerTiming` / `askDeadlineState` src/ask.js:30/:264 (both `>` on the deadline: same on every value; one returns on-time/late, the other open/past); `sandboxedWriteTool` / `sandboxedEditTool` src/primitives.js:224/:254. Not listed as a defect: a similar shape that asks a different question.
+
+### 2. Readers of append-only .jsonl files: what each does with a bad line
+| copy | file:line | bad (torn or unparseable) line | a line that parses to a non-object (`null`, `5`) | file reach | same as the others? |
+|---|---|---|---|---|---|
+| `parseJsonl` (behind `readTriggerLedger`, `readOutcomes`, mcp-checks) | src/jsonl-append.js:35 | skipped | kept | `readTriggerLedger` and mcp-checks: raw `existsSync` + `readFileSync` (`ledgerText`, no symlink check); `readOutcomes`: through `readFileInside` | skip: same as B, D, F; raw reach: differs |
+| `readLines` (audit, history, pids, diary) | src/books.js:113 | skipped | kept | `readFileInside` | same as A, D |
+| `readAudit({strict:true})` (the money sum) | src/books.js:327 | first bad line ends the read with a red `audit.jsonl line is not valid JSON` | kept | `readFileInside` | differs on purpose (M20 am3 item 11: the sum must balance) |
+| `readSpendRows` | src/provider.js:343 | skipped | kept | `readFileInside` | same as B |
+| `readSpendTotal` | src/provider.js:324 | THROWS (unguarded `JSON.parse`) | would throw on `null` row (`spendRowCost(null)`) | `readFileInside` | differs; its only caller `assertUnderGlobalCap` (provider.js:357) has no caller in src/ or bin/ |
+| `readRuns` (runs.jsonl) | src/monthly.js:55 | skipped | dropped (object only) | raw `readFileSync` of the config home | differs on non-objects and reach |
+| `readSetup` (setup.jsonl) | src/setup.js:145 | counted in `unreadable` | counted in `unreadable` (also a row with no string `kind`) | `readFileInside` | differs (counts) |
+| `lastPlaceRead` spine events | src/placerule.js:363 (parse at :375) | the whole spine is dropped (`continue`) | would throw on `.type` (guarded by `isRec`) | `readFileInside` | differs (borrowed from bareloop v0.56.0; line pre-filtered by a substring) |
+| `readDraftSteps` (child.log step lines, not .jsonl) | src/draftspend.js:226 | skipped | dropped (`Number.isInteger(ev.no)`) | `readFileInside` | same posture |
+
+One appender: `appendRow` src/jsonl-append.js:30 (torn-line newline first); every writer goes through it (books, provider, monthly, mcp-checks, authortrigger, trigger ledgers). Count: 8 parsers; skip 5 (A, B, D, F, draft steps), stop with a red 1, throw 1, count 1, drop the whole file 1. Raw reach (no symlink check): 2 (A for flow-folder ledgers and mcp-checks, F for runs.jsonl). A row that is `null` or a number: 3 parsers keep it (A, B, D) and a caller reading `r.step` on it throws; 2 drop it.
+
+### 3. Money formatting and the real-data check
+| family | file:line | decimals | unknown handling | "at least" | same as the family? |
+|---|---|---|---|---|---|
+| four decimals | src/audit-fold.js:24 (`money`), src/draft-steps.js:30, src/authoring.js:133 (`costText`), src/panel/data.js:508-510 (`costDisplay`), src/panel/index.html:1774 (`money`), :7481 (`fmtUsd`), :7280 | 4 | `cost unknown` (a non-number) | draft-steps, costText, costDisplay, page `money`, `fmtUsd`: yes; audit-fold: never says it | same value and unknown wording; audit-fold has no "at least" |
+| four decimals, zero special | src/panel/jobgrid.js:24 (`moneyWords`) | `$0` for a complete zero, else 4 | by the caller | yes | differs on zero on purpose (F273 item 5, ruled) |
+| four decimals, dev words | src/provider.js:359 (6 and 2), src/draftspend.js:187, src/drafter.js:452 | 4 (6 in the global-cap error) | n/a | n/a | same, developer words |
+| two decimals | src/timewords.js:38 (`capText`), src/summary-words.js:29 (`money`, no unknown check: `undefined.toFixed` throws), src/monthly.js:279, :280 (rounded UP to the cent), :397, :398 (`needUsd.toFixed(2)`, rounded to nearest), src/refusalwords.js:46 | 2 | capText `unknown`; summary-words none | `monthly` `at most` | differs: the same "needs" amount rounds UP at monthly.js:280 and to nearest at :398 |
+| variable | src/refusalwords.js:55 (`usdText`, 2 to 4 decimals, trailing zeros trimmed, min 2) | 2 to 4 | callers | yes | differs from both families |
+| raw float | src/runner.js:1007 (`$${capUsd}`, `$${spent.value}`), :2548 (`$${state.spent}`, `$${auditSum.total}`) | none | none | no | differs |
+| machine lines | src/runreport.js `spentUsd=${raw}` | raw on purpose (item 9, read by tools) | | | not a display copy |
+
+Real data (read-only, counts, hamr's flows root, 107 flows, 204 run folders, 1127 audit rows, 559 spend rows, 201 history rows, 3000 runs.jsonl rows; no bad line in any file):
+- Cap shown as `$X.XX` (`capText`, data.js:1902 and :2312) against `usdText` or four decimals: of 201 history rows, 109 carry a cap that two decimals changes (84 distinct, for example 0.1811 reads `$0.18`; they are the caps a resume raised). Real difference on the Run card's Cap.
+- "Needs": of 1026 hold rows, 251 read one cent lower at monthly.js:398 (round to nearest) than at monthly.js:280 (rounded up).
+- Four decimals against `usdText`: 201 of 201 history totals give the same VALUE; `usdText` is shorter in 29 (`$0.04` against `$0.0400`). No value differs.
+- Raw float interpolation (runner.js:1007, :2548): 185 of 201 history totals, 182 of 204 audit sums and 156 `state.spent` values carry more than four decimals, so these two sentences would print a long float. 0 of 198 saved run logs hold either red: never seen live.
+- audit-fold `money` has no "at least": 0 of 1243 call rows of the Audit sit on an attempt marked incomplete (11 incomplete audit rows exist, all `usd: null`); the difference is not exercised by any real run.
+- `$0` against `$0.0000` (jobgrid): 11 complete-zero totals and 5 incomplete zeros exist; signed F273 item 5, left apart.
+- Unknown cost: 11 audit rows (`usd: null`, all incomplete) and 4 spend rows without a cost exist; every one is carried as unknown, never 0, by the readers above (spend rows through `spendRowCost`).
+
+### 4. Safe writes (file mode, temp file, rename, cleanup on failure)
+| copy | file:line | temp file | mode | chmod after | rename | temp removed on failure | same? |
+|---|---|---|---|---|---|---|---|
+| config.json | src/config.js:359-363 | `<file>.tmp-<pid>` | 0600 | yes | yes | no | |
+| learn ledger | src/learnstore.js:90-95 | `<file>.tmp-<pid>` | 0600 | yes | yes | no (folder made without 0700) | differs from config.js only on the folder mode |
+| schedule.json | src/schedule.js:84-88 | `<file>.<pid>.tmp` | 0600 | no | yes | no | |
+| draft-spend.json | src/draftspend.js:39-43 | `<file>.tmp` (fixed) | 0600 | no | yes | no | |
+| line-checks record | src/line-checks.js:49-53 | `<file>.tmp` (fixed) | default (umask) | no | yes | no | |
+| job files at sign | src/flow.js:475-483 (`writeOne`) | `.<name>.tmp-<pid>-<ms>` | default | no | yes | yes (and says so) | |
+| signed-job swap | src/flow.js:620-641 | a stage folder and a backup folder | default | no | per file | yes (puts back or says where the backup is) | a different job (swap of a whole signed set); not merged |
+Count: 6 single-file copies, 4 temp-name spellings, 3 modes (0600 with chmod, 0600 without, default), cleanup in 1. A fixed `.tmp` name with `mode` leaves a leftover temp file from a crash with its old mode (mode only applies at creation). No two of the six behave the same.
+Other `writeFileSync` sites (49), grouped by what they do: write-once with `wx` and 0600 (17: flowmodel.js:36, runfile.js:82, runvalues.js:96, keysfile.js:107, setup.js:133, needsyou.js:24, runner.js:153, authorstart.js:232, :314, panel/author.js:379-381, :665, :667, :820, :821, :920); write-once with `wx` and default mode (15: ask.js:388, :510, :579, flow.js:496-497, :630-631, :710-711, :748-751, :923, runner.js:3318); in place, 0600 (6: panel/author.js:661, :668, :756, :1043, authorstart.js:52, spawn.js:44); in place, default mode (11: authoring.js:320, :527, :530, flow.js:628, :629, :632, runner.js:432, :644, :1718, :1770 (`state.json`), :3251 (`log.json`)). `state.json` and `log.json` are written in place, not by temp and rename.
+
+### 5. "Is this path inside that folder", beyond item 10
+Item 10 owns `isInside` and `realpathOfNew` (src/inside.js). Used by item 10: authoring.js:344-350, flow.js, panel/data.js:126, panel/lock.js:29, runner.js (4 `isInside` calls). Not on it:
+| copy | file:line | method | symlinks | same question as `isInside`? |
+|---|---|---|---|---|
+| `cleanPaths` | src/panel/server.js:118-119 | lexical `startsWith(base + '/')`, bases: `path.resolve` and `realpathSync(root)` | a link target reads `<outside root>` | no: shows a path relative to root in an error text |
+| `relPath` | src/learn.js:84 | lexical `startsWith(workdir + '/')` | none | no: shows a spine path relative to the workdir |
+| draft folder check | src/authoring.js:346-349 | `path.relative` then `startsWith('.drafts' + sep)` after `realpathOfNew` | resolved | no: first segment is `.drafts` |
+| `realOrResolved` | src/runner.js:543 | `realpathSync`, else `path.resolve` (does not climb to the nearest real ancestor) | a not-yet-made folder under a linked parent reads as its typed path | partly: feeds the `isInside` refusals of `checkSendDestination` |
+| `sameRoot` `real` | src/runner.js:2353 | `realpathSync`, else the typed path | | no: are two roots the same place |
+| `realRootOrNull` x2 | src/panel/authorflows.js:169, src/panel/authortrigger.js:186 | `realpathSync`, else null | | no |
+| trigger watch | src/trigger-files.js:88, :112, :140-141, :162-171 | `realpathSync` at use time, compares with `===` | resolved | no: is this the same file or folder |
+| `join(realpathSync(root), ...)` x7 | src/panel/authorstart.js:65, :72, :86, :156, :197, :203, :207 | `realpathSync` uncaught except at :65 | | no |
+Behaviour that differs: `realOrResolved` (4 ways of falling back from a failed `realpathSync`: resolve, typed path, null, throw). For a path that does not exist yet under a linked parent, `realpathOfNew` gives the real path and `realOrResolved` gives the lexical one; it is used on the config folder (which may not exist yet) and the run folder. No instance of this was seen live (unchecked on real runs: needs a linked home).
+
+### 6. Git calls and their time limits
+0 git calls in src/, bin/ or scripts/ (`child_process` appears only to spawn the fwdloop CLI or the browser opener: src/panel/spawn.js:29, src/launcher.js:308, src/opener.js:19, none with a time limit, detached on purpose). Other time limits, one place each: provider `timeoutMs` 300000 and `deadlineMs` 240000 (src/model-step.js:57); page fetch 90000 and idle 20000 (src/pagefetch.js:33, :44); MCP start 30000 and call 120000 (src/runner.js:1262-1263), tickets look 90000 (src/trigger-tickets.js:53); launcher probe 2000 and registry 5000 (src/launcher.js:42, :49). Nothing to merge here.
+
+### 7. Duration formatting
+| copy | file:line | shape | same as another? |
+|---|---|---|---|
+| `durationText` | src/timewords.js:6 | `12.3s`, `6m23s`, unknown for a non-number | the page's `duration()` (src/panel/index.html:1828) is a copy, same on every value (signed am9 item 4: it counts in place) |
+| `waitText` | src/timewords.js:17 | `30 min`, `2 h` | same NAME as src/waitwords.js:15, different words |
+| `plainWaitText` | src/timewords.js:26 | `1h 30m` | differs |
+| `waitText` | src/waitwords.js:15 | `2h`, `30m`, `45s` (the signed wait text) | same name, other shape |
+| `sec` | src/signed-diff.js:10 | `2h`, `30m`, `N s` (no rounding) | same as waitwords `waitText` on whole seconds; differs on 1500 ms (`1.5s` against `2s`) |
+| `mmss` | src/draftspend.js:261 | `0:42` | differs (drafting time) |
+| `nextInWords` | src/summary-words.js:72 | `next in 20m` / `3h` / `3d` | differs (rounded down) |
+| `hhmm` / clock words | src/summary-words.js:27 (`hhmm`), :66 (`today 14:05`), src/panel/index.html:1826 | `14:05` | same |
+| audit call `ms` | src/audit-fold.js:30 | `1.6s` (no minutes) | differs from `durationText` above 60 s |
+Differences a person could meet: `src/audit-fold.js:30` prints `75.0s` where `durationText` prints `1m15s` (real data: the longest call row in the Audit is not checked here; unchecked). The two `waitText` functions are imported by name in different files (panel/data.js takes timewords', authorcard.js and runvalues.js take waitwords').
+
+### 8. Reading the clock
+101 direct reads in 169 files: `new Date()` (35, almost all `.toISOString()` stamps), `Date.now()` (42), `Date.now` passed as a value or default (24). Injected: 30 as a default parameter value (monthly.js x5, panel/data.js x6, runner.js `nowMs` x2, panel/author.js:126, authortrigger.js:183, scheduler.js:33, jobgrid.js:94, liveness.js:182, draftspend.js:287, needsyou.js:16, learnstore.js x4, and others); 15 sit inside a function that takes `now` but read the clock in place (runner.js:1063-1378, 2064, 2392, 2964, 3188); 56 have no injection. Five sites that judge an ask's deadline read the real clock in place while their neighbours take `now`: bin/fwdloop:542-543, src/ask.js:717, src/panel/data.js:208, :466, :2699 (`askDeadlineState(..., Date.now())`). In production every read is the same clock, so the screens and files are the same; the difference is only that a test cannot move those five. The panel and CLI "today" (local time) is one owner already (M21 am9 item 4).
+
+### 9. Records read around their owner
+| record | owner | read or written by other code on its own | same as the owner? |
+|---|---|---|---|
+| audit.jsonl, history.jsonl, pids.jsonl, diary.jsonl | src/books.js, src/diary.js | none (only name lists: liveness.js:170, bin/fwdloop:419) | yes |
+| spend.jsonl | src/provider.js | bin/fwdloop builds the path 3 times (:428, :694, :791); draftspend.js:73 reads through `readSpendRows` | yes |
+| runs.jsonl | src/monthly.js | none; raw read inside the owner | yes (raw reach) |
+| triggers.jsonl, schedule ledger, files ledger | src/panel/authortrigger.js, src/jsonl-append.js | none outside the two helpers | yes (raw reach for the ledgers) |
+| mcp-checks.jsonl | src/mcp-checks.js | none | yes |
+| setup.jsonl | src/setup.js | flow.js:532 moves it; none read | yes |
+| state.json | reader src/books.js `readRunState`; writer src/runner.js:1770 in place, renamed at :3159 | runner.js:2437 reads through the owner | split owner: reader in books.js, writer in runner.js |
+| log.json | reader `readLog` (books.js:547); writers src/runner.js:3251 and, for a draft's own log, src/authoring.js:465 and src/planrebuild.js:252 | | two different records with one name |
+| ask.json, answer.json | readers src/ask.js:303 and src/books.js:74; writers src/runner.js:1718 and src/ask.js:462 | runner.js:413 lists both by name; runner.js:2629 and :3151-3160 rename them | writers in two files |
+| halt.json | reader src/books.js:533; writer src/runner.js:3318 | | split owner |
+| run.json | src/runfile.js | src/mcp-use.js:39 `statSync(join(dir,'run.json')).mtime` beside `readRunRecord`; mcp-use.js:12 lists run folders with raw `readdirSync` (flow.js:256 `listRunIds` is the owner) | differs: raw stat and raw listing, no symlink check |
+| job files (prose.txt, declaration.json, signature.json) | src/flow.js `readFlow` | src/flow.js:355-375 `readTextFile` (lstat on the file, raw `readFileSync`, empty is a red) against src/flow.js:686-687 and :1013-1014 (`readFileInside`); src/draftfiles.js:125 | differs: two readers inside the owner, they differ on a linked ancestor folder and on empty text |
+| target.json (a draft's record) | src/authoring.js:105 | src/planrebuild.js:202, :204 (read twice, once parsed, once as text) | same file, two readers |
+| resume.lock | src/liveness.js:150 `readResumeLock` | runner.js:2309 creates it with `wx` | split owner (create in runner, holder and read in liveness) |
+| learn ledger | src/learnstore.js:74 | raw `readFileSync`, own JSON parse | owner reads raw by design (config home) |
+| frozen inputs | src/inside.js `readBytesInside` | src/runner.js:2488 and :3012 hash `readFileSync(entry.frozen)` raw, with different messages (`parked` against `halted`); runner.js:407 `hashFile` | same hash helper (item 12), two raw reads |
+| child.log tail | | src/panel/resume.js:130 raw `readFileSync(logPath)` by byte offset | differs: raw |
+Meaning-level copies (two places that fold the same record by their own rule) were not surveyed beyond the owners above; the owners that exist (`endRow`, `isGoodEnding`, `readAudit`, `isTryVerdict`) are used by every reader found.
+
+### Summary of the copies that behave differently (what hamr rules on in batch 7), with the safest candidate rule
+1. `readSpendTotal` (src/provider.js:324) throws on a bad line; every other reader skips. Rule: delete it with `assertUnderGlobalCap` (no caller in src/ or bin/); the strict audit sum stays as signed.
+2. A `.jsonl` line that parses to `null` or a number: 3 readers keep it, 2 drop it. Rule: one parse that keeps objects only.
+3. `readTriggerLedger` (flow-folder ledgers) and `readRuns` read the file raw, with no symlink check; the other books go through the gateway. Rule: flow-folder ledgers through the gateway (a linked ledger would read as no rows, as a linked book does today); config-home files stay raw, said once.
+4. Six safe writes, no two alike (temp name, mode, chmod, cleanup). Rule: one `writeAtomic(file, text, {mode})`: temp `<file>.tmp-<pid>`, chmod after write, temp removed on failure; keep each file's present mode (line-checks and job files stay default, config, ledger, schedule, draft-spend 0600), so no file changes mode.
+5. `state.json`, `log.json` and `ask.json` are written in place. Not a copy but a gap; report only unless hamr wants them atomic (a torn `state.json` already reads as a red).
+6. Money: the four-decimal family (8 sites) is one behaviour; merge to one owner. Differs: the Run card Cap in two decimals (capText) against exact `usdText`; "needs" rounds up at monthly.js:280 and to nearest at :398; audit-fold has no "at least"; runner.js:1007 and :2548 print a raw float. Rules: Cap shown exact (109 of 201 real caps change on screen, for example `$0.18` to `$0.1811`); "needs" rounded up at both (251 of 1026 real holds change by a cent on the refusal sentence); audit-fold takes "at least" from its row when the row says so (no real row changes); the two raw sentences use `usdText` (not seen live).
+7. Duration: `waitText` exists twice with different words (timewords.js:17 and waitwords.js:15) and `sec` (signed-diff.js:10) repeats waitwords on whole seconds. Rule: rename the timewords one (`reopenWaitText`), have `sec` call waitwords; no sentence changes. `audit-fold.js:30` seconds above 60 stay as they are unless hamr rules them to `durationText` (changes `75.0s` to `1m15s` on the Audit).
+8. Clock: five ask-deadline sites read the real clock in place. Rule: they take `now` from their caller (production unchanged).
+9. Paths: `realOrResolved` (runner.js:543) falls back to the lexical path where `realpathOfNew` climbs to the real ancestor. Rule: use `realpathOfNew` there (strictly more resolution; item 10's helper); the other fallbacks answer different questions and stay with their reasons.
+10. Records: `mcp-use.js` stats and lists run folders by hand; `flow.js` has two readers of the job files (`readTextFile` and `readFileInside`); `target.json` is read in two files. Rule: mcp-use takes the run's time and the folder list from the owner; the job files are read by one reader (`readTextFile` keeps its words); needs a ruling because `readTextFile` refuses a link on the file only and `readFileInside` refuses a linked ancestor too.
+11. Near-identical bodies: `deepFreeze` x4, `recordAudit` x3 (runner), `planRunDir` x3 (bin), `readSigned` + `realRootOrNull` x2 (panel), `view` x2, `find` x2. Rule: one each where the inputs are the same (all 12 groups are); `recordAudit` stays three closures unless a factory is signed.
+**Not settled.** (a) Whether a linked home or ancestor ever reaches `realOrResolved` on a real run: unchecked. (b) The longest `ms` of a real Audit call row (for the 60 s case of `audit-fold.js:30`): unchecked. (c) Meaning-level readers of the same record (two folds of one record by different rules) were not hunted beyond the owners listed. (d) The page's inline copies of server formatters were read for money and duration only. No money figure, file or screen word was changed by this survey; nothing was spent.
