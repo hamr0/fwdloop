@@ -41,7 +41,7 @@ import {
   runIdUsedText, toolNotSetUpText, inputUnreadableText, inputNotTableText, resultNotJsonText, inputMissingText, inputsChangedText, stepRedText,
   stepProviderFailedText, stepRanOutText, stepSameAgainText, stepRoundUnpricedText, stepNotDoneText, stepSaysNotDoneText, stepProducedText, stepCheckCouldNotJudgeText,
   spendBelowZeroText, deadlineBadText, STATE_UNREADABLE, NOTHING_TO_RESUME, STOP_RECORD_NO_STEP, stopRecordPastText, savedResultText, askResultText, stoppedUnderOtherJobText,
-  STOP_JOB_CHANGED, rerunExistsText, noDestinationSignedText, noStepToWriteText, writeResultText, resultSavedTwiceText,
+  STOP_JOB_CHANGED, MODEL_NO_ANSWER, rerunExistsText, noDestinationSignedText, noStepToWriteText, writeResultText, resultSavedTwiceText,
 } from './refusalwords.js';
 import {
   accessSync, closeSync, constants as fsConstants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync,
@@ -1126,7 +1126,7 @@ async function runStepTries({
       // fabricated artifact. Treated as this attempt's red (it is the
       // step's own failure to produce, not a system halt), strike-eligible
       // like any other close red.
-      const red = result?.red ?? 'model step failed with no artifact';
+      const red = result?.red ?? MODEL_NO_ANSWER;
       // The try may have cost money (a length stop: "truncated: N tokens, no tool call"). Its row carries that cost below, so the run's spend
       // - the cap check, the history total - takes it here, the same one add as the stop and transport branches (books must balance).
       if (typeof result?.costUsd === 'number') spent.value += result.costUsd;

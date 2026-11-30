@@ -12,7 +12,7 @@ import { sha256Hex } from './sha256.js';
 import { appendAudit, consumedAnswerName, readSavedAnswer } from './books.js';
 import { readFileInside, resolveInside, readdirInside } from './inside.js';
 import {
-  NO_DRAFT_WHY, DRAFT_NOT_KEPT, reopenedGapText,
+  NO_DRAFT_WHY, DRAFT_NOT_KEPT, reopenedGapText, acceptedTwiceText, askNotSavedText,
 } from './refusalwords.js';
 import { shortStamp } from './summary-words.js';
 
@@ -581,7 +581,7 @@ export function writeAskArchive({
     if (err.code === 'EEXIST') {
       return { ok: false, red: `writeAskArchive: "${archivePath}" already exists — refusing to overwrite an archived ask` };
     }
-    return { ok: false, red: `writeAskArchive: could not write ${archivePath} — ${err.message}` };
+    return { ok: false, red: askNotSavedText(err.message) };
   }
   return { ok: true };
 }
@@ -627,7 +627,7 @@ export function readAcceptedHashesByEmits(runDir) {
     try { marker = JSON.parse(markerRead.text); } catch { continue; } // eslint-disable-line no-continue
     if (marker?.decision !== 'accept' || typeof marker.artifactSha256 !== 'string' || marker.artifactSha256.length === 0) continue; // eslint-disable-line no-continue
     if (accepted.has(emits)) {
-      return { ok: false, red: `resume: more than one accepted ask (${accepted.get(emits)}, ${askId}) for step output "${emits}" — refusing to guess which hash applies` };
+      return { ok: false, red: acceptedTwiceText(accepted.get(emits), askId, emits) };
     }
     accepted.set(emits, askId);
     byEmits.set(emits, marker.artifactSha256);

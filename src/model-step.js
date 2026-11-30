@@ -39,6 +39,9 @@ import {
   makeProvider, ModelRefusal, sumMeterings, appendSpendRow, classifyModelId, priceRecord, CEILING_OUTPUT_TOKENS,
 } from './provider.js';
 import { isRec } from './isrec.js';
+import {
+  modelCutOffText, modelCutOffShortText, modelBadJsonText, modelTextOnlyText, MODEL_ROUND_UNPRICED, MODEL_USED_ALL_ROUNDS, providerFailedText, modelTimedOutText,
+} from './refusalwords.js';
 
 // F27: a provider's `chat/completions` can send HTTP 200 + headers + one byte
 // then nothing — a "zombie stream" that `timeoutMs`'s idle bound never
@@ -332,7 +335,7 @@ function cutOffRed(c) {
   const out = Number.isFinite(c.outputTokens) ? `${c.outputTokens} output tokens` : 'an output size that was not reported';
   const thinking = Number.isFinite(c.reasoningTokens) ? `${c.reasoningTokens} of them thinking` : 'thinking tokens not reported';
   const limit = Number.isFinite(c.maxTokensRequested) ? `the limit was ${c.maxTokensRequested}` : 'no limit was reported';
-  return `truncated: cut off at the output limit with no tool call — ${out}, ${thinking}; ${limit}`;
+  return modelCutOffText(out, thinking, limit);
 }
 
 function stoppedResult(cumulative, modelId, modelMatch) {
@@ -573,7 +576,7 @@ export function makeLiveModelStep({
             tokens: cumulative.tokens,
             ...toolFields(cumulative),
             spendComplete: false,
-            red: `provider-red: ${err.message}`,
+            red: providerFailedText(err.message),
             model: modelId,
             modelMatch: classifyModelId(modelId, partial.model),
           };
@@ -581,7 +584,7 @@ export function makeLiveModelStep({
         if (err?.code === 'EDEADLINE') {
           return {
             ok: false,
-            red: `wall-halt: ${err.message}`,
+            red: modelTimedOutText(err.message),
             costUsd: cumulative.costUsd,
             tokens: cumulative.tokens,
             ...toolFields(cumulative),
@@ -594,7 +597,7 @@ export function makeLiveModelStep({
         // whole new attempt if it wants one).
         return {
           ok: false,
-          red: `provider-red: ${err.message}`,
+          red: providerFailedText(err.message),
           costUsd: cumulative.costUsd,
           tokens: cumulative.tokens,
           ...toolFields(cumulative),
@@ -643,7 +646,7 @@ export function makeLiveModelStep({
         // bigger cap), never a transient fault a retry could fix.
         return {
           ok: false,
-          red: cutOffRed(result.cutOff) ?? `truncated: ${metered.tokens?.outputTokens ?? '?'} tokens, no tool call`,
+          red: cutOffRed(result.cutOff) ?? modelCutOffShortText(metered.tokens?.outputTokens ?? '?'),
           costUsd: cumulative.costUsd,
           tokens: cumulative.tokens,
           ...toolFields(cumulative),
@@ -664,10 +667,9 @@ export function makeLiveModelStep({
           if (malformed) {
             // bare-agent >=0.50 delivers the FULL `rawArguments` (verbatim, uncapped; `rawTruncated` is never set), and only when the provider was
             // built with `exposeMalformedArgs: true`. We bound what is logged and shown, with the cut said out loud. Absent -> no "; raw:" suffix.
-            const rawSuffix = malformed.rawArguments !== undefined ? `; raw: ${boundRaw(malformed.rawArguments)}` : '';
             return {
               ok: false,
-              red: `the tool call's arguments were not valid JSON twice in a row (${malformed.error})${rawSuffix}`,
+              red: modelBadJsonText(malformed.error, malformed.rawArguments !== undefined ? boundRaw(malformed.rawArguments) : undefined),
               costUsd: cumulative.costUsd,
               tokens: cumulative.tokens,
               ...toolFields(cumulative),
@@ -675,10 +677,9 @@ export function makeLiveModelStep({
               modelMatch,
             };
           }
-          const tried = freshRetry ? 'twice in a row' : 'after the forced save and the fallback were tried';
           return {
             ok: false,
-            red: `a FINISHED round (stopReason=${result.stopReason}) returned text instead of the tool ${tried}. Text: ${JSON.stringify(result.text)}`,
+            red: modelTextOnlyText(result.stopReason, freshRetry, JSON.stringify(result.text)),
             costUsd: cumulative.costUsd,
             tokens: cumulative.tokens,
             ...toolFields(cumulative),
@@ -695,7 +696,7 @@ export function makeLiveModelStep({
 
       if (cumulative.costUsd === null) {
         return {
-          ok: false, red: 'pricing-red: an unpriced round leaves this attempt\'s cost unknown', costUsd: null, model: modelId, modelMatch, tokens: cumulative.tokens, ...toolFields(cumulative),
+          ok: false, red: MODEL_ROUND_UNPRICED, costUsd: null, model: modelId, modelMatch, tokens: cumulative.tokens, ...toolFields(cumulative),
         };
       }
 
@@ -708,7 +709,7 @@ export function makeLiveModelStep({
     }
 
     return {
-      ok: false, red: 'exhausted rounds without a clean result', costUsd: cumulative.costUsd, model: modelId, tokens: cumulative.tokens, ...toolFields(cumulative),
+      ok: false, red: MODEL_USED_ALL_ROUNDS, costUsd: cumulative.costUsd, model: modelId, tokens: cumulative.tokens, ...toolFields(cumulative),
     };
   };
 }
