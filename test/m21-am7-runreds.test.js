@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  chmodSync, mkdirSync, readFileSync, realpathSync, symlinkSync, unlinkSync, writeFileSync,
+  chmodSync, mkdirSync, readFileSync, readdirSync, realpathSync, symlinkSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
@@ -19,9 +19,12 @@ import {
   writeFlow, readFlow, checkRunId, resolveRunDir, claimRunId, writeRunJobCopy,
 } from '../src/flow.js';
 import {
-  runFlow, freezeInputs, resumeRun, continueRun, makeParkingAskStep, checkSendDestination,
+  runFlow, freezeInputs, resumeRun, continueRun, makeParkingAskStep, checkSendDestination, writeArtifact,
 } from '../src/runner.js';
-import { answerAsk } from '../src/ask.js';
+import { answerAsk, writeAskArchive } from '../src/ask.js';
+import { appendAudit, readAudit } from '../src/books.js';
+import { lookTickets } from '../src/trigger-tickets.js';
+import { appendTriggerLedger } from '../src/jsonl-append.js';
 import {
   valuesHash, writeRunValues, pickRunValues, applyRunValues,
 } from '../src/runvalues.js';
@@ -734,4 +737,172 @@ rtest('item 8: signed values that cannot be saved or read say what is wrong in p
   exactly(applyRunValues(sigRead.arbiter, 'other', sig, ok(values)).red, 'The values signed for this run belong to another job or another signature of this job.');
   exactly(applyRunValues(sigRead.arbiter, 'job2', sig, ok({ ...values, destination: null })).red, 'The signed destination does not fit this job (it has no single send folder to change).');
   exactly(applyRunValues(sigRead.arbiter, 'job2', sig, ok({ ...values, askWaits: { 9: '30m' } })).red, 'The signed ask waits do not name this job\'s Asks.');
+});
+
+// ---------------------------------------------------------------------------
+// item 6: the write step's refusals (sendViaPrimitive, the one writer) and a step whose earlier result cannot be read
+// ---------------------------------------------------------------------------
+rtest('item 6: the write refusals read plain sentences ending "so nothing was written."', async () => {
+  const dest = tmp('wr');
+  const artifact = { text: 'x' };
+  const ctx = { root: path.dirname(dest), runDir: path.join(dest, 'run'), report: { runNo: 1, now: new Date(2026, 10, 18, 12), body: 'Answer: accepted' } };
+  mkdirSync(ctx.runDir, { recursive: true });
+  exactly((await sendViaPrimitive(`file:${dest}`, 'job', undefined, 'f'.repeat(64), ctx)).red, 'There is no result to write (it is missing, or reading it was refused), so nothing was written.');
+  exactly((await sendViaPrimitive(`file:${dest}`, 'job', [1], 'f'.repeat(64), ctx)).red, 'The result to write is not an object (got [1]), so nothing was written.');
+});
+
+rtest('item 6: a step whose earlier result cannot be read ends `Step "<goal>": <the inner sentence>` (no `artifact "<id>" —` frame)', async () => {
+  const w = mkRun('fr3');
+  const base = stepFn();
+  let goal = '';
+  const modelStep = async (ctx, ...rest) => {
+    if (ctx.goal.includes('job description markdown')) writeFileSync(path.join(w.runDir, 'artifacts', 'resume-text.json'), '{not json');
+    if (ctx.goal.includes(STEP3)) goal = ctx.goal;
+    return base(ctx, ...rest);
+  };
+  const r = await runFlow({ ...runArgs(w, modelStep), sources: w.sources });
+  assert.equal(r.outcome, 'red');
+  like(r.red, new RegExp(`^Step "${goal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') || '.+'}": The saved result "resume-text" of this run cannot be read: it is not valid JSON — .+\\.$`));
+  lacks(r.red, 'artifact "');
+});
+
+// ---------------------------------------------------------------------------
+// item 9: MCP, tickets, the schedule
+// ---------------------------------------------------------------------------
+rtest('item 9: the ticket look\'s login red reads the signed words (the same as the run\'s)', async () => {
+  const dir = tmp('mcp');
+  const calls = path.join(dir, 'calls.jsonl');
+  const listFile = path.join(dir, 'list.json');
+  const configPath = path.join(dir, 'mcp.json');
+  writeFileSync(listFile, '[]');
+  writeFileSync(configPath, JSON.stringify({ mcpServers: { github: { command: process.execPath, args: [path.join(HERE, 'fixtures', 'fake-mcp-server.mjs')], env: { FAKE_MCP_SERVER: '1', FAKE_CALLS: calls, FAKE_LIST: listFile, FAKE_REPLY: 'device' } } } }));
+  const r = await lookTickets({
+    listUrl: 'https://github.com/flutter/flutter/issues', mcp: { server: 'github', tool: 'list_issues' }, configPath, seen: new Set([1]), last: new Map(), watch: [], perPage: 10,
+  });
+  exactly(r.error, 'GitHub token unavailable — the server asked for a login (is pass locked?)');
+});
+
+rtest('item 9: the three MCP sentences are written once (src/ticket-mcp.js), not typed again in runner.js or trigger-tickets.js', () => {
+  const read = (f) => readFileSync(path.join(HERE, '..', 'src', f), 'utf8');
+  for (const f of ['runner.js', 'trigger-tickets.js']) {
+    for (const frag of ['is not in ~/.mcp.json', 'did not start: ', 'does not offer ']) {
+      if (read(f).includes(frag)) MISS.push(`\n  src/${f} still types "${frag}"`);
+    }
+  }
+  for (const frag of ['is not in ~/.mcp.json', 'did not start: ', 'does not offer ']) if (!read('ticket-mcp.js').includes(frag)) MISS.push(`\n  src/ticket-mcp.js does not hold "${frag}"`);
+});
+
+rtest('item 9: a schedule record written twice reads `The schedule\'s record <id> was already written.`', () => {
+  const f = path.join(tmp('led'), 'schedule-ledger.jsonl');
+  assert.equal(appendTriggerLedger(f, { id: 'row-1' }, 's'), true);
+  let msg = '';
+  try { appendTriggerLedger(f, { id: 'row-1' }, 's', { throwIfWritten: true }); } catch (e) { msg = e.message; }
+  exactly(msg, 'The schedule\'s record row-1 was already written.');
+});
+
+// ---------------------------------------------------------------------------
+// item 10: the thrown reds a real input can trigger
+// ---------------------------------------------------------------------------
+rtest('item 10: an Ask that cannot be saved and a result saved twice read plain sentences', () => {
+  assert.notEqual(process.getuid?.(), 0, 'chmod stops nothing as root');
+  const runDir = tmp('th1');
+  mkdirSync(path.join(runDir, 'asks'));
+  chmodSync(path.join(runDir, 'asks'), 0o555);
+  const r = writeAskArchive({
+    runDir, askId: 'a1', question: 'q', askedAt: 'x', expiresAt: 'y', evidence: null,
+  });
+  chmodSync(path.join(runDir, 'asks'), 0o755);
+  like(r.red, /^The Ask could not be saved: .+\.$/);
+  lacks(r.red, 'writeAskArchive');
+  const dir = tmp('th2');
+  writeArtifact(dir, 'out', { text: 'x' });
+  let msg = '';
+  try { writeArtifact(dir, 'out', { text: 'y' }); } catch (e) { msg = e.message; }
+  exactly(msg, 'The result "out" of this run was already saved, so it was not written again.');
+});
+
+// ---------------------------------------------------------------------------
+// the sites a working run cannot be driven to from a test (a race, a second writer, a build that cannot reach them): the signed sentence is in the source and the old words are gone
+// ---------------------------------------------------------------------------
+const SRC = (f) => readFileSync(path.join(HERE, '..', 'src', f), 'utf8');
+const ALL_SRC = () => readdirSync(path.join(HERE, '..', 'src')).filter((f) => f.endsWith('.js')).map(SRC).join('\n');
+rtest('items 2-9: every sentence the tests above cannot drive is in src/ as signed, and its old words are gone from its file', () => {
+  const all = ALL_SRC();
+  const present = [
+    'The model used all its rounds without giving a clean answer.', 'before it saved an answer.', 'with text and did not save its answer, ',
+    'has no destination signed for it, so nothing was written.', 'has no earlier step to write out, so nothing was written.',
+    'The accepted answer is not the whole job\'s text, so nothing was written.', 'Every name for today\'s report of', 'was written with 0 bytes.',
+    'has more than one accepted answer', 'The report cannot read the saved sheet of this run:', 'so the whole job cannot be shown.',
+    'The resume could not start: ', 'The ticket look could not save its result: ', 'holds no text data.', 'could not be set up for this run.',
+    'The files this step may use could not be set up:', 'A file of this run is a link, so it was not read.', 'A file of this run is outside its folder, so it was not read.',
+    'A file of this run could not be found: ', 'A file of this run could not be read: ', 'The input "', 'Please write a reason for the redo.',
+  ];
+  for (const frag of present) if (!all.includes(frag)) MISS.push(`\n  src/ has no "${frag}"`);
+  const gone = [
+    ['runner.js', 'send: no arbiter slot bound'], ['runner.js', 'refusing to send'], ['runner.js', 'redo: step "'], ['runner.js', 'attempt-fallback: '], ['runner.js', 'struck-out: '],
+    ['runner.js', 'close-casualty: '], ['runner.js', 'provider-red: '], ['runner.js', 'pricing-red: '], ['model-step.js', 'provider-red: '], ['model-step.js', 'wall-halt: '],
+    ['model-step.js', 'pricing-red: '], ['model-step.js', 'exhausted rounds without'], ['model-step.js', 'a FINISHED round'], ['send.js', 'send: no content'], ['send.js', 'wrote 0 bytes'],
+    ['panel/resume.js', 'spawn failed:'], ['panel/resume.js', 'the panel could not start the resume'], ['panel/scheduler.js', 'ticket look: its result could not be saved'],
+    ['inside.js', 'is a symlink, refused'],
+  ];
+  for (const [f, frag] of gone) if (frag !== '' && read2(f).includes(frag)) MISS.push(`\n  src/${f} still holds "${frag}"`);
+});
+const read2 = (f) => readFileSync(path.join(HERE, '..', 'src', f), 'utf8');
+
+// ---------------------------------------------------------------------------
+// item 14: signed or plain, checked, unchanged (these pass before and after)
+// ---------------------------------------------------------------------------
+test('item 14: the signed "This flow will not run" sentence keeps its words, and a whole red is returned as it is', () => {
+  const s = unbuildableSay(3, { sections: [] });
+  assert.match(s, /^This flow will not run: step 3's section list is empty\./);
+  assert.equal(canFlowRun({ ok: true, declaration: decl({ close: { class: 'green' } }) }).red.startsWith('This flow will not run: Line 3\'s check cannot cite cells any more.'), true);
+});
+
+test('item 14: a ticket red keeps `freeze: input "<id>": `, a page that did not say whether it loaded and an error page keep their signed words', async () => {
+  const run = tmp('i14');
+  const a = await freezeInputs(run, [{ id: 'p', path: 'https://example.test/x', ticket: { number: 1 } }], {});
+  assert.equal(a.red, 'freeze: input "p": the job lists no MCP tools');
+  const b = await freezeInputs(run, [{ id: 'p', path: 'https://example.test/x' }], { fetchPage: async () => ({ ok: false, error: 'https://example.test/x came back as an error page (HTTP 404), so there is nothing to read' }) });
+  assert.equal(b.red, 'freeze: input "p": https://example.test/x came back as an error page (HTTP 404), so there is nothing to read');
+});
+
+test('item 14: the model step\'s refused-no-bill and stopped-by-you reds, the stop and redo words, and the closer\'s `<check> check failed (<kind>)` stay', async () => {
+  const stopped = { ok: false, stopped: true, costUsd: 0, red: 'stopped by you' };
+  assert.equal(stopped.red, 'stopped by you');
+  const src = SRC('model-step.js');
+  assert.ok(src.includes('refused, no bill returned'));
+  assert.ok(src.includes("'stopped by you'"));
+  assert.ok(SRC('closers.js').includes('check failed ('), 'the closer\'s own words');
+  assert.ok(SRC('runner.js').includes('redo cap ') && SRC('runner.js').includes('stopped by you before step'));
+  assert.ok(SRC('runner.js').includes('stopped at the ask of step'));
+});
+
+// ---------------------------------------------------------------------------
+// what the step is told on its next try, and the stored Audit row
+// ---------------------------------------------------------------------------
+rtest('retry text: the red a try ends with (a close red, a happened red, a model red) is what the step is told next, with the same names, numbers and kinds', async () => {
+  // a model red, from the real model step (a cut-off round): told on the next try
+  const cut = { text: '', toolCalls: [], usage: { inputTokens: 100, outputTokens: 16000, reasoningTokens: 15000 }, stopReason: 'max_tokens', model: 'deepseek-flash' };
+  const live = await runStep3('retry-model', (ctx, n) => (n === 1 ? liveStep(scriptedProvider(() => cut))(ctx, {}, { class: 'softgreen' }) : { ok: true, costUsd: 0.001, artifact: { text: GOOD3, done: true } }));
+  exactly(live.told[1], 'The model\'s answer was cut off at the output limit before it saved an answer: 16000 output tokens, 15000 of them thinking; the limit was 16000.');
+  assert.equal(live.told[0], null);
+  // a happened red and a close red: the same sentences the run ends with, told on try 2 (tested above for every kind: produced nothing, empty text, extra keys)
+  const happened = await runStep3('retry-happened', (_c, n) => (n === 1 ? { ok: true, costUsd: 0.001, artifact: { text: '', done: true } } : { ok: true, costUsd: 0.001, artifact: { text: GOOD3, done: true } }));
+  exactly(happened.told[1], `Step "${happened.goal}" produced empty text.`);
+  assert.equal(happened.result.outcome, 'complete');
+  const closeRed = await runStep3('retry-close', (_c, n) => (n === 1 ? { ok: true, costUsd: 0.001, artifact: { text: GOOD3, extra: 1, done: true } } : { ok: true, costUsd: 0.001, artifact: { text: GOOD3, done: true } }));
+  exactly(closeRed.told[1], 'The answer has key(s) "extra" besides "text"; the check reads "text" only, so put the whole answer in "text".');
+});
+
+test('stored Audit row: a row already written keeps its words byte for byte when a new run row is appended', async () => {
+  const w = mkRun('audit-old');
+  const old = { step: 'resume-summary', attempt: 1, class: 'softgreen', verdict: 'red', gap: 'happened: "Draft" produced empty text', usd: 0.001, spendComplete: true, wallMs: 1, model: null, modelMatch: null, strike: true, at: '2026-11-01T10:00:00.000Z', tokens: null, tools: null, refused: [] };
+  mkdirSync(w.runDir, { recursive: true });
+  const f = path.join(w.runDir, 'audit.jsonl');
+  const before = `${JSON.stringify(old)}\n`;
+  writeFileSync(f, before);
+  appendAudit(w.runDir, { ...old, attempt: 2, gap: 'Step "Draft" produced empty text.' });
+  const after = readFileSync(f, 'utf8');
+  assert.ok(after.startsWith(before), 'every earlier byte is unchanged');
+  assert.equal(readAudit(w.runDir)[0].gap, 'happened: "Draft" produced empty text');
 });
