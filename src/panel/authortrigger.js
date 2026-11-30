@@ -332,7 +332,7 @@ export function createTriggerDoor(opts) {
     }
     // the Run door's own `canFlowRun` (a retired check form, an unwired verb), on the plan this fire runs, in the Run door's own sentence: refused at $0, nothing started
     const can = canFlowRun(read);
-    if (!can.ok) return ({ outcome: 'refused', why: willNotRunSay(flow, String(can.red)) });
+    if (!can.ok) return ({ outcome: 'refused', why: willNotRunSay(flow, String(can.red), can.whole) });
     const claim = monthlyClaim(read.arbiter.capUsd);   // the same check the Run door decides on
     if (claim && 'problem' in claim) return ({ outcome: 'refused', why: monthlyUnreadableText(claim.problem) });
     if (claim && !claim.ok) return ({ outcome: 'monthly-exhausted', leftUsd: claim.room.leftUsd, needUsd: claim.room.needUsd, atLeast: claim.room.atLeast === true });

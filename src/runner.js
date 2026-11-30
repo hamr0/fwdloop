@@ -38,6 +38,7 @@
 import { shortStamp } from './summary-words.js';
 import {
   SPEND_RECORD_UNREADABLE, capAboveSpentText, askRefusalText, stoppedAtAskText, stopAskedGapText, STOP_NOT_HONOURED_GAP,
+  runIdUsedText, toolNotSetUpText, inputUnreadableText, inputNotTableText,
 } from './refusalwords.js';
 import {
   accessSync, closeSync, constants as fsConstants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync,
@@ -405,7 +406,7 @@ function hashFile(path) {
 export function checkFreshRunDir(runDir) {
   for (const file of ['ask.json', 'answer.json']) {
     if (existsSync(join(runDir, file))) {
-      return { ok: false, red: `preflight: run dir ${runDir} already holds ${file} from an earlier run — use a new runId` };
+      return { ok: false, red: runIdUsedText(basename(runDir), file) };
     }
   }
   return { ok: true };
@@ -467,7 +468,7 @@ export async function freezeInputs(runDir, sources, { fetchPage, tableRoles = []
       continue;
     }
     if (!existsSync(sourcePath)) {
-      return { ok: false, red: `freeze: input "${id}" is unreadable at ${sourcePath}` };
+      return { ok: false, red: inputUnreadableText(id, sourcePath) };
     }
     const frozenPath = join(inputsDir, `${id}${extname(sourcePath)}`);
     copyFileSync(sourcePath, frozenPath);
@@ -479,7 +480,7 @@ export async function freezeInputs(runDir, sources, { fetchPage, tableRoles = []
     };
     if (tableRoles.includes(id)) {
       const tsha = isCellsPath(frozenPath) ? tableShaOfFrozen(runDir, basename(frozenPath)) : null;
-      if (tsha === null) return { ok: false, red: `freeze: input "${id}" cannot be read as a table (a row with more or fewer cells than the header, or a repeated column name); fix the sheet` };
+      if (tsha === null) return { ok: false, red: inputNotTableText(id) };
       entry.tableSha = tsha;
     }
     manifest.push(entry);
@@ -1288,7 +1289,7 @@ export async function runStepRalph({ mcpServer = null, ...opts }) {
       const real = bridge.tools.find((/** @type {any} */ t) => t.name === name);
       const gated = opts.primitivesMap?.[name];
       if (!real) return refuse(`${mcpServer} does not offer ${tool}`);
-      if (!gated?.gatedCall) return refuse(`${name} has no gate in this run's tools (the run's primitives were not built with the job's mcp)`);
+      if (!gated?.gatedCall) return refuse(toolNotSetUpText(tool, mcpServer));
       mcpGranted[name] = { name, description: real.description, parameters: real.parameters, gateSeen: gated.gateSeen, execute: (/** @type {any} */ args) => gated.gatedCall(args, real.execute) };
     }
     return await runStepTries({ ...opts, mcpGranted });

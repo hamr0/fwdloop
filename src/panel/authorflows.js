@@ -206,7 +206,7 @@ export function createFlowsDoor(opts) {
     const can = canFlowRun(read);   // amendment 21 item 1: a flow the list shows refused is refused here too, in the same sentence
     if (!can.ok) {
       const red = scrub(String(can.red), keys);
-      return reply(409, { refused: 'flow', say: willNotRunSay(flow, red), refusals: [{ field: 'flow', say: willNotRunSay(flow, red) }] });
+      return reply(409, { refused: 'flow', say: willNotRunSay(flow, red, can.whole), refusals: [{ field: 'flow', say: willNotRunSay(flow, red, can.whole) }] });
     }
     // M4d amendment 7b: a flow with no recorded model takes the one picked in Chat (checked now, at the click) and records it.
     // M6 am5/am6: a flow WITH a record keeps it unless the body names a different model: that is this run's own model (a run field, Sign & run).
@@ -421,7 +421,7 @@ export function createFlowsDoor(opts) {
       const can = canFlowRun(readRaw);
       if (!can.ok) {
         const red = scrub(String(can.red), providerKeys(loadEnv()));
-        return no(409, willNotRunSay(flow, red), { red });
+        return no(409, willNotRunSay(flow, red, can.whole), { red });
       }
       const read = /** @type {Extract<typeof readRaw, { ok: true }>} */ (readRaw); // canFlowRun refuses every failed read above
       const roles = (read.arbiter.sources ?? []).map((s) => s.role);

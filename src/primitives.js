@@ -34,6 +34,7 @@ import { parseCsv } from './csv.js';
 import { makeCtxTools } from './ctx-tools.js';
 import { diaryPaths } from './diary.js';
 import { decodeInputBytes, readdirInside } from './inside.js';
+import { fileScopeBadText, verbUnknownText, verbCannotRunText } from './refusalwords.js';
 
 // bare-agent >=0.47.0: `noFollowSymlinks: true` makes shell_read/write/edit/
 // grep throw `err.code === 'ELOOP'` when the path's FINAL component is a
@@ -370,7 +371,7 @@ export function resolvePrimitives(catalogue, grantedVerbs, ctx) {
       ...(mcp ? { tools: { allowlist: [...(grantedVerbs ?? []), ...mcp.tools.map((t) => mcpToolName(mcp.server, t))] } } : {}),
     });
   } catch (err) {
-    return { tools: {}, reds: [`primitives: bareguard refused the step's file scope — ${err.message}`] };
+    return { tools: {}, reds: [fileScopeBadText(err.message)] };
   }
 
   // M4d am29 item 1: how many times the gate was asked, so a tool call's diary row can say `allow`, the deny and its rule,
@@ -396,12 +397,12 @@ export function resolvePrimitives(catalogue, grantedVerbs, ctx) {
   for (const verb of grantedVerbs ?? []) {
     const entry = primitiveFor(catalogue, verb);
     if (!entry) {
-      reds.push(`primitives: verb "${verb}" is not in the catalogue`);
+      reds.push(verbUnknownText(verb));
       // eslint-disable-next-line no-continue
       continue;
     }
     if (!WIRED_VERBS.has(verb)) {
-      reds.push(`primitives: verb "${verb}" is in the catalogue but has no M2 implementation yet`);
+      reds.push(verbCannotRunText(verb));
       // eslint-disable-next-line no-continue
       continue;
     }
@@ -433,7 +434,7 @@ export function resolvePrimitives(catalogue, grantedVerbs, ctx) {
         break;
       default:
         if (CTX_VERBS.includes(verb)) tools[verb] = ctxTool(verb);
-        else reds.push(`primitives: verb "${verb}" is in the catalogue but has no M2 implementation yet`);
+        else reds.push(verbCannotRunText(verb));
     }
   }
 

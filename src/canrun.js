@@ -4,6 +4,7 @@
 import { WIRED_VERBS } from './primitives.js';
 import { buildSoftgreenRubric } from './closers.js';
 import { flowTypeOf } from './declaration.js';
+import { verbCannotRunText, toolNotListedText, noToolUsedText } from './refusalwords.js';
 
 /**
  * The first step granting a verb that has no wired implementation, or null. (A verb absent from the catalogue entirely is caught earlier,
@@ -20,9 +21,9 @@ export function findUnwiredVerbStep(declaration) {
   return null;
 }
 
-/** The preflight refusal sentence for an unwired verb, in the words the run's own preflight uses. @param {{step: {emits: string, fromLine: number}, verb: string}} found */
+/** The refusal sentence for an unwired verb, in the words the run's own preflight uses. @param {{step: {emits: string, fromLine: number}, verb: string}} found */
 export function unwiredRed(found) {
-  return `preflight: step "${found.step.emits}" (line ${found.step.fromLine}) grants verb "${found.verb}", which has no wired implementation`;
+  return verbCannotRunText(found.verb, found.step.fromLine);
 }
 
 /**
@@ -37,10 +38,10 @@ export function findMcpPlanRed(declaration) {
   const listed = new Set(Array.isArray(declaration.mcp.tools) ? declaration.mcp.tools : []);
   for (const step of declaration.steps) {
     const stray = (step.mcpTools ?? []).find((/** @type {string} */ t) => !listed.has(t));
-    if (stray !== undefined) return `preflight: step "${step.emits}" (line ${step.fromLine}) grants tool "${stray}", which the job does not list for server "${server}"`;
+    if (stray !== undefined) return toolNotListedText(step.fromLine, stray, server);
   }
   if (flowTypeOf(declaration) === 'mcp' && !declaration.steps.some((/** @type {any} */ s) => (s.mcpTools ?? []).length > 0)) {
-    return `preflight: MCP job (server "${server}") has no step that calls one of its tools`;
+    return noToolUsedText(server);
   }
   return null;
 }
@@ -115,7 +116,7 @@ export function unbuildableRed(found) {
 /**
  * Can this flow run? `read` is `readFlow`'s result (a failed read — signature, tampering, missing files — is a refusal with its own reds).
  * @param {any} read
- * @returns {{ok: true} | {ok: false, red: string, detail?: string}} `detail` is the raw reason, for the record, never the sentence
+ * @returns {{ok: true} | {ok: false, red: string, detail?: string, whole?: true}} `detail` is the raw reason, for the record, never the sentence; `whole` = `red` is already a whole sentence (M4e am23's: `willNotRunSay` does not frame it)
  */
 export function canFlowRun(read) {
   if (!read || read.ok !== true) return { ok: false, red: String(read?.reds?.[0] ?? 'the flow does not read') };
@@ -124,12 +125,12 @@ export function canFlowRun(read) {
   const mcpRed = findMcpPlanRed(read.declaration);
   if (mcpRed) return { ok: false, red: mcpRed };
   const unbuildable = findUnbuildableCheckStep(read.declaration);
-  if (unbuildable) return { ok: false, red: unbuildableRed(unbuildable), detail: unbuildable.why };
+  if (unbuildable) return { ok: false, red: unbuildableRed(unbuildable), detail: unbuildable.why, whole: true };
   return { ok: true };
 }
 
-/** The one sentence for a signed flow that will not run: the panel's run door (the POST /api/author/run 409) and Run again say the same words. The Signed list no longer shows a refused flow. @param {string} flow @param {string} red */
-export function willNotRunSay(flow, red) {
-  if (red.startsWith('This flow will not run:')) return red; // amendment 23: already a whole sentence
+/** The one sentence for a signed flow that will not run: the panel's run door (the POST /api/author/run 409) and Run again say the same words. The Signed list no longer shows a refused flow. @param {string} flow @param {string} red @param {boolean} [whole] `canFlowRun`'s typed `whole`: the red is already a whole sentence (amendment 23), never decided by its words */
+export function willNotRunSay(flow, red, whole = false) {
+  if (whole) return red;
   return `"${flow}" will not run: ${red}`;
 }

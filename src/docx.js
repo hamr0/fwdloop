@@ -47,12 +47,12 @@ function findEocd(buf) {
 
 function findEntry(buf) {
   const eocd = findEocd(buf);
-  if (eocd === -1) return { red: 'no End Of Central Directory record (0x06054b50) found' };
+  if (eocd === -1) return { red: 'no End Of Central Directory record (0x06054b50) found', fault: { code: 'not-zip' } };
   const total = buf.readUInt16LE(eocd + 10);
   let off = buf.readUInt32LE(eocd + 16);
   for (let i = 0; i < total; i += 1) {
     if (off + 46 > buf.length || buf.readUInt32LE(off) !== CDIR_SIG) {
-      return { red: `central directory entry ${i} missing signature (0x02014b50)` };
+      return { red: `central directory entry ${i} missing signature (0x02014b50)`, fault: { code: 'not-zip' } };
     }
     const method = buf.readUInt16LE(off + 10);
     const crc = buf.readUInt32LE(off + 16);
@@ -68,7 +68,7 @@ function findEntry(buf) {
     };
     off += 46 + nameLen + extraLen + commentLen;
   }
-  return { red: `${TARGET} not found in zip central directory` };
+  return { red: `${TARGET} not found in zip central directory`, fault: { code: 'no-part', name: TARGET } };
 }
 
 function readEntryBytes(buf, entry) {
@@ -76,15 +76,15 @@ function readEntryBytes(buf, entry) {
     localOffset, method, compSize, uncompSize, crc,
   } = entry;
   if (uncompSize > DOCX_MAX_UNCOMPRESSED_BYTES) {
-    return { red: `entry too large: declared ${uncompSize} bytes exceeds cap ${DOCX_MAX_UNCOMPRESSED_BYTES}` };
+    return { red: `entry too large: declared ${uncompSize} bytes exceeds cap ${DOCX_MAX_UNCOMPRESSED_BYTES}`, fault: { code: 'too-large', bytes: uncompSize, limit: DOCX_MAX_UNCOMPRESSED_BYTES } };
   }
   if (localOffset + 30 > buf.length || buf.readUInt32LE(localOffset) !== LOCAL_SIG) {
-    return { red: `local file header missing signature (0x04034b50) at offset ${localOffset}` };
+    return { red: `local file header missing signature (0x04034b50) at offset ${localOffset}`, fault: { code: 'not-zip' } };
   }
   const nameLen = buf.readUInt16LE(localOffset + 26);
   const extraLen = buf.readUInt16LE(localOffset + 28);
   const dataStart = localOffset + 30 + nameLen + extraLen;
-  if (dataStart + compSize > buf.length) return { red: 'compressed data runs past end of file (truncated)' };
+  if (dataStart + compSize > buf.length) return { red: 'compressed data runs past end of file (truncated)', fault: { code: 'truncated' } };
   const raw = buf.subarray(dataStart, dataStart + compSize);
   let data;
   if (method === 0) data = Buffer.from(raw);
@@ -93,13 +93,13 @@ function readEntryBytes(buf, entry) {
       data = inflateRawSync(raw, { maxOutputLength: DOCX_MAX_UNCOMPRESSED_BYTES });
     } catch (e) {
       if (e instanceof RangeError) {
-        return { red: `inflate exceeded cap ${DOCX_MAX_UNCOMPRESSED_BYTES} bytes` };
+        return { red: `inflate exceeded cap ${DOCX_MAX_UNCOMPRESSED_BYTES} bytes`, fault: { code: 'over-limit', limit: DOCX_MAX_UNCOMPRESSED_BYTES } };
       }
-      return { red: `inflate failed: ${e.message}` };
+      return { red: `inflate failed: ${e.message}`, fault: { code: 'unpack', message: e.message } };
     }
-  } else return { red: `unsupported compression method ${method} (only 0=stored, 8=deflate)` };
-  if (data.length !== uncompSize) return { red: `size mismatch: expected ${uncompSize} bytes, got ${data.length}` };
-  if (crc32(data) !== crc) return { red: 'CRC-32 mismatch: decompressed data does not match stored checksum' };
+  } else return { red: `unsupported compression method ${method} (only 0=stored, 8=deflate)`, fault: { code: 'method', method } };
+  if (data.length !== uncompSize) return { red: `size mismatch: expected ${uncompSize} bytes, got ${data.length}`, fault: { code: 'size', expected: uncompSize, got: data.length } };
+  if (crc32(data) !== crc) return { red: 'CRC-32 mismatch: decompressed data does not match stored checksum', fault: { code: 'crc' } };
   return { data };
 }
 
@@ -131,18 +131,18 @@ function extractText(xml) {
 
 /** One reader for word/document.xml: the file, the zip entry, the bounded inflate.
  *  `sha256` is of the file's bytes, taken from the SAME read the text comes from (so a text and its hash can never be of two different files).
- *  @param {string} path @returns {{ok:true,xml:string,sha256:string}|{ok:false,red:string}} */
+ *  @param {string} path @returns {{ok:true,xml:string,sha256:string}|{ok:false,red:string,fault:{code:string,message?:string,name?:string,method?:number,expected?:number,got?:number,bytes?:number,limit?:number}}} */
 function loadDocumentXml(path) {
   let buf;
   try {
     buf = readFileSync(path);
   } catch (e) {
-    return { ok: false, red: `cannot read file: ${e.message}` };
+    return { ok: false, red: `cannot read file: ${e.message}`, fault: { code: 'read', message: e.message } };
   }
   const entry = findEntry(buf);
-  if (entry.red) return { ok: false, red: entry.red };
+  if (entry.red) return { ok: false, red: entry.red, fault: entry.fault };
   const read = readEntryBytes(buf, entry);
-  if (read.red || !read.data) return { ok: false, red: read.red ?? 'no data decoded' };
+  if (read.red || !read.data) return { ok: false, red: read.red ?? 'no data decoded', fault: read.fault ?? { code: 'no-data' } };
   return { ok: true, xml: read.data.toString('utf8'), sha256: sha256Hex(buf) };
 }
 
@@ -157,7 +157,7 @@ export function readDocxText(path) {
 /**
  * M10 piece 5 (item 2, "a quote in a doc"): the text of a .docx AND the sha256 of its bytes from one read, so a cited check can prove the run's own frozen copy is
  * the file that was frozen. Same text as {@link readDocxText} (what it throws away is declared at the top of this file).
- * @param {string} path @returns {{ok:true,text:string,paragraphs:number,sha256:string}|{ok:false,red:string}}
+ * @param {string} path @returns {{ok:true,text:string,paragraphs:number,sha256:string}|{ok:false,red:string,fault:{code:string,message?:string,name?:string,method?:number,expected?:number,got?:number,bytes?:number,limit?:number}}}
  */
 export function readDocxSource(path) {
   const doc = loadDocumentXml(path);

@@ -31,6 +31,7 @@ import {
 import { freezeAndRecord } from './freeze-fixture.mjs';
 import { makeDocx } from './fixtures/docx-make.mjs';
 import { readRunSource } from '../src/cited-source.js';
+import { readRunInputs } from '../src/runfile.js';
 import { readRunSheets, closeSheet } from '../src/sheetrun.js';
 import {
   closeCited, closeItemShape, closeSoftgreen, closeNumbers, closeByClass,
@@ -224,7 +225,8 @@ rtest('item 3: a record of the inputs that cannot be read says which defect, in 
   says(nv, 'This run\'s record of its inputs cannot be read: it is not valid JSON — ');
   if (/run\.json/.test(nv)) MISS.push(`\n  the run file's name is still in the sentence: ${nv}`);
   says(readRunSource(bad('[1]'), 'x').red, 'This run\'s record of its inputs cannot be read: it is not a JSON object.');
-  says(readRunSource(bad('{}'), 'x').red, 'This run\'s record of its inputs cannot be read: it has no inputs.');
+  says(readRunInputs(bad('{}')).red, 'This run\'s record of its inputs cannot be read: it has no inputs.');
+  exactly(readRunSource(bad('{}'), 'x').red, 'The input "x" cannot be read: this run saved no inputs.');
   says(readRunSource(bad('{"inputs": 3}'), 'x').red, 'This run\'s record of its inputs cannot be read: its inputs are not a list.');
   says(readRunSheets(bad('{"inputs": 3}'), [{ table: 't' }]).red, 'This run\'s record of its inputs cannot be read: its inputs are not a list.');
 });

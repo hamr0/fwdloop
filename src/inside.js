@@ -1,6 +1,9 @@
 // M20 am3b item 2 (loop map): the ONE gateway every book reader routes through, moved verbatim out of src/flow.js so the readers it serves (placerule, runfile, sheetrun) need not import the flow file.
 import { lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
+import {
+  FILE_IS_LINK, FILE_OUTSIDE, fileNotFoundText, fileNotReadText,
+} from './refusalwords.js';
 
 /** The ONE "is this path inside that folder": equal to it, or under it. Both paths are absolute and already resolved the way the caller needs (lexical or real). @param {string} child @param {string} base */
 export function isInside(child, base) {
@@ -53,7 +56,7 @@ export function resolveInside(baseDir, relPath, fast = false) {
     return { ok: false, missing: true };
   }
   if (stat.isSymbolicLink()) {
-    return { ok: false, missing: false, red: `"${relPath}" is a symlink, refused` };
+    return { ok: false, missing: false, red: FILE_IS_LINK };
   }
   if (fast) return { ok: true, full, stat };
   let realBase;
@@ -62,10 +65,10 @@ export function resolveInside(baseDir, relPath, fast = false) {
     realBase = realpathSync(baseDir);
     realFull = realpathSync(full);
   } catch (err) {
-    return { ok: false, missing: false, red: `could not resolve "${relPath}" — ${err.message}` };
+    return { ok: false, missing: false, red: fileNotFoundText(err.message) };
   }
   if (!isInside(realFull, realBase)) {
-    return { ok: false, missing: false, red: `"${relPath}" resolves outside its directory — refused` };
+    return { ok: false, missing: false, red: FILE_OUTSIDE };
   }
   return { ok: true, full, stat };
 }
@@ -95,7 +98,7 @@ export function readBytesInside(baseDir, relPath) {
   try {
     return { ok: true, bytes: readFileSync(resolved.full) };
   } catch (err) {
-    return { ok: false, missing: false, red: `could not read "${relPath}" — ${err.message}` };
+    return { ok: false, missing: false, red: fileNotReadText(err.message) };
   }
 }
 
