@@ -675,7 +675,7 @@ describe('deriveAuditAtWhy (hamr review 2026-09-27 item d: the Time column)', ()
   });
 
   test('a pre-M4a-2 row (no "at" key at all) carries the fixed "not recorded" why', () => {
-    assert.match(deriveAuditAtWhy({ model: 'deepseek-flash', usd: 0.0026 }), /not recorded \(before M4a-2\)/);
+    assert.equal(deriveAuditAtWhy({ model: 'deepseek-flash', usd: 0.0026 }), 'not recorded');
   });
 
   test('PROOF (this can fail): reverting to `row.at ?? null` (no hasOwnProperty check) would return null instead of the why string above', () => {
@@ -777,7 +777,7 @@ describe('listRuns', () => {
     const died = rows.find((r) => r.flow === FLOW && r.runId === 'run-died');
     assert.equal(died.at, null);
     assert.equal(died.askedAt, null);
-    assert.match(died.atWhy, /no history row/);
+    assert.equal(died.atWhy, 'no ending recorded yet (parked or died before one was written)');
   });
 });
 
@@ -867,7 +867,7 @@ describe('getRunDetail', () => {
       root: ROOT, flow: FLOW, runId: 'run-died', catalogue: CATALOGUE,
     });
     assert.equal(died.wallMs, null);
-    assert.match(died.wallMsWhy, /no history row/);
+    assert.equal(died.wallMsWhy, 'no ending recorded yet (parked or died before it finished)');
   });
 
   test('M4a piece 3 fix #6 re-walk: an ask (hitl) step\'s own paused-then-resolved pair never gets a reject-boundary label', () => {
@@ -965,7 +965,7 @@ describe('getRunDetail', () => {
       root: ROOT, flow: FLOW, runId: 'run-died', catalogue: CATALOGUE,
     });
     assert.equal(detail.model, null);
-    assert.match(detail.modelWhy, /no audit.jsonl row/);
+    assert.equal(detail.modelWhy, 'no model step has run yet');
     assert.equal(detail.spendSummary.empty, true);
   });
 
@@ -1177,7 +1177,7 @@ describe('getRunAudit', () => {
     assert.equal(result.rows.length, 1);
     const row = result.rows[0];
     assert.deepEqual(row.tokensDisplay, { kind: 'not-recorded' });
-    assert.match(row.atWhy, /not recorded \(before M4a-2\)/);
+    assert.equal(row.atWhy, 'not recorded');
     assert.equal(row.at, undefined);
     assert.equal(row.action, 'model call');
   });
@@ -1265,7 +1265,7 @@ describe('getRunAudit', () => {
       ];
       const [g] = deriveAuditGroups(rows);
       assert.equal(g.toolsTotal, null);
-      assert.match(g.toolsWhy, /not recorded \(before M4a-3\)/);
+      assert.equal(g.toolsWhy, 'not recorded');
     });
 
     test('PROOF (the pre-M4a-3 why can fail): a naive summer would show {read:2} instead of honestly withholding the total', () => {
@@ -1491,7 +1491,7 @@ describe('getRunJob', () => {
       root: ROOT, flow: FLOW, runId: 'run-died', catalogue: CATALOGUE,
     });
     assert.equal(job.model, null);
-    assert.match(job.modelWhy, /no audit.jsonl row/);
+    assert.equal(job.modelWhy, 'no model has ever been recorded for this run');
   });
 
   test('every run under one flow reads the SAME signed job (one signature.json per flow)', () => {

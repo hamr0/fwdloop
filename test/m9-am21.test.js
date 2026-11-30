@@ -15,10 +15,10 @@ after(async () => { for (const c of CLOSERS) await c(); });
 const ENDED = { reason: 'ended', next: 'again' };
 const CASES = {
   finishedTimed: { glyph: '[✓]', spend: '$0.0047', wallMs: 116000, summary: { ended: ENDED } },
-  finishedNoTime: { glyph: '[✗]', spend: '$0.0047', wallMs: null, wallMsWhy: 'history row has no wallMs recorded', summary: { ended: ENDED } },
+  finishedNoTime: { glyph: '[✗]', spend: '$0.0047', wallMs: null, wallMsWhy: 'time not recorded', summary: { ended: ENDED } },
   finishedZero: { glyph: '[✓]', spend: '$0.0047', wallMs: 0, summary: { ended: ENDED } },
   running: { glyph: '[▶]', spend: '$0.0047', wallMs: null, wallMsWhy: 'running now', summary: {} },
-  waiting: { glyph: '[·]', spend: '$0.0047', wallMs: null, wallMsWhy: 'no history row yet (parked or died before completion)', summary: {} },
+  waiting: { glyph: '[·]', spend: '$0.0047', wallMs: null, wallMsWhy: 'no ending recorded yet (parked or died before it finished)', summary: {} },
 };
 
 async function world(t) {

@@ -31,6 +31,9 @@ import { parseSignedText } from './signed-text.js';
 import { signFlow, verifyFlow } from './signature.js';
 import { validateDeclaration } from './declaration.js';
 import { describeChange } from './signed-diff.js';
+import {
+  runPlanNoCopyText, runPlanKeptRedText, SIGNED_BEFORE_COPIES, SIGNATURE_ITSELF_CHANGED,
+} from './refusalwords.js';
 import { stripTrigger } from './trigger-line.js';
 import { isInside, readFileInside } from './inside.js';
 import { runNumberOf } from './runid.js';
@@ -942,8 +945,8 @@ export function runOwnsPlan(runDir) {
 export function readPlan({ root, name, catalogue, runDir }) {
   if (typeof runDir !== 'string' || !runOwnsPlan(runDir)) return readFlow({ root, name, catalogue });
   const c = readRunJobCopy(runDir, catalogue);
-  if (!c.present) return { ok: false, reds: [`plan: ${runDir} is marked as running its own plan but holds no job/ copy`] };
-  if (!c.ok) return { ok: false, reds: c.reds.map((r) => `plan: this run's kept plan — ${r}`) };
+  if (!c.present) return { ok: false, reds: [runPlanNoCopyText(runDir)] };
+  if (!c.ok) return { ok: false, reds: c.reds.map((r) => runPlanKeptRedText(r)) };
   const { present, ...rest } = c;
   void present;
   return /** @type {ReadFlowResult} */ (rest);
@@ -1010,14 +1013,14 @@ function explainEdit(dir, signature, proseText, declarationText) {
   const oldProse = readFileInside(dir, `${SIGNED_COPY_DIR}/prose.txt`, 'job');
   const oldDecl = readFileInside(dir, `${SIGNED_COPY_DIR}/declaration.json`, 'job');
   if (!oldProse.ok && oldProse.missing && !oldDecl.ok && oldDecl.missing) {
-    return ['(signed before amendment 43: no copy to compare)'];
+    return [SIGNED_BEFORE_COPIES];
   }
   if (!oldProse.ok || !oldDecl.ok) return ["the saved copy of the signed files is incomplete, so it can't be trusted to compare"];
   if (!verifyFlow({ proseText: oldProse.text, declarationText: oldDecl.text, signature }).ok) {
     return ["the saved copy of the signed files does not match the signature, so it can't be trusted to compare"];
   }
   const changes = describeChange({ oldProse: oldProse.text, newProse: proseText, oldDecl: oldDecl.text, newDecl: declarationText });
-  if (changes.length === 0) return ['the files match the saved copy; signature.json itself was changed'];
+  if (changes.length === 0) return [SIGNATURE_ITSELF_CHANGED];
   return changes;
 }
 

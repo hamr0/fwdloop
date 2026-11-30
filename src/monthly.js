@@ -22,7 +22,7 @@
 // makes its figure "at least". A row with no `at` (written before M4d, reachable only when an old run is
 // resumed) counts in "to date" only and is counted in `undatedRows`. Model time is the sum of rows' `wallMs`;
 // a row without one (a draft row) adds nothing and marks that figure "at least"; none at all = null.
-import { SPEND_NOT_RECORDED } from './refusalwords.js';
+import { SPEND_NOT_RECORDED, NOT_RECORDED } from './refusalwords.js';
 import {
   mkdirSync, readFileSync,
 } from 'node:fs';
@@ -42,7 +42,7 @@ export { ConfigError };
 export class SpendNotRecorded extends ConfigError {}
 
 export const REFUSAL_SENTENCE = 'Nothing spent. Raise the monthly limit in Settings, or wait for next month.';
-export const NOT_RECORDED = 'not recorded';
+export { NOT_RECORDED };
 
 const runsPath = (home) => join(configHome(home), 'runs.jsonl');
 

@@ -8,6 +8,9 @@
 // Third outcomes: no log -> null (nothing to list); a cost that is null reads "cost unknown", an incomplete sum reads "at least $X", never 0.
 
 import { plural } from './plural.js';
+
+// M21 am9 item 3: what the draft line names when no model id was recorded (one word for the draft and the revise lists)
+const NO_MODEL_ID_WORD = 'the AI';
 import { plainPlanCheck, pickPlanRed } from './plain-checks.js';
 import { isThinkingMode } from './thinking.js';
 
@@ -78,7 +81,7 @@ export function draftStepList({ log, declaration, questionOpen = false }) {
   // a plan came back (valid or refused by the checker) vs. a round that never gave one (provider red, cut off, budget)
   const gotPlan = rounds.some((e) => e.outcome === 'valid' || String(e.outcome).startsWith('validator'));
   const n = typeof log.rounds === 'number' ? log.rounds : 0;
-  const who = typeof log.modelId === 'string' && log.modelId !== '' ? log.modelId : 'the drafter';
+  const who = typeof log.modelId === 'string' && log.modelId !== '' ? log.modelId : NO_MODEL_ID_WORD;
   const reds = Array.isArray(log.reds) ? log.reds.map(String) : [];
   const facts = ['drafted', who, `${plural(n, 'round', 'rounds')}`, money(log)];
   if (!gotPlan && reds.length > 0) facts.push(reds[0]); // no plan at all (provider red, cut off): its own words, there is no checker text
@@ -128,7 +131,7 @@ export function reviseStepList({ log, name }) {
   if (log === null || typeof log !== 'object') return null;
   const rounds = Array.isArray(log.log) ? log.log : [];
   const n = typeof log.rounds === 'number' ? log.rounds : 0;
-  const who = typeof log.modelId === 'string' && log.modelId !== '' ? log.modelId : 'the drafter';
+  const who = typeof log.modelId === 'string' && log.modelId !== '' ? log.modelId : NO_MODEL_ID_WORD;
   const facts = [name, who, `${plural(n, 'round', 'rounds')}`, money(log)];
   const reds = Array.isArray(log.reds) ? log.reds.map(String) : [];
   if (log.ok === true) {

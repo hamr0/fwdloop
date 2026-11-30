@@ -27,6 +27,8 @@ import {
 import { sha256Hex } from '../sha256.js';
 import {
   COST_UNKNOWN, NO_ROUND_PRICED, NO_PRICED_SPEND, ANSWER_UNREADABLE, OLD_LOCK_SAY, QUESTION_NOT_KEPT, DRAFT_NOT_KEPT, OLD_ASK_WHY, ASK_STEP_UNKNOWN_WHY, joinReds,
+  NOT_RECORDED, TIME_NOT_RECORDED, RUN_PROCESS_GONE, RUN_PARKED_UNKNOWN, RUN_UNKNOWN_OLD, RUN_FRESH_NO_PROCESS, RUN_START_NOT_RECORDED, noEndingYetText, MODEL_NOT_YET, MODEL_NEVER_RECORDED,
+  NO_ATTEMPT_YET, SIGNATURE_INCOMPLETE, jobUnreadableText, JOB_PLAN_NO_STEPS,
 } from '../refusalwords.js';
 import { plainPlanCheck, pickPlanRed } from '../plain-checks.js';
 import { compareNatural } from '../natural.js';
@@ -443,12 +445,12 @@ export function computeGlyph({
   if (liveness === 'running') return { glyph: '[▶]', label: 'running' };
   // The starter's own word (`startingFor`): the start folder is alive and the run has no pid row yet — not a crash.
   if (starting === true && liveness !== 'gone') return { glyph: '[▶]', label: 'starting' };
-  if (liveness === 'gone') return { glyph: '[?]', label: 'the process working on this run is gone (no end row was written)' };
-  if (booksFresh) return { glyph: '[▶]', label: 'running (no pid record; its books changed in the last 10 minutes)' };
+  if (liveness === 'gone') return { glyph: '[?]', label: RUN_PROCESS_GONE };
+  if (booksFresh) return { glyph: '[▶]', label: RUN_FRESH_NO_PROCESS };
   if (hasStateJson && !askJson) {
-    return { glyph: '[?]', label: 'running or died: unknown (parked state with no open ask and no history row)' };
+    return { glyph: '[?]', label: RUN_PARKED_UNKNOWN };
   }
-  return { glyph: '[?]', label: 'running or died: unknown (no pid record, books older than 10 minutes)' };
+  return { glyph: '[?]', label: RUN_UNKNOWN_OLD };
 }
 
 /** A cap in an Audit row: a typed or signed number reads with its two decimals (`$5.00`), anything else as typed. @param {unknown} x */
@@ -634,7 +636,7 @@ function summarizeStepTools(rows) {
   }
   if (!sawModelRow) return { toolsTotal: null, toolsWhy: null, ungranted: ungrantedSeen };
   if (anyNotRecorded) {
-    return { toolsTotal: null, toolsWhy: 'not recorded (before M4a-3)', ungranted: ungrantedSeen };
+    return { toolsTotal: null, toolsWhy: NOT_RECORDED, ungranted: ungrantedSeen };
   }
   const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   return { toolsTotal: Object.fromEntries(sorted), toolsWhy: null, ungranted: ungrantedSeen };
@@ -1203,8 +1205,8 @@ export function listRuns({ root, catalogue, resumeAttempt, startingRun, now = Da
         startedAt: isRunningNow(ctx, glyph) ? ctx.startedAt : null,
         atWhy: (ctx.historyRow || askedAt) ? null
           : isRunningNow(ctx, glyph)
-            ? (ctx.startedAt ? null : 'running — start time not recorded (no pid record)')
-            : 'no history row yet (parked or died before one was written)',
+            ? (ctx.startedAt ? null : RUN_START_NOT_RECORDED)
+            : noEndingYetText('listed'),
       });
     }
   }
@@ -1636,11 +1638,11 @@ export function getRunDetail({
   let steps = null;
   let stepsWhy = null;
   if (!ctx.flowRead.ok) {
-    stepsWhy = `readFlow refused: ${joinReds(ctx.flowRead.reds)}`;
+    stepsWhy = jobUnreadableText(joinReds(ctx.flowRead.reds));
   } else {
     const declSteps = ctx.flowRead.declaration.steps;
     if (!Array.isArray(declSteps) || declSteps.length === 0) {
-      stepsWhy = 'declaration.json has no steps array';
+      stepsWhy = JOB_PLAN_NO_STEPS;
     } else {
       const byStep = {};
       const byStepAuditIdx = {}; // step -> this row's index in ctx.auditRows, parallel to byStep[step]
@@ -1808,8 +1810,8 @@ export function getRunDetail({
   const wallMs = ctx.historyRow && typeof ctx.historyRow.wallMs === 'number' ? ctx.historyRow.wallMs : null;
   const wallMsWhy = wallMs !== null
     ? null
-    : (ctx.historyRow ? 'history row has no wallMs recorded'
-      : isRunningNow(ctx, glyph) ? RUNNING_WHY : 'no history row yet (parked or died before completion)');
+    : (ctx.historyRow ? TIME_NOT_RECORDED
+      : isRunningNow(ctx, glyph) ? RUNNING_WHY : noEndingYetText('finished'));
 
   const spend = runSpendDisplay(ctx.historyRow, ctx.spendRows);
 
@@ -1818,7 +1820,7 @@ export function getRunDetail({
   // the Run tab's summary box and the step cards can never disagree about
   // what model ran or what spend.jsonl actually holds.
   const model = deriveRunModel(ctx.auditRows);
-  const modelWhy = model === null ? 'no audit.jsonl row in this run has ever named a model (no model step has run yet)' : null;
+  const modelWhy = model === null ? MODEL_NOT_YET : null;
   const spendSummary = summarizeSpendRows(ctx.spendRows);
   const hasGrid = ctx.flowRead.ok && flowTypeOf(ctx.flowRead.declaration) === 'tickets';
 
@@ -1876,8 +1878,8 @@ export function getRunDetail({
     atWhy: (ctx.historyRow || (ctx.askJson && typeof ctx.askJson.askedAt === 'string'))
       ? null
       : isRunningNow(ctx, glyph)
-        ? (ctx.startedAt ? null : 'running — start time not recorded (no pid record)')
-        : 'no history row yet (parked or died before completion)',
+        ? (ctx.startedAt ? null : RUN_START_NOT_RECORDED)
+        : noEndingYetText('finished'),
   };
 }
 
@@ -2097,7 +2099,7 @@ export function getRunAudit({
       return sched === null ? null : { ...sched, word: SIGN_WORDS[sched.sign] ?? null };   // M9 am23: the header's word, from the one sign->word table
     })(),
     empty: rows.length === 0,
-    why: rows.length === 0 ? 'audit.jsonl is empty or missing — no attempt has been made yet' : null,
+    why: rows.length === 0 ? NO_ATTEMPT_YET : null,
   };
 }
 
@@ -2203,7 +2205,7 @@ export function getRunJob({
   const flowRead = copy.present ? copy : readFlow({ root, name: flow, catalogue });
   if (!flowRead.ok) {
     return {
-      flow, runId, resolved: false, why: `readFlow refused: ${joinReds(flowRead.reds)}`,
+      flow, runId, resolved: false, why: jobUnreadableText(joinReds(flowRead.reds)),
     };
   }
   const sig = flowRead.signature;
@@ -2243,7 +2245,7 @@ export function getRunJob({
     // prose/declaration (neither records one) — the page says so in words
     // ("model used: X (from this run's rows)") rather than implying it came
     // from the signed job itself.
-    modelWhy: model === null ? 'no audit.jsonl row for this run has ever named a model' : null,
+    modelWhy: model === null ? MODEL_NEVER_RECORDED : null,
     // review #5: "Job (prose)" — the signed lines WITHOUT their guardrail
     // mixed in (guardrails get their own field below).
     prose: flowRead.lines.map((l) => ({ line: l.n, text: l.text })),
@@ -2272,7 +2274,7 @@ export function getRunJob({
       : null,
     signatureWhy: (sig && typeof sig.signedBy === 'string' && typeof sig.signedAt === 'string' && typeof sig.flow === 'string')
       ? null
-      : 'signature.json is missing signedBy/signedAt/flow (hash)',
+      : SIGNATURE_INCOMPLETE,
   };
 }
 

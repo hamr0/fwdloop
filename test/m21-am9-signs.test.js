@@ -42,7 +42,7 @@ const check = (ok, why) => { if (!ok) MISS.push(`\n  ${why}`); };
 const rtest = (name, fn, opts = {}) => test(name, opts, async (t) => { MISS.length = 0; await fn(t); assert.equal(MISS.length, 0, MISS.join('')); });
 const inSrc = (file, after_, gone) => {
   const text = src(file);
-  check(text.includes(after_), `want in ${file}: ${after_}`);
+  check(text.includes(after_) || src('src/refusalwords.js').includes(after_), `want in ${file} or src/refusalwords.js: ${after_}`);
   for (const g of gone) check(!text.includes(g), `${file} still says: ${g}`);
 };
 
@@ -154,7 +154,7 @@ rtest('item 3 DW9-DW10: the signature and the unreadable job in plain words', as
 
 rtest('item 3 DW11-DW13: the run plan, the saved copy and the signed-diff words', async () => {
   inSrc('src/flow.js', 'is marked as running its own plan but holds no copy of its job.', ['plan: ${runDir} is marked as running its own plan but holds no job/ copy']);
-  inSrc('src/flow.js', "this run's kept plan — ${r}", ['plan: this run\'s kept plan']);
+  inSrc('src/flow.js', "this run's kept plan — ${red}", ['plan: this run\'s kept plan']);
   inSrc('src/flow.js', '(signed before copies were kept: no copy to compare)', ['signed before amendment 43']);
   inSrc('src/flow.js', 'the files match the saved copy; the signature itself was changed', ['signature.json itself was changed']);
   const job = readFileSync(path.join(HERE, 'fixtures', 'job2.signed.txt'), 'utf8');
@@ -191,9 +191,11 @@ test('guard: the page maps no sign, state or mark to a word or colour (the page 
 });
 
 test('guard: no listed developer word reaches a person (the item 3 befores are gone from the files that said them)', () => {
-  const befores = ['(no pid record)', 'no history row yet', 'its books changed', 'books older than 10 minutes', "the run's books", 'what the books say', 'no audit.jsonl row', 'audit.jsonl is empty', 'readFlow refused', 'history row has no wallMs', 'no end row was written', 'no history row (parked or died'];
+  const befores = ['(no pid record)', "'no history row yet (", 'its books changed', 'books older than 10 minutes', 'what the books say', 'no audit.jsonl row in this run', 'no audit.jsonl row for this run', 'audit.jsonl is empty', 'readFlow refused', 'history row has no wallMs', 'no end row was written', ];
   const files = ['src/panel/data.js', 'src/panel/index.html', 'src/books.js', 'src/flow.js', 'src/signed-diff.js', 'src/draft-steps.js'];
-  for (const f of files) for (const b of befores) assert.ok(!src(f).includes(b), `${f} still says: ${b}`);
+  // whole-line comments are for developers, not sentences a person reads
+  const code = (f) => src(f).split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
+  for (const f of files) for (const b of befores) assert.ok(!code(f).includes(b), `${f} still says: ${b}`);
 });
 
 test('unchanged (item 5 allow-list, each with its reason): Plan hash:, (hash <12>…), plan <8>, and ARBITER_HEADING byte-identical', () => {

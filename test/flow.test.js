@@ -418,7 +418,7 @@ describe('negative (iii): a changed byte on disk is caught, naming the file', ()
 
       const read = readFlow({ root, name: 'flow-a', catalogue: CATALOGUE });
       assert.equal(read.ok, false);
-      assert.ok(read.reds.some((r) => r.includes('prose.txt')), read.reds.join('\n'));
+      assert.ok(read.reds.some((r) => r.includes('the job text no longer reads as a signed job')), read.reds.join('\n'));
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -442,7 +442,7 @@ describe('negative (iii): a changed byte on disk is caught, naming the file', ()
 
       const read = readFlow({ root, name: 'flow-a', catalogue: CATALOGUE });
       assert.equal(read.ok, false);
-      assert.ok(read.reds.some((r) => r.includes('declaration.json')), read.reds.join('\n'));
+      assert.ok(read.reds.some((r) => r.includes('the plan changed')), read.reds.join('\n'));
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

@@ -25,6 +25,7 @@ import { dirname, join } from 'node:path';
 import { readFileInside, readdirInside } from './inside.js';
 import { appendRow } from './jsonl-append.js';
 import { TRIGGER_RECORD_FILE } from './trigger-line.js';
+import { NOT_RECORDED } from './refusalwords.js';
 
 function appendLine(filePath, row) {
   mkdirSync(dirname(filePath), { recursive: true });
@@ -291,7 +292,7 @@ export function auditRowTokens(row) {
  */
 export function auditRowTools(row) {
   if (!row || !Object.prototype.hasOwnProperty.call(row, 'tools')) {
-    return { tools: null, ungranted: [], why: 'not recorded (before M4a-3)' };
+    return { tools: null, ungranted: [], why: NOT_RECORDED };
   }
   return { tools: row.tools, ungranted: row.ungranted ?? [] };
 }
@@ -308,7 +309,7 @@ export function auditRowTools(row) {
  */
 export function auditRowAt(row) {
   if (!row || !Object.prototype.hasOwnProperty.call(row, 'at')) {
-    return { at: null, why: 'not recorded (before M4a-2)' };
+    return { at: null, why: NOT_RECORDED };
   }
   return { at: row.at };
 }

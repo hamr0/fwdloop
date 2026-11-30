@@ -728,3 +728,28 @@ export const STALE_QUESTION = 'That is not the question now open. Reload and ans
 export const CHOICE_NOT_OFFERED = `That choice is not offered for this question. ${TAIL.saved}`;
 export const DRAFT_STILL_FINISHING = 'The draft process is still finishing. Try again in a moment.';
 export const PLAN_UNREADABLE = 'This plan could not be read. Nothing was changed.';
+
+// M21 am9 item 3 and 4 (the page's signs and colours, batch 5): the words the server hands for "not recorded" and "no ending yet", written once.
+// A developer word (pid record, history row, books, a file or field name) never reaches the person; every number, kind and name stays.
+export const NOT_RECORDED = 'not recorded';
+export const TIME_NOT_RECORDED = 'time not recorded';
+export const RUN_PROCESS_GONE = 'the process working on this run is gone (no ending was written)';
+export const RUN_PARKED_UNKNOWN = 'running or died: unknown (parked, with no open ask and no ending recorded)';
+export const RUN_UNKNOWN_OLD = 'running or died: unknown (no record of its process, records older than 10 minutes)';
+export const RUN_FRESH_NO_PROCESS = 'running (no record of its process; its records changed in the last 10 minutes)';
+export const RUN_START_NOT_RECORDED = 'running — start time not recorded (no record of its process)';
+/** @param {'listed'|'finished'} kind the Runs list says "before one was written"; the Run tab and its counters say "before it finished" */
+export const noEndingYetText = (kind) => `no ending recorded yet (parked or died before ${kind === 'listed' ? 'one was written' : 'it finished'})`;
+export const MODEL_NOT_YET = 'no model step has run yet';
+export const MODEL_NEVER_RECORDED = 'no model has ever been recorded for this run';
+export const NO_ATTEMPT_YET = 'no attempt has been made yet';
+export const SIGNATURE_INCOMPLETE = 'the signer, the signing time or the checksum is missing from the signature';
+/** @param {string} reds the reasons, already plain sentences, joined */
+export const jobUnreadableText = (reds) => `The job could not be read: ${reds}`;
+export const JOB_PLAN_NO_STEPS = `The job's plan has no steps.`;
+/** @param {string} runDir */
+export const runPlanNoCopyText = (runDir) => `${runDir} is marked as running its own plan but holds no copy of its job.`;
+/** @param {string} red */
+export const runPlanKeptRedText = (red) => `this run's kept plan — ${red}`;
+export const SIGNED_BEFORE_COPIES = '(signed before copies were kept: no copy to compare)';
+export const SIGNATURE_ITSELF_CHANGED = 'the files match the saved copy; the signature itself was changed';

@@ -19,7 +19,7 @@ export function describeChange({ oldProse, newProse, oldDecl, newDecl }) {
   const b = parseSignedText(newProse);
   if (oldProse.replace(/\r\n/g, '\n') !== newProse.replace(/\r\n/g, '\n')) {
     if (!a.ok || !b.ok) {
-      out.push(b.ok ? 'the signed text could not be compared with the saved copy' : `prose.txt no longer reads as a signed job (${b.reds[0]})`);
+      out.push(b.ok ? 'the signed text could not be compared with the saved copy' : `the job text no longer reads as a signed job (${b.reds[0]})`);
     } else {
       const before = new Map(a.lines.map((l) => [l.n, l]));
       const after = new Map(b.lines.map((l) => [l.n, l]));
@@ -34,7 +34,7 @@ export function describeChange({ oldProse, newProse, oldDecl, newDecl }) {
       const y = b.arbiter;
       if (x.capUsd !== y.capUsd) out.push(`the cap changed (from ${usdText(x.capUsd)} to ${usdText(y.capUsd)})`);
       if (x.redoCap !== y.redoCap) out.push(`the redo cap changed (from ${x.redoCap} to ${y.redoCap})`);
-      if (x.roundBudgetMs !== y.roundBudgetMs) out.push(`the round budget changed (from ${sec(x.roundBudgetMs)} to ${sec(y.roundBudgetMs)})`);
+      if (x.roundBudgetMs !== y.roundBudgetMs) out.push(`the round time changed (from ${sec(x.roundBudgetMs)} to ${sec(y.roundBudgetMs)})`);
       if (!same(x.skills, y.skills)) out.push('the skills changed');
       for (const k of x.asks) {
         const o = y.asks.find((s) => s.line === k.line);
@@ -55,13 +55,13 @@ export function describeChange({ oldProse, newProse, oldDecl, newDecl }) {
         else if (!same(o, k)) out.push(`the input "${k.role}" changed`);
       }
       for (const k of y.sources) if (!x.sources.some((s) => s.role === k.role)) out.push(`an input "${k.role}" was added`);
-      if (out.length === 0) out.push('prose.txt changed in wording or spacing (no job line, guardrail or arbiter value differs)');
+      if (out.length === 0) out.push('the job text changed in wording or spacing (no job line, guardrail or signed setting differs)');
     }
   }
   let d1;
   let d2;
   try { d1 = JSON.stringify(sortDeep(JSON.parse(oldDecl))); d2 = JSON.stringify(sortDeep(JSON.parse(newDecl))); } catch { d1 = oldDecl; d2 = newDecl; }
-  if (d1 !== d2) out.push('the plan changed (declaration.json)');
+  if (d1 !== d2) out.push('the plan changed');
   return out;
 }
 

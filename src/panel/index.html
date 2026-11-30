@@ -3145,7 +3145,7 @@
     // history row predates the field both say why instead (fix #5).
     var capText = typeof detail.capUsd === "number" ? ("$" + detail.capUsd.toFixed(2)) : "unknown";
     var spendText = detail.spend || (detail.glyph === "[▶]" ? "no priced spend yet" : "cost unknown");
-    var wallText = typeof detail.wallMs === "number" ? ("took " + duration(detail.wallMs)) : (detail.wallMsWhy || "wall time unknown");
+    var wallText = typeof detail.wallMs === "number" ? ("took " + duration(detail.wallMs)) : (detail.wallMsWhy || "time not recorded");
     document.getElementById("run-counters").innerHTML =
       escapeXml(spendText) + " of " + escapeXml(capText) + " cap &middot; " + escapeXml(wallText);
 
@@ -4589,7 +4589,7 @@
     sum.className = "plan-sum";
     sum.textContent = nc.label || "";
     fold.appendChild(sum);
-    if(!nc.recorded) fold.appendChild(textDiv("plan-row", "not recorded (signed before amendment 34)"));
+    if(!nc.recorded) fold.appendChild(textDiv("plan-row", "not recorded"));
     else if(!(nc.items || []).length) fold.appendChild(textDiv("plan-row", "the AI listed nothing"));
     else nc.items.forEach(function(it){ fold.appendChild(textDiv("plan-row", it)); });
     tail.appendChild(fold);
@@ -4964,7 +4964,7 @@
     sayLive(mine.flow, mine.runId, o);
     if(o.done){ endPending(mine.flow, mine.runId, res[1]); stopLive(); return; }
     if(Date.now() > mine.until){
-      say(mine.flow, mine.runId, "info", "no outcome after " + Math.round(LIVE_MAX_MS / 60000) + " minutes of watching — reload the page to check the run's books");
+      say(mine.flow, mine.runId, "info", "no outcome after " + Math.round(LIVE_MAX_MS / 60000) + " minutes of watching — reload the page to check the run's records");
       endPending(mine.flow, mine.runId, res[1]);
       stopLive();
     }
@@ -5256,7 +5256,7 @@
   // Every refusal the page shows is a plain sentence — never an HTTP status, a refusal code, an askId or a path.
   // `r` is { status, body, text } from postJSON; `decision` is the answer word of an answer click (else null).
   // M21 am5 item 2: the server sends the sentence (`say`); the page matches no words and keeps no sentence table.
-  function networkText(){ return "Could not reach the panel, so nothing is confirmed. Check it is still running; the header above shows what the books say."; }
+  function networkText(){ return "Could not reach the panel, so nothing is confirmed. Check it is still running; the header above shows what its records say."; }
   // A redo or rerun needs a reason. The page only saves the round trip: the library still judges every answer.
   function reasonMissing(decision, value){ return inWords(PAGE_WORDS.reasonDecisions, decision) && String(value).trim() === ""; }
   function blankReasonText(decision){ return "Please write a reason for the " + (decision === "rerun" ? "rerun" : "redo") + "."; }
@@ -5961,7 +5961,7 @@
     // identical lines in a row. `ctx` = { model, starting }.
     function stepsFor(state, ctx){
       var out = [];
-      var who = ctx.model ? ctx.model : "the drafter";
+      var who = ctx.model ? ctx.model : "the AI";
       // M4d am10: when the server sent the draft's own list (state.stepList, built by one function in src/draft-steps.js) it is rendered as it is,
       // each ✗ plan-check refusal turned into its plain sentence; a draft with no log lists what it always did (`fallback`).
       function draftLines(fallback){
@@ -6090,7 +6090,7 @@
       blocks.push({id: "chat-checked", head: "Checked", sub: "built by the machine from the plan's checks", lines: checkedLines});
       var nc = state.notChecked || {};
       var ncBy = nc.by && typeof nc.by === "object" ? nc.by : {};
-      blocks.push({id: "chat-notchecked", head: nc.label || "", sub: "", lines: (nc.items && nc.items.length) ? nc.items.map(function(x){ return ncBy[x] ? {text: "- " + x, by: ncBy[x], op: "", key: ""} : "- " + x; }) : ["The drafter listed nothing."]});
+      blocks.push({id: "chat-notchecked", head: nc.label || "", sub: "", lines: (nc.items && nc.items.length) ? nc.items.map(function(x){ return ncBy[x] ? {text: "- " + x, by: ncBy[x], op: "", key: ""} : "- " + x; }) : ["The AI listed nothing."]});
       // M10 am11: code's notes about written forms it did not use are their own list, after Not checked (none = no block)
       if(nc.readNotes && nc.readNotes.length) blocks.push({id: "chat-readnotes", head: "How the page was read", sub: "", lines: nc.readNotes.map(function(x){ return "- " + x; })});
       return {blocks: blocks};

@@ -491,7 +491,7 @@ test('P6: Your answers sit under their line; Checked is listed; Not checked alwa
   assert.deepEqual(none.blocks.map((b) => b.id), ['chat-checked', 'chat-notchecked'], 'no answers: no Your answers block');
   assert.equal(none.blocks[1].head, NOT_CHECKED_LABEL);
   assert.equal(none.blocks[1].sub, '');
-  assert.deepEqual(none.blocks[1].lines, ['The drafter listed nothing.']);
+  assert.deepEqual(none.blocks[1].lines, ['The AI listed nothing.']);
   for (const st of [null, { ...green, phase: 'red' }, { ...green, phase: 'questions-open' }, { phase: 'green' }]) assert.equal(ex(st), null);
   // the answers and the lists are escaped, never raw html
   assert.match(fnSrc('renderExtras'), /escapeXml\(b\.head\)[\s\S]*b\.lines\.map\(extraLineHTML\)/);

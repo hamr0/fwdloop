@@ -189,7 +189,7 @@ test('M4a-3 (c): auditRowTools — a pre-M4a-3 row (no "tools" key at all) reads
   const result = auditRowTools(preM4a3Row);
   assert.equal(result.tools, null);
   assert.deepEqual(result.ungranted, []);
-  assert.match(result.why, /before M4a-3/);
+  assert.equal(result.why, 'not recorded');
 });
 
 test('auditRowTools: a post-M4a-3 row reads back exactly what was written, including a genuine tools:null and a present ungranted', () => {

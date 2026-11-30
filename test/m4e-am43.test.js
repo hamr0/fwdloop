@@ -55,7 +55,7 @@ test('an old flow (no signed/ copy) still reads, and a red says there is no copy
   writeFileSync(path.join(x.dir, 'prose.txt'), PROSE.replace('cap $0.25', 'cap $0.30'));
   const t = read(x.root).reds.join('\n');
   assert.match(t, /The job text does not match what was signed\./, 'the file-level red is kept');
-  assert.match(t, /signed before amendment 43: no copy to compare/);
+  assert.match(t, /\(signed before copies were kept: no copy to compare\)/);
 });
 
 test('a job line changed', () => assert.match(edit('2. then read the chat message', '2. then read the chat note'), /line 2 changed/));
@@ -81,7 +81,7 @@ test('the plan changed (declaration.json)', () => {
   assert.match(t, /the plan changed/);
   assert.doesNotMatch(t, /line \d+/, 'prose unchanged: no line named');
 });
-test('a spacing-only edit is named, never dropped', () => assert.match(edit('1. When', '1.  When'), /prose\.txt changed in wording or spacing/));
+test('a spacing-only edit is named, never dropped', () => assert.match(edit('1. When', '1.  When'), /the job text changed in wording or spacing/));
 
 test("a copy that does not match the signature is never compared against", () => {
   const x = signed();
