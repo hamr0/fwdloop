@@ -238,11 +238,9 @@ rtest('item 1: a draft that is not a finished green draft names the part by role
 rtest('item 1: a file of the draft that is not JSON; an input source gone; a plan named for another workflow', async () => {
   const g = await makeDraft();
   writeFileSync(path.join(g.dir, 'target.json'), '{ not json');
-  const h = rehash(g.dir);
-  const r = signDraft({ dir: g.dir, approve: h, signedBy: 'a' });
-  says(r.reds[0], 'A file of the draft is not valid JSON (');
-  says(r.reds[0], '). Nothing was signed.');
-
+  exactly(signDraft({ dir: g.dir, approve: g.r.hash, signedBy: 'a' }).reds[0], 'The draft\'s record of its target is not valid JSON.');
+  // the parse of a file the hash already read cannot differ from that read: the sentence is in src/
+  inSrc('src/authoring.js', 'A file of the draft is not valid JSON (', ['sign: draft file is not valid JSON']);
   const m = await makeDraft();
   unlinkSync(m.fx.resume);
   const mr = signDraft({ dir: m.dir, approve: m.r.hash, signedBy: 'a' });

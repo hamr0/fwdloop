@@ -38,7 +38,7 @@ import { userInfo } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { OPEN_QUESTION_SAY, PANEL_DRAFTS_DIR, claimPlanDir, readTargetName, readoutHeadIndexes, signDraft, writePlanFiles } from '../authoring.js';
+import { PANEL_DRAFTS_DIR, claimPlanDir, readTargetName, readoutHeadIndexes, signDraft, writePlanFiles } from '../authoring.js';
 import { ANSWER_FILE, draftVerdict, readQuestions, readNotCheckedFile, readCard, cardFileName, readRedraftMarker, redraftFileName, readPlanTexts, scrub } from '../draftfiles.js';
 import { rowEditPlan } from '../planrebuild.js';
 import { cardLinesOf } from '../checklistsign.js';
@@ -73,7 +73,7 @@ import { capAboveSpentText, capNotAboveSpent } from './authorvalues.js';
 import { createFlowsDoor } from './authorflows.js';
 import { createTriggerDoor } from './authortrigger.js';
 import { createResumeDoor } from './authorresume.js';
-import { TAIL, monthlyUnreadableText } from '../refusalwords.js';
+import { TAIL, monthlyUnreadableText, OPEN_QUESTION_PANEL } from '../refusalwords.js';
 import { createStarter } from './authorstart.js';
 import {
   childAlive, childRunning as childRunningNow, childState, providerKeys, spawnDetached, writePidFile,
@@ -462,7 +462,7 @@ export function createAuthor(opts) {
     const v = dir === null ? null : readDraft(dir, id, keysNow().keys);
     if (dir === null || v === null || v.card === null) return no(404, 'no-such-draft');
     // amendments 24/25: a plan with a question open is never signed from here; signDraft refuses it again from the plan folder (the same check)
-    if (v.phase === 'questions-open') return no(409, 'question-open', OPEN_QUESTION_SAY);
+    if (v.phase === 'questions-open') return no(409, 'question-open', OPEN_QUESTION_PANEL);
     if (v.phase !== 'green') return no(409, 'not-green', `This draft is ${v.phase}, not a finished plan, so it cannot be signed.`);
     const name = readTargetName(join(dir, v.plan));
     if (name === null) return no(409, 'no-name', 'The draft has no readable flow name. Nothing was signed.');
@@ -743,7 +743,7 @@ export function createAuthor(opts) {
         cardSchedule = planned.trigger;
       }
       const result = signDraft({
-        dir: join(dir, v.plan), approve: v.hash, signedBy, env: loaded.env, keyNames: loaded.keyNames, sessionDir: dir, ...(asRunOf ? { asRunOf } : {}),
+        dir: join(dir, v.plan), approve: v.hash, signedBy, env: loaded.env, keyNames: loaded.keyNames, sessionDir: dir, surface: 'panel', ...(asRunOf ? { asRunOf } : {}),
       });
       if (!result.ok) {
         const keys = providerKeys(loaded);

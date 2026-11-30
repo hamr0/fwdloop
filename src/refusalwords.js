@@ -430,3 +430,60 @@ export const resultSavedTwiceText = (id) => `The result "${id}" of this run was 
  * @param {string[]} parts
  */
 export const joinReds = (parts) => parts.map((p, i) => (i < parts.length - 1 ? String(p).replace(/\.$/, '') : String(p))).join('; ');
+
+// ---------------------------------------------------------------------------
+// M21 am8 (am1 batch 4): card and draft refusals. A site passes facts, never a sentence.
+/** One trailing "." goes (a reason said inside brackets or joined). @param {unknown} s */
+export const withoutEndDot = (s) => String(s).replace(/\.$/, '');
+
+// item 1: sign and draft refusals (src/authoring.js)
+export const DRAFT_INPUTS_NOT_JSON = 'The draft\'s record of its inputs is not valid JSON.';
+export const DRAFT_TARGET_NOT_JSON = 'The draft\'s record of its target is not valid JSON.';
+/** @param {string} file @param {string} code */
+export const jobTextUnreadableText = (file, code) => `The job text file "${file}" could not be read: ${code}.`;
+/** @param {string} file */
+export const jobTextEmptyText = (file) => `The job text file "${file}" is empty.`;
+export const DRAFT_ROOT_REQUIRED = '--root <flows dir> is required.';
+/** @param {string} dir @param {string} root */
+export const draftInsideFlowsText = (dir, root) => `The draft folder "${dir}" is inside the flows folder "${root}", where an unsigned draft would show as a job. Use a --out outside the flows folder.`;
+export const JOB_TEXT_HAS_KEY = 'The job text contains an API key value, so it was refused.';
+/** @param {string} dir */
+export const draftFolderTakenText = (dir) => `The draft folder "${dir}" already exists (never overwritten). Use a new folder.`;
+/** @param {string} dir @param {string} code */
+export const draftFolderNotCreatedText = (dir, code) => `The draft folder "${dir}" could not be created: ${code}.`;
+/** @param {string} code */
+export const spendNotBookedText = (code) => `The spend of this draft could not be recorded before the call (${code}). ${TAIL.spent}`;
+/** @param {string} code */
+export const draftNotWrittenText = (code) => `The draft could not be written after the paid round (${code}); the draft folder is incomplete and can never be signed.`;
+/** @param {number} n */
+export const draftKeyLeakText = (n) => `${n} file(s) of the draft contain a key value, so it can never be signed.`;
+/** @param {string} dir */
+export const draftHoldsKeyText = (dir) => `The draft "${dir}" holds a key value, so it can never be signed.`;
+/** @param {string} dir */
+export const draftContainsKeyText = (dir) => `The draft "${dir}" contains a key value. ${TAIL.signed}`;
+/** An open question at sign: the CLI keeps the signed sentence (L4095); the panel does not say "in the panel" on the panel itself. */
+export const OPEN_QUESTION_CLI = `A question the plan raised is still open. Answer it in the panel (fwdloop panel), then sign the plan it drafts after your answers. ${TAIL.signed}`;
+export const OPEN_QUESTION_PANEL = `A question the plan raised is still open. Answer it first, then sign the plan it drafts after your answers. ${TAIL.signed}`;
+export const ANSWERED_QUESTION = `This plan raised questions, and your answers went into a newer plan. Sign the newest plan, not this one. ${TAIL.signed}`;
+export const APPROVE_REQUIRED = '--approve <hash> is required.';
+export const APPROVE_MISMATCH = `--approve does not match the draft as it is now (it was edited since it was drafted, or the wrong hash was given). ${TAIL.signed}`;
+export const DRAFT_CHECK_RECORD_BAD = `The draft's own check record does not match its files. ${TAIL.signed}`;
+const DRAFT_PART = Object.freeze({
+  'prose.txt': 'job text', 'declaration.json': 'plan', 'input-facts.json': 'input record', 'readout.txt': 'readout', 'spec.hash': 'check record', 'target.json': 'target',
+});
+/** A part of a draft that is missing (`reason` null) or cannot be read. @param {string} dir @param {string} file @param {string|null} reason */
+export const draftNotGreenText = (dir, file, reason) => `The draft "${dir}" is not a finished green draft: its ${DRAFT_PART[/** @type {keyof typeof DRAFT_PART} */ (file)] ?? file} ${reason === null ? 'is missing' : `cannot be read (${withoutEndDot(reason)})`}.`;
+/** @param {string} message */
+export const draftFileNotJsonText = (message) => `A file of the draft is not valid JSON (${message}). ${TAIL.signed}`;
+/** @param {string} reasons */
+export const toolsListUnreadableText = (reasons) => `The list of tools could not be read: ${reasons}.`;
+/** @param {string} reasons */
+export const toolsListUnreadableSignText = (reasons) => `${toolsListUnreadableText(reasons)} ${TAIL.signed}`;
+/** @param {string} role @param {string} path */
+export const inputMissingAtText = (role, path) => `The input "${role}" is missing at ${path}.`;
+/** @param {string} a @param {string} b */
+export const draftNamedOtherText = (a, b) => `This draft is named "${a}", not "${b}", the workflow it was drafted as a run of. ${TAIL.signed}`;
+/** @param {string} b @param {string} reason */
+export const workflowNotReadableText = (b, reason) => `The workflow "${b}" is not a signed flow that can be read (${withoutEndDot(reason)}). ${TAIL.signed}`;
+/** @param {string} b */
+export const jobNotJobOfText = (b) => `The job in this plan is not the job of "${b}", so it cannot be a run of it (a changed job is a new workflow). ${TAIL.signed}`;

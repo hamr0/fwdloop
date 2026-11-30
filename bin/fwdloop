@@ -19,7 +19,9 @@ import {
   existsSync, readdirSync, realpathSync, rmdirSync,
 } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
-import { monthlyUnreadableText, SPEND_RECORD_UNREADABLE, askRefusalText, joinReds } from '../src/refusalwords.js';
+import {
+  monthlyUnreadableText, SPEND_RECORD_UNREADABLE, askRefusalText, joinReds, jobTextEmptyText, jobTextUnreadableText,
+} from '../src/refusalwords.js';
 import { RESUME_LOCKED_EXIT } from '../src/liveness.js';
 import { draftHoldUsd } from '../src/draftspend.js';
 import { pathToFileURL } from 'node:url';
@@ -1012,8 +1014,8 @@ async function cmdDraft(rest) {
   const proseAbs = resolve(proseFile);
   const gate = readFileInside(dirname(proseAbs), basename(proseAbs), 'named');
   const proseRead = gate.ok
-    ? (gate.text.trim() === '' ? { ok: false, red: `prose: "${proseAbs}" is empty` } : gate)
-    : { ok: false, red: gate.missing ? `prose: cannot read "${proseAbs}": ENOENT` : `prose: ${gate.red}` };
+    ? (gate.text.trim() === '' ? { ok: false, red: jobTextEmptyText(proseAbs) } : gate)
+    : { ok: false, red: gate.missing ? jobTextUnreadableText(proseAbs, 'ENOENT') : gate.red };
   // M19 am13: a job with no `~` rule of the person's is refused here, at $0, before the hold, the draft folder or any provider call (the panel's Start drafting spawns this command and shows these words)
   if (proseRead.ok) {
     const noRule = minRuleRefusal(proseRead.text);
