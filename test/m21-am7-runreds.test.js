@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  chmodSync, mkdirSync, readFileSync, unlinkSync, writeFileSync,
+  chmodSync, mkdirSync, readFileSync, realpathSync, symlinkSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
@@ -15,12 +15,16 @@ import path from 'node:path';
 
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { loadCatalogue } from '../src/catalogue.js';
-import { writeFlow } from '../src/flow.js';
 import {
-  runFlow, freezeInputs, resumeRun, continueRun, makeParkingAskStep,
+  writeFlow, readFlow, checkRunId, resolveRunDir, claimRunId, writeRunJobCopy,
+} from '../src/flow.js';
+import {
+  runFlow, freezeInputs, resumeRun, continueRun, makeParkingAskStep, checkSendDestination,
 } from '../src/runner.js';
 import { answerAsk } from '../src/ask.js';
-import { valuesHash, writeRunValues } from '../src/runvalues.js';
+import {
+  valuesHash, writeRunValues, pickRunValues, applyRunValues,
+} from '../src/runvalues.js';
 import { freezeAndRecord } from './freeze-fixture.mjs';
 import { makeDocx } from './fixtures/docx-make.mjs';
 import { readRunSource } from '../src/cited-source.js';
@@ -32,6 +36,7 @@ import { DOCX_MAX_UNCOMPRESSED_BYTES } from '../src/docx.js';
 import { sendViaPrimitive } from '../src/send.js';
 import { canFlowRun, willNotRunSay, unbuildableSay } from '../src/canrun.js';
 import { resolvePrimitives } from '../src/primitives.js';
+import { verifyFlow } from '../src/signature.js';
 import { makeLiveModelStep } from '../src/model-step.js';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
@@ -594,4 +599,139 @@ rtest('item 6: a rerun answer with no reason, and a new run that already exists,
   }));
   const r2 = await resumeOf(b);
   like(r2.red, /^resume: The new run "run-1-rerun-1" for this rerun already exists\.$/);
+});
+
+// ---------------------------------------------------------------------------
+// item 7: the destination (checkSendDestination, the one owner) and the two readers that stripped its frame by its words
+// ---------------------------------------------------------------------------
+rtest('item 7: every destination refusal is one plain sentence naming the destination, with no `destination:` frame', () => {
+  const base = tmp('dest');
+  const root = path.join(base, 'flows');
+  const runDir = path.join(root, 'job2', 'runs', 'run-1');
+  const flowDir = path.join(root, 'job2');
+  mkdirSync(runDir, { recursive: true });
+  writeFileSync(path.join(flowDir, 'prose.txt'), 'x');
+  mkdirSync(path.join(root, '.drafts', 'd1'), { recursive: true });
+  mkdirSync(path.join(root, '.starts', 's1'), { recursive: true });
+  const at = (target, ctx = {}) => checkSendDestination(target, { root, runDir, ...ctx }).red;
+  exactly(at('ftp:somewhere'), 'The destination "ftp:somewhere" is not a "file:<path>" destination.');
+  says(at('file:../../../outside'), 'The destination "file:../../../outside" has no full path, so it must stay inside the fwdloop folder, and it does not (');
+  exactly(at(`file:${path.join(base, 'nope')}`), `The destination "file:${path.join(base, 'nope')}" is not an existing folder (${path.join(base, 'nope')}).`);
+  const real = (p) => realpathSync(p);
+  exactly(at(`file:${root}`), `The destination "file:${root}" is the flow root (${real(root)}), which fwdloop keeps for its own files.`);
+  exactly(at(`file:${runDir}`), `The destination "file:${runDir}" is the run's own folder (its records and inputs) (${real(runDir)}), which fwdloop keeps for its own files.`);
+  exactly(at(`file:${flowDir}`), `The destination "file:${flowDir}" is a flow folder (${real(flowDir)}), which fwdloop keeps for its own files.`);
+  exactly(at(`file:${path.join(root, '.drafts', 'd1')}`), `The destination "file:${path.join(root, '.drafts', 'd1')}" is the panel drafts folder (${real(path.join(root, '.drafts', 'd1'))}), which fwdloop keeps for its own files.`);
+  exactly(at(`file:${path.join(root, '.starts', 's1')}`), `The destination "file:${path.join(root, '.starts', 's1')}" is the panel starts folder (${real(path.join(root, '.starts', 's1'))}), which fwdloop keeps for its own files.`);
+  assert.notEqual(process.getuid?.(), 0, 'chmod stops nothing as root');
+  const ro = path.join(base, 'readonly');
+  mkdirSync(ro);
+  chmodSync(ro, 0o555);
+  const w = at(`file:${ro}`);
+  chmodSync(ro, 0o755);
+  exactly(w, `The destination folder "${ro}" is not writable (EACCES).`);
+});
+
+rtest('item 7 guard: the card and the run id readers no longer strip a frame by matching its words', () => {
+  const card = readFileSync(path.join(HERE, '..', 'src', 'panel', 'authorcard.js'), 'utf8');
+  const start = readFileSync(path.join(HERE, '..', 'src', 'panel', 'authorstart.js'), 'utf8');
+  const resume = readFileSync(path.join(HERE, '..', 'src', 'panel', 'authorresume.js'), 'utf8');
+  if (/replace\(\/\^destination: \//.test(card)) MISS.push('\n  authorcard.js still strips `destination: ` by its words');
+  for (const [name, src] of [['authorstart.js', start], ['authorresume.js', resume]]) {
+    if (/replace\(\/\^run: \//.test(src)) MISS.push(`\n  ${name} still strips \`run: \` by its words`);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// item 8: the run id, the job copy, signatures and signed values (the owners the doors call)
+// ---------------------------------------------------------------------------
+rtest('item 8: a bad run id says which rule it broke, with the value and position', () => {
+  exactly(checkRunId(5).red, 'A run id must be text.');
+  exactly(checkRunId('').red, 'A run id cannot be empty.');
+  exactly(checkRunId('a'.repeat(129)).red, 'A run id has 129 characters; it must have 1 to 128.');
+  exactly(checkRunId('-bad').red, 'The run id "-bad" must start with a letter or digit; it starts with "-".');
+  exactly(checkRunId('ab c').red, 'In the run id "ab c", character 2 (" ") is not a letter, a digit, ".", "-" or "_".');
+  exactly(checkRunId('a..b').red, 'The run id "a..b" must not contain "..".');
+});
+
+rtest('item 8: a run id or runs folder that points outside, or a folder that cannot be found, reads plain sentences', () => {
+  const base = tmp('runid');
+  const outside = tmp('runid-out');
+  const flowDir = path.join(base, 'job');
+  mkdirSync(flowDir, { recursive: true });
+  symlinkSync(outside, path.join(flowDir, 'runs'));
+  says(resolveRunDir(flowDir, 'run-1').red, `The "runs" folder of this job is a link that points outside the job's folder (${realpathSync(outside)}), so it was refused.`);
+  const flow2 = path.join(base, 'job2');
+  mkdirSync(path.join(flow2, 'runs'), { recursive: true });
+  symlinkSync(outside, path.join(flow2, 'runs', 'run-9'));
+  exactly(resolveRunDir(flow2, 'run-9').red, `The run id "run-9" is a link that points outside the runs folder (${realpathSync(outside)}), so it was refused.`);
+  // the first rule of resolveRunDir is checkRunId's, said once
+  exactly(resolveRunDir(flow2, 'a..b').red, 'The run id "a..b" must not contain "..".');
+  // a run name that cannot be reserved: the runs folder is a file
+  const flow3 = path.join(base, 'job3');
+  mkdirSync(flow3, { recursive: true });
+  writeFileSync(path.join(flow3, 'runs'), 'a file where the runs folder should be');
+  like(claimRunId(flow3).red, /^A name for the new run could not be reserved: .+\.$|^The folder ".+" could not be found: .+\.$/);
+});
+
+rtest('item 8: a job that cannot be copied into the run, or does not match its signature, says so without file names', async () => {
+  const w = mkRun('rj');
+  const sig = JSON.parse(readFileSync(path.join(w.flowDir, 'signature.json'), 'utf8')).flow;
+  // a job file that cannot be read
+  const gone = tmp('rj-gone');
+  mkdirSync(path.join(gone, 'job'), { recursive: true });
+  like(writeRunJobCopy(gone, tmp('rj-run'), sig).red, /^The job could not be copied into this run: a job file could not be read \(.+\)\.$/);
+  // already has its copy
+  const run = tmp('rj-run2');
+  assert.equal(writeRunJobCopy(w.flowDir, run, sig).ok, true);
+  exactly(writeRunJobCopy(w.flowDir, run, sig).red, 'This run already has its own copy of the job (never overwritten).');
+  // a signature that is not JSON; a job that does not match
+  const bad = tmp('rj-bad');
+  for (const f of ['prose.txt', 'declaration.json']) writeFileSync(path.join(bad, f), readFileSync(path.join(w.flowDir, f)));
+  writeFileSync(path.join(bad, 'signature.json'), '{nope');
+  exactly(writeRunJobCopy(bad, tmp('rj-run3'), sig).red, 'The job\'s signature is not valid JSON.');
+  writeFileSync(path.join(bad, 'signature.json'), readFileSync(path.join(w.flowDir, 'signature.json')));
+  writeFileSync(path.join(bad, 'prose.txt'), `${readFileSync(path.join(w.flowDir, 'prose.txt'), 'utf8')}\nextra`);
+  like(writeRunJobCopy(bad, tmp('rj-run4'), sig).red, /^The job does not match its signature \(.+\)\.$/);
+  // item 14 / unchanged third form
+  exactly(writeRunJobCopy(w.flowDir, tmp('rj-run5'), 'another-hash').red, 'the job was replaced while this run was starting');
+});
+
+rtest('item 8: a signature that does not match the job text or plan reads in plain words (verifyFlow, the one owner)', () => {
+  const w = mkRun('sg1');
+  const read = (f) => readFileSync(path.join(w.flowDir, f), 'utf8');
+  const signature = JSON.parse(read('signature.json'));
+  const ra = verifyFlow({ proseText: `${read('prose.txt')}\nextra`, declarationText: read('declaration.json'), signature });
+  assert.equal(ra.ok, false);
+  says(ra.reds.join('\n'), 'The job text does not match what was signed.');
+  const rb = verifyFlow({ proseText: read('prose.txt'), declarationText: `${read('declaration.json')} `, signature });
+  assert.equal(rb.ok, false);
+  says(rb.reds.join('\n'), 'The job\'s plan does not match what was signed.');
+  lacks(`${ra.reds.join('\n')}${rb.reds.join('\n')}`, 'signed hash');
+});
+
+rtest('item 8: signed values that cannot be saved or read say what is wrong in plain words', () => {
+  const w = mkRun('rv');
+  const dir = tmp('rv-run');
+  const sig = JSON.parse(readFileSync(path.join(w.flowDir, 'signature.json'), 'utf8')).flow;
+  const values = { capUsd: 0.25, destination: w.dest, askWaits: { 4: '30m' } };
+  const rec = (version) => ({
+    version, runId: 'run-1', flow: 'job2', flowSignatureHash: sig, values, hash: valuesHash({ flow: 'job2', flowSignatureHash: sig, runId: 'run-1', version, values }), signedBy: 'hamr', at: '2026-10-06T00:00:00Z',
+  });
+  exactly(writeRunValues(dir, { ...rec(1), hash: 'wrong' }).red, 'The values you signed do not match their record, so nothing was written.');
+  assert.equal(writeRunValues(dir, rec(1)).ok, true);
+  exactly(writeRunValues(dir, rec(1)).red, 'Signed values version 1 of this run already exist (never overwritten).');
+  // read: not JSON, wrong shape, changed after signing
+  writeFileSync(path.join(dir, 'signed-values-r1.json'), '{nope');
+  like(pickRunValues(dir).red, /^The values signed for this run cannot be read \(not valid JSON — .+\)\.$/);
+  writeFileSync(path.join(dir, 'signed-values-r1.json'), '{}');
+  exactly(pickRunValues(dir).red, 'The values signed for this run cannot be read (not in the form of a signed values record).');
+  writeFileSync(path.join(dir, 'signed-values-r1.json'), JSON.stringify({ ...rec(1), values: { ...values, capUsd: 9 } }));
+  exactly(pickRunValues(dir).red, 'The values signed for this run were changed after you signed them.');
+  // another job; a destination that does not fit; ask waits that do not name the asks
+  const sigRead = readFlow({ root: w.root, name: 'job2', catalogue: CAT });
+  const ok = (v) => ({ ok: true, version: 1, record: { ...rec(1), values: v, flow: 'job2', flowSignatureHash: sig } });
+  exactly(applyRunValues(sigRead.arbiter, 'other', sig, ok(values)).red, 'The values signed for this run belong to another job or another signature of this job.');
+  exactly(applyRunValues(sigRead.arbiter, 'job2', sig, ok({ ...values, destination: null })).red, 'The signed destination does not fit this job (it has no single send folder to change).');
+  exactly(applyRunValues(sigRead.arbiter, 'job2', sig, ok({ ...values, askWaits: { 9: '30m' } })).red, 'The signed ask waits do not name this job\'s Asks.');
 });
