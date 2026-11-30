@@ -468,11 +468,8 @@ export const ANSWERED_QUESTION = `This plan raised questions, and your answers w
 export const APPROVE_REQUIRED = '--approve <hash> is required.';
 export const APPROVE_MISMATCH = `--approve does not match the draft as it is now (it was edited since it was drafted, or the wrong hash was given). ${TAIL.signed}`;
 export const DRAFT_CHECK_RECORD_BAD = `The draft's own check record does not match its files. ${TAIL.signed}`;
-const DRAFT_PART = Object.freeze({
-  'prose.txt': 'job text', 'declaration.json': 'plan', 'input-facts.json': 'input record', 'readout.txt': 'readout', 'spec.hash': 'check record', 'target.json': 'target',
-});
-/** A part of a draft that is missing (`reason` null) or cannot be read. @param {string} dir @param {string} file @param {string|null} reason */
-export const draftNotGreenText = (dir, file, reason) => `The draft "${dir}" is not a finished green draft: its ${DRAFT_PART[/** @type {keyof typeof DRAFT_PART} */ (file)] ?? file} ${reason === null ? 'is missing' : `cannot be read (${withoutEndDot(reason)})`}.`;
+/** A part of a draft that is missing (`reason` null) or cannot be read; `part` is the person's word for it (the caller names it, so this file names no draft file). @param {string} dir @param {string} part @param {string|null} reason */
+export const draftNotGreenText = (dir, part, reason) => `The draft "${dir}" is not a finished green draft: its ${part} ${reason === null ? 'is missing' : `cannot be read (${withoutEndDot(reason)})`}.`;
 /** @param {string} message */
 export const draftFileNotJsonText = (message) => `A file of the draft is not valid JSON (${message}). ${TAIL.signed}`;
 /** @param {string} reasons */

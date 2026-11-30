@@ -561,9 +561,10 @@ export function signDraft({
   if (typeof approve !== 'string' || approve === '') return refuse(APPROVE_REQUIRED);
   const read = (f) => readFileInside(dir, f, 'named');
   const parts = {};
-  for (const f of ['prose.txt', 'declaration.json', 'input-facts.json', 'readout.txt', SPEC_HASH_FILE, 'target.json']) {
+  // the second word is the part's name in a refusal sentence
+  for (const [f, part] of [['prose.txt', 'job text'], ['declaration.json', 'plan'], ['input-facts.json', 'input record'], ['readout.txt', 'readout'], [SPEC_HASH_FILE, 'check record'], ['target.json', 'target']]) {
     const r = f === SPEC_HASH_FILE ? dv.hashFile : read(f);
-    if (!r.ok) return refuse(draftNotGreenText(dir, f, r.missing ? null : r.red));
+    if (!r.ok) return refuse(draftNotGreenText(dir, part, r.missing ? null : r.red));
     parts[f] = r.text;
   }
   const h = specHash({
