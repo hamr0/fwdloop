@@ -264,3 +264,76 @@ rtest('item 1: the sentences no test can drive (a disk fault, a damaged install,
   inSrc('src/authoring.js', 'The job in this plan is not the job of "', ['sign: the job in this plan']);
   for (const old of ['sign: ', 'draft: ', 'prose: ', 'scrub: ']) if (src('src/authoring.js').includes(`\`${old}`) || src('src/authoring.js').includes(`'${old}`)) MISS.push(`\n  src/authoring.js still has the frame ${old}`);
 });
+
+// ---------------------------------------------------------------------------
+// item 2: the draft's own reds (src/drafter.js, src/input-facts.js)
+import { draft } from '../src/drafter.js';
+import { ceilingCostUsd } from '../src/provider.js';
+import { readInputFacts } from '../src/input-facts.js';
+
+const runDraft = (provider, extra = {}) => draft({ proseText: job2Fixture().prose, provider, rates: RATES, modelId: MODEL, ...extra });
+const withCap = (prose, cap) => prose.replace('guardrail: cap $0.25 per run', `guardrail: cap $${cap} per run`);
+
+rtest('item 2: the draft money is used up (the words batch 1 signed), a provider red, a cut-off, bad JSON and text instead of the tool', async () => {
+  const bad = validArgs();
+  bad.steps[2].primitives = ['forget'];
+  const b = await draft({ proseText: withCap(job2Fixture().prose, (ceilingCostUsd(RATES) * 1.001).toFixed(6)), provider: fakeProvider([toolReply(bad)]), rates: RATES, modelId: MODEL });
+  exactly(b.reds[0], 'The money for this draft was used up.');
+  const boom = fakeProvider([toolReply(validArgs())]);
+  boom.generate = async () => { throw new Error('boom'); };
+  const pr = await runDraft(boom);
+  exactly(pr.reds[0], 'The model\'s provider failed: boom');
+  const cut = await draft({ proseText: withCap(job2Fixture().prose, 5), provider: fakeProvider([truncatedReply()]), rates: RATES, modelId: MODEL });
+  exactly(cut.reds[0], 'The model\'s answer was cut off at the output limit before it saved an answer.');
+  exactly(cut.log.find((e) => String(e.outcome).startsWith('structure:'))?.outcome, 'structure: The model\'s answer was cut off at the output limit before it saved an answer.');
+  const js = await runDraft(fakeProvider([malformedReply(), malformedReply(), malformedReply()]));
+  exactly(js.reds[0], 'The model\'s answer was not valid JSON (bad json at 9).');
+  const tx = await runDraft(fakeProvider([textReply(), textReply(), textReply()]));
+  exactly(tx.reds[0], 'The model replied in text and did not save its answer.');
+});
+
+rtest('item 2: the job text\'s own red reads as the red (no signed-text frame), the --action flag, the web page folder', async () => {
+  const r = await draft({ proseText: '1. Read it\n', provider: fakeProvider([]), rates: RATES, modelId: MODEL });
+  exactly(r.reds[0], 'The job has no cap. A job text file needs the heading "Arbiter guardrails" and a line "cap $<amount> per run" (the card sets the cap in its Cap box).');
+  const a = await runDraft(fakeProvider([]), { actionMode: 'none' });
+  exactly(a.reds[0], '--action must be check or known, got "none".');
+  inSrc('src/drafter.js', 'A web page input needs a folder to keep its drafting copy.', ['draft: a web page input needs']);
+  inSrc('src/primitives.js', 'The list of tools could not be read: ', ['catalogue unreadable']);
+  inSrc('src/drafter.js', 'The list of tools could not be read: ', ['`catalogue: ']);
+});
+
+rtest('item 2: an input that could not be read says so in plain words (src/input-facts.js)', () => {
+  const work = tmp('inputs');
+  const blank = path.join(work, 'blank.md');
+  writeFileSync(blank, '   \n');
+  const r = readInputFacts([{ kind: 'page', role: 'site', path: 'https://example.test/x' }, { kind: 'file', role: 'gone', path: path.join(work, 'nope.md') }, { kind: 'file', role: 'blank', path: blank }]);
+  exactly(r.reds[0], 'The input "site" could not be read: the web page was not fetched.');
+  says(r.reds[1], 'The input "gone" cannot be read: ');
+  exactly(r.reds[2], `The input "blank" ("${blank}") is empty.`);
+});
+
+// `reviseMessage` and the structure retry text: what the drafter tells the model on its next try is byte for byte what it was (option A; item 8)
+const TOOL_NAME = 'emit_declaration';
+rtest('item 8: the retry text is byte-identical for a declaration red, a part red and a structure red', async () => {
+  const head = `The declaration you just emitted was REFUSED by the validator. Fix every one of these and call ${TOOL_NAME} again with the complete corrected declaration:\n`;
+  const decl = validArgs();
+  decl.steps[2].primitives = ['forget'];
+  let p = fakeProvider([toolReply(decl), toolReply(validArgs())]);
+  await runDraft(p);
+  exactly(p.calls[1].messages.at(-1).content, `${head}- declaration: steps[2].primitives "forget" is in the catalogue but not wired (no implementation yet)`);
+  const part = validArgs();
+  part.steps[0].close = { class: 'hitl', sheet: [{ rule: 'x' }] };
+  p = fakeProvider([{ ...toolReply(part), carrySheet: true }, toolReply(validArgs())]);
+  await runDraft(p);
+  exactly(p.calls[1].messages.at(-1).content, `${head}- declaration: steps[0].close.sheet[0].rule must be one of cells, table\n- declaration: steps[0].close.sheet[0].table undefined is not a signed spreadsheet input\n- declaration: Line 1's check needs cells, but it reads nothing. Line 1 must read a spreadsheet input, and this job signs none.`);
+  const tail = `Call ${TOOL_NAME} now with a complete, valid JSON declaration.`;
+  for (const [reply, told] of [
+    [textReply(), `Your last reply was not a usable tool call (no usable tool call (text instead of the tool)). ${tail}`],
+    [malformedReply(), `Your last reply was not a usable tool call (the tool call's arguments were not valid JSON (bad json at 9)). ${tail}`],
+    [truncatedReply(), `Your last reply was cut off at the output limit before a complete tool call. ${tail}`],
+  ]) {
+    p = fakeProvider([reply, toolReply(validArgs())]);
+    await runDraft(p);
+    exactly(p.calls[1].messages.at(-1).content, told);
+  }
+});
