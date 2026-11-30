@@ -21,7 +21,9 @@ import { freezeAndRecord } from './freeze-fixture.mjs';
 import { makeDocx } from './fixtures/docx-make.mjs';
 import { readRunSource } from '../src/cited-source.js';
 import { readRunSheets, closeSheet } from '../src/sheetrun.js';
-import { closeCited } from '../src/closers.js';
+import {
+  closeCited, closeItemShape, closeSoftgreen, closeNumbers, closeByClass,
+} from '../src/closers.js';
 import { DOCX_MAX_UNCOMPRESSED_BYTES } from '../src/docx.js';
 import { sendViaPrimitive } from '../src/send.js';
 import { canFlowRun, willNotRunSay, unbuildableSay } from '../src/canrun.js';
@@ -276,4 +278,128 @@ rtest('item 2: a .docx that cannot be opened at all reads `The input "<role>" co
   chmodSync(r.manifest[0].frozen, 0o644);
   assert.equal(got.ok, false);
   assert.match(got.red, /^The input "doc" could not be read: EACCES: permission denied, open '[^']*'\.$/);
+});
+
+// ---------------------------------------------------------------------------
+// item 4: checks and the answers they judge (the closers, through the owners the run calls)
+// ---------------------------------------------------------------------------
+rtest('item 4: a check that could not finish keeps its fault, message, id and kind and loses only its class name', async () => {
+  // cited: a stopped check (the part has no source role) and a crash (a throwing answer)
+  const stopped = await closeCited({}, { results: [] }, { ok: true, text: 'x' });
+  exactly(stopped.red, 'A check of this step could not finish: the facts to check are not valid: a fact part needs the role of the input its quotes come from.');
+  const crashed = await closeCited({ source: 'a' }, { get results() { throw new Error('boom'); } }, { ok: true, text: 'x' });
+  exactly(crashed.red, 'A check of this step could not finish: boom.');
+  // itemShape and softgreen: a rubric bareguard cannot build
+  const shape = await closeItemShape({ close: { itemShape: {} } }, { results: [] });
+  exactly(shape.red, 'A check of this step could not finish: invalid rubric: spec.checkpoints.close.checks[0].fields must hold at least one field.');
+  const soft = await closeSoftgreen({ text: 'x' }, { sections: [] });
+  exactly(soft.red, 'A check of this step could not finish: invalid rubric: spec.checkpoints.close.checks[1].names must be a non-empty array of non-blank strings.');
+  // sheet: a check that stopped (id, kind, detail kept) and a crash
+  const { run } = await frozenRun('ck1');
+  const bad = { id: 'nodup', rule: 'table', table: 't', op: 'noDuplicates', column: 'zz' };
+  const sheetStopped = await closeSheet([bad], { d: 1 }, readRunSheets(run, [bad]));
+  exactly(sheetStopped.red, 'A check of this step could not finish: the nodup check stopped (check-invalid: column "zz" is not in the table).');
+  const sheetCrash = await closeSheet([{ id: 'c' }], { d: 1 }, { ok: true, tables: {}, inputs: [] });
+  says(sheetCrash.red, 'A check of this step could not finish: invalid rubric: ');
+  // the numbers tie: no quotes to read
+  exactly(closeNumbers({ fromLine: 3 }, { text: 'x' }, [1], undefined).red, 'The quotes of line 1 are not available to this run, so its numbers could not be checked.');
+  // the wrapped reds read their inner sentence: a source the cited check could not read says only that sentence
+  const wrapped = await closeCited({ source: 'flights' }, { results: [] }, { ok: false, red: 'The input "flights" is missing.' });
+  exactly(wrapped.red, 'The input "flights" is missing.');
+});
+
+rtest('item 4: the answer\'s shape reads `The answer must be an object shaped ...` in all four forms', async () => {
+  exactly((await closeCited({ source: 'a' }, 5, { ok: true, text: 'x' })).red, 'The answer must be an object shaped {results: [{quote, values}]}.');
+  exactly((await closeItemShape({ close: { itemShape: { fields: [] } } }, 5)).red, 'The answer must be an object shaped {results: [...]}.');
+  exactly((await closeSoftgreen(5, { maxWords: 5 })).red, 'The answer must be an object shaped {text: string}, got 5.');
+  exactly(closeNumbers({ fromLine: 3 }, 5, [1], { quotes: {}, missing: [] }).red, 'The answer must be an object shaped {text: string} so its numbers can be read, got 5.');
+});
+
+rtest('item 4: extra keys and the lines per invoice read in plain words, with every count kept', async () => {
+  exactly((await closeSoftgreen({ text: 'x', foo: 1, bar: 2 }, { maxWords: 5 })).red, 'The answer has key(s) "foo", "bar" besides "text"; the check reads "text" only, so put the whole answer in "text".');
+  const none = await closeSoftgreen({ text: '' }, { linesPerInvoice: 2, mustCarry: ['a'] });
+  exactly(none.red, 'The text has no non-empty lines to check against the lines per invoice.');
+  const three = await closeSoftgreen({ text: 'a\nb\nc' }, { linesPerInvoice: 2, mustCarry: ['a'] });
+  exactly(three.reds[0], 'The text has 3 non-empty line(s), not a multiple of the 2 lines per invoice.');
+  // item 14: the other gaps of the same closer are unchanged, and `the <check> check failed (<kind>)` too
+  exactly(three.reds[1], 'invoice block starting at line 3 is missing "a"');
+});
+
+rtest('item 4: an unknown or retired kind of check reads in plain words', async () => {
+  const ctx = { reads: {}, businessDate: '2026-06-01' };
+  exactly((await closeByClass({ close: { class: 'green' } }, {}, ctx)).red, 'This step\'s check is the retired cell cite, which no longer runs. Draft the job again.');
+  exactly((await closeByClass({ close: { class: 'purple' } }, {}, ctx)).red, 'This step has an unknown kind of check ("purple").');
+});
+
+// ---------------------------------------------------------------------------
+// items 4 and 6, through the run (real runFlow, a scripted model step): a step's happened and done reds, how a step ends, and what the step is told on its next try
+// ---------------------------------------------------------------------------
+const STEP3 = 'Draft the summary';
+/** Run job #2 with a scripted answer for line 3 (`answer(ctx, n)` returns the model step's result); the other lines answer well. Returns the result, the goal and the gap told on each try. */
+async function runStep3(tag, answer) {
+  const w = mkRun(tag);
+  const base = stepFn();
+  const told = [];
+  let goal = '';
+  let n = 0;
+  const modelStep = async (ctx, ...rest) => {
+    if (!ctx.goal.includes(STEP3)) return base(ctx, ...rest);
+    goal = ctx.goal;
+    n += 1;
+    told.push(ctx.gap);
+    return answer(ctx, n);
+  };
+  const result = await runFlow({ ...runArgs(w, modelStep), sources: w.sources });
+  return {
+    w, result, goal, told,
+  };
+}
+const GOOD3 = '## summary of work history blurb\nworked places.\n## professional skills\nskills.\n## soft skills\nsoft skills.';
+
+rtest('item 4: a step that did not say whether it finished, or says it did not, reads `Step "<goal>" ...` and ends the run', async () => {
+  const a = await runStep3('nd1', () => ({ ok: true, costUsd: 0.001, artifact: { text: GOOD3 } }));
+  exactly(a.result.red, `Step "${a.goal}" did not say whether it finished.`);
+  assert.equal(a.result.outcome, 'not-done');
+  const b = await runStep3('nd2', () => ({ ok: true, costUsd: 0.001, artifact: { text: GOOD3, done: false, blocker: 'the JD is empty' } }));
+  exactly(b.result.red, `Step "${b.goal}" says it did not finish: the JD is empty.`);
+});
+
+rtest('item 4: a step that produced nothing says so by its goal, the step is told the same words on its next try, and a second time ends it (same problem again)', async () => {
+  const cases = [
+    [null, 'produced nothing'], ['', 'produced an empty string'], [{ text: '', done: true }, 'produced empty text'],
+    [{ fields: {}, done: true }, 'produced no fields'], [{ done: true }, 'produced an empty object'],
+  ];
+  for (const [artifact, words] of cases) {
+    const r = await runStep3(`hp-${words.split(' ').slice(1).join('')}`, () => ({ ok: true, costUsd: 0.001, artifact }));
+    // a null artifact is not a boolean done: it ends as not done; the others are retried
+    if (artifact === null || typeof artifact === 'string') {
+      exactly(r.result.red, `Step "${r.goal}" did not say whether it finished.`);
+      continue;
+    }
+    const told = `Step "${r.goal}" ${words}.`;
+    exactly(r.told[1], told);
+    exactly(r.result.red, `Step "${r.goal}" had the same problem again, so it stopped: ${told}`);
+    assert.equal(r.result.outcome, 'struck-out');
+  }
+});
+
+rtest('item 6: a step that ran out of tries, or had the same problem again, or whose check could not judge, reads its frame, with the outcome codes unchanged', async () => {
+  // four different reds: ran out of tries
+  const out = await runStep3('end-out', (_c, n) => ({ ok: false, costUsd: 0.001, red: ['alpha broke', 'bravo failed', 'charlie jammed', 'delta stalled'][n - 1] }));
+  assert.equal(out.result.outcome, 'attempt-fallback');
+  exactly(out.result.red, `Step "${out.goal}" ran out of tries: delta stalled`);
+  // the same red twice: the same problem again
+  const same = await runStep3('end-same', () => ({ ok: false, costUsd: 0.001, red: 'same answer' }));
+  assert.equal(same.result.outcome, 'struck-out');
+  exactly(same.result.red, `Step "${same.goal}" had the same problem again, so it stopped: same answer`);
+  exactly(same.told[1], 'same answer');
+  // a closer red (the answer's keys): told on the next try with the same names
+  const keys = await runStep3('end-keys', () => ({ ok: true, costUsd: 0.001, artifact: { text: GOOD3, foo: 1, bar: 2, done: true } }));
+  const sentence = 'The answer has key(s) "foo", "bar" besides "text"; the check reads "text" only, so put the whole answer in "text".';
+  exactly(keys.told[1], sentence);
+  exactly(keys.result.red, `Step "${keys.goal}" had the same problem again, so it stopped: ${sentence}`);
+  // a check that cannot judge: casualty
+  const cas = await runStep3('end-cas', () => ({ ok: true, costUsd: 0.001, artifact: { foo: 1, done: true } }));
+  assert.equal(cas.result.outcome, 'close-casualty');
+  exactly(cas.result.red, `Step "${cas.goal}": a check could not judge the answer: The answer must be an object shaped {text: string}, got {"foo":1}. (the answer could not be read)`);
 });
