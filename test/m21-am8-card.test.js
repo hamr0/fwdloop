@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, unlinkSync, writeFileSync,
+  chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmdirSync, symlinkSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -336,4 +336,161 @@ rtest('item 8: the retry text is byte-identical for a declaration red, a part re
     await runDraft(p);
     exactly(p.calls[1].messages.at(-1).content, told);
   }
+});
+
+// ---------------------------------------------------------------------------
+// item 3: the job's files, the flow name and the signature (src/flow.js, src/signature.js)
+import { loadCatalogue } from '../src/catalogue.js';
+import {
+  checkFlowName, writeFlow, readFlow, writeRunPlan,
+} from '../src/flow.js';
+import { verifyFlow } from '../src/signature.js';
+
+const CAT = loadCatalogue().primitives;
+const fresh = (tag, name = 'job2') => {
+  const base = tmp(`flow-${tag}`);
+  const root = path.join(base, 'flows');
+  mkdirSync(root, { recursive: true });
+  const prose = fixture('job2-with-sources.signed.txt').replaceAll('file:poc/m0/out', `file:${base}`);
+  const decl = JSON.parse(fixture('job2.m1.declaration.json'));
+  const r = writeFlow({
+    root, name, proseText: prose, declaration: decl, signedBy: 'hamr', signedAt: '2026-10-06T00:00:00Z', catalogue: CAT,
+  });
+  assert.equal(r.ok, true, r.ok ? '' : r.reds.join('\n'));
+  return {
+    base, root, dir: path.join(root, name), prose, decl, name,
+  };
+};
+
+rtest('item 3: a flow name (the five forms, in the form of the run id)', () => {
+  exactly(checkFlowName(5).red, 'A flow name must be text.');
+  exactly(checkFlowName('').red, 'A flow name cannot be empty.');
+  exactly(checkFlowName('a'.repeat(65)).red, 'A flow name has 65 characters; it must have 1 to 64.');
+  exactly(checkFlowName('-ab').red, 'A flow name must start with a letter or digit; this one starts with "-".');
+  exactly(checkFlowName('aB').red, 'In a flow name, character 1 ("B") is not a lowercase letter, a digit, "-" or "_".');
+});
+
+rtest('item 3: a job file that is missing, a link, not a regular file, unreadable or empty names the part by role', () => {
+  const parts = [['prose.txt', 'text'], ['declaration.json', 'plan'], ['signature.json', 'signature']];
+  for (const [file, role] of parts) {
+    const w = fresh(`file-${role}`);
+    const f = path.join(w.dir, file);
+    unlinkSync(f);
+    says(readFlow({ root: w.root, name: w.name, catalogue: CAT }).reds.join('\n'), `The job's ${role} is missing.`);
+    symlinkSync(path.join(w.base, 'elsewhere.txt'), f);
+    says(readFlow({ root: w.root, name: w.name, catalogue: CAT }).reds.join('\n'), `The job's ${role} is a link, so it was refused.`);
+    unlinkSync(f);
+    mkdirSync(f);
+    says(readFlow({ root: w.root, name: w.name, catalogue: CAT }).reds.join('\n'), `The job's ${role} is not a regular file.`);
+    rmdirSync(f);
+    writeFileSync(f, '');
+    says(readFlow({ root: w.root, name: w.name, catalogue: CAT }).reds.join('\n'), `The job's ${role} is empty.`);
+    if (process.getuid && process.getuid() !== 0) {
+      writeFileSync(f, 'x');
+      chmodSync(f, 0);
+      says(readFlow({ root: w.root, name: w.name, catalogue: CAT }).reds.join('\n'), `The job's ${role} could not be read: `);
+    }
+  }
+});
+
+rtest('item 3: the plan or the signature that is not valid JSON', () => {
+  const w = fresh('json');
+  writeFileSync(path.join(w.dir, 'declaration.json'), '{ nope');
+  says(readFlow({ root: w.root, name: w.name, catalogue: CAT }).reds.join('\n'), 'The job\'s plan is not valid JSON.');
+  const v = fresh('json2');
+  writeFileSync(path.join(v.dir, 'signature.json'), '{ nope');
+  says(readFlow({ root: v.root, name: v.name, catalogue: CAT }).reds.join('\n'), 'The job\'s signature is not valid JSON.');
+});
+
+rtest('item 3: a folder that is missing, a link, not a folder, not readable', () => {
+  const base = tmp('folders');
+  const root = path.join(base, 'flows');
+  mkdirSync(root);
+  const d = path.join(root, 'job2');
+  exactly(readFlow({ root, name: 'job2', catalogue: CAT }).reds[0], `The folder "${d}" is missing.`);
+  symlinkSync(base, d);
+  exactly(readFlow({ root, name: 'job2', catalogue: CAT }).reds[0], `The folder "${d}" is a link, so it was refused.`);
+  unlinkSync(d);
+  writeFileSync(d, 'x');
+  exactly(readFlow({ root, name: 'job2', catalogue: CAT }).reds[0], `"${d}" is not a folder.`);
+  unlinkSync(d);
+  const w = fresh('runsdir');
+  rmdirSync(path.join(w.dir, 'runs'));
+  says(readFlow({ root: w.root, name: w.name, catalogue: CAT }).reds.join('\n'), `The folder "${w.dir}/runs" is missing.`);
+  inSrc('src/flow.js', ' is not readable (', ['flow: directory']);
+});
+
+rtest('item 3: writing a job (the flow exists, the folder cannot be made) and replacing one', () => {
+  const w = fresh('write');
+  const again = writeFlow({
+    root: w.root, name: w.name, proseText: w.prose, declaration: w.decl, signedBy: 'hamr', signedAt: '2026-10-06T00:00:00Z', catalogue: CAT,
+  });
+  exactly(again.reds[0], `The flow "${w.name}" already exists at ${path.join(w.dir, 'prose.txt')}.`);
+  if (process.getuid && process.getuid() !== 0) {
+    const ro = path.join(w.base, 'ro');
+    mkdirSync(ro);
+    chmodSync(ro, 0o500);
+    const r = writeFlow({
+      root: ro, name: 'job3', proseText: w.prose, declaration: w.decl, signedBy: 'hamr', signedAt: '2026-10-06T00:00:00Z', catalogue: CAT,
+    });
+    says(r.reds[0], `The folder ${path.join(ro, 'job3')} could not be created: `);
+  }
+  const rep = (name, flowHash, dirSetup) => {
+    dirSetup?.();
+    return writeFlow({
+      root: w.root, name, proseText: w.prose, declaration: w.decl, signedBy: 'hamr', signedAt: '2026-10-07T00:00:00Z', catalogue: CAT, replaces: { flowHash },
+    }).reds[0];
+  };
+  exactly(rep('nothere', 'x'), 'Nothing signed to replace: "nothere" has no folder here.');
+  writeFileSync(path.join(w.root, 'afile'), 'x');
+  exactly(rep('afile', 'x'), `"${path.join(w.root, 'afile')}" is not a plain folder, so it was refused.`);
+  exactly(rep(w.name, 'not-the-hash'), `"${w.name}" was signed again since you opened it for editing, so this edit is out of date. Nothing was changed. Open the job again and redo the edit.`);
+  const noSig = fresh('nosig', 'job4');
+  unlinkSync(path.join(noSig.dir, 'signature.json'));
+  const r4 = writeFlow({
+    root: noSig.root, name: 'job4', proseText: w.prose, declaration: w.decl, signedBy: 'hamr', signedAt: '2026-10-07T00:00:00Z', catalogue: CAT, replaces: { flowHash: 'x' },
+  });
+  exactly(r4.reds[0], 'Nothing signed to replace: "job4" has no readable signature.');
+  for (const [after, gone] of [
+    ['could not be fully put back (', 'flow: ; the old job'],
+    ['The new files could not be prepared: ', 'could not stage the new files'],
+    ['The job could not be replaced: ', 'could not replace the job'],
+    ['The replaced job does not verify (', 'the replaced job does not verify'],
+    ['A job file could not be written: ', 'could not write '],
+    [' could not be checked: ', 'could not check "'],
+  ]) inSrc('src/flow.js', after, [gone]);
+});
+
+rtest('item 3: a run\'s plan', () => {
+  const base = tmp('runplan');
+  const root = path.join(base, 'flows');
+  mkdirSync(root);
+  const r = writeRunPlan({
+    root, name: 'job2', proseText: 'x', declaration: {}, signedBy: 'hamr', signedAt: '2026-10-07T00:00:00Z', catalogue: CAT,
+  });
+  exactly(r.reds[0], '"job2" has no signed workflow here, so a plan cannot be signed as a run of it.');
+  inSrc('src/flow.js', 'The run\'s plan could not be written: ', ['could not write the run\'s plan']);
+  inSrc('src/flow.js', 'The run\'s plan does not verify (', ['flow: the run\'s plan does not verify']);
+  inSrc('src/flow.js', 'The job\'s plan could not be written out: ', ['declaration could not be serialised']);
+});
+
+rtest('item 3: the signature, field by field, in plain words', () => {
+  const w = fresh('sig');
+  const proseText = readFileSync(path.join(w.dir, 'prose.txt'), 'utf8');
+  const declarationText = readFileSync(path.join(w.dir, 'declaration.json'), 'utf8');
+  const good = JSON.parse(readFileSync(path.join(w.dir, 'signature.json'), 'utf8'));
+  const v = (sig) => verifyFlow({ proseText, declarationText, signature: sig }).reds;
+  exactly(v(5)[0], 'The job\'s signature is not an object.');
+  exactly(v({ ...good, version: 9 })[0], 'The job\'s signature has an unknown version (expected 2, got 9).');
+  exactly(v({ ...good, algorithm: 'md5' })[0], 'The job\'s signature has an unknown checksum kind (expected "sha256", got "md5").');
+  exactly(v({ ...good, files: 5 })[0], 'The job\'s signature does not list the job text and the plan.');
+  exactly(v({ ...good, files: { 'declaration.json': good.files['declaration.json'] } })[0], 'The job\'s signature does not list the job text.');
+  exactly(v({ ...good, files: { 'prose.txt': good.files['prose.txt'] } })[0], 'The job\'s signature does not list the plan.');
+  exactly(v({ ...good, files: { ...good.files, 'prose.txt': 'zz' } })[0], 'The job\'s signature holds a damaged checksum for the job text.');
+  exactly(v({ ...good, files: { ...good.files, 'declaration.json': 'zz' } })[0], 'The job\'s signature holds a damaged checksum for the plan.');
+  exactly(v({ ...good, files: { ...good.files, extra: 'x' } })[0], 'The job\'s signature lists unexpected files: extra.');
+  exactly(v({ ...good, signedBy: '' })[0], 'The job\'s signature has no signer.');
+  exactly(v({ ...good, signedAt: 'soon' })[0], 'The job\'s signature has no valid signing time (an ISO-8601 date and time).');
+  exactly(v({ ...good, flow: 'zz' })[0], 'The job\'s signature holds a damaged overall checksum.');
+  exactly(v({ ...good, signedBy: 'someone else' })[0], 'The job\'s signature was changed after signing (it does not match its signer, its time and the checksums of the files).');
 });
