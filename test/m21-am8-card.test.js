@@ -750,3 +750,145 @@ rtest('item 7: a watched file or folder (a link, not a link)', () => {
   n.arm();
   exactly(n.poll().refused[0]?.why, 'a link is refused');
 });
+
+// ---------------------------------------------------------------------------
+// item 8: the checker's raw text (option A): in exactly two folds; the `> ` lines and the CLI print the plain sentence; a raw red no plain rule matches keeps its raw text
+import { spawnSync } from 'node:child_process';
+import { signFlow } from '../src/signature.js';
+import * as PLAIN from '../src/plain-checks.js';
+
+const { plainPlanCheck } = PLAIN;
+// absent on the code before the build: the tests then fail on their assertions (not on the import, which would fail the whole file)
+const plainReds = (reds) => (typeof PLAIN.plainReds === 'function' ? PLAIN.plainReds(reds) : reds);
+
+const RAW_PLAIN = 'declaration: steps[2].primitives "forget" needs skill "memory", which is not signed (skills: core)';
+const RAW_NONE = 'declaration: unknown key "leaky" at declaration.leaky';
+const BIN = path.join(ROOT, 'bin', 'fwdloop');
+
+/** A signed flow whose declaration the checker refuses (signed as it is, so the signature reads and the checker's own red is what is printed). */
+function badFlow(tag, mutate) {
+  const root = path.join(tmp(`bad-${tag}`), 'flows');
+  const dir = path.join(root, 'job2');
+  mkdirSync(path.join(dir, 'runs'), { recursive: true });
+  mkdirSync(path.join(dir, 'signed'), { recursive: true });
+  const prose = fixture('job2-with-sources.signed.txt');
+  const decl = JSON.parse(fixture('job2.m1.declaration.json'));
+  mutate(decl);
+  const declText = `${JSON.stringify(decl, null, 2)}\n`;
+  const s = signFlow({ proseText: prose, declarationText: declText, signedBy: 'hamr', signedAt: '2026-10-06T00:00:00Z' });
+  for (const d of ['', 'signed']) {
+    writeFileSync(path.join(dir, d, 'prose.txt'), prose);
+    writeFileSync(path.join(dir, d, 'declaration.json'), declText);
+  }
+  writeFileSync(path.join(dir, 'signature.json'), `${JSON.stringify(s.signature, null, 2)}\n`);
+  return root;
+}
+const runCli = (root) => spawnSync(process.execPath, [BIN, 'run', 'job2', '--root', root], { encoding: 'utf8', timeout: 60_000, env: { PATH: process.env.PATH, NODE_ENV: 'test', HOME: tmp('home') } });
+
+rtest('item 8: the CLI prints the plain sentence for a raw red a plain rule matches, and the raw text for one no rule matches', () => {
+  const plain = plainPlanCheck(RAW_PLAIN);
+  exactly(plain.say, 'A step uses a tool that is not available for this job.');
+  const a = runCli(badFlow('plain', (d) => { d.steps[2].primitives = ['forget']; }));
+  says(a.stderr, `flow "job2": ${plain.say}`);
+  if (a.stderr.includes(RAW_PLAIN)) MISS.push(`\n  the CLI still prints the raw text: ${a.stderr}`);
+  const b = runCli(badFlow('none', (d) => { d.leaky = 1; }));
+  says(b.stderr, `flow "job2": ${RAW_NONE}`);
+});
+
+rtest('item 8: plainReds keeps a raw red that no plain rule matches, and the reds that are their own plain sentence', () => {
+  exactly(JSON.stringify(plainReds([RAW_PLAIN, RAW_NONE])), JSON.stringify(['A step uses a tool that is not available for this job.', RAW_NONE]));
+  const own = 'line 3\'s guardrail gives 100 words for each section but not how many sections. Say the number of sections in the guardrail.';
+  exactly(JSON.stringify(plainReds([own])), JSON.stringify([own]));
+  const prefixed = 'declaration: step 2\'s check reads its reply, so it can\'t write files. The send step writes the result out.';
+  exactly(JSON.stringify(plainReds([prefixed])), JSON.stringify([prefixed]));
+  exactly(JSON.stringify(plainReds(['not a declaration red at all'])), JSON.stringify(['not a declaration red at all']));
+});
+
+rtest('item 8: every print of reds (the CLI, the sign door, the run door) goes through plainReds; the two folds still hold the raw text', () => {
+  const bin = src('bin/fwdloop');
+  const count = (bin.match(/plainReds\(/g) ?? []).length;
+  if (count < 5) MISS.push(`\n  bin/fwdloop reads reds through plainReds ${count} times, wants the draft RED, the sign refused and the three flow prints (5)`);
+  for (const f of ['src/panel/author.js', 'src/panel/authorflows.js']) if (!src(f).includes('plainReds(')) MISS.push(`\n  ${f} paints reds without plainReds`);
+  // the two signed folds: the Audit draft row's raw lines (data.js `raw`) and the Chat card's details fold (index.html plainPlanCheck rows)
+  if (!src('src/panel/data.js').includes('rawOutcome') && !src('src/panel/data.js').includes('raw')) MISS.push('\n  the Audit raw line is gone from data.js');
+  if (!/details/.test(src('src/panel/index.html'))) MISS.push('\n  the Chat card details fold is gone from index.html');
+});
+
+// ---------------------------------------------------------------------------
+// item 9: owner only (same words): a sentence typed several times is written once, in src/refusalwords.js; the tails are TAIL.*; no reader decides by a sentence's words
+const walk = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : /\.js$/.test(e.name) ? [path.join(dir, e.name)] : []));
+const ALL_SRC = [...walk('src'), 'bin/fwdloop'];
+const where = (fragment) => ALL_SRC.filter((f) => src(f).includes(fragment)).map((f) => `${f} x${src(f).split(fragment).length - 1}`);
+
+rtest('item 9: each repeated sentence is written once, in src/refusalwords.js', () => {
+  for (const fragment of [
+    'The flows folder this panel serves does not exist.',
+    'of this flow. Use a new run id.',
+    'A draft is already running. Wait for it, or abandon it, before ',
+    'A run of this flow is already starting. Wait for it.',
+    'This flow needs an input named "',
+    'This flow has no input named "',
+    'is not a signed flow that passes its checks, so ',
+    'The cap must be a number above 0 (dollars per run).',
+    'That is not the question now open. Reload and answer the one shown.',
+    'That choice is not offered for this question.',
+    'The draft process is still finishing. Try again in a moment.',
+    'This plan could not be read.',
+  ]) {
+    const w = where(fragment);
+    if (w.length !== 1 || !w[0].startsWith('src/refusalwords.js')) MISS.push(`\n  "${fragment}" is in: ${w.join(', ') || 'nowhere'} (want src/refusalwords.js once)`);
+  }
+});
+
+rtest('item 9: the signed tails are TAIL.* in the doors and the plain words stay plain words', () => {
+  const doors = ['src/panel/author.js', 'src/panel/authorflows.js', 'src/panel/authorresume.js', 'src/panel/authortrigger.js', 'src/panel/authorstart.js', 'src/planrebuild.js', 'src/schedule-shape.js', 'src/panel/tickets.js', 'src/flow.js', 'src/authoring.js'];
+  for (const f of doors) {
+    const text = src(f);
+    for (const tail of ['Nothing spent.', 'Nothing started.', 'Nothing was saved.', 'Nothing was signed.']) {
+      if (text.includes(tail)) MISS.push(`\n  ${f} types the tail "${tail}" by hand (TAIL.* is the owner)`);
+    }
+  }
+  const words = src('src/panel/authortrigger.js') + src('src/panel/author.js') + src('src/planrebuild.js');
+  if (!words.includes('Nothing was changed.')) MISS.push('\n  "Nothing was changed." is no longer plain words in its sentences');
+});
+
+import { changeSentence } from '../src/flow.js';
+rtest('item 9: "what changed" is read from a typed field of the read, not by the prefix of a red', () => {
+  const w = fresh('changed');
+  writeFileSync(path.join(w.dir, 'prose.txt'), `${readFileSync(path.join(w.dir, 'prose.txt'), 'utf8')}\n`);
+  const r = readFlow({ root: w.root, name: w.name, catalogue: CAT });
+  exactly(r.ok, false);
+  exactly(Array.isArray(r.changed) && r.changed.length > 0, true);
+  exactly(String(changeSentence(r.changed ?? [])).startsWith(' What changed: '), true);
+  exactly(src('src/flow.js').includes('startsWith(CHANGED_PREFIX)'), false);
+});
+
+// ---------------------------------------------------------------------------
+// item 11: not changed (signed or plain, checked): the sentences stay byte for byte
+import { MIN_RULE_REFUSAL } from '../src/minrule.js';
+import { STATE_UNREADABLE } from '../src/refusalwords.js';
+
+rtest('item 11: the card\'s box refusals, the doors\' plain sentences, the money and signed words are unchanged', () => {
+  const { root, card } = cardScene();
+  const say = (over) => (checkCard(card(over), { root }).refusals ?? []).map((x) => x.say);
+  says(say({ job: '' }).join('\n'), 'The job is empty. Write one step per line.');
+  says(say({ capUsd: '0' }).join('\n'), 'The cap must be a number above 0 (dollars per run).');
+  mkdirSync(path.join(root, 'job2'));
+  says(say({}).join('\n'), 'There is already a flow named "job2" here. Pick a name that is not used yet.');
+  exactly(MIN_RULE_REFUSAL, 'Add at least one rule (~) for this job — for example what the result must include, or what must stay true.');
+  exactly(STATE_UNREADABLE, 'This run\'s saved state cannot be read.');
+  for (const [file, sentence] of [
+    ['src/panel/authorcard.js', 'There is already a flow named'],
+    ['src/panel/author.js', 'Your answers are saved, but the plan was not drafted again with them (the process did not start). Nothing was signed. Draft again from the card.'],
+    ['src/panel/author.js', 'The draft process ended before it finished (it was stopped from outside).'],
+    ['src/keysfile.js', 'Your keys file can be read by other users. Run: chmod 600 '],
+    ['src/mcp-pick.js', 'press check tools in Settings > MCP first'],
+    ['src/config.js', 'Fill both price boxes or clear both.'],
+    ['src/panel/tickets.js', 'Please write a reason to run it anyway.'],
+    ['src/draftspend.js', 'Cap '],
+  ]) {
+    if (!(src(file).includes(sentence) || src('src/refusalwords.js').includes(sentence) || src('src/shapelook.js').includes(sentence))) MISS.push(`\n  ${file} lost: ${sentence}`);
+  }
+  // the signed typed form of the job's own lines stays: `guardrail: source <role> = <kind>:<path>` and the trigger line round trip
+  if (!src('src/panel/authorcard.js').includes('guardrail: source ')) MISS.push('\n  the signed source line form is gone from the card');
+});
