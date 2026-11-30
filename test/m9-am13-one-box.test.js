@@ -92,7 +92,7 @@ test('am13 at 1280: one box, frame by the run\'s sign, ENDED/NEXT never red, SCH
   for (const k of Object.keys(CASES)) assert.equal(r[k].endedRed, false, `ENDED/NEXT never red: ${J(k)}`);
 });
 
-test('am19 at 1280: the older SUMMARY box takes the same colour as the frame above it, for every glyph (one rule, the server's tone)', async (t) => {
+test('am19 at 1280: the older SUMMARY box takes the same colour as the frame above it, for every glyph (one rule, the server tone)', async (t) => {
   const chrome = await world(t, 1280);
   if (!chrome) return;
   const want = { passedHealthy: 'green', failedHealthy: 'red', crashed: 'magenta', stopped: 'grey', runningSched: 'amber', waiting: 'grey', expired: 'amber', stuck: 'amber' };
