@@ -19,6 +19,7 @@ import { flowTypeOf } from '../declaration.js';
 import { endRow, readHistory, isGoodEnding } from '../books.js';
 import { canFlowRun, willNotRunSay } from '../canrun.js';
 import { loadCatalogue } from '../catalogue.js';
+import { toolsListUnreadableText } from '../refusalwords.js';
 import { ConfigError, readConfig } from '../config.js';
 import {
   changeSentence, checkFlowName, listFlowNames, listRunIds, nextRunId, planForReuse, readFlow, resolveRunDir, suggestFlowName,
@@ -167,7 +168,7 @@ export function createFlowsDoor(opts) {
   /** Read one flow the way the CLI will (`readFlow`: signature verified). @param {string} realRoot @param {string} name */
   function readSigned(realRoot, name) {
     const cat = loadCatalogue();
-    if (!cat.ok) return { ok: /** @type {false} */ (false), reds: [`catalogue: ${cat.reds.join('; ')}`] };
+    if (!cat.ok) return { ok: /** @type {false} */ (false), reds: [toolsListUnreadableText(cat.reds.join('; '))] };
     return readFlow({ root: realRoot, name, catalogue: cat.primitives });
   }
 

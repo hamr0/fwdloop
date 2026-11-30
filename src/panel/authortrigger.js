@@ -15,7 +15,7 @@
 //   schedule-ledger.jsonl                ONE queue file for the life of the job: clock and file rows, each with `sig` = the signing that wrote it
 //   triggers.jsonl                       append-only history of every fire outcome (rows of this signing carry its `sig`)
 // An old trigger LINE inside a job's prose (signed before am20) is never read by this door: nothing fires, nothing arms.
-import { monthlyUnreadableText } from '../refusalwords.js';
+import { monthlyUnreadableText, toolsListUnreadableText } from '../refusalwords.js';
 import { realpathSync } from 'node:fs';
 import { sha256Hex } from '../sha256.js';
 import { userInfo } from 'node:os';
@@ -186,7 +186,7 @@ export function createTriggerDoor(opts) {
   /** @param {string} realRoot @param {string} name */
   function readSigned(realRoot, name) {
     const cat = loadCatalogue();
-    if (!cat.ok) return { ok: /** @type {false} */ (false), reds: [`catalogue: ${cat.reds.join('; ')}`] };
+    if (!cat.ok) return { ok: /** @type {false} */ (false), reds: [toolsListUnreadableText(cat.reds.join('; '))] };
     return readFlow({ root: realRoot, name, catalogue: cat.primitives });
   }
 

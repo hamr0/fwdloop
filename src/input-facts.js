@@ -17,6 +17,7 @@ import { readDocxText, readDocxHeadings } from './docx.js';
 import { isCellsPath } from './closers.js';
 import { parseCsv } from './csv.js';
 import { decodeInputBytes } from './inside.js';
+import { inputPageNotFetchedText, inputNotReadText, inputEmptyText } from './refusalwords.js';
 
 /**
  * @param {Array<{kind?:string, role:string, path:string}>} sources arbiter.sources
@@ -41,7 +42,7 @@ export function readInputFacts(sources, { pages = {} } = {}) {
   for (const s of sources ?? []) {
     if (s.kind === 'page') {
       const page = pages[s.role];
-      if (!page) { reds.push(`input "${s.role}": the web page was not fetched`); continue; }
+      if (!page) { reds.push(inputPageNotFetchedText(s.role)); continue; }
       list.push({ role: s.role, detail: `a web page, ${page.text.length} characters` });
       info.push(`- ${s.role}: a web page (${s.path}), saved at drafting, ${page.text.length} characters`);
       continue;
@@ -59,8 +60,8 @@ export function readInputFacts(sources, { pages = {} } = {}) {
       info.push(`- ${s.role}: a .docx file, ${r.paragraphs} paragraphs, ~${words} words, headings: ${h.headings.join(', ') || '(none)'} (read it with "readDocx")`);
     } else {
       let raw;
-      try { raw = decodeInputBytes(readFileSync(s.path)); } catch (e) { reds.push(`input "${s.role}": cannot read file: ${e.message}`); continue; }
-      if (raw.trim() === '') { reds.push(`input "${s.role}": "${s.path}" is empty`); continue; }
+      try { raw = decodeInputBytes(readFileSync(s.path)); } catch (e) { reds.push(inputNotReadText(s.role, e.message)); continue; }
+      if (raw.trim() === '') { reds.push(inputEmptyText(s.role, s.path)); continue; }
       const headings = raw.split(/\r?\n/).filter((l) => /^#{1,6}\s+\S/.test(l)).map((l) => l.replace(/^#{1,6}\s*/, '').trim());
       inputFacts[s.role] = headings;
       if (isCellsPath(s.path)) sheets[s.role] = raw; else docs[s.role] = raw;

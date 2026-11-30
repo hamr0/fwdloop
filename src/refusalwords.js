@@ -487,3 +487,19 @@ export const draftNamedOtherText = (a, b) => `This draft is named "${a}", not "$
 export const workflowNotReadableText = (b, reason) => `The workflow "${b}" is not a signed flow that can be read (${withoutEndDot(reason)}). ${TAIL.signed}`;
 /** @param {string} b */
 export const jobNotJobOfText = (b) => `The job in this plan is not the job of "${b}", so it cannot be a run of it (a changed job is a new workflow). ${TAIL.signed}`;
+
+// item 2: the draft's own reds (src/drafter.js, src/input-facts.js). The model's own failures read as am7 item 5 says them.
+/** @param {string} shown the flag's value as the person typed it, quoted */
+export const actionFlagBadText = (shown) => `--action must be check or known, got ${shown}.`;
+export const PAGE_NEEDS_FOLDER = 'A web page input needs a folder to keep its drafting copy.';
+export const DRAFT_MONEY_USED_UP = 'The money for this draft was used up.';
+export const DRAFT_ANSWER_CUT_OFF = 'The model\'s answer was cut off at the output limit before it saved an answer.';
+export const DRAFT_ANSWER_IN_TEXT = 'The model replied in text and did not save its answer.';
+/** @param {string} error */
+export const draftAnswerNotJsonText = (error) => `The model's answer was not valid JSON (${error}).`;
+/** @param {string} role */
+export const inputPageNotFetchedText = (role) => `The input "${role}" could not be read: the web page was not fetched.`;
+/** @param {string} role @param {string} message */
+export const inputNotReadText = (role, message) => `The input "${role}" cannot be read: ${message}.`;
+/** @param {string} role @param {string} file */
+export const inputEmptyText = (role, file) => `The input "${role}" ("${file}") is empty.`;

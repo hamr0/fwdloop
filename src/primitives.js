@@ -34,7 +34,7 @@ import { parseCsv } from './csv.js';
 import { makeCtxTools } from './ctx-tools.js';
 import { diaryPaths } from './diary.js';
 import { decodeInputBytes, readdirInside } from './inside.js';
-import { fileScopeBadText, verbUnknownText, verbCannotRunText } from './refusalwords.js';
+import { fileScopeBadText, verbUnknownText, verbCannotRunText, toolsListUnreadableText } from './refusalwords.js';
 
 // bare-agent >=0.47.0: `noFollowSymlinks: true` makes shell_read/write/edit/
 // grep throw `err.code === 'ELOOP'` when the path's FINAL component is a
@@ -320,7 +320,7 @@ export const WIRED_VERBS = new Set(['read', 'grep', 'write', 'edit', 'readDocx',
  *  not refusal. Throws only if catalogue.json itself is unreadable. */
 export function wiredMenu(skills) {
   const cat = loadCatalogue();
-  if (!cat.ok) throw new Error(`catalogue unreadable: ${cat.reds.join('; ')}`);
+  if (!cat.ok) throw new Error(toolsListUnreadableText(cat.reds.join('; ')));
   return cat.primitives.filter((e) => WIRED_VERBS.has(e.verb) && (!skills || skills.includes(e.skill)));
 }
 

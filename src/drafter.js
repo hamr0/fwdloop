@@ -16,7 +16,9 @@
 // prices an unpriced round at the ceiling.
 
 // fwd: isRec from src/isrec.js (M21 item 13)
-import { NO_PRICE_TO_HOLD } from './refusalwords.js';
+import {
+  NO_PRICE_TO_HOLD, actionFlagBadText, PAGE_NEEDS_FOLDER, DRAFT_MONEY_USED_UP, DRAFT_ANSWER_CUT_OFF, DRAFT_ANSWER_IN_TEXT, draftAnswerNotJsonText, providerFailedText, toolsListUnreadableText,
+} from './refusalwords.js';
 import { isRec } from './isrec.js';
 import { Loop, HaltError } from 'bare-agent';
 import { capTooSmallText, usdText } from './draftspend.js';
@@ -394,9 +396,9 @@ export async function draft({
   // ---- $0 gates, before any provider is built -------------------------------
   // `draftThinking` ('on'|'off', M4d am6 item 7 / am7: the Chat tick-box, per job) is an intent only: turning thinking on or off on the wire is bareagent's (am7 item 3).
   if (!isThinkingMode(draftThinking)) return fail([`config: draftThinking must be on | off, got ${JSON.stringify(draftThinking)}`]);
-  if (actionMode !== null && actionMode !== 'check' && actionMode !== 'known') return fail([`config: actionMode must be check | known, got ${JSON.stringify(actionMode)}`]);
+  if (actionMode !== null && actionMode !== 'check' && actionMode !== 'known') return fail([actionFlagBadText(JSON.stringify(actionMode))]);
   const parsed = parseSignedText(proseText);
-  if (!parsed.ok) return fail(parsed.reds.map((r) => `signed-text: ${r}`), { box: 'job' });
+  if (!parsed.ok) return fail(parsed.reds, { box: 'job' });
   const { lines } = parsed;
   let { arbiter } = parsed;
   const ttlReds = unsignedAskTtls(arbiter);
@@ -435,7 +437,7 @@ export async function draft({
   const lineNums = lines.map((l) => l.n);
   // Full catalogue + the wired set: an unwired verb reds "not wired" by name; an unsigned skill reds by skill.
   const cat = loadCatalogue();
-  if (!cat.ok) return fail([`catalogue: ${cat.reds.join('; ')}`]);
+  if (!cat.ok) return fail([toolsListUnreadableText(cat.reds.join('; '))]);
   const validationCatalogue = cat.primitives;
   // The hold: the picked model's own Settings prices (or the rates a test injected) times the token bounds - never a table.
   if (!rates) return fail([NO_PRICE_TO_HOLD], { box: 'model' });
@@ -475,7 +477,7 @@ export async function draft({
   /** @type {Record<string, {text: string, entry: {id: string, source: string, frozen: string, sha256: string, bytes: number}}>} */
   const pages = {};
   if (pageSources.length) {
-    if (typeof draftDir !== 'string' || draftDir === '') return fail(['draft: a web page input needs a folder to keep its drafting copy']);
+    if (typeof draftDir !== 'string' || draftDir === '') return fail([PAGE_NEEDS_FOLDER]);
     for (const s of pageSources) {
       const fr = await freezePage(draftDir, s.role, s.path, { fetchPage });
       if (!fr.ok) { removeFrozenPages(draftDir, Object.values(pages).map((pg) => pg.entry.frozen)); return fail([fr.red]); }
@@ -509,7 +511,7 @@ export async function draft({
       const spentBefore = meterings.reduce((sum, ev) => sum + (ev.costUsd ?? roundCeiling), 0);
       if (spentBefore + ceilingCostUsd(rates, sys.length + messages.reduce((n, m) => n + m.content.length, 0) + JSON.stringify(spec.schema).length) > budgetUsd) {
         if (meterings.length === 0 && calls === 0) { removeFrozenPages(/** @type {string} */ (draftDir), Object.values(pages).map((q) => q.entry.frozen)); return { early: fail([tooSmall(roundCeiling)], { box: 'capUsd' }) }; }
-        return { early: earlyStop(['the draft budget is spent'], 'budget') };
+        return { early: earlyStop([DRAFT_MONEY_USED_UP], 'budget') };
       }
       /** @type {any} */
       let captured;
@@ -531,14 +533,14 @@ export async function draft({
       if (res?.thinkingApplied !== undefined) entry.thinkingApplied = res.thinkingApplied;
       if (res?.thinkingStatus !== undefined) entry.thinkingStatus = res.thinkingStatus;
       if (threw && !(isRec(captured) && threw instanceof HaltError)) {
-        entry.outcome = `provider-red: ${threw.message}`;
+        entry.outcome = providerFailedText(threw.message);
         log.push(entry);
-        return { early: earlyStop([`provider-red: ${threw.message}`], 'provider-red') };
+        return { early: earlyStop([providerFailedText(threw.message)], 'provider-red') };
       }
       if (!isRec(captured)) {
         // the raw answer is kept (log.json), the cut-off said out loud
         const malformed = provider?.lastMalformedToolCall ?? null;
-        entry.outcome = res?.stopReason === 'max_tokens' ? 'structure: truncated: the round hit the output cap with no completed tool call' : 'structure: no usable tool call (text instead of the tool)';
+        entry.outcome = `structure: ${res?.stopReason === 'max_tokens' ? DRAFT_ANSWER_CUT_OFF : DRAFT_ANSWER_IN_TEXT}`;
         if (typeof malformed?.rawArguments === 'string') entry.rawArguments = malformed.rawArguments;
         else if (typeof res?.text === 'string' && res.text !== '') entry.rawText = res.text;
         // M4d am39: only a malformed-JSON round (never a cut-off, never text) whose answer is a complete object plus trailing `}` is repaired
@@ -596,7 +598,7 @@ export async function draft({
       }
       proseText = withoutSend(proseText);
       const again = parseSignedText(proseText);
-      if (!again.ok) return fail(again.reds.map((r) => `signed-text: ${r}`));
+      if (!again.ok) return fail(again.reds);
       arbiter = again.arbiter;
     }
   }
@@ -611,7 +613,7 @@ export async function draft({
   /** one map call (a page's or a sheet's): its hold, its metering and its book are the drafting round's own (the `kind` names it in the round log) */
   const makeCallModel = (kind, system = MAP_SYSTEM) => async (content, attempt) => {
     const spentSoFar = meterings.reduce((sum, ev) => sum + (ev.costUsd ?? roundCeiling), 0);
-    if (spentSoFar + ceilingCostUsd(rates, content.length + system.length) > budgetUsd) { mapCut = 'budget'; return { error: 'the draft budget is spent', budget: true }; }
+    if (spentSoFar + ceilingCostUsd(rates, content.length + system.length) > budgetUsd) { mapCut = 'budget'; return { error: DRAFT_MONEY_USED_UP, budget: true }; }
     const roundEvents = [];
     const mapLoop = new Loop({ provider, rates, onLlmResult: async (ev) => { roundEvents.push(ev); meterings.push(ev); } });
     calls += 1;
@@ -628,7 +630,7 @@ export async function draft({
     const entry = { round: log.length + 1, kind };
     if (res?.thinkingApplied !== undefined) entry.thinkingApplied = res.thinkingApplied;
     if (res?.thinkingStatus !== undefined) entry.thinkingStatus = res.thinkingStatus;
-    if (threw) { entry.outcome = `provider-red: ${threw.message}`; log.push(entry); mapCut = 'provider-red'; return { error: threw.message, threw }; }
+    if (threw) { entry.outcome = providerFailedText(threw.message); log.push(entry); mapCut = 'provider-red'; return { error: threw.message, threw }; }
     const cutOff = res?.stopReason === 'max_tokens';
     entry.outcome = cutOff ? 'truncated' : 'answered';
     if (kind === SHAPE_CALL_LABEL && typeof res?.text === 'string' && res.text !== '') entry.rawText = res.text;
@@ -734,7 +736,7 @@ export async function draft({
   // a job with a CSV input: a line with a rule that is not a count belongs to the sheet path even when the sheet look tied none of its words (its sheet checks are the drafter's, M10b, which the list leaves as they are; the declaration is not there yet to say it)
   const csvRuleLines = Object.keys(facts.sheets ?? {}).length ? jobLines.filter((l) => !askLines.has(l.n) && lineRules(l).some((r) => !isCountable(r))).map((l) => l.n) : [];
   const blockPlan = blockJobLines(proseText, undefined, [...new Set([...sheetFacts.filter((f) => f.forRule !== undefined), ...sheetAsks, ...sheetLooks.flatMap((l) => l.dropped)].map((x) => x.line)), ...csvRuleLines]);
-  if (blockPlan && !blockPlan.ok) return fail(blockPlan.reds.map((r) => `signed-text: ${r}`));
+  if (blockPlan && !blockPlan.ok) return fail(blockPlan.reds);
   const blockLineNums = new Set(blockPlan ? blockPlan.jobLines.map((l) => l.n) : []);
   // M19 S3: the sheet lines (a CSV input and a line with `~` rules that the list's own rows do not take) are the check block's too: it holds their rules and their sheet checks (src/checkblock.js `setSheet`), the AI names a sheet line by its job number
   const sheetTables = Object.keys(facts.sheets ?? {}).length ? Object.fromEntries(Object.entries(facts.sheets).map(([role, t]) => [role, sheetTable(parseCsv(t))])) : undefined;
@@ -963,18 +965,19 @@ export async function draft({
     if (result?.thinkingStatus !== undefined) entry.thinkingStatus = result.thinkingStatus; // 'applied' | 'unsupported' | 'ignored' | 'unknown' (bare-agent >= 0.52)
 
     if (threw) {
-      entry.outcome = `provider-red: ${threw.message}`;
+      entry.outcome = providerFailedText(threw.message);
       log.push(entry);
       stop = 'provider-red';
-      lastReds = [`provider-red: ${threw.message}`];
+      lastReds = [providerFailedText(threw.message)];
       break;
     }
 
     // M4d am39: a structure failure is handled by one function, so a brace repair that the validator then refuses takes the very same path.
-    const structureFailure = (/** @type {string} */ why) => {
-      entry.outcome = `structure: ${why}`;
+    // `say` is what a person reads (the Audit try, the CLI red); `why` is what the model is told on its next try, byte for byte as it was (the retry text never changes with the words a person reads)
+    const structureFailure = (/** @type {{why: string, say: string}} */ { why, say }) => {
+      entry.outcome = `structure: ${say}`;
       log.push(entry);
-      lastReds = [why];
+      lastReds = [say];
       // M4d am3 A3: a round cut off at the output cap before tries 1 and 2 are spent is a FAILED TRY, advancing the same counter a
       // validator red does, so the try-3 question can open. A cut-off names no line, so then every job line may be asked about.
       if (result?.stopReason === 'max_tokens' && revisions < MAX_REVISIONS) {
@@ -996,25 +999,26 @@ export async function draft({
       if (askOpen) userText += `\n\n${QUESTIONS_PROMPT}`;
       return 'continue';
     };
-    /** @type {string | null} the structure reason, kept while a brace-repaired answer waits for the validator */
+    /** @type {{why: string, say: string} | null} the structure reason, kept while a brace-repaired answer waits for the validator */
     let braceWhy = null;
     if (!isRec(captured)) {
       const malformed = provider?.lastMalformedToolCall ?? null;
       const why = result?.stopReason === 'max_tokens' ? 'truncated: the round hit the output cap with no completed tool call'
         : malformed ? `the tool call's arguments were not valid JSON (${malformed.error})`
           : 'no usable tool call (text instead of the tool)';
+      const say = result?.stopReason === 'max_tokens' ? DRAFT_ANSWER_CUT_OFF : malformed ? draftAnswerNotJsonText(malformed.error) : DRAFT_ANSWER_IN_TEXT;
       // the raw answer is kept (log.json): the unparseable arguments as sent, else the model's text
       if (typeof malformed?.rawArguments === 'string') entry.rawArguments = malformed.rawArguments;
       else if (typeof result?.text === 'string' && result.text !== '') entry.rawText = result.text;
       // M4d am39: only a malformed-JSON round (never a cut-off, never text) whose answer is a complete object plus trailing `}` is repaired
       const fixed = malformed && result?.stopReason !== 'max_tokens' ? repairTrailingBraces(malformed.rawArguments) : null;
       if (!fixed) {
-        const next = structureFailure(why);
+        const next = structureFailure({ why, say });
         if (next === 'break') break;
         continue;
       }
       captured = fixed.value;
-      braceWhy = why;
+      braceWhy = { why, say };
       entry.braceRepair = { dropped: fixed.dropped, used: true };
     }
 
