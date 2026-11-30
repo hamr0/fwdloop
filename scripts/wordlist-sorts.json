@@ -588,11 +588,6 @@
   }
  },
  "src/audit-fold.js": {
-  "cost unknown": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Audit row word rendered by the page"
-  },
   "no rule recorded": {
    "cat": "person",
    "batch": 5,
@@ -653,11 +648,6 @@
  },
  "src/authoring.js": {
   "DRAFTED — NOT SIGNED. To sign: fwdloop sign {} --approve {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
-  },
-  "at least ${}": {
    "cat": "person",
    "batch": 6,
    "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
@@ -3860,16 +3850,6 @@
   }
  },
  "src/draft-steps.js": {
-  "cost unknown": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft step timeline word rendered by the page on the draft readout"
-  },
-  "at least ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft step timeline word rendered by the page on the draft readout"
-  },
   "the reply came back broken; one free retry": {
    "cat": "person",
    "batch": 5,
@@ -6414,11 +6394,6 @@
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   },
   "answered, not resumed yet": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "at least ${}": {
    "cat": "person",
    "batch": 5,
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
@@ -9328,11 +9303,6 @@
    "owner": "src/provider.js",
    "why": "resolveUsableModel say / key name rule: shown on the card, Settings and CLI"
   },
-  "global spend cap reached: ${} >= ${} ({})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "global spend cap throw: becomes the run red shown on the Run tab"
-  },
   "Type a Base URL for {} in Settings.": {
    "cat": "person",
    "batch": 4,
@@ -9823,11 +9793,6 @@
    "batch": 3,
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
-  "capped — money cap: step \"{}\" try {} could not fit under the cap (${}; ${} spent so far)": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
   "transport fault twice": {
    "cat": "person",
    "batch": 3,
@@ -9915,10 +9880,6 @@
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "run \"{}\" state.json field \"spent\" is not a finite number (got {}) — unknown cost is never rendered as 0; refusing further spend": {
-   "cat": "dev",
-   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
-  },
-  "run \"{}\" state.json field \"spent\" (${}) is less than its own audit.jsonl sum (${}) — ": {
    "cat": "dev",
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
@@ -10019,6 +9980,15 @@
   "run \"{}\" was halted against flow \"{}/{}\", not the requested \"{}/{}\"": {
    "cat": "dev",
    "why": "`detail` of the refused result (src/runner.js:2970): the two root paths, never printed (M21 am7 item 6)"
+  },
+  "capped — money cap: step \"{}\" try {} could not fit under the cap ({}; {} spent so far)": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "run \"{}\" state.json field \"spent\" ({}) is less than its own audit.jsonl sum ({}) — ": {
+   "cat": "dev",
+   "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   }
  },
  "src/runvalues.js": {
