@@ -20,11 +20,9 @@
 
 Hire an agent for a job, not a task. You sign the scope, it works inside a hard budget and time, it stops where you chose to review, and code checks the result before anything leaves.
 
-The best person to automate a job is the one who does it. No engineer brought in from outside knows which parts are routine and which need your eye. You hand over the repetitive parts, and it stops for you at the parts you want to check.
+The best person to automate a job is the one who does it: no engineer brought in from outside knows which parts are routine and which need your eye. So you write the job in plain language, as steps. Under each step, a `~` rule says what counts as success. An `Ask:` line marks where it pauses for you to check, and the last step writes the result out. fwdloop builds the workflow from that, and a step is green only when code's checks pass.
 
-fwdloop builds that for you. Write the job in plain language, as steps. Under each step, say what counts as success with a `~` rule. Add an `Ask:` line where it should pause for you, and a write at the end. The agent builds the workflow, and a step is green only when code says its output passes.
-
-The harness (cap, monthly limit, the time limit on every Ask, the signed destination) and the checks both sit outside the agent loop. The agent can't judge itself. Every try, its cost and its check result is recorded, and you can read it in the Audit tab at $0.
+The harness (cap, monthly limit, the time limit on every Ask, the signed destination) and the checks both sit outside the agent loop. The agent can't judge itself. Every try, its cost and its check result are recorded, and reading them in the Audit tab costs nothing.
 
 A local panel you run on your own machine: write the job, draft it, sign it, run it, answer the Ask, Accept the result, schedule it once it's green. It runs as you, with your permissions, so give it files and pages you'd let an agent read.
 
