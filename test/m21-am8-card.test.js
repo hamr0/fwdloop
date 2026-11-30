@@ -555,3 +555,59 @@ rtest('item 4: the signed form of a trigger line is not a sentence: the round tr
   const { triggerLine } = await import('../src/trigger-line.js');
   exactly(triggerLine({ kind: 'daily', hour: 9, minute: 0 }), 'guardrail: trigger daily 09:00');
 });
+
+// ---------------------------------------------------------------------------
+// item 5: the card and its doors (src/panel/author*.js, src/planrebuild.js, src/learnstore.js)
+import { checkCard, cardFields } from '../src/panel/authorcard.js';
+import { readLedger, ledgerPath } from '../src/learnstore.js';
+import { BOX_JOB, inputsText } from './m4e-box-fixture.mjs';
+
+const cardScene = () => {
+  const work = tmp('card');
+  const root = path.join(work, 'flows');
+  const outDir = path.join(work, 'out');
+  const inDir = path.join(work, 'in');
+  for (const d of [root, outDir, inDir]) mkdirSync(d);
+  writeFileSync(path.join(inDir, 'resume.md'), '# R\n');
+  writeFileSync(path.join(inDir, 'jd.md'), '# J\n');
+  const card = (over = {}) => cardFields({
+    flowName: 'job2', job: BOX_JOB, capUsd: '0.25', askWait: '1h', destination: outDir,
+    inputs: inputsText([['resume', path.join(inDir, 'resume.md')], ['jd', path.join(inDir, 'jd.md')]]), ...over,
+  });
+  return { root, card };
+};
+
+rtest('item 5: a job text that holds the heading quotes the heading the person typed (the card)', () => {
+  const { root, card } = cardScene();
+  const r = checkCard(card({ job: 'Read it\nArbiter Guardrails\nWrite it' }), { root });
+  const say = (r.refusals ?? []).map((x) => x.say).join('\n');
+  says(say, 'The job contains the heading "Arbiter Guardrails". The cap, the destination and the inputs go in their own boxes, not in the job text.');
+});
+
+rtest('item 5: the learnings file that is not a version 1 ledger, or not readable JSON', () => {
+  const home = tmp('learn');
+  const file = ledgerPath(home);
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify({ version: 2 }));
+  exactly(readLedger(home).problem, `The learnings file ${file} is not a version 1 learnings ledger. Fix or remove it.`);
+  writeFileSync(file, '{ nope');
+  const p = readLedger(home).problem;
+  says(p, `The learnings file ${file} is not readable JSON (`);
+  says(p, '). Fix or remove it.');
+});
+
+rtest('item 5: the doors sentences are in src/ and the old words are gone (a panel door needs the whole panel; the m4e walk tests drive the doors)', () => {
+  inSrc('src/panel/author.js', 'The plan the AI drafted did not pass the checks.', ["The drafter's plan did not pass"]);
+  for (const f of ['src/panel/author.js', 'src/panel/authorflows.js', 'src/panel/authortrigger.js', 'src/panel/authorresume.js']) {
+    if (src(f).includes('(its hash differs)')) MISS.push(`\n  ${f} still says (its hash differs)`);
+  }
+  inSrc('src/panel/author.js', 'The plan on disk is not the one you were shown.', []);
+  inSrc('src/panel/authorflows.js', 'What you were shown is not what is on the card now.', []);
+  inSrc('src/panel/authorresume.js', 'What you were shown is not what is on disk now.', []);
+  inSrc('src/panel/authortrigger.js', 'What you were shown is not what is on the card now.', []);
+  for (const f of ['src/panel/authorflows.js', 'src/panel/authorresume.js', 'src/panel/authortrigger.js', 'src/planrebuild.js']) {
+    if (src(f).includes('The catalogue could not be')) MISS.push(`\n  ${f} still says The catalogue could not be ...`);
+  }
+  inSrc('src/panel/authorflows.js', 'The list of tools could not be read.', ['The catalogue could not be']);
+  inSrc('src/panel/authorstart.js', 'The values you signed could not be saved.', ['The signed values could not be saved.']);
+});
