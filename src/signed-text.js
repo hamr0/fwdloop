@@ -18,7 +18,7 @@
 
 import { parseTrigger, isTriggerLine } from './trigger-line.js';
 import { isWholeWebUrl } from './weburl.js';
-import { askWaitMissingText, askMarkBadText, askOldFormText } from './refusalwords.js';
+import { askWaitMissingText, askMarkBadText, askOldFormText, jobTextRedText, JOB_NO_CAP_HEADING, JOB_NO_CAP, triggerInputUnknownText } from './refusalwords.js';
 
 /** @typedef {import('./types.js').SignedTextResult} SignedTextResult */
 
@@ -167,7 +167,7 @@ export function parseSignedText(rawText) {
       if (gm) {
         arbiterRawLines.push({ fileLine, text: gm[1].trim() });
       } else {
-        reds.push(`arbiter: line ${fileLine} "${trimmed}" is not in the grammar`);
+        reds.push(jobTextRedText('unknown-line', { line: fileLine, text: trimmed }));
       }
       continue;
     }
@@ -176,7 +176,7 @@ export function parseSignedText(rawText) {
     if (nm) {
       const n = Number(nm[1]);
       if (n <= lastN) {
-        reds.push(`signed-text: line ${fileLine} number ${n} is not increasing after ${lastN}`);
+        reds.push(jobTextRedText('number-order', { line: fileLine, n, last: lastN }));
       }
       lastN = Math.max(lastN, n);
       const rawLineText = nm[2].trim();
@@ -198,22 +198,22 @@ export function parseSignedText(rawText) {
     const gm2 = GUARDRAIL_RE.exec(trimmed);
     if (gm2) {
       if (!current) {
-        reds.push(`signed-text: line ${fileLine} "guardrail:" has no numbered line above it`);
+        reds.push(jobTextRedText('guardrail-no-line', { line: fileLine }));
         continue;
       }
       if (current.guardrail) {
-        reds.push(`signed-text: line ${fileLine} is a second "guardrail:" for line ${current.n}`);
+        reds.push(jobTextRedText('guardrail-second', { line: fileLine, n: current.n }));
         continue;
       }
       current.guardrail = gm2[1].trim();
       continue;
     }
 
-    reds.push(`signed-text: line ${fileLine} "${trimmed}" is neither a numbered line nor a guardrail`);
+    reds.push(jobTextRedText('neither', { line: fileLine, text: trimmed }));
   }
 
   if (!inArbiter) {
-    reds.push('arbiter: missing "Arbiter guardrails" heading (field "capUsd" is required)');
+    reds.push(JOB_NO_CAP_HEADING);
   }
 
   const sortedAsks = [...asks].sort((a, b) => a.line - b.line);
@@ -259,16 +259,16 @@ function parseArbiter(arbiterRawLines, lineNumbers, reds, asks) {
       capSeen += 1;
       const m = CAP_RE.exec(text);
       if (!m || !DECIMAL_RE.test(m[1])) {
-        reds.push(`arbiter: line ${fileLine} field "capUsd" is not "cap $<decimal> per run": "${text}"`);
+        reds.push(jobTextRedText('cap-bad', { line: fileLine, text }));
         continue;
       }
       const value = Number(m[1]);
       if (!(value > 0)) {
-        reds.push(`arbiter: line ${fileLine} field "capUsd" must be > 0, got ${m[1]}`);
+        reds.push(jobTextRedText('cap-zero', { line: fileLine, value: m[1] }));
         continue;
       }
       if (capSeen > 1) {
-        reds.push(`arbiter: line ${fileLine} field "capUsd" is duplicated (cap is allowed exactly once)`);
+        reds.push(jobTextRedText('cap-twice', { line: fileLine }));
         continue;
       }
       capUsd = value;
@@ -287,16 +287,16 @@ function parseArbiter(arbiterRawLines, lineNumbers, reds, asks) {
       redoSeen += 1;
       const m = REDO_RE.exec(text);
       if (!m || !INT_RE.test(m[1])) {
-        reds.push(`arbiter: line ${fileLine} field "redoCap" is not "redo cap <int>": "${text}"`);
+        reds.push(jobTextRedText('redo-bad', { line: fileLine, text }));
         continue;
       }
       const value = Number(m[1]);
       if (value < 1 || value > 3) {
-        reds.push(`arbiter: line ${fileLine} field "redoCap" must be 1..3, got ${value}`);
+        reds.push(jobTextRedText('redo-range', { line: fileLine, value }));
         continue;
       }
       if (redoSeen > 1) {
-        reds.push(`arbiter: line ${fileLine} field "redoCap" is duplicated (allowed at most once)`);
+        reds.push(jobTextRedText('redo-twice', { line: fileLine }));
         continue;
       }
       redoCap = value;
@@ -306,7 +306,7 @@ function parseArbiter(arbiterRawLines, lineNumbers, reds, asks) {
     if (SEND_PREFIX_RE.test(text)) {
       const m = SEND_RE.exec(text);
       if (!m) {
-        reds.push(`arbiter: line ${fileLine} field "sends" is not "send at line <int> to <target>": "${text}"`);
+        reds.push(jobTextRedText('send-bad', { line: fileLine, text }));
         continue;
       }
       const line = Number(m[1]);
@@ -315,19 +315,19 @@ function parseArbiter(arbiterRawLines, lineNumbers, reds, asks) {
       const kind = colon === -1 ? target : target.slice(0, colon);
       const path = colon === -1 ? '' : target.slice(colon + 1).trim();
       if (!lineNumbers.has(line)) {
-        reds.push(`arbiter: line ${fileLine} field "sends" names line ${line}, which is not one of the numbered lines`);
+        reds.push(jobTextRedText('send-no-line', { line: fileLine, n: line }));
         continue;
       }
       if (sends.some((s) => s.line === line)) {
-        reds.push(`arbiter: line ${fileLine} field "sends" duplicates a send at line ${line} (at most one send per line)`);
+        reds.push(jobTextRedText('send-twice', { line: fileLine, n: line }));
         continue;
       }
       if (kind.toLowerCase() !== 'file') {
-        reds.push(`arbiter: line ${fileLine} field "sends" send target kind "${kind}" is not available until M9`);
+        reds.push(jobTextRedText('send-kind', { line: fileLine, kind }));
         continue;
       }
       if (!path) {
-        reds.push(`arbiter: line ${fileLine} field "sends" has an empty path`);
+        reds.push(jobTextRedText('send-path', { line: fileLine }));
         continue;
       }
       sends.push({ line, target: { kind: 'file', path } });
@@ -338,20 +338,20 @@ function parseArbiter(arbiterRawLines, lineNumbers, reds, asks) {
       skillsSeen += 1;
       const m = SKILLS_RE.exec(text);
       if (!m) {
-        reds.push(`arbiter: line ${fileLine} field "skills" is not "skills <name>[, <name>...]": "${text}"`);
+        reds.push(jobTextRedText('skills-bad', { line: fileLine, text }));
         continue;
       }
       const names = m[1].split(',').map((s) => s.trim());
       let anyBad = false;
       for (const name of names) {
         if (!SKILL_NAME_RE.test(name)) {
-          reds.push(`arbiter: line ${fileLine} field "skills" name "${name}" is not [a-z][a-z0-9_-]*`);
+          reds.push(jobTextRedText('skill-name', { line: fileLine, name }));
           anyBad = true;
         }
       }
       if (anyBad) continue;
       if (skillsSeen > 1) {
-        reds.push(`arbiter: line ${fileLine} field "skills" is duplicated (allowed at most once)`);
+        reds.push(jobTextRedText('skills-twice', { line: fileLine }));
         continue;
       }
       skills = names;
@@ -362,19 +362,19 @@ function parseArbiter(arbiterRawLines, lineNumbers, reds, asks) {
       const fileIdx = lower.search(/(?:file|page):/);
       const afterFile = fileIdx === -1 ? '' : text.slice(fileIdx);
       if (SECOND_SOURCE_RE.test(afterFile)) {
-        reds.push(`arbiter: line ${fileLine} field "sources" carries more than one source (";"/"," joined), one source per line: "${text}"`);
+        reds.push(jobTextRedText('source-joined', { line: fileLine, text }));
         continue;
       }
       const rest = text.slice('source '.length);
       const m = SOURCE_RE.exec(rest);
       if (!m) {
-        reds.push(`arbiter: line ${fileLine} field "sources" is not "source <role> = file:<path>": "${text}"`);
+        reds.push(jobTextRedText('source-bad', { line: fileLine, text }));
         continue;
       }
       const role = m[1];
       const rhs = m[2];
       if (sourceRolesSeen.has(role)) {
-        reds.push(`arbiter: line ${fileLine} field "sources" duplicates role "${role}"`);
+        reds.push(jobTextRedText('source-role-twice', { line: fileLine, role }));
         continue;
       }
       const colon = rhs.indexOf(':');
@@ -383,7 +383,7 @@ function parseArbiter(arbiterRawLines, lineNumbers, reds, asks) {
       if (kind.toLowerCase() === 'page') {
         // M10 am3: a web page's address is signed with the job (`source <role> = page:<http(s) address>`);
         if (!isWholeWebUrl(path)) {
-          reds.push(`arbiter: line ${fileLine} field "sources" page address must be a full http:// or https:// address: "${text}"`);
+          reds.push(jobTextRedText('source-page', { line: fileLine, text }));
           continue;
         }
         sourceRolesSeen.add(role);
@@ -391,11 +391,11 @@ function parseArbiter(arbiterRawLines, lineNumbers, reds, asks) {
         continue;
       }
       if (kind.toLowerCase() !== 'file') {
-        reds.push(`arbiter: line ${fileLine} field "sources" source kind "${kind}" is not available until M9`);
+        reds.push(jobTextRedText('source-kind', { line: fileLine, kind }));
         continue;
       }
       if (!path) {
-        reds.push(`arbiter: line ${fileLine} field "sources" has an empty path`);
+        reds.push(jobTextRedText('source-path', { line: fileLine }));
         continue;
       }
       sourceRolesSeen.add(role);
@@ -407,11 +407,11 @@ function parseArbiter(arbiterRawLines, lineNumbers, reds, asks) {
       triggerSeen += 1;
       const m = parseTrigger(text.replace(/^trigger\b/i, ''));
       if (!m.ok) {
-        reds.push(`arbiter: line ${fileLine} field "trigger" ${m.error}: "${text}"`);
+        reds.push(jobTextRedText('trigger-bad', { line: fileLine, why: m.error, text }));
         continue;
       }
       if (triggerSeen > 1) {
-        reds.push(`arbiter: line ${fileLine} field "trigger" is duplicated (allowed at most once)`);
+        reds.push(jobTextRedText('trigger-twice', { line: fileLine }));
         continue;
       }
       trigger = m.trigger;
@@ -422,26 +422,26 @@ function parseArbiter(arbiterRawLines, lineNumbers, reds, asks) {
       roundSeen += 1;
       const m = ROUND_RE.exec(text);
       if (!m) {
-        reds.push(`arbiter: line ${fileLine} field "roundBudgetMs" is not "round budget <int><s|m|h>": "${text}"`);
+        reds.push(jobTextRedText('round-bad', { line: fileLine, text }));
         continue;
       }
       if (roundSeen > 1) {
-        reds.push(`arbiter: line ${fileLine} field "roundBudgetMs" is duplicated (allowed at most once)`);
+        reds.push(jobTextRedText('round-twice', { line: fileLine }));
         continue;
       }
       roundBudgetMs = Number(m[1]) * UNIT_MS[m[2].toLowerCase()];
       continue;
     }
 
-    reds.push(`arbiter: line ${fileLine} "${text}" is not in the grammar`);
+    reds.push(jobTextRedText('unknown-line', { line: fileLine, text }));
   }
 
   if (capUsd === undefined && capSeen === 0) {
-    reds.push('arbiter: field "capUsd" is required ("cap $<decimal> per run") and is missing');
+    reds.push(JOB_NO_CAP);
   }
 
   if (trigger && 'role' in trigger && !sourceRolesSeen.has(trigger.role)) {
-    reds.push(`arbiter: field "trigger" names the input "${trigger.role}", which is not one of the job's inputs (inputs: [${[...sourceRolesSeen].join(', ')}])`);
+    reds.push(triggerInputUnknownText(trigger.role, [...sourceRolesSeen].join(', ')));
   }
 
   // M13 am11: the action (a send) needs no Ask before it; what goes out is checked at run time against the last accept (or stops once)

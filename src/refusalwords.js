@@ -579,3 +579,48 @@ export const signatureDamagedFileText = (file) => `The job's signature holds a d
 export const signatureExtraFilesText = (list) => `The job's signature lists unexpected files: ${list}.`;
 export const SIGNATURE_DAMAGED_OVERALL = 'The job\'s signature holds a damaged overall checksum.';
 export const SIGNATURE_CHANGED = 'The job\'s signature was changed after signing (it does not match its signer, its time and the checksums of the files).';
+
+// item 4: the job text's own refusals (src/signed-text.js). A code and the facts in, the sentence out; the typed forms are quoted as the person writes them (they are the facts).
+/**
+ * @param {'unknown-line'|'number-order'|'guardrail-no-line'|'guardrail-second'|'neither'|'cap-bad'|'cap-zero'|'cap-twice'|'redo-bad'|'redo-range'|'redo-twice'|'send-bad'|'send-no-line'|'send-twice'|'send-kind'|'send-path'|'skills-bad'|'skill-name'|'skills-twice'|'source-joined'|'source-bad'|'source-role-twice'|'source-page'|'source-kind'|'source-path'|'trigger-bad'|'trigger-twice'|'round-bad'|'round-twice'} code
+ * @param {{line: number, text?: string, n?: number, last?: number, value?: unknown, kind?: string, name?: string, role?: string, why?: string}} f
+ */
+export function jobTextRedText(code, f) {
+  const L = `Line ${f.line}: `;
+  switch (code) {
+    case 'unknown-line': return `${L}"${f.text}" is not a form this version reads.`;
+    case 'number-order': return `${L}the number ${f.n} must be higher than the one before (${f.last}).`;
+    case 'guardrail-no-line': return `${L}a "guardrail:" line needs a numbered line above it.`;
+    case 'guardrail-second': return `${L}a second "guardrail:" for line ${f.n}; a line takes one.`;
+    case 'neither': return `${L}"${f.text}" is neither a numbered line nor a guardrail.`;
+    case 'cap-bad': return `${L}the cap must read "cap $<amount> per run": "${f.text}"`;
+    case 'cap-zero': return `${L}the cap must be more than 0, got ${f.value}.`;
+    case 'cap-twice': return `${L}the cap is written twice; it is allowed once.`;
+    case 'redo-bad': return `${L}the redo cap must read "redo cap <number>": "${f.text}"`;
+    case 'redo-range': return `${L}the redo cap must be 1 to 3, got ${f.value}.`;
+    case 'redo-twice': return `${L}the redo cap is written twice; it is allowed once.`;
+    case 'send-bad': return `${L}the send must read "send at line <number> to <target>": "${f.text}"`;
+    case 'send-no-line': return `${L}the send names line ${f.n}, which is not one of the numbered lines.`;
+    case 'send-twice': return `${L}a second send at line ${f.n}; a line takes one.`;
+    case 'send-kind': return `${L}the destination kind "${f.kind}" is not available yet.`;
+    case 'send-path': return `${L}the destination path is empty.`;
+    case 'skills-bad': return `${L}skills must read "skills <name>[, <name>...]": "${f.text}"`;
+    case 'skill-name': return `${L}the skill name "${f.name}" must be lowercase letters, digits, "_" or "-", starting with a letter.`;
+    case 'skills-twice': return `${L}skills are written twice; they are allowed once.`;
+    case 'source-joined': return `${L}one source per line (not joined by ";" or ","): "${f.text}"`;
+    case 'source-bad': return `${L}a source must read "source <role> = file:<path>": "${f.text}"`;
+    case 'source-role-twice': return `${L}the role "${f.role}" is used twice.`;
+    case 'source-page': return `${L}a page address must be a full http:// or https:// address: "${f.text}"`;
+    case 'source-kind': return `${L}the source kind "${f.kind}" is not available yet.`;
+    case 'source-path': return `${L}the source path is empty.`;
+    case 'trigger-bad': return `${L}the trigger ${f.why}: "${f.text}"`;
+    case 'trigger-twice': return `${L}the trigger is written twice; it is allowed once.`;
+    case 'round-bad': return `${L}the round time must read "round budget <number>s", "m" or "h": "${f.text}"`;
+    default: return `${L}the round time is written twice; it is allowed once.`;
+  }
+}
+export const JOB_NO_CAP_HEADING = 'The job has no cap. A job text file needs the heading "Arbiter guardrails" and a line "cap $<amount> per run" (the card sets the cap in its Cap box).';
+export const JOB_NO_CAP = 'The job has no cap: add a line "cap $<amount> per run" (the card sets it in its Cap box).';
+/** @param {string} role @param {string} roles */
+export const triggerInputUnknownText = (role, roles) => `The trigger names the input "${role}", which is not one of the job's inputs (${roles}).`;
+export const TRIGGER_FORMS = 'is not one of the trigger forms: "daily HH:MM", "weekdays HH:MM", "weekly <day> HH:MM", "file-updated <role> = file:<path>", "new-file <role> = file:<path>"';

@@ -13,6 +13,7 @@
 import { sha256Hex } from './sha256.js';
 
 import { validateSchedule } from './trigger-clock.js';
+import { TRIGGER_FORMS } from './refusalwords.js';
 
 /** @typedef {import('./trigger-clock.js').Schedule} Schedule */
 /** @typedef {Schedule | {kind:'file-updated', role:string, path:string} | {kind:'new-file', role:string, folder:string} | {kind:'new-ticket', role:string, list:string, server:string, tool:string, watch?:string[]}} Trigger */
@@ -43,7 +44,7 @@ export function parseTrigger(text) {
     if (where === '') return { ok: false, error: 'has an empty path' };
     return { ok: true, trigger: file[1] === 'new-file' ? { kind: 'new-file', role: file[2], folder: where } : { kind: 'file-updated', role: file[2], path: where } };
   }
-  return { ok: false, error: `is not "daily HH:MM", "weekdays HH:MM", "weekly <day> HH:MM", "file-updated <role> = file:<path>" or "new-file <role> = file:<folder>": "${t}"` };
+  return { ok: false, error: TRIGGER_FORMS };
 }
 
 /** The signed-text line for a trigger. @param {Trigger} t */
