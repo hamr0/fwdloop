@@ -331,7 +331,7 @@ test('F48 r4: resume refuses by name on a symlinked earlier artifact, never sile
 
   assert.equal(resumed.outcome, 'refused', 'a symlinked earlier artifact must refuse the resume, never silently redo it');
   assert.match(resumed.red, /resume-summary/, `expected the refusal to name "resume-summary", got: ${resumed.red}`);
-  assert.match(resumed.red, /refusing rather than treating a refused read as "not done"/, `expected the "never redo a refused read" reasoning in the refusal, got: ${resumed.red}`);
+  assert.match(resumed.red, /^resume: The saved result "resume-summary" of this run cannot be read \(.+\), so it cannot be resumed\.$/, `expected the refused read named in the refusal, got: ${resumed.red}`);
 
   // No new model call at all (neither a re-run of the draft nor an
   // advance into the intervening step) and no new audit row — the refusal

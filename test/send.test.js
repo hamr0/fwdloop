@@ -18,13 +18,13 @@ const TARGET = 'file:poc/m0/out';
 test('sendViaPrimitive: refuses undefined content (missing/refused read) — writes nothing', async () => {
   const result = await sendViaPrimitive(TARGET, 'f48-r4-undefined-should-never-exist.json', undefined);
   assert.equal(result.ok, false);
-  assert.match(result.red, /no content to send/);
+  assert.equal(result.red, 'There is no result to write (it is missing, or reading it was refused), so nothing was written.');
 });
 
 test('sendViaPrimitive: refuses null content — writes nothing', async () => {
   const result = await sendViaPrimitive(TARGET, 'f48-r4-null-should-never-exist.json', null);
   assert.equal(result.ok, false);
-  assert.match(result.red, /not an artifact object/);
+  assert.match(result.red, /^The result to write is not an object \(got .*\), so nothing was written\.$/);
 });
 
 test('sendViaPrimitive: refuses non-object content (string/number/array) — writes nothing', async () => {
@@ -32,6 +32,6 @@ test('sendViaPrimitive: refuses non-object content (string/number/array) — wri
     // eslint-disable-next-line no-await-in-loop
     const result = await sendViaPrimitive(TARGET, 'f48-r4-nonobject-should-never-exist.json', bad);
     assert.equal(result.ok, false, `expected a refusal for ${JSON.stringify(bad)}`);
-    assert.match(result.red, /not an artifact object/);
+    assert.match(result.red, /^The result to write is not an object \(got .*\), so nothing was written\.$/);
   }
 });

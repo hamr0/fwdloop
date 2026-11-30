@@ -310,7 +310,7 @@ test('sign: a missing input source and an invalid send target are refused, no fl
   assert.equal(d.r.ok, true, JSON.stringify(d.r.reds));
   s = signDraft({ dir: d.dir, approve: d.r.hash, signedBy: 'alice' });
   assert.equal(s.ok, false);
-  assert.match(s.reds.join(' '), /destination: send target/);
+  assert.match(s.reds.join(' '), /The destination "file:poc\/m0\/no-such-dir-xyz" is not an existing folder/);
   noFlow(d.root);
 });
 

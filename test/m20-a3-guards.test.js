@@ -118,7 +118,7 @@ test('item 6: a version the run refuses is listed as refused with the parser\'s 
   writeFileSync(path.join(dir, 'signed-values.json'), JSON.stringify({ version: 0, flow: 'f', flowSignatureHash: 'x', hash: 'not-the-hash', values: { capUsd: 1, destination: null, askWaits: {} } }));
   const [e] = listRunValues(dir);
   assert.equal(e.ok, false);
-  assert.match(e.red, /does not match its own hash/);
+  assert.equal(e.red, 'The values signed for this run were changed after you signed them.');
   assert.deepEqual(pickRunValues(dir), { ok: false, red: e.red });
 });
 

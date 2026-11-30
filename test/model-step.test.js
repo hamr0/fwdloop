@@ -144,9 +144,9 @@ test('a malformed tool-call twice in a row reds naming it distinctly, metered bo
   });
   const result = await modelStep(CTX, {}, { class: 'hitl' });
   assert.equal(result.ok, false);
-  assert.match(result.red, /arguments were not valid JSON twice in a row/);
+  assert.match(result.red, /The model's answer was not valid JSON twice in a row/);
   assert.match(result.red, /bad json at 8/);
-  assert.match(result.red, /; raw: \{"a":1\}\}$/);
+  assert.match(result.red, /; raw: \{"a":1\}\}\.$/);
   const rows = readSpendRows(spendPath);
   assert.equal(rows.length, 2, 'one spend row per round');
   assert.ok(rows.every((r) => typeof r.costUsd === 'number'));
@@ -167,14 +167,14 @@ const withRaw = (raw, more = {}) => {
 test('long raw arguments are cut at 2000 chars with an explicit "… (N more chars)" suffix, never silently', async () => {
   const raw = `{"a":"${'x'.repeat(4990)}"}}`;
   const result = await withRaw(raw)(CTX, {}, { class: 'hitl' });
-  assert.ok(result.red.endsWith(`; raw: ${raw.slice(0, 2000)}… (${raw.length - 2000} more chars)`), result.red.slice(-80));
+  assert.ok(result.red.endsWith(`; raw: ${raw.slice(0, 2000)}… (${raw.length - 2000} more chars).`), result.red.slice(-80));
 });
 
 test('raw arguments of exactly 2000 chars are shown whole, with no suffix; the old rawTruncated flag adds nothing', async () => {
   const raw = `{"a":"${'y'.repeat(1991)}"}}`;
   assert.equal(raw.length, 2000);
   const result = await withRaw(raw, { rawTruncated: true })(CTX, {}, { class: 'hitl' });
-  assert.ok(result.red.endsWith(`; raw: ${raw}`));
+  assert.ok(result.red.endsWith(`; raw: ${raw}.`));
   assert.doesNotMatch(result.red, /truncated|more chars/);
 });
 
@@ -280,7 +280,7 @@ test('an EDEADLINE wall-clock timeout returns a wall-halt red, never transport:t
   const result = await modelStep(CTX, {}, { class: 'hitl' });
   assert.equal(result.ok, false);
   assert.equal(result.transport, undefined);
-  assert.match(result.red, /^wall-halt:/);
+  assert.match(result.red, /^The model did not answer in time: /);
 });
 
 // ---------------------------------------------------------------------------
@@ -366,7 +366,7 @@ test('a max_tokens stop is an immediate red naming the truncation, never retried
   });
   const result = await modelStep(CTX, {}, { class: 'hitl' });
   assert.equal(result.ok, false);
-  assert.match(result.red, /^truncated:/);
+  assert.match(result.red, /^The model's answer was cut off at the output limit before it saved an answer: /);
   assert.equal(calls, 1, 'a truncated stop is deterministic, never retried');
 });
 

@@ -66,7 +66,7 @@ test('readRunJobCopy: a copy edited after the run started is refused by name, ne
   const r = readRunJobCopy(x.runDir, CAT);
   assert.equal(r.present, true);
   assert.equal(r.ok, false);
-  assert.match(r.reds.join('\n'), /prose\.txt does not match its signed hash/);
+  assert.match(r.reds.join('\n'), /The job text does not match what was signed\./);
   rmSync(path.join(x.runDir, 'job', 'signature.json'));
   assert.equal(readRunJobCopy(x.runDir, CAT).ok, false, 'a copy with a file missing is not a copy');
 });

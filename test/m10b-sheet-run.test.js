@@ -115,7 +115,7 @@ test('the lock: a sheet bareguard cannot read as a table stops the run at start,
     writeFileSync(ragged, `${readFileSync(AGING, 'utf8')}INV-999,Customer 9,2026-03-01\n`);
     const f = await freezeInputs(path.join(run, 'r'), [{ id: 'aging', path: ragged }], { tableRoles: ['aging'] });
     assert.equal(f.ok, false);
-    assert.match(f.red, /input "aging" cannot be read as a table/);
+    assert.equal(f.red, 'The input "aging" is not a proper table: a row has more or fewer cells than the header, or a column name repeats. Fix the sheet.');
   } finally { rmSync(run, { recursive: true, force: true }); }
 });
 
@@ -196,7 +196,7 @@ test('the signed Negative: a saved sheet changed by one cell after the run start
   try {
     assert.equal(r.out.ok, false);
     assert.equal(r.out.outcome, 'close-casualty');
-    assert.match(r.out.red, /input "expenses" - the saved sheet no longer gives the table this run recorded at its start/);
+    assert.match(r.out.red, /The input "expenses" changed after this run started\./);
     assert.deepEqual(r.rows.map((x) => x.verdict), ['close-casualty']);
   } finally { rmSync(r.run, { recursive: true, force: true }); }
 });
@@ -207,7 +207,7 @@ test('a run that recorded no fingerprint for the sheet (nothing named it at star
     await freezeAndRecord(run, [{ id: 'expenses', path: EXPENSES }]);
     const read = readRunSheets(run, EXP_CHECKS());
     assert.equal(read.ok, false);
-    assert.match(read.red, /input "expenses": this run recorded no table fingerprint/);
+    assert.equal(read.red, 'The run did not record the table of the input "expenses" when it started.');
   } finally { rmSync(run, { recursive: true, force: true }); }
 });
 
@@ -256,7 +256,7 @@ test('a whole run: a ragged sheet stops the run at start ($0, no model call), na
     let calls = 0;
     const r = await w.go(async () => { calls += 1; return { ok: true, costUsd: 0.001, artifact: { text: 'x', done: true } }; }, 'run-2', [{ id: 'aging', path: bad }]);
     assert.equal(r.outcome, 'preflight-red');
-    assert.match(r.red, /input "aging" cannot be read as a table/);
+    assert.equal(r.red, 'The input "aging" is not a proper table: a row has more or fewer cells than the header, or a column name repeats. Fix the sheet.');
     assert.equal(calls, 0);
     assert.equal(readHistory(w.flowDir).at(-1).spentUsd, 0);
   } finally { rmSync(w.root, { recursive: true, force: true }); }

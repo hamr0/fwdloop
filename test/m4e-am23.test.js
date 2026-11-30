@@ -72,7 +72,7 @@ test('23 a shape no rule classifies gets the generic sentence', () => {
 
 test('23 the sentence is not wrapped again by the run door / Run again', () => {
   const s = unbuildableSay(3, { sections: ['a:'] });
-  assert.equal(willNotRunSay('job2', s), s);
+  assert.equal(willNotRunSay('job2', s, true), s);
 });
 
 function mk(tag, mut) {

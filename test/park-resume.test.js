@@ -458,7 +458,7 @@ test('debrief fix: a garbage (unparseable) state.json "expiresAt" refuses the re
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /run "run-1" state\.json field "expiresAt" \("not-a-real-date"\) is not a parseable date/);
+  assert.match(resumed.red, /This run's saved ask deadline \("not-a-real-date"\) is not a date, so it cannot be resumed\./);
   assert.equal(existsSync(path.join(parked.runDir, 'answer.json')), true, 'the refusal must happen BEFORE the answer is consumed');
 });
 
@@ -487,7 +487,7 @@ test('debrief fix: a negative state.json "spent" refuses the resume, naming the 
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /run "run-1" state\.json field "spent" is negative \(-0\.5\)/);
+  assert.match(resumed.red, /This run's saved spend is below zero \(-0\.5\), so it cannot be resumed\./);
 });
 
 test('debrief fix: a state.json "spent" lower than the run\'s own audit.jsonl sum refuses the resume, naming both figures', async () => {
@@ -570,7 +570,7 @@ test('F48 round 3 follow-up: a state.json symlinked to a forged outside file is 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
   assert.match(resumed.red, /This run's saved state cannot be read\./);
-  assert.match(resumed.detail, /state\.json for run "run-1" — "state\.json" is a symlink, refused/);
+  assert.match(resumed.detail, /state\.json for run "run-1" — A file of this run is a link, so it was not read\./);
   assert.notEqual(resumed.outcome, 'complete');
   rmSync(outsideDir, { recursive: true, force: true });
 });

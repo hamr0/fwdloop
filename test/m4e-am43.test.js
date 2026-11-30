@@ -54,7 +54,7 @@ test('an old flow (no signed/ copy) still reads, and a red says there is no copy
   assert.equal(read(x.root).ok, true, 'a flow signed before am43 reads exactly as before');
   writeFileSync(path.join(x.dir, 'prose.txt'), PROSE.replace('cap $0.25', 'cap $0.30'));
   const t = read(x.root).reds.join('\n');
-  assert.match(t, /prose\.txt does not match its signed hash/, 'the file-level red is kept');
+  assert.match(t, /The job text does not match what was signed\./, 'the file-level red is kept');
   assert.match(t, /signed before amendment 43: no copy to compare/);
 });
 

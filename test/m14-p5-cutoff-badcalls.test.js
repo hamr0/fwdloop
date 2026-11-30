@@ -30,7 +30,7 @@ test('a cut-off try: the red names output tokens, thinking tokens and the limit,
   const step = makeLiveModelStep({ spendPath: path.join(d, 'spend.jsonl'), provider: scripted([cut]), rates: RATES, modelId: 'm-1' });
   const r = await step(CTX, {}, { class: 'hitl' });
   assert.equal(r.ok, false);
-  assert.equal(r.red, 'truncated: cut off at the output limit with no tool call — 16000 output tokens, 15000 of them thinking; the limit was 16000');
+  assert.equal(r.red, 'The model\'s answer was cut off at the output limit before it saved an answer: 16000 output tokens, 15000 of them thinking; the limit was 16000.');
   // books: the cut round's cost is the try's cost, and the spend row says the same
   const rows = spendRows(d);
   assert.equal(rows.length, 1);
@@ -43,7 +43,7 @@ test('a cut-off whose thinking tokens bare-agent did not report says so, never a
   const cut = { text: '', toolCalls: [], usage: { inputTokens: 100, outputTokens: 16000 }, stopReason: 'max_tokens', model: 'm-1' };
   const step = makeLiveModelStep({ spendPath: path.join(d, 'spend.jsonl'), provider: scripted([cut]), rates: RATES, modelId: 'm-1' });
   const r = await step(CTX, {}, { class: 'hitl' });
-  assert.equal(r.red, 'truncated: cut off at the output limit with no tool call — 16000 output tokens, thinking tokens not reported; the limit was 16000');
+  assert.equal(r.red, 'The model\'s answer was cut off at the output limit before it saved an answer: 16000 output tokens, thinking tokens not reported; the limit was 16000.');
 });
 
 test('a wrong-typed tool value never runs the tool, rides badCalls onto the audit row, and the next round can still finish the step', async () => {

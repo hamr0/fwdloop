@@ -146,7 +146,7 @@ test('am4 (d)+(e): a STOPPED run continues too, at the step it was cut before; a
   writeFileSync(f, readFileSync(f, 'utf8').replace(`"${w.dest}"`, '"/tmp"'));
   const bad = await continueRun(args(w, fn));
   assert.equal(bad.outcome, 'refused');
-  assert.match(bad.red, /does not match its own hash/);
+  assert.match(bad.red, /The values signed for this run were changed after you signed them\./);
   assert.equal(existsSync(path.join(w.runDir, HALT_FILE)), true);
   // with a good version 2 (the highest wins) the run goes on from step 2 and parks
   signCap(w, 2, 0.25);

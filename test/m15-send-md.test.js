@@ -80,7 +80,7 @@ test('M15 am3 item 6: the report is written only from a send with a body; a send
   mkdirSync(dir4);
   const r = await sendViaPrimitive(`file:${dir4}`, 'job', { text: 'x' }, sha256Hex(serializeArtifact({ text: 'x' })), ctx);
   assert.equal(r.ok, false);
-  assert.match(r.red, /no report body/);
+  assert.equal(r.red, 'There is no report to write, so nothing was written.');
   assert.deepEqual(readdirSync(dir4), []);
 });
 

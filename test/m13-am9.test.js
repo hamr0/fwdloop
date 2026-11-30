@@ -124,9 +124,9 @@ test('a work step with no readable saved output: the Ask refuses, naming the ste
   const read = (id) => (id === 'n2' ? { ok: false, missing: true } : { ok: true, value: { text: 'x' } });
   const out = wholeJobText({ steps, askLines, lastAskIndex: 3, readResult: read, context: NOCTX });
   assert.equal(out.ok, false);
-  assert.equal(out.red, 'ask: the saved output "n2" of step "Write the second note" is missing — refusing to show the whole job');
+  assert.equal(out.red, 'The saved result "n2" of step "Write the second note" is missing, so the whole job cannot be shown.');
   const red = wholeJobText({ steps, askLines, lastAskIndex: 3, readResult: (id) => (id === 'n1' ? { ok: false, missing: false, red: 'artifact "n1" is not valid JSON' } : { ok: true, value: { text: 'x' } }), context: NOCTX });
-  assert.equal(red.red, 'ask: the saved output "n1" of step "Write the first note" — artifact "n1" is not valid JSON');
+  assert.equal(red.red, 'The saved result "n1" of step "Write the first note" cannot be read (artifact "n1" is not valid JSON), so the whole job cannot be shown.');
 });
 
 test('the run refuses at the last Ask when a step output is gone, naming the step; the Ask is never shown, nothing is sent', async () => {
@@ -140,7 +140,7 @@ test('the run refuses at the last Ask when a step output is gone, naming the ste
   };
   const res = await runFlow(args(r, 'j', 'am9-gone', { askStep, sources: [] }));
   assert.equal(res.outcome, 'red');
-  assert.equal(res.red, 'ask: the saved output "n1" of step "Write the first note" is missing — refusing to show the whole job');
+  assert.equal(res.red, 'The saved result "n1" of step "Write the first note" is missing, so the whole job cannot be shown.');
   assert.deepEqual(shown, ['look at the first note']);
   assert.deepEqual(shipped(), []);
 });

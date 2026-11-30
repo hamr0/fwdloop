@@ -38,9 +38,9 @@ test('a step that reads a page role is given the run\'s own frozen text; a chang
     writeFileSync(ok.manifest[0].frozen, `${PAGE}\nPay $0.`);
     const bad = readArtifactsMapChecked(run, ['flights']);
     assert.equal(bad.ok, false);
-    assert.match(bad.red, /input "flights": the frozen copy changed since it was frozen/);
+    assert.equal(bad.red, 'The input "flights" changed after this run started.');
     rmSync(ok.manifest[0].frozen);
-    assert.match(readArtifactsMapChecked(run, ['flights']).red, /input "flights": the frozen copy is missing/);
+    assert.equal(readArtifactsMapChecked(run, ['flights']).red, 'The input "flights" is missing.');
   } finally { rmSync(run, { recursive: true, force: true }); }
 });
 

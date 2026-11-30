@@ -108,8 +108,7 @@ test('(4) a provider that refuses forcing and keeps answering text: red naming t
   const { modelStep, spendPath } = setup(p);
   const r = await modelStep(CTX, {}, { class: 'hitl' });
   assert.equal(r.ok, false);
-  assert.match(r.red, /returned text instead of the tool/);
-  assert.match(r.red, /forced save and the fallback were tried/);
+  assert.match(r.red, /^The model ended its round \(stop\) with text and did not save its answer, even when it was made to save and when it was asked again without being made to\. Text: /);
   assert.equal(r.savedBy, undefined);
   assert.equal(p.calls.length, 3, 'round 1, the refused forced call, round 3');
   assert.equal(typeof r.costUsd, 'number');
@@ -123,7 +122,7 @@ test('(4b) a provider that honours forcing but the model still ends in text, the
   const { modelStep, spendPath } = setup(p);
   const r = await modelStep(CTX, {}, { class: 'hitl' });
   assert.equal(r.ok, false);
-  assert.match(r.red, /forced save and the fallback were tried/);
+  assert.match(r.red, /even when it was made to save and when it was asked again without being made to/);
   assert.equal(p.calls.length, 3);
   assert.equal(r.turns, 3);
   const rows = spendRows(spendPath);
@@ -144,7 +143,7 @@ test('(5) an unpriced round 2 leaves the cost unknown, never 0', async () => {
   });
   const r = await modelStep(CTX, {}, { class: 'hitl' });
   assert.equal(r.ok, false);
-  assert.match(r.red, /pricing-red/);
+  assert.equal(r.red, 'A model round was not priced: cost unknown.');
   assert.equal(r.costUsd, null);
 });
 
@@ -162,7 +161,7 @@ test('(5b) an unpriced round 3 leaves the cost unknown, never 0', async () => {
   const { modelStep } = setup(p);
   const r = await modelStep(CTX, {}, { class: 'hitl' });
   assert.equal(r.ok, false);
-  assert.match(r.red, /pricing-red/);
+  assert.equal(r.red, 'A model round was not priced: cost unknown.');
   assert.equal(r.costUsd, null);
 });
 

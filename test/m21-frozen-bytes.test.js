@@ -41,7 +41,7 @@ test('a frozen Windows-1252 CSV reads green through the run\'s own reader; chang
     writeFileSync(w.frozen, bytes);
     const bad = readArtifactsMapChecked(w.run, ['doc']);
     assert.equal(bad.ok, false);
-    assert.match(bad.red, /the frozen copy changed since it was frozen/);
+    assert.equal(bad.red, 'The input "doc" changed after this run started.');
   } finally { rmSync(w.work, { recursive: true, force: true }); }
 });
 
@@ -56,7 +56,7 @@ test('a frozen Windows-1252 text file reads green through the same reader (the t
     writeFileSync(w.frozen, bytes);
     const bad = readArtifactsMapChecked(w.run, ['doc']);
     assert.equal(bad.ok, false);
-    assert.match(bad.red, /the frozen copy changed since it was frozen/);
+    assert.equal(bad.red, 'The input "doc" changed after this run started.');
   } finally { rmSync(w.work, { recursive: true, force: true }); }
 });
 
