@@ -910,3 +910,14 @@ test('stored Audit row: a row already written keeps its words byte for byte when
   assert.ok(after.startsWith(before), 'every earlier byte is unchanged');
   assert.equal(readAudit(w.runDir)[0].gap, 'happened: "Draft" produced empty text');
 });
+
+rtest('item 6: a redo or rerun answered with no reason writes the plain sentence on its new Audit row', async () => {
+  for (const decision of ['redo', 'rerun']) {
+    const w = mkRun(`rn1-${decision}`);
+    let n = 0;
+    const askStep = async () => { n += 1; return n === 1 ? { decision, reason: '   ' } : { decision: 'accept' }; };
+    await runFlow({ ...runArgs(w, stepFn(), { askStep }), sources: w.sources });
+    const row = readAudit(w.runDir).find((r) => r.verdict === 'refused');
+    exactly(row?.gap, `Please write a reason for the ${decision === 'redo' ? 'redo' : 'rerun'}.`);
+  }
+});

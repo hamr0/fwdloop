@@ -1813,7 +1813,7 @@ async function runAskSlot({
 
     if (needsReason(answer.decision) && reason.length === 0) {
       recordAudit(makeAuditRow({
-        step, attempt: redone + 1, verdict: 'refused', gap: 'a redo/rerun needs a reason', usd: 0, spendComplete: true, wallMs: 0, strike: false, at: now(),
+        step, attempt: redone + 1, verdict: 'refused', gap: askRefusalText('ask-reason-needed', { decision: answer.decision }), usd: 0, spendComplete: true, wallMs: 0, strike: false, at: now(),
       }), undefined, unjudgedCount);
       // Refused, re-asked for the SAME attempt — never re-runs the step.
       // eslint-disable-next-line no-continue
