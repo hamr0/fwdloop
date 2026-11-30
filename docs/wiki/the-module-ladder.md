@@ -5191,3 +5191,17 @@ bareloop's `and nothing else` is left out because fwd's `emit_artifact` schema a
 **Done when:** the rewritten tests of item 1 assert every sign, word and colour they asserted before, and fail when a handed `tone`, `sign` or `word` is wrong; a test hands each field of item 3 (`sign`, `word`, `tone` on the checks object, step boxes and cards, fold tries, Inbox rows; `notCheckedWord`; `tryTones`) through the real server to the page's draw; the guard allow-lists `duration()` for the three ticking surfaces only and fails if another surface calls it; `tryMarks` is byte-identical before and after.
 
 **Must fail when:** an asserted sign, word or colour changes; a test is re-baselined to a new value; `duration()` is called outside the three ticking surfaces; the page keeps a table for a sign, state or mark; a field not named in am9 item 1 or here is added; a stored record changes.
+
+**M21 amendment 9b — SIGNED by hamr 2026-11-30 ("sign m21 am9b"), the text exactly as shown (.claude/scratch/m21-scan/m21-am9b-sign.md, sha256 c58f3d3f099f…).**
+
+**M21 amendment 9b — what the am9 build showed (DRAFT, not signed).**
+
+**Why:** the am9 + am9a build (HEAD d6206b28, F296) found three places where the signed text cannot be met as written, none a change in what a person sees.
+
+1. **The snapshot bar counts item 1's fields.** am9's Done-when says the snapshot diff against the after-am8 snapshot "holds only the sentences of item 3 and the one colour of item 2"; but am9 item 1 and am9a hand new fields and drop the sent `signWords`, so they show in the snapshot too. The bar reads: the diff holds only the sentences of item 3, OW1's `goal met` on `line`, the fields am9 item 1 and am9a name (added), and the sent `signWords` (removed); any other diff fails it. F296 stays FAIL on the letter of its pre-registration, with a re-run note under this bar.
+2. **`notCheckedWord` also rides the Chat card's plan state** (src/panel/author.js, inside `notChecked`): the card's plan view is the sixth of the "6 places" am9a item 3e names, and it has no `job.plan` or Audit checks object to read. Same field name, same one owner (src/checklook.js `notCheckedTail`), no other carrier.
+3. **The guard's allow-list entry moves with the tone table.** test/m20-a3-guards.test.js "am8a item 1 k" allow-listed the page's `if(state === "stopped") return "red"` (a run state to a colour class, not a draft phase); that line is gone and the one tone table in src/books.js (`toneOf`) holds the same mapping, so the entry names the books.js table with the same reason. No other allow-list entry changes.
+
+**Done when:** the snapshot diff against after-am8 has no key outside item 1 of this amendment; the Chat card's Not checked group reads `you judge these at Accept` from the handed `notCheckedWord`; the guard passes with the moved entry and fails when the books.js tone table's line is copied elsewhere.
+
+**Must fail when:** a snapshot key outside item 1's list differs; `notCheckedWord` appears on a carrier other than `job.plan`, the Audit checks object and the Chat card's plan state; an allow-list entry other than the one of item 3 changes.
