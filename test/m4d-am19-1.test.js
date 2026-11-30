@@ -47,6 +47,6 @@ test('fwdloop draft refuses a symlinked prose file, nothing drafted', async () =
   const out = path.join(work, 'd');
   const r = cli(['draft', link, '--out', out, '--root', path.join(work, 'flows'), '--name', 'x'], newHome(0.3));
   assert.notEqual(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout + r.stderr, /symlink/);
+  assert.match(r.stdout + r.stderr, /"link\.txt" is a link, so it was not read\./);
   assert.equal(existsSync(out), false, 'no draft folder');
 });

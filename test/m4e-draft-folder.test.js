@@ -51,13 +51,13 @@ test('(3) everything else under the flows root is still refused: .drafts itself,
     // eslint-disable-next-line no-await-in-loop
     const r = await go(dir, p);
     assert.equal(r.wrote, false, dir);
-    assert.match(r.reds[0], /is inside the flows root/, dir);
+    assert.match(r.reds[0], /is inside the flows folder .*where an unsigned draft would show as a job\. Use a --out outside the flows folder\.$/, dir);
   }
   // `.drafts` made a symlink into a flow folder resolves INSIDE the root, to a flow folder: refused (checked by realpath)
   symlinkSync(path.join(root, 'someflow'), path.join(root, '.drafts'));
   const viaLink = await go(path.join(root, '.drafts', 'y', 'draft'), p);
   assert.equal(viaLink.wrote, false);
-  assert.match(viaLink.reds[0], /is inside the flows root/);
+  assert.match(viaLink.reds[0], /is inside the flows folder .*where an unsigned draft would show as a job\. Use a --out outside the flows folder\.$/);
   assert.equal(p.calls.length, 0, 'every refusal was at $0');
   assert.deepEqual(readdirSync(path.join(root, 'someflow')), [], 'nothing was written into the flow folder');
 });

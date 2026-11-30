@@ -106,7 +106,7 @@ test('replace: a name with nothing signed under it is refused (replace is not cr
   const root = mkdtempSync(path.join(tmpdir(), 'fwdloop-m6r-'));
   const r = writeFlow({ root, name: 'nope', proseText: NEW.prose, declaration: NEW.decl, signedBy: 'hamr', signedAt: '2026-10-10T11:00:00Z', catalogue: CAT, replaces: { flowHash: 'a'.repeat(64) } });
   assert.equal(r.ok, false);
-  assert.match(r.reds.join('\n'), /nothing signed to replace/);
+  assert.match(r.reds.join('\n'), /^Nothing signed to replace: "nope" has no folder here\.$/);
   assert.equal(existsSync(path.join(root, 'nope')), false, 'no folder is created');
 });
 

@@ -162,7 +162,7 @@ test('a file trigger: the role must be one of the job\'s inputs; a missing folde
     [{ kind: 'file-updated', role: 'nope', path: f }, /input/],
     [{ kind: 'file-updated', role: 'resume', path: path.join(w.inDir, 'nowhere', 'missing.md') }, /folder .* does not exist/],
     [{ kind: 'file-updated', role: 'resume', path: sub }, /not a file/],
-    [{ kind: 'file-updated', role: 'resume', path: link }, /symlink/],
+    [{ kind: 'file-updated', role: 'resume', path: link }, /is a link, which is refused\. Nothing was changed\.$/],
     [{ kind: 'new-file', role: 'jd', folder: f }, /not a folder/],
     [{ kind: 'new-file', role: 'jd', folder: path.join(w.inDir, 'missing') }, /does not exist/],
     [{ kind: 'daily', hour: 25, minute: 0 }, /hour/],

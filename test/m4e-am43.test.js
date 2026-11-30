@@ -44,7 +44,7 @@ test('sign keeps a write-once copy of both signed files; it changes no existing 
   rmSync(path.join(x.dir, 'prose.txt')); rmSync(path.join(x.dir, 'declaration.json')); rmSync(path.join(x.dir, 'signature.json'));
   const again = writeFlow({ root: x.root, name: 'f', proseText: PROSE, declaration: DECL, signedBy: 'hamr', signedAt: '2026-10-10T12:00:00Z', catalogue: CAT });
   assert.equal(again.ok, false);
-  assert.match(again.reds.join('\n'), /"signed" already exists/);
+  assert.match(again.reds.join('\n'), /^The flow "f" already exists at .*\/f\/signed\.$/);
   assert.equal(readFileSync(path.join(x.dir, 'signed', 'prose.txt'), 'utf8'), PROSE);
 });
 
