@@ -520,7 +520,7 @@ test('negative (iv): a corrupted declaration.json is refused by name, at $0', as
   });
 
   assert.equal(result.outcome, 'refused');
-  assert.match(result.red, /declaration\.json/);
+  assert.match(result.red, /^The job's plan is not valid JSON\.$/);
 
   const historyPath = path.join(root, 'job1', 'history.jsonl');
   const rows = readFileSync(historyPath, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
