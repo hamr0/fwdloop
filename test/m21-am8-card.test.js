@@ -704,3 +704,49 @@ rtest('item 6: the plan built from the checks (the build fault, the rows and the
   const bare = { list: [], stages: [{ kind: 'rubric-step', params: { step: 1, parts: [{ class: 'countable' }] } }] };
   exactly(listMatchesClose(bare).error, 'The list of checks does not match the plan\'s checks (a check in the plan has no row: line 1 part 1). Nothing was signed - draft again.');
 });
+
+// ---------------------------------------------------------------------------
+// item 7: settings, keys, schedule (src/provider.js, src/trigger-line.js, src/trigger-files.js)
+import { checkKeyPreflight } from '../src/provider.js';
+import { fileTriggerWhy, checkTarget, recheck, createFileTrigger } from '../src/trigger-files.js';
+import { parseTrigger } from '../src/trigger-line.js';
+
+rtest('item 7: a key that cannot be used says what to do, with no "key:" frame', () => {
+  exactly(checkKeyPreflight('DEEPSEEK_API_KEY', {}).message, 'DEEPSEEK_API_KEY is not set. Export it before running.');
+  exactly(checkKeyPreflight('DEEPSEEK_API_KEY', { DEEPSEEK_API_KEY: 'a\nb' }).message, 'DEEPSEEK_API_KEY contains a newline. Export only the first line of the pass entry.');
+  exactly(checkKeyPreflight('DEEPSEEK_API_KEY', { DEEPSEEK_API_KEY: 'a b' }).message, 'DEEPSEEK_API_KEY contains spaces or control characters. Export only the first line of the pass entry.');
+  const u = checkKeyPreflight('not a key name', {}).message;
+  says(u, 'The provider "not a key name" is not known: ');
+  if (u.startsWith('key:')) MISS.push(`\n  still framed: ${u}`);
+});
+
+rtest('item 7: the trigger forms, in words', () => {
+  exactly(parseTrigger('sometimes').error, TRIGGER_FORMS);
+  exactly(parseTrigger('new-file jd = file:').error, 'has an empty path');
+});
+
+rtest('item 7: a watched file or folder (a link, not a link)', () => {
+  const base = tmp('watch');
+  const real = path.join(base, 'real.txt');
+  writeFileSync(real, 'x');
+  const link = path.join(base, 'link.txt');
+  symlinkSync(real, link);
+  exactly(fileTriggerWhy({ kind: 'file-updated', path: link }), `the file to watch ${link} is a link, which is refused.`);
+  exactly(fileTriggerWhy({ kind: 'new-file', folder: path.join(base, 'nope') }), `the folder to watch ${path.join(base, 'nope')} does not exist.`);
+  let msg = '';
+  try { checkTarget('updated', link); } catch (e) { msg = e.message; }
+  exactly(msg, `the file to watch ${link} is a link, which is refused`);
+  exactly(recheck({ path: link, sha: 'x' }).say, 'it is no longer a regular file (a link is refused)');
+  let mode = '';
+  try { createFileTrigger({ mode: 'bogus', target: base, ledger: path.join(base, 'l.jsonl') }); } catch (e) { mode = e.message; }
+  exactly(mode, 'the file trigger mode "bogus" is not "new" or "updated"');
+  const t = createFileTrigger({ mode: 'updated', target: link, ledger: path.join(base, 'l.jsonl') });
+  try { t.arm(); } catch { /* a link is refused when it is armed too */ }
+  exactly(t.poll().refused[0]?.why, 'a link is refused');
+  const folder = path.join(base, 'inbox');
+  mkdirSync(folder);
+  symlinkSync(real, path.join(folder, 'ln.txt'));
+  const n = createFileTrigger({ mode: 'new', target: folder, ledger: path.join(base, 'l2.jsonl') });
+  n.arm();
+  exactly(n.poll().refused[0]?.why, 'a link is refused');
+});
