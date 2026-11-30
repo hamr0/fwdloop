@@ -21,7 +21,7 @@
 
 import { isRec } from './isrec.js';
 import {
-  accessSync, constants as fsConstants, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync,
+  accessSync, constants as fsConstants, existsSync, lstatSync, mkdirSync, readdirSync, realpathSync,
   renameSync, rmSync, writeFileSync,
 } from 'node:fs';
 import path from 'node:path';

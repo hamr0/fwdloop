@@ -304,9 +304,13 @@ const ALLOWLIST = {
     reason: 'M6: `replaceSigned` (the all-or-nothing swap of a signed job: stage folder, backup folder, renames both ways, rollback, cleanup) and `recoverSwap` (F2: after a hard kill, the .replace-* folders of a dead pid: readdir, existsSync, rename back, rm) and `hasSwapLeftover` (one readdir of the flow folder to look for such folders on a green read) and `writeRunJobCopy`/`readRunJobCopy` (the run\'s write-once copy of its job: one mkdir, three `wx` writes, one existsSync); M6 am5: `suggestFlowName` (one read-only lstat of a candidate name); M4e amendment 43: writeFlow also makes the write-once signed/ copy (one mkdir, two `wx` writes, one existsSync refusing an existing signed/); the safe-read implementation itself (readFileInside/readdirInside/writeFlow/readFlow) — the one gateway every book reader is expected to route through, plus its own symlink-guard checks and atomic-write plumbing, plus claimRunId (M4e amendment 3: the exclusive mkdir of the next run-<n> folder, and the runs/ folder above it) and freeRunId (its one lstat of a candidate run-<n>: the one decider claimRunId and canStart share); M10: `removeFrozenPages` (a refused draft takes back the web-page copies it froze: two rm, one readdir to see the folder is empty)',
     names: {
       accessSync: 1, constants: 2, existsSync: 14, lstatSync: 6, mkdirSync: 11,
-      readdirSync: 5, readFileSync: 1, realpathSync: 3, renameSync: 5, rmSync: 15,
-      writeFileSync: 15,
+      readdirSync: 5, realpathSync: 4, renameSync: 4, rmSync: 14,
+      writeFileSync: 14,
     },
+  },
+  'src/writeatomic.js': {
+    reason: 'M21 am11 item 3: the ONE safe temp-and-rename write (`<file>.tmp-<pid>`, chmod when a mode is given, rename onto the file; a failure removes the temp file). The six writers of config.json, the learnings ledger, schedule.json, draft-spend.json, line-checks.json and the job files call it.',
+    names: { chmodSync: 1, renameSync: 1, rmSync: 1, writeFileSync: 1 },
   },
   'src/inside.js': {
     reason: 'M20 am3f: the safe-read implementation itself (resolveInside, readFileInside, readdirInside), moved verbatim out of src/flow.js: the one gateway every book reader is expected to route through, plus its own symlink-guard checks (lstat, realpath of the base and the target), plus the one real path of a path that may not exist yet (realpathOfNew)',
@@ -316,7 +320,7 @@ const ALLOWLIST = {
     reason: 'writes/checks for run-dir bookkeeping (mkdir/write/rename/copy/lock create + stale-lock clear + cleanup, M4c amendment 2) plus three documented gated/business reads: hashFile (business source), the frozen-input re-hash (already sha256-pinned at freeze time), and the answer.json read (resolveInside-guarded immediately above); M4e amendment 1: checkSendDestination realpaths/stats the send FOLDER (a business destination, not a book) and the refused folders; the flow-folder test (existsSync of a FLOW_FILES file under the root child); M4e amendment 4 item 4: requestStop (one `wx` write of stop.request), clearStop (its one unlink) and the halt record (one `wx` write of halt.json, only for a cap-halt or stopped run); `continueRun` (Resume) repeats resumeRun\'s frozen-input re-hash (existsSync + readFileSync), its lock close and consumes halt.json by one rename; M4e amendment 13: `stopParkedRun` takes the resume lock (one more close) and `stopAtAsk` sets the stopped ask aside by two renames (ask.json, state.json -> ask/state.<askId>.stopped.json) after existsSync checks for a consumed answer and a saved answer.json; M10 item 1 (reviewed): `freezePage` writes a fetched web page\'s text as the run\'s own frozen input (one mkdir, one write, one stat of the frozen copy; the sha256 is then taken by hashFile)',
     names: {
       accessSync: 1, closeSync: 4, constants: 1, copyFileSync: 1, existsSync: 11,
-      mkdirSync: 7, openSync: 1, readFileSync: 3, realpathSync: 5, renameSync: 4,
+      mkdirSync: 7, openSync: 1, readFileSync: 3, realpathSync: 4, renameSync: 4,
       statSync: 3, unlinkSync: 4, writeFileSync: 7,
     },
     readArtifactCallSites: 4,
@@ -350,7 +354,7 @@ const ALLOWLIST = {
   'src/config.js': {
     reason: 'M4d: the ONE reader/writer of the per-person config.json (~/.config/fwdloop), a regular file OUTSIDE any run/flow dir, not a book. One read (ENOENT = nothing set); the atomic write is mkdir + tmp write + chmod 0600 + rename. M4b am7: `defaultFlowsRoot` makes the default jobs folder `<config home>/flows` (mkdir 0700, chmod 0700 only when it made it), a folder not a book, nothing read. Never follows into a run dir.',
     names: {
-      chmodSync: 2, mkdirSync: 2, readFileSync: 1, renameSync: 1, writeFileSync: 1,
+      chmodSync: 1, mkdirSync: 2, readFileSync: 1,
     },
   },
   'src/keysfile.js': {
@@ -373,11 +377,7 @@ const ALLOWLIST = {
   },
   'src/schedule.js': {
     reason: "M9 am20: the ONE writer of `<flow>/schedule.json` (temp file + rename, 0600: a reader sees the old file or the new one) and its ONE remover (rmSync). The job's own files are never opened here. Every READ goes through readFileInside; the queue file goes through src/trigger-files.js and src/jsonl-append.js.",
-    names: { renameSync: 1, rmSync: 1, writeFileSync: 1 },
-  },
-  'src/line-checks.js': {
-    reason: "M8b item 3: the ONE writer of `<run>/line-checks.json` (temp file + rename: a reader sees the old file or the new one), both sections (`cited`, written for src/cited-record.js; `sheet`, for src/sheet-record.js). The run's own folder, written by the run that owns it. The READ of the existing record goes through readFileInside.",
-    names: { renameSync: 1, writeFileSync: 1 },
+    names: { rmSync: 1 },
   },
   'src/jsonl-append.js': {
     reason: "The ONE fresh-line append for every append-only JSONL file (books, trigger ledgers, triggers.jsonl): reads the file's LAST BYTE (openSync/fstatSync/readSync/closeSync) to see whether a crash tore the last line, then appendFileSync; `ledgerText` is the one whole-file read of a trigger ledger (existsSync + readFileSync); `appendTriggerLedger` makes the ledger's folder (mkdirSync). Files outside any run/flow-dir book reader are the callers' business; the books' own reads still go through readFileInside.",
@@ -465,10 +465,6 @@ const ALLOWLIST = {
     reason: 'M4e amendment 6 item 4: the ONE writer of `<flow>/setup.jsonl` — one exclusive create (flag wx, 0600) of a file in the flow folder `signDraft` just wrote; a second one in `carrySetup`: the old bytes written back plus one `trigger-resign` row after a trigger-only re-sign (wx; the sign moved the old file away); lstatSync of a draft folder\'s own card/note file for its modified time only (a symlink is not followed, nothing is read). Every READ (the draft folder, the flow\'s setup.jsonl) goes through readFileInside/readdirInside/readSpendRows.',
     names: { lstatSync: 1, writeFileSync: 1 },
   },
-  'src/draftspend.js': {
-    reason: 'M4e piece 2a: the draft folder\'s own per-call spend record (`draft-spend.json`) — one atomic write (tmp + rename) of the file the drafter just booked into, in the draft dir `draftToDir` itself created. Every READ goes through readFileInside/readSpendRows.',
-    names: { renameSync: 1, writeFileSync: 1 },
-  },
   'src/panel/author.js': {
     reason: 'M4e piece 2a: the panel\'s draft door — creates ITS OWN draft folder `<root>/.drafts/<id>/` (mkdir 0700) and writes the files it owns there (card.json, prose.txt, pid.json, abandoned.json, all 0600; and, M4e amendment 14, per revise a `card-<n>.json` and `prose-<n>.txt`, each write-once (exclusive create), 0600, the card as submitted, never a key; and, amendment 14 item 6, `started-over-from.json`, write-once, 0600, only the previous draft\'s id when a Start over names one; and, M4e amendments 24/25, per plan-question an `answer-<k>.json` in the plan folder, write-once, 0600, and, for the redraft after the last answer, `card-<n>.json`, `prose-<n>.txt` and `redraft-<n>.json`, each write-once, 0600; rmSync (force) removes ONLY those files this same call just created when the redraft child cannot be spawned, so a refusal leaves no half-written redraft); realpathSync of the typed --root at use time. Every READ of a draft folder (its own files and the CLI child\'s output under draft/) goes through readFileInside/readdirInside (src/flow.js), never fs directly.',
     names: {
@@ -483,7 +479,7 @@ const ALLOWLIST = {
   },
   'src/panel/authortrigger.js': {
     reason: "M9 pieces 3-4 and am20: the schedule door. realpathSync of the flows root, of a file trigger's folder and of each input path a fire starts a run with, and of the scheduled destination at fire time (all at use time). Appends ONE line per fire outcome to `<flow>/triggers.jsonl` (append-only, 0600, through src/jsonl-append.js). It writes nothing else itself: the schedule file and the queue go through src/schedule.js. Every READ of a job, a run, its copy and the outcome file goes through readFileInside / readFlow / the ledgers' own readers, never fs directly.",
-    names: { realpathSync: 3 },
+    names: { realpathSync: 2 },
   },
   'src/panel/authorresume.js': {
     reason: 'M4e amendment 4 items 4 and 6: the Resume door — realpathSync of the typed --root at use time. Writes nothing itself: the new signed cap version goes through `writeRunValues` (src/runvalues.js, write-once) and the continue through authorstart.js; every book it reads goes through readFlow/readdirInside/readFileInside.',
@@ -491,7 +487,7 @@ const ALLOWLIST = {
   },
   'src/panel/authorflows.js': {
     reason: 'M4e piece 2b: the Run-a-signed-flow door — realpathSync of the typed --root at use time, and one lstatSync of each run\'s `run.json` for its mtime only (to find the NEWEST run; nothing is read from it this way — the manifest itself is read through readFileInside). Writes nothing.',
-    names: { lstatSync: 1, realpathSync: 1 },
+    names: { lstatSync: 1 },
   },
   'src/panel/lock.js': {
     reason: 'M4c-fix amendment 2 (h): the human\'s "Remove the old lock" — realpaths the run dir and --root at use time (the lock must sit inside this run, inside root), then unlinks the one `resume.lock` file, and only when `readResumeLock` (the one lock reader) says it has no recorded holder. No book content is read.',
@@ -513,7 +509,7 @@ const ALLOWLIST = {
   },
   'src/mcp-use.js': {
     reason: "M13 piece 3 (F113): counts MCP tool use from the run folders (readdirSync through one safe-listing helper, statSync for run.json's time). Read-only, no new record file; the contents of run.json and diary.jsonl are read through readRunRecord and readTools (M20 am3 item 9), so no readFileSync is left here.",
-    names: { readdirSync: 1, statSync: 1 },
+    names: { readdirSync: 1 },
   },
   'src/mcp-checks.js': {
     reason: "M13 piece 3 (hamr 2026-10-31): the ONE reader/appender of `<configHome>/mcp-checks.jsonl`, the append-only log of `check tools` presses, a regular file beside config.json outside any run/flow dir: appends and reads through src/jsonl-append.js (M21 item 11), so only one mkdirSync of the config home is its own.",
@@ -521,7 +517,7 @@ const ALLOWLIST = {
   },
   'src/learnstore.js': {
     reason: "M8 item 3 (copied from bareloop v0.46.0): the ONE reader/writer of the per-user learnings ledger `<configHome>/learn/ledger.json`, a regular file OUTSIDE any run/flow dir, not a book: one read (existsSync + readFileSync), and an atomic replace (temp file + rename, mode 0600 by writeFileSync and chmodSync after mkdirSync of its folder). No run/flow book is read here.",
-    names: { chmodSync: 1, existsSync: 1, mkdirSync: 1, readFileSync: 1, renameSync: 1, writeFileSync: 1 },
+    names: { existsSync: 1, mkdirSync: 1, readFileSync: 1 },
   },
 };
 
