@@ -36,7 +36,7 @@ import { isInside, readFileInside } from './inside.js';
 import { runNumberOf } from './runid.js';
 import {
   RUN_ID_NOT_TEXT, RUN_ID_EMPTY, runIdLengthText, runIdStartText, runIdCharText, runIdDotsText, runIdOutsideText, folderNotFoundText, runsFolderLinkText, runIdLinkText,
-  runNameTriesText, runNameNotReservedText, jobCopyUnreadText, SIGNATURE_NOT_JSON, jobNotSignedText, JOB_COPY_EXISTS, jobCopyUnwrittenText,
+  runNameTriesText, runNameNotReservedText, joinReds, jobCopyUnreadText, SIGNATURE_NOT_JSON, jobNotSignedText, JOB_COPY_EXISTS, jobCopyUnwrittenText,
 } from './refusalwords.js';
 
 /** @typedef {import('./types.js').WriteFlowResult} WriteFlowResult */
@@ -640,7 +640,7 @@ function replaceSigned({
 
   // the mechanical "it happened" check, as at sign: read the replaced job back through the one reader
   const proof = readFlow({ root, name, catalogue });
-  if (!proof.ok) return fail(`the replaced job does not verify (${proof.reds.join('; ')})`);
+  if (!proof.ok) return fail(`the replaced job does not verify (${joinReds(proof.reds)})`);
   cleanup();
   return { ok: true, dir, signature };
 }
@@ -749,7 +749,7 @@ export function writeRunPlan({
   const proof = readPlan({ root, name, catalogue, runDir });
   if (!proof.ok) {
     try { rmSync(runDir, { recursive: true, force: true }); } catch { /* best-effort */ }
-    return { ok: false, reds: [`flow: the run's plan does not verify (${proof.reds.join('; ')})`] };
+    return { ok: false, reds: [`flow: the run's plan does not verify (${joinReds(proof.reds)})`] };
   }
   return { ok: true, runId, runDir, signature: signResult.signature };
 }

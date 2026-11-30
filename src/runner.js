@@ -42,7 +42,7 @@ import {
   stepProviderFailedText, stepRanOutText, stepSameAgainText, stepRoundUnpricedText, stepNotDoneText, stepSaysNotDoneText, stepProducedText, stepCheckCouldNotJudgeText,
   spendBelowZeroText, deadlineBadText, STATE_UNREADABLE, NOTHING_TO_RESUME, STOP_RECORD_NO_STEP, stopRecordPastText, savedResultText, askResultText, stoppedUnderOtherJobText,
   STOP_JOB_CHANGED, MODEL_NO_ANSWER, destinationNotFileText, destinationNoFullPathText, destinationLinkOutsideText, destinationNotFolderText, destinationFlowRootText, destinationKeptText,
-  destinationNotWritableText, rerunExistsText, noDestinationSignedText, noStepToWriteText, writeResultText, resultSavedTwiceText,
+  destinationNotWritableText, joinReds, rerunExistsText, noDestinationSignedText, noStepToWriteText, writeResultText, resultSavedTwiceText,
 } from './refusalwords.js';
 import {
   accessSync, closeSync, constants as fsConstants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync,
@@ -2469,7 +2469,7 @@ export async function resumeRun({
 
     const read = readRunPlan({ root, name, catalogue, runDir });
     if (!read.ok) {
-      return refusedWith('resume', 'resume-job-unreadable', { reds: read.reds.join('; ') }, `flow re-read failed for run "${runId}"`);
+      return refusedWith('resume', 'resume-job-unreadable', { reds: joinReds(read.reds) }, `flow re-read failed for run "${runId}"`);
     }
     const { declaration, signature } = read;
     // M4e amendment 5 item 3 / amendment 4 item 6: the run's own signed values (its highest version) lie over the flow's.
@@ -2999,7 +2999,7 @@ export async function continueRun({
     if (!Number.isInteger(halt.stepIndex) || halt.stepIndex < 0) return refused(STOP_RECORD_NO_STEP);
 
     const read = readRunPlan({ root, name, catalogue, runDir });
-    if (!read.ok) return refused(askRefusalText('resume-job-unreadable', { reds: read.reds.join('; ') }));
+    if (!read.ok) return refused(askRefusalText('resume-job-unreadable', { reds: joinReds(read.reds) }));
     const { declaration, signature } = read;
     if (signature.flow !== halt.signatureHash) return refused(STOP_JOB_CHANGED);
     // the human's signed values for this run (its highest version): the new cap is read from here, nowhere else

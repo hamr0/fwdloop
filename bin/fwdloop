@@ -19,7 +19,7 @@ import {
   existsSync, readdirSync, realpathSync, rmdirSync,
 } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
-import { monthlyUnreadableText, SPEND_RECORD_UNREADABLE, askRefusalText } from '../src/refusalwords.js';
+import { monthlyUnreadableText, SPEND_RECORD_UNREADABLE, askRefusalText, joinReds } from '../src/refusalwords.js';
 import { RESUME_LOCKED_EXIT } from '../src/liveness.js';
 import { draftHoldUsd } from '../src/draftspend.js';
 import { pathToFileURL } from 'node:url';
@@ -374,7 +374,7 @@ async function cmdRun(rest) {
 
   const planRunDir = (id) => { if (typeof id !== 'string') return null; const c = resolveRunDir(join(root, flowName), id); return c.ok ? c.runDir : null; }; // am9: a run that keeps its own plan reads it
   const read = readPlan({ root, name: flowName, catalogue, runDir: planRunDir(values['run-id']) });
-  if (!read.ok) fail(`flow "${flowName}": ${read.reds.join('; ')}`);
+  if (!read.ok) fail(`flow "${flowName}": ${joinReds(read.reds)}`);
   const { declaration } = read;
 
   let parsedSources;
@@ -702,7 +702,7 @@ async function cmdResume(rest) {
 
   const planRunDir = (id) => { if (typeof id !== 'string') return null; const c = resolveRunDir(join(root, flowName), id); return c.ok ? c.runDir : null; }; // am9: a run that keeps its own plan reads it
   const read = planRunDir(runId) === null ? readPlan({ root, name: flowName, catalogue, runDir: null }) : readRunPlan({ root, name: flowName, catalogue, runDir: /** @type {string} */ (planRunDir(runId)) }); // M9 am12: the run's own saved job (a bad runId is refused by name just below)
-  if (!read.ok) fail(`flow "${flowName}": ${read.reds.join('; ')}`);
+  if (!read.ok) fail(`flow "${flowName}": ${joinReds(read.reds)}`);
   const { declaration } = read;
 
   const runIdCheck = resolveRunDir(join(root, flowName), runId);
@@ -801,7 +801,7 @@ async function cmdContinue(rest) {
 
   const planRunDir = (id) => { if (typeof id !== 'string') return null; const c = resolveRunDir(join(root, flowName), id); return c.ok ? c.runDir : null; }; // am9: a run that keeps its own plan reads it
   const read = planRunDir(runId) === null ? readPlan({ root, name: flowName, catalogue, runDir: null }) : readRunPlan({ root, name: flowName, catalogue, runDir: /** @type {string} */ (planRunDir(runId)) }); // M9 am12: the run's own saved job (a bad runId is refused by name just below)
-  if (!read.ok) fail(`flow "${flowName}": ${read.reds.join('; ')}`);
+  if (!read.ok) fail(`flow "${flowName}": ${joinReds(read.reds)}`);
   const { declaration } = read;
 
   const runIdCheck = resolveRunDir(join(root, flowName), runId);

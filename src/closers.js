@@ -53,7 +53,7 @@ import { shapeItemCheck, SHAPE_FIELD } from './shaperows.js';
 import { plainStepGap } from './rubricstep.js';
 import {
   checkNoSourceText, ANSWER_SHAPE_CITED, ANSWER_SHAPE_ITEMS, answerShapeTextText, checkNotFinishedText, checkStoppedText, extraKeysText, NO_INVOICE_LINES, invoiceLinesText,
-  quotesMissingText, CHECK_RETIRED_CITE, checkUnknownText,
+  quotesMissingText, CHECK_RETIRED_CITE, checkUnknownText, joinReds,
 } from './refusalwords.js';
 
 /** @typedef {import('./types.js').CloseVerdict} CloseVerdict */
@@ -227,7 +227,7 @@ export function renderSoftgreenGaps(gaps, shape) {
     }
   }
   if (moreSections > 0) reds.push(`${moreSections} more section(s) are outside the range`);
-  return { red: reds.join('; '), reds };
+  return { red: joinReds(reds), reds };
 }
 
 /** The words each softgreen check is listed under (M4d am29 item 2), by its rubric id; the numbers and names come from the signed shape. @param {Record<string, any>} c a check of `softgreenSpec` */
@@ -268,7 +268,7 @@ async function softgreenCheckResults(shape, gaps, text) {
       const n = mine[0]?.measured ?? await countWordsWithBareguard(text);
       result = typeof n === 'number' ? `${n} words` : null;
     } else if (mine.length > 0) {
-      result = renderSoftgreenGaps(mine, shape).reds.join('; ');
+      result = joinReds(renderSoftgreenGaps(mine, shape).reds);
     }
     out.push({
       id: c.id, text: softgreenCheckText(c), ok: mine.length === 0, result,

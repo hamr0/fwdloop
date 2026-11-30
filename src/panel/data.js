@@ -26,7 +26,7 @@ import {
 // fwd: sha256Hex from src/sha256.js (M21 item 12)
 import { sha256Hex } from '../sha256.js';
 import {
-  COST_UNKNOWN, NO_ROUND_PRICED, NO_PRICED_SPEND, ANSWER_UNREADABLE, OLD_LOCK_SAY, QUESTION_NOT_KEPT, DRAFT_NOT_KEPT, OLD_ASK_WHY, ASK_STEP_UNKNOWN_WHY,
+  COST_UNKNOWN, NO_ROUND_PRICED, NO_PRICED_SPEND, ANSWER_UNREADABLE, OLD_LOCK_SAY, QUESTION_NOT_KEPT, DRAFT_NOT_KEPT, OLD_ASK_WHY, ASK_STEP_UNKNOWN_WHY, joinReds,
 } from '../refusalwords.js';
 import { plainPlanCheck, pickPlanRed } from '../plain-checks.js';
 import { compareNatural } from '../natural.js';
@@ -1636,7 +1636,7 @@ export function getRunDetail({
   let steps = null;
   let stepsWhy = null;
   if (!ctx.flowRead.ok) {
-    stepsWhy = `readFlow refused: ${ctx.flowRead.reds.join('; ')}`;
+    stepsWhy = `readFlow refused: ${joinReds(ctx.flowRead.reds)}`;
   } else {
     const declSteps = ctx.flowRead.declaration.steps;
     if (!Array.isArray(declSteps) || declSteps.length === 0) {
@@ -2197,13 +2197,13 @@ export function getRunJob({
   const copy = readRunJobCopy(run.runDir, catalogue);
   if (copy.present && !copy.ok) {
     return {
-      flow, runId, resolved: false, why: `This run's saved copy of its job does not match its signature, so it is not shown: ${copy.reds.join('; ')}`,
+      flow, runId, resolved: false, why: `This run's saved copy of its job does not match its signature, so it is not shown: ${joinReds(copy.reds)}`,
     };
   }
   const flowRead = copy.present ? copy : readFlow({ root, name: flow, catalogue });
   if (!flowRead.ok) {
     return {
-      flow, runId, resolved: false, why: `readFlow refused: ${flowRead.reds.join('; ')}`,
+      flow, runId, resolved: false, why: `readFlow refused: ${joinReds(flowRead.reds)}`,
     };
   }
   const sig = flowRead.signature;

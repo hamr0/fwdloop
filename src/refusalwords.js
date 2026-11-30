@@ -408,3 +408,9 @@ export const ledgerRowWrittenText = (id) => `The schedule's record ${id} was alr
 export const askNotSavedText = (message) => `The Ask could not be saved: ${message}.`;
 /** @param {string} id */
 export const resultSavedTwiceText = (id) => `The result "${id}" of this run was already saved, so it was not written again.`;
+
+/**
+ * hamr 2026-11-30 (M21 am7, pick A): reds joined with "; " lose one trailing "." on every part but the last, so a sentence part reads `... per invoice; next part.`. Only the dot goes.
+ * @param {string[]} parts
+ */
+export const joinReds = (parts) => parts.map((p, i) => (i < parts.length - 1 ? String(p).replace(/\.$/, '') : String(p))).join('; ');
