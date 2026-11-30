@@ -80,7 +80,7 @@ describe('canonicalBytes', () => {
     assert.doesNotThrow(() => canonicalBytes('declaration.json', '{not json'));
     const result = canonicalBytes('declaration.json', '{not json');
     assert.equal(result.ok, false);
-    assert.match(result.red, /declaration\.json/);
+    assert.equal(result.red, 'The job\'s plan is not valid JSON.');
   });
 });
 
@@ -116,20 +116,20 @@ describe('round trip on real fixtures', () => {
   test('signFlow reds on missing signedBy', () => {
     const result = signFlow({ proseText, declarationText, signedBy: '', signedAt: SIGNED_AT });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => r.includes('field "signedBy"')));
+    assert.ok(result.reds.some((r) => r === 'The job\'s signature has no signer.'));
   });
 
   test('signFlow reds on non-ISO-8601 signedAt', () => {
     const result = signFlow({ proseText, declarationText, signedBy: SIGNED_BY, signedAt: 'yesterday' });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => r.includes('field "signedAt"')));
+    assert.ok(result.reds.some((r) => r === 'The job\'s signature has no valid signing time (an ISO-8601 date and time).'));
   });
 
   test('signFlow reds (never throws) on unparseable declarationText', () => {
     assert.doesNotThrow(() => signFlow({ proseText, declarationText: '{bad', signedBy: SIGNED_BY, signedAt: SIGNED_AT }));
     const result = signFlow({ proseText, declarationText: '{bad', signedBy: SIGNED_BY, signedAt: SIGNED_AT });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => /declaration\.json/.test(r)));
+    assert.ok(result.reds.some((r) => r === 'The job\'s plan is not valid JSON.'));
   });
 
   test('signFlow is pure: same inputs produce the same signature, called twice', () => {
@@ -214,14 +214,14 @@ describe('the hole: signedBy/signedAt are pinned into `flow` (WHO/WHEN, not just
     const signature = { ...baseSignature(), signedBy: 'someone-else' };
     const result = verifyFlow({ proseText, declarationText, signature });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => r.includes('signature.json')), result.reds.join('\n'));
+    assert.ok(result.reds.some((r) => r === 'The job\'s signature was changed after signing (it does not match its signer, its time and the checksums of the files).'), result.reds.join('\n'));
   });
 
   test('editing signedAt (to another valid ISO date) after signing reds, naming signature.json', () => {
     const signature = { ...baseSignature(), signedAt: '2099-01-01T00:00:00Z' };
     const result = verifyFlow({ proseText, declarationText, signature });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => r.includes('signature.json')), result.reds.join('\n'));
+    assert.ok(result.reds.some((r) => r === 'The job\'s signature was changed after signing (it does not match its signer, its time and the checksums of the files).'), result.reds.join('\n'));
   });
 
   test('two different (signedBy, signedAt) pairs never collide to the same flow bytes (JSON-array encoding, not a bare-join)', () => {
@@ -260,7 +260,7 @@ describe('structural reds', () => {
     const signature = { ...baseSignature(), version: 3 };
     const result = verifyFlow({ proseText, declarationText, signature });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => r.includes('field "version"')));
+    assert.ok(result.reds.some((r) => r.startsWith('The job\'s signature has an unknown version')));
   });
 
   test('a version-1 signature is refused, not silently accepted under the old rule', () => {
@@ -269,14 +269,14 @@ describe('structural reds', () => {
     const signature = { ...baseSignature(), version: 1 };
     const result = verifyFlow({ proseText, declarationText, signature });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => r.includes('field "version"')));
+    assert.ok(result.reds.some((r) => r.startsWith('The job\'s signature has an unknown version')));
   });
 
   test('unknown algorithm is a red naming "algorithm"', () => {
     const signature = { ...baseSignature(), algorithm: 'md5' };
     const result = verifyFlow({ proseText, declarationText, signature });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => r.includes('field "algorithm"')));
+    assert.ok(result.reds.some((r) => r.startsWith('The job\'s signature has an unknown checksum kind')));
   });
 
   test('a missing files entry is a red naming it', () => {
@@ -285,7 +285,7 @@ describe('structural reds', () => {
     const signature = { ...base, files };
     const result = verifyFlow({ proseText, declarationText, signature });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => r.includes('files.prose.txt')));
+    assert.ok(result.reds.some((r) => r === 'The job\'s signature does not list the job text.'));
   });
 
   test('an extra files entry is a red naming the unexpected entry', () => {
@@ -294,7 +294,7 @@ describe('structural reds', () => {
     const signature = { ...base, files };
     const result = verifyFlow({ proseText, declarationText, signature });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => r.includes('extra.txt')));
+    assert.ok(result.reds.some((r) => r === 'The job\'s signature lists unexpected files: extra.txt.'));
   });
 
   test('malformed hex in a files entry is a red naming it', () => {
@@ -303,7 +303,7 @@ describe('structural reds', () => {
     const signature = { ...base, files };
     const result = verifyFlow({ proseText, declarationText, signature });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => r.includes('prose.txt')));
+    assert.ok(result.reds.some((r) => r === 'The job\'s signature holds a damaged checksum for the job text.'));
   });
 
   test('a flow hash that does not match the two file hashes reds (hand-edited signature)', () => {
@@ -311,7 +311,7 @@ describe('structural reds', () => {
     const signature = { ...base, flow: '1'.repeat(64) };
     const result = verifyFlow({ proseText, declarationText, signature });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => r.includes('field "flow"')));
+    assert.ok(result.reds.some((r) => r === 'The job\'s signature was changed after signing (it does not match its signer, its time and the checksums of the files).'));
   });
 
   test('all reds are collected in one call, never a throw on any bad shape', () => {
