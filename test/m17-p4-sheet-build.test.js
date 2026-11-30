@@ -62,19 +62,19 @@ test('am3 must-fail: a rule row never holds two checks, no rule is on two rule r
 
 test('am2 must-fail: a suggestion bareguard refuses is never built; its rule is Not checked with the helper and its reason', async () => {
   const cases = [
-    [{ rule: 'cells', table: 'aging', op: 'nope', covers: [2] }, 'vocabulary'],
-    [{ ...ROWS, table: 'elsewhere', covers: [2] }, 'tables'],
-    [{ ...ROWS, where: [{ column: 'Price', cmp: 'gt', value: 500 }], covers: [2] }, 'columnAt'],
-    [{ ...ROWS, where: [{ column: 'Amount', cmp: 'gt', value: 777 }], covers: [2] }, 'groundedLiterals'],
-    [{ rule: 'table', table: 'aging', op: 'noDuplicates', column: 'Customer', covers: [2] }, 'runTableChecks'],
+    [{ rule: 'cells', table: 'aging', op: 'nope', covers: [2] }, 'vocabulary', 'no cells op "nope"'],
+    [{ ...ROWS, table: 'elsewhere', covers: [2] }, 'tables', '"elsewhere" is not one of the line\'s sheets.'],
+    [{ ...ROWS, where: [{ column: 'Price', cmp: 'gt', value: 500 }], covers: [2] }, 'columnAt', "'Price' is not a column of \"aging\"."],
+    [{ ...ROWS, where: [{ column: 'Amount', cmp: 'gt', value: 777 }], covers: [2] }, 'groundedLiterals', 'number 777 is not in your words.'],
+    [{ rule: 'table', table: 'aging', op: 'noDuplicates', column: 'Customer', covers: [2] }, 'runTableChecks', 'The table check already fails on the sheet.'],
   ];
   const dup = { aging: sheetTable(parseCsv('Invoice #,Customer,Due date,Amount\nINV-1,A,2026-01-01,5\nINV-2,A,2026-01-02,6\n')) };
-  for (const [s, helper] of cases) {
+  for (const [s, helper, say] of cases) {
     const r = await buildSheetLine({ line: LINE, tables: helper === 'runTableChecks' ? dup : TABLES, suggestions: [s] });
     assert.equal(r.checks.length, 0, helper);
     assert.equal(r.refused[0].helper, helper);
     assert.equal(r.rows[1].state, 'not-checked');
-    assert.ok(r.rows[1].reason.startsWith(`suggestion refused: ${helper}:`), r.rows[1].reason);
+    assert.equal(r.rows[1].reason, say, helper);
   }
 });
 

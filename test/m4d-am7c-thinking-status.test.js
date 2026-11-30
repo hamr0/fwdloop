@@ -83,7 +83,7 @@ test('D3: a ValidationError (raw thinking + thinkingMode) is a plain provider-re
   const r = await run(provider, { draftThinking: 'off' });
   assert.equal(r.stop, 'provider-red');
   assert.equal(r.spendComplete, false);
-  assert.match(r.reds[0], /^provider-red: .*raw thinking option/);
+  assert.match(r.reds[0], /^The model's provider failed: .*raw thinking option/);
 });
 
 test('E1: the page view of a green plan carries the thinking line in its step list (from log.json; M4d am10 moved it there); applied is a plain "thinking off"', async () => {

@@ -68,7 +68,7 @@ test('D1: ANY ValidationError from the provider (even an unrelated one) is a pla
   const r = await run(provider, { draftThinking: 'off' });
   assert.equal(r.ok, false);
   assert.equal(r.stop, 'provider-red');
-  assert.match(r.reds[0], /^provider-red: .*some unrelated bad option/);
+  assert.match(r.reds[0], /^The model's provider failed: .*some unrelated bad option/);
   assert.equal(n, 1);
   assert.equal(r.spendComplete, false); // counted unmetered, so the money is "at least", never a bare 0
   assert.equal(r.rounds, 0);
