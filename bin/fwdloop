@@ -22,7 +22,7 @@ import { basename, dirname, extname, join, resolve } from 'node:path';
 import {
   monthlyUnreadableText, SPEND_RECORD_UNREADABLE, askRefusalText, joinReds, jobTextEmptyText, jobTextUnreadableText,
 } from '../src/refusalwords.js';
-import { RESUME_LOCKED_EXIT } from '../src/liveness.js';
+import { runResultReport } from '../src/runreport.js';
 import { draftHoldUsd } from '../src/draftspend.js';
 import { pathToFileURL } from 'node:url';
 
@@ -302,40 +302,13 @@ function findRunDirByAskId(root, askId) {
 }
 
 /** Reports a `runFlow`/`resumeRun` result to stdout/stderr and sets the
- *  process exit code. A `rerun` outcome also reports the new run it just
- *  started (recursively — the new run may itself be paused/complete/a red),
- *  so a human watching a `run`/`resume` invocation sees the WHOLE chain,
- *  never just the old run's own half of it. */
+ *  process exit code (the lines and the code are `runResultReport`'s, src/runreport.js).
+ *  A `rerun` outcome also reports the new run it just
+ *  started (recursively), so a human watching a `run`/`resume` invocation sees the WHOLE chain. */
 function reportRunResult(result, { rootArg }) {
-  if (result.outcome === 'paused') {
-    process.stdout.write(`parked: askId=${result.askId} expiresAt=${result.expiresAt} spentUsd=${result.spentUsd}\n`);
-    process.stdout.write(`fwdloop answer ${result.askId} accept|redo "<reason>"|rerun "<reason>" --root ${rootArg}\n`);
-    return;
-  }
-  if (result.outcome === 'complete') {
-    process.stdout.write(`complete: spentUsd=${result.spentUsd}\n`);
-    return;
-  }
-  if (result.outcome === 'rerun') {
-    process.stdout.write(`rerun: oldRunId=${result.runId} newRunId=${result.newRunId} spentUsd=${result.spentUsd}\n`);
-    reportRunResult(result.newRun, { rootArg });
-    return;
-  }
-  if (result.outcome === 'stopped') {
-    process.stdout.write(`stopped: spentUsd=${result.spentUsd} — ${result.red}\n`);
-    return;
-  }
-  if (result.outcome === 'ask-expired') {
-    process.stderr.write(`fwdloop: ask-expired — run cancelled, spentUsd=${result.spentUsd}\n`);
-    process.exitCode = 1;
-    return;
-  }
-  if (result.outcome === 'skipped') {   // hamr 2026-10-30: a skip is a normal grey ending, not a failure
-    process.stdout.write(`skipped: spentUsd=${result.spentUsd}\n`);
-    return;
-  }
-  process.stderr.write(`fwdloop: ${result.outcome}${result.red ? ` — ${result.red}` : ''}\n`);
-  process.exitCode = result.code === 'resume-locked' ? RESUME_LOCKED_EXIT : 1; // the panel's resumer retries on this exit code, never on the words
+  const report = runResultReport(result, { rootArg });
+  for (const l of report.lines) (l.stream === 'err' ? process.stderr : process.stdout).write(`${l.text}\n`);
+  if (report.exitCode !== undefined) process.exitCode = report.exitCode;
 }
 
 // ---------------------------------------------------------------------------
