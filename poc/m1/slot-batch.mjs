@@ -23,7 +23,7 @@ import { checkShapes } from '../../src/declaration.js';
 import { lookFixtures, groundFacts, scoutJob2 } from '../m0/scout.mjs';
 import { makeProvider, resolveModelRate, PROVIDER_SLOTS } from '../m0/provider.mjs';
 import {
-  classifyModelId, assertUnderGlobalCap, appendSpendRow, ceilingCostUsd,
+  classifyModelId, appendSpendRow, ceilingCostUsd,
 } from '../m0/spend.mjs';
 
 // Re-exported so callers/tests of this script have one place to import the ceiling from — this
@@ -58,8 +58,8 @@ export function prosePathForJob(job) {
 // M1's own $5.00 cap, signed 2026-09-21 — separate from M0's own $5.00
 // GLOBAL_CAP_USD (poc/m0/spend.mjs): a different signature, a different
 // ledger file (poc/m1/out/spend.jsonl, never poc/m0/out/spend.jsonl), even
-// though the two numbers happen to match today. `assertUnderGlobalCap`/
-// `appendSpendRow` themselves are reused UNCHANGED from spend.mjs (one
+// though the two numbers happen to match today. `appendSpendRow` itself
+// is reused UNCHANGED from spend.mjs (one
 // writer for the mechanism); only the path and the cap number are M1's own.
 export const M1_CAP_USD = 5.00;
 
@@ -221,7 +221,7 @@ function timeoutAfter(ms) {
  * DEEPSEEK_API_KEY with a trailing newline. A newline-terminated string is
  * still truthy, so makeProvider's own `if (!apiKey) throw` never caught it
  * — the defect only surfaced 6ms into the real fetch call, deep inside
- * runOneDraft's try/catch, AFTER assertUnderGlobalCap had already passed for
+ * runOneDraft's try/catch, after the key was checked for
  * that iteration, and got recorded as a genuinely-unknown-cost provider red
  * (see the classifier below) that then locked m0's global cap for every run
  * after it. Checking this BEFORE the loop starts turns that into a $0,
@@ -613,9 +613,9 @@ export async function runSlotBatch({
   facts, proseText,
   deadlineMs = DEFAULT_DEADLINE_MS, writeLine = (s) => { process.stdout.write(`${s}\n`); },
   // Optional: when given (the live CLI path only — never a test), every
-  // draft is ALSO checked against and recorded into M1's own $5 cap ledger
+  // draft is ALSO recorded into M1's own $5 cap ledger
   // (poc/m1/out/spend.jsonl, M1_CAP_USD above — poc/m0/spend.mjs's
-  // assertUnderGlobalCap/appendSpendRow mechanism, reused unchanged, but
+  // appendSpendRow mechanism, reused unchanged, but
   // never M0's own poc/m0/out/spend.jsonl file or cap). Omitted, this script
   // keeps its own per-tag jsonl ledger only (every test path).
   spendPath,
@@ -674,10 +674,6 @@ export async function runSlotBatch({
   let stoppedEarly = false;
 
   for (let i = 1; i <= n; i += 1) {
-    if (spendPath) {
-      // eslint-disable-next-line no-await-in-loop
-      assertUnderGlobalCap(spendPath, M1_CAP_USD); // throws (caught by the CLI wrapper) if already at/over M1's $5 cap
-    }
     // eslint-disable-next-line no-await-in-loop
     const record = await runOneDraft({
       i, grammar, job, askLines, facts: resolvedFacts, proseText: resolvedProseText, providerForDraft, deadlineMs, secrets,
@@ -810,7 +806,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 
   // Resolve the rate ONCE, up front — makeProvider re-resolves the same rate per draft (cheap,
   // deterministic), but the ceiling calculator needs it too, so this also fails fast (an unknown
-  // rate red) before any draft spends a cent, same discipline as assertUnderGlobalCap elsewhere.
+  // rate red) before any draft spends a cent.
   resolveModelRate(model);
 
   const providerForDraft = () => {

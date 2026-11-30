@@ -14,7 +14,7 @@ import { tickedHome } from './fixtures/m4d-ticked.mjs';
 
 import {
   ceilingCostUsd,
-  classifyModelId, sumMeterings, appendSpendRow, assertUnderGlobalCap, checkKeyPreflight,
+  classifyModelId, sumMeterings, appendSpendRow, checkKeyPreflight,
   makeProvider, spendRowCost,
 } from '../src/provider.js';
 
@@ -69,23 +69,11 @@ test('appendSpendRow: stamps modelMatch, never overwrites a caller-supplied fiel
   assert.equal(row.costUsd, 0.001);
 });
 
-test('assertUnderGlobalCap: a null-cost row reprices at its ceiling and still counts toward the cap', () => {
-  const spendPath = tmpFile('spend.jsonl');
-  appendSpendRow(spendPath, { model: 'deepseek-flash', modelReturned: null, costUsd: null, price: { inPerM: 0.3, outPerM: 1.2, source: { in: 'model', out: 'model' } } });
-  assert.throws(() => assertUnderGlobalCap(spendPath, 0.000001), /global spend cap reached/);
-});
-
 // M4d am5 item 6: a null-cost row that recorded NO price (an old row) can no longer be priced from a code table. It
 // counts its floor only and reads incomplete, so every figure that holds it says "at least", never a clean total.
 test('spendRowCost: a null-cost row with no recorded price is incomplete (reads "at least"), not priced from code', () => {
   assert.deepEqual(spendRowCost({ model: 'deepseek-flash', costUsd: null }), { usd: 0, complete: false });
   assert.deepEqual(spendRowCost({ model: 'deepseek-flash', costUsd: 0.002, spendComplete: false, calls: 2, rounds: 1 }), { usd: 0.002, complete: false });
-});
-
-test('assertUnderGlobalCap: passes (does not throw) with plenty of headroom', () => {
-  const spendPath = tmpFile('spend.jsonl');
-  appendSpendRow(spendPath, { model: 'deepseek-flash', modelReturned: 'deepseek-flash', costUsd: 0.001 });
-  assert.doesNotThrow(() => assertUnderGlobalCap(spendPath, 5.0));
 });
 
 test('checkKeyPreflight: refuses an unset key at $0, before any ledger write', () => {
@@ -249,17 +237,4 @@ async function sentBody(options) {
 test('makeProvider("deepseek") with no thinking option: the sent body has no thinking key', async () => {
   const body = await sentBody({});
   assert.equal('thinking' in body, false);
-});
-
-// M4c-fix item 18 / negative (vii): an incomplete spend row never counts below the ceiling price.
-test('negative (vii): readSpendTotal counts a spendComplete:false row at floor + ceiling, never only its floor', () => {
-  const spendPath = tmpFile('spend.jsonl');
-  // a live row records the price it was booked at (M4d), and its ceiling is read off THAT price
-  const price = { inPerM: 0.3, outPerM: 1.2, source: { in: 'model', out: 'model' } };
-  const ceiling = ceilingCostUsd({ in: 0.0003, out: 0.0012 });
-  appendSpendRow(spendPath, { model: 'deepseek-flash', modelReturned: 'deepseek-flash', costUsd: 0.000001, spendComplete: false, calls: 2, rounds: 1, price });
-  // floor alone (1e-6) is far under this cap; floor + one unmetered ceiling is not
-  assert.throws(() => assertUnderGlobalCap(spendPath, ceiling / 2), /global spend cap reached/);
-  const total = assertUnderGlobalCap(spendPath, 100);
-  assert.ok(total >= ceiling, `total ${total} must be at least one ceiling`);
 });

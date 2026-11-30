@@ -128,7 +128,7 @@ async function haltedRun(tag) {
 const pageFn = (name) => new Function(`${fnSrc(PAGE, name, '  ')}\nreturn ${name};`)();
 
 // ---------------------------------------------------------------------------
-// item 8: readSpendTotal and assertUnderGlobalCap are deleted (grep guard over src, bin, test, poc; poc/m0 keeps its own copy)
+// item 8: the two spend-cap helpers are deleted (grep guard over src, bin, test, poc; poc/m0 keeps its own copy)
 // ---------------------------------------------------------------------------
 function filesUnder(dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {

@@ -3,14 +3,13 @@
 // ceiling, the key preflight, and `makeProvider`. Providers, models, prices and addresses live in Settings
 // only (M4d amendments 5 and 6): a provider is a key name in the keys file, nothing is built in. Money honesty (project rule,
 // CLAUDE.md): unknown cost is NEVER rendered as 0 — a row with no booked cost reads
-// "at least" (`spendRowCost`); `assertUnderGlobalCap`/`appendSpendRow` never coerce a
+// "at least" (`spendRowCost`); `appendSpendRow` never coerces a
 // null cost to a number.
 //
 // borrowed-from: fwdloop poc/m0/provider.mjs@76a3607 (`makeProvider`, `MalformedToolCallTolerantOpenAI` —
 // F28's tolerant wrapper for a provider tool-call whose `arguments` is bad
 // JSON) and fwdloop poc/m0/spend.mjs@76a3607 (`ceilingCostUsd`,
-// `classifyModelId`, `appendSpendRow`,
-// `assertUnderGlobalCap`) and fwdloop poc/m1/slot-batch.mjs@76a3607
+// `classifyModelId`, `appendSpendRow`) and fwdloop poc/m1/slot-batch.mjs@76a3607
 // (`checkKeyPreflight`: refuse an unset/empty/whitespace/newline key at $0,
 // before any ledger write — F26/2026-09-21's live defect). Rewritten
 // against src/'s ESM style; src never imports from poc/.
@@ -321,15 +320,6 @@ export function spendRowCost(row) {
   return { usd: row.costUsd, complete: true };
 }
 
-function readSpendTotal(path) {
-  const result = readFileInside(dirname(path), basename(path), 'named');
-  if (!result.ok) return 0;
-  const lines = result.text.split('\n').filter((l) => l.trim());
-  let total = 0;
-  for (const line of lines) total += spendRowCost(JSON.parse(line)).usd;
-  return total;
-}
-
 /**
  * `appendSpendRow`'s own sibling reader (M4a piece 2, docs/wiki/the-module-
  * ladder.md M4a scope item 2: "one reader per book") — every row as written,
@@ -350,14 +340,6 @@ export function readSpendRows(path) {
     try { rows.push(JSON.parse(trimmed)); } catch { /* malformed line: skip, never crash the read */ }
   }
   return rows;
-}
-
-/** Throws once total spend (every null row repriced at its ceiling) is at
- *  or over `capUsd`. */
-export function assertUnderGlobalCap(path, capUsd) {
-  const total = readSpendTotal(path);
-  if (total >= capUsd) throw new Error(`global spend cap reached: $${total.toFixed(6)} >= $${capUsd.toFixed(2)} (${path})`);
-  return total;
 }
 
 /**
