@@ -15,6 +15,7 @@ import { readFileInside, readdirInside } from './inside.js';
 import { readPlaceRows } from './runfile.js';
 // fwd: runNumberOf from src/runid.js, the one run-id reader (M21 item 9)
 import { runNumberOf } from './runid.js';
+import { TAIL } from './refusalwords.js';
 
 /** the two rule kinds on the menu: the version in a heading, and the date on the same heading line */
 export const PLACE_KINDS = Object.freeze(['headingBetween', 'headingDateAfter']);
@@ -319,7 +320,7 @@ export function readPlaceRules(items) {
 }
 
 /** the end of the stop words: what the person can do, and that nothing ran or was spent */
-export const STOP_TAIL = 'Reuse workflow and adjust the rules, or check the input. The run did not start. Nothing spent.';
+export const STOP_TAIL = `Reuse workflow and adjust the rules, or check the input. The run did not start. ${TAIL.spent}`;
 
 /**
  * The words of the $0 stop, plain words from code. Every rule is listed, found or not: "<name>: found <value>" (with "(was <last>)" when the value is
