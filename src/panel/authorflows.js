@@ -14,6 +14,7 @@ import { lstatSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { scrub } from '../draftfiles.js';
+import { durationText } from '../timewords.js';
 import { ticketSourcesOf } from '../ticket-draft.js';
 import { flowTypeOf } from '../declaration.js';
 import { endRow, readHistory, isGoodEnding } from '../books.js';
@@ -158,7 +159,7 @@ export function createFlowsDoor(opts) {
       passed,
       stats: {
         steps: read.declaration.steps.filter((st) => !asks.has(st.fromLine)).length, asks: asks.size, green, notGreen,
-        avgSpendUsd: spendN > 0 ? spendSum / spendN : null, avgWallMs: wallN > 0 ? wallSum / wallN : null,
+        avgSpendUsd: spendN > 0 ? spendSum / spendN : null, avgWallMs: wallN > 0 ? wallSum / wallN : null, durationText: wallN > 0 ? durationText(wallSum / wallN) : null,
       },
     };
   }

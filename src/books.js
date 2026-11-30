@@ -473,10 +473,31 @@ export const isAskRow = (row) => row !== null && typeof row === 'object' && Obje
  * @returns {{sign: '✓'|'✗'|'■'|null, word: string, mark: '✓'|'✗'|'·'|'■'}}
  */
 export function auditSignWord(verdict, closeClass, gap, human = false) {
-  if (closeClass === 'hitl' && verdict === 'red' && human) return { sign: null, word: `redo by you${gap ? `: ${gap}` : ''}`, mark: '✗' };
-  if (typeof verdict !== 'string') return { sign: '✗', word: 'unknown', mark: '✗' };
+  const one = (/** @type {{sign: '✓'|'✗'|'■'|null, word: string, mark: '✓'|'✗'|'·'|'■'}} */ r) => ({ ...r, tone: toneOf('row', r.sign) });
+  if (closeClass === 'hitl' && verdict === 'red' && human) return one({ sign: null, word: `redo by you${gap ? `: ${gap}` : ''}`, mark: '✗' });
+  if (typeof verdict !== 'string') return one({ sign: '✗', word: 'unknown', mark: '✗' });
   const col = Object.hasOwn(ENDINGS, verdict) ? /** @type {any} */ (ENDINGS)[verdict].audit : undefined;
-  return col ?? { sign: '✗', word: 'failed', mark: '✗' };
+  return one(col ?? { sign: '✗', word: 'failed', mark: '✗' });
+}
+
+/**
+ * M21 am9 item 1 / am9a item 3: the ONE table of colours the page draws (a tone is the CSS class the surface takes). The page keeps none: the server hands `tone` on every row, group,
+ * try mark, run and Inbox row. Each sub-table has its own fallback (what a key it does not hold reads):
+ *   row    an Audit row's verdict badge by its sign: ✓ green, ✗ red, ■ grey (M21 am9 item 2: a capped row is grey), no sign amber (paused, stopped by you, expired, refused, redo, reopened, lock removed)
+ *   mark   a try mark: ✓ green, ✗ red, · and ■ grey
+ *   state  a step's state: done green, waiting amber, stopped red, every other state (user-stopped, capped, noted, pending) grey
+ *   glyph  a run's sign: ✓ green, ✗ red, ▶ amber, ? magenta, ! expired, II stuck, ■ stopped, – skipped, anything else grey
+ */
+const TONES = Object.freeze({
+  row: { table: { '✓': 'green', '✗': 'red', '■': 'grey' }, fallback: 'amber' },
+  mark: { table: { '✓': 'green', '✗': 'red' }, fallback: 'grey' },
+  state: { table: { done: 'green', waiting: 'amber', stopped: 'red' }, fallback: 'grey' },
+  glyph: { table: { '[✓]': 'green', '[✗]': 'red', '[▶]': 'amber', '[?]': 'magenta', '[!]': 'expired', '[II]': 'stuck', '[■]': 'stopped', '[–]': 'skipped' }, fallback: 'grey' },
+});
+/** @param {'row'|'mark'|'state'|'glyph'} kind @param {unknown} key @returns {string} */
+export function toneOf(kind, key) {
+  const t = TONES[kind];
+  return typeof key === 'string' && Object.hasOwn(t.table, key) ? /** @type {any} */ (t.table)[key] : t.fallback;
 }
 
 /**

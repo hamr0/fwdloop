@@ -3,7 +3,7 @@
 // so the Audit rows, the summary and the cards can only agree. A run from before am29 has no diaries: no fold, `—` on the new lines, nothing made up.
 import { plural } from './plural.js';
 import { readCalls, readTools, readChecks, newestChecksOf } from './diary.js';
-import { isStopNote, isHumanNo, isAskRow } from './books.js';
+import { isStopNote, isHumanNo, isAskRow, toneOf } from './books.js';
 
 /** A Stop's notes are not tries: the asked/not-honoured rows, and a `stopped` row that cut no try (no attempt number). @param {any} r */
 export function isTryRow(r) {
@@ -136,6 +136,12 @@ export function deriveFold(group, d, info = {}) {
     if (info.rerun && tryRows.length > 0) items.push({ k: -1, i: -1, row: { round: null, try: tryRows[0].attempt, action: 'human', path: null, decision: rerunWords(info.rerun.words), at: null } });
     items.sort((a, b) => a.k - b.k || a.i - b.i);
     for (const it of items) rows.push(it.row);
+  }
+
+  // M21 am9 item 1 / am9a 3c: each try's colour (`tone`, beside its `mark`, which stays a string) and, for a red try with no check record, `verdict: 'none'` (the grid draws `?` for it)
+  for (const t of tries) {
+    t.tone = toneOf('mark', t.mark);
+    if (t.mark === '✗' && !(Array.isArray(t.checks) && t.checks.length > 0)) t.verdict = 'none';
   }
 
   const tally = {};

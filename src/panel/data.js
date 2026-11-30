@@ -19,12 +19,13 @@
 // same things at the route level, but this module refuses on its own too
 // (negative scenario v: nothing outside `--root` is ever read).
 
-import { ncRowsOf } from '../checklook.js';
+import { LOOK, ncRowsOf } from '../checklook.js';
 import {
   existsSync, realpathSync,
 } from 'node:fs';
 // fwd: sha256Hex from src/sha256.js (M21 item 12)
 import { sha256Hex } from '../sha256.js';
+import { durationText, waitText, plainWaitText, capText } from '../timewords.js';
 import {
   COST_UNKNOWN, NO_ROUND_PRICED, NO_PRICED_SPEND, ANSWER_UNREADABLE, OLD_LOCK_SAY, QUESTION_NOT_KEPT, DRAFT_NOT_KEPT, OLD_ASK_WHY, ASK_STEP_UNKNOWN_WHY, joinReds,
   NOT_RECORDED, TIME_NOT_RECORDED, RUN_PROCESS_GONE, RUN_PARKED_UNKNOWN, RUN_UNKNOWN_OLD, RUN_FRESH_NO_PROCESS, RUN_START_NOT_RECORDED, noEndingYetText, MODEL_NOT_YET, MODEL_NEVER_RECORDED,
@@ -38,7 +39,7 @@ import { readFlow, readPlan, readRunPlan, readRunJobCopy, listFlowNames, listRun
 import { isInside, readFileInside, readdirInside, stampsInside } from '../inside.js';
 import {
   readAudit, readHistory, endRow, readPidRows, readSavedAnswer, processStarted, readRunState, readLog, readHaltRecord, readTriggerRecord, consumedAnswerName, askIdOfConsumedName,
-  endingWord, auditSignWord, isAskRow, isBlockedEnding, isGoodEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools,
+  endingWord, auditSignWord, toneOf, isAskRow, isBlockedEnding, isGoodEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools,
 } from '../books.js';
 import {
   readAsk, stopPending,
@@ -276,6 +277,27 @@ export function signParts(glyph, label, noWord = false, ending = null) {
   // amendment 16 I4: the signed words `stopped at the ask of step N` are drawn whole, never as a bold "stopped" + dash + the rest
   if (STOPPED_AT_ASK_START_RE.test(label)) return { word: null, line: label };
   return { word, line: label };
+}
+
+/**
+ * M21 am9 item 1 / am9a item 3b: the ONE owner of a step's sign, word and tone (a step group, a step-map box, a Run tab step card and the Audit group header all read it).
+ * `state` is `deriveStepGroupState`'s (null = no group = no row yet = not started). Words: `[✓] passed` `[✗] failed` `[·] waiting` `[■] stopped` `[■] capped` (sign + word), `not started` (no sign),
+ * the server's own `stateText` for `noted` (no sign), any other state as itself (no sign).
+ * @param {string|null} state @param {string|null} [stateText] @returns {{sign: string|null, word: string, tone: string}}
+ */
+export function stepSignWord(state, stateText = null) {
+  const tone = toneOf('state', state);
+  if (state === null || state === 'pending') return { sign: null, word: 'not started', tone };
+  if (state === 'noted') return { sign: null, word: stateText || state, tone };
+  const sign = STEP_SIGN[state] ?? null;
+  if (sign === null) return { sign: null, word: state, tone };
+  return { sign, word: state === 'capped' ? state : (SIGN_WORDS[sign] ?? state), tone };
+}
+const STEP_SIGN = Object.freeze(/** @type {Record<string, string>} */ ({ done: '[✓]', stopped: '[✗]', waiting: '[·]', 'user-stopped': '[■]', capped: '[■]' }));
+
+/** M21 am9 item 1 (OW1): a passed run's row reads `goal met` when its own line has nothing to add; the page prints `line` @param {string} glyph @param {{word: string|null, line: string|null}} parts */
+function goalMet(glyph, parts) {
+  return parts.word === 'passed' && glyph === '[✓]' && !parts.line ? { ...parts, line: 'goal met' } : parts;
 }
 
 /** The sign an Inbox row wears (null for a past answer, which shows its status word instead). */
@@ -843,12 +865,16 @@ export function deriveAuditGroups(enrichedRows) {
 
     const tryMarks = deriveStepTryMarks(closeClass, rows.filter(isTryRow));
     const { toolsTotal, toolsWhy, ungranted } = summarizeStepTools(rows);
+    const state = deriveStepGroupState(rows);
+    const stateText = groupStateText(rows);
     return {
       step,
-      state: deriveStepGroupState(rows),
-      stateText: groupStateText(rows),
+      state,
+      stateText,
+      ...stepSignWord(state, stateText),
       closeClass,
       timeMs,
+      durationText: durationText(timeMs),
       cost,
       costWhy,
       tokensTotal: tokensTotalValue,
@@ -857,6 +883,7 @@ export function deriveAuditGroups(enrichedRows) {
       ungranted,
       tryCount: key === null ? 0 : tryMarks.length,
       tryMarks: key === null ? [] : tryMarks,
+      tryTones: key === null ? [] : tryMarks.map((m) => toneOf('mark', m)),
       ...(key === null ? { run: true } : {}),
       rows,
     };
@@ -1182,7 +1209,8 @@ export function listRuns({ root, catalogue, resumeAttempt, startingRun, now = Da
         runId,
         glyph,
         label,
-        ...signParts(glyph, label, ctx.historyRow?.outcome === 'rerun', ctx.historyRow ? { outcome: ctx.historyRow.outcome } : null),
+        ...goalMet(glyph, signParts(glyph, label, ctx.historyRow?.outcome === 'rerun', ctx.historyRow ? { outcome: ctx.historyRow.outcome } : null)),
+        tone: toneOf('glyph', glyph),
         pulse: glyphPulses({ glyph, label }),
         stuck: glyph === '[II]',
         controls,
@@ -1201,6 +1229,7 @@ export function listRuns({ root, catalogue, resumeAttempt, startingRun, now = Da
         timeLeftMs: waitingAsk ? waitingAsk.timeLeftMs : null,
         at: ctx.historyRow ? ctx.historyRow.at : null,
         wallMs: ctx.historyRow && typeof ctx.historyRow.wallMs === 'number' ? ctx.historyRow.wallMs : null,
+        durationText: ctx.historyRow && typeof ctx.historyRow.wallMs === 'number' ? durationText(ctx.historyRow.wallMs) : null,
         askedAt,
         startedAt: isRunningNow(ctx, glyph) ? ctx.startedAt : null,
         atWhy: (ctx.historyRow || askedAt) ? null
@@ -1438,14 +1467,15 @@ function enrichAuditRows(rawRows) {
     thinkingPhrase: thinkingTryWords(row.thinking),   // M4d am26: null for a row that kept no thinking record
     atWhy: deriveAuditAtWhy(row),
     blocked: isBlockedVerdict(row.verdict),
+    durationText: durationText(row.wallMs),
     ...signWordOf(row),
   }));
 }
 
-/** M20 am9 item 1: the sign and the word the page shows for a row (`sign` null = none), from the one table (src/books.js `auditSignWord`); the page derives neither. @param {{verdict: unknown, class?: string|null, gap?: string|null}} row */
+/** M20 am9 item 1: the sign, the word and the tone (colour) the page shows for a row (`sign` null = none), from the one table (src/books.js `auditSignWord`); the page derives none of them. @param {{verdict: unknown, class?: string|null, gap?: string|null}} row */
 function signWordOf(row) {
-  const { sign, word } = auditSignWord(row.verdict, row.class, row.gap, isAskRow(row));
-  return { sign, word };
+  const { sign, word, tone } = auditSignWord(row.verdict, row.class, row.gap, isAskRow(row));
+  return { sign, word, tone };
 }
 
 /**
@@ -1708,7 +1738,9 @@ export function getRunDetail({
           lastAnswerAt: group?.fold?.lastAnswer?.at ?? null,
           groupState: group ? group.state : null,
           groupText: group ? group.stateText : null,
+          ...stepSignWord(group ? group.state : null, group ? group.stateText : null),
           timeMs: group ? group.timeMs : null,
+          durationText: group ? group.durationText : null,
           cost: group ? group.cost : null,
           costWhy: group ? group.costWhy : null,
           tokensTotal: group ? group.tokensTotal : null,
@@ -1716,6 +1748,7 @@ export function getRunDetail({
           toolsWhy: group ? group.toolsWhy : null,
           ungranted: group ? group.ungranted : [],
           tryMarks: group ? group.tryMarks : [],
+          tryTones: group ? group.tryTones : [],
           // Filled below, ONLY on the one step that actually stopped this
           // run (never guessed onto every step) — see stoppedStepEmits.
           stoppedReason: /** @type {string|null} */ (null),
@@ -1830,7 +1863,9 @@ export function getRunDetail({
     glyph,
     label,
     ...signParts(glyph, label, ctx.historyRow?.outcome === 'rerun', ctx.historyRow ? { outcome: ctx.historyRow.outcome } : null),
-    signWords: SIGN_WORDS,
+    tone: toneOf('glyph', glyph),
+    // M21 am9 item 1 (SC6): a run is finished when its sign is [✓], [✗] or [■]; the page's poll and the header time ask this
+    finished: glyph === '[✓]' || glyph === '[✗]' || glyph === '[■]',
     pulse: glyphPulses({ glyph, label }),
     controls: runControls(ctx, glyph, label),
     // M11 am22: the Run tab's Reopen, the Ask tab's own `reopenOffer` answer (`{askId, waitMs, late, why}`), or null
@@ -1851,6 +1886,7 @@ export function getRunDetail({
     outcome: ctx.historyRow ? ctx.historyRow.outcome : null,
     outcomeWhy: ctx.historyRow ? null : (isRunningNow(ctx, glyph) ? RUNNING_WHY : 'no history row (parked or died before completion)'),
     capUsd: ctx.historyRow ? ctx.historyRow.capUsd : (ctx.arbiter ? ctx.arbiter.capUsd : null),
+    capText: capText(ctx.historyRow ? ctx.historyRow.capUsd : (ctx.arbiter ? ctx.arbiter.capUsd : null)),
     spend,
     model,
     modelWhy,
@@ -1858,6 +1894,7 @@ export function getRunDetail({
     // M4d am29 item 5: `calls: …` and `checks: …` (`—` for a run with no diaries)
     runLines: summaryLines(diaries),
     wallMs,
+    durationText: wallMs === null ? null : durationText(wallMs),
     wallMsWhy,
     steps,
     stepsWhy,
@@ -1988,7 +2025,7 @@ export function getDraftBlock(flowDir, runDir) {
     if (!e.ok) { rows.push(human({ at: undefined }, rows.length + 1, { action: e.red, gap: '' })); continue; } // eslint-disable-line no-continue -- a refused version is not a signed one
     const { version, record: rec } = e;
     const v = rec.values;
-    const waits = Object.entries(v.askWaits).map(([line, wait]) => ({ line, wait: String(wait), waitMs: parseWaitMs(wait) }));
+    const waits = Object.entries(v.askWaits).map(([line, wait]) => { const waitMs = parseWaitMs(wait); return { line, wait: String(wait), waitMs, waitText: typeof waitMs === 'number' ? plainWaitText(waitMs) : String(wait) }; });
     const head = [`cap ${capCell(v.capUsd)}`, v.destination ? `destination ${v.destination}` : null].filter(Boolean);
     const gap = [...head, waits.length ? `ask waits ${waits.map((w) => `line ${w.line}: ${w.wait}`).join(', ')}` : null].filter(Boolean).join(' · ');
     happened.push(`${version === 0 ? 'signed to run' : 'signed to resume'} (${rec.signedBy ?? 'you'})`);
@@ -2002,9 +2039,13 @@ export function getDraftBlock(flowDir, runDir) {
   // the group the Audit tab draws as a normal card (collapsed by default) and the box the Map and the first step card read
   // `ended` = how the drafting ended: `done` only with a sign row, else `not signed` (no `red` state: a red change shows on line 4 only)
   const ended = setup.present && setup.rows.some((r) => r.kind === 'sign') ? 'done' : 'not signed';
-  const summary = setup.present && totals ? { present: true, ...totals, ended, happened } : { present: false, why: NO_DRAFT_WORDS };
+  // M21 am9 item 1 (SC7): the draft's sign, word and tone, ONE rule for the card, the Audit header and the Run tab map box: a sign row reads `[✓] passed`, a record without one reads `not signed`; no record: all null
+  const draftSign = ended === 'done' ? stepSignWord('done') : { sign: null, word: 'not signed', tone: toneOf('state', 'pending') };
+  const summary = setup.present && totals
+    ? { present: true, ...totals, ...(totals.timeMs === null ? {} : { durationText: durationText(totals.timeMs) }), ended, ...draftSign, happened }
+    : { present: false, why: NO_DRAFT_WORDS, sign: null, word: null, tone: null };
   return {
-    present: setup.present, why: setup.present ? null : NO_DRAFT_WORDS, rows: rows.map((r) => ({ ...r, ...signWordOf(r) })), summary,
+    present: setup.present, why: setup.present ? null : NO_DRAFT_WORDS, rows: rows.map((r) => ({ ...r, ...signWordOf(r), ...(typeof r.wallMs === 'number' ? { durationText: durationText(r.wallMs) } : {}) })), summary,
   };
 }
 
@@ -2130,6 +2171,7 @@ function buildJobPlan(declaration, asks, flowDir, flowHash = null, jobLines = /*
       sheet: lines[i].sheet ?? null,
       ask: !!ak,
       waitMs: ak && typeof ak.ttlMs === 'number' ? ak.ttlMs : null,
+      waitText: ak && typeof ak.ttlMs === 'number' ? plainWaitText(ak.ttlMs) : null,
     };
   });
   const setup = readSetup(flowDir);
@@ -2142,6 +2184,7 @@ function buildJobPlan(declaration, asks, flowDir, flowHash = null, jobLines = /*
   const recorded = !!nc && Array.isArray(nc.items);
   const view = recorded ? notCheckedView(nc.items, declaration) : { items: [], readNotes: [] };
   return {
+    notCheckedWord: LOOK.notCheckedTail,   // M21 am9a 3e: `you judge these at Accept`, handed with the Not checked groups (the owner is src/checklook.js)
     steps, notChecked: { label: notCheckedLabelOf(declaration), items: view.items, readNotes: view.readNotes, recorded, ...(onList.size > 0 && nc?.by && typeof nc.by === 'object' ? { by: nc.by } : {}), ...(onList.size > 0 ? { rows: ncRowsOf(view.items, nc?.by && typeof nc.by === 'object' ? nc.by : {}) } : {}) },
     ...(onList.size > 0 ? { always: [...EVERY_STEP_TEXTS] } : {}),
   };
@@ -2252,8 +2295,9 @@ export function getRunJob({
     // review #5: "Ask" — one row per signed ask line; `waitMs` is the raw
     // signed ttlMs, formatted client-side by the SAME `duration()` every
     // other elapsed-time field on this page already uses.
-    asks: asks.map((ak) => ({ line: ak.line, question: ak.question, waitMs: ak.ttlMs })),
+    asks: asks.map((ak) => ({ line: ak.line, question: ak.question, waitMs: ak.ttlMs, waitText: plainWaitText(ak.ttlMs) })),
     capUsd: typeof a.capUsd === 'number' ? a.capUsd : null,
+    capText: capText(typeof a.capUsd === 'number' ? a.capUsd : null),
     redoCap: typeof a.redoCap === 'number' ? a.redoCap : null,
     // review #5: "Inputs" — role -> the full signed path (a web address
     // shows its address), by hamr 2026-10-24.
@@ -2497,7 +2541,7 @@ function reopenOffer(ask, openAskJson, resume, lateAnswerSaved = false) {
   // `late`: an answer was saved but came after the deadline (the page says so, instead of "nobody answered");
   // `why` is that line, the one the Ask tab and the Inbox row both draw.
   return Number.isFinite(openAskJson.waitMs)
-    ? { waitMs: openAskJson.waitMs, late: lateAnswerSaved, why: lateAnswerSaved ? LATE_ANSWER_WHY : NO_ANSWER_WHY }
+    ? { waitMs: openAskJson.waitMs, waitText: waitText(openAskJson.waitMs), late: lateAnswerSaved, why: lateAnswerSaved ? LATE_ANSWER_WHY : NO_ANSWER_WHY }
     : null;
 }
 
@@ -2910,7 +2954,7 @@ export function getRunAsks({
     stepLine: stepInfo[i].line,
     stepWhy: stepInfo[i].why,
     ...(filterUnsureRun ? { filterUnsure: true } : {}),
-  }));
+  })).map((a) => ({ ...a, statusLine: statusLineOf(a, false) }));
   // M11 am11 item 3: the Ask tab of an expired-ask run offers Remove from Needs you when the card is in Needs you now
   const needs = getRunNeeds({
     root, flow, runId, catalogue, resumeAttempt, nowMs: now(),
@@ -2994,8 +3038,37 @@ export function listStops({ root, resumeAttempt, catalogue }) {
   stopsCache.set(root, { catalogue, runs: seen });
   return orderStops(rows).map((r) => {
     const glyph = stopGlyph(r);
-    return glyph === null ? r : { ...r, glyph, word: SIGN_WORDS[glyph] };
+    const row = glyph === null ? r : { ...r, glyph, word: SIGN_WORDS[glyph] };
+    return { ...row, tone: stopTone(row), statusLine: statusLineOf(row, true) };
   });
+}
+
+/** M21 am9a 3d: an Inbox row's colour, the class its dot (`amber`, `stuck`, `grey`) or its status badge (`green`, `red`, `grey`) takes; the page keeps the pulse @param {any} r @returns {string} */
+function stopTone(r) {
+  if (r.working) return 'amber';
+  if (r.stuck) return 'stuck';
+  if (r.waiting || r.resume) return 'grey';
+  return r.status === 'accepted' ? 'green' : r.status === 'redo' ? 'red' : 'grey';
+}
+
+/**
+ * M21 am9 item 1 (OW4): the ONE writer of an ask's status line, for the Inbox row (`inbox`) and the Ask tab: `time left: <duration>`, `working on your <word>…`, or
+ * `<status> · reason: <reason> · answered <date> · <why>`; null when the line is said elsewhere (the Ask tab's header says the resume label of an open ask with a saved answer).
+ * The page re-says only the duration of `time left` every 2 s.
+ * @param {any} row @param {boolean} inbox @returns {string|null}
+ */
+function statusLineOf(row, inbox) {
+  if (row.waiting) return `time left: ${durationText(row.timeLeftMs)}`;
+  if (inbox) {
+    if (row.stuck) return row.stuckLine || row.stuckLabel || null;
+    if (row.working) return `working on your ${row.working}…`;
+    if (row.open && row.resume) return row.resume.label ?? null;
+  } else if (row.open && row.resume) return null;
+  const bits = [row.statusText || row.status];
+  if (row.reason) bits.push(`reason: ${row.reason}`);
+  if (row.answeredAt) { const d = new Date(row.answeredAt); bits.push(`answered ${Number.isNaN(d.getTime()) ? row.answeredAt : d.toLocaleString()}`); }
+  if (row.why) bits.push(row.why);
+  return bits.join(' · ');
 }
 
 /** M20 am9f: root -> the last `listStops` call's per-run rows (see there) @type {Map<string, {catalogue: any, runs: Map<string, any>}>} */

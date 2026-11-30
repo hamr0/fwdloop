@@ -9,6 +9,7 @@ import { GROUP_OF, TICKET_GROUPS } from './tickets.js';
 import { EVERY_STEP } from '../try-checks.js';
 import { compareNatural } from '../natural.js';
 import { newestChecksOf } from '../diary.js';
+import { durationText } from '../timewords.js';
 
 /** the buckets, in the mock's order (the same four as the M12 ticket list: one list of words) */
 export const GRID_BUCKETS = TICKET_GROUPS;
@@ -102,7 +103,7 @@ export function buildJobGrid({ runs, anyway = null, now = Date.now() }) {
       unsure: r.unsure === true, runId: r.runId, name: r.ticket !== null ? `#${r.ticket}` : r.runId, title: r.ticket !== null && typeof r.title === 'string' ? r.title : null, number: r.ticket, bucket, glyph: r.glyph, at: r.at ?? now,
       ex: cells.ex, oj: cells.oj,
       cost: { mark: money.usd !== null && money.complete ? 'g' : 'q', value: money.usd === null ? '—' : moneyWords(money.usd, money.complete) },
-      time: { mark: bucket === 'skip' ? 'n' : (wall !== null ? 'g' : 'q'), value: wall }, // value: ms, or null = unknown
+      time: { mark: bucket === 'skip' ? 'n' : (wall !== null ? 'g' : 'q'), value: wall, durationText: durationText(wall) }, // value: ms, or null = unknown
       reason: bucket === 'skip' ? r.reason : null,
       anyway: bucket === 'skip' && r.ticket !== null && anyway !== null && anyway.numbers.has(r.ticket),
       lines, money,
