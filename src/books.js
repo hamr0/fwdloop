@@ -470,7 +470,7 @@ export const isAskRow = (row) => row !== null && typeof row === 'object' && Obje
  * `hitl` step that the person wrote is their redo, no sign, "redo by you: <gap>" (mark ✗); the same red written by a model is a plain red, failed ✗. A verdict that is not a string reads "unknown" ✗; a verdict with no `audit` column (a run-only ending, or a word the table
  * does not hold) reads failed ✗, as the page always drew it.
  * @param {unknown} verdict @param {string|null|undefined} [closeClass] @param {string|null|undefined} [gap] @param {boolean} [human]
- * @returns {{sign: '✓'|'✗'|'■'|null, word: string, mark: '✓'|'✗'|'·'|'■'}}
+ * @returns {{sign: '✓'|'✗'|'■'|null, word: string, mark: '✓'|'✗'|'·'|'■', tone: string}}
  */
 export function auditSignWord(verdict, closeClass, gap, human = false) {
   const one = (/** @type {{sign: '✓'|'✗'|'■'|null, word: string, mark: '✓'|'✗'|'·'|'■'}} */ r) => ({ ...r, tone: toneOf('row', r.sign) });

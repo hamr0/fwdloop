@@ -2545,7 +2545,7 @@ function deriveAskOpenFields(ask, hasHistoryRow, resume = null) {
  * signed wait it repeats; `late` says an answer was saved but came after the deadline. The Run's end row is the caller's `openAskJson === null`.
  * @param {any} ask one row from `runAsksInOrder` @param {any} openAskJson `readAsk` of the run, or null (ended)
  * @param {any} resume the run's `deriveResumeState`
- * @returns {{waitMs: number, late: boolean, why: string}|null}
+ * @returns {{waitMs: number, waitText: string, late: boolean, why: string}|null}
  */
 function reopenOffer(ask, openAskJson, resume, lateAnswerSaved = false) {
   if (!openAskJson || openAskJson.askId !== ask.askId || ask.status !== 'expired') return null;

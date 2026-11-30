@@ -1001,11 +1001,6 @@
    "batch": 5,
    "why": "why note for an unrecorded field, shown on the Audit/Run tab"
   },
-  "not recorded (before M4a-3)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "why note for an unrecorded field, shown on the Audit/Run tab"
-  },
   "audit.jsonl line is not valid JSON — {}": {
    "cat": "person",
    "batch": 3,
@@ -3950,11 +3945,6 @@
    "batch": 5,
    "why": "draft step timeline word rendered by the page on the draft readout"
   },
-  "the drafter": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft step timeline word rendered by the page on the draft readout"
-  },
   "plan checks · fixed by the AI after {}": {
    "cat": "person",
    "batch": 5,
@@ -3981,6 +3971,11 @@
    "why": "draft step timeline word rendered by the page on the draft readout"
   },
   "Fix: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft step timeline word rendered by the page on the draft readout"
+  },
+  "the AI": {
    "cat": "person",
    "batch": 5,
    "why": "draft step timeline word rendered by the page on the draft readout"
@@ -4438,16 +4433,6 @@
    "batch": 3,
    "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
   },
-  "plan: {} is marked as running its own plan but holds no job/ copy": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Job tab / signed-diff note words rendered by the page"
-  },
-  "plan: this run's kept plan — {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Job tab / signed-diff note words rendered by the page"
-  },
   "this run has no saved copy of its job (no such run folder)": {
    "cat": "person",
    "batch": 5,
@@ -4463,22 +4448,12 @@
    "batch": 5,
    "why": "Job tab / signed-diff note words rendered by the page"
   },
-  "(signed before amendment 43: no copy to compare)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Job tab / signed-diff note words rendered by the page"
-  },
   "the saved copy of the signed files is incomplete, so it can't be trusted to compare": {
    "cat": "person",
    "batch": 5,
    "why": "Job tab / signed-diff note words rendered by the page"
   },
   "the saved copy of the signed files does not match the signature, so it can't be trusted to compare": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Job tab / signed-diff note words rendered by the page"
-  },
-  "the files match the saved copy; signature.json itself was changed": {
    "cat": "person",
    "batch": 5,
    "why": "Job tab / signed-diff note words rendered by the page"
@@ -5149,11 +5124,6 @@
    "cat": "person",
    "owner": "src/monthly.js",
    "why": "monthlyRefusalText / spend readout words shown on the card and CLI"
-  },
-  "not recorded": {
-   "cat": "person",
-   "batch": 5,
-   "why": "spend readout word shown on the page"
   },
   "process gone": {
    "cat": "person",
@@ -6518,26 +6488,6 @@
    "batch": 5,
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   },
-  "the process working on this run is gone (no end row was written)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "running (no pid record; its books changed in the last 10 minutes)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "running or died: unknown (parked state with no open ask and no history row)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "running or died: unknown (no pid record, books older than 10 minutes)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
   "at least ${}": {
    "cat": "person",
    "batch": 5,
@@ -6549,11 +6499,6 @@
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   },
   "no model call": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "not recorded (before M4a-3)": {
    "cat": "person",
    "batch": 5,
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
@@ -6600,27 +6545,7 @@
    "batch": 5,
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   },
-  "running — start time not recorded (no pid record)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "no history row yet (parked or died before one was written)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
   "AI working · {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "readFlow refused: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "declaration.json has no steps array": {
    "cat": "person",
    "batch": 5,
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
@@ -6663,21 +6588,6 @@
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   },
   "run has not stopped on a red/not-done step (still parked, waiting, or clean so far)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "history row has no wallMs recorded": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "no history row yet (parked or died before completion)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "no audit.jsonl row in this run has ever named a model (no model step has run yet)": {
    "cat": "person",
    "batch": 5,
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
@@ -6807,22 +6717,7 @@
    "batch": 5,
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   },
-  "audit.jsonl is empty or missing — no attempt has been made yet": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
   "This run's saved copy of its job does not match its signature, so it is not shown: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "no audit.jsonl row for this run has ever named a model": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "signature.json is missing signedBy/signedAt/flow (hash)": {
    "cat": "person",
    "batch": 5,
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
@@ -6856,6 +6751,31 @@
    "cat": "person",
    "batch": 3,
    "why": "ask answer status word shown on Audit and the Run tab"
+  },
+  "not started": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "goal met": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "time left: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "working on your {}…": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "reason: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   }
  },
  "src/panel/index.html": {
@@ -7326,16 +7246,6 @@
    "batch": 5,
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
-  "not signed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
-  },
-  "not started": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
-  },
   "tokens in ": {
    "cat": "person",
    "batch": 5,
@@ -7374,11 +7284,6 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "<div class=\"rl-hint\">no scheduled job matches</div>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
-  },
-  "goal met": {
    "cat": "person",
    "batch": 5,
    "why": "page word/sentence built or written in index.html and shown on the page"
@@ -7654,11 +7559,6 @@
    "batch": 5,
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
-  "wall time unknown": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
-  },
   "no steps recorded": {
    "cat": "person",
    "batch": 5,
@@ -7909,11 +7809,6 @@
    "batch": 5,
    "why": "check group heading words built in index.html and shown on the card and Audit"
   },
-  "you judge these at Accept": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check group heading words built in index.html and shown on the card and Audit"
-  },
   "<div class=\"ck-g jp-sug\" data-testid=\"plan-suggested\"><div class=\"ck-h\">SUGGESTED · add if you want it</div>": {
    "cat": "person",
    "batch": 5,
@@ -8018,11 +7913,6 @@
   "plan-fold plan-notchecked": {
    "cat": "dev",
    "why": "CSS class name, selector or script directive in the page; never shown as words"
-  },
-  "not recorded (signed before amendment 34)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "the AI listed nothing": {
    "cat": "person",
@@ -8142,34 +8032,7 @@
    "batch": 5,
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
-  " minutes of watching — reload the page to check the run's books": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
-  },
-  "time left: ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
-  },
-  "working on your ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
-  },
   "hist-row inbox-row s": {
-   "cat": "dev",
-   "why": "CSS class name, selector or script directive in the page; never shown as words"
-  },
-  "amber pulse": {
-   "cat": "dev",
-   "why": "CSS class name, selector or script directive in the page; never shown as words"
-  },
-  "stuck pulse": {
-   "cat": "dev",
-   "why": "CSS class name, selector or script directive in the page; never shown as words"
-  },
-  "grey pulse": {
    "cat": "dev",
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
@@ -8240,11 +8103,6 @@
   "#ask-list textarea[data-testid='answer-reason']": {
    "cat": "dev",
    "why": "CSS class name, selector or script directive in the page; never shown as words"
-  },
-  "Could not reach the panel, so nothing is confirmed. Check it is still running; the header above shows what the books say.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "Please write a reason for the ": {
    "cat": "person",
@@ -8424,11 +8282,6 @@
    "batch": 5,
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
-  "the drafter": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
-  },
   ", run cap $": {
    "cat": "person",
    "batch": 5,
@@ -8494,11 +8347,6 @@
    "why": "button, heading or field label rendered by the page"
   },
   "built by the machine from the plan's checks": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
-  },
-  "The drafter listed nothing.": {
    "cat": "person",
    "batch": 5,
    "why": "page word/sentence built or written in index.html and shown on the page"
@@ -8949,6 +8797,26 @@
    "cat": "person",
    "batch": 5,
    "why": "word/why/label built in panel/data.js or index.html and rendered by the page"
+  },
+  " minutes of watching — reload the page to check the run's records": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "Could not reach the panel, so nothing is confirmed. Check it is still running; the header above shows what its records say.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "the AI": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "The AI listed nothing.": {
+   "cat": "person",
+   "batch": 5,
+   "why": "page word/sentence built or written in index.html and shown on the page"
   }
  },
  "src/panel/jobgrid.js": {
@@ -11431,11 +11299,6 @@
    "batch": 5,
    "why": "signed-vs-saved diff sentence shown on the Job tab"
   },
-  "prose.txt no longer reads as a signed job ({})": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
   "line {} was removed": {
    "cat": "person",
    "batch": 5,
@@ -11457,11 +11320,6 @@
    "why": "signed-vs-saved diff sentence shown on the Job tab"
   },
   "the redo cap changed (from {} to {})": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "the round budget changed (from {} to {})": {
    "cat": "person",
    "batch": 5,
    "why": "signed-vs-saved diff sentence shown on the Job tab"
@@ -11521,12 +11379,22 @@
    "batch": 5,
    "why": "signed-vs-saved diff sentence shown on the Job tab"
   },
-  "prose.txt changed in wording or spacing (no job line, guardrail or arbiter value differs)": {
+  "the job text no longer reads as a signed job ({})": {
    "cat": "person",
    "batch": 5,
    "why": "signed-vs-saved diff sentence shown on the Job tab"
   },
-  "the plan changed (declaration.json)": {
+  "the round time changed (from {} to {})": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "the job text changed in wording or spacing (no job line, guardrail or signed setting differs)": {
+   "cat": "person",
+   "batch": 5,
+   "why": "signed-vs-saved diff sentence shown on the Job tab"
+  },
+  "the plan changed": {
    "cat": "person",
    "batch": 5,
    "why": "signed-vs-saved diff sentence shown on the Job tab"
