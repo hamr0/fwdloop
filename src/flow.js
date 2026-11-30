@@ -40,7 +40,7 @@ import { isInside, readFileInside } from './inside.js';
 import { writeFileAtomic } from './writeatomic.js';
 import { runNumberOf } from './runid.js';
 import {
-  toolsListUnreadableText, JOB_PART, jobFileText, FLOW_NAME_NOT_TEXT, FLOW_NAME_EMPTY, flowNameLengthText, flowNameStartText, flowNameCharText, JOB_PLAN_NOT_JSON, flowNotCheckedText, flowExistsText, folderNotCreatedText,
+  toolsListUnreadableText, fileRefusedText, JOB_PART, jobFileText, FLOW_NAME_NOT_TEXT, FLOW_NAME_EMPTY, flowNameLengthText, flowNameStartText, flowNameCharText, JOB_PLAN_NOT_JSON, flowNotCheckedText, flowExistsText, folderNotCreatedText,
   jobFileNotWrittenText, noSignedToReplaceText, notPlainFolderText, noReadableSignatureText, signedAgainText, notPutBackText, filesNotPreparedText, jobNotReplacedText, replacedNotVerifyText,
   noWorkflowForPlanText, planNotWrittenOutText, runPlanNotWrittenText, runPlanNotVerifyText, folderMissingText, folderLinkText, notFolderText, folderNotReadableText,
   RUN_ID_NOT_TEXT, RUN_ID_EMPTY, runIdLengthText, runIdStartText, runIdCharText, runIdDotsText, runIdOutsideText, folderNotFoundText, runsFolderLinkText, runIdLinkText,
@@ -367,7 +367,8 @@ function readTextFile(baseDir, rel, reds) {
   }
   const r = readFileInside(baseDir, rel, 'job');
   if (!r.ok) {
-    reds.push(r.missing ? jobFileText(role, 'missing') : r.red);
+    // a file behind a linked folder in between is still a link: the gateway's "outside its folder" red reads as the job's link red
+    reds.push(r.missing ? jobFileText(role, 'missing') : r.red === fileRefusedText('job', 'outside', rel) ? jobFileText(role, 'link') : r.red);
     return null;
   }
   if (r.text.length === 0) {

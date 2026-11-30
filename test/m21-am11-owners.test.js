@@ -588,7 +588,7 @@ test('item 15: a run copy whose job folder is a link is refused (a linked folder
   const bad = readRunJobCopy(w.runDir, CAT);
   assert.equal(bad.present, true);
   assert.equal(bad.ok, false, 'a job folder behind a link was read');
-  assert.ok(bad.reds.length >= 1 && bad.reds.every((r) => /^The job's (text|plan|signature) is /.test(r)), bad.reds.join(' | '));
+  assert.deepEqual(bad.reds, [W.jobFileText('text', 'link'), W.jobFileText('plan', 'link'), W.jobFileText('signature', 'link')]);
 });
 
 test('item 15: readTextFile is gone as its own reader (it reads through readFileInside)', () => {
