@@ -200,7 +200,7 @@ export function createTriggerDoor(opts) {
     if (realRoot === null) return reply(400, { refused: 'root', say: 'The flows folder this panel serves does not exist.' });
     const flow = typeof body?.flow === 'string' ? body.flow : '';
     const named = checkFlowName(flow);
-    if (!named.ok) return reply(400, { refused: 'flow', say: `${named.red}.` });
+    if (!named.ok) return reply(400, { refused: 'flow', say: named.red });
     const read = readSigned(realRoot, flow);
     if (!read.ok) return reply(400, { refused: 'flow', say: `"${flow}" is not a signed flow that passes its checks, so its trigger cannot be set. Nothing was changed.` });
     const roles = (read.arbiter.sources ?? []).map((s) => s.role);

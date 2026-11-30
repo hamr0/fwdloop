@@ -249,7 +249,7 @@ export const wholeJobResultText = (id, goal, reason) => (reason === null ? `The 
 export const reportSheetUnreadableText = (reason) => `The report cannot read the saved sheet of this run: ${reason}.`;
 // M21 am8 item 12: the ONE reader of a file inside a folder (src/inside.js) says it by the kind of folder its caller passed (never guessed from the path).
 // A run's own folder keeps am7's four sentences (its file names are developer words); a job's own folder says the part by role; any other read names the file.
-const JOB_PART = Object.freeze({ 'prose.txt': 'text', 'declaration.json': 'plan', 'signature.json': 'signature' });
+export const JOB_PART = Object.freeze({ 'prose.txt': 'text', 'declaration.json': 'plan', 'signature.json': 'signature' });
 /**
  * @param {'run'|'job'|'named'} kind @param {'link'|'outside'|'not-found'|'not-read'} why @param {string} rel the file, relative to the folder it was read in @param {string} [message] the system's message
  */
@@ -503,3 +503,79 @@ export const inputPageNotFetchedText = (role) => `The input "${role}" could not 
 export const inputNotReadText = (role, message) => `The input "${role}" cannot be read: ${message}.`;
 /** @param {string} role @param {string} file */
 export const inputEmptyText = (role, file) => `The input "${role}" ("${file}") is empty.`;
+
+// item 3: the job's files, the flow name and the signature (src/flow.js, src/signature.js), in the form of the run id of am7 item 8
+export const FLOW_NAME_NOT_TEXT = 'A flow name must be text.';
+export const FLOW_NAME_EMPTY = 'A flow name cannot be empty.';
+/** @param {number} n */
+export const flowNameLengthText = (n) => `A flow name has ${n} characters; it must have 1 to 64.`;
+/** @param {string} ch */
+export const flowNameStartText = (ch) => `A flow name must start with a letter or digit; this one starts with "${ch}".`;
+/** @param {number} i @param {string} ch */
+export const flowNameCharText = (i, ch) => `In a flow name, character ${i} ("${ch}") is not a lowercase letter, a digit, "-" or "_".`;
+/** A job's own file (the part said by role: text, plan, signature). @param {string} part @param {'missing'|'link'|'not-file'|'not-read'|'empty'} why @param {string} [message] */
+export function jobFileText(part, why, message = '') {
+  if (why === 'missing') return `The job's ${part} is missing.`;
+  if (why === 'link') return `The job's ${part} is a link, so it was refused.`;
+  if (why === 'not-file') return `The job's ${part} is not a regular file.`;
+  if (why === 'empty') return `The job's ${part} is empty.`;
+  return `The job's ${part} could not be read: ${message}.`;
+}
+export const JOB_PLAN_NOT_JSON = 'The job\'s plan is not valid JSON.';
+/** @param {string} name @param {string} message */
+export const flowNotCheckedText = (name, message) => `The flow "${name}" could not be checked: ${message}.`;
+/** @param {string} name @param {string} where */
+export const flowExistsText = (name, where) => `The flow "${name}" already exists at ${where}.`;
+/** @param {string} dir @param {string} message */
+export const folderNotCreatedText = (dir, message) => `The folder ${dir} could not be created: ${message}.`;
+/** @param {string} message */
+export const jobFileNotWrittenText = (message) => `A job file could not be written: ${message}.`;
+/** @param {string} name */
+export const noSignedToReplaceText = (name) => `Nothing signed to replace: "${name}" has no folder here.`;
+/** @param {string} dir */
+export const notPlainFolderText = (dir) => `"${dir}" is not a plain folder, so it was refused.`;
+/** @param {string} name */
+export const noReadableSignatureText = (name) => `Nothing signed to replace: "${name}" has no readable signature.`;
+/** @param {string} name */
+export const signedAgainText = (name) => `"${name}" was signed again since you opened it for editing, so this edit is out of date. Nothing was changed. Open the job again and redo the edit.`;
+/** @param {string} reason @param {string} message @param {string} dir */
+export const notPutBackText = (reason, message, dir) => `${withoutEndDot(reason)}; the old job could not be fully put back (${message}) \u2014 its files are in ${dir}.`;
+/** @param {string} message */
+export const filesNotPreparedText = (message) => `The new files could not be prepared: ${message}. Nothing was changed.`;
+/** @param {string} message */
+export const jobNotReplacedText = (message) => `The job could not be replaced: ${message}.`;
+/** @param {string} why */
+export const replacedNotVerifyText = (why) => `The replaced job does not verify (${withoutEndDot(why)}).`;
+/** @param {string} name */
+export const noWorkflowForPlanText = (name) => `"${name}" has no signed workflow here, so a plan cannot be signed as a run of it.`;
+/** @param {string} message */
+export const planNotWrittenOutText = (message) => `The job's plan could not be written out: ${message}.`;
+/** @param {string} message */
+export const runPlanNotWrittenText = (message) => `The run's plan could not be written: ${message}. ${TAIL.signed}`;
+/** @param {string} why */
+export const runPlanNotVerifyText = (why) => `The run's plan does not verify (${withoutEndDot(why)}).`;
+/** @param {string} dir */
+export const folderMissingText = (dir) => `The folder "${dir}" is missing.`;
+/** @param {string} dir */
+export const folderLinkText = (dir) => `The folder "${dir}" is a link, so it was refused.`;
+/** @param {string} dir */
+export const notFolderText = (dir) => `"${dir}" is not a folder.`;
+/** @param {string} dir @param {string} code */
+export const folderNotReadableText = (dir, code) => `The folder "${dir}" is not readable (${code}).`;
+export const SIGNATURE_NO_SIGNER = 'The job\'s signature has no signer.';
+export const SIGNATURE_NO_TIME = 'The job\'s signature has no valid signing time (an ISO-8601 date and time).';
+export const SIGNATURE_NOT_OBJECT = 'The job\'s signature is not an object.';
+/** @param {string} got @returns {string} */
+export const signatureVersionText = (got) => `The job's signature has an unknown version (expected 2, got ${got}).`;
+/** @param {string} got @returns {string} */
+export const signatureKindText = (got) => `The job's signature has an unknown checksum kind (expected "sha256", got ${got}).`;
+export const SIGNATURE_NO_FILES = 'The job\'s signature does not list the job text and the plan.';
+const SIGNED_FILE_ROLE = Object.freeze({ 'prose.txt': 'job text', 'declaration.json': 'plan' });
+/** @param {string} file */
+export const signatureNotListedText = (file) => `The job's signature does not list the ${SIGNED_FILE_ROLE[/** @type {keyof typeof SIGNED_FILE_ROLE} */ (file)] ?? file}.`;
+/** @param {string} file */
+export const signatureDamagedFileText = (file) => `The job's signature holds a damaged checksum for the ${SIGNED_FILE_ROLE[/** @type {keyof typeof SIGNED_FILE_ROLE} */ (file)] ?? file}.`;
+/** @param {string} list */
+export const signatureExtraFilesText = (list) => `The job's signature lists unexpected files: ${list}.`;
+export const SIGNATURE_DAMAGED_OVERALL = 'The job\'s signature holds a damaged overall checksum.';
+export const SIGNATURE_CHANGED = 'The job\'s signature was changed after signing (it does not match its signer, its time and the checksums of the files).';

@@ -52,7 +52,7 @@ export function createResumeDoor(opts) {
     const b = body && typeof body === 'object' ? body : {};
     const flow = typeof b.flow === 'string' ? b.flow : '';
     const named = checkFlowName(flow);
-    if (!named.ok) return no(400, { refused: 'flow', refusals: [{ field: 'flow', say: `${named.red}.` }] });
+    if (!named.ok) return no(400, { refused: 'flow', refusals: [{ field: 'flow', say: named.red }] });
     const runId = typeof b.runId === 'string' ? b.runId : '';
     const rd = resolveRunDir(join(realRoot, flow), runId);
     if (!rd.ok) return no(400, { refused: 'run-id', say: rd.red });

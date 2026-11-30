@@ -469,7 +469,7 @@ rtest('item 3: a run\'s plan', () => {
   exactly(r.reds[0], '"job2" has no signed workflow here, so a plan cannot be signed as a run of it.');
   inSrc('src/flow.js', 'The run\'s plan could not be written: ', ['could not write the run\'s plan']);
   inSrc('src/flow.js', 'The run\'s plan does not verify (', ['flow: the run\'s plan does not verify']);
-  inSrc('src/flow.js', 'The job\'s plan could not be written out: ', ['declaration could not be serialised']);
+  inSrc('src/flow.js', 'The job\'s plan could not be written out: ', []); // writeFlow's own serialise red cannot fail (am8 item 10) and keeps its words
 });
 
 rtest('item 3: the signature, field by field, in plain words', () => {

@@ -35,6 +35,9 @@ import { stripTrigger } from './trigger-line.js';
 import { isInside, readFileInside } from './inside.js';
 import { runNumberOf } from './runid.js';
 import {
+  JOB_PART, jobFileText, FLOW_NAME_NOT_TEXT, FLOW_NAME_EMPTY, flowNameLengthText, flowNameStartText, flowNameCharText, JOB_PLAN_NOT_JSON, flowNotCheckedText, flowExistsText, folderNotCreatedText,
+  jobFileNotWrittenText, noSignedToReplaceText, notPlainFolderText, noReadableSignatureText, signedAgainText, notPutBackText, filesNotPreparedText, jobNotReplacedText, replacedNotVerifyText,
+  noWorkflowForPlanText, planNotWrittenOutText, runPlanNotWrittenText, runPlanNotVerifyText, folderMissingText, folderLinkText, notFolderText, folderNotReadableText,
   RUN_ID_NOT_TEXT, RUN_ID_EMPTY, runIdLengthText, runIdStartText, runIdCharText, runIdDotsText, runIdOutsideText, folderNotFoundText, runsFolderLinkText, runIdLinkText,
   runNameTriesText, runNameNotReservedText, joinReds, jobCopyUnreadText, SIGNATURE_NOT_JSON, jobNotSignedText, JOB_COPY_EXISTS, jobCopyUnwrittenText,
 } from './refusalwords.js';
@@ -73,13 +76,13 @@ export function changeSentence(reds) {
  */
 export function checkFlowName(name) {
   if (typeof name !== 'string') {
-    return { ok: false, red: 'flow: name must be a string' };
+    return { ok: false, red: FLOW_NAME_NOT_TEXT };
   }
   if (name.length === 0) {
-    return { ok: false, red: 'flow: name must not be empty' };
+    return { ok: false, red: FLOW_NAME_EMPTY };
   }
   if (name.length > 64) {
-    return { ok: false, red: `flow: name is ${name.length} characters, must be 1..64` };
+    return { ok: false, red: flowNameLengthText(name.length) };
   }
   for (let i = 0; i < name.length; i += 1) {
     const ch = name[i];
@@ -88,12 +91,12 @@ export function checkFlowName(name) {
     const isDashUnderscore = ch === '-' || ch === '_';
     if (i === 0) {
       if (!isDigit && !isLower) {
-        return { ok: false, red: `flow: name must start with a letter or digit, got "${ch}"` };
+        return { ok: false, red: flowNameStartText(ch) };
       }
       continue;
     }
     if (!isDigit && !isLower && !isDashUnderscore) {
-      return { ok: false, red: `flow: name character ${i} ("${ch}") is not one of a-z, 0-9, "-", "_"` };
+      return { ok: false, red: flowNameCharText(i, ch) };
     }
   }
   return { ok: true };
@@ -341,30 +344,31 @@ export function readJsonFile(dir, rel) {
 }
 
 function readTextFile(filePath, label, reds) {
+  const role = JOB_PART[/** @type {keyof typeof JOB_PART} */ (label)];
   let stat;
   try {
     stat = lstatSync(filePath);
   } catch {
-    reds.push(`flow: ${label} is missing`);
+    reds.push(jobFileText(role, 'missing'));
     return null;
   }
   if (stat.isSymbolicLink()) {
-    reds.push(`flow: ${label} is a symlink, refused`);
+    reds.push(jobFileText(role, 'link'));
     return null;
   }
   if (!stat.isFile()) {
-    reds.push(`flow: ${label} is not a regular file`);
+    reds.push(jobFileText(role, 'not-file'));
     return null;
   }
   let text;
   try {
     text = readFileSync(filePath, 'utf8');
   } catch (err) {
-    reds.push(`flow: ${label} could not be read — ${err.message}`);
+    reds.push(jobFileText(role, 'not-read', err.message));
     return null;
   }
   if (text.length === 0) {
-    reds.push(`flow: ${label} is empty`);
+    reds.push(jobFileText(role, 'empty'));
     return null;
   }
   return text;
@@ -431,15 +435,15 @@ export function writeFlow({
     try {
       exists = existsSync(filePath);
     } catch (err) {
-      return { ok: false, reds: [`flow: could not check "${filePath}" — ${err.message}`] };
+      return { ok: false, reds: [flowNotCheckedText(safeName, err.message)] };
     }
     if (exists) {
-      return { ok: false, reds: [`flow: "${fileName}" already exists at ${filePath}`] };
+      return { ok: false, reds: [flowExistsText(safeName, filePath)] };
     }
   }
 
   if (existsSync(path.join(dir, SIGNED_COPY_DIR))) {
-    return { ok: false, reds: [`flow: "${SIGNED_COPY_DIR}" already exists at ${path.join(dir, SIGNED_COPY_DIR)}`] };
+    return { ok: false, reds: [flowExistsText(safeName, path.join(dir, SIGNED_COPY_DIR))] };
   }
 
   // Track what THIS call creates so a failure partway through can be rolled
@@ -463,7 +467,7 @@ export function writeFlow({
   try {
     mkdirSync(dir, { recursive: true });
   } catch (err) {
-    return { ok: false, reds: [`flow: could not create directory ${dir} — ${err.message}`] };
+    return { ok: false, reds: [folderNotCreatedText(dir, err.message)] };
   }
 
   const writeOne = (fileName, contents) => {
@@ -474,7 +478,7 @@ export function writeFlow({
       renameSync(tmpPath, finalPath);
     } catch (err) {
       try { rmSync(tmpPath, { force: true }); } catch { /* best-effort */ }
-      throw new Error(`could not write ${finalPath} — ${err.message}`);
+      throw new Error(jobFileNotWrittenText(err.message));
     }
     written.push(finalPath);
   };
@@ -494,7 +498,7 @@ export function writeFlow({
     mkdirSync(runsDir, { recursive: true });
   } catch (err) {
     rollback();
-    return { ok: false, reds: [`flow: ${err.message}`] };
+    return { ok: false, reds: [err.message] };
   }
 
   // The mechanical "it happened" check: the artifact exists, is non-empty,
@@ -584,13 +588,13 @@ function replaceSigned({
 }) {
   const red = (/** @type {string} */ r) => ({ ok: /** @type {false} */ (false), reds: [r] });
   let dirStat;
-  try { dirStat = lstatSync(dir); } catch { return red(`flow: nothing signed to replace — "${name}" has no folder here`); }
-  if (dirStat.isSymbolicLink() || !dirStat.isDirectory()) return red(`flow: "${dir}" is not a plain folder, refused`);
+  try { dirStat = lstatSync(dir); } catch { return red(noSignedToReplaceText(name)); }
+  if (dirStat.isSymbolicLink() || !dirStat.isDirectory()) return red(notPlainFolderText(dir));
   recoverSwap(dir);   // a swap cut short by a hard kill is put right before this one reads the folder
   const current = signedHashOf(dir);
-  if (current === null) return red(`flow: nothing signed to replace — "${name}" has no readable signature.json`);
+  if (current === null) return red(noReadableSignatureText(name));
   if (typeof replaces?.flowHash !== 'string' || current !== replaces.flowHash) {
-    return red(`flow: "${name}" was signed again since you opened it for editing, so this edit is out of date. Nothing was changed. Open the job again and redo the edit.`);
+    return red(signedAgainText(name));
   }
 
   const stamp = `${process.pid}-${Date.now()}`;
@@ -608,10 +612,10 @@ function replaceSigned({
   const fail = (/** @type {string} */ why) => {
     try { putBack(); } catch (err) {
       // the old files could not all be put back: say where they are rather than pretend (the backup is NOT cleaned up)
-      return red(`flow: ${why}; the old job could not be fully put back (${err.message}) — its files are in ${backup}`);
+      return red(notPutBackText(why, err.message, backup));
     }
     cleanup();
-    return red(`flow: ${why}`);
+    return red(why);
   };
 
   try {
@@ -625,7 +629,7 @@ function replaceSigned({
     writeFileSync(path.join(stage, 'signature.json'), `${JSON.stringify(signature, null, 2)}\n`, 'utf8');
   } catch (err) {
     cleanup();
-    return red(`flow: could not stage the new files — ${err.message}. Nothing was changed.`);
+    return red(filesNotPreparedText(err.message));
   }
 
   try {
@@ -635,12 +639,12 @@ function replaceSigned({
       onReplaceStep?.(n);
     }
   } catch (err) {
-    return fail(`could not replace the job — ${err.message}`);
+    return fail(jobNotReplacedText(err.message));
   }
 
   // the mechanical "it happened" check, as at sign: read the replaced job back through the one reader
   const proof = readFlow({ root, name, catalogue });
-  if (!proof.ok) return fail(`the replaced job does not verify (${joinReds(proof.reds)})`);
+  if (!proof.ok) return fail(replacedNotVerifyText(joinReds(proof.reds)));
   cleanup();
   return { ok: true, dir, signature };
 }
@@ -723,13 +727,13 @@ export function writeRunPlan({
   if (!nameCheck.ok) return { ok: false, reds: [nameCheck.red] };
   if (typeof root !== 'string' || root.length === 0) return { ok: false, reds: ['flow: "root" must be a non-empty string'] };
   const flowDir = path.join(root, /** @type {string} */ (name));
-  if (signedHashOf(flowDir) === null) return { ok: false, reds: [`flow: "${name}" has no signed workflow here, so a plan cannot be signed as a run of it`] };
+  if (signedHashOf(flowDir) === null) return { ok: false, reds: [noWorkflowForPlanText(String(name))] };
   const signed = parseSignedText(proseText);
   if (!signed.ok) return { ok: false, reds: signed.reds };
   const validated = validateDeclaration(declaration, { arbiter: signed.arbiter, lines: signed.lines, catalogue });
   if (!validated.ok) return { ok: false, reds: validated.reds };
   let declarationText;
-  try { declarationText = `${JSON.stringify(declaration, null, 2)}\n`; } catch (err) { return { ok: false, reds: [`flow: declaration could not be serialised — ${err.message}`] }; }
+  try { declarationText = `${JSON.stringify(declaration, null, 2)}\n`; } catch (err) { return { ok: false, reds: [planNotWrittenOutText(err.message)] }; }
   const signResult = signFlow({ proseText, declarationText, signedBy, signedAt });
   if (!signResult.ok) return { ok: false, reds: signResult.reds };
   const claimed = claimRunId(flowDir);
@@ -744,12 +748,12 @@ export function writeRunPlan({
     writeFileSync(path.join(runDir, RUN_PLAN_MARKER), `${JSON.stringify({ own: true })}\n`, { encoding: 'utf8', flag: 'wx' });
   } catch (err) {
     try { rmSync(runDir, { recursive: true, force: true }); } catch { /* best-effort */ }
-    return { ok: false, reds: [`flow: could not write the run's plan — ${err.message}. Nothing was signed.`] };
+    return { ok: false, reds: [runPlanNotWrittenText(err.message)] };
   }
   const proof = readPlan({ root, name, catalogue, runDir });
   if (!proof.ok) {
     try { rmSync(runDir, { recursive: true, force: true }); } catch { /* best-effort */ }
-    return { ok: false, reds: [`flow: the run's plan does not verify (${joinReds(proof.reds)})`] };
+    return { ok: false, reds: [runPlanNotVerifyText(joinReds(proof.reds))] };
   }
   return { ok: true, runId, runDir, signature: signResult.signature };
 }
@@ -789,13 +793,13 @@ function readFlowOnce({ root, name, catalogue }) {
   try {
     dirStat = lstatSync(dir);
   } catch {
-    return { ok: false, reds: [`flow: directory "${dir}" is missing`] };
+    return { ok: false, reds: [folderMissingText(dir)] };
   }
   if (dirStat.isSymbolicLink()) {
-    return { ok: false, reds: [`flow: directory "${dir}" is a symlink, refused`] };
+    return { ok: false, reds: [folderLinkText(dir)] };
   }
   if (!dirStat.isDirectory()) {
-    return { ok: false, reds: [`flow: "${dir}" is not a directory`] };
+    return { ok: false, reds: [notFolderText(dir)] };
   }
 
   const reds = [];
@@ -808,7 +812,7 @@ function readFlowOnce({ root, name, catalogue }) {
     try {
       declarationJson = JSON.parse(declarationText);
     } catch {
-      reds.push('flow: declaration.json is not valid JSON');
+      reds.push(JOB_PLAN_NOT_JSON);
     }
   }
 
@@ -817,7 +821,7 @@ function readFlowOnce({ root, name, catalogue }) {
     try {
       signatureJson = JSON.parse(signatureText);
     } catch {
-      reds.push('flow: signature.json is not valid JSON');
+      reds.push(SIGNATURE_NOT_JSON);
     }
   }
 
@@ -828,18 +832,18 @@ function readFlowOnce({ root, name, catalogue }) {
   try {
     runsStat = lstatSync(runsPath);
   } catch {
-    reds.push(`flow: directory "${dir}/${RUNS_DIR}" is missing`);
+    reds.push(folderMissingText(`${dir}/${RUNS_DIR}`));
   }
   if (runsStat) {
     if (runsStat.isSymbolicLink()) {
-      reds.push(`flow: directory "${dir}/${RUNS_DIR}" is a symlink, refused`);
+      reds.push(folderLinkText(`${dir}/${RUNS_DIR}`));
     } else if (!runsStat.isDirectory()) {
-      reds.push(`flow: "${dir}/${RUNS_DIR}" is not a directory`);
+      reds.push(notFolderText(`${dir}/${RUNS_DIR}`));
     } else {
       try {
         accessSync(runsPath, fsConstants.R_OK | fsConstants.X_OK);
       } catch (err) {
-        reds.push(`flow: directory "${dir}/${RUNS_DIR}" is not readable (${err.code})`);
+        reds.push(folderNotReadableText(`${dir}/${RUNS_DIR}`, err.code));
       }
     }
   }
@@ -977,8 +981,8 @@ export function readRunJobCopy(runDir, catalogue) {
   const signatureText = readTextFile(path.join(dir, 'signature.json'), 'signature.json', reds);
   let declarationJson;
   let signatureJson;
-  try { if (declarationText !== null) declarationJson = JSON.parse(declarationText); } catch { reds.push('flow: declaration.json is not valid JSON'); }
-  try { if (signatureText !== null) signatureJson = JSON.parse(signatureText); } catch { reds.push('flow: signature.json is not valid JSON'); }
+  try { if (declarationText !== null) declarationJson = JSON.parse(declarationText); } catch { reds.push(JOB_PLAN_NOT_JSON); }
+  try { if (signatureText !== null) signatureJson = JSON.parse(signatureText); } catch { reds.push(SIGNATURE_NOT_JSON); }
   if (reds.length > 0) return { present: true, ok: false, reds };
   const verified = verifyFlow({ proseText, declarationText, signature: signatureJson });
   if (!verified.ok) return { present: true, ok: false, reds: [...verified.reds] };

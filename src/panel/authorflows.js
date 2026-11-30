@@ -184,7 +184,7 @@ export function createFlowsDoor(opts) {
     if (realRoot === null) return reply(400, { refused: 'root', say: 'The flows folder this panel serves does not exist.' });
     const flow = typeof body?.flow === 'string' ? body.flow : '';
     const named = checkFlowName(flow);
-    if (!named.ok) return reply(400, { refused: 'flow', refusals: [{ field: 'flow', say: `${named.red}.` }] });
+    if (!named.ok) return reply(400, { refused: 'flow', refusals: [{ field: 'flow', say: named.red }] });
     const read0 = readSigned(realRoot, flow);
     if (!read0.ok) {
     return reply(400, { refused: 'flow', refusals: [{ field: 'flow', say: `"${flow}" is not a signed flow that passes its checks, so it will not run.${changeSentence(read0.reds.map((r) => scrub(String(r), keys)))}` }], reds: read0.reds.map((r) => scrub(String(r), keys)) });
@@ -414,7 +414,7 @@ export function createFlowsDoor(opts) {
       if (typeof flow !== 'string' || flow === '') return no(400, 'Say which flow to run again.');
       if (typeof runId !== 'string' || runId === '') return no(400, 'Say which run to run again.');
       const named = checkFlowName(flow);
-      if (!named.ok) return no(400, `${named.red}.`);
+      if (!named.ok) return no(400, named.red);
       const rr = resolveRunDir(join(realRoot, flow), runId);
       if (!rr.ok) return no(400, `${rr.red}.`);
       if (!listRunIds(join(realRoot, flow)).includes(runId)) return no(404, `"${flow}" has no run "${runId}".`);

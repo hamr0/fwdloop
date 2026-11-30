@@ -435,7 +435,7 @@ export function checkCard(card, { root, keys = [], home, runOf }) {
 
   // flow name: the CLI's own check, and not an existing flow (a changed job is a NEW workflow, M6 am5, so a taken name is always refused)
   const name = checkFlowName(card.flowName);
-  if (!name.ok) no('flowName', `${name.red}. Use lowercase letters, digits, "-" or "_".`);
+  if (!name.ok) no('flowName', `${name.red} Use lowercase letters, digits, "-" or "_".`);
   else {
     let there = true;
     try { lstatSync(join(root, card.flowName)); } catch { there = false; }
