@@ -130,23 +130,15 @@ const pageFn = (name) => new Function(`${fnSrc(PAGE, name, '  ')}\nreturn ${name
 // ---------------------------------------------------------------------------
 // item 8: the two spend-cap helpers are deleted (grep guard over src, bin, test, poc; poc/m0 keeps its own copy)
 // ---------------------------------------------------------------------------
-function filesUnder(dir, out = []) {
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    if (e.name === 'node_modules' || e.name === '.git') continue;
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) filesUnder(p, out); else if (/\.(js|mjs|html)$|fwdloop$/.test(e.name)) out.push(p);
-  }
-  return out;
-}
+/** the tracked source files of the four folders (a gitignored local copy is not the repo's: CI and a tracked-only copy never see it) */
+const trackedFiles = () => spawnSync('git', ['ls-files', 'src', 'bin', 'test', 'poc'], { cwd: ROOT, encoding: 'utf8' }).stdout.split('\n').filter((f) => /\.(js|mjs|html)$|^bin\/fwdloop$/.test(f));
 test('item 8: neither name is left in src/, bin/, test/ or poc/ (poc/m0 has its own copy and is not touched)', () => {
   const names = [['readSpend', 'Total'].join(''), ['assertUnder', 'GlobalCap'].join('')];
   const hits = [];
-  for (const d of ['src', 'bin', 'test', 'poc']) {
-    for (const f of filesUnder(path.join(ROOT, d))) {
-      if (f.includes(`${path.sep}poc${path.sep}m0${path.sep}`)) continue;
-      const text = readFileSync(f, 'utf8');
-      for (const n of names) if (text.includes(n)) hits.push(`${path.relative(ROOT, f)}: ${n}`);
-    }
+  for (const f of trackedFiles()) {
+    if (f.startsWith('poc/m0/')) continue;
+    const text = readFileSync(path.join(ROOT, f), 'utf8');
+    for (const n of names) if (text.includes(n)) hits.push(`${f}: ${n}`);
   }
   assert.deepEqual(hits, []);
 });
