@@ -704,7 +704,7 @@ rtest('item 8: a signature that does not match the job text or plan reads in pla
   const ra = verifyFlow({ proseText: `${read('prose.txt')}\nextra`, declarationText: read('declaration.json'), signature });
   assert.equal(ra.ok, false);
   says(ra.reds.join('\n'), 'The job text does not match what was signed.');
-  const rb = verifyFlow({ proseText: read('prose.txt'), declarationText: `${read('declaration.json')} `, signature });
+  const rb = verifyFlow({ proseText: read('prose.txt'), declarationText: JSON.stringify({ ...JSON.parse(read('declaration.json')), tampered: true }), signature });
   assert.equal(rb.ok, false);
   says(rb.reds.join('\n'), 'The job\'s plan does not match what was signed.');
   lacks(`${ra.reds.join('\n')}${rb.reds.join('\n')}`, 'signed hash');
