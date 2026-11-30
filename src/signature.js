@@ -8,6 +8,7 @@
 // human-signing step, later) passes signedAt and the file contents.
 
 import { sha256Hex } from './sha256.js';
+import { deepFreeze } from './deepfreeze.js';
 import {
   JOB_TEXT_CHANGED, JOB_PLAN_CHANGED, JOB_PLAN_NOT_JSON, SIGNATURE_NO_SIGNER, SIGNATURE_NO_TIME, SIGNATURE_NOT_OBJECT, signatureVersionText, signatureKindText, SIGNATURE_NO_FILES,
   signatureNotListedText, signatureDamagedFileText, signatureExtraFilesText, SIGNATURE_DAMAGED_OVERALL, SIGNATURE_CHANGED,
@@ -241,12 +242,4 @@ export function verifyFlow({ proseText, declarationText, signature }) {
 
   if (reds.length > 0) return deepFreeze({ ok: false, reds });
   return deepFreeze({ ok: true });
-}
-
-function deepFreeze(value) {
-  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const key of Object.keys(value)) deepFreeze(value[key]);
-  }
-  return value;
 }

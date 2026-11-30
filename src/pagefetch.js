@@ -55,6 +55,19 @@ export function pageAddressRefusal(role, signed) {
 }
 
 /**
+ * M21 am11 item 1d: the ONE check of a run's input rows against the signed page addresses: one refusal (`{field: 'inputs.<n>', say}`) for each row whose input is a signed web page and whose address is another one.
+ * @param {Array<{role: string, path: string}>} rows @param {Record<string, string>} pages `pageAddressesOf`'s signed addresses @returns {Array<{field: string, say: string}>}
+ */
+export function pageAddressRefusals(rows, pages) {
+  /** @type {Array<{field: string, say: string}>} */
+  const out = [];
+  rows.forEach((r, n) => {
+    if (Object.hasOwn(pages, r.role) && r.path !== pages[r.role]) out.push({ field: `inputs.${n}`, say: pageAddressRefusal(r.role, pages[r.role]) });
+  });
+  return out;
+}
+
+/**
  * How much of a fetched page is the page's own content: the snapshot's header lines (url, size note, hint) and every part of the tree
  * under a banner / navigation / contentinfo landmark are taken out, the page reader's bracketed tags are removed, and what is left is
  * counted. Generic - no site names, only the ARIA landmark roles. Text that is not a snapshot tree (a plain file) has no landmark, so it

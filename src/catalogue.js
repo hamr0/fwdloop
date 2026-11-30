@@ -36,6 +36,7 @@
 // file too).
 
 import { isRec } from './isrec.js';
+import { deepFreeze } from './deepfreeze.js';
 import { readFileSync } from 'node:fs';
 
 /** @typedef {import('./types.js').CatalogueEntry} CatalogueEntry */
@@ -335,12 +336,4 @@ export async function resolveEntry(entry) {
     return { resolved: false, reason: `${entry.package} has no exported function "${entry.symbol}" (verb/name "${label}")` };
   }
   return { resolved: true };
-}
-
-function deepFreeze(value) {
-  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const key of Object.keys(value)) deepFreeze(value[key]);
-  }
-  return value;
 }

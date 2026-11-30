@@ -1495,18 +1495,7 @@ export async function runFlow({
   // `state.json` so a resumed run inherits the floor instead of quietly
   // reporting complete.
   const spendComplete = { value: true };
-  const recordAudit = (row, modelOutput, unjudgedCount) => {
-    // M2 amendment 1 item 2: "audit row for the ask gains unjudgedCount" —
-    // only the ask's own rows pass a third argument; every other row is
-    // unaffected (the key is simply absent, never a stray 0/null).
-    const fullRow = unjudgedCount === undefined ? row : { ...row, unjudgedCount };
-    auditRows.push(fullRow);
-    appendAudit(runDir, fullRow);
-    if (row.spendComplete === false) spendComplete.value = false;
-    if (modelOutput !== undefined) {
-      attemptsLog.push(attemptEntry(row, modelOutput));
-    }
-  };
+  const recordAudit = makeRecordAudit({ runDir, auditRows, spendComplete, attemptsLog });
   const spent = { value: 0 };
   let acceptedThisRun = false;
   // M2 amendment 1 item 2: every hitl-class step NOT bound to a signed ask
@@ -2755,15 +2744,7 @@ export async function resumeRun({
     // F83: log.json has one writer and it replaces the file, so this leg starts from the tries the earlier legs wrote (the pause's write)
     const attemptsLog = Array.isArray(readLog(runDir)?.attempts) ? [...readLog(runDir).attempts] : [];
     const auditRows = [];
-    const recordAudit = (row, modelOutput, unjudgedCount) => {
-      const fullRow = unjudgedCount === undefined ? row : { ...row, unjudgedCount };
-      auditRows.push(fullRow);
-      appendAudit(runDir, fullRow);
-      if (row.spendComplete === false) spendComplete.value = false;
-      if (modelOutput !== undefined) {
-        attemptsLog.push(attemptEntry(row, modelOutput));
-      }
-    };
+    const recordAudit = makeRecordAudit({ runDir, auditRows, spendComplete, attemptsLog });
 
     const capUsd = arbiter.capUsd;
     const redoCap = arbiter.redoCap ?? DEFAULT_REDO_CAP;
@@ -3053,15 +3034,7 @@ export async function continueRun({
     // F83: log.json has one writer and it replaces the file, so this leg starts from the tries the earlier legs wrote (the pause's write)
     const attemptsLog = Array.isArray(readLog(runDir)?.attempts) ? [...readLog(runDir).attempts] : [];
     const auditRows = [];
-    const recordAudit = (row, modelOutput, unjudgedCount) => {
-      const fullRow = unjudgedCount === undefined ? row : { ...row, unjudgedCount };
-      auditRows.push(fullRow);
-      appendAudit(runDir, fullRow);
-      if (row.spendComplete === false) spendComplete.value = false;
-      if (modelOutput !== undefined) {
-        attemptsLog.push(attemptEntry(row, modelOutput));
-      }
-    };
+    const recordAudit = makeRecordAudit({ runDir, auditRows, spendComplete, attemptsLog });
     const runStartedAt = typeof halt.startedAt === 'number' ? halt.startedAt : startedAt;
 
     // Amendment 7 item 8: a Stop that cut the step short leaves its tries in the books; Resume re-enters it as a NEW try, numbered after them.
@@ -3220,6 +3193,27 @@ export async function stopParkedRun({
     releaseResumeLock(runDir, lockPath);
     try { closeSync(lockFd); } catch { /* already closed */ }
   }
+}
+
+/**
+ * M21 am11 item 1b: the ONE writer of a run's audit row (it was three identical copies in `runFlow`, `resumeRun` and `continueRun`). The returned function pushes the row on the
+ * run's own list, appends it to audit.jsonl, lowers `spendComplete.value` for a floor row and keeps the try's model output; each of the three runs keeps its own lists.
+ * M2 amendment 1 item 2: only the ask's own rows pass a third argument (`unjudgedCount`); every other row is unaffected (the key is absent, never a stray 0/null).
+ * @param {{runDir: string, auditRows: any[], spendComplete: {value: boolean}, attemptsLog: any[]}} lists
+ * @returns {(row: any, modelOutput?: any, unjudgedCount?: number) => void}
+ */
+function makeRecordAudit({
+  runDir, auditRows, spendComplete, attemptsLog,
+}) {
+  return (row, modelOutput, unjudgedCount) => {
+    const fullRow = unjudgedCount === undefined ? row : { ...row, unjudgedCount };
+    auditRows.push(fullRow);
+    appendAudit(runDir, fullRow);
+    if (row.spendComplete === false) spendComplete.value = false;
+    if (modelOutput !== undefined) {
+      attemptsLog.push(attemptEntry(row, modelOutput));
+    }
+  };
 }
 
 /** hamr's ask 2026-11-03: the round-1 text of a try a later round saved. Held beside the audit row (rows stay small), read by `attemptEntry` only. */

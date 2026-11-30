@@ -35,11 +35,12 @@ import {
   runPlanNoCopyText, runPlanKeptRedText, SIGNED_BEFORE_COPIES, SIGNATURE_ITSELF_CHANGED,
 } from './refusalwords.js';
 import { stripTrigger } from './trigger-line.js';
+import { loadCatalogue } from './catalogue.js';
 import { isInside, readFileInside } from './inside.js';
 import { writeFileAtomic } from './writeatomic.js';
 import { runNumberOf } from './runid.js';
 import {
-  JOB_PART, jobFileText, FLOW_NAME_NOT_TEXT, FLOW_NAME_EMPTY, flowNameLengthText, flowNameStartText, flowNameCharText, JOB_PLAN_NOT_JSON, flowNotCheckedText, flowExistsText, folderNotCreatedText,
+  toolsListUnreadableText, JOB_PART, jobFileText, FLOW_NAME_NOT_TEXT, FLOW_NAME_EMPTY, flowNameLengthText, flowNameStartText, flowNameCharText, JOB_PLAN_NOT_JSON, flowNotCheckedText, flowExistsText, folderNotCreatedText,
   jobFileNotWrittenText, noSignedToReplaceText, notPlainFolderText, noReadableSignatureText, signedAgainText, notPutBackText, filesNotPreparedText, jobNotReplacedText, replacedNotVerifyText,
   noWorkflowForPlanText, planNotWrittenOutText, runPlanNotWrittenText, runPlanNotVerifyText, folderMissingText, folderLinkText, notFolderText, folderNotReadableText,
   RUN_ID_NOT_TEXT, RUN_ID_EMPTY, runIdLengthText, runIdStartText, runIdCharText, runIdDotsText, runIdOutsideText, folderNotFoundText, runsFolderLinkText, runIdLinkText,
@@ -930,6 +931,21 @@ export const RUN_PLAN_MARKER = 'plan.json';
 /** M6 am9: does this run execute its own kept plan? The ONE test (no marker = the flow folder's plan, as every run before am9). @param {string} runDir */
 export function runOwnsPlan(runDir) {
   return existsSync(path.join(runDir, RUN_PLAN_MARKER));
+}
+
+/** M21 am11 item 1d: the ONE "real path of the flows folder a panel door serves", or null when it is not there. @param {string} root @returns {string|null} */
+export function realRootOrNull(root) {
+  try { return realpathSync(root); } catch { return null; }
+}
+
+/**
+ * M21 am11 item 1d: the ONE "read one flow the way the CLI will" for the panel's doors (`readFlow`, signature verified), with the tool list loaded here; a tool list that cannot be read is a red.
+ * @param {string} realRoot @param {string} name @returns {ReadFlowResult}
+ */
+export function readSignedFlow(realRoot, name) {
+  const cat = loadCatalogue();
+  if (!cat.ok) return { ok: /** @type {false} */ (false), reds: [toolsListUnreadableText(cat.reds.join('; '))] };
+  return readFlow({ root: realRoot, name, catalogue: cat.primitives });
 }
 
 /**

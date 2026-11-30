@@ -38,6 +38,7 @@
 
 import { wordCount } from './wordcount.js';
 import { isRec } from './isrec.js';
+import { deepFreeze } from './deepfreeze.js';
 import { WATCHABLE } from './ticket-shape.js';
 import { buildSoftgreenRubric, isCellsPath } from './closers.js';
 import { factPartReds } from './citedcheck.js';
@@ -1259,12 +1260,4 @@ export function validateDeclaration(declaration, context = {}) {
     if (st.emits !== null) classes[st.emits] = st.effectiveClass;
   });
   return deepFreeze({ ok: true, classes });
-}
-
-function deepFreeze(value) {
-  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const key of Object.keys(value)) deepFreeze(value[key]);
-  }
-  return value;
 }

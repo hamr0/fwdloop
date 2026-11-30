@@ -10,7 +10,7 @@
 //             check is what refuses).
 //   run(body) { flow, inputs: [{role, path}], runId } -> the SAME $0 input checks as the card (`checkInputRows`), the role set
 //             must equal the flow's declared roles exactly, the run id the CLI's own check and no such run yet — then `start`.
-import { lstatSync, realpathSync } from 'node:fs';
+import { lstatSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { scrub } from '../draftfiles.js';
@@ -21,11 +21,11 @@ import { endRow, readHistory, isGoodEnding } from '../books.js';
 import { canFlowRun, willNotRunSay } from '../canrun.js';
 import { loadCatalogue } from '../catalogue.js';
 import {
-  toolsListUnreadableText, TAIL, TOOLS_UNREADABLE, SHOWN_CARD_CHANGED, FLOWS_FOLDER_MISSING, notSignedFlowText, inputNeededText, inputNotTakenText,
+  TAIL, TOOLS_UNREADABLE, SHOWN_CARD_CHANGED, FLOWS_FOLDER_MISSING, notSignedFlowText, inputNeededText, inputNotTakenText,
 } from '../refusalwords.js';
 import { ConfigError, readConfig } from '../config.js';
 import {
-  changeSentence, checkFlowName, listFlowNames, listRunIds, nextRunId, planForReuse, readFlow, resolveRunDir, suggestFlowName,
+  changeSentence, checkFlowName, listFlowNames, listRunIds, nextRunId, planForReuse, readFlow, readSignedFlow, realRootOrNull, resolveRunDir, suggestFlowName,
 } from '../flow.js';
 import { readRunId } from '../runid.js';
 import { jobKeyOfCard, jobKeyOfSigned } from '../jobkey.js';
@@ -41,7 +41,7 @@ import { checkValues } from './authorvalues.js';
 import { getRunControls, getRunGlyph } from './data.js';
 import { SCHEDULE_BUSY_SAY } from '../summary-words.js';
 import { providerKeys } from './spawn.js';
-import { pageAddressesOf, pageAddressRefusal } from '../pagefetch.js';
+import { pageAddressesOf, pageAddressRefusals } from '../pagefetch.js';
 import { readModelRecord, writeModelRecord } from '../flowmodel.js';
 import { readRunInputs, RUN_FILE } from '../runfile.js';
 import { plainReds } from '../plain-checks.js';
@@ -164,18 +164,6 @@ export function createFlowsDoor(opts) {
     };
   }
 
-  /** The real path of the flows folder this panel serves, or null when it is not there — the one place `root` is resolved. */
-  function realRootOrNull() {
-    try { return realpathSync(root); } catch { return null; }
-  }
-
-  /** Read one flow the way the CLI will (`readFlow`: signature verified). @param {string} realRoot @param {string} name */
-  function readSigned(realRoot, name) {
-    const cat = loadCatalogue();
-    if (!cat.ok) return { ok: /** @type {false} */ (false), reds: [toolsListUnreadableText(cat.reds.join('; '))] };
-    return readFlow({ root: realRoot, name, catalogue: cat.primitives });
-  }
-
   /**
    * Every $0 check of a run start, shared by `runPrepare` (the first click) and `run`. `{ok:false, reply}` or the facts a start needs.
    * Amendment 5 items 2-4: the open boxes are Inputs, Destination, Cap $ and each ask's wait; anything else in the body is refused by name.
@@ -184,12 +172,12 @@ export function createFlowsDoor(opts) {
   function inspect(body, loaded) {
     const keys = providerKeys(loaded);
     const reply = (status, b) => ({ ok: /** @type {false} */ (false), reply: { status, body: { ok: false, ...b } } });
-    const realRoot = realRootOrNull();
+    const realRoot = realRootOrNull(root);
     if (realRoot === null) return reply(400, { refused: 'root', say: FLOWS_FOLDER_MISSING });
     const flow = typeof body?.flow === 'string' ? body.flow : '';
     const named = checkFlowName(flow);
     if (!named.ok) return reply(400, { refused: 'flow', refusals: [{ field: 'flow', say: named.red }] });
-    const read0 = readSigned(realRoot, flow);
+    const read0 = readSignedFlow(realRoot, flow);
     if (!read0.ok) {
     return reply(400, { refused: 'flow', refusals: [{ field: 'flow', say: `${notSignedFlowText(flow, 'it will not run')}${changeSentence((read0.changed ?? []).map((r) => scrub(String(r), keys)))}` }], reds: plainReds(read0.reds).map((r) => scrub(String(r), keys)) });
     }
@@ -233,9 +221,7 @@ export function createFlowsDoor(opts) {
     const pages = pageAddressesOf(read.arbiter);
     const rows = runInputRows(body?.inputs).map((r) => (Object.hasOwn(pages, r.role) && r.path === '' ? { ...r, path: pages[r.role] } : r));
     refusals.push(...checkInputRows(rows));
-    rows.forEach((r, n) => {
-    if (Object.hasOwn(pages, r.role) && r.path !== pages[r.role]) refusals.push({ field: `inputs.${n}`, say: pageAddressRefusal(r.role, pages[r.role]) });
-    });
+    refusals.push(...pageAddressRefusals(rows, pages));
     const declared = (read.arbiter.sources ?? []).map((s) => s.role);
     for (const role of declared) {
     if (!Object.hasOwn(pages, role) && !rows.some((r) => r.role === role)) refusals.push({ field: 'inputs', say: inputNeededText(role) });
@@ -318,13 +304,13 @@ export function createFlowsDoor(opts) {
   return {
     /** M6 amendments 1 and 3: the sentence that says why this flow cannot be edited now, or null (the sign route's check). @param {string} name */
     editBlock(name) {
-      const realRoot = realRootOrNull();
+      const realRoot = realRootOrNull(root);
       return realRoot === null ? null : editBlockOf(realRoot, name);
     },
 
     /** M9 am8 item 1: the sentence that says why the SCHEDULE cannot start a run now (one is starting or still working; a run waiting at its ask does not count), or null. @param {string} name */
     scheduleBusy(name) {
-      const realRoot = realRootOrNull();
+      const realRoot = realRootOrNull(root);
       return realRoot === null ? null : scheduleBusyOf(realRoot, name);
     },
 
@@ -334,7 +320,7 @@ export function createFlowsDoor(opts) {
      * @param {string} flow @param {unknown} runId
      */
     runIsRed(flow, runId) {
-      const realRoot = realRootOrNull();
+      const realRoot = realRootOrNull(root);
       if (realRoot === null || !checkFlowName(flow).ok || typeof runId !== 'string' || runId === '') return false;
       const cat = loadCatalogue();
       if (!cat.ok) return false;
@@ -349,9 +335,9 @@ export function createFlowsDoor(opts) {
      * @param {string} name
      */
     signedJobKey(name) {
-      const realRoot = realRootOrNull();
+      const realRoot = realRootOrNull(root);
       if (realRoot === null || !checkFlowName(name).ok) return null;
-      const read = readSigned(realRoot, name);
+      const read = readSignedFlow(realRoot, name);
       return read.ok ? jobKeyOfSigned(read) : null;
     },
 
@@ -365,9 +351,9 @@ export function createFlowsDoor(opts) {
     reuseCheck(body) {
       // M13 am4 item 1: `flowType` and `mcp` are job fields like the lines; read here, never reach the run door. An absent field = unchanged; plain has no server.
       const { job, fromRun, flowType, mcp, ...rest } = body && typeof body === 'object' ? body : /** @type {any} */ ({});
-      const realRoot = realRootOrNull();
+      const realRoot = realRootOrNull(root);
       if (realRoot !== null && typeof job === 'string' && typeof rest.flow === 'string' && checkFlowName(rest.flow).ok) {
-        const read = readSigned(realRoot, rest.flow);
+        const read = readSignedFlow(realRoot, rest.flow);
         const signedType = read.ok ? flowTypeOf(read.declaration) : 'plain';
         const typeChanged = typeof flowType === 'string' && flowType !== signedType;
         const mcpChanged = typeof mcp === 'string' && (flowType ?? signedType) !== 'plain' && mcp !== (read.ok ? read.declaration?.mcp?.server ?? '' : '');
@@ -384,18 +370,18 @@ export function createFlowsDoor(opts) {
 
     /** M9: the source paths the newest run of this job used, role -> path (blank = none), for a start a trigger fires. @param {string} name @param {string[]} roles */
     lastSourcesOf(name, roles) {
-      const realRoot = realRootOrNull();
+      const realRoot = realRootOrNull(root);
       return realRoot === null ? { runId: null, sources: Object.fromEntries(roles.map((r) => [r, ''])) } : lastSources(join(realRoot, name), roles);
     },
 
     /** `GET /api/author/flows`. */
     flows() {
-      const realRoot = realRootOrNull();
+      const realRoot = realRootOrNull(root);
       if (realRoot === null) return { status: 200, body: { ok: true, flows: [] } };
       const left = leftThisMonth();
       const flows = [];
       for (const name of listFlowNames(realRoot)) {
-        const read = readSigned(realRoot, name);
+        const read = readSignedFlow(realRoot, name);
         if (!canFlowRun(read).ok) continue;   // a refused flow (unreadable, unwired verb, unbuildable check) is never listed
         const entry = entryFor(realRoot, name, read, left);
         if (entry.runs.length === 0) continue;   // amendment 7 item 7: only a flow with a passed run is listed
@@ -412,7 +398,7 @@ export function createFlowsDoor(opts) {
      */
     runAgain(flow, runId) {
       const no = (status, say, extra = {}) => ({ status, body: { ok: false, refused: 'run-again', say, ...extra } });
-      const realRoot = realRootOrNull();
+      const realRoot = realRootOrNull(root);
       if (realRoot === null) return no(400, FLOWS_FOLDER_MISSING);
       // a missing query value is refused by name, never passed on as null
       if (typeof flow !== 'string' || flow === '') return no(400, 'Say which flow to run again.');
@@ -422,7 +408,7 @@ export function createFlowsDoor(opts) {
       const rr = resolveRunDir(join(realRoot, flow), runId);
       if (!rr.ok) return no(400, `${rr.red}.`);
       if (!listRunIds(join(realRoot, flow)).includes(runId)) return no(404, `"${flow}" has no run "${runId}".`);
-      const readRaw = readSigned(realRoot, flow);
+      const readRaw = readSignedFlow(realRoot, flow);
       const can = canFlowRun(readRaw);
       if (!can.ok) {
         const red = scrub(String(can.red), providerKeys(loadEnv()));

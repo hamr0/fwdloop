@@ -18,6 +18,7 @@
 
 import { parseTrigger, isTriggerLine } from './trigger-line.js';
 import { isWholeWebUrl } from './weburl.js';
+import { deepFreeze } from './deepfreeze.js';
 import { askWaitMissingText, askMarkBadText, askOldFormText, jobTextRedText, JOB_NO_CAP_HEADING, JOB_NO_CAP, triggerInputUnknownText } from './refusalwords.js';
 
 /** @typedef {import('./types.js').SignedTextResult} SignedTextResult */
@@ -456,12 +457,4 @@ function parseArbiter(arbiterRawLines, lineNumbers, reds, asks) {
     roundBudgetMs: roundBudgetMs ?? DEFAULT_ROUND_BUDGET_MS,
     trigger,
   };
-}
-
-function deepFreeze(value) {
-  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const key of Object.keys(value)) deepFreeze(value[key]);
-  }
-  return value;
 }

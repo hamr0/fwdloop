@@ -701,7 +701,8 @@ test('item 1b: runFlow, resumeRun and continueRun each write the audit rows they
 test('item 1c: planRunDir is one function in bin/fwdloop', () => {
   const text = src('bin/fwdloop');
   assert.equal(count(text, 'const planRunDir = (id) =>'), 0);
-  assert.equal(count(text, 'function planRunDir('), 1);
+  assert.equal(count(text, 'function planRunDirOf('), 1);
+  assert.equal(count(text, 'planRunDir('), 0);
 });
 
 test('item 1d: readSigned, realRootOrNull and the page-address check are one owner each (flow.js, pagefetch.js), no copy in the two panel doors', () => {

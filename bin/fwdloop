@@ -150,6 +150,13 @@ function rerunDirs(result, flowDir) {
   return dirs;
 }
 
+/** M21 am11 item 1c: the ONE "the run folder a run that keeps its own plan reads it from" (am9): the folder of the run named `id` under the flow, or null for no name or a name that is not a run. @param {string} root @param {string} flowName @param {unknown} id @returns {string|null} */
+function planRunDirOf(root, flowName, id) {
+  if (typeof id !== 'string') return null;
+  const c = resolveRunDir(join(root, flowName), id);
+  return c.ok ? c.runDir : null;
+}
+
 function fail(message) {
   process.stderr.write(`fwdloop: ${message}\n`);
   process.exit(1);
@@ -349,8 +356,7 @@ async function cmdRun(rest) {
   if (!loaded.ok) fail(toolsListUnreadableText(loaded.reds.join('; ')));
   const catalogue = loaded.primitives;
 
-  const planRunDir = (id) => { if (typeof id !== 'string') return null; const c = resolveRunDir(join(root, flowName), id); return c.ok ? c.runDir : null; }; // am9: a run that keeps its own plan reads it
-  const read = readPlan({ root, name: flowName, catalogue, runDir: planRunDir(values['run-id']) });
+  const read = readPlan({ root, name: flowName, catalogue, runDir: planRunDirOf(root, flowName, values['run-id']) });
   if (!read.ok) fail(`flow "${flowName}": ${joinReds(plainReds(read.reds))}`);
   const { declaration } = read;
 
@@ -678,8 +684,7 @@ async function cmdResume(rest) {
   if (!loaded.ok) fail(toolsListUnreadableText(loaded.reds.join('; ')));
   const catalogue = loaded.primitives;
 
-  const planRunDir = (id) => { if (typeof id !== 'string') return null; const c = resolveRunDir(join(root, flowName), id); return c.ok ? c.runDir : null; }; // am9: a run that keeps its own plan reads it
-  const read = planRunDir(runId) === null ? readPlan({ root, name: flowName, catalogue, runDir: null }) : readRunPlan({ root, name: flowName, catalogue, runDir: /** @type {string} */ (planRunDir(runId)) }); // M9 am12: the run's own saved job (a bad runId is refused by name just below)
+  const read = planRunDirOf(root, flowName, runId) === null ? readPlan({ root, name: flowName, catalogue, runDir: null }) : readRunPlan({ root, name: flowName, catalogue, runDir: /** @type {string} */ (planRunDirOf(root, flowName, runId)) }); // M9 am12: the run's own saved job (a bad runId is refused by name just below)
   if (!read.ok) fail(`flow "${flowName}": ${joinReds(plainReds(read.reds))}`);
   const { declaration } = read;
 
@@ -777,8 +782,7 @@ async function cmdContinue(rest) {
   if (!loaded.ok) fail(toolsListUnreadableText(loaded.reds.join('; ')));
   const catalogue = loaded.primitives;
 
-  const planRunDir = (id) => { if (typeof id !== 'string') return null; const c = resolveRunDir(join(root, flowName), id); return c.ok ? c.runDir : null; }; // am9: a run that keeps its own plan reads it
-  const read = planRunDir(runId) === null ? readPlan({ root, name: flowName, catalogue, runDir: null }) : readRunPlan({ root, name: flowName, catalogue, runDir: /** @type {string} */ (planRunDir(runId)) }); // M9 am12: the run's own saved job (a bad runId is refused by name just below)
+  const read = planRunDirOf(root, flowName, runId) === null ? readPlan({ root, name: flowName, catalogue, runDir: null }) : readRunPlan({ root, name: flowName, catalogue, runDir: /** @type {string} */ (planRunDirOf(root, flowName, runId)) }); // M9 am12: the run's own saved job (a bad runId is refused by name just below)
   if (!read.ok) fail(`flow "${flowName}": ${joinReds(plainReds(read.reds))}`);
   const { declaration } = read;
 
