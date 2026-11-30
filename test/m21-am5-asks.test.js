@@ -638,13 +638,15 @@ test('item 6: "Could not clear the late answer; nothing was reopened." is unchan
   assert.ok(said.includes('Could not clear the late answer; nothing was reopened.'), said);
 });
 
-test('item 6: the Run door ask-wait sentence and the draft-question answer door are unchanged', () => {
+test('item 6: the Run door ask-wait sentence and the draft-question answer door are unchanged', async () => {
   const r = checkValues({
     allowedKeys: ['capUsd', 'destination', 'askWaits'], body: { askWaits: { 4: 'abc' } }, base: { capUsd: 0.25, destination: null, askWaits: { 4: '30m' } }, realRoot: tmp('root'), capOnly: false, floorUsd: 0, monthlyClaim: () => null,
   });
   assert.equal(r.ok, false);
   assert.deepEqual(r.refusals.map((x) => x.say), [WAIT_SENTENCE]);
-  assert.match(readFileSync(path.join(HERE, '..', 'src', 'authoring.js'), 'utf8'), /Answer it in the panel \(fwdloop panel\), then sign the plan it drafts after your answers\. Nothing was signed\./);
+  const { OPEN_QUESTION_CLI } = await import('../src/refusalwords.js');
+  assert.equal(OPEN_QUESTION_CLI, 'A question the plan raised is still open. Answer it in the panel (fwdloop panel), then sign the plan it drafts after your answers. Nothing was signed.');
+  assert.match(readFileSync(path.join(HERE, '..', 'src', 'authoring.js'), 'utf8'), /OPEN_QUESTION_CLI/);
 });
 
 test('item 6: the signed stop before the write and the existing readdir are unchanged', async () => {
