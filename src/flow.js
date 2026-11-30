@@ -351,35 +351,29 @@ export function parseJsonObject(text) {
   try { const j = JSON.parse(text); return isRec(j) ? j : null; } catch { return null; }
 }
 
-function readTextFile(filePath, label, reds) {
-  const role = JOB_PART[/** @type {keyof typeof JOB_PART} */ (label)];
-  let stat;
-  try {
-    stat = lstatSync(filePath);
-  } catch {
-    reds.push(jobFileText(role, 'missing'));
-    return null;
-  }
-  if (stat.isSymbolicLink()) {
-    reds.push(jobFileText(role, 'link'));
-    return null;
-  }
-  if (!stat.isFile()) {
+/**
+ * M21 am11 item 15: the ONE reader of a job file (text, plan or signature), through the safe gateway `readFileInside` (a link, a file outside its folder through a linked folder in between,
+ * and a file that cannot be read are refused by the gateway's own job sentence). A file that is not a regular file is checked first (reading a folder or a pipe never starts); an empty text is a red here (the gateway does not check it).
+ * @param {string} baseDir the folder the read is fenced in @param {string} rel the file's path under it (`prose.txt`, `job/prose.txt`) @param {string[]} reds @returns {string|null}
+ */
+function readTextFile(baseDir, rel, reds) {
+  const role = JOB_PART[/** @type {keyof typeof JOB_PART} */ (path.basename(rel))];
+  let notFile = false;
+  try { const stat = lstatSync(path.join(baseDir, rel)); notFile = !stat.isSymbolicLink() && !stat.isFile(); } catch { /* not there: the gateway says missing */ }
+  if (notFile) {
     reds.push(jobFileText(role, 'not-file'));
     return null;
   }
-  let text;
-  try {
-    text = readFileSync(filePath, 'utf8');
-  } catch (err) {
-    reds.push(jobFileText(role, 'not-read', err.message));
+  const r = readFileInside(baseDir, rel, 'job');
+  if (!r.ok) {
+    reds.push(r.missing ? jobFileText(role, 'missing') : r.red);
     return null;
   }
-  if (text.length === 0) {
+  if (r.text.length === 0) {
     reds.push(jobFileText(role, 'empty'));
     return null;
   }
-  return text;
+  return r.text;
 }
 
 /**
@@ -808,9 +802,9 @@ function readFlowOnce({ root, name, catalogue }) {
   }
 
   const reds = [];
-  const proseText = readTextFile(path.join(dir, 'prose.txt'), 'prose.txt', reds);
-  const declarationText = readTextFile(path.join(dir, 'declaration.json'), 'declaration.json', reds);
-  const signatureText = readTextFile(path.join(dir, 'signature.json'), 'signature.json', reds);
+  const proseText = readTextFile(dir, 'prose.txt', reds);
+  const declarationText = readTextFile(dir, 'declaration.json', reds);
+  const signatureText = readTextFile(dir, 'signature.json', reds);
 
   let declarationJson;
   if (declarationText !== null) {
@@ -984,9 +978,9 @@ export function readRunJobCopy(runDir, catalogue) {
   const dir = path.join(runDir, RUN_JOB_DIR);
   if (!existsSync(dir)) return { present: false };
   const reds = [];
-  const proseText = readTextFile(path.join(dir, 'prose.txt'), 'prose.txt', reds);
-  const declarationText = readTextFile(path.join(dir, 'declaration.json'), 'declaration.json', reds);
-  const signatureText = readTextFile(path.join(dir, 'signature.json'), 'signature.json', reds);
+  const proseText = readTextFile(runDir, `${RUN_JOB_DIR}/prose.txt`, reds);
+  const declarationText = readTextFile(runDir, `${RUN_JOB_DIR}/declaration.json`, reds);
+  const signatureText = readTextFile(runDir, `${RUN_JOB_DIR}/signature.json`, reds);
   let declarationJson;
   let signatureJson;
   try { if (declarationText !== null) declarationJson = JSON.parse(declarationText); } catch { reds.push(JOB_PLAN_NOT_JSON); }
