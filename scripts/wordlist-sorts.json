@@ -661,16 +661,6 @@
    "batch": 3,
    "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
   },
-  "writeAskArchive: could not write {} — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
-  },
-  "resume: more than one accepted ask ({}, {}) for step output \"{}\" — refusing to guess which hash applies": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
-  },
   "{} is not valid JSON — {}": {
    "cat": "person",
    "batch": 3,
@@ -1258,21 +1248,6 @@
   }
  },
  "src/canrun.js": {
-  "preflight: step \"{}\" (line {}) grants verb \"{}\", which has no wired implementation": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "preflight: step \"{}\" (line {}) grants tool \"{}\", which the job does not list for server \"{}\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "preflight: MCP job (server \"{}\") has no step that calls one of its tools": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
   "and sign the job again": {
    "cat": "person",
    "batch": 3,
@@ -1358,11 +1333,6 @@
    "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
   },
   "the flow does not read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "This flow will not run:": {
    "cat": "person",
    "batch": 3,
    "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
@@ -2108,27 +2078,7 @@
   }
  },
  "src/cited-source.js": {
-  "input \"{}\": this run has no frozen inputs": {
-   "cat": "person",
-   "batch": 3,
-   "why": "cited input red: written as the run red/try error shown on Audit"
-  },
-  "input \"{}\": this run froze no input with that name": {
-   "cat": "person",
-   "batch": 3,
-   "why": "cited input red: written as the run red/try error shown on Audit"
-  },
   "input \"{}\": a quote can be checked against a web page, a text file or a .docx here, not \"{}\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "cited input red: written as the run red/try error shown on Audit"
-  },
-  "input \"{}\": the frozen copy is missing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "cited input red: written as the run red/try error shown on Audit"
-  },
-  "input \"{}\": the frozen copy changed since it was frozen": {
    "cat": "person",
    "batch": 3,
    "why": "cited input red: written as the run red/try error shown on Audit"
@@ -2789,51 +2739,6 @@
   }
  },
  "src/closers.js": {
-  "input \"{}\": the run gave the check no saved copy to read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "cited close: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "cited artifact must be an object shaped {results: [{quote, values}]}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "cited close stopped: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "cited close crashed: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "itemShape artifact must be an object shaped {results: [...]}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "itemShape close crashed: the {} check stopped ({}{})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "itemShape close crashed: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "softgreen artifact has key(s) {}{} besides \"text\"; the check reads \"text\" only, so put the whole answer in \"text\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
   "extra key(s): {}{}": {
    "cat": "person",
    "batch": 3,
@@ -2850,16 +2755,6 @@
    "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
   },
   "{} more section(s) are missing or out of order": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "text has no non-empty lines to check against linesPerInvoice": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "text has {} non-empty line(s), not a multiple of linesPerInvoice {}": {
    "cat": "person",
    "batch": 3,
    "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
@@ -2924,32 +2819,7 @@
    "batch": 3,
    "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
   },
-  "softgreen artifact must be an object shaped {text: string}, got {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "softgreen close crashed: the {} check stopped ({}{})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "softgreen close crashed: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
   "every number in the text is in a quote checked on line {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "numbers check: the answer must be shaped {text: string} so its numbers can be read, got {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "numbers check crashed: the quotes of line {} are not available to this run": {
    "cat": "person",
    "batch": 3,
    "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
@@ -2970,16 +2840,6 @@
    "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
   },
   "no text": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "closeByClass: a green step with no close.sheet or close.cited is the retired cell cite": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "closeByClass: unknown close class {}": {
    "cat": "person",
    "batch": 3,
    "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
@@ -4771,66 +4631,6 @@
    "batch": 4,
    "why": "flow/sign/replace red returned to the card or CLI sign refusal"
   },
-  "run: runId must be a string": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "run: runId must not be empty": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "run: runId is {} characters, must be 1..128": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "run: runId \"{}\" must start with a letter or digit, got \"{}\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "run: runId \"{}\" character {} (\"{}\") is not one of A-Z, a-z, 0-9, \".\", \"-\", \"_\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "run: runId \"{}\" must not contain \"..\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "run: runId \"{}\" resolves outside the runs directory — refused": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "run: could not resolve \"{}\" — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "run: \"{}\" is a symlink that resolves outside the flow directory ({}) — refused": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "run: runId \"{}\" is a symlink that resolves outside the runs directory ({}) — refused": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "run: could not claim a run name after {} tries": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "run: could not claim a run name — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
   "flow: {} is missing": {
    "cat": "person",
    "batch": 4,
@@ -5006,32 +4806,7 @@
    "batch": 4,
    "why": "flow/sign/replace red returned to the card or CLI sign refusal"
   },
-  "job copy: could not read {} ({})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "job copy: signature.json is not valid JSON": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "job copy: the flow does not match its signature ({})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
   "the job was replaced while this run was starting": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "job copy: this run already has its copy — never overwritten": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "job copy: could not write ({})": {
    "cat": "person",
    "batch": 3,
    "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
@@ -5197,35 +4972,6 @@
   "seen: {}": {
    "cat": "prompt",
    "why": "what the look at the inputs found, as told to the drafter model"
-  }
- },
- "src/inside.js": {
-  "\"{}\" is a symlink, refused": {
-   "cat": "person",
-   "batch": 3,
-   "why": "path check red returned as the run red and shown on the Run tab"
-  },
-  "could not resolve \"{}\" — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "path check red returned as the run red and shown on the Run tab"
-  },
-  "\"{}\" resolves outside its directory — refused": {
-   "cat": "person",
-   "batch": 3,
-   "why": "path check red returned as the run red and shown on the Run tab"
-  },
-  "could not read \"{}\" — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "path check red returned as the run red and shown on the Run tab"
-  }
- },
- "src/jsonl-append.js": {
-  "ledger row {} already written": {
-   "cat": "person",
-   "batch": 3,
-   "why": "unsure: ledger append guard thrown; callers catch and turn it into a red or crash text that reaches the Run tab"
   }
  },
  "src/keysfile.js": {
@@ -5759,11 +5505,6 @@
    "batch": 3,
    "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
   },
-  "truncated: cut off at the output limit with no tool call — {}, {}; {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
-  },
   "stopped by you": {
    "cat": "person",
    "batch": 3,
@@ -5801,54 +5542,9 @@
    "cat": "record",
    "why": "tool-call diary row (diary.jsonl: decision/rule), read by the Run tab as data"
   },
-  "truncated: {} tokens, no tool call": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
-  },
-  "the tool call's arguments were not valid JSON twice in a row ({}){}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
-  },
-  "twice in a row": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
-  },
-  "after the forced save and the fallback were tried": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
-  },
-  "a FINISHED round (stopReason={}) returned text instead of the tool {}. Text: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
-  },
-  "pricing-red: an unpriced round leaves this attempt's cost unknown": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
-  },
-  "exhausted rounds without a clean result": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
-  },
   "stash: {}": {
    "cat": "record",
    "why": "diary row path of a tool call"
-  },
-  "provider-red: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
-  },
-  "wall-halt: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
   }
  },
  "src/monthly.js": {
@@ -6144,11 +5840,6 @@
   }
  },
  "src/pagefetch.js": {
-  "the input \"{}\" is a web page signed as {}; a run cannot name a different address (a changed address is a changed job, a new workflow). Nothing started.": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
   "the page reader (barebrowse {}) is too old: a web page needs 0.30.0 or newer, which keeps the browser private, off the local network, closed when the run ends, and says whether the page loaded": {
    "cat": "person",
    "batch": 3,
@@ -6228,6 +5919,11 @@
    "cat": "person",
    "batch": 3,
    "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
+  },
+  "the input \"{}\" is a web page signed as {}; a run cannot name a different address (a changed address is a changed job, a new workflow). {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7)"
   }
  },
  "src/pagelook.js": {
@@ -9957,22 +9653,12 @@
    "batch": 3,
    "why": "resume failure reason shown on the Run tab"
   },
-  "spawn failed: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "resume failure reason shown on the Run tab"
-  },
   "the resume process (pid {}) had not taken over the answer within {} ms{}": {
    "cat": "person",
    "batch": 3,
    "why": "resume failure reason shown on the Run tab"
   },
   "the resume exited (code {}{}) without taking over the answer and printed nothing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "resume failure reason shown on the Run tab"
-  },
-  "the panel could not start the resume: {}": {
    "cat": "person",
    "batch": 3,
    "why": "resume failure reason shown on the Run tab"
@@ -9988,11 +9674,6 @@
    "cat": "person",
    "batch": 5,
    "why": "schedule status say shown on the page"
-  },
-  "ticket look: its result could not be saved: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ticket look failure shown on the Run tab"
   }
  },
  "src/panel/server.js": {
@@ -10261,11 +9942,6 @@
    "batch": 4,
    "why": "place rule validation red shown as draft refusal"
   },
-  "Reuse workflow and adjust the rules, or check the input. The run did not start. Nothing spent.": {
-   "cat": "person",
-   "batch": 3,
-   "why": "place rule run stop words shown on the run red/Run tab"
-  },
   "{}: not found ({})": {
    "cat": "person",
    "batch": 3,
@@ -10275,6 +9951,11 @@
    "cat": "person",
    "batch": 3,
    "why": "place rule run stop words shown on the run red/Run tab"
+  },
+  "Reuse workflow and adjust the rules, or check the input. The run did not start. {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7)"
   }
  },
  "src/planrebuild.js": {
@@ -10395,21 +10076,6 @@
    "cat": "person",
    "batch": 4,
    "why": "catalogue unreadable thrown at run/draft start and printed by CLI/panel"
-  },
-  "primitives: bareguard refused the step's file scope — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "primitive preflight red returned by resolvePrimitives and shown at the run door / CLI"
-  },
-  "primitives: verb \"{}\" is not in the catalogue": {
-   "cat": "person",
-   "batch": 3,
-   "why": "primitive preflight red returned by resolvePrimitives and shown at the run door / CLI"
-  },
-  "primitives: verb \"{}\" is in the catalogue but has no M2 implementation yet": {
-   "cat": "person",
-   "batch": 3,
-   "why": "primitive preflight red returned by resolvePrimitives and shown at the run door / CLI"
   },
   "readDocx: {}": {
    "cat": "prompt",
@@ -10891,28 +10557,6 @@
    "why": "subject of a shape gap sentence (plainShapeGap) shown as the try error on Audit"
   }
  },
- "src/runfile.js": {
-  "{} is not a JSON object": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run file read red shown on the Run tab and CLI"
-  },
-  "{} is not valid JSON — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run file read red shown on the Run tab and CLI"
-  },
-  "{} has no inputs": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run file read red shown on the Run tab and CLI"
-  },
-  "{}: inputs is not a list": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run file read red shown on the Run tab and CLI"
-  }
- },
  "src/runner.js": {
   "an unrecorded time": {
    "cat": "person",
@@ -10935,47 +10579,7 @@
    "cat": "dev",
    "why": "buildExecutorContext/findForbiddenInContext guard on the step context object; fires only on a code bug, never rendered"
   },
-  "step \"{}\" artifact has no boolean \"done\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
   "no blocker given": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "step \"{}\" reports done: false — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "happened: {} produced nothing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "happened: {} produced an empty string": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "happened: {} produced empty text": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "happened: {} produced no fields": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "happened: {} produced an empty object": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "preflight: run dir {} already holds {} from an earlier run — use a new runId": {
    "cat": "person",
    "batch": 3,
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
@@ -10985,39 +10589,9 @@
    "batch": 3,
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
-  "freeze: input \"{}\" is unreadable at {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "freeze: input \"{}\" cannot be read as a table (a row with more or fewer cells than the header, or a repeated column name); fix the sheet": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "destination: send target \"{}\" is not a \"file:<path>\" target": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "destination: send target \"{}\" resolves outside the repo ({})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "destination: send target \"{}\" is a symlink that resolves outside the repo ({})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
   "not a directory": {
    "cat": "dev",
    "why": "throw caught by the next catch and swallowed; the red below it is what shows"
-  },
-  "destination: send target \"{}\" is not an existing folder ({})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
   "the run's own folder (its records and inputs)": {
    "cat": "person",
@@ -11025,11 +10599,6 @@
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
   "the fwdloop config folder": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "destination: send target \"{}\" is the flow root ({}) — refused": {
    "cat": "person",
    "batch": 3,
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
@@ -11045,36 +10614,6 @@
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
   "the panel starts folder": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "destination: send target \"{}\" is {} ({}) — refused": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "destination: send target directory \"{}\" is not writable ({})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "writeArtifact: artifact \"{}\" already exists in this run ({}) — refused": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "artifact \"{}\" is not valid JSON — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "the frozen copy is missing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "the frozen copy changed since it was frozen": {
    "cat": "person",
    "batch": 3,
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
@@ -11114,37 +10653,7 @@
    "batch": 3,
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
-  "model step failed with no artifact": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "pricing-red: step \"{}\" attempt {} returned no cost (never \"?? 0\")": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
   "attempt-fallback: step \"{}\" — exhausted attempts": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "{} is not in ~/.mcp.json": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "{} did not start: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "{} does not offer {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "{} has no gate in this run's tools (the run's primitives were not built with the job's mcp)": {
    "cat": "person",
    "batch": 3,
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
@@ -11158,47 +10667,12 @@
    "batch": 3,
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
-  "a redo/rerun needs a reason": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
   "redo cap {} reached at step \"{}\" after {} redos": {
    "cat": "person",
    "batch": 3,
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
   "stopped by you before step {} (\"{}\")": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "send: no arbiter slot bound to line {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "send: step \"{}\" has no step before it to write out": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "send: artifact \"{}\" is missing for step \"{}\" — refusing to send": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "send: artifact \"{}\" for step \"{}\" — {} — refusing to send": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "ask: prior artifact \"{}\" is missing for step \"{}\" — refusing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "ask: prior artifact \"{}\" for step \"{}\" — {}": {
    "cat": "person",
    "batch": 3,
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
@@ -11260,34 +10734,9 @@
    "cat": "dev",
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
-  "resume: artifact \"{}\" missing for run \"{}\" — cannot resume": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "resume: artifact \"{}\" for run \"{}\" — {} — ": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "refusing rather than treating a refused read as \"not done\" and re-running it": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
   "run \"{}\" state.json field \"spent\" is not a finite number (got {}) — unknown cost is never rendered as 0; refusing further spend": {
    "cat": "dev",
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
-  },
-  "resume: run \"{}\" state.json field \"spent\" is negative ({}) — ": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "an impossible cost is never trusted by the cap; refusing further spend": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
   "run \"{}\" state.json field \"spent\" (${}) is less than its own audit.jsonl sum (${}) — ": {
    "cat": "dev",
@@ -11296,16 +10745,6 @@
   "the books are the source of truth for money already spent; refusing rather than trusting state.json's lower figure": {
    "cat": "dev",
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
-  },
-  "resume: run \"{}\" state.json field \"expiresAt\" (\"{}\") is not a parseable date — ": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "refusing rather than treating it as not-expired": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
   "no answer yet for run \"{}\"": {
    "cat": "dev",
@@ -11335,16 +10774,6 @@
    "cat": "dev",
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
-  "resume: rerun answer for run \"{}\" carries a blank reason": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "resume: rerun target run \"{}\" already exists for run \"{}\" — refused": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
   "unrecognised decision \"{}\" for run \"{}\"": {
    "cat": "dev",
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
@@ -11354,49 +10783,9 @@
    "batch": 3,
    "why": "ask question text stored in ask.json and shown on the Asks tab"
   },
-  "run \"{}\" was not stopped or cap-halted by this version (no halt record) — there is nothing to continue; start a new run": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "run \"{}\" was halted against flow \"{}/{}\", not the requested \"{}/{}\" — refusing rather than reading a different flow than asked": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "run \"{}\" halt.json field \"stepIndex\" is not a step number": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "flow re-read failed for run \"{}\": {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "signature mismatch for run \"{}\" — its saved copy of the job is not the job it was halted under": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
   "frozen input \"{}\" changed while halted for run \"{}\"": {
    "cat": "dev",
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
-  },
-  "run \"{}\" halt.json names step {}, past this flow's {} steps": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "artifact \"{}\" missing for run \"{}\" — cannot continue": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "artifact \"{}\" for run \"{}\" — {} — refusing rather than treating a refused read as \"not done\" and re-running it": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
   "could not set the ask aside ({}: {})": {
    "cat": "dev",
@@ -11427,46 +10816,6 @@
    "batch": 3,
    "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
   },
-  "provider-red: step \"{}\" attempt {}: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
-  },
-  "attempt-fallback: step \"{}\" — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
-  },
-  "struck-out: step \"{}\" — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
-  },
-  "attempt-fallback: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
-  },
-  "struck-out: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
-  },
-  "close-casualty: step \"{}\" — {} ({})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
-  },
-  "redo: step \"{}\" {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
-  },
-  "send: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
-  },
   "resume: run \"{}\" — {}": {
    "cat": "person",
    "batch": 3,
@@ -11486,58 +10835,22 @@
    "cat": "person",
    "batch": 3,
    "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
+  },
+  "run \"{}\" was halted against flow \"{}/{}\", not the requested \"{}/{}\"": {
+   "cat": "dev",
+   "why": "`detail` of the refused result (src/runner.js:2970): the two root paths, never printed (M21 am7 item 6)"
   }
  },
  "src/runvalues.js": {
-  "signed values: the hash does not match the values — nothing written": {
+  "not valid JSON — {}": {
    "cat": "person",
    "batch": 3,
-   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7)"
   },
-  "signed values: version {} of this run already exists — never overwritten": {
+  "not in the form of a signed values record": {
    "cat": "person",
    "batch": 3,
-   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
-  },
-  "signed values: could not write {} ({})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
-  },
-  "signed values: {} — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
-  },
-  "signed values: {} is not valid JSON — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
-  },
-  "signed values: {} does not have the shape of a signed values record": {
-   "cat": "person",
-   "batch": 3,
-   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
-  },
-  "signed values: {} does not match its own hash — it was changed after it was signed": {
-   "cat": "person",
-   "batch": 3,
-   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
-  },
-  "signed values: {} was signed for another flow or another signature of this flow — refusing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
-  },
-  "signed values: the destination does not fit this flow (it has no single send folder to change) — refusing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
-  },
-  "signed values: the ask waits do not name this flow's asks — refusing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "signed-values red at run start/resume: shown on the Run tab and CLI"
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7)"
   }
  },
  "src/schedule-choices.js": {
@@ -11623,16 +10936,6 @@
    "cat": "dev",
    "why": "install/packaging guard at send tool build"
   },
-  "send: no content to send (artifact missing or its read was refused) — refused": {
-   "cat": "person",
-   "batch": 3,
-   "why": "send red/detail: audit row shown on Audit and run red"
-  },
-  "send: content is not an artifact object (got {}) — refused": {
-   "cat": "person",
-   "batch": 3,
-   "why": "send red/detail: audit row shown on Audit and run red"
-  },
   "send: no accepted-artifact hash was recorded for this accept": {
    "cat": "dev",
    "why": "`detail` beside `red` (an owner constant); no site reads a send result .detail (grep .detail: none in bin or panel)"
@@ -11640,21 +10943,6 @@
   "send: the artifact changed after it was accepted (accepted sha256 {}, about to send {})": {
    "cat": "dev",
    "why": "`detail` beside `red` (an owner constant); no site reads a send result .detail (grep .detail: none in bin or panel)"
-  },
-  "send: no report body was given for this send — refused (nothing shipped)": {
-   "cat": "person",
-   "batch": 3,
-   "why": "send red/detail: audit row shown on Audit and run red"
-  },
-  "send: every same-day name for \"{}\" is taken (up to -{}) — never overwritten (nothing shipped)": {
-   "cat": "person",
-   "batch": 3,
-   "why": "send red/detail: audit row shown on Audit and run red"
-  },
-  "send: \"{}\" wrote 0 bytes": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
   }
  },
  "src/setup.js": {
@@ -12827,47 +12115,7 @@
   }
  },
  "src/sheetrun.js": {
-  "this run has no frozen inputs": {
-   "cat": "person",
-   "batch": 3,
-   "why": "sheet close red: audit try error shown on Audit and run red"
-  },
-  "input \"{}\": this run froze no input with that name": {
-   "cat": "person",
-   "batch": 3,
-   "why": "sheet close red: audit try error shown on Audit and run red"
-  },
-  "input \"{}\": this run recorded no table fingerprint for it at its start": {
-   "cat": "person",
-   "batch": 3,
-   "why": "sheet close red: audit try error shown on Audit and run red"
-  },
-  "input \"{}\": the frozen copy is missing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "sheet close red: audit try error shown on Audit and run red"
-  },
-  "the run gave the check no saved sheet to read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "sheet close red: audit try error shown on Audit and run red"
-  },
-  "sheet close: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "sheet close red: audit try error shown on Audit and run red"
-  },
   "a sheet step must answer with an object, one field per check named in its job": {
-   "cat": "person",
-   "batch": 3,
-   "why": "sheet close red: audit try error shown on Audit and run red"
-  },
-  "sheet close stopped: input {} - the saved sheet no longer gives the table this run recorded at its start": {
-   "cat": "person",
-   "batch": 3,
-   "why": "sheet close red: audit try error shown on Audit and run red"
-  },
-  "sheet close stopped: the {} check stopped ({}{})": {
    "cat": "person",
    "batch": 3,
    "why": "sheet close red: audit try error shown on Audit and run red"
@@ -12878,11 +12126,6 @@
    "why": "sheet close red: audit try error shown on Audit and run red"
   },
   "a sheet check failed": {
-   "cat": "person",
-   "batch": 3,
-   "why": "sheet close red: audit try error shown on Audit and run red"
-  },
-  "sheet close crashed: {}": {
    "cat": "person",
    "batch": 3,
    "why": "sheet close red: audit try error shown on Audit and run red"
@@ -12985,16 +12228,6 @@
    "cat": "person",
    "batch": 4,
    "why": "signature validation red returned to the sign door / CLI sign"
-  },
-  "signature: prose.txt does not match its signed hash (signed {}…, found {}…)": {
-   "cat": "person",
-   "batch": 3,
-   "why": "signature mismatch red at run start/verify, shown on the Run tab and CLI"
-  },
-  "signature: declaration.json does not match its signed hash (signed {}…, found {}…)": {
-   "cat": "person",
-   "batch": 3,
-   "why": "signature mismatch red at run start/verify, shown on the Run tab and CLI"
   },
   "signature: {}": {
    "cat": "person",
@@ -13425,11 +12658,6 @@
    "owner": "src/ticket-mcp.js",
    "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
   },
-  "{} does not offer issue_read": {
-   "cat": "person",
-   "owner": "src/ticket-mcp.js",
-   "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
-  },
   "{}: issue_read failed: {}": {
    "cat": "person",
    "owner": "src/ticket-mcp.js",
@@ -13617,27 +12845,7 @@
    "batch": 5,
    "why": "ticket change note shown on the tickets grid/Run tab"
   },
-  "{} is not in ~/.mcp.json": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
-  },
-  "{} did not start: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
-  },
-  "{} does not offer {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
-  },
   "no ticket list in the answer": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
-  },
-  "GitHub token unavailable — is pass locked?": {
    "cat": "person",
    "batch": 3,
    "why": "ticket look failure: written as the run/look red and shown on the Run tab"
@@ -13736,26 +12944,6 @@
   }
  },
  "src/whole-job.js": {
-  "ask: the report cannot read the saved sheet — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "report/ask red: audit/run red shown on the Run tab and Asks"
-  },
-  "{}the saved output \"{}\" of step \"{}\" is missing — refusing to show the whole job": {
-   "cat": "person",
-   "batch": 3,
-   "why": "report/ask red: audit/run red shown on the Run tab and Asks"
-  },
-  "{}the saved output \"{}\" of step \"{}\" — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "report/ask red: audit/run red shown on the Run tab and Asks"
-  },
-  "send: the accepted answer is not the whole-job text — refusing to write a report from it": {
-   "cat": "person",
-   "batch": 3,
-   "why": "report/ask red: audit/run red shown on the Run tab and Asks"
-  },
   "send: no reader for the run's saved outputs was given — refusing to write a report": {
    "cat": "person",
    "batch": 3,
