@@ -201,11 +201,11 @@ export const RESUME_REASON_UNKNOWN = 'reason unknown: the panel restarted, so it
  * @param {{savedAnswer: {askId:string, decision:string|null, answeredAt?:string|null, broken?: boolean}|null, attempt: any, ask?: any}} ctx
  * @returns {{state: 'starting'|'not-started'|'broken'|'took-over', askId: string|null, tries: number|null, maxTries: number|null, reason: string|null, label: string}|null}
  */
-export function deriveResumeState({ savedAnswer: savedOnDisk, attempt, ask = null }) {
+export function deriveResumeState({ savedAnswer: savedOnDisk, attempt, ask = null, now = Date.now }) {
   // An answer.json naming another ask than the open one is not this run's answer (answerAsk refuses to write one; a
   // hand-placed file can): the run reads as what it is, waiting at the open ask. Readers never move the file.
   const saved = savedOnDisk && ask && typeof ask.askId === 'string' && savedOnDisk.askId !== ask.askId ? null : savedOnDisk;
-  const pastDeadline = !!(ask && saved && ask.askId === saved.askId && askDeadlineState(ask.expiresAt, Date.now()) === 'past');
+  const pastDeadline = !!(ask && saved && ask.askId === saved.askId && askDeadlineState(ask.expiresAt, now()) === 'past');
   if (saved && pastDeadline && answerTiming(saved.answeredAt, ask.expiresAt) !== 'on-time') return null;
   const tries = attempt ? attempt.tries : null;
   const maxTries = attempt ? attempt.maxTries : null;
@@ -430,7 +430,7 @@ export function glyphPulses(g) {
  * @returns {{glyph: '[✓]'|'[✗]'|'[·]'|'[!]'|'[▶]'|'[?]'|'[II]'|'[■]'|'[–]', label: string}}
  */
 export function computeGlyph({
-  historyRow, askJson, consumedAnswerExists, hasStateJson, resume, liveness, booksFresh, lock, resumable, stoppedAtAsk, jobEdited, starting,
+  historyRow, askJson, consumedAnswerExists, hasStateJson, resume, liveness, booksFresh, lock, resumable, stoppedAtAsk, jobEdited, starting, now = Date.now,
 }) {
   if (historyRow) {
     if (historyRow.outcome === 'complete') return { glyph: '[✓]', label: 'passed' };
@@ -463,7 +463,7 @@ export function computeGlyph({
   // stays on disk until resume writes its own history row — "no history
   // row" alone never means died.
   if (askJson && !consumedAnswerExists) {
-    if (askDeadlineState(askJson.expiresAt, Date.now()) === 'past') {
+    if (askDeadlineState(askJson.expiresAt, now()) === 'past') {
       return { glyph: '[!]', label: 'ask expired, not resumed yet' };
     }
     return { glyph: '[·]', label: WAITING_LABEL };
@@ -1196,11 +1196,11 @@ export function listRuns({ root, catalogue, resumeAttempt, startingRun, now = Da
         continue;
       }
       const ctx = loadRunContext(root, run.flowDir, run.runDir, flowName, runId, catalogue, resumeAttempt?.(flowName, runId) ?? null, startingRun);
-      const { glyph, label } = computeGlyph(ctx);
+      const { glyph, label } = computeGlyph({ ...ctx, now });
       const controls = runControls(ctx, glyph, label);
       // M4c amendment 1 (c): the ask waiting on the human, by the same rule
       // listStops uses (deriveAskOpenFields) — the least time left if several.
-      const waitingAsk = runAsksInOrder(run.runDir, !!ctx.historyRow, ctx.auditRows)
+      const waitingAsk = runAsksInOrder(run.runDir, !!ctx.historyRow, ctx.auditRows, false, false, now)
         .map((ask) => ({ ask, ...deriveAskOpenFields(ask, !!ctx.historyRow, ctx.resume) }))
         .filter((r) => r.waiting)
         .reduce((best, r) => (best === null || (r.timeLeftMs ?? Infinity) < (best.timeLeftMs ?? Infinity) ? r : best), /** @type {any} */ (null));
@@ -1658,7 +1658,7 @@ export function getRunDetail({
   if (!existsSync(run.runDir)) return null;
 
   const ctx = loadRunContext(root, run.flowDir, run.runDir, flow, runId, catalogue, resumeAttempt?.(flow, runId) ?? null, startingRun);
-  const { glyph, label } = computeGlyph(ctx);
+  const { glyph, label } = computeGlyph({ ...ctx, now });
 
   // hamr's 2026-09-27 step-card review: the Run tab's step cards reuse the
   // EXACT SAME per-step group numbers (timeMs/cost/tokensTotal/tryMarks/
@@ -2624,7 +2624,7 @@ const NO_ANSWER_WHY = 'Nobody answered in time.';
  *   already carries a row for it (the run ended, one way or another)
  * @returns {any[]}
  */
-function legacyRunAsks(runDir, hasHistoryRow) {
+function legacyRunAsks(runDir, hasHistoryRow, now = Date.now) {
   const rows = [];
   // F48 round 3: `readdirInside` (`src/flow.js`) — a symlinked entry is
   // skipped, never followed, so a legacy consumed-answer row can never be
@@ -2693,7 +2693,7 @@ function legacyRunAsks(runDir, hasHistoryRow) {
           why: OLD_ASK_WHY,
         });
       } else {
-        const expired = askDeadlineState(askJson.expiresAt, Date.now()) === 'past';
+        const expired = askDeadlineState(askJson.expiresAt, now()) === 'past';
         rows.push({
           askId: currentAskId,
           question: askJson.question ?? null,
@@ -2728,11 +2728,11 @@ function legacyRunAsks(runDir, hasHistoryRow) {
  *   (hamr's 2026-09-27 live check).
  * @returns {any[]}
  */
-function runAsksInOrder(runDir, hasHistoryRow, auditRows, endedExpired = false, jobEdited = false) {
-  const archivedResult = listArchivedAsks(runDir);
+function runAsksInOrder(runDir, hasHistoryRow, auditRows, endedExpired = false, jobEdited = false, now = Date.now) {
+  const archivedResult = listArchivedAsks(runDir, now);
   const rows = archivedResult.archived
     ? archivedResult.asks.map(normalizeArchivedRow)
-    : legacyRunAsks(runDir, hasHistoryRow);
+    : legacyRunAsks(runDir, hasHistoryRow, now);
   const ordered = rows
     .map((row, index) => ({ row, index }))
     .sort((a, b) => {
@@ -2912,10 +2912,10 @@ export function getRunAsks({
   // Inbox row for that exact same ask.
   const flowRead = ctx.flowRead;
   const auditRows = ctx.auditRows;
-  const ordered = runAsksInOrder(run.runDir, hasHistoryRow, auditRows, histRow?.outcome === 'ask-expired', ctx.jobEdited);
+  const ordered = runAsksInOrder(run.runDir, hasHistoryRow, auditRows, histRow?.outcome === 'ask-expired', ctx.jobEdited, now);
   const declSteps = flowRead.ok ? flowRead.declaration.steps : null;
   const stepInfo = deriveAskStepInfo(ordered, auditRows, declSteps);
-  let resume = hasHistoryRow ? null : deriveResumeState({ savedAnswer: savedAnswerOf(run.runDir), attempt: resumeAttempt?.(flow, runId) ?? null, ask: readAsk(run.runDir) });
+  let resume = hasHistoryRow ? null : deriveResumeState({ savedAnswer: savedAnswerOf(run.runDir), attempt: resumeAttempt?.(flow, runId) ?? null, ask: readAsk(run.runDir), now });
   // M4c amendment 2: the Ask tab says what the run list says — stuck, by the one rule (`stuckState`).
   let runStuckNow = false;
   if (resume) {

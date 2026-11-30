@@ -539,8 +539,9 @@ function cmdInbox(rest) {
         // eslint-disable-next-line no-continue
         continue;
       }
-      const expired = askDeadlineState(ask.expiresAt, Date.now()) === 'past';
-      const timeLeftMs = Date.parse(ask.expiresAt) - Date.now();
+      const now = Date.now();
+      const expired = askDeadlineState(ask.expiresAt, now) === 'past';
+      const timeLeftMs = Date.parse(ask.expiresAt) - now;
       rows.push({
         askId: ask.askId, flow, runId, question: ask.question, status: expired ? 'expired' : 'open', timeLeftMs,
       });

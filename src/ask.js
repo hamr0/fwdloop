@@ -646,11 +646,12 @@ export function readAcceptedHashesByEmits(runDir) {
 
 /**
  * @param {string} runDir
+ * @param {() => number} [now] M21 am11 item 5: the clock the asks' deadlines are judged by (absent = `Date.now`)
  * @returns {{ archived: true, asks: Array<{ askId: string, question?: string, askedAt?: string, expiresAt?: string,
  *   evidence: ReturnType<typeof readAskEvidence>, emits?: string,
  *   answer: { status: string, reason?: string, answeredAt?: string, why?: string } }> } | { archived: false, why: string }}
  */
-export function listArchivedAsks(runDir) {
+export function listArchivedAsks(runDir, now = Date.now) {
   // F48 round 3: the `asks/` directory itself — and every entry inside it —
   // is checked with `resolveInside`/`readFileInside` (`src/flow.js`), so a
   // symlinked `asks/` (the exact shape F48's live plant used one level up,
@@ -714,7 +715,7 @@ export function listArchivedAsks(runDir) {
       // M4e amendment 13: a human stopped the run at this ask; no wait can expire on it.
       answer = { status: 'stopped' };
     } else if (typeof ask.expiresAt === 'string' && !Number.isNaN(Date.parse(ask.expiresAt))
-      && askDeadlineState(effectiveExpiresAt(runDir, askId, ask.expiresAt), Date.now()) === 'past') {
+      && askDeadlineState(effectiveExpiresAt(runDir, askId, ask.expiresAt), now()) === 'past') {
       answer = { status: 'expired' };
     } else {
       answer = { status: 'unanswered' };
