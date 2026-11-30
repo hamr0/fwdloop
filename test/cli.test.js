@@ -210,7 +210,7 @@ test('cli: run, inbox, show, answer, resume via a symlinked --root behave as via
   const viaLink = runCli(['inbox', '--root', link], fakeModelEnv());
   const viaReal = runCli(['inbox', '--root', real], fakeModelEnv());
   assert.equal(viaLink.status, 0, viaLink.stderr);
-  const noClock = (t) => t.replace(/\d+s left/, 'Ns left');
+  const noClock = (t) => t.replace(/(\d+m\d\d|\d+\.\d)s left/, 'Ns left');
   assert.equal(noClock(viaLink.stdout), noClock(viaReal.stdout));
   assert.match(viaLink.stdout, new RegExp(`${askId}\\s+flow=job2 run=run-1 \\[open\\]`));
 

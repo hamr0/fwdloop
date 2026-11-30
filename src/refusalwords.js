@@ -10,6 +10,9 @@ export const TAIL = Object.freeze({
 /** The monthly limit cannot be read: one sentence for the card, the schedule, the CLI. @param {string} problem */
 export const monthlyUnreadableText = (problem) => `${problem} — refusing rather than guess the monthly limit. ${TAIL.spent}`;
 
+/** M21 am10 item 6: a model price that cannot be read, for a run (`start`) or a draft (`draft`): one sentence for the CLI and the Model box. @param {string} problem @param {'start'|'draft'} word */
+export const priceUnreadableText = (problem, word) => `${problem} — refusing to ${word} rather than guess the price. ${TAIL.spent}`;
+
 /** A run's spend record cannot be written at start. */
 export const SPEND_NOT_RECORDED = `This run's spend could not be recorded, so it did not start. ${TAIL.spent}`;
 

@@ -272,8 +272,8 @@ export function appendSpendRow(path, row) {
   const modelMatch = classifyModelId(row.model, row.modelReturned);
   if (modelMatch === 'substituted') {
     process.emitWarning(
-      `spend: asked for model "${row.model}" but the provider served "${row.modelReturned}" `
-      + '— the signed hash records the request, not what ran',
+      `asked for model "${row.model}" but the provider served "${row.modelReturned}" `
+      + '— what you signed records the request, not what ran',
     );
   }
   // M4d piece 3: the writer stamps `at` (after the spread: a caller can never set it) so month spend can be read

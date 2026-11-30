@@ -295,7 +295,8 @@ test('item 6: the price refusal of `run`, `resume` and `continue` reads `<messag
 test('item 6: the sentence is typed once, in src/refusalwords.js (price-unreadable); bin/fwdloop holds no copy', () => {
   assert.ok(!BIN_TEXT.includes('rather than guess the price'));
   const owner = readFileSync(path.join(HERE, '..', 'src', 'refusalwords.js'), 'utf8');
-  assert.equal((owner.match(/rather than guess the price/g) ?? []).length, 2, 'start and draft, beside monthlyUnreadableText');
+  assert.equal((owner.match(/rather than guess the price/g) ?? []).length, 1, 'one sentence, `start` or `draft` as its word, beside monthlyUnreadableText');
+  assert.equal((BIN_TEXT.match(/priceUnreadableText\(/g) ?? []).length, 3);
 });
 
 // ---- item 7 (am10a): the draft's red line; the stop-by-stop proof is test/m21-am10a-stop-reds.test.js ----

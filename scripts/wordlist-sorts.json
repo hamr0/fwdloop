@@ -48,27 +48,12 @@
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   },
-  "{} — refusing to start rather than guess the price. Nothing spent.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
   "--source \"{}\" is not \"role=path\"": {
    "cat": "person",
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   },
   "--source \"{}\" has an empty path": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "fwdloop answer {} accept|redo \"<reason>\"|rerun \"<reason>\" --root {}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "fwdloop: ask-expired — run cancelled, spentUsd={}\n": {
    "cat": "person",
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
@@ -128,16 +113,6 @@
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   },
-  "ask.json could not be parsed — {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "ask.json expiresAt \"{}\" is not a parseable date": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
   "inbox: no open asks\n": {
    "cat": "person",
    "batch": 6,
@@ -148,32 +123,12 @@
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   },
-  "{}s left": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
   "show: an askId is required — fwdloop show <askId> [--root <dir>]": {
    "cat": "person",
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   },
   "show: no open ask found for askId \"{}\" under {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "show: no ask.json for askId \"{}\"": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "show: ask.json for askId \"{}\" — {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "show: ask.json for askId \"{}\" is not valid JSON — {}": {
    "cat": "person",
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
@@ -273,17 +228,7 @@
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   },
-  "{} — refusing to draft rather than guess the price. Nothing spent.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
   "draft dir: {}  cost: {}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "fwdloop: draft RED ({}) — {}\n": {
    "cat": "person",
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
@@ -299,11 +244,6 @@
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   },
   "sign refused — {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "sign refused — the draft has no readable target.json name": {
    "cat": "person",
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
@@ -357,41 +297,6 @@
    "cat": "record",
    "why": "developer line on stderr that the panel reads back, never shown as words"
   },
-  "parked: askId={} expiresAt={} spentUsd={}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "complete: spentUsd={}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "rerun: oldRunId={} newRunId={} spentUsd={}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "stopped: spentUsd={} — {}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "skipped: spentUsd={}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "fwdloop: {}{}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "catalogue: {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
   "run: {}": {
    "cat": "person",
    "batch": 6,
@@ -442,6 +347,31 @@
    "why": "developer line on stderr that the panel reads back, never shown as words"
   },
   "signed: {} (by {})\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "show: no ask on file for askId \"{}\"": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "show: the ask for askId \"{}\" — {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "show: the ask for askId \"{}\" is not valid JSON — {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "fwdloop: the draft failed — {}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "sign refused — the draft's target has no readable name": {
    "cat": "person",
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
@@ -9398,16 +9328,6 @@
    "owner": "src/provider.js",
    "why": "resolveUsableModel say / key name rule: shown on the card, Settings and CLI"
   },
-  "spend: asked for model \"{}\" but the provider served \"{}\" ": {
-   "cat": "person",
-   "batch": 6,
-   "why": "process warning printed to the terminal by the CLI when the provider served another model"
-  },
-  "— the signed hash records the request, not what ran": {
-   "cat": "person",
-   "batch": 6,
-   "why": "process warning printed to the terminal by the CLI when the provider served another model"
-  },
   "global spend cap reached: ${} >= ${} ({})": {
    "cat": "person",
    "batch": 3,
@@ -9417,6 +9337,16 @@
    "cat": "person",
    "batch": 4,
    "why": "provider/key refusal printed by CLI and shown as draft/run refusal"
+  },
+  "asked for model \"{}\" but the provider served \"{}\" ": {
+   "cat": "person",
+   "batch": 6,
+   "why": "process warning printed to the terminal by the CLI when the provider served another model"
+  },
+  "— what you signed records the request, not what ran": {
+   "cat": "person",
+   "batch": 6,
+   "why": "process warning printed to the terminal by the CLI when the provider served another model"
   }
  },
  "src/report.js": {
@@ -11840,6 +11770,58 @@
    "cat": "person",
    "batch": 3,
    "why": "report/ask red: audit/run red shown on the Run tab and Asks"
+  }
+ },
+ "src/runreport.js": {
+  "parked: askId={} expiresAt={} spentUsd={}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "fwdloop answer {} accept|redo \"<reason>\"|rerun \"<reason>\" --root {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "complete: spentUsd={}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "rerun: oldRunId={} newRunId={} spentUsd={}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "stopped: spentUsd={} — {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "fwdloop: ask-expired — run cancelled, spentUsd={}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "skipped: spentUsd={}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "fwdloop: {}{}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "fwdloop: {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "fwdloop: {} — {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   }
  }
 }

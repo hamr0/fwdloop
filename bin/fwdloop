@@ -20,8 +20,9 @@ import {
 } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import {
-  monthlyUnreadableText, SPEND_RECORD_UNREADABLE, askRefusalText, joinReds, jobTextEmptyText, jobTextUnreadableText,
+  monthlyUnreadableText, priceUnreadableText, toolsListUnreadableText, SPEND_RECORD_UNREADABLE, askRefusalText, joinReds, jobTextEmptyText, jobTextUnreadableText,
 } from '../src/refusalwords.js';
+import { durationText } from '../src/timewords.js';
 import { runResultReport } from '../src/runreport.js';
 import { draftHoldUsd } from '../src/draftspend.js';
 import { pathToFileURL } from 'node:url';
@@ -251,7 +252,7 @@ async function resolveModelStep(spendPath, env, flowDir, named = {}, runModel = 
     usable = resolveUsableModel(slot, { config, model: pick.model });
   } catch (err) {
     if (!(err instanceof ConfigError)) throw err;
-    throw new Error(`${err.message} — refusing to start rather than guess the price. Nothing spent.`);
+    throw new Error(priceUnreadableText(err.message, 'start'));
   }
   if (!usable.ok) throw new Error(usable.say);
   return {
@@ -345,7 +346,7 @@ async function cmdRun(rest) {
   if (typedRun?.ok) dropUnstartedRun(typedRun.runDir);
 
   const loaded = loadCatalogue();
-  if (!loaded.ok) fail(`catalogue: ${loaded.reds.join('; ')}`);
+  if (!loaded.ok) fail(toolsListUnreadableText(loaded.reds.join('; ')));
   const catalogue = loaded.primitives;
 
   const planRunDir = (id) => { if (typeof id !== 'string') return null; const c = resolveRunDir(join(root, flowName), id); return c.ok ? c.runDir : null; }; // am9: a run that keeps its own plan reads it
@@ -506,7 +507,7 @@ function cmdInbox(rest) {
       } catch (err) {
         // A malformed/unparseable ask.json must never crash inbox — show it
         // naming the run as unreadable and move on to the next one.
-        rows.push({ flow, runId, status: 'unreadable', detail: `ask.json could not be parsed — ${err.message}` });
+        rows.push({ flow, runId, status: 'unreadable', detail: `${askRefusalText('ask-unreadable').replace(/\.$/, '')} — ${err.message}` });
         // eslint-disable-next-line no-continue
         continue;
       }
@@ -533,7 +534,7 @@ function cmdInbox(rest) {
       // malformed ask.json — never [open], never a NaN countdown.
       if (Number.isNaN(Date.parse(ask.expiresAt))) {
         rows.push({
-          flow, runId, status: 'unreadable', detail: `ask.json expiresAt "${ask.expiresAt}" is not a parseable date`,
+          flow, runId, status: 'unreadable', detail: `${askRefusalText('ask-deadline-unreadable').replace(/\.$/, '')} — "${ask.expiresAt}"`,
         });
         // eslint-disable-next-line no-continue
         continue;
@@ -559,7 +560,7 @@ function cmdInbox(rest) {
       process.stdout.write(`flow=${row.flow} run=${row.runId} [legacy (not answerable)] — ${stripControl(row.question)}\n`);
       continue;
     }
-    const timeLeft = row.status === 'expired' ? 'expired' : `${Math.max(0, Math.round(row.timeLeftMs / 1000))}s left`;
+    const timeLeft = row.status === 'expired' ? 'expired' : `${durationText(Math.max(0, row.timeLeftMs))} left`;
     process.stdout.write(`${row.askId}  flow=${row.flow} run=${row.runId} [${row.status}] ${timeLeft} — ${stripControl(row.question)}\n`);
   }
 }
@@ -589,8 +590,8 @@ function cmdShow(rest) {
   const askRead = readAskFile(runDir);
   if (!askRead.ok) {
     fail(askRead.missing
-      ? `show: no ask.json for askId "${askId}"`
-      : `show: ask.json for askId "${askId}" — ${askRead.red}`);
+      ? `show: no ask on file for askId "${askId}"`
+      : `show: the ask for askId "${askId}" — ${askRead.red}`);
     return;
   }
   let ask;
@@ -598,7 +599,7 @@ function cmdShow(rest) {
     if (askRead.parseError !== null) throw new Error(askRead.parseError);
     ask = withReopen(runDir, askRead.value); // the effective deadline (a reopened ask's new one)
   } catch (err) {
-    fail(`show: ask.json for askId "${askId}" is not valid JSON — ${err.message}`);
+    fail(`show: the ask for askId "${askId}" is not valid JSON — ${err.message}`);
     return;
   }
 
@@ -673,7 +674,7 @@ async function cmdResume(rest) {
   const flowName = values.flow;
 
   const loaded = loadCatalogue();
-  if (!loaded.ok) fail(`catalogue: ${loaded.reds.join('; ')}`);
+  if (!loaded.ok) fail(toolsListUnreadableText(loaded.reds.join('; ')));
   const catalogue = loaded.primitives;
 
   const planRunDir = (id) => { if (typeof id !== 'string') return null; const c = resolveRunDir(join(root, flowName), id); return c.ok ? c.runDir : null; }; // am9: a run that keeps its own plan reads it
@@ -772,7 +773,7 @@ async function cmdContinue(rest) {
   const flowName = values.flow;
 
   const loaded = loadCatalogue();
-  if (!loaded.ok) fail(`catalogue: ${loaded.reds.join('; ')}`);
+  if (!loaded.ok) fail(toolsListUnreadableText(loaded.reds.join('; ')));
   const catalogue = loaded.primitives;
 
   const planRunDir = (id) => { if (typeof id !== 'string') return null; const c = resolveRunDir(join(root, flowName), id); return c.ok ? c.runDir : null; }; // am9: a run that keeps its own plan reads it
@@ -958,7 +959,7 @@ async function cmdDraft(rest) {
       pick = { slot: p.slot, model: p.model };
     } catch (err) {
       if (!(err instanceof ConfigError)) throw err;
-      const words = `${err.message} — refusing to draft rather than guess the price. Nothing spent.`;
+      const words = priceUnreadableText(err.message, 'draft');
       refuseDraft('model', words, words);
     }
     // The key preflight (draftToDir repeats it).
@@ -980,7 +981,7 @@ async function cmdDraft(rest) {
     ceiling = ceilingCostUsd(rates);
   } catch (err) {
     if (!(err instanceof ConfigError)) throw err;
-    const words = `${err.message} — refusing to draft rather than guess the price. Nothing spent.`;
+    const words = priceUnreadableText(err.message, 'draft');
     refuseDraft('model', words, words);
   }
   // M4d am19 item 1: the hold is what is left of the cap (cap minus this job's drafting so far), the most the draft may spend, not one round
@@ -1034,7 +1035,7 @@ async function cmdDraft(rest) {
   process.stdout.write(`draft dir: ${resolve(values.out)}  cost: ${cost}\n`);
   // M10 piece 3: a draft that stopped to ask what the page look raised is not red: it waits for the person's answers (the panel takes them)
   if (!result.ok && result.stop !== 'look-asks') {
-    process.stderr.write(`fwdloop: draft RED (${result.stop ?? 'scrub'}) — ${joinReds(plainReds(result.reds))}\n`);
+    process.stderr.write(`fwdloop: the draft failed — ${joinReds(plainReds(result.reds))}\n`);
     process.exitCode = 1;
     return;
   }
@@ -1062,7 +1063,7 @@ async function cmdSign(rest) {
   // signDraft's own $0 checks (hash, wired, goals, TTL, sources, send, leak). signDraft writes only on success.
   if (!isInteractive()) fail(`sign refused — ${NEEDS_TTY}`);
   const flowName = readTargetName(resolve(dir));
-  if (flowName === null) fail('sign refused — the draft has no readable target.json name');
+  if (flowName === null) fail("sign refused — the draft's target has no readable name");
   const typed = await confirmTypedName({ name: flowName });
   if (!typed.ok) fail(`sign refused — ${typed.red}`);
   const result = signDraft({
