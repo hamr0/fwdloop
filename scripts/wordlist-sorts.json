@@ -278,16 +278,6 @@
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   },
-  "prose: \"{}\" is empty": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "prose: cannot read \"{}\": ENOENT": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
   "draft dir: {}  cost: {}\n": {
    "cat": "person",
    "batch": 6,
@@ -443,11 +433,6 @@
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   },
   "draft: --flow-type {} needs --mcp <server>": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "prose: {}": {
    "cat": "person",
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
@@ -742,26 +727,6 @@
    "batch": 6,
    "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
   },
-  "input-facts.json: is not valid JSON": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "target.json: is not valid JSON": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "A question the plan raised is still open. Answer it in the panel (fwdloop panel), then sign the plan it drafts after your answers. Nothing was signed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "This plan raised questions, and your answers went into a newer plan. Sign the newest plan, not this one. Nothing was signed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
   "at least ${}": {
    "cat": "person",
    "batch": 6,
@@ -857,122 +822,7 @@
    "batch": 6,
    "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
   },
-  "prose: cannot read \"{}\": {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "prose: \"{}\" is empty": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "draft: --root <flows dir> is required": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "draft: \"{}\" is inside the flows root \"{}\" — an unsigned draft would show as a flow; use a --out outside the flows root": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "prose: contains an API key value — refused": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "draft: \"{}\" already exists — never overwritten, use a new dir": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "draft: cannot create \"{}\": {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "draft: cannot book the spend before the call ({}) — nothing was spent": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
   "pick an MCP for this flow type": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "scrub: {} file(s) in the draft dir contain a key value": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "write failed after the paid round ({}); the draft dir is incomplete and never signable": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "sign: \"{}\" carries a key-leak marker ({}) — never signed": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "sign: \"{}\" contains a key value — nothing signed": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "sign: --approve <hash> is required": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "sign: \"{}\" is not a green draft — {} {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "is missing": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "is refused ({})": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "sign: --approve does not match the draft as it is now (edited since it was drafted, or the wrong hash) — nothing signed": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "sign: spec.hash was not written by the draft for these files — nothing signed": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "sign: draft file is not valid JSON — {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "sign: input source \"{}\" is missing at {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "sign: this draft is named \"{}\", not the workflow \"{}\" it was drafted as a run of — nothing signed": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "sign: the workflow \"{}\" is not a signed flow that reads ({}) — nothing signed": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
-  "sign: the job in this plan is not the job of \"{}\", so it cannot be a run of it (a changed job is a new workflow) — nothing signed": {
    "cat": "person",
    "batch": 4,
    "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
@@ -992,15 +842,20 @@
    "batch": 4,
    "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   },
-  "sign: {}": {
+  "job text": {
    "cat": "person",
    "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+   "why": "part name spliced into the draft/sign refusal sentence (draftNotGreenText) shown on the card and CLI"
   },
-  "sign: catalogue: {}": {
+  "input record": {
    "cat": "person",
    "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+   "why": "part name spliced into the draft/sign refusal sentence (draftNotGreenText) shown on the card and CLI"
+  },
+  "check record": {
+   "cat": "person",
+   "batch": 4,
+   "why": "part name spliced into the draft/sign refusal sentence (draftNotGreenText) shown on the card and CLI"
   }
  },
  "src/blockasks.js": {
@@ -1039,29 +894,9 @@
   "MEASURED EDITS — some of your edits were refused; each refusal is its own and your other edits stand:": {
    "cat": "prompt",
    "why": "row-edit feedback text told to the model"
-  },
-  "The plan code built from your checks did not pass its own gate ({}). That is a fault in the build, not in your job: nothing was spent on a close.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "plan-code gate fault shown as draft refusal"
   }
  },
  "src/blockpick.js": {
-  "unreadable suggestion": {
-   "cat": "person",
-   "batch": 4,
-   "why": "dropped-suggestion reason shown on the card"
-  },
-  "rule \"{}\" is not on bareguard's list": {
-   "cat": "person",
-   "batch": 4,
-   "why": "dropped-suggestion reason shown on the card"
-  },
-  "rule \"{}\" is on bareguard's list but is not offered here": {
-   "cat": "person",
-   "batch": 4,
-   "why": "dropped-suggestion reason shown on the card"
-  },
   "{} does not take {}": {
    "cat": "person",
    "batch": 4,
@@ -4313,33 +4148,10 @@
    "batch": 4,
    "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
   },
-  "config: actionMode must be check | known, got {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
-  },
   "Cap {} less {} already spent on drafting leaves {}, below one drafting round's worst case for {}, ${}. Raise Cap $ or pick another model.": {
    "cat": "person",
    "batch": 4,
    "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
-  },
-  "draft: a web page input needs a folder to keep its drafting copy": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
-  },
-  "the draft budget is spent": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
-  },
-  "structure: truncated: the round hit the output cap with no completed tool call": {
-   "cat": "record",
-   "why": "dropped-question reason / try outcome kept in the draft log.json, never rendered"
-  },
-  "structure: no usable tool call (text instead of the tool)": {
-   "cat": "record",
-   "why": "dropped-question reason / try outcome kept in the draft log.json, never rendered"
   },
   "  You chose to leave these Not checked; never claim them as checked:": {
    "cat": "prompt",
@@ -4431,21 +4243,6 @@
    "cat": "person",
    "batch": 5,
    "why": "not-checked row words shown on the card plan block"
-  },
-  "signed-text: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
-  },
-  "catalogue: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
-  },
-  "provider-red: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   },
   "structure: {}": {
    "cat": "person",
@@ -4606,122 +4403,12 @@
    "batch": 5,
    "why": "Job tab / signed-diff note words rendered by the page"
   },
-  "flow: name must be a string": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: name must not be empty": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: name is {} characters, must be 1..64": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: name must start with a letter or digit, got \"{}\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: name character {} (\"{}\") is not one of a-z, 0-9, \"-\", \"_\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: {} is missing": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: {} is a symlink, refused": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: {} is not a regular file": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: {} could not be read — {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: {} is empty": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
   "flow: \"root\" must be a non-empty string": {
    "cat": "person",
    "batch": 4,
    "why": "flow/sign/replace red returned to the card or CLI sign refusal"
   },
   "flow: declaration could not be serialised — {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: could not check \"{}\" — {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: \"{}\" already exists at {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: could not create directory {} — {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "could not write {} — {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: nothing signed to replace — \"{}\" has no folder here": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: \"{}\" is not a plain folder, refused": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: nothing signed to replace — \"{}\" has no readable signature.json": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: \"{}\" was signed again since you opened it for editing, so this edit is out of date. Nothing was changed. Open the job again and redo the edit.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: {}; the old job could not be fully put back ({}) — its files are in {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: could not stage the new files — {}. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "could not replace the job — {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "the replaced job does not verify ({})": {
    "cat": "person",
    "batch": 4,
    "why": "flow/sign/replace red returned to the card or CLI sign refusal"
@@ -4742,66 +4429,6 @@
    "why": "flow/sign/replace red returned to the card or CLI sign refusal"
   },
   "The plan could not be copied into the new run ({}). Nothing was started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: \"{}\" has no signed workflow here, so a plan cannot be signed as a run of it": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: could not write the run's plan — {}. Nothing was signed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: the run's plan does not verify ({})": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: directory \"{}\" is missing": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: directory \"{}\" is a symlink, refused": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: \"{}\" is not a directory": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: declaration.json is not valid JSON": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: signature.json is not valid JSON": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: directory \"{}/{}\" is missing": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: directory \"{}/{}\" is a symlink, refused": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: \"{}/{}\" is not a directory": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "flow: directory \"{}/{}\" is not readable ({})": {
    "cat": "person",
    "batch": 4,
    "why": "flow/sign/replace red returned to the card or CLI sign refusal"
@@ -4855,19 +4482,9 @@
    "cat": "person",
    "batch": 5,
    "why": "Job tab / signed-diff note words rendered by the page"
-  },
-  "flow: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   }
  },
  "src/input-facts.js": {
-  "input \"{}\": the web page was not fetched": {
-   "cat": "person",
-   "batch": 4,
-   "why": "input read red shown as draft refusal"
-  },
   "a web page, {} characters": {
    "cat": "person",
    "batch": 5,
@@ -4880,16 +4497,6 @@
   "- {}: a .docx file, {} paragraphs, ~{} words, headings: {} (read it with \"readDocx\")": {
    "cat": "prompt",
    "why": "input fact line told to the drafter model"
-  },
-  "input \"{}\": cannot read file: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "input read red shown as draft refusal"
-  },
-  "input \"{}\": \"{}\" is empty": {
-   "cat": "person",
-   "batch": 4,
-   "why": "input read red shown as draft refusal"
   },
   "- {}: a CSV file with cells (a step reads it by listing \"{}\" in its reads; or with \"read\")": {
    "cat": "prompt",
@@ -5348,16 +4955,6 @@
   "learnings ledger: a test process has no config home (set FWDLOOP_CONFIG_HOME or pass one)": {
    "cat": "dev",
    "why": "thrown only in a test process without a config home"
-  },
-  "{} is not a version-1 learnings ledger — fix or remove it": {
-   "cat": "person",
-   "batch": 4,
-   "why": "learnings ledger problem shown in Settings / learn seed refusal"
-  },
-  "{} is not readable JSON ({}) — fix or remove it": {
-   "cat": "person",
-   "batch": 4,
-   "why": "learnings ledger problem shown in Settings / learn seed refusal"
   },
   "parse error": {
    "cat": "person",
@@ -6056,16 +5653,6 @@
    "batch": 4,
    "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
   },
-  "The drafter's plan did not pass the checks. Nothing was signed and nothing was sent. Fix the job and draft again; this draft is kept on disk and is never reused.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "Your answers are saved, but the plan was not drafted again with them (the process did not start). Nothing was signed. Draft again from the card.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
   "The plan drafted with your answers did not pass the checks. Nothing can be signed until a plan is green. Your answers are kept in the card: change it and draft again.": {
    "cat": "person",
    "batch": 4,
@@ -6116,11 +5703,6 @@
    "batch": 4,
    "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
   },
-  "The draft has no readable flow name. Nothing was signed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
   "Your settings file (config.json) cannot be read. Fix or remove it, then look again. {}": {
    "cat": "person",
    "batch": 4,
@@ -6161,42 +5743,12 @@
    "batch": 4,
    "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
   },
-  "The flows folder this panel serves does not exist.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
   "startedOverFrom must be the id of an earlier draft (a string).": {
    "cat": "person",
    "batch": 4,
    "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
   },
-  "A draft is already running. Wait for it, or abandon it, before starting another.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
   "The draft could not be started ({}). {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "The plan on disk is not the one you were shown (its hash differs). Nothing was signed. Reload and read the plan again.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "This plan becomes the next run of its workflow by itself; a run name cannot be typed. Nothing was signed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "The plan could not be read to check its schedule. Nothing was signed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "The draft did not pass the signing checks. Nothing was signed.": {
    "cat": "person",
    "batch": 4,
    "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
@@ -6236,62 +5788,12 @@
    "batch": 4,
    "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
   },
-  "The draft process is still finishing. Try again in a moment.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "A draft is already running. Wait for it, or abandon it, before revising.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
   "The revise could not be started ({}). {}": {
    "cat": "person",
    "batch": 4,
    "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
   },
   "This draft has no question waiting for an answer.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "That is not the question now open. Reload and answer the one shown.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "This page is out of date. Reload it and answer again. Nothing was saved.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "That answer is not one of the choices. Nothing was saved.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "That choice is not offered for this question. Nothing was saved.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "This answer contains an API key. Keys go in Settings only. Nothing was saved.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "That question is about the job line, not one of your ~ rules, so there is nothing to drop. Agree, or type your own words. Nothing was saved.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "An answer is about a job line the card no longer has. Draft again from the card. Nothing was signed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "A draft is already running. Wait for it, or abandon it, before answering.": {
    "cat": "person",
    "batch": 4,
    "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
@@ -6349,6 +5851,61 @@
   "fwdloop: refusal-record ": {
    "cat": "record",
    "why": "stderr line prefix matched by code, never shown"
+  },
+  "Your answers are saved, but the plan was not drafted again with them (the process did not start). {} Draft again from the card.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "author door say returned in the JSON and shown on the New job card"
+  },
+  "The draft has no readable flow name. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "author door say returned in the JSON and shown on the New job card"
+  },
+  "starting another": {
+   "cat": "person",
+   "batch": 4,
+   "why": "author door say returned in the JSON and shown on the New job card"
+  },
+  "This plan becomes the next run of its workflow by itself; a run name cannot be typed. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "author door say returned in the JSON and shown on the New job card"
+  },
+  "The plan could not be read to check its schedule. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "author door say returned in the JSON and shown on the New job card"
+  },
+  "The draft did not pass the signing checks. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "author door say returned in the JSON and shown on the New job card"
+  },
+  "This page is out of date. Reload it and answer again. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "author door say returned in the JSON and shown on the New job card"
+  },
+  "That answer is not one of the choices. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "author door say returned in the JSON and shown on the New job card"
+  },
+  "This answer contains an API key. Keys go in Settings only. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "author door say returned in the JSON and shown on the New job card"
+  },
+  "That question is about the job line, not one of your ~ rules, so there is nothing to drop. Agree, or type your own words. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "author door say returned in the JSON and shown on the New job card"
+  },
+  "An answer is about a job line the card no longer has. Draft again from the card. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "author door say returned in the JSON and shown on the New job card"
   }
  },
  "src/panel/authorcard.js": {
@@ -6467,27 +6024,12 @@
    "batch": 4,
    "why": "New job card refusal/say returned by the card door and shown under the box"
   },
-  "{}. Use lowercase letters, digits, \"-\" or \"_\".": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
   "There is already a flow named \"{}\" here. Pick a name that is not used yet.": {
    "cat": "person",
    "batch": 4,
    "why": "New job card refusal/say returned by the card door and shown under the box"
   },
   "The job is empty. Write one step per line.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "The job contains an \"Arbiter guardrails\" heading. The cap, the destination and the inputs go in their own boxes, not in the job text.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "The cap must be a number above 0 (dollars per run).": {
    "cat": "person",
    "batch": 4,
    "why": "New job card refusal/say returned by the card door and shown under the box"
@@ -6541,6 +6083,16 @@
    "cat": "person",
    "batch": 4,
    "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "{} Use lowercase letters, digits, \"-\" or \"_\".": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal returned by the card door and shown under the box"
+  },
+  "Arbiter guardrails": {
+   "cat": "person",
+   "batch": 4,
+   "why": "New job card refusal returned by the card door and shown under the box"
   }
  },
  "src/panel/authorflows.js": {
@@ -6579,32 +6131,7 @@
    "batch": 5,
    "why": "status/limit words the page shows on the run card"
   },
-  "The flows folder this panel serves does not exist.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door / re-run refusal say returned in the JSON and shown on the card"
-  },
-  "\"{}\" is not a signed flow that passes its checks, so it will not run.{}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door / re-run refusal say returned in the JSON and shown on the card"
-  },
   "\"{}\" is not a run name. Nothing was started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door / re-run refusal say returned in the JSON and shown on the card"
-  },
-  "The catalogue could not be read. Nothing was started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door / re-run refusal say returned in the JSON and shown on the card"
-  },
-  "This flow needs an input named \"{}\". Add it.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door / re-run refusal say returned in the JSON and shown on the card"
-  },
-  "This flow has no input named \"{}\" (it takes: {}).": {
    "cat": "person",
    "batch": 4,
    "why": "run door / re-run refusal say returned in the JSON and shown on the card"
@@ -6629,33 +6156,13 @@
    "batch": 4,
    "why": "run door / re-run refusal say returned in the JSON and shown on the card"
   },
-  "What you were shown is not what is on the card now (its hash differs). Nothing was signed. Look again, then sign.": {
+  "it will not run": {
    "cat": "person",
    "batch": 4,
-   "why": "run door / re-run refusal say returned in the JSON and shown on the card"
-  },
-  "catalogue: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+   "why": "reason words spliced into notSignedFlowText, a run door refusal shown on the card"
   }
  },
  "src/panel/authorresume.js": {
-  "The flows folder this panel serves does not exist.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
-  },
-  "The catalogue could not be loaded. Nothing was signed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
-  },
-  "\"{}\" is not a signed flow that passes its checks, so a run of it will not resume.{}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
-  },
   "There is no such run.": {
    "cat": "person",
    "batch": 4,
@@ -6676,17 +6183,7 @@
    "batch": 4,
    "why": "resume door refusal say returned in the JSON and shown on the Run tab"
   },
-  "{}. Nothing was signed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
-  },
   "Not resumed. Fix the marked box.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
-  },
-  "What you were shown is not what is on disk now (its hash differs). Nothing was signed. Look again, then sign.": {
    "cat": "person",
    "batch": 4,
    "why": "resume door refusal say returned in the JSON and shown on the Run tab"
@@ -6705,25 +6202,15 @@
    "cat": "person",
    "batch": 4,
    "why": "resume door refusal say returned in the JSON and shown on the Run tab"
+  },
+  "a run of it will not resume": {
+   "cat": "person",
+   "batch": 4,
+   "why": "reason words spliced into notSignedFlowText, a resume door refusal shown on the Run tab"
   }
  },
  "src/panel/authorstart.js": {
   "The run process ended before it started. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
-  },
-  "There is already a run \"{}\" of this flow. Use a new run id.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
-  },
-  "The flows folder this panel serves does not exist.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
-  },
-  "A run of this flow is already starting. Wait for it.": {
    "cat": "person",
    "batch": 4,
    "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
@@ -6734,11 +6221,6 @@
    "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
   },
   "The plan to reuse cannot be read.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
-  },
-  "The signed values could not be saved. {}": {
    "cat": "person",
    "batch": 4,
    "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
@@ -6795,16 +6277,6 @@
    "batch": 4,
    "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
   },
-  "The flows folder this panel serves does not exist.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "\"{}\" is not a signed flow that passes its checks, so its trigger cannot be set. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
   "The input \"{}\" is a web page, not a file, so no file arrival can start a run from it. Nothing was changed.": {
    "cat": "person",
    "batch": 4,
@@ -6820,22 +6292,7 @@
    "batch": 4,
    "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
   },
-  "This flow needs an input named \"{}\". Add it.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "This flow has no input named \"{}\" (it takes: {}).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
   "\"{}\" is not a run name. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "The catalogue could not be read. Nothing was changed.": {
    "cat": "person",
    "batch": 4,
    "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
@@ -6865,77 +6322,12 @@
    "batch": 4,
    "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
   },
-  "There is no earlier run of this job to take the input \"{}\" from. Run it by hand once with that input. Nothing started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "The input \"{}\" is not there ({}). Nothing started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "This job has no model recorded, so it cannot start by itself. Run it by hand once from the Chat card and pick a model. Nothing started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "{} Nothing started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  ". Nothing started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "What you were shown is not what is on the card now (its hash differs). Nothing was signed. Look again, then sign.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
   "The schedule was not signed: {}. Nothing was changed.": {
    "cat": "person",
    "batch": 4,
    "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
   },
-  "This month's limit has no room for this job's cap. Nothing started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "The run did not start. Nothing started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
   "Ticket #{} started now; the schedule is still off until a green run.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  " Nothing was signed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "When a new ticket arrives needs exactly one ticket list in Inputs. Nothing was signed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "The input \"{}\" is a web page, not a file, so no file arrival can start a run from it. Nothing was signed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "{} Nothing was signed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "Pick when it runs from the choices. Nothing was signed.": {
    "cat": "person",
    "batch": 4,
    "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
@@ -6954,10 +6346,50 @@
    "cat": "dev",
    "why": "prefix stripped from a signed line, never shown"
   },
-  "catalogue: {}": {
+  "its trigger cannot be set": {
    "cat": "person",
    "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "There is no earlier run of this job to take the input \"{}\" from. Run it by hand once with that input. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "The input \"{}\" is not there ({}). {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "This job has no model recorded, so it cannot start by itself. Run it by hand once from the Chat card and pick a model. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "This month's limit has no room for this job's cap. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "The run did not start. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "When a new ticket arrives needs exactly one ticket list in Inputs. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "The input \"{}\" is a web page, not a file, so no file arrival can start a run from it. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "Pick when it runs from the choices. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
   }
  },
  "src/panel/authorvalues.js": {
@@ -6967,11 +6399,6 @@
    "why": "signed-values door refusal shown on the card"
   },
   "A resume changes only the cap. New files or a new destination or ask wait is a new run of this flow (Run a signed flow); a change to a job line or an ask is a new flow (New job).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-values door refusal shown on the card"
-  },
-  "The cap must be a number above 0 (dollars per run).": {
    "cat": "person",
    "batch": 4,
    "why": "signed-values door refusal shown on the card"
@@ -9818,32 +9245,32 @@
    "batch": 4,
    "why": "Run-it-anyway door refusal shown on the tickets grid"
   },
-  "Keep the reason under {} characters. Nothing started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "Run-it-anyway door refusal shown on the tickets grid"
-  },
-  "Name the job, the run and the ticket number ({}). Nothing started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "Run-it-anyway door refusal shown on the tickets grid"
-  },
-  "Ticket #{} is not a skipped ticket of this list. Nothing started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "Run-it-anyway door refusal shown on the tickets grid"
-  },
-  "The ticket was not queued. Nothing started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "Run-it-anyway door refusal shown on the tickets grid"
-  },
   "Ticket #{} is queued; it runs when its turn comes.": {
    "cat": "person",
    "batch": 4,
    "why": "Run-it-anyway door refusal shown on the tickets grid"
   },
-  "Job \"{}\" has no live ticket schedule, so Run it anyway has no queue to join. Nothing started.": {
+  "Keep the reason under {} characters. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "Run-it-anyway door refusal shown on the tickets grid"
+  },
+  "Name the job, the run and the ticket number ({}). {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "Run-it-anyway door refusal shown on the tickets grid"
+  },
+  "Ticket #{} is not a skipped ticket of this list. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "Run-it-anyway door refusal shown on the tickets grid"
+  },
+  "The ticket was not queued. {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "Run-it-anyway door refusal shown on the tickets grid"
+  },
+  "Job \"{}\" has no live ticket schedule, so Run it anyway has no queue to join. {}": {
    "cat": "person",
    "batch": 4,
    "why": "Run-it-anyway door refusal shown on the tickets grid"
@@ -9969,20 +9396,10 @@
    "batch": 4,
    "why": "card check-list change refusal shown under the check list"
   },
-  "This plan could not be read. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "card check-list change refusal shown under the check list"
-  },
   "not checked · \"{}\" — {}": {
    "cat": "person",
    "batch": 5,
    "why": "not-checked row words on the card"
-  },
-  "The catalogue could not be read. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "card check-list change refusal shown under the check list"
   },
   "The changed list did not pass the plan's checks ({}). Nothing was changed.": {
    "cat": "person",
@@ -10010,6 +9427,11 @@
    "why": "card check-list change refusal shown under the check list"
   },
   "The changed plan could not be hashed. Nothing was changed.": {
+   "cat": "person",
+   "batch": 4,
+   "why": "card check-list change refusal shown under the check list"
+  },
+  "{} Nothing was changed.": {
    "cat": "person",
    "batch": 4,
    "why": "card check-list change refusal shown under the check list"
@@ -10072,11 +9494,6 @@
    "cat": "prompt",
    "why": "error text a granted tool returns to the model as its tool result"
   },
-  "catalogue unreadable: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue unreadable thrown at run/draft start and printed by CLI/panel"
-  },
   "readDocx: {}": {
    "cat": "prompt",
    "why": "error text a granted tool returns to the model as its tool result"
@@ -10127,26 +9544,6 @@
    "cat": "person",
    "batch": 3,
    "why": "global spend cap throw: becomes the run red shown on the Run tab"
-  },
-  "key: unknown provider \"{}\" — {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "provider/key refusal printed by CLI and shown as draft/run refusal"
-  },
-  "key: {} is not set — export it before running": {
-   "cat": "person",
-   "batch": 4,
-   "why": "provider/key refusal printed by CLI and shown as draft/run refusal"
-  },
-  "key: {} contains a newline — export only the first line of the pass entry": {
-   "cat": "person",
-   "batch": 4,
-   "why": "provider/key refusal printed by CLI and shown as draft/run refusal"
-  },
-  "key: {} contains whitespace/control characters — export only the first line of the pass entry": {
-   "cat": "person",
-   "batch": 4,
-   "why": "provider/key refusal printed by CLI and shown as draft/run refusal"
   },
   "Type a Base URL for {} in Settings.": {
    "cat": "person",
@@ -10487,21 +9884,6 @@
    "cat": "person",
    "batch": 5,
    "why": "Not checked reason / check row words shown on the card and Audit"
-  },
-  "a row points at a check the close does not run: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "list-of-checks mismatch red shown as draft/sign refusal"
-  },
-  "a check in the close has no row: line {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "list-of-checks mismatch red shown as draft/sign refusal"
-  },
-  "The list of checks does not match the signed close ({}). Nothing was signed — draft again.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "list-of-checks mismatch red shown as draft/sign refusal"
   },
   "<as the quote writes it>": {
    "cat": "prompt",
@@ -10978,41 +10360,6 @@
    "batch": 5,
    "why": "Not checked reason shown on the card check row"
   },
-  "{} must be a whole number, 0 or more": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "{} must be a number": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "{} must be written as text for a {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "values must be 1 to 50 different words": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "{} must be true or false": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "equals must be true or false": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "{} is not a bound of a {} field": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
   "a list entry cannot be a list": {
    "cat": "person",
    "batch": 4,
@@ -11023,32 +10370,7 @@
    "batch": 4,
    "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
-  "equals needs a rule of your own on this field": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "{} {} is not in a rule of yours for this field": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
   "\"{}\" is not in your rule for this field": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "{} {} is not in your rule for this field": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "{} is below {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "field refused: {}": {
    "cat": "person",
    "batch": 4,
    "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
@@ -11174,28 +10496,6 @@
    "cat": "person",
    "batch": 4,
    "why": "shape look failure reason shown on the card"
-  }
- },
- "src/shapemenu.js": {
-  "a field name is needed": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question / field name refusal shown in the card"
-  },
-  "a field name is at most {} characters": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question / field name refusal shown in the card"
-  },
-  "a field name cannot hold \"{}\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question / field name refusal shown in the card"
-  },
-  "\"{}\" is a word the checker uses for its own gaps, so it cannot name a field": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question / field name refusal shown in the card"
   }
  },
  "src/shaperesult.js": {
@@ -11387,16 +10687,6 @@
    "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
   },
   "a whole number of items": {
-   "cat": "person",
-   "batch": 4,
-   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
-  },
-  "maxItems is below minItems": {
-   "cat": "person",
-   "batch": 4,
-   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
-  },
-  "bareguard refuses this shape: {}": {
    "cat": "person",
    "batch": 4,
    "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
@@ -11738,41 +11028,6 @@
   }
  },
  "src/sheetbuild.js": {
-  "suggestion refused: {}: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "\"{}\" is not one of the line's sheets": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "field {} is not a {} field": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "'{}' is not a column of \"{}\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "{} {} ({}) is not in your words": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "no answer box for this check": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "the table check already fails on the sheet": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
   "a suggestion is not an object": {
    "cat": "person",
    "batch": 4,
@@ -12164,75 +11419,10 @@
    "batch": 4,
    "why": "signature validation red returned to the sign door / CLI sign"
   },
-  "declaration.json: is not valid JSON": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signature validation red returned to the sign door / CLI sign"
-  },
   "{}: unknown canonical file kind": {
    "cat": "person",
    "batch": 4,
    "why": "signature validation red returned to the sign door / CLI sign"
-  },
-  "signature: field \"signedBy\" is required and must be a non-empty string": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signature validation red returned to the sign door / CLI sign"
-  },
-  "signature: field \"signedAt\" is required and must be an ISO-8601 string": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signature validation red returned to the sign door / CLI sign"
-  },
-  "signature: signature must be an object": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signature validation red returned to the sign door / CLI sign"
-  },
-  "signature: field \"version\" is unknown (expected 2, got {})": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signature validation red returned to the sign door / CLI sign"
-  },
-  "signature: field \"algorithm\" is unknown (expected \"sha256\", got {})": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signature validation red returned to the sign door / CLI sign"
-  },
-  "signature: field \"files\" must be an object with \"prose.txt\" and \"declaration.json\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signature validation red returned to the sign door / CLI sign"
-  },
-  "signature: field \"files.{}\" is missing": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signature validation red returned to the sign door / CLI sign"
-  },
-  "signature: field \"files.{}\" is not a valid sha256 hex digest": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signature validation red returned to the sign door / CLI sign"
-  },
-  "signature: field \"files\" has unexpected entries: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signature validation red returned to the sign door / CLI sign"
-  },
-  "signature: field \"flow\" is not a valid sha256 hex digest": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signature validation red returned to the sign door / CLI sign"
-  },
-  "signature: field \"flow\" does not match signedBy/signedAt/the file hashes — signature.json was changed after signing": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signature validation red returned to the sign door / CLI sign"
-  },
-  "signature: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   }
  },
  "src/signed-diff.js": {
@@ -12348,177 +11538,17 @@
    "batch": 4,
    "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
   },
-  "arbiter: line {} \"{}\" is not in the grammar": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "signed-text: line {} number {} is not increasing after {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "signed-text: line {} \"guardrail:\" has no numbered line above it": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "signed-text: line {} is a second \"guardrail:\" for line {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "signed-text: line {} \"{}\" is neither a numbered line nor a guardrail": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: missing \"Arbiter guardrails\" heading (field \"capUsd\" is required)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"capUsd\" is not \"cap $<decimal> per run\": \"{}\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"capUsd\" must be > 0, got {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"capUsd\" is duplicated (cap is allowed exactly once)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
   "redo cap": {
    "cat": "dev",
    "why": "grammar keyword matched against the person's own signed line; code only, never shown"
-  },
-  "arbiter: line {} field \"redoCap\" is not \"redo cap <int>\": \"{}\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"redoCap\" must be 1..3, got {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"redoCap\" is duplicated (allowed at most once)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"sends\" is not \"send at line <int> to <target>\": \"{}\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"sends\" names line {}, which is not one of the numbered lines": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"sends\" duplicates a send at line {} (at most one send per line)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"sends\" send target kind \"{}\" is not available until M9": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"sends\" has an empty path": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"skills\" is not \"skills <name>[, <name>...]\": \"{}\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"skills\" name \"{}\" is not [a-z][a-z0-9_-]*": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"skills\" is duplicated (allowed at most once)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"sources\" carries more than one source (\";\"/\",\" joined), one source per line: \"{}\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"sources\" is not \"source <role> = file:<path>\": \"{}\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"sources\" duplicates role \"{}\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"sources\" page address must be a full http:// or https:// address: \"{}\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"sources\" source kind \"{}\" is not available until M9": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"sources\" has an empty path": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"trigger\" is duplicated (allowed at most once)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
   },
   "round budget": {
    "cat": "dev",
    "why": "grammar keyword matched against the person's own signed line; code only, never shown"
   },
-  "arbiter: line {} field \"roundBudgetMs\" is not \"round budget <int><s|m|h>\": \"{}\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: line {} field \"roundBudgetMs\" is duplicated (allowed at most once)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: field \"capUsd\" is required (\"cap $<decimal> per run\") and is missing": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
-  "arbiter: field \"trigger\" names the input \"{}\", which is not one of the job's inputs (inputs: [{}])": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
-  },
   "guardrail: {}": {
    "cat": "dev",
    "why": "probe string passed to a line reader, never shown"
-  },
-  "arbiter: line {} field \"trigger\" {}: \"{}\"": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   }
  },
  "src/thinking.js": {
@@ -12751,22 +11781,7 @@
    "batch": 4,
    "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
   },
-  "it is no longer a regular file (a symlink is refused)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
-  },
-  "file to watch {} is a symlink; a symlink is refused": {
-   "cat": "person",
-   "batch": 4,
-   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
-  },
   "{} is not a file": {
-   "cat": "person",
-   "batch": 4,
-   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
-  },
-  "folder to watch {} does not exist": {
    "cat": "person",
    "batch": 4,
    "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
@@ -12781,29 +11796,38 @@
    "batch": 4,
    "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
   },
-  "file trigger mode \"{}\" is not one of new, updated": {
-   "cat": "person",
-   "batch": 4,
-   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
-  },
-  "a symlink is refused": {
-   "cat": "person",
-   "batch": 4,
-   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
-  },
   "not a regular file": {
    "cat": "person",
    "batch": 4,
    "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
+  },
+  "it is no longer a regular file (a link is refused)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "file-trigger refusal/throw (fileTriggerWhy under the schedule box, or noted in triggers.jsonl by the scheduler)"
+  },
+  "the file to watch {} is a link, which is refused": {
+   "cat": "person",
+   "batch": 4,
+   "why": "file-trigger refusal/throw (fileTriggerWhy under the schedule box, or noted in triggers.jsonl by the scheduler)"
+  },
+  "the folder to watch {} does not exist": {
+   "cat": "person",
+   "batch": 4,
+   "why": "file-trigger refusal/throw (fileTriggerWhy under the schedule box, or noted in triggers.jsonl by the scheduler)"
+  },
+  "the file trigger mode \"{}\" is not \"new\" or \"updated\"": {
+   "cat": "dev",
+   "why": "programmer guard in createFileTrigger; both callers pass a fixed literal mode, never shown"
+  },
+  "a link is refused": {
+   "cat": "person",
+   "batch": 4,
+   "why": "file-trigger refusal/throw (fileTriggerWhy under the schedule box, or noted in triggers.jsonl by the scheduler)"
   }
  },
  "src/trigger-line.js": {
   "has an empty path": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger line red shown as draft refusal"
-  },
-  "is not \"daily HH:MM\", \"weekdays HH:MM\", \"weekly <day> HH:MM\", \"file-updated <role> = file:<path>\" or \"new-file <role> = file:<folder>\": \"{}\"": {
    "cat": "person",
    "batch": 4,
    "why": "trigger line red shown as draft refusal"
