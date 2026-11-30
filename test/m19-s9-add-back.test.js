@@ -16,6 +16,7 @@ import { draftingSpent } from '../src/draftspend.js';
 import { killChildrenAfter } from './m4e-world.mjs';
 import { shapePlan, settle, readIn, readJsonIn, RAW_ENTRY } from './m19-s9-world.mjs';
 import { PAGE_WORDS_PRELUDE } from './page-words.mjs';
+import { LOOK } from '../src/checklook.js';
 
 killChildrenAfter();
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -32,7 +33,7 @@ const fnSource = (/** @type {string} */ name) => {
 };
 const page = () => {
   const ctx = vm.createContext({});
-  vm.runInContext(PAGE_WORDS_PRELUDE + '\n' + ['escapeXml', 'glyphClass', 'stateDotHTML', 'tagWordOf', 'byTagOf', 'ckTagHtml', 'ckRowHtml', 'ckGroupHtml', 'planFoldHtml', 'planLegend', 'planViewHtml', 'planControlHTML', 'sheetBlockLines', 'planOfState'].map(fnSource).join('\n'), ctx);
+  vm.runInContext(PAGE_WORDS_PRELUDE + '\n' + ['escapeXml', 'stateDotHTML', 'tagWordOf', 'byTagOf', 'ckTagHtml', 'ckRowHtml', 'ckGroupHtml', 'planFoldHtml', 'planLegend', 'planViewHtml', 'planControlHTML', 'sheetBlockLines', 'planOfState'].map(fnSource).join('\n'), ctx);
   return /** @type {any} */ (ctx);
 };
 const text = (/** @type {string} */ h) => h.replace(/<[^>]*>/g, ' ').replace(/&quot;/g, '"').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
@@ -112,7 +113,7 @@ test('the page draws "Add back" on the dropped rule\'s Not checked row, through 
   const list = { lines: [1], ...cardOfBlock(b) };
   const state = {
     list, planLines: [{ n: 1, text: LINES[0].text, rules: LINES[0].rules }], checked: [], always: [],
-    notChecked: { items: [], rows: ncRowsOf([`not checked · "matching words is a list of at most 5 words" — ${REASON.dropped}`, 'not checked · "the candidate has a name" — something else'], {}) },
+    notChecked: { items: [], notCheckedWord: LOOK.notCheckedTail, rows: ncRowsOf([`not checked · "matching words is a list of at most 5 words" — ${REASON.dropped}`, 'not checked · "the candidate has a name" — something else'], {}) },
   };
   const p = page();
   const plan = p.planOfState(state, list);
@@ -142,7 +143,7 @@ test('a dropped [agent] field reads `<field> (you dropped it)` under SUGGESTED w
   const sug = cardOfBlock(b).suggested.find((x) => x.key === key);
   assert.deepEqual(sug, { key, line: 1, text: 'resume · text', dropped: true });
   const p = page();
-  const h = p.planViewHtml({ lines: [{ n: 1, text: 'one', rules: [], leads: [], checks: [], extra: [] }], suggested: [sug], ncRows: [], notChecked: [], notCheckedBy: {}, readNotes: [], alwaysOn: [] }, p.planControlHTML);
+  const h = p.planViewHtml({ lines: [{ n: 1, text: 'one', rules: [], leads: [], checks: [], extra: [] }], suggested: [sug], ncRows: [], notChecked: [], notCheckedBy: {}, notCheckedWord: LOOK.notCheckedTail, readNotes: [], alwaysOn: [] }, p.planControlHTML);
   assert.match(text(h), /resume · text \(you dropped it\)/);
   assert.match(h, /data-rowop="add" data-rowkey="L1\.shape\.resume">Add<\/button>/);
   assert.deepEqual(b.rowChoice(key, 'add'), { ok: true });

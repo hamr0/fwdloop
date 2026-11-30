@@ -10,6 +10,7 @@ import path from 'node:path';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { draftTotals, getDraftBlock, getRunAudit, getRunDetail, NO_DRAFT_WORDS } from '../src/panel/data.js';
 import { loadCatalogue } from '../src/catalogue.js';
+import { servedDraft } from '../scripts/panel-fixtures/served-row.mjs';
 import { killChildrenAfter, world } from './m4e-world.mjs';
 
 killChildrenAfter();
@@ -41,7 +42,7 @@ test('(b) a flow signed before amendment 6 has no draft record: the summary says
   const flowDir = path.join(root, 'old');
   mkdirSync(path.join(flowDir, 'runs', 'run-1'), { recursive: true });
   const b = getDraftBlock(flowDir, path.join(flowDir, 'runs', 'run-1'));
-  assert.deepEqual(b.summary, { present: false, why: 'no draft record' });
+  assert.deepEqual(b.summary, { present: false, why: 'no draft record', sign: null, word: null, tone: null });   // am9 item 1: the three handed fields are null with no record
   assert.equal(b.why, NO_DRAFT_WORDS);
   assert.ok(!('cost' in b.summary) && !('usd' in b.summary), 'no cost key, never $0');
 });
@@ -88,27 +89,27 @@ const cut = (name) => {
 const load = (...names) => new Function(`${names.map(cut).join('\n')}\nreturn { ${names.join(', ')} };`)();
 
 test('(b) the Draft\'s one line on the first card and in the Audit header (amendment 10: with the step card\'s status): [✓] passed · drafting · time · $cost · n calls ✓; unknown figures say so; no record says so', () => {
-  const { draftLineText } = new Function(`var STEP_SIGN={done:"[✓]"};var signWords={"[✓]":"passed"};${['countWord', 'money', 'duration', 'draftFigures', 'draftHumanWord', 'draftCallsWord', 'stateWord', 'auditGroupHeaderParts', 'draftLineText'].map(cut).join('\n')}\nreturn { draftLineText };`)();
-  assert.equal(draftLineText({ present: true, ended: 'done', timeMs: 10500, cost: '$0.0303', calls: 5 }), '[✓] passed · drafting · 10.5s · $0.0303 · 5 model calls · human checks unknown ✓');
-  assert.equal(draftLineText({ present: true, ended: 'done', timeMs: null, cost: null, calls: null }), '[✓] passed · drafting · time unknown · cost unknown · calls unknown · human checks unknown ✓');
-  assert.equal(draftLineText({ present: true, ended: 'not signed', timeMs: 10500, cost: '$0.0303', calls: 5 }), 'not signed · drafting · 10.5s · $0.0303 · 5 model calls · human checks unknown');
-  assert.equal(draftLineText({ present: false, why: 'no draft record' }), 'drafting · no draft record');
-  assert.doesNotMatch(draftLineText({ present: false, why: 'no draft record' }), /\$/);
+  const { draftLineText } = new Function(`${['countWord', 'money', 'draftFigures', 'draftHumanWord', 'draftCallsWord', 'signText', 'draftWhyOf', 'auditGroupHeaderParts', 'draftLineText'].map(cut).join('\n')}\nreturn { draftLineText };`)();
+  assert.equal(draftLineText(servedDraft({ present: true, ended: 'done', timeMs: 10500, cost: '$0.0303', calls: 5 })), '[✓] passed · drafting · 10.5s · $0.0303 · 5 model calls · human checks unknown ✓');
+  assert.equal(draftLineText(servedDraft({ present: true, ended: 'done', timeMs: null, cost: null, calls: null })), '[✓] passed · drafting · time unknown · cost unknown · calls unknown · human checks unknown ✓');
+  assert.equal(draftLineText(servedDraft({ present: true, ended: 'not signed', timeMs: 10500, cost: '$0.0303', calls: 5 })), 'not signed · drafting · 10.5s · $0.0303 · 5 model calls · human checks unknown');
+  assert.equal(draftLineText(servedDraft({ present: false, why: 'no draft record' })), 'drafting · no draft record');
+  assert.doesNotMatch(draftLineText(servedDraft({ present: false, why: 'no draft record' })), /\$/);
 });
 
 test('(b) the Map: the Draft is the FIRST box, step 1 keeps its own number, an arrow runs between them, no draft record reads in the box', () => {
   const { draftBox, stepTitleText, buildStepMapHTML, buildStepBoxes } = new Function(`${PAGE.slice(PAGE.indexOf('function escapeXml'), PAGE.indexOf('function wireMapClicks'))}
     return { draftBox, stepTitleText, buildStepMapHTML, buildStepBoxes };`)();
   const steps = buildStepBoxes([{ emits: 'a', goal: 'g', closeClass: 'hitl', attempts: [], tryCount: 0 }, { emits: 'b', goal: 'g', closeClass: 'hitl', attempts: [], tryCount: 0 }]);
-  const boxes = [draftBox({ present: true })].concat(steps.map((b, i) => ({ ...b, n: i + 1 })));
+  const boxes = [draftBox(servedDraft({ present: true, ended: 'done' }))].concat(steps.map((b, i) => ({ ...b, n: i + 1 })));
   assert.equal(stepTitleText(0, boxes[0]), 'drafting');
   assert.equal(stepTitleText(1, boxes[1]), '1 a', 'step 1 keeps its number although it sits second');
   assert.equal(stepTitleText(2, boxes[2]), '2 b');
   const svg = buildStepMapHTML(boxes);
   assert.ok(svg.indexOf('data-emits="drafting"') > 0 && svg.indexOf('data-emits="drafting"') < svg.indexOf('data-emits="a"'), 'the Draft box comes first');
   assert.equal((svg.match(/class="map-arrow"/g) || []).length, 2, 'an arrow after the Draft and one after step 1');
-  assert.match(buildStepMapHTML([draftBox({ present: false }), boxes[1]]), />no draft record</);
-  assert.doesNotMatch(buildStepMapHTML([draftBox({ present: true }), boxes[1]]), /no draft record/);
+  assert.match(buildStepMapHTML([draftBox(servedDraft({ present: false, why: 'no draft record' })), boxes[1]]), />no draft record</);
+  assert.doesNotMatch(buildStepMapHTML([draftBox(servedDraft({ present: true, ended: 'done' })), boxes[1]]), /no draft record/);
 });
 
 test('(b) the page: renderRun puts the Draft box first on the Map and its card first under it; a click on either opens the Audit Draft group; Audit lists it first and closed', () => {

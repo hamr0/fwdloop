@@ -17,6 +17,7 @@ import { loadCatalogue } from '../src/catalogue.js';
 import { listRuns, getRunDetail } from '../src/panel/data.js';
 import { sandboxSend } from './send-sandbox.js';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
+import { finishedGlyph } from '../src/panel/data.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BIN = path.join(HERE, '..', 'bin', 'fwdloop');
@@ -72,7 +73,7 @@ function harness(world, { selected = true, typed = null } = {}) {
     function renderAskRow(){ seen.asksDrawn++; return { classList: { add: function(){} } }; }
     function say(){} function sayLive(){} function endPending(){} function stopLive(){ live = null; }
     function liveOutcome(){ return { done: false }; }
-    ${['sig', 'tickLeft', 'setRunsData', 'withScrollPreserved', 'runFinished', 'paintRun', 'paintAsks', 'reloadLists', 'reloadRun', 'schedulePoll', 'pageTick', 'watchStep', 'holdAskRender', 'readReasonBox', 'renderAsk'].map(fnSrc).join('\n')}
+    ${['sig', 'tickLeft', 'setRunsData', 'withScrollPreserved', 'paintRun', 'paintAsks', 'reloadLists', 'reloadRun', 'schedulePoll', 'pageTick', 'watchStep', 'holdAskRender', 'readReasonBox', 'renderAsk'].map(fnSrc).join('\n')}
     return { pageTick: pageTick, schedulePoll: schedulePoll, get pollTimer(){ return pollTimer; } };
   `)(getJSON, doc, (fn) => { timers.push(fn); return timers.length; }, () => {}, seen, selected, { now: () => clock.now });
   /** Fire the pending tick, as the browser would after LIVE_POLL_MS, and let its fetches land. */
@@ -84,7 +85,7 @@ const runRow = (glyph) => ({ flow: 'job2', runId: 'r1', glyph });
 const askResult = { flow: 'job2', runId: 'r1', asks: [{ askId: 'a1', waiting: true }], blocks: [{ askIds: ['a1'], stepName: 's', current: { askId: 'a1', open: true } }] };
 
 test('the page ticks on its own: a run that parks after load flips [▶] -> [·] and Inbox (0) -> (1) with no click', async () => {
-  const world = { runs: [runRow('[▶]')], inbox: [], detail: { glyph: '[▶]' }, asks: { asks: [], blocks: [] } };
+  const world = { runs: [runRow('[▶]')], inbox: [], detail: { glyph: '[▶]', finished: finishedGlyph('[▶]') }, asks: { asks: [], blocks: [] } };
   const { scope, seen, timers, tick } = harness(world);
   // the page's own start-up has scheduled the first tick (cut here: schedulePoll is what start-up calls)
   scope.schedulePoll(2000);
@@ -95,7 +96,7 @@ test('the page ticks on its own: a run that parks after load flips [▶] -> [·]
   // the run parks while the page sits there
   world.runs = [runRow('[·]')];
   world.inbox = [{ askId: 'a1' }];
-  world.detail = { glyph: '[·]' };
+  world.detail = { glyph: '[·]', finished: finishedGlyph('[·]') };
   await tick(10000); // lists refresh at most every LISTS_POLL_MS (10 s); the run itself every 2 s
   assert.equal(seen.inboxCount, 1, 'Inbox count updated without a click');
   assert.equal(seen.runs[0].glyph, '[·]', 'Runs list updated without a click');
@@ -117,7 +118,7 @@ test('with no run selected the lists still refresh (a first run appearing on its
 });
 
 test('the refresh does not redraw the Ask tab over a typed reason (three ticks); with nothing typed it does', async () => {
-  const world = { runs: [runRow('[·]')], inbox: [{ askId: 'a1' }], detail: { glyph: '[·]' }, asks: askResult };
+  const world = { runs: [runRow('[·]')], inbox: [{ askId: 'a1' }], detail: { glyph: '[·]', finished: finishedGlyph('[·]') }, asks: askResult };
   const typed = harness(world, { typed: 'half a sentence' });
   typed.scope.schedulePoll(2000);
   for (let i = 0; i < 3; i++) await typed.tick();

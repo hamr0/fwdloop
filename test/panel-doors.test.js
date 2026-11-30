@@ -10,6 +10,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
 import { askRefusalText, refusedSay } from '../src/refusalwords.js';
+import { statusLineOf } from '../src/panel/data.js';
+import { durationText } from '../src/timewords.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(HERE, '..', 'src', 'panel', 'index.html'), 'utf8');
@@ -95,15 +97,15 @@ test('live: outcomes are read from the books — stuck stops quietly, a new open
 });
 
 test('inbox row: a saved-unconsumed answer says its resume label in words, never a "time left" countdown', () => {
-  const stopStatusLine = new Function('duration', 'readableDateTime', `${fnSrc('stopStatusLine')}\nreturn stopStatusLine;`)(
-    (ms) => `${ms}ms`, (x) => x,
-  );
+  // M21 am9: the line is the server's one string (`statusLineOf`); the page draws `row.statusLine`
+  const stopStatusLine = new Function(`${fnSrc('stopStatusLine')}\nreturn stopStatusLine;`)();
+  const line = (row) => stopStatusLine({ ...row, statusLine: statusLineOf(row, true) });
   const waiting = { open: true, waiting: true, timeLeftMs: 1500, status: 'unanswered', resume: null };
-  assert.equal(stopStatusLine(waiting), 'time left: 1500ms');
+  assert.equal(line(waiting), `time left: ${durationText(1500)}`);
   const saved = {
     open: true, waiting: false, timeLeftMs: null, status: 'unanswered', resume: { label: 'your answer is saved; the run stopped before using it' },
   };
-  assert.equal(stopStatusLine(saved), 'your answer is saved; the run stopped before using it');
+  assert.equal(line(saved), 'your answer is saved; the run stopped before using it');
 });
 
 test('liveOutcome: the watch-stop for a rerun-ended run reads the typed outcome, never the label text', () => {

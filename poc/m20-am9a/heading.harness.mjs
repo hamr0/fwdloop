@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getRunAudit, SIGN_WORDS } from '../../src/panel/data.js';
+import { getRunAudit, stepSignWord } from '../../src/panel/data.js';
 import { auditSignWord, isStopNote } from '../../src/books.js';
 import { loadCatalogue } from '../../src/catalogue.js';
 
@@ -13,28 +13,16 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = process.env.F280_ROOT ?? `${os.homedir()}/.config/fwdloop/flows`;
 const outFile = path.resolve(here, '../../.claude/scratch/m20-am9a/f280-out.json');
 
-// ---- copied from src/panel/index.html: STEP_SIGN (line 1932) and stateWord (1933-1938); signWords = the server's SIGN_WORDS (data.js:252) ----
-const STEP_SIGN = { done: "[✓]", stopped: "[✗]", waiting: "[·]", "user-stopped": "[■]", capped: "[■]" };
-function stateWord(state){
-  if(state === "pending") return "not started";
-  var g = STEP_SIGN[state];
-  if(state === "capped") return g + " " + state;
-  return g && SIGN_WORDS[g] ? g + " " + SIGN_WORDS[g] : state;
-}
-// ---- copied from src/panel/index.html auditStateClass (lines 3606-3611) ----
-function auditStateClass(state){
-  if(state === "done") return "green";
-  if(state === "waiting") return "amber";
-  if(state === "stopped") return "red";
-  return "grey";
-}
+// M21 am9a: the sign, word and colour of a step state are the server's (`stepSignWord`, src/panel/data.js); the page keeps no table, so the harness asks the same owner
+const stateWord = (state) => { const x = stepSignWord(state); return x.sign ? `${x.sign} ${x.word}` : x.word; };
+const auditStateClass = (state) => stepSignWord(state).tone;
 // the group's last row, as src/panel/data.js deriveStepGroupState picks it (lines 750-753)
 function lastOf(rows){
   const own = rows.filter((r) => !isStopNote(r.verdict));
   return own.length > 0 ? own[own.length - 1] : rows[rows.length - 1];
 }
-const headSign = (state) => { const g = STEP_SIGN[state]; return g ? g.slice(1, -1) : null; };
-const headWord = (state) => { const w = stateWord(state); const g = STEP_SIGN[state]; return g && w.startsWith(g + " ") ? w.slice(g.length + 1) : w; };
+const headSign = (state) => { const g = stepSignWord(state).sign; return g ? g.slice(1, -1) : null; };
+const headWord = (state) => stepSignWord(state).word;
 
 const cat = loadCatalogue();
 if (!cat.ok) throw new Error('catalogue failed to load');

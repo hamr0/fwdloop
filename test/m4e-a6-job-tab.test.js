@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PAGE_WORDS_PRELUDE } from './page-words.mjs';
+import { plainWaitText, capText } from '../src/timewords.js';   // M21 am9a: the wait and cap strings are the server's, handed as waitText and capText
+const ask = (line, question, waitMs) => ({ line, question, waitMs, waitText: plainWaitText(waitMs) });
 
 const PAGE = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'panel', 'index.html'), 'utf8');
 const fn = (name) => {
@@ -35,16 +37,16 @@ const rows = (el) => el.children.map((c) => `${c.className}|${c.textContent}`);
 
 function render(job, extra = []) {
   const document = fakeDom();
-  const src = PAGE_WORDS_PRELUDE + '\n' + [...extra, 'duration', 'plainWait', 'textDiv', 'sheetBlockLines', 'renderRowsField', 'readableDateTime', 'stepSummaryText', 'jobStepFold', 'planLegend', 'paintJobPlan', 'renderJob'].map(fn).join('\n');
-  const run = new Function('document', `${src}\nreturn { renderJob, plainWait };`)(document);
+  const src = PAGE_WORDS_PRELUDE + '\n' + [...extra, 'duration', 'textDiv', 'sheetBlockLines', 'renderRowsField', 'readableDateTime', 'stepSummaryText', 'jobStepFold', 'planLegend', 'paintJobPlan', 'renderJob'].map(fn).join('\n');
+  const run = new Function('document', `${src}\nreturn { renderJob };`)(document);
   run.renderJob(job);
-  return { document, plainWait: run.plainWait };
+  return { document };
 }
 const PLAN = {
   steps: [
     { step: 1, line: 1, reads: [], makes: 'resume-text', mayDo: ['readDocx'], check: ['No machine check of the content: you check it at the ask.'], ask: false, waitMs: null },
     { step: 2, line: 3, reads: ['resume-text'], makes: 'resume-summary', mayDo: ['read'], check: ['The reply is checked as plain text only.', 'The whole output is under 600 words.'], ask: false, waitMs: null },
-    { step: 3, line: 4, reads: ['resume-summary'], makes: 'resume-summary-approved', mayDo: [], check: ['x'], ask: true, waitMs: 3600000 },
+    { step: 3, line: 4, reads: ['resume-summary'], makes: 'resume-summary-approved', mayDo: [], check: ['x'], ask: true, waitMs: 3600000, waitText: plainWaitText(3600000) },
     { step: 4, line: 5, reads: ['resume-summary'], makes: 'out', mayDo: ['write'], check: ['y'], ask: false, waitMs: null },
   ],
   notChecked: { label: 'l', items: ['tone'], recorded: true },
@@ -53,9 +55,9 @@ const JOB = {
   resolved: true, flow: 'f', model: null, modelWhy: 'x',
   prose: [{ line: 1, text: 'Read my resume,' }, { line: 3, text: 'write me a summary,' }, { line: 4, text: 'check it with me,' }, { line: 5, text: 'and write it out.' }],
   guardrails: [{ line: 3, guardrail: '3 sections, all under 600 words' }, { line: 4, guardrail: 'nothing goes out before I accept' }],
-  asks: [{ line: 4, question: 'check it with me', waitMs: 3600000 }],
+  asks: [ask(4, 'check it with me', 3600000)],
   sends: [{ line: 5, kind: 'file', target: '/tmp/out' }],
-  sources: [], capUsd: 0.5, redoCap: 3, signature: null, signatureWhy: 'unsigned',
+  sources: [], capUsd: 0.5, capText: capText(0.5), redoCap: 3, signature: null, signatureWhy: 'unsigned',
   plan: PLAN,
 };
 
@@ -80,7 +82,7 @@ test('(g) there is no Guardrails block and no Success box; Ask, Inputs, Destinat
 });
 
 test('(g) waits read in plain units: 1h, 30m, 1h 30m, never 60m00s', () => {
-  const { plainWait } = render(JOB);
+  const plainWait = plainWaitText;
   assert.equal(plainWait(3600000), '1h');
   assert.equal(plainWait(1800000), '30m');
   assert.equal(plainWait(5400000), '1h 30m');
@@ -92,7 +94,7 @@ test('(g) waits read in plain units: 1h, 30m, 1h 30m, never 60m00s', () => {
 test('(f) the cap line is "$<cap> per run · <wait> wait · redo up to <n>"; never "time cap"; several asks "waits 1h, 30m"; no ask no wait (M4e amendment 7 item 4)', () => {
   const { document } = render(JOB);
   assert.equal(document.els['details-cap'].textContent, '$0.50 per run · 1h wait · redo up to 3');
-  const two = render({ ...JOB, asks: [{ line: 4, question: 'a', waitMs: 3600000 }, { line: 5, question: 'b', waitMs: 1800000 }] });
+  const two = render({ ...JOB, asks: [ask(4, 'a', 3600000), ask(5, 'b', 1800000)] });
   assert.equal(two.document.els['details-cap'].textContent, '$0.50 per run · waits 1h, 30m · redo up to 3');
   const none = render({ ...JOB, asks: [] });
   assert.equal(none.document.els['details-cap'].textContent, '$0.50 per run · redo up to 3');

@@ -3,15 +3,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { deriveAuditGroups, deriveStepGroupState, SIGN_WORDS } from '../src/panel/data.js';
+import { deriveAuditGroups, deriveStepGroupState } from '../src/panel/data.js';
 
 const PAGE = readFileSync(new URL('../src/panel/index.html', import.meta.url), 'utf8');
 const cut = (name) => { const i = PAGE.indexOf(`\n  function ${name}(`) + 1; assert.ok(i > 0, name); return PAGE.slice(i, PAGE.indexOf('\n  }\n', i) + 5); };
-const stepSign = PAGE.split('\n').find((l) => l.trim().startsWith('var STEP_SIGN ='));
-const page = new Function(`var signWords=${JSON.stringify(SIGN_WORDS)};${stepSign}\n${cut('stateWord')}\n${cut('auditStateClass')}\nreturn { stateWord, auditStateClass };`)();
+const page = new Function(`${cut('signText')}\nreturn { signText };`)();
 
 const row = (verdict, extra = {}) => ({ step: 'ask', verdict, class: 'hitl', gap: '', wallMs: 1000, usd: 0, spendComplete: true, ...extra });
-const heading = (rows) => { const g = deriveAuditGroups(rows)[0]; return { word: page.stateWord(g.state, g.stateText), cls: page.auditStateClass(g.state) }; };
+const heading = (rows) => { const g = deriveAuditGroups(rows)[0]; return { word: page.signText(g), cls: g.tone }; };   // the group hands sign, word and tone; the page draws them
 
 test('walk-am9 case: an Ask step whose last row is a human redo heads the owner\'s words, no sign, grey, never [✗] failed', () => {
   const h = heading([row('paused', { attempt: 1 }), row('red', { attempt: 1, gap: 'shorter please', unjudgedCount: 0 })]);
@@ -37,5 +36,5 @@ test('every other heading stays: passed, waiting, stopped, capped, failed on a r
 });
 
 test('the heading takes its words from the server (groupStateText), none in the page', () => {
-  assert.doesNotMatch(cut('stateWord'), /redo by you|reopened by you/);
+  assert.doesNotMatch(cut('signText'), /redo by you|reopened by you/);
 });

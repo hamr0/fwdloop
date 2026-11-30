@@ -6,7 +6,7 @@
 // 127.0.0.1 on an OS-assigned port (`port: 0`). Every value in every fixture
 // is scrubbed/fake — no real names, emails, or phone numbers.
 
-import { auditSignWord } from '../src/books.js';
+import { auditSignWord, toneOf } from '../src/books.js';
 import assert from 'node:assert/strict';
 import { test, describe, after } from 'node:test';
 import http from 'node:http';
@@ -28,7 +28,7 @@ import {
   computeGlyph, costDisplay, listRuns, getRunDetail, getRunAudit, getRunJob, listStops, getRunAsks,
   deriveRunModel, deriveAuditAction, summarizeSpendRows, deriveAuditTokensDisplay, deriveAuditAtWhy,
   isBlockedVerdict, deriveStepTryMarks, deriveStepGroupState, deriveAuditGroups, deriveAskStepInfo,
-  deriveAuditToolsPhrase,
+  deriveAuditToolsPhrase, stepSignWord,
 } from '../src/panel/data.js';
 import { readSpendRows, appendSpendRow } from '../src/provider.js';
 import { writeAskArchive } from '../src/ask.js';
@@ -2102,7 +2102,9 @@ describe('index.html — page source', () => {
 
   test('fix #4 (replaced, amendment 2 (g)): the legend line under the map is gone; each step shows its own sign and word', () => {
     assert.doesNotMatch(source, /map-legend|stepMapLegendHTML/);
-    assert.match(source, /return g && signWords\[g\] \? g \+ " " \+ signWords\[g\] : state;/);
+    // M21 am9: the sign and word are the server's (`stepSignWord`); the page draws them with `signText`
+    assert.match(source, /function signText\(x\)\{ return x\.sign \? x\.sign \+ " " \+ x\.word : x\.word; \}/);
+    assert.deepEqual(['done', 'stopped', 'waiting', 'pending'].map((st) => { const x = stepSignWord(st); return x.sign ? `${x.sign} ${x.word}` : x.word; }), ['[✓] passed', '[✗] failed', '[·] waiting', 'not started']);
   });
 
   // fix #6 originally required the "after reject: " boundary label to be
@@ -2393,27 +2395,17 @@ describe('index.html — page source', () => {
     const fnStart = source.indexOf('function buildAuditGroupHeaderEl');
     const fnEnd = source.indexOf('\n  }', fnStart);
     const body = source.slice(fnStart, fnEnd);
-    assert.match(body, /stateSpan\.className = "badge " \+ auditStateClass\(p\.state\)/);
+    assert.match(body, /stateSpan\.className = "badge " \+ p\.tone/);
     assert.match(body, /stateSpan\.textContent = p\.status/);
     // never re-derived by slicing/parsing a rendered "[state]" string apart.
     assert.doesNotMatch(body, /\.split\(|\.match\(|\.indexOf\("\["|\.slice\(1/);
   });
 
-  test('review: auditStateClass maps each of the three real group states to a DISTINCT status color, reusing the runs-list vocabulary (green/amber/red)', () => {
-    const fnStart = source.indexOf('function auditStateClass');
-    const fnEnd = source.indexOf('\n  }', fnStart);
-    const body = source.slice(fnStart, fnEnd);
-    assert.match(body, /state === "done"/);
-    assert.match(body, /state === "waiting"/);
-    assert.match(body, /state === "stopped"/);
-    // include the function's own closing brace (fnEnd stops just BEFORE it,
-    // matching the other body-regex checks in this file) so this parses as
-    // a complete function declaration.
-    const fullFn = source.slice(fnStart, fnEnd + '\n  }'.length);
-    const evalAuditStateClass = new Function(fullFn + '\nreturn auditStateClass;')();
-    const seen = ['done', 'waiting', 'stopped'].map(evalAuditStateClass);
+  test('review: the server maps each of the three real group states to a DISTINCT status color, reusing the runs-list vocabulary (green/amber/red)', () => {
+    const seen = ['done', 'waiting', 'stopped'].map((st) => stepSignWord(st).tone);
     assert.deepEqual(seen, ['green', 'amber', 'red']);
     assert.equal(new Set(seen).size, 3, 'the three real states must not collapse onto the same color');
+    assert.equal(stepSignWord('pending').tone, 'grey');
   });
 
   test('PROOF (state-color check can fail): mapping every state to "grey" would fail the distinctness assertion above', () => {
@@ -2427,12 +2419,9 @@ describe('index.html — page source', () => {
     const fnEnd = source.indexOf('\n  }', fnStart);
     const body = source.slice(fnStart, fnEnd);
     assert.match(body, /p\.tries\.marks\.forEach/);
-    assert.match(body, /markSpan\.className = "mark " \+ auditMarkClass\(mark\)/);
-    const markFnStart = source.indexOf('function auditMarkClass');
-    const markFnEnd = source.indexOf('\n  }', markFnStart);
-    const markBody = source.slice(markFnStart, markFnEnd);
-    assert.match(markBody, /mark === "✓"/);
-    assert.match(markBody, /mark === "✗"/);
+    assert.match(body, /markSpan\.className = "mark " \+ p\.tries\.tones\[i\]/);
+    // the colours are the server's (`tryTones`, src/books.js toneOf): ✓ green, ✗ red, · and ■ grey
+    assert.deepEqual(['✓', '✗', '·', '■'].map((m) => toneOf('mark', m)), ['green', 'red', 'grey', 'grey']);
   });
 
   // browser re-walk (2026-09-27), bugs #1-#4.
@@ -2448,11 +2437,8 @@ describe('index.html — page source', () => {
     assert.match(source, /var when = r\.at \|\| r\.askedAt \|\| r\.startedAt;/, "the list date falls back to the run's own askedAt");
   });
 
-  test('hamr 2026-09-27 browser-walk bug #3: glyphClass maps the new [!] "ask expired" glyph to a real color, never the grey/red/magenta bucket', () => {
-    var fnStart = source.indexOf('function glyphClass');
-    var fnEnd = source.indexOf('\n  }', fnStart);
-    var body = source.slice(fnStart, fnEnd);
-    assert.match(body, /g === "\[!\]"/);
+  test('hamr 2026-09-27 browser-walk bug #3: the server\'s tone maps the new [!] "ask expired" glyph to a real color, never the grey/red/magenta bucket', () => {
+    assert.equal(toneOf('glyph', '[!]'), 'expired');
   });
 
   test('re-walk #3 / hamr 2026-09-27 exit-check review #1: a grouped audit header\'s cost floor is derived server-side (data.js\'s deriveAuditGroups), never re-summed client-side', () => {
@@ -2716,7 +2702,7 @@ describe('index.html — page source', () => {
     const headFnStart = source.indexOf('function buildStepCardHeadEl(box, idx){');
     const headFnEnd = source.indexOf('\n  }', headFnStart);
     const headFnBody = source.slice(headFnStart, headFnEnd);
-    assert.match(headFnBody, /auditStateClass\(box\.state\)/);
+    assert.match(headFnBody, /"badge " \+ box\.tone/);
   });
 
   test('the actions line never renders a calls/tools count — fwdloop has no per-step call/tool book to fill it from', () => {
@@ -2785,37 +2771,14 @@ describe('index.html — page source', () => {
   // rule and asserts that rule's content is the exact glyph glyphClass
   // returned that class for. A regression that put "[!]" (or any other
   // glyph) back onto a class whose CSS draws a different glyph fails here.
-  test('glyphClass maps every real glyph to a CSS dot class whose own ::before content is that exact glyph (never two glyphs sharing one dot class)', () => {
-    const fnStart = source.indexOf('function glyphClass(g){');
-    assert.ok(fnStart >= 0, 'expected to find function glyphClass(g){');
-    const fnEnd = source.indexOf('\n  }', fnStart);
-    const fnBody = source.slice(fnStart, fnEnd);
-
+  test('the server\'s tone maps every real glyph to a CSS dot class whose own ::before content is that exact glyph (never two glyphs sharing one dot class)', () => {
     const glyphs = ['[✓]', '[✗]', '[▶]', '[?]', '[!]', '[·]'];
-    assert.deepEqual(glyphs, ['[✓]', '[✗]', '[▶]', '[?]', '[!]', '[·]']);
-
-    function classFor(glyph) {
-      const escaped = glyph.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const explicit = fnBody.match(new RegExp('if\\(g === "' + escaped + '"\\) return "(\\w+)";'));
-      if (explicit) return explicit[1];
-      // no explicit branch for this glyph — it must fall through to the
-      // function's own final, unconditional return (today's fallback for
-      // "[·]", the default/grey "waiting on a human" state).
-      const fallback = fnBody.match(/return "(\w+)"; \/\/ "\[·\]"/);
-      assert.ok(fallback, 'expected glyphClass\'s fallback return to be commented with its glyph, e.g. return "grey"; // "[·]" ...');
-      return fallback[1];
-    }
-
     for (const glyph of glyphs) {
-      const cls = classFor(glyph);
-      assert.ok(cls, `expected glyphClass to resolve a class for glyph ${glyph}`);
+      const cls = toneOf('glyph', glyph);
+      assert.ok(cls, `expected a class for glyph ${glyph}`);
       const ruleMatch = source.match(new RegExp('\\.dot\\.' + cls + '::before\\{content:"(\\[.\\])"'));
-      assert.ok(ruleMatch, `expected a .dot.${cls}::before{content:"..."} CSS rule (glyphClass maps ${glyph} to class "${cls}")`);
-      assert.equal(
-        ruleMatch[1],
-        glyph,
-        `glyphClass("${glyph}") returns class "${cls}", but .dot.${cls}::before draws "${ruleMatch[1]}" instead of "${glyph}"`,
-      );
+      assert.ok(ruleMatch, `expected a .dot.${cls}::before{content:"..."} CSS rule (the tone of ${glyph} is class "${cls}")`);
+      assert.equal(ruleMatch[1], glyph, `the tone of "${glyph}" is class "${cls}", but .dot.${cls}::before draws "${ruleMatch[1]}" instead of "${glyph}"`);
     }
   });
 });

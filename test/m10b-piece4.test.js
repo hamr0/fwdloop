@@ -306,7 +306,7 @@ test('Job tab: a step that reads a sheet shows its line\'s block under its check
   const PAGE0 = readFileSync(path.join(HERE, '..', 'src', 'panel', 'index.html'), 'utf8');
   const mk = () => ({ children: [], className: '', textContent: '', appendChild(c) { this.children.push(c); return c; } });
   const document = { createElement: mk };
-  const src = ['plainWait', 'textDiv', 'sheetBlockLines', 'stepSummaryText', 'jobStepFold'].map((n) => cutFn(PAGE0, n, '  ')).join('\n');
+  const src = ['textDiv', 'sheetBlockLines', 'stepSummaryText', 'jobStepFold'].map((n) => cutFn(PAGE0, n, '  ')).join('\n');
   const { jobStepFold } = new Function('document', `${src}\nreturn { jobStepFold };`)(document);
   const plan = checkedLines(agingDecl(), { askLines: [3], lines: agingJob.lines, csvRoles: ['aging'] }).find((x) => x.line === 2);
   const st = { step: 2, line: 2, reads: ['aging'], makes: 'figures', mayDo: ['read'], check: plan.sentences, checkClass: 'green', ask: false, waitMs: null, sheet: plan.sheet };

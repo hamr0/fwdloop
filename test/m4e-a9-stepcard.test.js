@@ -19,7 +19,7 @@ const cut = (name) => {
   assert.ok(start > 0, `${name} not found`);
   return PAGE.slice(start, PAGE.indexOf('\n  }\n', start) + 5);
 };
-const { draftCardLines, draftLineText } = new Function(`var STEP_SIGN={done:"[✓]"};var signWords={"[✓]":"passed"};${['countWord', 'money', 'duration', 'draftFigures', 'draftHumanWord', 'draftCallsWord', 'stateWord', 'auditGroupHeaderParts', 'draftCardLines', 'draftLineText'].map(cut).join('\n')}\nreturn { draftCardLines, draftLineText };`)();
+const { draftCardLines, draftLineText } = new Function(`${['countWord', 'money', 'draftFigures', 'draftHumanWord', 'draftCallsWord', 'signText', 'draftWhyOf', 'auditGroupHeaderParts', 'draftCardLines', 'draftLineText'].map(cut).join('\n')}\nreturn { draftCardLines, draftLineText };`)();
 // an OLD row: no wallMs, no calls
 const old = (kind, over = {}) => ({ kind, n: 0, at: '2026-10-06T10:00:00.000Z', model: 'deepseek-flash', costUsd: 0.01, spendComplete: true, verdict: 'green', hash: 'abcdef012345', gap: null, ...over });
 const card = { kind: 'card', n: 0, at: '2026-10-06T09:58:00.000Z', card: { flowName: 'job2', job: 'x', capUsd: 0.25 } };

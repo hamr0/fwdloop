@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { capText } from '../src/timewords.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PAGE = readFileSync(path.join(HERE, '..', 'src', 'panel', 'index.html'), 'utf8');
@@ -29,7 +30,7 @@ function fakeDom() {
 }
 function render(job) {
   const document = fakeDom();
-  const src = ['duration', 'plainWait', 'textDiv', 'sheetBlockLines', 'renderRowsField', 'readableDateTime', 'stepSummaryText', 'jobStepFold', 'planLegend', 'paintJobPlan', 'renderJob'].map(fn).join('\n');
+  const src = ['duration', 'textDiv', 'sheetBlockLines', 'renderRowsField', 'readableDateTime', 'stepSummaryText', 'jobStepFold', 'planLegend', 'paintJobPlan', 'renderJob'].map(fn).join('\n');
   new Function('document', `${src}\nreturn { renderJob };`)(document).renderJob(job);
   return document;
 }
@@ -38,7 +39,7 @@ const LABEL = "not checked (the AI's own reading)";
 const PLAN = (nc) => ({ steps: [{ step: 1, line: 1, reads: [], makes: 'a', mayDo: [], check: ['x'], checkClass: 'hitl', ask: false, waitMs: null }], notChecked: { label: LABEL, ...nc } });
 const JOB = (nc) => ({
   resolved: true, flow: 'f', model: null, modelWhy: 'x', prose: [{ line: 1, text: 'a' }, { line: 2, text: 'b' }],
-  guardrails: [], asks: [], sends: [], sources: [], capUsd: 0.5, redoCap: 3, signature: null, signatureWhy: 'unsigned', plan: PLAN(nc),
+  guardrails: [], asks: [], sends: [], sources: [], capUsd: 0.5, capText: capText(0.5), redoCap: 3, signature: null, signatureWhy: 'unsigned', plan: PLAN(nc),
 });
 const tail = (nc, extra) => render({ ...JOB(nc), ...(extra || {}) }).els['details-plan-tail'].children;
 const nc = (tl) => tl[tl.length - 1];
@@ -67,7 +68,7 @@ test('an empty list and an older flow each show one plan row under the same fold
   assert.deepEqual(n.children.slice(1).map((c) => `${c.className}|${c.textContent}`), ['plan-row|the AI listed nothing']);
   n = nc(tail({ recorded: false, items: [] }));
   assert.equal(n.children[0].textContent, LABEL);
-  assert.deepEqual(n.children.slice(1).map((c) => `${c.className}|${c.textContent}`), ['plan-row|not recorded (signed before amendment 34)']);
+  assert.deepEqual(n.children.slice(1).map((c) => `${c.className}|${c.textContent}`), ['plan-row|not recorded']);
 });
 
 test('it comes after the last job line (and any stray step fold) and before Ask in the page', () => {

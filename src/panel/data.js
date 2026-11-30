@@ -295,8 +295,20 @@ export function stepSignWord(state, stateText = null) {
 }
 const STEP_SIGN = Object.freeze(/** @type {Record<string, string>} */ ({ done: '[✓]', stopped: '[✗]', waiting: '[·]', 'user-stopped': '[■]', capped: '[■]' }));
 
+/**
+ * M21 am9 item 1 (SC7): the draft's sign, word and tone, ONE rule for the card, the Audit header and the Run tab map box: a sign row (`ended` `done`) reads `[✓] passed`, a record without one reads `not signed`; no record: all null
+ * @param {boolean} present @param {string|null|undefined} ended @returns {{sign: string|null, word: string|null, tone: string|null}}
+ */
+export function draftSignWord(present, ended) {
+  if (!present) return { sign: null, word: null, tone: null };
+  return ended === 'done' ? stepSignWord('done') : { sign: null, word: 'not signed', tone: toneOf('state', 'pending') };
+}
+
+/** M21 am9 item 1 (SC6): the ONE decider of a finished run, by its sign: [✓], [✗] or [■] @param {string} glyph @returns {boolean} */
+export const finishedGlyph = (glyph) => glyph === '[✓]' || glyph === '[✗]' || glyph === '[■]';
+
 /** M21 am9 item 1 (OW1): a passed run's row reads `goal met` when its own line has nothing to add; the page prints `line` @param {string} glyph @param {{word: string|null, line: string|null}} parts */
-function goalMet(glyph, parts) {
+export function goalMet(glyph, parts) {
   return parts.word === 'passed' && glyph === '[✓]' && !parts.line ? { ...parts, line: 'goal met' } : parts;
 }
 
@@ -1865,7 +1877,7 @@ export function getRunDetail({
     ...signParts(glyph, label, ctx.historyRow?.outcome === 'rerun', ctx.historyRow ? { outcome: ctx.historyRow.outcome } : null),
     tone: toneOf('glyph', glyph),
     // M21 am9 item 1 (SC6): a run is finished when its sign is [✓], [✗] or [■]; the page's poll and the header time ask this
-    finished: glyph === '[✓]' || glyph === '[✗]' || glyph === '[■]',
+    finished: finishedGlyph(glyph),
     pulse: glyphPulses({ glyph, label }),
     controls: runControls(ctx, glyph, label),
     // M11 am22: the Run tab's Reopen, the Ask tab's own `reopenOffer` answer (`{askId, waitMs, late, why}`), or null
@@ -2040,9 +2052,8 @@ export function getDraftBlock(flowDir, runDir) {
   // `ended` = how the drafting ended: `done` only with a sign row, else `not signed` (no `red` state: a red change shows on line 4 only)
   const ended = setup.present && setup.rows.some((r) => r.kind === 'sign') ? 'done' : 'not signed';
   // M21 am9 item 1 (SC7): the draft's sign, word and tone, ONE rule for the card, the Audit header and the Run tab map box: a sign row reads `[✓] passed`, a record without one reads `not signed`; no record: all null
-  const draftSign = ended === 'done' ? stepSignWord('done') : { sign: null, word: 'not signed', tone: toneOf('state', 'pending') };
   const summary = setup.present && totals
-    ? { present: true, ...totals, ...(totals.timeMs === null ? {} : { durationText: durationText(totals.timeMs) }), ended, ...draftSign, happened }
+    ? { present: true, ...totals, ...(totals.timeMs === null ? {} : { durationText: durationText(totals.timeMs) }), ended, ...draftSignWord(true, ended), happened }
     : { present: false, why: NO_DRAFT_WORDS, sign: null, word: null, tone: null };
   return {
     present: setup.present, why: setup.present ? null : NO_DRAFT_WORDS, rows: rows.map((r) => ({ ...r, ...signWordOf(r), ...(typeof r.wallMs === 'number' ? { durationText: durationText(r.wallMs) } : {}) })), summary,
@@ -3057,7 +3068,7 @@ function stopTone(r) {
  * The page re-says only the duration of `time left` every 2 s.
  * @param {any} row @param {boolean} inbox @returns {string|null}
  */
-function statusLineOf(row, inbox) {
+export function statusLineOf(row, inbox) {
   if (row.waiting) return `time left: ${durationText(row.timeLeftMs)}`;
   if (inbox) {
     if (row.stuck) return row.stuckLine || row.stuckLabel || null;

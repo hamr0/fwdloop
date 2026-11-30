@@ -7,11 +7,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
+import { served } from '../scripts/panel-fixtures/served-row.mjs';
 
 const PAGE = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'panel', 'index.html'), 'utf8');
 const fnSrc = (name) => cutFn(PAGE, name, '  ');
 const NAMES = [
-  'escapeXml', 'duration', 'glyphClass', 'dotClass', 'signHtml', 'readableDateTime', 'runSpendText', 'runWallText', 'runAtText',
+  'escapeXml', 'dotClass', 'signHtml', 'readableDateTime', 'runSpendText', 'runWallText', 'runAtText',
   'rlShortDate', 'groupRunsByFlow', 'matchesSearch', 'filterRuns', 'filterWorkflows', 'filtersActive',
   'rlModel', 'rlSectHtml', 'rlJumpCardHtml', 'rlScheduledCardHtml', 'rlRunCardHtml', 'rlJobCardHtml', 'rlTopHtml', 'rlJobsHtml', 'filterBarHTML',
 ];
@@ -23,7 +24,7 @@ const S = (search) => ({ results: [], time: 'all', search });
 // a LOCAL wall-clock time as an ISO stamp: the day a human sees is the local day
 const local = (y, mo, d, h = 13, mi = 46) => new Date(y, mo - 1, d, h, mi).toISOString();
 
-const run = (flow, n, over = {}) => ({
+const run = (flow, n, over = {}) => served({
   flow, runId: `run-${n}`, glyph: '[✓]', word: 'passed', line: null, label: 'passed', pulse: false, spend: '$0.0100', spendWhy: null,
   wallMs: 60_000, at: local(2026, 10, 12), askedAt: null, startedAt: null, model: 'deepseek-flash', needs: null, live: false, ...over,
 });

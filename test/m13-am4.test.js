@@ -8,6 +8,7 @@ import path from 'node:path';
 import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { killChildrenAfter, world } from './m4e-world.mjs';
 import { ticketJob } from './m12-p2-world.mjs';
+import { capText } from '../src/timewords.js';
 
 killChildrenAfter();
 const SKIP = process.env.FWDLOOP_NO_BROWSER === '1';
@@ -112,12 +113,12 @@ function renderJob(job) {
     return e;
   };
   const document = { getElementById: (id) => (els[id] ??= mk('div')), createElement: (t) => mk(t) };
-  const src = ['duration', 'plainWait', 'textDiv', 'sheetBlockLines', 'renderRowsField', 'readableDateTime', 'stepSummaryText', 'jobStepFold', 'planLegend', 'paintJobPlan', 'renderJob'].map(fn).join('\n');
+  const src = ['duration', 'textDiv', 'sheetBlockLines', 'renderRowsField', 'readableDateTime', 'stepSummaryText', 'jobStepFold', 'planLegend', 'paintJobPlan', 'renderJob'].map(fn).join('\n');
   new Function('document', `${src}\nreturn { renderJob };`)(document).renderJob(job);
   return els;
 }
 const BASE = {
-  resolved: true, flow: 'f', model: null, modelWhy: 'x', prose: [{ line: 1, text: 'a' }], guardrails: [], asks: [], sends: [], sources: [], capUsd: 0.5, redoCap: 3, signature: null, signatureWhy: 'unsigned', plan: { steps: [], notChecked: { label: 'x', items: [], readNotes: [], recorded: false } },
+  resolved: true, flow: 'f', model: null, modelWhy: 'x', prose: [{ line: 1, text: 'a' }], guardrails: [], asks: [], sends: [], sources: [], capUsd: 0.5, capText: capText(0.5), redoCap: 3, signature: null, signatureWhy: 'unsigned', plan: { steps: [], notChecked: { label: 'x', items: [], readNotes: [], recorded: false } },
 };
 
 test('page: the Job tab renders the MCP rows for an MCP and a Tickets job, with the five signed words only, and none for a plain job', () => {
