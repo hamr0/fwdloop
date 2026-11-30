@@ -174,8 +174,10 @@ test('draft: a max_tokens stop is truncation (stop structure), never "no tool ca
 
 test('batch: empty / missing key refuses at $0 before any ledger write', async () => {
   const dir = outDir();
-  for (const env of [{ DEEPSEEK_API_KEY: '' }, {}, { DEEPSEEK_API_KEY: '   ' }]) {
-    await assert.rejects(runBatch({ tag: 'k', outDir: dir, env, writeLine: quiet }), /key:/);
+  const notSet = /^DEEPSEEK_API_KEY is not set\. Export it before running\.$/;
+  const spaces = /^DEEPSEEK_API_KEY contains spaces or control characters\. Export only the first line of the pass entry\.$/;
+  for (const [env, want] of [[{ DEEPSEEK_API_KEY: '' }, notSet], [{}, notSet], [{ DEEPSEEK_API_KEY: '   ' }, spaces]]) {
+    await assert.rejects(runBatch({ tag: 'k', outDir: dir, env, writeLine: quiet }), (e) => want.test(e.message));
   }
   assert.equal(existsSync(path.join(dir, 'spend.jsonl')), false);
   assert.equal(existsSync(path.join(dir, 'results-k.json')), false);
