@@ -578,7 +578,7 @@
   /* hamr's 2026-09-27 review: the group header's own state word (g.state,
      rendered as a <span class="badge STATE">) and its per-try marks
      (<span class="mark STATE">) reuse the SAME color vocabulary the runs
-     list already uses (glyphClass/.badge) — one color vocabulary, not a
+     list already uses (the server's tone/.badge) — one color vocabulary, not a
      second one invented for the Audit tab. `.badge` already draws the
      "[" "]" brackets and the color; `.mark` is the bare-text equivalent for
      a try mark, which never carries brackets. */
@@ -1782,7 +1782,7 @@
   // recorded" in that middle slot instead of a number; a row with no model
   // call at all (an ask/hitl row) drops the tokens slot entirely — never a
   // fake "0 tokens".
-  // a Sign & run row's ask waits read through plainWait (same as the Job tab); every other row's gap is as recorded
+  // a Sign & run row's ask waits read the server's waitText (same as the Job tab); every other row's gap is as recorded
   function auditGapText(r){
     if(!Array.isArray(r.gapWaits) || !r.gapWaits.length) return r.gap || "";
     var waits = r.gapWaits.map(function(w){ return "line " + w.line + ": " + w.waitText; }).join(", ");
@@ -2033,7 +2033,7 @@
   }
   // borrowed-from: bareloop src/panel/index.html@9edb3e1 (on d25e52a). The map is plain HTML + CSS (.map-chips / .map-item /
   // .map-chip): the browser wraps it, so no width arithmetic and no sideways scroll. Each box keeps its two lines — the name
-  // (stepTitleText) then the status word (stateWord); a retried box (am35) is dashed and its status line starts with "↻N".
+  // (stepTitleText) then the status word (signText); a retried box (am35) is dashed and its status line starts with "↻N".
   function buildStepMapHTML(steps){
     var last = steps.length - 1;
     var body = steps.map(function(s, idx){
@@ -3057,7 +3057,7 @@
   // ---- M9 piece 6: the summary block, first thing on the run page. The sentences are CODE-OWNED on the server (`summary` of the run detail,
   // src/summary-words.js); this only paints them. ENDED / NEXT while a finished run; SCHEDULED / NEXT for a job with a trigger.
   // borrowed-from: bareloop src/panel/index.html@f845ee7 (renderEnded)
-  // M9 am13: ONE framed box, rows `label | value`. Frame: red on a SCHEDULE problem (sm.schedule.red, the one owner is scheduleBlockOf), else the colour of the run's card (glyphClass; M9 am14). ENDED and NEXT text are never red; only a problem reddens SCHEDULE.
+  // M9 am13: ONE framed box, rows `label | value`. Frame: red on a SCHEDULE problem (sm.schedule.red, the one owner is scheduleBlockOf), else the colour of the run's card (the server's `tone`; M9 am14). ENDED and NEXT text are never red; only a problem reddens SCHEDULE.
   function summaryRow(label, value, testid, red, grey){
     var c = red ? ' is-red' : (grey ? ' is-grey' : '');
     return '<div class="ended-row"><span class="ended-label' + c + '">' + label + '</span><span class="ended-text' + c + '"' + (testid ? ' data-testid="' + testid + '"' : '') + '>' + escapeXml(value) + '</span></div>';
@@ -3283,7 +3283,7 @@
   }
   // The card's HEADER line: "N · step-name  [state]  [close class]" — real
   // case, bold from CSS (`.step-card .step-head`), the state/close chips
-  // keeping their own `.badge` color. `auditStateClass` is the SAME
+  // keeping their own `.badge` color. the server's `tone` is the SAME
   // function the Audit tab's group headers use to color their own state
   // word — never a second color scheme for the Run tab's cards.
   function buildStepCardHeadEl(box, idx){
@@ -3315,7 +3315,7 @@
   // piece read straight off the SAME server-computed group
   // (src/panel/data.js's deriveAuditGroups) the Audit tab's own header uses.
   // Marks are built as real, colored `<span class="mark STATE">` elements
-  // (`auditMarkClass`), the SAME way `buildAuditGroupHeaderEl` already
+  // (`tryTones`), the SAME way `buildAuditGroupHeaderEl` already
   // builds its own try marks.
   function buildStepActionsLineEl(box, idx){
     var div = document.createElement("div");
@@ -3449,7 +3449,7 @@
     var glyph = r.sign;
     var word = r.word;
     var isRejectRow = r.class === "hitl" && r.verdict === "red" && r.action === "human";   // the person's redo (the server's `action`); a model's red keeps its gap
-    var badgeClass = glyph === "✓" ? "green" : (glyph === "✗" ? "red" : "amber");
+    var badgeClass = r.tone;   // M21 am9 item 2: the server hands the row's colour (a capped row is grey)
     var action = typeof r.action === "string" && r.action.length > 0 ? r.action : r.verdict; // server always sets `action` (deriveAuditAction); this fallback is belt-and-braces only
     // Amendment M4a-3: append this row's own tool tally to the Action cell,
     // ONLY for a model-call row whose `tools` was actually recorded
@@ -3540,9 +3540,9 @@
   // presentational formatter; nothing here re-derives state/cost/tries).
   // Tokens are appended ONLY when the server sent a real total (omitted,
   // never "0 tokens", for a pre-M4a-2 row or a no-model-call step).
-  // M4e amendment 10: ONE function for each header line's words, `auditGroupHeaderParts` (status in the step card's `stateWord`, name, then the Draft's figures
+  // M4e amendment 10: ONE function for each header line's words, `auditGroupHeaderParts` (status in the server's sign and word, name, then the Draft's figures
   // or the step's cost and tries); `buildAuditGroupHeaderEl` draws these parts and `auditGroupHeaderText` joins them, so the visible line and its aria are
-  // the same words. `status` is null with no draft record; `state` colors it (`auditStateClass`); `signed`: the status carries its own brackets.
+  // the same words. `status` is null with no draft record; `tone` colors it; `signed`: the status carries its own brackets.
   function auditGroupHeaderParts(g){
     var AUDIT_DOT = "\u00b7";   // the separator between the status badge and the name, read by the visible header and the aria line alike
     if(g.draft){
@@ -3564,7 +3564,7 @@
     return line;
   }
   // hamr's 2026-09-27 review: the header's status word gets the SAME color
-  // vocabulary the runs list already uses (glyphClass's green/red/amber/
+  // vocabulary the runs list already uses (the server's tone: green/red/amber/
   // grey) — never a second color scheme invented for the Audit tab. A
   // group's `g.state` is server-derived (`deriveStepGroupState`) to exactly
   // one of 'done'/'waiting'/'stopped' — 'grey' below is an unreached
@@ -3735,7 +3735,7 @@
   // `red` = that first failing check with the try's error lines (the errors list's one line per red try); null when no check failed.
   function gridTryOf(t){
     var out = {
-      n: t.n, glyph: t.mark, hint: t.thinking || "", noVerdict: null, known: Array.isArray(t.checks) && t.checks.length > 0, inflight: t.mark === "·",
+      n: t.n, glyph: t.verdict === "none" ? "?" : t.mark, hint: t.thinking || "", noVerdict: t.verdict === "none" ? (gridGapLines(t.gap)[0] || "no verdict") : null, known: Array.isArray(t.checks) && t.checks.length > 0, inflight: t.mark === "·",
       cells: {}, order: [], output: t.output || null, hints: t.hints && t.hints.text ? t.hints : null, memo: t.memo && t.memo.text ? t.memo : null, red: null
     };
     if(out.known){
@@ -3748,10 +3748,6 @@
         out.cells[cell.name] = cell;
         out.order.push(cell.name);
       });
-    } else if(t.verdict === "none"){
-      // red with no check record: no check ran, so no verdict (the server's `verdict: "none"`); its own gap words stay
-      out.glyph = "?";
-      out.noVerdict = gridGapLines(t.gap)[0] || "no verdict";
     }
     return out;
   }
@@ -4631,7 +4627,7 @@
     document.getElementById("details-thinking").textContent = typeof job.thinkingRule === "string" ? job.thinkingRule : "—";
     document.getElementById("details-started").textContent = job.started || "—";
     document.getElementById("details-schedule").textContent = job.schedule || "none";
-    // M4e amendment 6 item 5 + amendment 7 item 4: "$<cap> per run · 1h wait · redo up to <n>"; several asks: "waits 1h, 30m", each through plainWait.
+    // M4e amendment 6 item 5 + amendment 7 item 4: "$<cap> per run · 1h wait · redo up to <n>"; several asks: "waits 1h, 30m", each the server's waitText.
     // fwdloop has no run-wide time limit (each ask has its own wait), so no ask means no wait part at all.
     var waitParts = (job.asks || []).filter(function(ak){ return typeof ak.waitMs === "number"; }).map(function(ak){ return ak.waitText; });
     var waitLine = waitParts.length === 0 ? "" : (waitParts.length === 1 ? waitParts[0] + " wait" : "waits " + waitParts.join(", "));

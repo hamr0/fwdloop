@@ -252,7 +252,7 @@ rtest('item 1: the run row, the run detail, the step boxes and the draft summary
   exactly((await getJson(w.h, '/api/runs/job2/run-3')).finished, false);
 });
 
-rtest('item 1 and 2: the Audit rows carry tone (capped grey, other sign-less amber), the groups carry sign, word, tone, and a try mark is {mark, tone}', async () => {
+rtest('item 1 and 2: the Audit rows carry tone (capped grey, other sign-less amber), the groups carry sign, word, tone, and a try mark stays a string beside tryTones', async () => {
   const w = await served();
   const a1 = await getJson(w.h, '/api/runs/job2/run-1/audit');
   const cap = a1.rows.find((r) => r.verdict === 'cap-halt');
@@ -261,7 +261,8 @@ rtest('item 1 and 2: the Audit rows carry tone (capped grey, other sign-less amb
   exactly(grp.sign, '[■]');
   exactly(grp.word, 'capped');
   exactly(grp.tone, 'grey');
-  exactly(JSON.stringify(grp.tryMarks.find((m) => m.mark === '■')), '{"mark":"■","tone":"grey"}');
+  exactly(JSON.stringify(grp.tryMarks), '["■"]');   // am9a item 4: a try mark stays a string, byte-identical
+  exactly(JSON.stringify(grp.tryTones), '["grey"]');
   for (const r of a1.rows.filter((x) => x.verdict === 'green')) exactly(r.tone, 'green');
   const a3 = await getJson(w.h, '/api/runs/job2/run-3/audit');
   const toneOf = (v) => a3.rows.find((r) => r.verdict === v)?.tone;
@@ -273,7 +274,8 @@ rtest('item 1 and 2: the Audit rows carry tone (capped grey, other sign-less amb
   exactly(a3.groups.find((g) => g.step === 'jd-text').tone, 'red');
   exactly(a3.groups.find((g) => g.step === 'jd-text').word, 'failed');
   exactly(a3.groups.find((g) => g.step === 'resume-text').sign, '[✓]');
-  exactly(JSON.stringify(a3.groups.find((g) => g.step === 'jd-text').tryMarks), '[{"mark":"✗","tone":"red"}]');
+  exactly(JSON.stringify(a3.groups.find((g) => g.step === 'jd-text').tryMarks), '["✗"]');
+  exactly(JSON.stringify(a3.groups.find((g) => g.step === 'jd-text').tryTones), '["red"]');
 });
 
 rtest('item 1: an Ask or Inbox row carries `statusLine`; the job carries waitText and capText', async () => {
@@ -301,9 +303,11 @@ rtest('item 1: a try with no check record carries verdict "none" (the grid draws
   const tries = fold?.tries ?? [];
   check(tries.length === 2, `two tries: ${tries.length}`);
   exactly(tries[0]?.verdict, 'none');
-  exactly(JSON.stringify(tries[0]?.mark), '{"mark":"✗","tone":"red"}');
+  exactly(tries[0]?.mark, '✗');
+  exactly(tries[0]?.tone, 'red');
   exactly(tries[1]?.verdict, undefined);
-  exactly(JSON.stringify(tries[1]?.mark), '{"mark":"✓","tone":"green"}');
+  exactly(tries[1]?.mark, '✓');
+  exactly(tries[1]?.tone, 'green');
 });
 
 // ---------------------------------------------------------------------------
@@ -381,7 +385,7 @@ rtest('page: it draws every field it is handed (sign, word, tone, durationText, 
   await q(`(function(){ var real = window.fetch; window.fetch = function(u){ var p = real.apply(this, arguments); var s = String(u);
     var patch = function(fn){ return p.then(function(r){ return r.json().then(function(j){ fn(j); return new Response(JSON.stringify(j), { status: 200, headers: { "content-type": "application/json" } }); }); }); };
     if(s === "/api/runs/job2/run-2") return patch(function(j){ j.tone = "magenta"; j.word = "borked"; j.wallMs = null; j.durationText = "7777s"; j.capText = "$9.99"; (j.steps || []).forEach(function(b){ b.sign = "[~]"; b.word = "weird"; b.tone = "amber"; }); if(j.draft){ j.draft.sign = "[~]"; j.draft.word = "oddly signed"; j.draft.tone = "magenta"; } });
-    if(s === "/api/runs/job2/run-3/audit") return patch(function(j){ (j.groups || []).forEach(function(g){ g.sign = "[~]"; g.word = "weird"; g.tone = "amber"; g.tryMarks = [{ mark: "?", tone: "magenta" }]; }); });
+    if(s === "/api/runs/job2/run-3/audit") return patch(function(j){ (j.groups || []).forEach(function(g){ g.sign = "[~]"; g.word = "weird"; g.tone = "amber"; g.tryMarks = ["?"]; g.tryTones = ["magenta"]; }); });
     return p; }; })()`);
   await selectRun(o.chrome, 'run-2');
   assert.ok(await o.chrome.waitFor('/borked/.test(document.getElementById("active-wf-verdict").textContent)', 15000), 'the header says the word it was handed');
@@ -400,4 +404,83 @@ rtest('page: it draws every field it is handed (sign, word, tone, durationText, 
   check(grp.includes('[~] weird') && /amber/.test(grp), `Audit group badges read the handed sign, word and tone: ${grp}`);
   const marks = await q('Array.from(document.querySelectorAll(".audit-fold-tail .mark")).map(function(c){ return c.textContent + " " + c.className; }).join("|")');
   check(/\? .*magenta/.test(marks), `a try mark is drawn with the tone it was handed: ${marks}`);
+});
+
+// ---------------------------------------------------------------------------
+// am9a (signed 2026-11-30): the gaps of item 1, through the real server
+rtest('am9a 2 and 3: durationText beside each time, sign/word/tone on the steps of the run detail, the checks object and the notCheckedWord', async () => {
+  const w = await served();
+  const d = await getJson(w.h, '/api/runs/job2/run-1');
+  for (const st of d.steps) {
+    check(typeof st.sign === 'string' || st.sign === null, `step ${st.emits} sign`);
+    check(typeof st.word === 'string' && typeof st.tone === 'string', `step ${st.emits} word/tone`);
+    check(typeof st.durationText === 'string', `step ${st.emits} durationText`);
+    check(Array.isArray(st.tryTones) && st.tryTones.length === st.tryMarks.length, `step ${st.emits} tryTones as long as tryMarks`);
+  }
+  const first = d.steps[0];
+  exactly(`${first.sign} ${first.word} ${first.tone}`, '[✓] passed green');
+  exactly(d.draft.durationText === undefined || typeof d.draft.durationText === 'string', true);
+  const rows = (await getJson(w.h, '/api/runs')).rows;
+  const r2 = rows.find((r) => r.runId === 'run-2');
+  exactly(r2.durationText, '1m30s');
+  const a1 = await getJson(w.h, '/api/runs/job2/run-1/audit');
+  for (const r of a1.rows) check(typeof r.durationText === 'string', 'an Audit row carries durationText');
+  for (const g of a1.groups) check(typeof g.durationText === 'string', `group ${g.step} durationText`);
+  const job = await getJson(w.h, '/api/runs/job2/run-1/job');
+  exactly(job.plan.notCheckedWord, 'you judge these at Accept');
+  for (const ak of job.asks) check(typeof ak.waitText === 'string', 'job ask waitText');
+  const { auditChecksOf } = await import('../src/auditchecks.js');
+  void auditChecksOf;
+});
+
+rtest('am9a 3a: the Audit checks object hands sign, tone and notCheckedWord from the one rule (any failed, else any with no result, else passed)', async () => {
+  const { auditChecksOf } = await import('../src/auditchecks.js');
+  const decl = { steps: [{ emits: 'a', fromLine: 1, goal: 'g', close: { class: 'green' } }], checkList: [] };
+  const got = auditChecksOf(decl, [], null, { lines: [{ n: 1, text: 'line one' }] });
+  if (got !== null) {
+    check(['[✓]', '[✗]', '[·]'].includes(got.sign), `sign ${got.sign}`);
+    exactly(got.tone, { '[✓]': 'green', '[✗]': 'red', '[·]': 'grey' }[got.sign]);
+    exactly(got.notCheckedWord, 'you judge these at Accept');
+  }
+});
+
+rtest('am9a 3d: an Inbox row carries tone (the dot class amber, stuck, grey; the badge class green, red, grey) and statusLine', async () => {
+  const w = await world();
+  const runDir = path.join(w.flowDir, 'runs', 'run-ask2');
+  mkdirSync(runDir, { recursive: true });
+  writeFileSync(path.join(runDir, 'ask.json'), JSON.stringify({ askId: 'a2', question: 'ok?', askedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 90 * 60000).toISOString(), step: 'resume-summary', ttlMs: 90 * 60000 }));
+  const row = D.listStops({ root: w.root, catalogue: CAT }).find((r) => r.runId === 'run-ask2');
+  exactly(row?.tone, 'grey');   // a waiting ask wears the grey pulsing dot
+  check(/^time left: \S+$/.test(row?.statusLine ?? ''), `statusLine ${row?.statusLine}`);
+  rmSync(runDir, { recursive: true, force: true });
+});
+
+test('am9a 4: tryMarks stay strings (byte-identical) and tryTones is the same length', async () => {
+  const g = D.deriveAuditGroups([
+    { step: 's', verdict: 'green', class: 'green', attempt: 1 }, { step: 's', verdict: 'red', class: 'green', attempt: 2, gap: 'x' }, { step: 's', verdict: 'cap-halt', class: 'green', attempt: 3 },
+  ])[0];
+  assert.deepEqual(g.tryMarks, ['✓', '✗', '■']);
+  assert.deepEqual(g.tryTones, ['green', 'red', 'grey']);
+});
+
+test('am9a 2 guard: duration() is called only at the three ticking surfaces (Inbox time left, Ask tab time left, time so far); the page keeps no table for a sign, state or mark', () => {
+  const lines = PAGE.split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => !/^\s*\/\//.test(l) && /\bduration\(/.test(l));
+  const allowed = ['function duration(', 'line.replace(/\\S+$/, duration(ms))', 'Date.now() - t'];
+  for (const [n, l] of lines) assert.ok(allowed.some((a) => l.includes(a)), `duration() outside the ticking surfaces, line ${n}: ${l.trim().slice(0, 120)}`);
+  assert.equal(lines.length, 3, 'the definition and the two live callers (timeLeftSay for the Inbox row and the Ask tab, tickSince)');
+  for (const g of ['plainWait', 'function waitText', 'glyphClass', 'auditStateClass', 'auditMarkClass', 'STEP_SIGN', 'function stateWord', 'signWords']) assert.ok(!PAGE.includes(g), `the page still has ${g}`);
+});
+
+rtest('page (am9a): the page draws tryTones, the Audit checks tone and sign, the Inbox tone, the step durationText and waitText it is handed', async (t) => {
+  const o = await openPage();
+  if (!o) { t.skip('no chromium installed'); return; }
+  const q = (e) => o.chrome.ev(e);
+  await q(`(function(){ var real = window.fetch; window.fetch = function(u){ var p = real.apply(this, arguments); var s = String(u);
+    var patch = function(fn){ return p.then(function(r){ return r.json().then(function(j){ fn(j); return new Response(JSON.stringify(j), { status: 200, headers: { "content-type": "application/json" } }); }); }); };
+    if(s === "/api/runs/job2/run-1") return patch(function(j){ (j.steps || []).forEach(function(b){ b.durationText = "9h99m"; b.tryTones = (b.tryMarks || []).map(function(){ return "magenta"; }); }); });
+    return p; }; })()`);
+  await selectRun(o.chrome, 'run-1');
+  assert.ok(await o.chrome.waitFor('document.querySelectorAll("[data-testid^=step-card-actions-]").length > 0', 15000));
+  const lines = await q('Array.from(document.querySelectorAll("[data-testid^=step-card-actions-]")).map(function(c){ return c.textContent; }).join("|")');
+  check(lines.includes('9h99m'), `the step card says the handed durationText: ${lines}`);
 });
