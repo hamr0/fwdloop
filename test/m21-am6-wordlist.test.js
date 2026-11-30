@@ -96,3 +96,30 @@ test('--check: rules sort owner-file, description and *_SYSTEM rows with no save
   assert.equal(out.trim().split('\n').filter((l) => l.startsWith('unsorted')).length, 1);
   assert.match(out, /src\/y\.js:1 "not a rule row"/);
 });
+
+// M21 am7 item 12: a literal that starts with one word and a colon is a frame of a red and is listed.
+test('lists a one-word frame (`provider-red: ...`) but not a url, a key:value or a bare word', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'wordlist-'));
+  mkdirSync(join(dir, 'src'));
+  const file = join(dir, 'src', 'frames.js');
+  writeFileSync(file, [
+    'const a = `provider-red: ${m}`;',
+    "const b = 'struck-out: step \"g\" — x';",
+    "const c = 'http://127.0.0.1:4700';",
+    "const d = 'type:string';",
+    "const e = 'single';",
+    "const f = 'frame:';",
+    '',
+  ].join('\n'));
+  const out = execFileSync(process.execPath, ['scripts/wordlist.mjs', file], { encoding: 'utf8', timeout: 60000 });
+  const got = out.trim().split('\n').map((l) => JSON.parse(l)).map((r) => [r.line, r.text]);
+  assert.deepEqual(got, [[1, 'provider-red: {}'], [2, 'struck-out: step "g" — x']]);
+  // --check: a planted frame is unsorted until it is sorted
+  const sortsFile = join(dir, 'sorts.json');
+  const check = (sorts) => {
+    writeFileSync(sortsFile, JSON.stringify(sorts));
+    try { execFileSync(process.execPath, [join(process.cwd(), 'scripts/wordlist.mjs'), '--check', '--sorts', sortsFile, 'src'], { cwd: dir, encoding: 'utf8', timeout: 60000 }); return 0; } catch (e) { return e.status; }
+  };
+  assert.equal(check({}), 1);
+  assert.equal(check({ 'src/frames.js': { 'provider-red: {}': { cat: 'person', batch: 3 }, 'struck-out: step "g" — x': { cat: 'person', batch: 3 } } }), 0);
+});

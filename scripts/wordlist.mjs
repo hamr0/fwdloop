@@ -13,6 +13,8 @@ import ts from 'typescript';
 
 const lineAt = (s, i) => s.slice(0, i).split('\n').length - 1;
 const TWO_WORDS = /\p{L}+(?:\s+\p{L}+)+/u;
+// M21 am7 item 12: a frame of a red starts with one word and a colon (`provider-red: ...`)
+const FRAME_START = /^\p{L}+(?:-\p{L}+)*: +\S/u;
 // M21 am6 item 1 (stage 1): attribute values a person can see or hear.
 const ATTR_RE = /(?<![\w-])(title|placeholder|aria-label|alt)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 // a whole tag, or a tag cut off at the end of a string piece. Only real HTML tag
@@ -76,8 +78,8 @@ function scanJs(src, file, lineBase, out, stats) {
       const v = a[2] ?? a[3];
       if (TWO_WORDS.test(v)) out.push({ ...row, line: row.line + lineAt(text, a.index), kind: 'html-attr', text: v });
     }
-    if (!TWO_WORDS.test(text)) return;
-    if (!TWO_WORDS.test(textOnly(text))) { stats?.dropped.push(row); return; }
+    if (!TWO_WORDS.test(text) && !FRAME_START.test(text)) return;
+    if (!TWO_WORDS.test(textOnly(text)) && !FRAME_START.test(text)) { stats?.dropped.push(row); return; }
     out.push(row);
   };
   const visit = (node) => {

@@ -357,6 +357,109 @@
    "cat": "person",
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "fwdloop: {}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "fwdloop: refusal-record {}\n": {
+   "cat": "record",
+   "why": "developer line on stderr that the panel reads back, never shown as words"
+  },
+  "parked: askId={} expiresAt={} spentUsd={}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "complete: spentUsd={}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "rerun: oldRunId={} newRunId={} spentUsd={}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "stopped: spentUsd={} — {}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "skipped: spentUsd={}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "fwdloop: {}{}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "catalogue: {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "run: {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "question: {}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "expiresAt: {}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "answered: askId={} decision={}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "resume: {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "resume: run \"{}\": {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "continue: {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "continue: run \"{}\": {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "draft: --flow-type {} needs --mcp <server>": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "prose: {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "fwdloop: {} {}\n": {
+   "cat": "record",
+   "why": "developer line on stderr that the panel reads back, never shown as words"
+  },
+  "signed: {} (by {})\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   }
  },
  "src/action-line.js": {
@@ -368,6 +471,14 @@
    "cat": "person",
    "batch": 4,
    "why": "suggested last step sentence shown on the card"
+  },
+  "Ask: {}": {
+   "cat": "prompt",
+   "why": "action-line request text"
+  },
+  "Destination: folder {}": {
+   "cat": "prompt",
+   "why": "action-line request text"
   }
  },
  "src/action-stop.js": {
@@ -564,6 +675,11 @@
    "cat": "person",
    "batch": 3,
    "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+  },
+  "unrecognised: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask answer status word shown on Audit and the Run tab"
   }
  },
  "src/audit-fold.js": {
@@ -870,6 +986,31 @@
    "cat": "person",
    "batch": 4,
    "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
+  },
+  "sections: {}{}{}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+  },
+  "parse: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "hash: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "sign: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "sign: catalogue: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   }
  },
  "src/blockasks.js": {
@@ -3984,6 +4125,51 @@
    "cat": "person",
    "batch": 4,
    "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
+  },
+  "declaration: ticketFilter.{} names \"{}\" twice": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "declaration: {}.close.picked": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "declaration: {}.close.itemShape": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "declaration: {}.close.numbersFrom": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "declaration: {}.close.cited": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "declaration: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "declaration: {}.close.columns": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "declaration: {}.close.sheet": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "declaration: {} {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   }
  },
  "src/docx.js": {
@@ -4095,6 +4281,11 @@
    "why": "draft step timeline word rendered by the page on the draft readout"
   },
   "fixed by the AI after {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "draft step timeline word rendered by the page on the draft readout"
+  },
+  "Fix: {}": {
    "cat": "person",
    "batch": 5,
    "why": "draft step timeline word rendered by the page on the draft readout"
@@ -4380,6 +4571,31 @@
    "cat": "person",
    "batch": 5,
    "why": "not-checked row words shown on the card plan block"
+  },
+  "signed-text: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "catalogue: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "provider-red: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "structure: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "validator: {} red(s)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   }
  },
  "src/draftspend.js": {
@@ -4427,6 +4643,14 @@
    "cat": "person",
    "batch": 5,
    "why": "draft spend readout words shown on the card and CLI"
+  },
+  "fwdloop: step-start ": {
+   "cat": "record",
+   "why": "stderr line prefix matched by code, never shown"
+  },
+  "fwdloop: step-end ": {
+   "cat": "record",
+   "why": "stderr line prefix matched by code, never shown"
   }
  },
  "src/factwords.js": {
@@ -4856,6 +5080,11 @@
    "cat": "person",
    "batch": 5,
    "why": "Job tab / signed-diff note words rendered by the page"
+  },
+  "flow: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   }
  },
  "src/input-facts.js": {
@@ -4962,6 +5191,10 @@
    "why": "what the look at the inputs found, as told to the drafter model"
   },
   "(the look reported nothing)": {
+   "cat": "prompt",
+   "why": "what the look at the inputs found, as told to the drafter model"
+  },
+  "seen: {}": {
    "cat": "prompt",
    "why": "what the look at the inputs found, as told to the drafter model"
   }
@@ -5359,6 +5592,10 @@
    "cat": "person",
    "batch": 5,
    "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "close: {}": {
+   "cat": "dev",
+   "why": "probe string passed to a matcher, never shown"
   }
  },
  "src/learnstore.js": {
@@ -5598,6 +5835,20 @@
    "cat": "person",
    "batch": 3,
    "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
+  },
+  "stash: {}": {
+   "cat": "record",
+   "why": "diary row path of a tool call"
+  },
+  "provider-red: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
+  },
+  "wall-halt: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
   }
  },
  "src/monthly.js": {
@@ -6398,6 +6649,10 @@
    "cat": "person",
    "batch": 4,
    "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
+  },
+  "fwdloop: refusal-record ": {
+   "cat": "record",
+   "why": "stderr line prefix matched by code, never shown"
   }
  },
  "src/panel/authorcard.js": {
@@ -6585,6 +6840,11 @@
    "cat": "person",
    "batch": 4,
    "why": "New job card refusal/say returned by the card door and shown under the box"
+  },
+  "guardrail: source {} = {}:{}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   }
  },
  "src/panel/authorflows.js": {
@@ -6677,6 +6937,11 @@
    "cat": "person",
    "batch": 4,
    "why": "run door / re-run refusal say returned in the JSON and shown on the card"
+  },
+  "catalogue: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   }
  },
  "src/panel/authorresume.js": {
@@ -6988,6 +7253,15 @@
    "cat": "person",
    "batch": 4,
    "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
+  },
+  "guardrail: trigger ": {
+   "cat": "dev",
+   "why": "prefix stripped from a signed line, never shown"
+  },
+  "catalogue: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   }
  },
  "src/panel/authorvalues.js": {
@@ -7444,6 +7718,21 @@
    "cat": "person",
    "batch": 5,
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+  },
+  "inputs: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js or index.html and rendered by the page"
+  },
+  "job: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js or index.html and rendered by the page"
+  },
+  "unrecognised: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "ask answer status word shown on Audit and the Run tab"
   }
  },
  "src/panel/index.html": {
@@ -9527,6 +9816,16 @@
    "cat": "person",
    "batch": 5,
    "why": "page word/sentence built or written in index.html and shown on the page"
+  },
+  "check: ASK · waits ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js or index.html and rendered by the page"
+  },
+  "asked: unknown": {
+   "cat": "person",
+   "batch": 5,
+   "why": "word/why/label built in panel/data.js or index.html and rendered by the page"
   }
  },
  "src/panel/jobgrid.js": {
@@ -10111,6 +10410,10 @@
    "cat": "person",
    "batch": 3,
    "why": "primitive preflight red returned by resolvePrimitives and shown at the run door / CLI"
+  },
+  "readDocx: {}": {
+   "cat": "prompt",
+   "why": "error text a granted tool returns to the model as its tool result"
   }
  },
  "src/provider.js": {
@@ -10225,6 +10528,11 @@
    "cat": "person",
    "batch": 5,
    "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
+  },
+  "Rule: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "Result .md text written to the report file and shown on the Result tab"
   }
  },
  "src/rowedit.js": {
@@ -11113,6 +11421,71 @@
    "cat": "person",
    "batch": 3,
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+  },
+  "freeze: input \"{}\": {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
+  },
+  "provider-red: step \"{}\" attempt {}: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
+  },
+  "attempt-fallback: step \"{}\" — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
+  },
+  "struck-out: step \"{}\" — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
+  },
+  "attempt-fallback: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
+  },
+  "struck-out: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
+  },
+  "close-casualty: step \"{}\" — {} ({})": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
+  },
+  "redo: step \"{}\" {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
+  },
+  "send: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
+  },
+  "resume: run \"{}\" — {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
+  },
+  "resume: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
+  },
+  "continue: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
+  },
+  "stop: {}": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
   }
  },
  "src/runvalues.js": {
@@ -11277,6 +11650,11 @@
    "cat": "person",
    "batch": 3,
    "why": "send red/detail: audit row shown on Audit and run red"
+  },
+  "send: \"{}\" wrote 0 bytes": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
   }
  },
  "src/setup.js": {
@@ -12258,6 +12636,11 @@
    "cat": "person",
    "batch": 4,
    "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "declaration: line {}:": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   }
  },
  "src/sheetclaims.js": {
@@ -12612,6 +12995,11 @@
    "cat": "person",
    "batch": 3,
    "why": "signature mismatch red at run start/verify, shown on the Run tab and CLI"
+  },
+  "signature: {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   }
  },
  "src/signed-diff.js": {
@@ -12889,6 +13277,15 @@
    "cat": "person",
    "batch": 4,
    "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+  },
+  "guardrail: {}": {
+   "cat": "dev",
+   "why": "probe string passed to a line reader, never shown"
+  },
+  "arbiter: line {} field \"trigger\" {}: \"{}\"": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   }
  },
  "src/thinking.js": {
@@ -13202,6 +13599,11 @@
    "cat": "person",
    "batch": 5,
    "why": "unsure: text written into the signed arbiter block (a record) and shown on the Job tab; leaning person"
+  },
+  "guardrail: trigger {} {}": {
+   "cat": "person",
+   "batch": 4,
+   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   }
  },
  "src/trigger-tickets.js": {
