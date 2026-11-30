@@ -14,6 +14,7 @@ import { createRubric, rubricVocabulary } from 'bareguard';
 import { lineRules, isAmountShape } from './pagebits.js';
 import { nameWhy, shapeNameRules, SHAPE_KINDS } from './shapemenu.js';
 import { countCheck, underNumbers } from './blockpick.js';
+import { ITEMS_RANGE_BAD, shapeCannotBeUsedText } from './refusalwords.js';
 
 
 /** the key of an `[agent]` shape row and of a line's `[default]` shape row @param {number} line @param {string} name */
@@ -229,13 +230,13 @@ export function shapeShapeReds(part, w, red, factPart = null) {
     if (Object.hasOwn(f, 'row') && f.row !== 'agent') red('invalid-value', `${fw}.row`, '"agent" (the tag of a field code made its own row) or absent');
   });
   for (const k of ['minItems', 'maxItems']) if (Object.hasOwn(part, k) && !(Number.isInteger(part[k]) && part[k] >= (k === 'maxItems' ? 1 : 0))) red('invalid-value', `${w}.${k}`, 'a whole number of items');
-  if (Number.isInteger(part.minItems) && Number.isInteger(part.maxItems) && part.minItems > part.maxItems) red('invalid-value', `${w}.maxItems`, 'maxItems is below minItems');
+  if (Number.isInteger(part.minItems) && Number.isInteger(part.maxItems) && part.minItems > part.maxItems) red('invalid-value', `${w}.maxItems`, ITEMS_RANGE_BAD);
   if (!isRec(part) || fs.some((/** @type {any} */ f) => !isRec(f) || !isRec(f.spec))) return;
   // bareguard is the judge of whether the shape is SIGNABLE: ask it here, at $0
   try {
     createRubric({ schema: 1, goal: 'shape', inputs: [], checkpoints: { shape: { gating: false, checks: [shapeItemCheck(part, 'shape', factPart)] } } });
   } catch (e) {
-    red('invalid-value', `${w}.fields`, `bareguard refuses this shape: ${String(/** @type {any} */ (e)?.message ?? e)}`);
+    red('invalid-value', `${w}.fields`, shapeCannotBeUsedText(String(/** @type {any} */ (e)?.message ?? e)));
   }
 }
 

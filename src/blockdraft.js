@@ -8,6 +8,7 @@ import { newJobBlock } from './blocklines.js';
 import { EDIT_OPS } from './checkblock.js';
 import { isCountable } from './blockpick.js';
 import { ticketRuleField } from './ticketrows.js';
+import { buildFaultText } from './refusalwords.js';
 
 /** the cap of refusals one revise turn carries (bareloop REVISE_RED_CAP) */
 export const REVISE_RED_CAP = 20;
@@ -20,7 +21,7 @@ export function renderRejectBlock(reds, cap = REVISE_RED_CAP) {
 }
 
 /** the words a plan-red on a part the block built stops with (bareloop authorflow.js@v0.56.0): our fault, never sent to the AI @param {string[]} reds */
-export const buildFaultWords = (reds) => `The plan code built from your checks did not pass its own gate (${reds.slice(0, 2).join('; ')}). That is a fault in the build, not in your job: nothing was spent on a close.`;
+export const buildFaultWords = (reds) => buildFaultText(reds.slice(0, 2).join('; '));
 
 /**
  * Is this validator red about a check the BLOCK built (R2)? It names a line the block gave a check to (`builtLines`, from the red's own line number) and is about a close the code wrote: the quote check, a

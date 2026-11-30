@@ -6,6 +6,7 @@
 // fwd: isRec from src/isrec.js (M21 item 13)
 import { isRec } from './isrec.js';
 import { rubricVocabulary } from 'bareguard';
+import { FIELD_NAME_NEEDED, fieldNameLongText, fieldNameCharText, fieldNameReservedText } from './refusalwords.js';
 
 
 /** bareguard's field-spec descriptor of `itemShape` @type {any} */
@@ -56,10 +57,10 @@ export function shapeNameRules() {
  * @returns {string|null}
  */
 export function nameWhy(name, rules = shapeNameRules()) {
-  if (typeof name !== 'string' || name.trim() === '') return 'a field name is needed';
-  if (name.length > rules.max) return `a field name is at most ${rules.max} characters`;
+  if (typeof name !== 'string' || name.trim() === '') return FIELD_NAME_NEEDED;
+  if (name.length > rules.max) return fieldNameLongText(rules.max);
   const bad = rules.forbidden.find((c) => name.includes(c));
-  if (bad !== undefined) return `a field name cannot hold "${bad}"`;
-  if (rules.reserved !== null && rules.reserved.includes(name)) return `"${name}" is a word the checker uses for its own gaps, so it cannot name a field`;
+  if (bad !== undefined) return fieldNameCharText(bad);
+  if (rules.reserved !== null && rules.reserved.includes(name)) return fieldNameReservedText(name);
   return null;
 }

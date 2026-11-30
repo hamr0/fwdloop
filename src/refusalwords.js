@@ -639,3 +639,66 @@ export const ledgerNotV1Text = (file) => `The learnings file ${file} is not a ve
 export const ledgerNotJsonText = (file, message) => `The learnings file ${file} is not readable JSON (${message}). Fix or remove it.`;
 /** @param {string} tail */
 export const valuesNotSavedSay = (tail) => `The values you signed could not be saved. ${tail}`;
+
+// item 6: check rows (src/sheetbuild.js, shapebuild.js, shapemenu.js, shaperows.js, blockpick.js, blockdraft.js, rubricstep.js): the reason alone, in plain words
+/** @param {string} t */
+export const sheetNotOneOfText = (t) => `"${t}" is not one of the line's sheets.`;
+/** @param {string} fields @param {string} rule */
+export const notFieldOfCheckText = (fields, rule) => `${fields} is not a field of a ${rule} check.`;
+/** @param {string} column @param {string} role */
+export const notColumnOfText = (column, role) => `'${column}' is not a column of "${role}".`;
+/** @param {string} kind @param {string} value */
+export const notInYourWordsText = (kind, value) => `${kind} ${value} is not in your words.`;
+export const NO_ANSWER_BOX = 'This check has no answer box.';
+export const TABLE_CHECK_FAILS = 'The table check already fails on the sheet.';
+
+// a shape bound said in words (the code names minChars, maxWords ... are the code's own)
+const BOUND_WORDS = Object.freeze({
+  minChars: 'the fewest characters', maxChars: 'the most characters', minWords: 'the fewest words', maxWords: 'the most words', minEntries: 'the fewest entries', maxEntries: 'the most entries',
+  min: 'the least', max: 'the most', gt: 'the value above', lt: 'the value below', ignoreCase: 'ignoring case', fromText: 'taken from the text', unique: 'all different',
+});
+/** @param {string} key */
+const boundWords = (key) => BOUND_WORDS[/** @type {keyof typeof BOUND_WORDS} */ (key)] ?? key;
+/** @param {string} key */
+const boundWordsCap = (key) => { const w = boundWords(key); return `${w.charAt(0).toUpperCase()}${w.slice(1)}`; };
+export const BOUND_VALUES_BAD = 'Values must be 1 to 50 different words.';
+/**
+ * @param {'whole'|'number'|'text'|'boolean'|'not-bound'|'needs-rule'|'no-rule'|'not-in-rule'|'range'} code
+ * @param {string} key the bound's code name @param {string} [x] the kind, the value or the lower bound
+ */
+export function boundWhyText(code, key, x = '') {
+  switch (code) {
+    case 'whole': return `${boundWordsCap(key)} must be a whole number, 0 or more.`;
+    case 'number': return `${boundWordsCap(key)} must be a number.`;
+    case 'text': return `${boundWordsCap(key)} must be written as text for a ${x}.`;
+    case 'boolean': return `"${boundWords(key)}" must be true or false.`;
+    case 'not-bound': return `"${boundWords(key)}" is not a bound of a ${x} field.`;
+    case 'needs-rule': return `"${boundWords(key)}" needs a rule of your own on this field.`;
+    case 'no-rule': return `${boundWordsCap(key)} ${x} is not in a rule of yours for this field.`;
+    case 'not-in-rule': return `${boundWordsCap(key)} ${x} is not in your rule for this field.`;
+    default: return `${boundWordsCap(key)} is below ${boundWords(x)}.`;
+  }
+}
+export const FIELD_NAME_NEEDED = 'A field needs a name.';
+/** @param {number} n */
+export const fieldNameLongText = (n) => `A field name has at most ${n} characters.`;
+/** @param {string} c */
+export const fieldNameCharText = (c) => `A field name cannot hold "${c}".`;
+/** @param {string} w */
+export const fieldNameReservedText = (w) => `"${w}" is a word the checker uses itself, so it cannot name a field.`;
+export const ITEMS_RANGE_BAD = 'The most items is below the fewest items.';
+/** @param {string} why */
+export const shapeCannotBeUsedText = (why) => `This shape cannot be used: ${withoutEndDot(why)}.`;
+export const PICK_UNREADABLE = 'The suggestion could not be read.';
+/** @param {string} rule */
+export const ruleUnknownText = (rule) => `The rule "${rule}" is not one this version knows.`;
+/** @param {string} rule */
+export const ruleNotOfferedText = (rule) => `The rule "${rule}" is known but not offered here.`;
+/** @param {string} reds */
+export const buildFaultText = (reds) => `The plan built from your checks did not pass its own checks (${reds}). That is a fault in the build, not in your job: nothing was spent on running a check.`;
+/** @param {string} keys */
+export const rowPointsNowhereText = (keys) => `a row points at a check the plan does not run: ${keys}`;
+/** @param {string} lines */
+export const checkHasNoRowText = (lines) => `a check in the plan has no row: line ${lines}`;
+/** @param {string} parts */
+export const listNotMatchText = (parts) => `The list of checks does not match the plan's checks (${parts}). Nothing was signed - draft again.`;

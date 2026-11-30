@@ -9,6 +9,7 @@ import { lineRules } from './pagebits.js';
 import { factShapeReds } from './citedcheck.js';
 import { shapeShapeReds, shapeFieldSentence, shapeExampleItem } from './shaperows.js';
 import { plainShapeGap } from './shapewords.js';
+import { rowPointsNowhereText, checkHasNoRowText, listNotMatchText } from './refusalwords.js';
 
 // borrowed-from: bareloop src/rubricstep.js@v0.60.0 (the one spelling of the keys of a repo job's stage row, of a job-level guard row and of the write-fence row; fwd has no repo job, so only the block's repo rows read them)
 export const stageKeyOf = (/** @type {string} */ name) => `S.${name}`;
@@ -283,9 +284,9 @@ export function listMatchesClose(closeDecl) {
       || (r.kind === 'rule' && r.line === n && Array.isArray(p.rules) && p.rules.includes(r.rule))));
   if (bad.length === 0 && bare.length === 0) return { ok: true };
   const parts = [];
-  if (bad.length) parts.push(`a row points at a check the close does not run: ${bad.map((/** @type {any} */ r) => r.key).join('; ')}`);
-  if (bare.length) parts.push(`a check in the close has no row: line ${bare.map(({ n, i }) => `${n} part ${i + 1}`).join('; ')}`);
-  return { ok: false, error: `The list of checks does not match the signed close (${parts.join(' | ')}). Nothing was signed — draft again.` };
+  if (bad.length) parts.push(rowPointsNowhereText(bad.map((/** @type {any} */ r) => r.key).join('; ')));
+  if (bare.length) parts.push(checkHasNoRowText(bare.map(({ n, i }) => `${n} part ${i + 1}`).join('; ')));
+  return { ok: false, error: listNotMatchText(parts.join(' | ')) };
 }
 
 // borrowed-from: bareloop src/rubricstep.js@v0.61.0 (fc56e1f3) (shapeBriefOf and the LIST-line brief of lineBriefs: the lines are the tag's, written by code from the signed shape; the first line of a shape-only or text+list line is fwd's adapted
