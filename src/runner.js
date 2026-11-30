@@ -61,7 +61,7 @@ import { fileURLToPath } from 'node:url';
 import { readPlan, readRunPlan, runOwnsPlan, resolveRunDir, FLOW_FILES, PANEL_STARTS_DIR, writeRunJobCopy } from './flow.js';
 import { runNumberOf } from './runid.js';
 import { DEFAULT_REDO_CAP } from './signed-text.js';
-import { decodeInputBytes, isInside, readBytesInside, readFileInside, readdirInside, resolveInside } from './inside.js';
+import { decodeInputBytes, isInside, readBytesInside, readFileInside, readdirInside, realpathOfNew, resolveInside } from './inside.js';
 import {
   writeAskArchive, readAcceptedHashesByEmits, serializeArtifact, normalizeDecision, answerTiming, effectiveExpiresAt, withReopen, setAsideAnswer, readAskFile, needsReason,
 } from './ask.js';
@@ -538,11 +538,6 @@ export function rerunSourcesOf(manifest) {
   });
 }
 
-/** realpath of a path that may not exist (falls back to the lexical resolve). */
-function realOrResolved(p) {
-  try { return realpathSync(p); } catch { return resolve(p); }
-}
-
 /** The send target's folder (M4e amendment 1, "Destination is any folder").
  *  An absolute `file:/abs/path` is that folder, anywhere on the machine. A
  *  relative path keeps its M0/M2 meaning: joined onto the install folder and
@@ -588,10 +583,10 @@ export function checkSendDestination(target, ctx = {}) {
     return { ok: false, red: destinationNotFolderText(target, dir) };
   }
   const refused = [];
-  if (ctx.runDir) refused.push([realOrResolved(ctx.runDir), "the run's own folder (its records and inputs)"]);
-  refused.push([realOrResolved(configHome(configDoorHome().home)), 'the fwdloop config folder']);
+  if (ctx.runDir) refused.push([realpathOfNew(ctx.runDir), "the run's own folder (its records and inputs)"]);
+  refused.push([realpathOfNew(configHome(configDoorHome().home)), 'the fwdloop config folder']);
   if (ctx.root) {
-    const realRoot = realOrResolved(ctx.root);
+    const realRoot = realpathOfNew(ctx.root);
     if (realDir === realRoot) {
       return { ok: false, red: destinationFlowRootText(target, realDir) };
     }
