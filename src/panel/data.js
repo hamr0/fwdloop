@@ -1740,7 +1740,7 @@ export function getRunDetail({
           groupText: group ? group.stateText : null,
           ...stepSignWord(group ? group.state : null, group ? group.stateText : null),
           timeMs: group ? group.timeMs : null,
-          durationText: group ? group.durationText : null,
+          durationText: durationText(group ? group.timeMs : null),
           cost: group ? group.cost : null,
           costWhy: group ? group.costWhy : null,
           tokensTotal: group ? group.tokensTotal : null,

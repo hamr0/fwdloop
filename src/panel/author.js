@@ -28,7 +28,7 @@
 // write pid.json, no await between), so two requests that arrive together run one after the other and the second
 // sees the first's live child and is refused. A dead child never blocks (its pid is read, never assumed).
 import { isRec } from '../isrec.js';
-import { ncRowsOf } from '../checklook.js';
+import { LOOK, ncRowsOf } from '../checklook.js';
 import { planCard } from '../checkrows.js';
 import { randomBytes } from 'node:crypto';
 import {
@@ -421,7 +421,7 @@ export function createAuthor(opts) {
     const act = readDraftLog(dir, rel)?.action;
     const action = isRec(act) && Number.isInteger(act.line) && act.dropped !== true ? { line: act.line, ...(act.by === 'agent' || act.by === 'you' ? { by: act.by } : {}) } : null;
     return {
-      ...(action ? { action } : {}), checked: checkedLines(decl, opts), notChecked: { ...view, ...(ncFile.by ? { by: ncFile.by } : {}), rows: ncRowsOf(view.items, ncFile.by ?? {}) }, ...(list ? { list, planLines, always: [...EVERY_STEP_TEXTS] } : {}),
+      ...(action ? { action } : {}), checked: checkedLines(decl, opts), notChecked: { ...view, notCheckedWord: LOOK.notCheckedTail, ...(ncFile.by ? { by: ncFile.by } : {}), rows: ncRowsOf(view.items, ncFile.by ?? {}) }, ...(list ? { list, planLines, always: [...EVERY_STEP_TEXTS] } : {}),
     };
   }
 
