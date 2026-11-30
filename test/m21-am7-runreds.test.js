@@ -41,6 +41,7 @@ import { sendViaPrimitive } from '../src/send.js';
 import { canFlowRun, willNotRunSay, unbuildableSay } from '../src/canrun.js';
 import { resolvePrimitives } from '../src/primitives.js';
 import { verifyFlow } from '../src/signature.js';
+import { joinReds } from '../src/refusalwords.js';
 import { makeLiveModelStep } from '../src/model-step.js';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
@@ -920,4 +921,17 @@ rtest('item 6: a redo or rerun answered with no reason writes the plain sentence
     const row = readAudit(w.runDir).find((r) => r.verdict === 'refused');
     exactly(row?.gap, `Please write a reason for the ${decision === 'redo' ? 'redo' : 'rerun'}.`);
   }
+});
+
+// hamr 2026-11-30 picked A: a red part's trailing period is dropped before a "; " join (the last part keeps its period)
+rtest('joined reds: no ".;" in the softgreen red or in two signature reds joined (the last part keeps its period)', async () => {
+  const r = await closeSoftgreen({ text: 'a\nb\nc' }, { linesPerInvoice: 2, mustCarry: ['a'] });
+  exactly(r.red, 'The text has 3 non-empty line(s), not a multiple of the 2 lines per invoice; invoice block starting at line 3 is missing "a"');
+  exactly(r.reds[0], 'The text has 3 non-empty line(s), not a multiple of the 2 lines per invoice.');
+  const none = await closeSoftgreen({ text: '' }, { linesPerInvoice: 2, mustCarry: ['a'] });
+  exactly(none.red, 'The text has no non-empty lines to check against the lines per invoice.');
+  const w = mkRun('joinr');
+  const read = (f) => readFileSync(path.join(w.flowDir, f), 'utf8');
+  const v = verifyFlow({ proseText: `${read('prose.txt')}\nx`, declarationText: JSON.stringify({ t: 1 }), signature: JSON.parse(read('signature.json')) });
+  exactly(joinReds(v.reds), 'The job text does not match what was signed; The job\'s plan does not match what was signed.');
 });
