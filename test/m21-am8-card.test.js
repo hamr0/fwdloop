@@ -611,3 +611,96 @@ rtest('item 5: the doors sentences are in src/ and the old words are gone (a pan
   inSrc('src/panel/authorflows.js', 'The list of tools could not be read.', ['The catalogue could not be']);
   inSrc('src/panel/authorstart.js', 'The values you signed could not be saved.', ['The signed values could not be saved.']);
 });
+
+// ---------------------------------------------------------------------------
+// item 6: check rows (src/sheetbuild.js, shapebuild.js, shapemenu.js, shaperows.js, blockpick.js, blockdraft.js, rubricstep.js)
+import { buildSheetLine } from '../src/sheetbuild.js';
+import { parseCsv, sheetTable } from '../src/csv.js';
+import { buildShapeLine } from '../src/shapebuild.js';
+import { nameWhy } from '../src/shapemenu.js';
+import { shapeShapeReds } from '../src/shaperows.js';
+import { keepOrDrop } from '../src/blockpick.js';
+import { buildFaultWords } from '../src/blockdraft.js';
+import { listMatchesClose } from '../src/rubricstep.js';
+
+const AGING = path.join(HERE, 'fixtures', 'm10b-sheets', 'aging.csv');
+const TABLES = { aging: sheetTable(parseCsv(readFileSync(AGING, 'utf8'))) };
+const SLINE = { n: 2, text: 'Put each invoice in its overdue bucket as of 2026-10-11', guardrail: 'every invoice appears exactly once; flag amounts over 500' };
+const ROWS = { rule: 'cells', table: 'aging', claim: 'x', op: 'rows', where: [{ column: 'Amount', cmp: 'gt', value: 500 }] };
+
+rtest('item 6: a sheet check refused reads its reason alone, in plain words (no "suggestion refused: <helper>:" frame)', async () => {
+  const why = async (s, tables = TABLES) => {
+    const r = await buildSheetLine({ line: SLINE, tables, suggestions: [s] });
+    return { reason: r.rows[1].reason, refused: r.refused[0].why };
+  };
+  const a = await why({ ...ROWS, table: 'elsewhere', covers: [2] });
+  exactly(a.reason, '"elsewhere" is not one of the line\'s sheets.');
+  exactly(a.refused, '"elsewhere" is not one of the line\'s sheets.');
+  exactly((await why({ ...ROWS, bogusfield: 1, covers: [2] })).reason, 'bogusfield is not a field of a cells check.');
+  exactly((await why({ ...ROWS, where: [{ column: 'Price', cmp: 'gt', value: 500 }], covers: [2] })).reason, '\'Price\' is not a column of "aging".');
+  exactly((await why({ ...ROWS, where: [{ column: 'Amount', cmp: 'gt', value: 777 }], covers: [2] })).reason, 'number 777 is not in your words.');
+  inSrc('src/sheetbuild.js', 'This check has no answer box.', ['no answer box for this check']);
+  const dup = { aging: sheetTable(parseCsv('Invoice #,Customer,Due date,Amount\nINV-1,A,2026-01-01,5\nINV-2,A,2026-01-02,6\n')) };
+  exactly((await why({ rule: 'table', table: 'aging', op: 'noDuplicates', column: 'Customer', covers: [2] }, dup)).reason, 'The table check already fails on the sheet.');
+  // the vocabulary reason is a plain sentence of the check's own names, with no helper frame
+  const v = await why({ rule: 'cells', table: 'aging', op: 'nope', covers: [2] });
+  if (/suggestion refused|vocabulary:/.test(v.reason)) MISS.push(`\n  still framed: ${v.reason}`);
+});
+
+const NR = { max: 128, forbidden: ['.', ':', '[', ']'], reserved: ['missing', 'wrong-type', 'wrong-value'] };
+const sf = (o) => ({ required: true, bounds: {}, fromRule: null, ...o });
+const shapeWhys = (rules, fields) => buildShapeLine({ line: { n: 1, text: 'List my items', rules }, labels: ['t'], suggestion: { fields }, nameRules: NR }).refused.map((x) => x.why);
+
+rtest('item 6: a shape field refused reads its reason alone (no "field refused:" frame)', () => {
+  const r = buildShapeLine({ line: { n: 1, text: 'List my items', rules: ['x'] }, labels: ['t'], suggestion: { fields: [sf({ name: '', kind: 'text', fromRule: 1 })] }, nameRules: NR });
+  exactly(r.rows[0].reason, 'A field needs a name.');
+  const k = buildShapeLine({ line: { n: 1, text: 'List my items', rules: ['x'] }, labels: ['t'], suggestion: { fields: [sf({ name: 'a', kind: 'zzz', fromRule: 1 })] }, nameRules: NR });
+  exactly(k.rows[0].reason, 'zzz is not a field kind on the menu');
+  const o = buildShapeLine({ line: { n: 1, text: 'List my items', rules: ['x'] }, labels: ['t'], suggestion: { fields: [sf({ name: 'a', kind: 'object', fromRule: 1 })] }, nameRules: NR });
+  exactly(o.rows[0].reason, 'a nested object field is not offered yet');
+});
+
+rtest('item 6: a bound said in words, never by its code name', () => {
+  exactly(shapeWhys(['the title is at least 5 characters'], [sf({ name: 'title', kind: 'text', bounds: { minChars: -1 }, fromRule: 1 })])[0], 'The fewest characters must be a whole number, 0 or more.');
+  exactly(shapeWhys(['the title is at most 5 words'], [sf({ name: 'title', kind: 'text', bounds: { maxWords: 'x' }, fromRule: 1 })])[0], 'The most words must be a whole number, 0 or more.');
+  exactly(shapeWhys(['the price is at most 5'], [sf({ name: 'price', kind: 'number', bounds: { max: 'x' }, fromRule: 1 })])[0], 'The most must be a number.');
+  exactly(shapeWhys(['the due is after 2026-01-01'], [sf({ name: 'due', kind: 'date', bounds: { min: 5 }, fromRule: 1 })])[0], 'The least must be written as text for a date.');
+  exactly(shapeWhys(['status is a or b'], [sf({ name: 'status', kind: 'oneOf', bounds: { values: [] }, fromRule: 1 })])[0], 'Values must be 1 to 50 different words.');
+  exactly(shapeWhys(['title is ok'], [sf({ name: 'title', kind: 'text', bounds: { ignoreCase: 'x' }, fromRule: 1 })])[0], '"ignoring case" is not a bound of a text field.');
+  exactly(shapeWhys(['flag is yes'], [sf({ name: 'flag', kind: 'boolean', bounds: { equals: 'x' }, fromRule: 1 })])[0], '"equals" must be true or false.');
+  exactly(shapeWhys(['title ok'], [sf({ name: 'title', kind: 'text', bounds: { bogus: 1 }, fromRule: 1 })])[0], '"bogus" is not a bound of a text field.');
+  exactly(shapeWhys(['x'], [sf({ name: 'title', kind: 'text', bounds: { minChars: 5 } })])[0], 'The fewest characters 5 is not in a rule of yours for this field.');
+  exactly(shapeWhys(['title is long'], [sf({ name: 'title', kind: 'text', bounds: { minChars: 5 }, fromRule: 1 })])[0], 'The fewest characters 5 is not in your rule for this field.');
+  exactly(shapeWhys(['the title is at least 9 and at most 5 characters'], [sf({ name: 'title', kind: 'text', bounds: { minChars: 9, maxChars: 5 }, fromRule: 1 })])[0], 'The most characters is below the fewest characters.');
+  for (const w of shapeWhys(['the title is at least 9 and at most 5 characters'], [sf({ name: 'title', kind: 'text', bounds: { minChars: 9, maxChars: 5 }, fromRule: 1 })])) {
+    if (/minChars|maxChars|minWords|maxWords|minEntries|maxEntries|ignoreCase|fromText/.test(w)) MISS.push(`\n  a bound code name is still in: ${w}`);
+  }
+});
+
+rtest('item 6: a field name, the item count and a shape bareguard refuses', () => {
+  exactly(nameWhy('', NR), 'A field needs a name.');
+  exactly(nameWhy('a'.repeat(200), NR), 'A field name has at most 128 characters.');
+  exactly(nameWhy('a.b', NR), 'A field name cannot hold ".".');
+  exactly(nameWhy('missing', NR), '"missing" is a word the checker uses itself, so it cannot name a field.');
+  const reds = [];
+  shapeShapeReds({ fields: [{ name: 'a', spec: { kind: 'text' } }], minItems: 5, maxItems: 2 }, 'w', (code, p, detail) => reds.push(detail));
+  exactly(reds[0], 'The most items is below the fewest items.');
+  const bad = [];
+  shapeShapeReds({ fields: [{ name: 'a', spec: { kind: 'text', minChars: 9, maxChars: 2 } }] }, 'w', (code, p, detail) => bad.push(detail));
+  says(bad[0], 'This shape cannot be used: ');
+  exactly(bad[0].endsWith('.'), true);
+});
+
+rtest('item 6: a pick refused (the suggestion, the rule on bareguard\'s list)', () => {
+  exactly(keepOrDrop('g', null).why, 'The suggestion could not be read.');
+  exactly(keepOrDrop('g', { rule: 'nonsuch' }).why, 'The rule "nonsuch" is not one this version knows.');
+  inSrc('src/blockpick.js', 'is known but not offered here.', ['is on bareguard\'s list but is not offered here']);
+});
+
+rtest('item 6: the plan built from the checks (the build fault, the rows and the plan)', () => {
+  exactly(buildFaultWords(['r1', 'r2']), 'The plan built from your checks did not pass its own checks (r1; r2). That is a fault in the build, not in your job: nothing was spent on running a check.');
+  const close = { list: [{ state: 'built', kind: 'rule', key: 'k1', line: 1, part: { line: 1, part: 0 } }], stages: [] };
+  exactly(listMatchesClose(close).error, 'The list of checks does not match the plan\'s checks (a row points at a check the plan does not run: k1). Nothing was signed - draft again.');
+  const bare = { list: [], stages: [{ kind: 'rubric-step', params: { step: 1, parts: [{ class: 'countable' }] } }] };
+  exactly(listMatchesClose(bare).error, 'The list of checks does not match the plan\'s checks (a check in the plan has no row: line 1 part 1). Nothing was signed - draft again.');
+});
