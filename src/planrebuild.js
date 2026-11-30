@@ -9,7 +9,7 @@
 import { isRec } from './isrec.js';
 import path from 'node:path';
 import { parseSignedText } from './signed-text.js';
-import { readDraftLog, readJsonFile } from './flow.js';
+import { readDraftLog, readJsonFile, parseJsonObject } from './flow.js';
 import { readFileInside, readdirInside } from './inside.js';
 import { readInputFacts } from './input-facts.js';
 import { blockJobLines } from './blocklines.js';
@@ -199,9 +199,9 @@ export function rowEditPlan({ planDir, op, key, asks = true }) {
   const shapeDroppedNow = b.block.shapeDroppedRecord();
   const after = assembleAgain(b);
   if (!after.ok) return { ok: false, say: after.say, refused: 'rebuild' };
-  const target = readJsonFile(planDir, 'target.json');
   const inputFactsText = readFileInside(planDir, 'input-facts.json', 'named');
   const targetText = readFileInside(planDir, 'target.json', 'named');
+  const target = targetText.ok ? parseJsonObject(targetText.text) : null;
   if (!targetText.ok || !inputFactsText.ok || !isRec(target)) return { ok: false, say: PLAN_UNREADABLE, refused: 'rebuild' };
   const dj = (/** @type {unknown} */ o) => `${JSON.stringify(o, null, 2)}\n`;
   const declarationText = dj(after.declaration);

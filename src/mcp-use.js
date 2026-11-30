@@ -3,10 +3,10 @@
 //   - a ticket read: `run.json` `inputs[].mcp.calls` (server + tool; the file holds no time, so `last` is the file's mtime);
 //   - a step's tool call: a `kind:"tool"` row of `diary.jsonl` whose tool is `<server>_<tool>` (M13 piece 2); `decision:"deny"` is a denied call, counted apart and not as a use.
 // A torn or unreadable file is skipped, row by row (its rows go missing from the count; it never breaks the page).
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { readRunRecord } from './runfile.js';
-import { readRunId } from './runid.js';
+import { readRunRecord, runRecordTime } from './runfile.js';
+import { listRunIds } from './flow.js';
 import { readTools } from './diary.js';
 
 const safeDir = (/** @type {string} */ p) => { try { return readdirSync(p); } catch { return []; } };
@@ -28,15 +28,14 @@ export function countMcpUse(root, servers) {
     if (at && at > a.last) a.last = at;
   };
   for (const flow of safeDir(root)) {
-    for (const name of safeDir(join(root, flow, 'runs'))) {
-      if (readRunId(name) === null) continue;
+    for (const name of listRunIds(join(root, flow))) {
       const dir = join(root, flow, 'runs', name);
       const key = `${flow}/${name}`;
       try {
         const rr = readRunRecord(dir);
         if (!rr.ok) throw new Error(rr.red);
         const j = rr.rec;
-        const mtime = statSync(join(dir, 'run.json')).mtime.toISOString();
+        const mtime = /** @type {string} */ (runRecordTime(dir)); // the record was just read through the same gateway, so it has a time
         for (const i of Array.isArray(j?.inputs) ? j.inputs : []) {
           const m = i?.mcp;
           if (!m || typeof m.server !== 'string') continue;

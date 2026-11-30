@@ -343,8 +343,12 @@ export function readDraftLog(dir, rel = '') {
  */
 export function readJsonFile(dir, rel) {
   const r = readFileInside(dir, rel, 'named');
-  if (!r.ok) return null;
-  try { const j = JSON.parse(r.text); return isRec(j) ? j : null; } catch { return null; }
+  return r.ok ? parseJsonObject(r.text) : null;
+}
+
+/** M21 am11 item 7: the ONE parse of a file's text into a JSON object: the object, or null when the text is not JSON or is not an object. @param {string} text @returns {any|null} */
+export function parseJsonObject(text) {
+  try { const j = JSON.parse(text); return isRec(j) ? j : null; } catch { return null; }
 }
 
 function readTextFile(filePath, label, reds) {

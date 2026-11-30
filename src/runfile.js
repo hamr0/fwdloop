@@ -5,7 +5,7 @@
 import { isRec } from './isrec.js';
 import { writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { readFileInside } from './inside.js';
+import { readFileInside, resolveInside } from './inside.js';
 import { runRecordText } from './refusalwords.js';
 
 /** the file's name in the run's folder */
@@ -27,6 +27,16 @@ export function readRunRecord(runDir) {
     const j = JSON.parse(r.text);
     return isRec(j) ? { ok: true, rec: j } : { ok: false, code: 'invalid', red: runRecordText('not-object') };
   } catch (err) { return { ok: false, code: 'invalid', red: runRecordText('invalid-json', /** @type {any} */ (err).message) }; }
+}
+
+/**
+ * M21 am11 item 7: the time `run.json` was written (ISO text), read through the safe gateway; null when there is no such file or the gateway refuses it (a link, outside the folder).
+ * @param {string|null} runDir @returns {string|null}
+ */
+export function runRecordTime(runDir) {
+  if (typeof runDir !== 'string') return null;
+  const r = resolveInside(runDir, RUN_FILE, 'run');
+  return r.ok ? new Date(r.stat.mtimeMs).toISOString() : null;
 }
 
 /**

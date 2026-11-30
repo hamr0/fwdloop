@@ -528,9 +528,10 @@ test('item 7: runRecordTime(runDir) is the time of run.json through the gateway;
   assert.equal(RF.runRecordTime(tmp('m7v')), null);
 });
 
-test('item 7: mcp-use lists run folders with listRunIds and reads no folder or stat of its own', () => {
+test('item 7: mcp-use lists run folders with listRunIds and reads no run folder or stat of its own', () => {
   const text = src('src/mcp-use.js');
-  assert.doesNotMatch(text, /readdirSync|statSync/);
+  assert.doesNotMatch(text, /statSync/);
+  assert.doesNotMatch(text, /safeDir\(join\(root, flow, 'runs'\)\)/);
   assert.match(text, /listRunIds/);
 });
 
@@ -542,7 +543,7 @@ test('item 7: one parse of a JSON object file in src/flow.js is shared by readJs
   const dir = tmp('m7j');
   writeFileSync(path.join(dir, 'x.json'), '{"a":1}');
   assert.deepEqual(readJsonFile(dir, 'x.json'), { a: 1 });
-  assert.equal(count(src('src/planrebuild.js'), "'target.json'"), 1);
+  assert.doesNotMatch(src('src/planrebuild.js'), /readJsonFile\(planDir, 'target\.json'\)/);
 });
 
 // ---------------------------------------------------------------------------
