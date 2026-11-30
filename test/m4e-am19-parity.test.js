@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bigCases } from './m4e-am18-parity-cases.js';
 import { closeSoftgreen } from '../src/closers.js';
+import { joinReds } from '../src/refusalwords.js';
 
 const strip = (a) => {
   if (a && typeof a === 'object' && !Array.isArray(a)) { const o = { ...a }; delete o.done; delete o.blocker; return o; }
@@ -88,6 +89,6 @@ test('am19 parity: same verdict and same sentences as before the switch; past 20
     let at = 0;
     for (const x of kept) { at = f.reds.indexOf(x, at); assert.ok(at >= 0, `${f.id}: "${x}" is an old sentence, in old order`); at += 1; }
     assert.equal(f.reds.length - kept.length, want.dropped, `${f.id}: entries the cut replaced`);
-    assert.equal(r.red, r.reds.join('; '), f.id);
+    assert.equal(r.red, joinReds(r.reds), f.id);
   }
 });
