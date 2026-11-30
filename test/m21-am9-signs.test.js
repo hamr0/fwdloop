@@ -435,13 +435,20 @@ rtest('am9a 2 and 3: durationText beside each time, sign/word/tone on the steps 
 
 rtest('am9a 3a: the Audit checks object hands sign, tone and notCheckedWord from the one rule (any failed, else any with no result, else passed)', async () => {
   const { auditChecksOf } = await import('../src/auditchecks.js');
-  const decl = { steps: [{ emits: 'a', fromLine: 1, goal: 'g', close: { class: 'green' } }], checkList: [] };
-  const got = auditChecksOf(decl, [], null, { lines: [{ n: 1, text: 'line one' }] });
-  if (got !== null) {
-    check(['[✓]', '[✗]', '[·]'].includes(got.sign), `sign ${got.sign}`);
-    exactly(got.tone, { '[✓]': 'green', '[✗]': 'red', '[·]': 'grey' }[got.sign]);
-    exactly(got.notCheckedWord, 'you judge these at Accept');
-  }
+  const row = (o) => ({ state: 'built', ...o });
+  const decl = {
+    steps: [{ fromLine: 2, emits: 'a2', goal: 'two', primitives: [], reads: [], close: { class: 'softgreen', shape: { picked: [{ rule: 'maxWords', value: 80 }] } } }],
+    checkList: [row({ key: 'L2.$floor', line: 2, kind: 'floor', by: 'default' }), row({ key: 'L2.~1', line: 2, kind: 'rule', by: 'you', part: { line: 2, part: 0 } })],
+  };
+  const EVERY = [{ n: 1, text: "the output exists and isn't empty", ok: true, source: 'every step' }, { n: 2, text: 'the model said done: true', ok: true, source: 'every step' }];
+  const diary = (ok) => [{ kind: 'checks', step: 'a2', try: 1, checks: [...EVERY, { n: 3, text: 'at most 80 words', ok, part: 0, by: 'you', source: 'line 2 ~' }] }];
+  const none = auditChecksOf(decl, [], null);
+  exactly(`${none?.sign} ${none?.tone}`, '[·] grey');
+  const passed = auditChecksOf(decl, diary(true), null);
+  exactly(`${passed?.sign} ${passed?.tone}`, '[✓] green');
+  const failed = auditChecksOf(decl, diary(false), null);
+  exactly(`${failed?.sign} ${failed?.tone}`, '[✗] red');
+  exactly(failed?.notCheckedWord, 'you judge these at Accept');
 });
 
 rtest('am9a 3d: an Inbox row carries tone (the dot class amber, stuck, grey; the badge class green, red, grey) and statusLine', async () => {
