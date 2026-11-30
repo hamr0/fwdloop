@@ -494,3 +494,64 @@ rtest('item 3: the signature, field by field, in plain words', () => {
   exactly(v({ ...good, flow: 'zz' })[0], 'The job\'s signature holds a damaged overall checksum.');
   exactly(v({ ...good, signedBy: 'someone else' })[0], 'The job\'s signature was changed after signing (it does not match its signer, its time and the checksums of the files).');
 });
+
+// ---------------------------------------------------------------------------
+// item 4: the job text's own refusals (src/signed-text.js)
+import { parseSignedText } from '../src/signed-text.js';
+
+const HEAD = '1. Read it\n2. Write it\n\nArbiter guardrails (belong to no line; human-signed, tighten-only):\n';
+const sred = (extra, cap = 'guardrail: cap $1 per run\n') => parseSignedText(HEAD + cap + extra).reds ?? [];
+const TRIGGER_FORMS = 'is not one of the trigger forms: "daily HH:MM", "weekdays HH:MM", "weekly <day> HH:MM", "file-updated <role> = file:<path>", "new-file <role> = file:<path>"';
+
+rtest('item 4: the grammar refusals (a line the version does not read, the order, a guardrail with no line)', () => {
+  exactly(sred('what is this\n')[0], 'Line 6: "what is this" is not a form this version reads.');
+  exactly(parseSignedText('2. a\n1. b\n').reds[0], 'Line 2: the number 1 must be higher than the one before (2).');
+  exactly(parseSignedText('guardrail: x\n1. a\n').reds[0], 'Line 1: a "guardrail:" line needs a numbered line above it.');
+  exactly(parseSignedText('1. a\nguardrail: x\nguardrail: y\n').reds[0], 'Line 3: a second "guardrail:" for line 1; a line takes one.');
+  exactly(parseSignedText('1. a\njunk line\n').reds[0], 'Line 2: "junk line" is neither a numbered line nor a guardrail.');
+});
+
+rtest('item 4: no cap, a bad cap, a cap twice', () => {
+  const none = parseSignedText('1. Read it\n').reds;
+  exactly(none[0], 'The job has no cap. A job text file needs the heading "Arbiter guardrails" and a line "cap $<amount> per run" (the card sets the cap in its Cap box).');
+  exactly(none[1], 'The job has no cap: add a line "cap $<amount> per run" (the card sets it in its Cap box).');
+  exactly(parseSignedText(HEAD).reds[0], 'The job has no cap: add a line "cap $<amount> per run" (the card sets it in its Cap box).');
+  exactly(sred('', 'guardrail: cap soon per run\n')[0], 'Line 5: the cap must read "cap $<amount> per run": "cap soon per run"');
+  exactly(sred('', 'guardrail: cap $0 per run\n')[0], 'Line 5: the cap must be more than 0, got 0.');
+  exactly(sred('guardrail: cap $2 per run\n')[0], 'Line 6: the cap is written twice; it is allowed once.');
+});
+
+rtest('item 4: the redo cap, the send, the skills', () => {
+  exactly(sred('guardrail: redo cap x\n')[0], 'Line 6: the redo cap must read "redo cap <number>": "redo cap x"');
+  exactly(sred('guardrail: redo cap 9\n')[0], 'Line 6: the redo cap must be 1 to 3, got 9.');
+  exactly(sred('guardrail: redo cap 2\nguardrail: redo cap 2\n')[0], 'Line 7: the redo cap is written twice; it is allowed once.');
+  exactly(sred('guardrail: send at line two to file:/x\n')[0], 'Line 6: the send must read "send at line <number> to <target>": "send at line two to file:/x"');
+  exactly(sred('guardrail: send at line 9 to file:/x\n')[0], 'Line 6: the send names line 9, which is not one of the numbered lines.');
+  exactly(sred('guardrail: send at line 2 to file:/x\nguardrail: send at line 2 to file:/y\n')[0], 'Line 7: a second send at line 2; a line takes one.');
+  exactly(sred('guardrail: send at line 2 to ftp:/x\n')[0], 'Line 6: the destination kind "ftp" is not available yet.');
+  exactly(sred('guardrail: send at line 2 to file:\n')[0], 'Line 6: the destination path is empty.');
+  exactly(sred('guardrail: skills\n')[0], 'Line 6: skills must read "skills <name>[, <name>...]": "skills"');
+  exactly(sred('guardrail: skills Bad Name\n')[0], 'Line 6: the skill name "Bad Name" must be lowercase letters, digits, "_" or "-", starting with a letter.');
+  exactly(sred('guardrail: skills a\nguardrail: skills b\n')[0], 'Line 7: skills are written twice; they are allowed once.');
+});
+
+rtest('item 4: the sources, the trigger, the round time', () => {
+  exactly(sred('guardrail: source a = file:/x; source b = file:/y\n')[0], 'Line 6: one source per line (not joined by ";" or ","): "source a = file:/x; source b = file:/y"');
+  exactly(sred('guardrail: source a\n')[0], 'Line 6: a source must read "source <role> = file:<path>": "source a"');
+  exactly(sred('guardrail: source a = file:/x\nguardrail: source a = file:/y\n')[0], 'Line 7: the role "a" is used twice.');
+  exactly(sred('guardrail: source a = page:ftp://x\n')[0], 'Line 6: a page address must be a full http:// or https:// address: "source a = page:ftp://x"');
+  exactly(sred('guardrail: source a = ftp:/x\n')[0], 'Line 6: the source kind "ftp" is not available yet.');
+  exactly(sred('guardrail: source a = file:\n')[0], 'Line 6: the source path is empty.');
+  exactly(sred('guardrail: trigger sometimes\n')[0], `Line 6: the trigger ${TRIGGER_FORMS}: "trigger sometimes"`);
+  exactly(sred('guardrail: trigger new-file jd = file:\n')[0], 'Line 6: the trigger has an empty path: "trigger new-file jd = file:"');
+  exactly(sred('guardrail: trigger daily 09:00\nguardrail: trigger daily 10:00\n')[0], 'Line 7: the trigger is written twice; it is allowed once.');
+  exactly(sred('guardrail: round budget abc\n')[0], 'Line 6: the round time must read "round budget <number>s", "m" or "h": "round budget abc"');
+  exactly(sred('guardrail: round budget 30s\nguardrail: round budget 40s\n')[0], 'Line 7: the round time is written twice; it is allowed once.');
+  exactly(sred('guardrail: trigger file-updated nope = file:/x\n')[0], 'The trigger names the input "nope", which is not one of the job\'s inputs ().');
+  exactly(sred('guardrail: source a = file:/x\nguardrail: trigger file-updated nope = file:/x\n')[0], 'The trigger names the input "nope", which is not one of the job\'s inputs (a).');
+});
+
+rtest('item 4: the signed form of a trigger line is not a sentence: the round trip of the grammar still holds (item 11 keeps the typed forms of the job\'s own lines)', async () => {
+  const { triggerLine } = await import('../src/trigger-line.js');
+  exactly(triggerLine({ kind: 'daily', hour: 9, minute: 0 }), 'guardrail: trigger daily 09:00');
+});
