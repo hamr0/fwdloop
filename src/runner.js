@@ -38,7 +38,10 @@
 import { shortStamp } from './summary-words.js';
 import {
   SPEND_RECORD_UNREADABLE, capAboveSpentText, askRefusalText, stoppedAtAskText, stopAskedGapText, STOP_NOT_HONOURED_GAP,
-  runIdUsedText, toolNotSetUpText, inputUnreadableText, inputNotTableText,
+  runIdUsedText, toolNotSetUpText, inputUnreadableText, inputNotTableText, resultNotJsonText, inputMissingText, inputsChangedText, stepRedText,
+  stepProviderFailedText, stepRanOutText, stepSameAgainText, stepRoundUnpricedText, stepNotDoneText, stepSaysNotDoneText, stepProducedText, stepCheckCouldNotJudgeText,
+  spendBelowZeroText, deadlineBadText, STATE_UNREADABLE, NOTHING_TO_RESUME, STOP_RECORD_NO_STEP, stopRecordPastText, savedResultText, askResultText, stoppedUnderOtherJobText,
+  STOP_JOB_CHANGED, rerunExistsText, noDestinationSignedText, noStepToWriteText, writeResultText, resultSavedTwiceText,
 } from './refusalwords.js';
 import {
   accessSync, closeSync, constants as fsConstants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync,
@@ -344,14 +347,14 @@ export function normaliseGap(red) {
  * @returns {{verdict:'not-done', red:string} | {verdict:'done'}}
  */
 function checkDoneBlocker(step, artifact) {
-  const label = step?.emits ?? 'step';
+  const label = step?.goal ?? step?.emits ?? 'step';
   const obj = /** @type {Record<string, unknown>} */ (artifact);
   if (!artifact || typeof artifact !== 'object' || typeof obj.done !== 'boolean') {
-    return { verdict: 'not-done', red: `step "${label}" artifact has no boolean "done"` };
+    return { verdict: 'not-done', red: stepNotDoneText(label) };
   }
   if (obj.done === false) {
     const blocker = typeof obj.blocker === 'string' && obj.blocker.length > 0 ? obj.blocker : 'no blocker given';
-    return { verdict: 'not-done', red: `step "${label}" reports done: false — ${blocker}` };
+    return { verdict: 'not-done', red: stepSaysNotDoneText(label, blocker) };
   }
   return { verdict: 'done' };
 }
@@ -365,29 +368,29 @@ function stripDoneBlocker(artifact) {
 }
 
 function checkArtifactHappened(step, artifact) {
-  const label = step?.goal ? `"${step.goal}"` : (step?.emits ?? 'step');
+  const label = step?.goal ?? step?.emits ?? 'step';
   if (artifact === null || artifact === undefined) {
-    return { verdict: 'red', red: `happened: ${label} produced nothing` };
+    return { verdict: 'red', red: stepProducedText(label, 'nothing') };
   }
   if (typeof artifact === 'string') {
     return artifact.length === 0
-      ? { verdict: 'red', red: `happened: ${label} produced an empty string` }
+      ? { verdict: 'red', red: stepProducedText(label, 'string') }
       : { verdict: 'green' };
   }
   if (typeof artifact === 'object') {
     if (Object.prototype.hasOwnProperty.call(artifact, 'text')) {
       return typeof artifact.text === 'string' && artifact.text.length > 0
         ? { verdict: 'green' }
-        : { verdict: 'red', red: `happened: ${label} produced empty text` };
+        : { verdict: 'red', red: stepProducedText(label, 'text') };
     }
     if (Object.prototype.hasOwnProperty.call(artifact, 'fields')) {
       return artifact.fields && typeof artifact.fields === 'object' && Object.keys(artifact.fields).length > 0
         ? { verdict: 'green' }
-        : { verdict: 'red', red: `happened: ${label} produced no fields` };
+        : { verdict: 'red', red: stepProducedText(label, 'fields') };
     }
     return Object.keys(artifact).length > 0
       ? { verdict: 'green' }
-      : { verdict: 'red', red: `happened: ${label} produced an empty object` };
+      : { verdict: 'red', red: stepProducedText(label, 'object') };
   }
   return { verdict: 'green' };
 }
@@ -633,7 +636,7 @@ export function writeArtifact(runDir, id, artifact, { overwrite = false } = {}) 
   mkdirSync(dir, { recursive: true });
   const target = artifactPath(runDir, id);
   if (existsSync(target) && !overwrite) {
-    throw new Error(`writeArtifact: artifact "${id}" already exists in this run (${target}) — refused`);
+    throw new Error(resultSavedTwiceText(id));
   }
   writeFileSync(target, serializeArtifact(artifact));
 }
@@ -660,7 +663,7 @@ export function readArtifactResult(runDir, id) {
   try {
     value = JSON.parse(result.text);
   } catch (err) {
-    return { ok: false, missing: false, red: `artifact "${id}" is not valid JSON — ${err.message}` };
+    return { ok: false, missing: false, red: resultNotJsonText(id, err.message) };
   }
   return { ok: true, value };
 }
@@ -691,12 +694,12 @@ export function readArtifactsMapChecked(runDir, ids, { docxRoles = /** @type {st
   for (const id of ids ?? []) {
     const result = readArtifactResult(runDir, id);
     if (!result.ok && !result.missing) {
-      return { ok: false, red: `artifact "${id}" — ${result.red}` };
+      return { ok: false, red: result.red };
     }
     if (!result.ok && result.missing) {
       // M4d amendment 8: an id no step wrote may name a frozen CSV input; a step reads it as cells, so a green check can cite it.
       const input = readInputCells(runDir, id);
-      if (!input.ok && !input.missing) return { ok: false, red: `input "${id}" — ${input.red}` };
+      if (!input.ok && !input.missing) return { ok: false, red: input.red };
       if (input.ok) { map[id] = input.value; continue; }
       // M10 am7 item 3: an id that names a saved web page (or a text file) is read as its text, from the RUN'S OWN frozen copy, sha-checked, through the one safe
       // read gateway (`readFileInside`, in `readRunSource`). By role, text only: a copy that is missing or changed refuses the step; an id that is no text input
@@ -721,9 +724,9 @@ function readInputCells(runDir, id) {
   const entry = manifest.entries.find((e) => e?.id === id);
   if (!entry || !isCellsPath(entry.frozen)) return { ok: false, missing: true };
   const file = readBytesInside(runDir, frozenRel(entry.frozen));
-  if (!file.ok) return file.missing ? { ok: false, missing: false, red: 'the frozen copy is missing' } : { ok: false, missing: false, red: file.red };
+  if (!file.ok) return file.missing ? { ok: false, missing: false, red: inputMissingText(id) } : { ok: false, missing: false, red: file.red };
   // the recorded hash is of the frozen BYTES (src/runner.js `hashFile` at freeze): check the bytes, then decode for use (a Windows-1252 file is not UTF-8 text)
-  if (sha256Hex(file.bytes) !== entry.sha256) return { ok: false, missing: false, red: 'the frozen copy changed since it was frozen' };
+  if (sha256Hex(file.bytes) !== entry.sha256) return { ok: false, missing: false, red: inputsChangedText([id]) };
   return { ok: true, value: { kind: 'cells', ...parseCsv(decodeInputBytes(file.bytes)) } };
 }
 
@@ -1115,7 +1118,7 @@ async function runStepTries({
       recordAudit(rowOf({
         step, attempt, verdict: 'provider-red', gap, usd, spendComplete: false, wallMs, model: result.model, modelMatch: result.modelMatch, strike: false, at: now(), tokens: result.tokens ?? null, tools: result.tools ?? null, ungranted: result.ungranted, refused: result.refused, thinking: result.thinking,
       }), result.red ?? 'transport fault twice');
-      return { ok: false, outcome: 'provider-red', red: `provider-red: step "${step.goal}" attempt ${attempt}: ${result.red ?? 'transport fault twice'}` };
+      return { ok: false, outcome: 'provider-red', red: stepProviderFailedText(step.goal, attempt, result.red) };
     }
 
     if (!result || result.ok !== true) {
@@ -1137,8 +1140,8 @@ async function runStepTries({
       recordAudit(rowOf({
         step, attempt, verdict: 'red', gap: red, usd, spendComplete: typeof result?.costUsd === 'number', wallMs, model: result?.model, modelMatch: result?.modelMatch, strike, at: now(), tokens: result?.tokens ?? null, tools: result?.tools ?? null, ungranted: result?.ungranted, refused: result?.refused, thinking: result?.thinking,
       }), red);
-      if (n === maxN) return { ok: false, outcome: 'attempt-fallback', red: `attempt-fallback: step "${step.goal}" — ${red}` };
-      if (strikes >= STRIKE_LIMIT) return { ok: false, outcome: 'struck-out', red: `struck-out: step "${step.goal}" — ${red}` };
+      if (n === maxN) return { ok: false, outcome: 'attempt-fallback', red: stepRanOutText(step.goal, red) };
+      if (strikes >= STRIKE_LIMIT) return { ok: false, outcome: 'struck-out', red: stepSameAgainText(step.goal, red) };
       gap = red;
       // eslint-disable-next-line no-continue
       continue;
@@ -1148,7 +1151,7 @@ async function runStepTries({
       recordAudit(rowOf({
         step, attempt, verdict: 'pricing-red', gap, usd: attemptFloorUsd, spendComplete: false, wallMs, model: result.model, modelMatch: result.modelMatch, strike: false, at: now(), tokens: result.tokens ?? null, tools: result.tools ?? null, ungranted: result.ungranted, refused: result.refused, thinking: result.thinking,
       }), result.artifact ?? null);
-      return { ok: false, outcome: 'pricing-red', red: `pricing-red: step "${step.goal}" attempt ${attempt} returned no cost (never "?? 0")` };
+      return { ok: false, outcome: 'pricing-red', red: stepRoundUnpricedText(step.goal, attempt) };
     }
     spent.value += result.costUsd;
     const attemptUsd = sumKnownUsd(attemptFloorUsd, result.costUsd);
@@ -1191,8 +1194,8 @@ async function runStepTries({
       recordAudit(rowOf({
         step, attempt, verdict: 'red', gap: happened.red, usd: attemptUsd, spendComplete: true, wallMs, model: result.model, modelMatch: result.modelMatch, strike: true, at: now(), tokens: result.tokens ?? null, tools: result.tools ?? null, ungranted: result.ungranted, refused: result.refused, thinking: result.thinking,
       }), result.artifact ?? null);
-      if (n === maxN) return { ok: false, outcome: 'attempt-fallback', red: `attempt-fallback: ${happened.red}` };
-      if (strikes >= STRIKE_LIMIT) return { ok: false, outcome: 'struck-out', red: `struck-out: ${happened.red}` };
+      if (n === maxN) return { ok: false, outcome: 'attempt-fallback', red: stepRanOutText(step.goal, happened.red) };
+      if (strikes >= STRIKE_LIMIT) return { ok: false, outcome: 'struck-out', red: stepSameAgainText(step.goal, happened.red) };
       gap = happened.red ?? null;
       // eslint-disable-next-line no-continue
       continue;
@@ -1233,7 +1236,7 @@ async function runStepTries({
       recordAudit(rowOf({
         step, attempt, verdict: 'close-casualty', gap: closed.red, usd: attemptUsd, spendComplete: true, wallMs, model: result.model, modelMatch: result.modelMatch, strike: false, at: now(), tokens: result.tokens ?? null, tools: result.tools ?? null, ungranted: result.ungranted, refused: result.refused, thinking: result.thinking,
       }), result.artifact);
-      return { ok: false, outcome: 'close-casualty', red: `close-casualty: step "${step.goal}" — ${closed.red} (${closed.verdict})` };
+      return { ok: false, outcome: 'close-casualty', red: stepCheckCouldNotJudgeText(step.goal, closed.red, closed.verdict) };
     }
 
     const normalised = normaliseGap(closed.red);
@@ -1244,8 +1247,8 @@ async function runStepTries({
       step, attempt, verdict: 'red', gap: closed.red, usd: attemptUsd, spendComplete: true, wallMs, model: result.model, modelMatch: result.modelMatch, strike, at: now(), tokens: result.tokens ?? null, tools: result.tools ?? null, ungranted: result.ungranted, refused: result.refused, thinking: result.thinking,
     }), result.artifact);
 
-    if (n === maxN) return { ok: false, outcome: 'attempt-fallback', red: `attempt-fallback: step "${step.goal}" — ${closed.red}` };
-    if (strikes >= STRIKE_LIMIT) return { ok: false, outcome: 'struck-out', red: `struck-out: step "${step.goal}" — ${closed.red}` };
+    if (n === maxN) return { ok: false, outcome: 'attempt-fallback', red: stepRanOutText(step.goal, closed.red) };
+    if (strikes >= STRIKE_LIMIT) return { ok: false, outcome: 'struck-out', red: stepSameAgainText(step.goal, closed.red) };
     gap = closed.red ?? null;
   }
   // Unreachable — the loop above always returns by n === MAX_ATTEMPTS.
@@ -1844,7 +1847,7 @@ async function runAskSlot({
       // into the model step that is about to re-run.
       const priorReadsResult = readArtifactsMapChecked(runDir, priorStep.reads, { docxRoles: citedRolesOf(priorStep) });
       if (!priorReadsResult.ok) {
-        return { type: 'halted', outcome: 'red', red: `redo: step "${priorStep.goal}" ${priorReadsResult.red}` };
+        return { type: 'halted', outcome: 'red', red: stepRedText(priorStep.goal, priorReadsResult.red) };
       }
       // eslint-disable-next-line no-await-in-loop
       const redoResult = await runStepRalph({
@@ -1954,7 +1957,7 @@ async function foldFromStep({
       const sendSlot = sendLines.get(step.fromLine);
       if (!sendSlot) {
         return haltRun({
-          flowDir, runDir, runId, capUsd, startedAt: runStartedAt, now, nowMs, signatureHash, spent, priorSpendComplete: spendComplete.value, attempts: attemptsLog, artifacts, outcome: 'red', red: `send: no arbiter slot bound to line ${step.fromLine}`,
+          flowDir, runDir, runId, capUsd, startedAt: runStartedAt, now, nowMs, signatureHash, spent, priorSpendComplete: spendComplete.value, attempts: attemptsLog, artifacts, outcome: 'red', red: noDestinationSignedText(step.fromLine),
         });
       }
       const target = `${sendSlot.target.kind}:${sendSlot.target.path}`;
@@ -1962,7 +1965,7 @@ async function foldFromStep({
       const outId = before?.emits;
       if (typeof outId !== 'string') {
         return haltRun({
-          flowDir, runDir, runId, capUsd, startedAt: runStartedAt, now, nowMs, signatureHash, spent, priorSpendComplete: spendComplete.value, attempts: attemptsLog, artifacts, outcome: 'red', red: `send: step "${step.goal}" has no step before it to write out`,
+          flowDir, runDir, runId, capUsd, startedAt: runStartedAt, now, nowMs, signatureHash, spent, priorSpendComplete: spendComplete.value, attempts: attemptsLog, artifacts, outcome: 'red', red: noStepToWriteText(step.goal),
         });
       }
       // F48 round 4 (redesign): ONLY an `ok:true` read ships — a missing OR refused (symlink swap / outside the run dir / unparseable JSON) artifact halts the
@@ -1972,9 +1975,7 @@ async function foldFromStep({
         return haltRun({
           flowDir, runDir, runId, capUsd, startedAt: runStartedAt, now, nowMs, signatureHash, spent, priorSpendComplete: spendComplete.value, attempts: attemptsLog, artifacts,
           outcome: 'red',
-          red: contentResult.missing
-            ? `send: artifact "${outId}" is missing for step "${step.goal}" — refusing to send`
-            : `send: artifact "${outId}" for step "${step.goal}" — ${contentResult.red} — refusing to send`,
+          red: writeResultText(outId, step.goal, contentResult.missing ? null : contentResult.red),
         });
       }
       let content = contentResult.value;
@@ -2067,7 +2068,7 @@ async function foldFromStep({
       recordAudit(sendRow);
       if (!sendResult.ok) {
         return haltRun({
-          flowDir, runDir, runId, capUsd, startedAt: runStartedAt, now, nowMs, signatureHash, spent, priorSpendComplete: spendComplete.value, attempts: attemptsLog, artifacts, outcome: 'red', red: `send: ${sendResult.red}`,
+          flowDir, runDir, runId, capUsd, startedAt: runStartedAt, now, nowMs, signatureHash, spent, priorSpendComplete: spendComplete.value, attempts: attemptsLog, artifacts, outcome: 'red', red: sendResult.red,
         });
       }
       writeArtifact(runDir, step.emits, content);
@@ -2091,9 +2092,7 @@ async function foldFromStep({
         return haltRun({
           flowDir, runDir, runId, capUsd, startedAt: runStartedAt, now, nowMs, signatureHash, spent, priorSpendComplete: spendComplete.value, attempts: attemptsLog, artifacts,
           outcome: 'red',
-          red: priorArtifactResult.missing
-            ? `ask: prior artifact "${priorId}" is missing for step "${step.goal}" — refusing`
-            : `ask: prior artifact "${priorId}" for step "${step.goal}" — ${priorArtifactResult.red}`,
+          red: askResultText(priorId, step.goal, priorArtifactResult.missing ? null : priorArtifactResult.red),
         });
       }
       let priorArtifact = priorArtifactResult.value;
@@ -2184,7 +2183,7 @@ async function foldFromStep({
     if (!readsMapResult.ok) {
       return haltRun({
         flowDir, runDir, runId, capUsd, startedAt: runStartedAt, now, nowMs, signatureHash, spent, priorSpendComplete: spendComplete.value, attempts: attemptsLog, artifacts,
-        outcome: 'red', red: `step "${step.goal}" ${readsMapResult.red}`,
+        outcome: 'red', red: stepRedText(step.goal, readsMapResult.red),
       });
     }
     const readsMap = readsMapResult.map;
@@ -2506,10 +2505,7 @@ export async function resumeRun({
       if (!artifactResult.ok) {
         return {
           outcome: 'refused',
-          red: artifactResult.missing
-            ? `resume: artifact "${steps[i].emits}" missing for run "${runId}" — cannot resume`
-            : `resume: artifact "${steps[i].emits}" for run "${runId}" — ${artifactResult.red} — `
-              + 'refusing rather than treating a refused read as "not done" and re-running it',
+          red: `resume: ${savedResultText(steps[i].emits, 'resumed', artifactResult.missing ? null : artifactResult.red)}`,
         };
       }
     }
@@ -2531,8 +2527,7 @@ export async function resumeRun({
     if (state.spent < 0) {
       return {
         outcome: 'refused',
-        red: `resume: run "${runId}" state.json field "spent" is negative (${state.spent}) — `
-          + 'an impossible cost is never trusted by the cap; refusing further spend',
+        red: `resume: ${spendBelowZeroText(state.spent)}`,
       };
     }
     // Debrief fix: the run's own audit.jsonl is the books' source of truth
@@ -2567,8 +2562,7 @@ export async function resumeRun({
     if (Number.isNaN(Date.parse(state.expiresAt))) {
       return {
         outcome: 'refused',
-        red: `resume: run "${runId}" state.json field "expiresAt" ("${state.expiresAt}") is not a parseable date — `
-          + 'refusing rather than treating it as not-expired',
+        red: `resume: ${deadlineBadText(state.expiresAt)}`,
       };
     }
 
@@ -2662,7 +2656,7 @@ export async function resumeRun({
         // `answerAsk` already refuses a blank reason at write time — this
         // re-check exists because `resumeRun` never trusts a file it did
         // not itself just validate, same as every other field read above.
-        return { outcome: 'refused', red: `resume: rerun answer for run "${runId}" carries a blank reason` };
+        return { outcome: 'refused', red: `resume: ${askRefusalText('ask-reason-needed', { decision: 'rerun' })}` };
       }
 
       // Safe to collapse missing/red to `readArtifact`'s `undefined` here:
@@ -2695,7 +2689,7 @@ export async function resumeRun({
       if (existsSync(newRunDir)) {
         return {
           outcome: 'refused',
-          red: `resume: rerun target run "${newRunId}" already exists for run "${runId}" — refused`,
+          red: `resume: ${rerunExistsText(newRunId)}`,
         };
       }
 
@@ -2993,20 +2987,18 @@ export async function continueRun({
   try {
     const haltRead = readHaltRecord(runDir);
     if (!haltRead.ok) {
-      return refused(haltRead.missing
-        ? `run "${runId}" was not stopped or cap-halted by this version (no halt record) — there is nothing to continue; start a new run`
-        : `run "${runId}" ${haltRead.red}`);
+      return haltRead.missing ? refused(NOTHING_TO_RESUME) : refused(STATE_UNREADABLE, haltRead.red);
     }
     const { halt } = haltRead;
     if (!sameRoot(halt.flow?.root, root) || halt.flow?.name !== name) {
-      return refused(`run "${runId}" was halted against flow "${halt.flow?.root}/${halt.flow?.name}", not the requested "${root}/${name}" — refusing rather than reading a different flow than asked`);
+      return refused(stoppedUnderOtherJobText(String(halt.flow?.name), name), `run "${runId}" was halted against flow "${halt.flow?.root}/${halt.flow?.name}", not the requested "${root}/${name}"`);
     }
-    if (!Number.isInteger(halt.stepIndex) || halt.stepIndex < 0) return refused(`run "${runId}" halt.json field "stepIndex" is not a step number`);
+    if (!Number.isInteger(halt.stepIndex) || halt.stepIndex < 0) return refused(STOP_RECORD_NO_STEP);
 
     const read = readRunPlan({ root, name, catalogue, runDir });
-    if (!read.ok) return refused(`flow re-read failed for run "${runId}": ${read.reds.join('; ')}`);
+    if (!read.ok) return refused(askRefusalText('resume-job-unreadable', { reds: read.reds.join('; ') }));
     const { declaration, signature } = read;
-    if (signature.flow !== halt.signatureHash) return refused(`signature mismatch for run "${runId}" — its saved copy of the job is not the job it was halted under`);
+    if (signature.flow !== halt.signatureHash) return refused(STOP_JOB_CHANGED);
     // the human's signed values for this run (its highest version): the new cap is read from here, nowhere else
     const applied = applyRunValues(read.arbiter, name, signature.flow, pickRunValues(runDir));
     if (!applied.ok) return refused(`run "${runId}" — ${applied.red}`);
@@ -3022,15 +3014,13 @@ export async function continueRun({
     const placedSteps = stepsWithRecordedPlaces(runDir, declaration.steps);
     if (!placedSteps.ok) return refused(placedSteps.words);
     const steps = placedSteps.steps;
-    if (halt.stepIndex > steps.length) return refused(`run "${runId}" halt.json names step ${halt.stepIndex}, past this flow's ${steps.length} steps`);
+    if (halt.stepIndex > steps.length) return refused(stopRecordPastText(halt.stepIndex, steps.length));
     /** @type {Record<string, any>} */
     const artifacts = {};
     for (let i = 0; i < halt.stepIndex; i += 1) {
       const a = readArtifactResult(runDir, steps[i].emits);
       if (!a.ok) {
-        return refused(a.missing
-          ? `artifact "${steps[i].emits}" missing for run "${runId}" — cannot continue`
-          : `artifact "${steps[i].emits}" for run "${runId}" — ${a.red} — refusing rather than treating a refused read as "not done" and re-running it`);
+        return refused(savedResultText(steps[i].emits, 'continued', a.missing ? null : a.red));
       }
       artifacts[steps[i].emits] = a.value;
     }
