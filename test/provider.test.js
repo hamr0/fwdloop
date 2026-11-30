@@ -108,13 +108,13 @@ test('checkKeyPreflight: refuses a key with a trailing newline (F26 — a two-li
 test('checkKeyPreflight: refuses a key with embedded whitespace', () => {
   const result = checkKeyPreflight('DEEPSEEK_API_KEY', { DEEPSEEK_API_KEY: 'sk-real key' });
   assert.equal(result.ok, false);
-  assert.match(result.message, /whitespace/);
+  assert.equal(result.message, 'DEEPSEEK_API_KEY contains spaces or control characters. Export only the first line of the pass entry.');
 });
 
 test('checkKeyPreflight: refuses an unknown slot name', () => {
   const result = checkKeyPreflight('not a slot', { DEEPSEEK_API_KEY: 'sk-x' });
   assert.equal(result.ok, false);
-  assert.match(result.message, /unknown provider/);
+  assert.match(result.message, /^The provider "not a slot" is not known: /);
 });
 
 test('checkKeyPreflight: accepts a clean key', () => {
@@ -133,7 +133,7 @@ test('makeProvider: throws (never silently proceeds) when the slot\'s key is mis
 });
 
 test('makeProvider: throws on an unknown slot before touching any key', () => {
-  assert.throws(() => makeProvider('not a real slot', {}), /unknown provider/);
+  assert.throws(() => makeProvider('not a real slot', {}), /The provider "not a real slot" is not known: /);
 });
 
 test('makeProvider: with a key present, builds a provider for the requested model without any network call', () => {
