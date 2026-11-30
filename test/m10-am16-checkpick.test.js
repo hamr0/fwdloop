@@ -18,10 +18,10 @@ test('keep: the checks F144c proved are kept, with exactly their own fields', ()
 });
 
 test('drop: a rule that is not on bareguard\'s list, or on it but not offered', () => {
-  dropped('under 80 words', { rule: 'maxChars', value: 80 }, /not on bareguard's list/);
-  dropped('under 80 words', { rule: 'cells', value: 80 }, /not offered/);
+  dropped('under 80 words', { rule: 'maxChars', value: 80 }, /is not one this version knows/);
+  dropped('under 80 words', { rule: 'cells', value: 80 }, /not offered here/);
   dropped('under 80 words', { rule: 'none' }, /^none$/);
-  dropped('under 80 words', null, /unreadable/);
+  dropped('under 80 words', null, /could not be read/);
 });
 
 test('drop: a number the guardrail never names (am14 (2): F137 shape, a made-up 80 on "exactly 3 bullets")', () => {

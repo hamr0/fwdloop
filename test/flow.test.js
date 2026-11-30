@@ -316,7 +316,7 @@ describe('readFlow checks runs/', () => {
       const read = readFlow({ root, name: 'flow-a', catalogue: CATALOGUE });
       assert.equal(read.ok, false);
       assert.ok(
-        read.reds.some((r) => r.includes(`${written.dir}/runs`) && r.includes('symlink')),
+        read.reds.some((r) => r.includes(`${written.dir}/runs`) && r.includes('is a link')),
         `expected a red naming "${written.dir}/runs" as a symlink, got:\n${read.reds.join('\n')}`,
       );
     } finally {
@@ -346,7 +346,7 @@ describe('readFlow checks runs/', () => {
       const read = readFlow({ root, name: 'flow-a', catalogue: CATALOGUE });
       assert.equal(read.ok, false);
       assert.ok(
-        read.reds.some((r) => r.includes(`${written.dir}/runs`) && r.includes('not a directory')),
+        read.reds.some((r) => r.includes(`${written.dir}/runs`) && r.includes('is not a folder')),
         `expected a red naming "${written.dir}/runs" as not a directory, got:\n${read.reds.join('\n')}`,
       );
     } finally {
@@ -494,7 +494,7 @@ describe('negative (iii): a changed byte on disk is caught, naming the file', ()
       // (JSON.stringify([proseHash, declHash, signedBy, signedAt])), so
       // hand-editing it after signing is caught, naming signature.json.
       assert.equal(read.ok, false);
-      assert.ok(read.reds.some((r) => r.includes('signature.json')), read.reds.join('\n'));
+      assert.ok(read.reds.some((r) => r === 'The job\'s signature was changed after signing (it does not match its signer, its time and the checksums of the files).'), read.reds.join('\n'));
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -599,7 +599,7 @@ describe('a refused write leaves no trace', () => {
         catalogue: CATALOGUE,
       });
       assert.equal(result.ok, false);
-      assert.ok(result.reds.some((r) => r.includes('signedBy')), result.reds.join('\n'));
+      assert.ok(result.reds.some((r) => r === 'The job\'s signature has no signer.'), result.reds.join('\n'));
       assert.equal(existsAsDir(path.join(root, 'flow-a')), false);
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -634,6 +634,8 @@ describe('readFlow: each file missing, empty, or invalid JSON is a red naming it
     return written;
   }
 
+  // M21 am8 item 3: a job's own file is named by its role in a refusal, not by its file name
+  const JOB_ROLE = { 'prose.txt': 'The job\'s text', 'declaration.json': 'The job\'s plan', 'signature.json': 'The job\'s signature' };
   for (const f of FLOW_FILES) {
     test(`${f} missing -> red naming it`, () => {
       const root = tmpRoot();
@@ -642,7 +644,7 @@ describe('readFlow: each file missing, empty, or invalid JSON is a red naming it
         rmSync(path.join(written.dir, f));
         const read = readFlow({ root, name: 'flow-a', catalogue: CATALOGUE });
         assert.equal(read.ok, false);
-        assert.ok(read.reds.some((r) => r.includes(f)), read.reds.join('\n'));
+        assert.ok(read.reds.some((r) => r.includes(JOB_ROLE[f])), read.reds.join('\n'));
       } finally {
         rmSync(root, { recursive: true, force: true });
       }
@@ -655,7 +657,7 @@ describe('readFlow: each file missing, empty, or invalid JSON is a red naming it
         writeFileSync(path.join(written.dir, f), '', 'utf8');
         const read = readFlow({ root, name: 'flow-a', catalogue: CATALOGUE });
         assert.equal(read.ok, false);
-        assert.ok(read.reds.some((r) => r.includes(f)), read.reds.join('\n'));
+        assert.ok(read.reds.some((r) => r.includes(JOB_ROLE[f])), read.reds.join('\n'));
       } finally {
         rmSync(root, { recursive: true, force: true });
       }
@@ -670,7 +672,7 @@ describe('readFlow: each file missing, empty, or invalid JSON is a red naming it
         writeFileSync(path.join(written.dir, f), '{not json', 'utf8');
         const read = readFlow({ root, name: 'flow-a', catalogue: CATALOGUE });
         assert.equal(read.ok, false);
-        assert.ok(read.reds.some((r) => r.includes(f)), read.reds.join('\n'));
+        assert.ok(read.reds.some((r) => r.includes(JOB_ROLE[f])), read.reds.join('\n'));
       } finally {
         rmSync(root, { recursive: true, force: true });
       }
@@ -705,7 +707,7 @@ describe('symlinks are refused', () => {
 
       const read = readFlow({ root, name: 'flow-a', catalogue: CATALOGUE });
       assert.equal(read.ok, false);
-      assert.ok(read.reds.some((r) => r.includes('prose.txt') && r.includes('symlink')), read.reds.join('\n'));
+      assert.ok(read.reds.some((r) => r === 'The job\'s text is a link, so it was refused.'), read.reds.join('\n'));
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -731,7 +733,7 @@ describe('symlinks are refused', () => {
 
       const read = readFlow({ root: linkedRoot, name: 'flow-a', catalogue: CATALOGUE });
       assert.equal(read.ok, false);
-      assert.ok(read.reds.some((r) => r.includes('symlink')), read.reds.join('\n'));
+      assert.ok(read.reds.some((r) => r.includes('is a link')), read.reds.join('\n'));
       rmSync(linkedRoot, { recursive: true, force: true });
     } finally {
       rmSync(root, { recursive: true, force: true });

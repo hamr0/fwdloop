@@ -72,6 +72,8 @@ export function plainPlanCheck(raw) {
 export function plainReds(reds) {
   return (Array.isArray(reds) ? reds : []).map((r) => {
     const text = String(r);
+    // only the checker's own `declaration: ...` reds are translated: a refusal sentence of the door (`--approve <hash> is required.`) is already plain and must not match a broad rule
+    if (!text.startsWith('declaration: ')) return text;
     const rule = PLAN_CHECK_RULES.find((x) => x.re.test(text));
     return rule === undefined || rule.say === null ? text : rule.say;
   });

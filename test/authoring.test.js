@@ -96,7 +96,7 @@ test('draft: $0 refusals write nothing and spend nothing (bad key, missing input
   for (const env of [{}, { DEEPSEEK_API_KEY: '   ' }, { DEEPSEEK_API_KEY: 'abc\ndef' }]) {
     const r = await draftToDir({ ...base, env });
     assert.equal(r.wrote, false);
-    assert.match(r.reds[0], /^key:/);
+    assert.match(r.reds[0], /^DEEPSEEK_API_KEY (is not set|contains)/);
     assert.ok(!existsSync(base.dir));
   }
   // missing input file
@@ -105,11 +105,11 @@ test('draft: $0 refusals write nothing and spend nothing (bad key, missing input
   writeFileSync(gone, fx.prose.replace(fx.jd, path.join(work, 'nope.md')));
   let r = await draftToDir({ ...base, proseFile: gone, provider: p, rates: RATES, modelId: MODEL });
   assert.equal(r.wrote, false);
-  assert.match(r.reds.join(' '), /input "jd"/);
+  assert.match(r.reds.join(' '), /The input "jd"/);
   // unreadable prose
   r = await draftToDir({ ...base, proseFile: path.join(work, 'nope.txt'), provider: p, rates: RATES, modelId: MODEL });
   assert.equal(r.wrote, false);
-  assert.match(r.reds[0], /^prose: cannot read/);
+  assert.match(r.reds[0], /^The job text file .* could not be read/);
   // existing dir is never overwritten
   writeFileSync(path.join(work, 'exists'), 'x');
   r = await draftToDir({ ...base, dir: path.join(work, 'exists'), provider: p, rates: RATES, modelId: MODEL });
@@ -211,7 +211,7 @@ test('cli draft: an unset key refuses at $0 (no dir) with the live path, and the
   const s = cliSetup();
   const r = cli(['draft', s.proseFile, '--out', s.dir, '--root', s.root, '--name', 'job2', '--model', 'deepseek-flash'], { FWDLOOP_TEST_DRAFT_PROVIDER: FAKE_DRAFT, NODE_TEST_CONTEXT: 'child-v8', FWDLOOP_CONFIG_HOME: tickedHome() });
   assert.notEqual(r.status, 0);
-  assert.match(r.stderr, /key: DEEPSEEK_API_KEY is not set/);
+  assert.match(r.stderr, /DEEPSEEK_API_KEY is not set\. Export it before running\./);
   assert.ok(!existsSync(s.dir));
 });
 
@@ -278,7 +278,7 @@ test('sign: a hash freshly computed over edited files is refused unless the draf
   assert.notEqual(fresh, r.hash);
   const s = signDraft({ dir, approve: fresh, signedBy: 'alice' });
   assert.equal(s.ok, false);
-  assert.match(s.reds[0], /spec\.hash was not written by the draft/);
+  assert.match(s.reds[0], /The draft's own check record does not match its files/);
   noFlow(root);
 });
 
@@ -302,7 +302,7 @@ test('sign: a missing input source and an invalid send target are refused, no fl
   rmSync(d.fx.jd);
   let s = signDraft({ dir: d.dir, approve: d.r.hash, signedBy: 'alice' });
   assert.equal(s.ok, false);
-  assert.match(s.reds.join(' '), /input source "jd" is missing/);
+  assert.match(s.reds.join(' '), /The input "jd" is missing at/);
   noFlow(d.root);
 
   const fx = job2Fixture();
@@ -331,7 +331,7 @@ test('sign: a red draft dir (no spec.hash / no declaration.json) can never be si
   assert.equal(r.ok, false);
   const s = signDraft({ dir, approve: 'a'.repeat(64), signedBy: 'alice' });
   assert.equal(s.ok, false);
-  assert.match(s.reds[0], /not a green draft/);
+  assert.match(s.reds[0], /is not a finished green draft/);
   noFlow(root);
 });
 
@@ -419,7 +419,7 @@ test('cli sign (real pty): a missing --approve is refused by name, no flow', { s
   const { s } = draftedForSign();
   const r = ptyCli(['sign', s.dir], 'job2');
   assert.notEqual(r.status, 0);
-  assert.match(r.stdout, /--approve <hash> is required/);
+  assert.match(r.stdout, /--approve <hash> is required\./);
   assert.ok(!existsSync(flowDirOf(s.root)), 'no flow written');
 });
 
@@ -583,7 +583,7 @@ test('sweep leak: draft returns red, leaves NO spec.hash, writes the marker; sig
   writeFileSync(path.join(dir, SPEC_HASH_FILE), `${h}\n`); // a person forging spec.hash
   const s = signDraft({ dir, approve: h, signedBy: 'alice', env: {} });
   assert.equal(s.ok, false);
-  assert.match(s.reds.join(' '), /key-leak marker/);
+  assert.match(s.reds.join(' '), /holds a key value, so it can never be signed/);
   assert.ok(!existsSync(path.join(root, 'job2')));
 });
 
@@ -666,7 +666,7 @@ test('draft: a write failure after the paid round still returns the cost, non-ok
   }
   assert.equal(r.ok, false);
   assert.ok(r.costUsd > 0, 'the paid cost is reported');
-  assert.match(r.reds[0], /write failed after the paid round/);
+  assert.match(r.reds[0], /The draft could not be written after the paid round/);
   assert.ok(!existsSync(path.join(s.dir, SPEC_HASH_FILE)));
 });
 
@@ -744,7 +744,7 @@ test('item 10: draft --out inside the flows root (also through a symlink) is ref
       proseFile, dir, root, name: 'job2', provider: p, rates: RATES, modelId: MODEL, env: {},
     });
     assert.equal(r.wrote, false, dir);
-    assert.match(r.reds[0], /is inside the flows root/, dir);
+    assert.match(r.reds[0], /is inside the flows folder/, dir);
   }
   assert.equal(p.calls.length, 0, 'refused at $0, before any provider round');
   assert.deepEqual(readdirSync(root), [], 'nothing was created under the flows root');
@@ -767,7 +767,7 @@ test('item 11: a drafter red whose provider error echoes the key is scrubbed bef
     proseFile, dir: path.join(work, 'd'), root: path.join(work, 'flows'), name: 'job2', provider, rates: RATES, modelId: MODEL, env: { DEEPSEEK_API_KEY: KEY }, slot: 'DEEPSEEK_API_KEY',
   });
   assert.equal(r.ok, false);
-  assert.match(r.reds.join(' '), /provider-red/);
+  assert.match(r.reds.join(' '), /The model's provider failed/);
   assert.ok(!r.reds.join(' ').includes(KEY), 'the key never leaves in a red');
   assert.match(r.reds.join(' '), /\[redacted-key\]/);
 });

@@ -341,14 +341,25 @@ function mutate(field, value) {
   return sig;
 }
 
-/** The needle a mutation's red must contain to count as "naming the field":
- *  the dotted field name for top-level fields, and the short filename for
- *  the two `files.*` fields (a content-hash-mismatch red says "prose.txt",
- *  not "files.prose.txt" — see the literal message format above). */
-function needleFor(field) {
-  if (field === 'files.prose.txt') return ['prose.txt', 'The job text does not match what was signed.'];
-  if (field === 'files.declaration.json') return ['declaration.json', 'The job\'s plan does not match what was signed.'];
-  return [`field "${field}"`];
+/** The red a mutation must give, exactly (M21 am7 item 8 and am8 item 3): the sentence is whole, not a fragment that a file name or a field name would also satisfy.
+ *  `kind` is the part of the name before " (" or its first word: removed, retyped or value swapped. A wrong hash that is valid hex gives am7's own sentence. */
+function expectedFor(field, name) {
+  const how = name.startsWith('removed') ? 'removed' : name.startsWith('retyped') ? 'retyped' : 'swapped';
+  if (field === 'version') return { startsWith: 'The job\'s signature has an unknown version (expected 2, got ' };
+  if (field === 'algorithm') return { startsWith: 'The job\'s signature has an unknown checksum kind (expected "sha256", got ' };
+  if (field === 'files.prose.txt' || field === 'files.declaration.json') {
+    const role = field === 'files.prose.txt' ? 'job text' : 'plan';
+    if (how === 'removed') return { exactly: `The job's signature does not list the ${role}.` };
+    if (how === 'retyped') return { exactly: `The job's signature holds a damaged checksum for the ${role}.` };
+    return { exactly: field === 'files.prose.txt' ? 'The job text does not match what was signed.' : 'The job\'s plan does not match what was signed.' };
+  }
+  if (field === 'flow') {
+    return how === 'swapped'
+      ? { exactly: 'The job\'s signature was changed after signing (it does not match its signer, its time and the checksums of the files).' }
+      : { exactly: 'The job\'s signature holds a damaged overall checksum.' };
+  }
+  if (field === 'signedBy') return { exactly: 'The job\'s signature has no signer.' };
+  return { exactly: 'The job\'s signature has no valid signing time (an ISO-8601 date and time).' };
 }
 
 const covered = new Set();
@@ -359,10 +370,10 @@ function mutationCase(field, name, value) {
     const signature = mutate(field, value);
     const result = verifyFlow({ proseText, declarationText, signature });
     assert.equal(result.ok, false, `expected a red for ${field}/${name}, got green`);
-    const needle = needleFor(field);
+    const want = expectedFor(field, name);
     assert.ok(
-      result.reds.some((r) => needle.some((n) => r.includes(n))),
-      `expected a red naming "${needle.join('" or "')}", got:\n${result.reds.join('\n')}`,
+      result.reds.some((r) => (want.exactly !== undefined ? r === want.exactly : r.startsWith(want.startsWith))),
+      `expected the red "${want.exactly ?? want.startsWith}", got:\n${result.reds.join('\n')}`,
     );
   });
 }
