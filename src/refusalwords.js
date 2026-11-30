@@ -702,3 +702,13 @@ export const rowPointsNowhereText = (keys) => `a row points at a check the plan 
 export const checkHasNoRowText = (lines) => `a check in the plan has no row: line ${lines}`;
 /** @param {string} parts */
 export const listNotMatchText = (parts) => `The list of checks does not match the plan's checks (${parts}). Nothing was signed - draft again.`;
+
+// item 7: keys (src/provider.js)
+/** @param {string} slot @param {string} rule */
+export const keyProviderUnknownText = (slot, rule) => `The provider "${slot}" is not known: ${rule}`;
+/** @param {string} name */
+export const keyNotSetText = (name) => `${name} is not set. Export it before running.`;
+/** @param {string} name */
+export const keyNewlineText = (name) => `${name} contains a newline. Export only the first line of the pass entry.`;
+/** @param {string} name */
+export const keySpacesText = (name) => `${name} contains spaces or control characters. Export only the first line of the pass entry.`;

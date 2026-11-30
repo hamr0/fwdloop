@@ -23,6 +23,7 @@ import { readFileInside } from './inside.js';
 import { appendRow } from './jsonl-append.js';
 import { readConfig, configDoorHome, cleanBaseUrl } from './config.js';
 import { isKeyName } from './keysfile.js';
+import { keyProviderUnknownText, keyNotSetText, keyNewlineText, keySpacesText } from './refusalwords.js';
 import { OpenAI, Anthropic, Gemini } from 'bare-agent/providers';
 
 /**
@@ -371,18 +372,18 @@ export function assertUnderGlobalCap(path, capUsd) {
  * @param {Record<string,string|undefined>} [env]
  */
 export function checkKeyPreflight(slotName, env = process.env) {
-  if (!isKeyName(slotName)) return { ok: false, message: `key: unknown provider "${slotName}" — ${KEY_NAME_RULE_SAY}` };
+  if (!isKeyName(slotName)) return { ok: false, message: keyProviderUnknownText(slotName, KEY_NAME_RULE_SAY) };
   const varName = slotName;
   const value = env[varName];
   if (value === undefined || value === '') {
-    return { ok: false, message: `key: ${varName} is not set — export it before running` };
+    return { ok: false, message: keyNotSetText(varName) };
   }
   if (/[\r\n]/.test(value)) {
-    return { ok: false, message: `key: ${varName} contains a newline — export only the first line of the pass entry` };
+    return { ok: false, message: keyNewlineText(varName) };
   }
   // eslint-disable-next-line no-control-regex -- deliberately matching whitespace/control chars, never logged
   if (/[\s\x00-\x1F\x7F]/.test(value)) {
-    return { ok: false, message: `key: ${varName} contains whitespace/control characters — export only the first line of the pass entry` };
+    return { ok: false, message: keySpacesText(varName) };
   }
   return { ok: true };
 }
