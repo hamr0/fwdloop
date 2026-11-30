@@ -16,17 +16,17 @@
   <img src="https://img.shields.io/badge/status-WIP-orange" alt="status: WIP">
 </p>
 
-**"Automate this job — it has humans in it."** [WIP]
+**"Automate this job — it has humans in it."**
 
-fwdloop builds workflows that automate jobs with a human in the loop. You describe the job
-as plain steps and a few guardrails: what to gather, what to work out, where to stop and
-check with a person, what to send when they say yes. An agent builds the workflow from that
-description. You dry-run it, accept it once, and then it runs on its trigger, pausing where
-you said, checking that every step actually happened, and staying under budgets it cannot
-change.
+You describe a job as plain steps and a few guardrails: what to gather, what to work out, where to stop and check with a person, what to send when they say yes. An agent builds the workflow from that. You dry-run it, sign it once, and it runs on its trigger under caps it cannot change.
 
-It is built mainly for that shape of work: gather, decide, pause, hand off, continue. Not a
-general agent. Not a chat bot. A workflow that a person can read, approve, rerun, and edit.
+Built for one shape of work: gather, decide, pause, hand off, continue. Not a general agent, not a chat bot. A workflow a person can read, approve, rerun and check.
+
+A local panel you run on your own machine: write the job, draft it, sign it, run it, answer the Ask, Accept the result, schedule it once it's green. It runs as you, with your permissions, so give it files and pages you'd let an agent read.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/hamr0/fwdloop/main/docs/media/walkthrough.gif" alt="The fwdloop panel on a real past run: a job that reads a public flights page and lists 3 Madrid to Rome flights, shown across the Job tab, the Run waiting at the Ask, the Ask, the passed Run, the Audit and the Result" width="900">
+</p>
 
 ## The factory that builds the factory
 
@@ -39,20 +39,44 @@ Software factories run a flow someone wrote in advance. fwdloop builds the flow 
 
 The one difference from a lights-out machine: a person stands at the gate. The run parks at your Ask, spending nothing, and only after your accept does it act on the world.
 
-## See it
+*Memory, in the usual three kinds:* **procedural** (how to do it) is the signed plan, run again without drafting when only the inputs, cap or model change; **semantic** (the facts) is the frozen copy of every input, hash-checked, with page facts quoted from the saved copy, and the in-run code index a step can use if the job grants it; **episodic** (what happened) is the carry memo inside a run and the lessons ledger across runs.
 
-A real past run: a job that reads a public flights page, lists 3 Madrid→Rome flights, asks a
-human to check them, then writes the result out. Shown across the panel's Job, Run, Ask, Audit and Result tabs.
+## Three kinds of jobs
 
-<img src="https://raw.githubusercontent.com/hamr0/fwdloop/main/docs/media/walkthrough.gif" alt="fwdloop panel walkthrough: Job, Run waiting at the Ask, Ask, passed Run, Audit, Result" width="100%">
+**Plain**: the job reads the files and pages you give it, works on them, and writes a result. Every fact it states is quoted from a saved copy of its source, and code checks each list item's fields and count. What code can't check is listed as Not checked, for you to judge at the Ask.
+> *"Find 3 nonstop flights under $150."* · *"Pick the 3 jobs for this week from my notes."* · *"Total the expenses over $500 in this sheet."*
 
-## Where it comes from
+**MCP**: the same, for a job that works through an MCP server you pick on the card. The job gets all of that server's tools.
+> *"Look up the open invoices and list the three oldest."*
 
-fwdloop carries forward what the bare suite learned about agentic automation: how to author
-a workflow rather than hand-write it, how to gate every action, how to keep a person as the
-last word, and how to make cost and outcome honest. It borrows those solved problems and
-primitives directly, as a sibling of the suite, and adds the part that was missing: the
-pauses, the checks, and the people.
+**Tickets MCP**: the job reads tickets from a list through its MCP server. One run per ticket, oldest first. Your guardrails are the filter: a ticket that doesn't match ends skipped (grey, $0).
+> *"Triage each new ticket: category, priority, a one-line reply."*
+
+```
+Job
+Read the flights page
+List 3 flights from Madrid to Rome
+~ under $150
+~ nonstop
+Ask: check it with me
+Write it out
+
+Inputs
+flights: https://www.google.com/travel/flights?q=Flights+from+MAD+to+FCO+on+2026-11-25+one+way&hl=en&curr=USD
+Destination: /home/you/fwdloop-out
+```
+
+A line is a step; the panel numbers them. A `~` line under it is your rule for that step. Every rule gets a code check, or is listed as Not checked. An `Ask:` line is a pure stop: the run parks there, spending nothing, until you answer or its time runs out. `Write it out` is the last step: it ships the artifact you accepted to the Destination, and nothing leaves without it.
+
+## Install
+
+Quick start: `npm install -g fwdloop`, then `fwdloop`. A menu: 1 start, 2 stop, 3 restart, 4 status, 5 install (sets up `~/.config/fwdloop/`), 6 update (checks for a newer fwdloop; online only when you press it). WIP: expect changes between versions.
+
+All jobs live in `~/.config/fwdloop/flows`, next to the settings; `--root <folder>` points a command somewhere else.
+
+The in-run `impact` tool needs ripgrep (`rg`) on PATH; without it the tool is refused with a message, never a wrong answer.
+
+The panel test `test/m11-am20.test.js` forces symbol fonts to prove the ◷ chip is sized by measurement, and fails on purpose when fewer than two of Symbola, FreeSans, Noto Sans Mono Condensed and Adwaita Mono are installed. On Debian/Ubuntu: `sudo apt-get install fonts-symbola fonts-freefont-ttf` (CI installs the same two).
 
 ## bare suite
 
@@ -60,16 +84,8 @@ pauses, the checks, and the people.
 - **Rails** · [bareagent](https://github.com/hamr0/bareagent) · [bareguard](https://github.com/hamr0/bareguard) · [barebox](https://github.com/hamr0/barebox) · [litectx](https://github.com/hamr0/litectx)
 - **Apps** · **fwdloop** · [bareloop](https://github.com/hamr0/bareloop)
 
-Built from [bareagent](https://github.com/hamr0/bareagent), [barebrowse](https://github.com/hamr0/barebrowse), [bareguard](https://github.com/hamr0/bareguard) and [litectx](https://github.com/hamr0/litectx). → [The whole suite](https://github.com/hamr0)
-
-## Status
-
-Work in progress, on npm as `fwdloop` (`npm install -g fwdloop`); expect changes between versions. `fwdloop` with no arguments opens a menu to start the panel; the menu also checks for a newer fwdloop on `6 update` (online only when pressed). All jobs live in `~/.config/fwdloop/flows`, next to the settings; `--root <folder>` points a command somewhere else.
-
-The in-run `impact` tool needs ripgrep (`rg`) on PATH; without it the tool is refused with a message, never a wrong answer.
-
-The panel test `test/m11-am20.test.js` forces symbol fonts to prove the ◷ chip is sized by measurement, and fails on purpose when fewer than two of Symbola, FreeSans, Noto Sans Mono Condensed and Adwaita Mono are installed. On Debian/Ubuntu: `sudo apt-get install fonts-symbola fonts-freefont-ttf` (CI installs the same two).
+Built from [bareagent](https://github.com/hamr0/bareagent), [barebrowse](https://github.com/hamr0/barebrowse), [bareguard](https://github.com/hamr0/bareguard) and [litectx](https://github.com/hamr0/litectx). → [The whole suite](https://github.com/hamr0) fwdloop carries forward what the suite learned about gating every action and keeping cost and outcome honest, and adds the pauses, the checks and the people.
 
 ## License
 
-Apache-2.0. See `LICENSE` and `NOTICE`.
+Apache License, Version 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
