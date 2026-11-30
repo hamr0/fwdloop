@@ -151,7 +151,7 @@ test('items 1-2 through the real CLI: a run parks (plain line first), resumes to
 
 test('item 2 through the real CLI: a step that fails ends `fwdloop: failed — <red>` on stderr, exit 1, no raw code', () => {
   const w = jobRoot('real-red');
-  const run = cli(['run', 'job2', '--root', w.root, ...w.sources, '--run-id', 'run-1'], cliEnv({ FWDLOOP_TEST_MODEL_STEP: path.join(HERE, 'fixtures', 'm21-am10-red-step.mjs') }));
+  const run = cli(['run', 'job2', '--root', w.root, ...w.sources, '--run-id', 'run-1'], { ...cliEnv(), FWDLOOP_TEST_MODEL_STEP: path.join(HERE, 'fixtures', 'm21-am10-red-step.mjs') });
   assert.equal(run.status, 1, run.stdout + run.stderr);
   const err = lines(run.stderr);
   assert.ok(err.some((l) => /^fwdloop: failed — /.test(l)), run.stderr);
