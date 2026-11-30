@@ -73,6 +73,8 @@ export const askOldFormText = (line) => `Line ${line}: mark the line itself with
 export const ANSWER_UNREADABLE = 'Your saved answer could not be read.';
 /** The signed words for a resume lock with no holder (the resume red and the Resume offer). */
 export const OLD_LOCK_SAY = 'An old resume lock is in the way.';
+/** A run's saved state record that cannot be read (resume and continue). */
+export const STATE_UNREADABLE = 'This run\'s saved state cannot be read.';
 const ASK_SAY = Object.freeze({
   'ask-closed': 'This ask is no longer open.',
   'ask-answered': 'This ask was already answered.',
@@ -88,7 +90,7 @@ const ASK_SAY = Object.freeze({
   'reopen-already': 'This ask was already reopened.',
   // item 3: resume after an answer, the lock, and the stop
   'resume-not-waiting': 'This run is not waiting for an answer.',
-  'resume-state-unreadable': 'This run\'s saved state cannot be read.',
+  'resume-state-unreadable': STATE_UNREADABLE,
   'resume-other-job': 'This run was waiting under a different job.',
   'resume-job-changed': 'The job saved with this run is not the job it was waiting under.',
   'resume-no-answer': 'No answer has been given yet.',
@@ -113,7 +115,7 @@ export function askRefusalText(code, facts = {}) {
   if (code === 'ask-expired') return facts.reopen === true ? 'The time to answer ran out. Reopen it to give it more time.' : 'The time to answer ran out.';
   if (code === 'resume-job-unreadable') return `The job could not be read again: ${facts.reds ?? ''}.`;
   if (code === 'input-changed') return `The input "${facts.id}" changed while the run waited.`;
-  if (code === 'input-missing') return `The input "${facts.id}" is missing.`;
+  if (code === 'input-missing') return inputMissingText(String(facts.id));
   if (code === 'ask-nobody-answered') return `Step "${facts.goal}": nobody answered in time.`;
   if (code === 'ask-answer-unrecognised') return `Step "${facts.goal}": that answer is not recognised.`;
   if (code === 'ask-reason-needed') return REASON_SAY[facts.decision ?? 'redo'] ?? REASON_SAY.redo;
@@ -163,3 +165,246 @@ export const STOP_NOT_HONOURED_GAP = 'not honoured: the run had already ended';
 // M21 am5 item 5: the two reds after the signed stop before the write (src/send.js). The hashes go to the result's `detail`, never into the sentence.
 export const NO_ACCEPT_RECORDED = 'No accepted result was recorded for this accept, so nothing was written.';
 export const RESULT_CHANGED_AFTER_ACCEPT = 'The result changed after you accepted it, so nothing was written.';
+
+// M21 am7 (signed 2026-11-30): a run's red, stop and ending reasons. A site passes a code and the facts; the sentence comes out here. Only the developer words leave a sentence
+// (run-folder file names, hash, frozen, primitive, catalogue, arbiter, preflight, function, class and field names); every name, number, kind and system message stays.
+
+// item 1: the job will not run
+/** A verb this version cannot run. @param {string} verb @param {number|null} [line] the job line, when the caller has one */
+export const verbCannotRunText = (verb, line = null) => (line === null ? `The job uses "${verb}", which this version cannot run yet.` : `Line ${line} uses "${verb}", which this version cannot run yet.`);
+/** @param {string} verb */
+export const verbUnknownText = (verb) => `The job uses "${verb}", which this version does not know.`;
+/** @param {string} message the system's own message */
+export const fileScopeBadText = (message) => `The files this step may use could not be set up: ${message}.`;
+/** @param {number} line @param {string} tool @param {string} server */
+export const toolNotListedText = (line, tool, server) => `Line ${line} uses the tool "${tool}", which this job does not list for "${server}".`;
+/** @param {string} server */
+export const noToolUsedText = (server) => `No line of this job uses a tool of "${server}".`;
+/** A run id used before. @param {string} runId @param {'ask.json'|'answer.json'} file */
+export const runIdUsedText = (runId, file) => `The run "${runId}" already holds ${file === 'ask.json' ? 'a question' : 'an answer'} from an earlier run. Use a new run id.`;
+/** @param {string} tool @param {string} server */
+export const toolNotSetUpText = (tool, server) => `The tool "${tool}" of "${server}" could not be set up for this run.`;
+
+// item 2: the run's inputs
+/** am5's sentence, one writer. @param {string} id */
+export const inputMissingText = (id) => `The input "${id}" is missing.`;
+/** @param {string|null} role the input, when the caller knows it */
+export const inputsNotSavedText = (role) => (role === null ? 'This run saved no inputs.' : `The input "${role}" cannot be read: this run saved no inputs.`);
+/** @param {string} role */
+export const inputUnknownText = (role) => `This run has no input called "${role}".`;
+/** @param {string} role */
+export const inputTableMissingText = (role) => `The run did not record the table of the input "${role}" when it started.`;
+/** @param {string[]} ids one or several inputs that changed after the run started */
+export const inputsChangedText = (ids) => (ids.length === 1 ? `The input "${ids[0]}" changed after this run started.` : `The inputs ${ids.map((i) => `"${i}"`).join(', ')} changed after this run started.`);
+/** @param {string} role */
+export const checkNoSourceText = (role) => `The check could not read the input "${role}": the run kept no copy of it.`;
+export const CHECK_NO_SHEET = 'The check could not read the table of this run\'s inputs: the run kept no copy of it.';
+/** @param {string} id @param {string} path */
+export const inputUnreadableText = (id, path) => `The input "${id}" cannot be read at ${path}.`;
+/** @param {string} id */
+export const inputNotTableText = (id) => `The input "${id}" is not a proper table: a row has more or fewer cells than the header, or a column name repeats. Fix the sheet.`;
+/**
+ * A .docx input that cannot be read. `fault` is docx.js's typed fault.
+ * @param {string} role @param {{code: string, message?: string, name?: string, method?: number, expected?: number, got?: number, bytes?: number, limit?: number}} fault
+ */
+export function docxFaultText(role, fault) {
+  const d = `The .docx input "${role}"`;
+  switch (fault.code) {
+    case 'read': return `The input "${role}" could not be read: ${fault.message}.`;
+    case 'not-zip': return `The input "${role}" is not a valid .docx file (its zip directory is missing or damaged).`;
+    case 'no-part': return `${d} has no ${fault.name} part.`;
+    case 'truncated': return `${d} is cut short (truncated).`;
+    case 'unpack': return `${d} could not be unpacked: ${fault.message}.`;
+    case 'method': return `${d} uses a compression this version cannot read (method ${fault.method}; it reads stored and deflate).`;
+    case 'size': return `${d} does not unpack to its stated size (expected ${fault.expected} bytes, got ${fault.got}).`;
+    case 'crc': return `${d} is damaged: its content does not match its checksum.`;
+    case 'no-data': return `${d} holds no text data.`;
+    case 'too-large': return `${d} is too large to read (${fault.bytes} bytes; the limit is ${fault.limit}).`;
+    default: return `${d} unpacks to more than the limit of ${fault.limit} bytes.`;
+  }
+}
+
+// item 3: a run's saved records
+/** @param {'invalid-json'|'not-object'|'no-inputs'|'not-list'} defect @param {string} [message] the parse message */
+export function runRecordText(defect, message = '') {
+  const why = { 'invalid-json': `it is not valid JSON — ${message}`, 'not-object': 'it is not a JSON object', 'no-inputs': 'it has no inputs', 'not-list': 'its inputs are not a list' }[defect];
+  return `This run's record of its inputs cannot be read: ${why}.`;
+}
+/** @param {number} spent */
+export const spendBelowZeroText = (spent) => `This run's saved spend is below zero (${spent}), so it cannot be resumed.`;
+/** @param {unknown} value */
+export const deadlineBadText = (value) => `This run's saved ask deadline ("${value}") is not a date, so it cannot be resumed.`;
+export const STOP_RECORD_NO_STEP = 'This run\'s saved stop record names no step number, so it cannot be continued.';
+/** @param {number} step @param {number} steps */
+export const stopRecordPastText = (step, steps) => `This run's saved stop record names step ${step}, but the job has only ${steps} steps.`;
+/** @param {string} id @param {string} message */
+export const resultNotJsonText = (id, message) => `The saved result "${id}" of this run cannot be read: it is not valid JSON — ${message}.`;
+/** A saved result a resume or continue needs. @param {string} id @param {'resumed'|'continued'} verb @param {string|null} reason null = missing */
+export const savedResultText = (id, verb, reason) => (reason === null ? `The saved result "${id}" of this run is missing, so it cannot be ${verb}.` : `The saved result "${id}" of this run cannot be read (${reason}), so it cannot be ${verb}.`);
+/** @param {string} id @param {string} goal @param {string|null} reason */
+export const askResultText = (id, goal, reason) => (reason === null ? `The result "${id}" that the Ask of step "${goal}" shows is missing.` : `The result "${id}" that the Ask of step "${goal}" shows cannot be read (${reason}).`);
+/** @param {string} id @param {string} goal @param {string|null} reason */
+export const wholeJobResultText = (id, goal, reason) => (reason === null ? `The saved result "${id}" of step "${goal}" is missing, so the whole job cannot be shown.` : `The saved result "${id}" of step "${goal}" cannot be read (${reason}), so the whole job cannot be shown.`);
+/** @param {string} reason */
+export const reportSheetUnreadableText = (reason) => `The report cannot read the saved sheet of this run: ${reason}.`;
+export const FILE_IS_LINK = 'A file of this run is a link, so it was not read.';
+export const FILE_OUTSIDE = 'A file of this run is outside its folder, so it was not read.';
+/** @param {string} message */
+export const fileNotFoundText = (message) => `A file of this run could not be found: ${message}.`;
+/** @param {string} message */
+export const fileNotReadText = (message) => `A file of this run could not be read: ${message}.`;
+/** @param {string} a @param {string} b @param {string} emits */
+export const acceptedTwiceText = (a, b, emits) => `This run has more than one accepted answer (${a}, ${b}) for the step "${emits}", so it cannot tell which result to write.`;
+
+// item 4: checks and the answers they judge
+/** @param {string} what the fault or the system message */
+export const checkNotFinishedText = (what) => `A check of this step could not finish: ${what}.`;
+/** @param {string} id @param {string} kind @param {string|undefined} detail */
+export const checkStoppedText = (id, kind, detail) => checkNotFinishedText(`the ${id} check stopped (${kind}${detail ? `: ${detail}` : ''})`);
+/** @param {number|string} lines */
+export const quotesMissingText = (lines) => `The quotes of line ${lines} are not available to this run, so its numbers could not be checked.`;
+export const ANSWER_SHAPE_CITED = 'The answer must be an object shaped {results: [{quote, values}]}.';
+export const ANSWER_SHAPE_ITEMS = 'The answer must be an object shaped {results: [...]}.';
+/** @param {string} got @param {boolean} [forNumbers] */
+export const answerShapeTextText = (got, forNumbers = false) => (forNumbers ? `The answer must be an object shaped {text: string} so its numbers can be read, got ${got}.` : `The answer must be an object shaped {text: string}, got ${got}.`);
+/** @param {string[]} keys the quoted keys @param {number} more */
+export const extraKeysText = (keys, more) => `The answer has key(s) ${keys.map((k) => `"${k}"`).join(', ')}${more > 0 ? ` and ${more} more` : ''} besides "text"; the check reads "text" only, so put the whole answer in "text".`;
+export const NO_INVOICE_LINES = 'The text has no non-empty lines to check against the lines per invoice.';
+/** @param {number} n @param {number} per */
+export const invoiceLinesText = (n, per) => `The text has ${n} non-empty line(s), not a multiple of the ${per} lines per invoice.`;
+export const CHECK_RETIRED_CITE = 'This step\'s check is the retired cell cite, which no longer runs. Draft the job again.';
+/** @param {string} kind */
+export const checkUnknownText = (kind) => `This step has an unknown kind of check ("${kind}").`;
+/** @param {string} goal */
+export const stepNotDoneText = (goal) => `Step "${goal}" did not say whether it finished.`;
+/** @param {string} goal @param {string} blocker */
+export const stepSaysNotDoneText = (goal, blocker) => `Step "${goal}" says it did not finish: ${blocker}.`;
+/** @param {string} goal @param {'nothing'|'string'|'text'|'fields'|'object'} what */
+export const stepProducedText = (goal, what) => `Step "${goal}" produced ${{ nothing: 'nothing', string: 'an empty string', text: 'empty text', fields: 'no fields', object: 'an empty object' }[what]}.`;
+
+// item 5: the model's own failures
+/** @param {string} out @param {string} thinking @param {string} limit the three facts, already said */
+export const modelCutOffText = (out, thinking, limit) => `The model's answer was cut off at the output limit before it saved an answer: ${out}, ${thinking}; ${limit}.`;
+/** @param {number|string} tokens */
+export const modelCutOffShortText = (tokens) => `The model's answer was cut off at the output limit (${tokens} tokens) before it saved an answer.`;
+/** @param {string} error @param {string|undefined} raw */
+export const modelBadJsonText = (error, raw) => `The model's answer was not valid JSON twice in a row (${error})${raw === undefined ? '' : `; raw: ${raw}`}.`;
+/** @param {string} stop @param {boolean} twice @param {string} textJson */
+export const modelTextOnlyText = (stop, twice, textJson) => `The model ended its round (${stop}) with text and did not save its answer, ${twice ? 'twice in a row' : 'even when it was made to save and when it was asked again without being made to'}. Text: ${textJson}`;
+export const MODEL_ROUND_UNPRICED = 'A model round was not priced: cost unknown.';
+/** @param {string} goal @param {number} attempt */
+export const stepRoundUnpricedText = (goal, attempt) => `Step "${goal}", try ${attempt}: a model round was not priced: cost unknown (never counted as $0).`;
+export const MODEL_USED_ALL_ROUNDS = 'The model used all its rounds without giving a clean answer.';
+export const MODEL_NO_ANSWER = 'The model gave no answer.';
+/** @param {string} goal @param {number} attempt @param {string|undefined} red the provider's sentence */
+export const stepProviderFailedText = (goal, attempt, red) => `Step "${goal}", try ${attempt}: ${red ?? 'the model\'s provider failed twice in a row'}.`;
+/** @param {string} message */
+export const providerFailedText = (message) => `The model's provider failed: ${message}`;
+/** @param {string} message */
+export const modelTimedOutText = (message) => `The model did not answer in time: ${message}`;
+
+// item 6: how a step ends, redo, write and resume
+/** @param {string} goal @param {string} red */
+export const stepRanOutText = (goal, red) => `Step "${goal}" ran out of tries: ${red}`;
+/** @param {string} goal @param {string} red */
+export const stepSameAgainText = (goal, red) => `Step "${goal}" had the same problem again, so it stopped: ${red}`;
+/** @param {string} goal @param {string} red @param {string} verdict the closer's verdict */
+export const stepCheckCouldNotJudgeText = (goal, red, verdict) => `Step "${goal}": a check could not judge the answer: ${red} (${verdict === 'unparseable' ? 'the answer could not be read' : 'the check crashed'})`;
+/** @param {string} goal @param {string} red */
+export const stepRedText = (goal, red) => `Step "${goal}": ${red}`;
+/** @param {string} id */
+export const rerunExistsText = (id) => `The new run "${id}" for this rerun already exists.`;
+/** @param {number} line */
+export const noDestinationSignedText = (line) => `Line ${line} has no destination signed for it, so nothing was written.`;
+/** @param {string} goal */
+export const noStepToWriteText = (goal) => `The write step "${goal}" has no earlier step to write out, so nothing was written.`;
+/** @param {string} id @param {string} goal @param {string|null} reason */
+export const writeResultText = (id, goal, reason) => (reason === null ? `The saved result "${id}" for step "${goal}" is missing, so nothing was written.` : `The saved result "${id}" for step "${goal}" cannot be read (${reason}), so nothing was written.`);
+export const ACCEPTED_NOT_WHOLE = 'The accepted answer is not the whole job\'s text, so nothing was written.';
+/** @param {string} path */
+export const wroteZeroBytesText = (path) => `The file "${path}" was written with 0 bytes.`;
+export const NO_RESULT_TO_WRITE = 'There is no result to write (it is missing, or reading it was refused), so nothing was written.';
+/** @param {string} json */
+export const resultNotObjectText = (json) => `The result to write is not an object (got ${json}), so nothing was written.`;
+export const NO_REPORT_TO_WRITE = 'There is no report to write, so nothing was written.';
+/** @param {string} job @param {number} max */
+export const reportNamesTakenText = (job, max) => `Every name for today's report of "${job}" is taken (up to -${max}), so nothing was written.`;
+export const NOTHING_TO_RESUME = 'This run did not stop at its cap or by Stop (no stop record was kept), so there is nothing to resume. Start a new run instead.';
+/** @param {string} was @param {string} asked */
+export const stoppedUnderOtherJobText = (was, asked) => `This run was stopped under the job "${was}", not under "${asked}".`;
+export const STOP_JOB_CHANGED = 'The job saved with this run is not the job it was stopped under.';
+
+// item 7: the destination
+/** @param {string} target */
+export const destinationNotFileText = (target) => `The destination "${target}" is not a "file:<path>" destination.`;
+/** @param {string} target @param {string} dir */
+export const destinationNoFullPathText = (target, dir) => `The destination "${target}" has no full path, so it must stay inside the fwdloop folder, and it does not (${dir}).`;
+/** @param {string} target @param {string} real */
+export const destinationLinkOutsideText = (target, real) => `The destination "${target}" is a link that points outside the fwdloop folder (${real}).`;
+/** @param {string} target @param {string} dir */
+export const destinationNotFolderText = (target, dir) => `The destination "${target}" is not an existing folder (${dir}).`;
+/** @param {string} target @param {string} real */
+export const destinationFlowRootText = (target, real) => `The destination "${target}" is the flow root (${real}), which fwdloop keeps for its own files.`;
+/** @param {string} target @param {string} what the kept folder, in words @param {string} real */
+export const destinationKeptText = (target, what, real) => `The destination "${target}" is ${what} (${real}), which fwdloop keeps for its own files.`;
+/** @param {string} dir @param {string} code */
+export const destinationNotWritableText = (dir, code) => `The destination folder "${dir}" is not writable (${code}).`;
+
+// item 8: the run id, the job copy, signatures and signed values
+export const RUN_ID_NOT_TEXT = 'A run id must be text.';
+export const RUN_ID_EMPTY = 'A run id cannot be empty.';
+/** @param {number} n */
+export const runIdLengthText = (n) => `A run id has ${n} characters; it must have 1 to 128.`;
+/** @param {string} id @param {string} ch */
+export const runIdStartText = (id, ch) => `The run id "${id}" must start with a letter or digit; it starts with "${ch}".`;
+/** @param {string} id @param {number} i @param {string} ch */
+export const runIdCharText = (id, i, ch) => `In the run id "${id}", character ${i} ("${ch}") is not a letter, a digit, ".", "-" or "_".`;
+/** @param {string} id */
+export const runIdDotsText = (id) => `The run id "${id}" must not contain "..".`;
+/** @param {string} id */
+export const runIdOutsideText = (id) => `The run id "${id}" points outside the job's runs folder, so it was refused.`;
+/** @param {string} real */
+export const runsFolderLinkText = (real) => `The "runs" folder of this job is a link that points outside the job's folder (${real}), so it was refused.`;
+/** @param {string} id @param {string} real */
+export const runIdLinkText = (id, real) => `The run id "${id}" is a link that points outside the runs folder (${real}), so it was refused.`;
+/** @param {string} path @param {string} message */
+export const folderNotFoundText = (path, message) => `The folder "${path}" could not be found: ${message}.`;
+/** @param {number} tries */
+export const runNameTriesText = (tries) => `A name for the new run could not be reserved after ${tries} tries.`;
+/** @param {string} message */
+export const runNameNotReservedText = (message) => `A name for the new run could not be reserved: ${message}.`;
+/** @param {string} message */
+export const jobCopyUnreadText = (message) => `The job could not be copied into this run: a job file could not be read (${message}).`;
+export const JOB_COPY_EXISTS = 'This run already has its own copy of the job (never overwritten).';
+/** @param {string} message */
+export const jobCopyUnwrittenText = (message) => `The job could not be copied into this run: it could not be written (${message}).`;
+export const SIGNATURE_NOT_JSON = 'The job\'s signature is not valid JSON.';
+/** @param {string} why */
+export const jobNotSignedText = (why) => `The job does not match its signature (${why}).`;
+export const JOB_TEXT_CHANGED = 'The job text does not match what was signed.';
+export const JOB_PLAN_CHANGED = 'The job\'s plan does not match what was signed.';
+export const VALUES_NOT_MATCHING = 'The values you signed do not match their record, so nothing was written.';
+/** @param {number} version */
+export const valuesExistText = (version) => `Signed values version ${version} of this run already exist (never overwritten).`;
+/** @param {string} code */
+export const valuesNotSavedText = (code) => `The values you signed could not be saved (${code}).`;
+/** @param {string} cause */
+export const valuesUnreadableText = (cause) => `The values signed for this run cannot be read (${cause}).`;
+export const VALUES_CHANGED = 'The values signed for this run were changed after you signed them.';
+export const VALUES_OTHER_JOB = 'The values signed for this run belong to another job or another signature of this job.';
+export const VALUES_DESTINATION_BAD = 'The signed destination does not fit this job (it has no single send folder to change).';
+export const VALUES_WAITS_BAD = 'The signed ask waits do not name this job\'s Asks.';
+
+// item 9: the resume child, the schedule
+/** @param {string} message */
+export const resumeNotStartedText = (message) => `The resume could not start: ${message}.`;
+/** @param {string} message */
+export const lookNotSavedText = (message) => `The ticket look could not save its result: ${message}.`;
+/** @param {string} id */
+export const ledgerRowWrittenText = (id) => `The schedule's record ${id} was already written.`;
+
+// item 10: thrown reds a real input can trigger
+/** @param {string} message */
+export const askNotSavedText = (message) => `The Ask could not be saved: ${message}.`;
+/** @param {string} id */
+export const resultSavedTwiceText = (id) => `The result "${id}" of this run was already saved, so it was not written again.`;
