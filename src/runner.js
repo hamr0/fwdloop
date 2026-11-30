@@ -702,7 +702,7 @@ export function readArtifactsMapChecked(runDir, ids, { docxRoles = /** @type {st
     if (!result.ok && result.missing) {
       // M4d amendment 8: an id no step wrote may name a frozen CSV input; a step reads it as cells, so a green check can cite it.
       const input = readInputCells(runDir, id);
-      if (!input.ok && !input.missing) return { ok: false, red: input.red };
+      if (!input.ok && !input.missing) return { ok: false, red: String(input.red) };
       if (input.ok) { map[id] = input.value; continue; }
       // M10 am7 item 3: an id that names a saved web page (or a text file) is read as its text, from the RUN'S OWN frozen copy, sha-checked, through the one safe
       // read gateway (`readFileInside`, in `readRunSource`). By role, text only: a copy that is missing or changed refuses the step; an id that is no text input

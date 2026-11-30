@@ -180,7 +180,7 @@ export const fileScopeBadText = (message) => `The files this step may use could 
 export const toolNotListedText = (line, tool, server) => `Line ${line} uses the tool "${tool}", which this job does not list for "${server}".`;
 /** @param {string} server */
 export const noToolUsedText = (server) => `No line of this job uses a tool of "${server}".`;
-/** A run id used before. @param {string} runId @param {'ask.json'|'answer.json'} file */
+/** A run id used before. @param {string} runId @param {string} file `ask.json` is a question, anything else an answer */
 export const runIdUsedText = (runId, file) => `The run "${runId}" already holds ${file === 'ask.json' ? 'a question' : 'an answer'} from an earlier run. Use a new run id.`;
 /** @param {string} tool @param {string} server */
 export const toolNotSetUpText = (tool, server) => `The tool "${tool}" of "${server}" could not be set up for this run.`;
@@ -257,7 +257,7 @@ export const fileNotReadText = (message) => `A file of this run could not be rea
 export const acceptedTwiceText = (a, b, emits) => `This run has more than one accepted answer (${a}, ${b}) for the step "${emits}", so it cannot tell which result to write.`;
 
 // item 4: checks and the answers they judge
-/** @param {string} what the fault or the system message */
+/** @param {unknown} what the fault or the system message */
 export const checkNotFinishedText = (what) => `A check of this step could not finish: ${what}.`;
 /** @param {string} id @param {string} kind @param {string|undefined} detail */
 export const checkStoppedText = (id, kind, detail) => checkNotFinishedText(`the ${id} check stopped (${kind}${detail ? `: ${detail}` : ''})`);
@@ -289,7 +289,7 @@ export const modelCutOffText = (out, thinking, limit) => `The model's answer was
 export const modelCutOffShortText = (tokens) => `The model's answer was cut off at the output limit (${tokens} tokens) before it saved an answer.`;
 /** @param {string} error @param {string|undefined} raw */
 export const modelBadJsonText = (error, raw) => `The model's answer was not valid JSON twice in a row (${error})${raw === undefined ? '' : `; raw: ${raw}`}.`;
-/** @param {string} stop @param {boolean} twice @param {string} textJson */
+/** @param {unknown} stop @param {boolean} twice @param {string} textJson */
 export const modelTextOnlyText = (stop, twice, textJson) => `The model ended its round (${stop}) with text and did not save its answer, ${twice ? 'twice in a row' : 'even when it was made to save and when it was asked again without being made to'}. Text: ${textJson}`;
 export const MODEL_ROUND_UNPRICED = 'A model round was not priced: cost unknown.';
 /** @param {string} goal @param {number} attempt */
@@ -304,13 +304,13 @@ export const providerFailedText = (message) => `The model's provider failed: ${m
 export const modelTimedOutText = (message) => `The model did not answer in time: ${message}`;
 
 // item 6: how a step ends, redo, write and resume
-/** @param {string} goal @param {string} red */
+/** @param {string} goal @param {unknown} red */
 export const stepRanOutText = (goal, red) => `Step "${goal}" ran out of tries: ${red}`;
-/** @param {string} goal @param {string} red */
+/** @param {string} goal @param {unknown} red */
 export const stepSameAgainText = (goal, red) => `Step "${goal}" had the same problem again, so it stopped: ${red}`;
-/** @param {string} goal @param {string} red @param {string} verdict the closer's verdict */
+/** @param {string} goal @param {unknown} red @param {string} verdict the closer's verdict */
 export const stepCheckCouldNotJudgeText = (goal, red, verdict) => `Step "${goal}": a check could not judge the answer: ${red} (${verdict === 'unparseable' ? 'the answer could not be read' : 'the check crashed'})`;
-/** @param {string} goal @param {string} red */
+/** @param {string} goal @param {unknown} red */
 export const stepRedText = (goal, red) => `Step "${goal}": ${red}`;
 /** @param {string} id */
 export const rerunExistsText = (id) => `The new run "${id}" for this rerun already exists.`;
