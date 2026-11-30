@@ -137,7 +137,7 @@ test('(S4) every round is metered: a failed (unmetered) row-edit call is never p
   const r = await run(p, walkProse(t));
   assert.equal(r.stop, 'provider-red');
   assert.equal(r.spendComplete, false);
-  assert.equal(r.reds[0], 'provider-red: boom');
+  assert.equal(r.reds[0], "The model's provider failed: boom");
 });
 
 test('flights (page): the block gets the look\'s facts on the step line, the page-look asks come from the block, the page text is the block\'s input', async (t) => {

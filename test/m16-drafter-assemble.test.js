@@ -109,7 +109,7 @@ test('(S7) a part the block built that fails the gate stops the plan: plan-red i
     const r = await go(p, walkProse(t, WALK));
     assert.equal(r.stop, 'plan-red');
     assert.equal(r.ok, false);
-    assert.match(r.reds[0], /^The plan code built from your checks did not pass its own gate \(.*close\.shape.*\)\. That is a fault in the build, not in your job: nothing was spent on a close\.$/);
+    assert.match(r.reds[0], /^The plan built from your checks did not pass its own checks \(.*close\.shape.*\)\. That is a fault in the build, not in your job: nothing was spent on running a check\.$/);
     assert.equal(p.names().filter((n) => n === 'emit_declaration').length, 1, 'exactly one declaration turn: no revise, no further call');
     assert.equal(r.revisions, 0);
     assert.equal(r.log.at(-1).outcome, 'plan-red');
