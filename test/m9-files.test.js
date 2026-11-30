@@ -222,7 +222,7 @@ test('refused symlinks are reported by name, once', () => {
   symlinkSync(outside, path.join(dir, 'link.txt'));
   const first = w.poll();
   assert.equal(first.refused.length, 1);
-  assert.match(first.refused[0].why, /symlink/);
+  assert.equal(first.refused[0].why, 'a link is refused');
   assert.equal(path.basename(first.refused[0].path), 'link.txt');
   assert.equal(w.poll().refused.length, 0, 'said once');
 });
@@ -232,11 +232,11 @@ test('file-updated refuses a symlink target', () => {
   const real = path.join(base, 'real.csv'); writeFileSync(real, 'a');
   const link = path.join(base, 'link.csv'); symlinkSync(real, link);
   const w = mkTrigger({ mode: 'updated', target: link, ledger });
-  assert.throws(() => w.arm(), /symlink/);
+  assert.throws(() => w.arm(), /^Error: the file to watch .*link\.csv is a link, which is refused$/);
   const w2 = mkTrigger({ mode: 'updated', target: link, ledger });
   const r = w2.poll();
   assert.equal(r.arrived.length, 0);
-  assert.match(r.refused[0].why, /symlink/);
+  assert.equal(r.refused[0].why, 'a link is refused');
 });
 
 test('modes and targets are validated by name', () => {
