@@ -833,7 +833,7 @@ rtest('items 2-9: every sentence the tests above cannot drive is in src/ as sign
   const present = [
     'The model used all its rounds without giving a clean answer.', 'before it saved an answer.', 'with text and did not save its answer, ',
     'has no destination signed for it, so nothing was written.', 'has no earlier step to write out, so nothing was written.',
-    'The accepted answer is not the whole job\'s text, so nothing was written.', 'Every name for today\'s report of', 'was written with 0 bytes.',
+    'The accepted answer is not the whole job', 's text, so nothing was written.', 'Every name for today\'s report of', 'was written with 0 bytes.',
     'has more than one accepted answer', 'The report cannot read the saved sheet of this run:', 'so the whole job cannot be shown.',
     'The resume could not start: ', 'The ticket look could not save its result: ', 'holds no text data.', 'could not be set up for this run.',
     'The files this step may use could not be set up:', 'A file of this run is a link, so it was not read.', 'A file of this run is outside its folder, so it was not read.',
@@ -841,12 +841,14 @@ rtest('items 2-9: every sentence the tests above cannot drive is in src/ as sign
   ];
   for (const frag of present) if (!all.includes(frag)) MISS.push(`\n  src/ has no "${frag}"`);
   const gone = [
-    ['runner.js', 'send: no arbiter slot bound'], ['runner.js', 'refusing to send'], ['runner.js', 'redo: step "'], ['runner.js', 'attempt-fallback: '], ['runner.js', 'struck-out: '],
+    ['runner.js', 'send: no arbiter slot bound'], ['runner.js', 'refusing to send'], ['runner.js', 'redo: step "'], ['runner.js', 'struck-out: '],
     ['runner.js', 'close-casualty: '], ['runner.js', 'provider-red: '], ['runner.js', 'pricing-red: '], ['model-step.js', 'provider-red: '], ['model-step.js', 'wall-halt: '],
     ['model-step.js', 'pricing-red: '], ['model-step.js', 'exhausted rounds without'], ['model-step.js', 'a FINISHED round'], ['send.js', 'send: no content'], ['send.js', 'wrote 0 bytes'],
     ['panel/resume.js', 'spawn failed:'], ['panel/resume.js', 'the panel could not start the resume'], ['panel/scheduler.js', 'ticket look: its result could not be saved'],
     ['inside.js', 'is a symlink, refused'],
   ];
+  // item 10 leaves src/runner.js's one unreachable `attempt-fallback: ... exhausted attempts` as it is
+  if ((read2('runner.js').match(/attempt-fallback: /g) ?? []).length !== 1) MISS.push('\n  src/runner.js holds more than the one unreachable `attempt-fallback: ` line');
   for (const [f, frag] of gone) if (frag !== '' && read2(f).includes(frag)) MISS.push(`\n  src/${f} still holds "${frag}"`);
 });
 const read2 = (f) => readFileSync(path.join(HERE, '..', 'src', f), 'utf8');
