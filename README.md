@@ -18,9 +18,13 @@
 
 **"Automate this job — it has humans in it."**
 
-You describe a job as plain steps and a few guardrails: what to gather, what to work out, where to stop and check with a person, what to send when they say yes. An agent builds the workflow from that. You dry-run it, sign it once, and it runs on its trigger under caps it cannot change.
+Hire an agent for the repetitive parts of your job. You sign the scope, it works inside a hard budget and time, it stops where you chose to review, and code checks the result before anything leaves.
 
-Built for one shape of work: gather, decide, pause, hand off, continue. Not a general agent, not a chat bot. A workflow a person can read, approve, rerun and check.
+The "fwd" is from FDE, the Forward Deployed Engineer: someone who comes in to automate your job. No one fits that better than the job owner. You automate the repetitive parts of your own job, like checking a file when it gets updated and doing the calculations, and it asks you at the parts you want to review and pauses there.
+
+fwdloop builds that for you. Write the job in plain language, as steps. Under each step, say what counts as success with a `~` rule. Add an `Ask:` line where it should pause for you, and a write at the end. The agent builds the workflow, and a step is green only when code says its output passes.
+
+The harness (cap, monthly limit, the time limit on every Ask, the signed destination) and the checks both sit outside the agent loop. The agent can't judge itself. Every try, its cost and its check result is recorded, and you can read it in the Audit tab at $0.
 
 A local panel you run on your own machine: write the job, draft it, sign it, run it, answer the Ask, Accept the result, schedule it once it's green. It runs as you, with your permissions, so give it files and pages you'd let an agent read.
 
@@ -41,28 +45,23 @@ The one difference from a lights-out machine: a person stands at the gate. The r
 
 *Memory, in the usual three kinds:* **procedural** (how to do it) is the signed plan, run again without drafting when only the inputs, cap or model change; **semantic** (the facts) is the frozen copy of every input, hash-checked, with page facts quoted from the saved copy, and the in-run code index a step can use if the job grants it; **episodic** (what happened) is the carry memo inside a run and the lessons ledger across runs.
 
-## Three kinds of jobs
+## What it's for
 
-**Plain**: the job reads the files and pages you give it, works on them, and writes a result. Facts it takes from a page are quoted from a saved copy of that page, and code checks each list item's fields and count. What code can't check is listed as Not checked, for you to judge at the Ask.
-> *"Find 3 nonstop flights under $150."* · *"Pick the 3 jobs for this week from my notes."* · *"Total the expenses over $500 in this sheet."*
+Repeatable office jobs that a person owns and checks, like invoicing. Sort every invoice from an aging report into its overdue bucket (Current, 1-30, 31-60, 61-90, 90+), total each bucket, and stop for you before the result is written out. Code checks the sheet: every invoice appears exactly once, and code writes the counts and totals. Anything it can't check is listed as Not checked, for you at the Ask.
+> *"Put each invoice in its overdue bucket."* · *"Total the expenses over $500 in this sheet."* · *"Pick the 3 jobs for this week from my notes."*
 
-**MCP**: the same, for a job that works through an MCP server you pick on the card. The job gets all of that server's tools.
-> *"Look up the open invoices and list the three oldest."*
-
-**Tickets MCP**: the job reads tickets from a list through its MCP server. One run per ticket, oldest first. Your guardrails are the filter: a ticket that doesn't match ends skipped (grey, $0).
-> *"Triage each new ticket: category, priority, a one-line reply."*
+A job starts by hand, or on a trigger you set once it has had one green run: every day, on weekdays, or weekly at a time you pick, when a file is updated, or when a new file arrives in a folder. The panel has to be running; a time missed while it was off runs once when it comes back. A job can also work through an MCP server, or read tickets from one.
 
 ```
 Job
-Read the flights page
-List 3 flights from Madrid to Rome
-~ under $150
-~ nonstop
+Read the aging report
+Put each invoice in its overdue bucket as of 2026-10-11: Current, 1-30, 31-60, 61-90, 90+
+~ every invoice appears exactly once
 Ask: check it with me
 Write it out
 
 Inputs
-flights: https://www.google.com/travel/flights?q=Flights+from+MAD+to+FCO+on+2026-11-25+one+way&hl=en&curr=USD
+aging: /home/you/invoices/ar-aging.csv
 Destination: /home/you/fwdloop-out
 ```
 
