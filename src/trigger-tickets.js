@@ -8,7 +8,9 @@
 import { plural } from './plural.js';
 import { createMCPBridge, discoverServers } from 'bare-agent/mcp';
 
-import { configForServer, remoteRefusal, mcpStartOpts, startRefusal, firstLine, isDeviceLogin } from './ticket-mcp.js';
+import {
+  configForServer, remoteRefusal, mcpStartOpts, startRefusal, firstLine, isDeviceLogin, notInMcpJsonText, didNotStartText, doesNotOfferText, GITHUB_LOGIN_RED,
+} from './ticket-mcp.js';
 import { parseTicketList, isTicketNumber, TICKET_MAX } from './ticket-shape.js';
 import { queueOf } from './trigger-files.js';
 import { appendTriggerLedger, readTriggerLedger } from './jsonl-append.js';
@@ -55,17 +57,17 @@ export async function lookTickets({
   const { owner, repo } = parsed;
   const { server, tool } = mcp;
   const { file: configPath, remote } = configForServer(server, explicitConfig);
-  if (!discoverServers([configPath]).has(server)) return { ok: false, error: `${server} is not in ~/.mcp.json` };
+  if (!discoverServers([configPath]).has(server)) return { ok: false, error: notInMcpJsonText(server) };
   if (remote) return { ok: false, error: remoteRefusal(server) };
   const first = seen === null;
   let bridge;
   try {
     bridge = await createMCPBridge({ configPaths: [configPath], ...mcpStartOpts(), timeout: timeoutMs, callTimeout: timeoutMs, confirmServer: () => true, allow: { [server]: [tool] } });
     const failed = bridge.errors.find((/** @type {any} */ e) => e.server === server);
-    if (failed) return { ok: false, error: `${server} did not start: ${firstLine(failed.error)}` };
-    if (bridge.missing?.[0]) return { ok: false, error: `${server} does not offer ${bridge.missing[0].tool}` };
+    if (failed) return { ok: false, error: didNotStartText(server, firstLine(failed.error)) };
+    if (bridge.missing?.[0]) return { ok: false, error: doesNotOfferText(server, bridge.missing[0].tool) };
     const list = bridge.tools.find((/** @type {any} */ t) => t.name === `${server}_${tool}`);
-    if (!list) return { ok: false, error: `${server} does not offer ${tool}` };
+    if (!list) return { ok: false, error: doesNotOfferText(server, tool) };
 
     /** @param {Record<string, unknown>} args @returns {Promise<{issues: any[], pageInfo?: any}|{error: string}>} one page; a page with no list is asked for once more (F103) */
     const page = async (args) => {
@@ -73,7 +75,7 @@ export async function lookTickets({
       for (let n = 0; n < 2; n++) {
         let text;
         try { text = textOf(await list.execute(args)); } catch (e) { cause = `${server}: ${tool} failed: ${firstLine(e)}`; continue; }
-        if (isDeviceLogin(text)) return { error: 'GitHub token unavailable — is pass locked?' };
+        if (isDeviceLogin(text)) return { error: GITHUB_LOGIN_RED };
         let o;
         try { o = JSON.parse(text); } catch { o = null; }
         if (o && Array.isArray(o.issues)) return o;

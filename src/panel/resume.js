@@ -47,6 +47,7 @@ import { keyValues } from '../keysfile.js';
 import { spawnDetached } from './spawn.js';
 import { consumedAnswerName } from '../books.js';
 import { RESUME_LOCKED_EXIT } from '../liveness.js';
+import { resumeNotStartedText } from '../refusalwords.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BIN = join(HERE, '..', '..', 'bin', 'fwdloop');
@@ -137,7 +138,7 @@ export function createResumer(opts) {
         resolve(v);
       };
       child.once('exit', (code, sig) => end({ kind: 'exited', code, sig, text: sliceOfLog() }));
-      child.once('error', (e) => end({ kind: 'exited', code: null, sig: null, text: `spawn failed: ${e.message}` }));
+      child.once('error', (e) => end({ kind: 'exited', code: null, sig: null, text: resumeNotStartedText(e.message) }));
       const iv = setInterval(() => {
         if (existsSync(consumedPath)) end({ kind: 'took-over' });
         else if (Date.now() > deadline) end({ kind: 'slow', pid: child.pid, text: sliceOfLog() });
@@ -209,7 +210,7 @@ export function createResumer(opts) {
         flow, runId, askId, state: 'in-flight', tries: 0, maxTries, windowMs, refusal: null, startedAt: Date.now(), endedAt: null, logPath: null, superseded: false,
       };
       attempts.set(key, rec);
-      loop(rec, runDir).catch((e) => finish(rec, 'stuck', `the panel could not start the resume: ${e.message}`));
+      loop(rec, runDir).catch((e) => finish(rec, 'stuck', resumeNotStartedText(e.message)));
       return { ...rec };
     },
     /** True while this run is already resuming: a resume child of this panel is alive for it, or its

@@ -96,7 +96,9 @@ import { wholeJobAskIndex, wholeJobText, reportContextOf, sendBodyOf } from './w
 import { ACTION_STOP_KIND, decideAction, lastAcceptedSha, stopWaitMs } from './action-stop.js';
 import { fetchPageText } from './pagefetch.js';
 import { isWebUrl } from './weburl.js';
-import { readTicketMcp, configForServer, remoteRefusal, mcpStartOpts, startRefusal, firstLine } from './ticket-mcp.js';
+import {
+  readTicketMcp, configForServer, remoteRefusal, mcpStartOpts, startRefusal, firstLine, notInMcpJsonText, didNotStartText, doesNotOfferText,
+} from './ticket-mcp.js';
 import { createMCPBridge, discoverServers } from 'bare-agent/mcp';
 import { mcpToolName } from './primitives.js';
 import { decideTicket, readTicketFields } from './ticket-labels.js';
@@ -1273,7 +1275,7 @@ export async function runStepRalph({ mcpServer = null, ...opts }) {
   if (signed.length === 0 || !mcpServer) return runStepTries(opts);
   const refuse = (/** @type {string} */ red) => ({ ok: /** @type {const} */ (false), outcome: 'preflight-red', red });
   const { file: config, remote } = configForServer(mcpServer);
-  if (!discoverServers([config]).has(mcpServer)) return refuse(`${mcpServer} is not in ~/.mcp.json`);
+  if (!discoverServers([config]).has(mcpServer)) return refuse(notInMcpJsonText(mcpServer));
   if (remote) return refuse(remoteRefusal(mcpServer));
   /** @type {any} */
   let bridge;
@@ -1284,15 +1286,15 @@ export async function runStepRalph({ mcpServer = null, ...opts }) {
   }
   try {
     const failed = bridge.errors.find((/** @type {any} */ e) => e.server === mcpServer);
-    if (failed) return refuse(`${mcpServer} did not start: ${firstLine(failed.error)}`);
+    if (failed) return refuse(didNotStartText(mcpServer, firstLine(failed.error)));
     const lacking = bridge.missing?.[0];
-    if (lacking) return refuse(`${mcpServer} does not offer ${lacking.tool}`);
+    if (lacking) return refuse(doesNotOfferText(mcpServer, lacking.tool));
     const mcpGranted = {};
     for (const tool of signed) {
       const name = mcpToolName(mcpServer, tool);
       const real = bridge.tools.find((/** @type {any} */ t) => t.name === name);
       const gated = opts.primitivesMap?.[name];
-      if (!real) return refuse(`${mcpServer} does not offer ${tool}`);
+      if (!real) return refuse(doesNotOfferText(mcpServer, tool));
       if (!gated?.gatedCall) return refuse(toolNotSetUpText(tool, mcpServer));
       mcpGranted[name] = { name, description: real.description, parameters: real.parameters, gateSeen: gated.gateSeen, execute: (/** @type {any} */ args) => gated.gatedCall(args, real.execute) };
     }

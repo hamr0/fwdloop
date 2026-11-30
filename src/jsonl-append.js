@@ -5,6 +5,7 @@ import {
   appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync,
 } from 'node:fs';
 import { dirname } from 'node:path';
+import { ledgerRowWrittenText } from './refusalwords.js';
 
 /** The ledger's text, '' when there is no file yet. @param {string} file */
 export function ledgerText(file) {
@@ -52,7 +53,7 @@ export function readTriggerLedger(file, sig) {
  */
 export function appendTriggerLedger(file, row, sig, { throwIfWritten = false } = {}) {
   if (readTriggerLedger(file, sig).some((r) => r.id === row.id)) {
-    if (throwIfWritten) throw new Error(`ledger row ${row.id} already written`);
+    if (throwIfWritten) throw new Error(ledgerRowWrittenText(row.id));
     return false;
   }
   mkdirSync(dirname(file), { recursive: true });
