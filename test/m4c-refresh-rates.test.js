@@ -60,7 +60,7 @@ function inboxHarness(state = {}) {
     var INBOX_HEADS = { 1: "waiting on you", 2: "working", 3: "answered" };
     var inboxOpenN = 0, inboxTotal = 0;
     var inboxBar = { setItems: function(r){ buildInbox(document.getElementById("inbox-list"), r, inboxOpenN); } };
-    ${['sig', 'escapeXml', 'signHtml', 'withScrollPreserved', 'withFocusPreserved', 'textDiv', 'liveLeft', 'stopStatusLine', 'renderStopRow', 'inboxHeadText', 'renderInbox', 'buildInbox'].map(fnSrc).join('\n')}
+    ${['sig', 'escapeXml', 'signHtml', 'withScrollPreserved', 'withFocusPreserved', 'textDiv', 'liveLeft', 'timeLeftSay', 'stopStatusLine', 'renderStopRow', 'inboxHeadText', 'renderInbox', 'buildInbox'].map(fnSrc).join('\n')}
     return { renderInbox: renderInbox, pick: function(f, r, a){ currentFlow = f; currentRunId = r; currentAskId = a; } };
   `)(doc, state);
   const list = doc.getElementById('inbox-list');

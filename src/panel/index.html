@@ -4630,10 +4630,10 @@
     // M4e amendment 6 item 5 + amendment 7 item 4: "$<cap> per run · 1h wait · redo up to <n>"; several asks: "waits 1h, 30m", each the server's waitText.
     // fwdloop has no run-wide time limit (each ask has its own wait), so no ask means no wait part at all.
     var waitParts = (job.asks || []).filter(function(ak){ return typeof ak.waitMs === "number"; }).map(function(ak){ return ak.waitText; });
-    var waitLine = waitParts.length === 0 ? "" : (waitParts.length === 1 ? waitParts[0] + " wait" : "waits " + waitParts.join(", "));
+    var waitText = waitParts.length === 0 ? "" : (waitParts.length === 1 ? waitParts[0] + " wait" : "waits " + waitParts.join(", "));
     document.getElementById("details-cap").textContent =
       job.capText
-      + " per run" + (waitLine ? " · " + waitLine : "") + " · redo up to " + (typeof job.redoCap === "number" ? job.redoCap : "unknown");
+      + " per run" + (waitText ? " · " + waitText : "") + " · redo up to " + (typeof job.redoCap === "number" ? job.redoCap : "unknown");
     // review #5: "Inputs" — role -> the full signed path (a web address shows its address), by hamr 2026-10-24.
     renderRowsField("details-sources", job.sources, "no signed sources", function(s){
       return s.role + " → " + s.path;
@@ -4662,10 +4662,11 @@
   // One last-payload signature per render. Equal payload = the DOM is not touched. `selectRun` resets
   // the ones a different selection invalidates.
   var lastSig = { inbox: null, runs: null, detail: null, asks: null, audit: null };
-  // `timeLeftMs` differs on every poll and is not part of what a page draw is built from (the words move in place: `liveLeft`/`tickLeft`),
+  // `timeLeftMs` differs on every poll and is not part of what a page draw is built from (the words move in place: `liveLeft`/`tickLeft`); neither is `statusLine`,
+  // whose `time left` words are that same countdown (every other status line is made of fields that stay in the payload),
   // so it is left out: a poll that changed nothing else is "unchanged" and rebuilds nothing (a rebuild resets every scrolled box).
   function sig(obj){
-    try { return JSON.stringify(obj, function(k, v){ return k === "timeLeftMs" ? undefined : v; }); } catch(e){ return null; }
+    try { return JSON.stringify(obj, function(k, v){ return (k === "timeLeftMs" || k === "statusLine") ? undefined : v; }); } catch(e){ return null; }
   }
   // "time left" counts down IN PLACE. ONE writer: `liveLeft` stamps the element with when its time ends and how to say it; `tickLeft` (the page's
   // 2 s tick) says it again. Nothing else re-draws these words, so the countdown never costs a rebuild over what the human is reading.

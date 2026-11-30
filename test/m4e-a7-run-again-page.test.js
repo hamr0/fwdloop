@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { durationText } from '../src/timewords.js';
 
 const PAGE = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'panel', 'index.html'), 'utf8');
 const cut = (indent, name) => {
@@ -17,28 +18,30 @@ const cut = (indent, name) => {
 const load = (...names) => new Function(`${names.map((n) => cut('  ', n)).join('\n')}\nreturn { ${names.join(', ')} };`)();
 
 const flow = (name, stats, runs = []) => ({ flow: name, stats, runs: runs.map((runId) => ({ runId })) });
-const STATS = {
+const STATS_RAW = {
   steps: 4, asks: 1, green: 3, notGreen: 1, avgSpendUsd: 0.0616, avgWallMs: 383000,
 };
+// M21 am9a: the stats as the server hands them: the average time is worded there (`durationText`, src/timewords.js), the page prints it
+const S = (over = {}) => { const st = { ...STATS_RAW, ...over }; return { ...st, durationText: typeof st.avgWallMs === 'number' ? durationText(st.avgWallMs) : null }; };
 
 test('(d) a Signed flow row\'s second line: steps, asks, green, not green, about $ and time a run — money and time from the one formatters', () => {
-  const { flowStatLine } = load('countWord', 'money', 'duration', 'flowStatLine');
-  assert.equal(flowStatLine(flow('f', STATS)), '4 steps · 1 ask · 3 green · 1 not green · about $0.0616 and 6m23s a run');
-  assert.equal(flowStatLine(flow('f', { ...STATS, steps: 1, asks: 2 })), '1 step · 2 asks · 3 green · 1 not green · about $0.0616 and 6m23s a run');
+  const { flowStatLine } = load('countWord', 'money', 'flowStatLine');
+  assert.equal(flowStatLine(flow('f', S())), '4 steps · 1 ask · 3 green · 1 not green · about $0.0616 and 6m23s a run');
+  assert.equal(flowStatLine(flow('f', S({ steps: 1, asks: 2 }))), '1 step · 2 asks · 3 green · 1 not green · about $0.0616 and 6m23s a run');
 });
 
 test('(d) unknown cost or time is said, never $0 or 0 time', () => {
-  const { flowStatLine } = load('countWord', 'money', 'duration', 'flowStatLine');
-  assert.match(flowStatLine(flow('f', { ...STATS, avgSpendUsd: null })), /about 6m23s a run, cost not recorded$/);
-  assert.match(flowStatLine(flow('f', { ...STATS, avgWallMs: null })), /about \$0\.0616 a run, time not recorded$/);
-  const both = flowStatLine(flow('f', { ...STATS, avgSpendUsd: null, avgWallMs: null }));
+  const { flowStatLine } = load('countWord', 'money', 'flowStatLine');
+  assert.match(flowStatLine(flow('f', S({ avgSpendUsd: null }))), /about 6m23s a run, cost not recorded$/);
+  assert.match(flowStatLine(flow('f', S({ avgWallMs: null }))), /about \$0\.0616 a run, time not recorded$/);
+  const both = flowStatLine(flow('f', S({ avgSpendUsd: null, avgWallMs: null })));
   assert.match(both, /cost and time not recorded$/);
   assert.doesNotMatch(both, /\$0|0s|0 min/);
 });
 
 test('(d) typing filters on any part of a flow or run name; "run-2" lists every flow\'s run-2 as "<flow> (run-2)"; empty text lists every flow', () => {
-  const { flowChoices } = load('countWord', 'money', 'duration', 'flowStatLine', 'flowChoices');
-  const flows = [flow('job2', STATS, ['run-1', 'run-2']), flow('cv-check', STATS, ['run-2', 'run-3'])];
+  const { flowChoices } = load('countWord', 'money', 'flowStatLine', 'flowChoices');
+  const flows = [flow('job2', S(), ['run-1', 'run-2']), flow('cv-check', S(), ['run-2', 'run-3'])];
   assert.deepEqual(flowChoices(flows, '').map((c) => c.label), ['job2', 'cv-check']);
   assert.deepEqual(flowChoices(flows, 'run-2').map((c) => c.label), ['job2 (run-2)', 'cv-check (run-2)']);
   assert.deepEqual(flowChoices(flows, 'v-ch').map((c) => c.label), ['cv-check'], 'a part of a flow name');

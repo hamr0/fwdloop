@@ -1,6 +1,7 @@
 // M4c-fix amendment 1 (b) reopen an expired ask (human only) and (c) a run ended by expiry reads [!], never [✗].
 // $0: the CLI's fake model step. Each test names its item and was run red with that item's src change taken out.
 
+import { waitText } from '../src/timewords.js';
 import assert from 'node:assert/strict';
 import { test, after } from 'node:test';
 import {
@@ -175,7 +176,7 @@ test('amendment 1 (b): POST /api/reopen — gated like the other POSTs, one clic
   // the panel offers it: expired, the signed wait, no resume button
   const tab = getRunAsks({ root: run.root, flow: run.flow, runId: run.runId, catalogue: CAT });
   const ask = tab.asks.find((a) => a.askId === run.askId);
-  assert.deepEqual(ask.reopen, { waitMs: WAIT, late: false, why: 'Nobody answered in time.' });
+  assert.deepEqual(ask.reopen, { waitMs: WAIT, waitText: waitText(WAIT), late: false, why: 'Nobody answered in time.' });
   assert.equal(ask.open, false);
   // gates
   assert.equal((await rq(port, { method: 'POST', url: '/api/reopen', headers: { ...own, origin: 'http://evil.example.com' }, body })).status, 403);

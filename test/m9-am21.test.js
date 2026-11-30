@@ -7,6 +7,9 @@ import { after, test } from 'node:test';
 import { greenWorld } from './m9-trigger-world.mjs';
 import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { killChildrenAfter } from './m4e-world.mjs';
+import { toneOf } from '../src/books.js';
+import { durationText } from '../src/timewords.js';
+import { finishedGlyph } from '../src/panel/data.js';
 
 killChildrenAfter();
 const CLOSERS = [];
@@ -14,11 +17,11 @@ after(async () => { for (const c of CLOSERS) await c(); });
 
 const ENDED = { reason: 'ended', next: 'again' };
 const CASES = {
-  finishedTimed: { glyph: '[✓]', spend: '$0.0047', wallMs: 116000, summary: { ended: ENDED } },
-  finishedNoTime: { glyph: '[✗]', spend: '$0.0047', wallMs: null, wallMsWhy: 'time not recorded', summary: { ended: ENDED } },
-  finishedZero: { glyph: '[✓]', spend: '$0.0047', wallMs: 0, summary: { ended: ENDED } },
-  running: { glyph: '[▶]', spend: '$0.0047', wallMs: null, wallMsWhy: 'running now', summary: {} },
-  waiting: { glyph: '[·]', spend: '$0.0047', wallMs: null, wallMsWhy: 'no ending recorded yet (parked or died before it finished)', summary: {} },
+  finishedTimed: { glyph: '[✓]', tone: toneOf('glyph', '[✓]'), finished: finishedGlyph('[✓]'), spend: '$0.0047', wallMs: 116000, durationText: durationText(116000), summary: { ended: ENDED } },
+  finishedNoTime: { glyph: '[✗]', tone: toneOf('glyph', '[✗]'), finished: finishedGlyph('[✗]'), spend: '$0.0047', wallMs: null, durationText: null, wallMsWhy: 'time not recorded', summary: { ended: ENDED } },
+  finishedZero: { glyph: '[✓]', tone: toneOf('glyph', '[✓]'), finished: finishedGlyph('[✓]'), spend: '$0.0047', wallMs: 0, durationText: durationText(0), summary: { ended: ENDED } },
+  running: { glyph: '[▶]', tone: toneOf('glyph', '[▶]'), finished: finishedGlyph('[▶]'), spend: '$0.0047', wallMs: null, durationText: null, wallMsWhy: 'running now', summary: {} },
+  waiting: { glyph: '[·]', tone: toneOf('glyph', '[·]'), finished: finishedGlyph('[·]'), spend: '$0.0047', wallMs: null, durationText: null, wallMsWhy: 'no ending recorded yet (parked or died before it finished)', summary: {} },
 };
 
 async function world(t) {

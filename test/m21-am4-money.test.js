@@ -43,6 +43,7 @@ import {
   world, killChildrenAfter, until, FAKE_DRAFT, FAKE_STEP,
 } from './m4e-world.mjs';
 import { greenWorld, setTrigger } from './m9-trigger-world.mjs';
+import { capText, durationText } from '../src/timewords.js';
 
 killChildrenAfter();
 
@@ -374,7 +375,7 @@ test('item 4: the page says "cost unknown" on the Needs you / Running now card',
 test('item 4: the Run header says "cost unknown" for a run with no spend', () => {
   const { els, scope, src } = pageCtx([['escapeXml', '  '], ['duration', '  '], ['renderRun', '  ']]);
   const renderRun = new Function('scope', `with (scope) { ${src}\nreturn renderRun; }`)(scope);
-  try { renderRun({ flow: 'f', runId: 'run-1', glyph: '[✗]', capUsd: 5, spend: null, wallMs: 1000 }); } catch { /* the rest of the paint is not under test */ }
+  try { renderRun({ flow: 'f', runId: 'run-1', glyph: '[✗]', tone: 'red', capUsd: 5, capText: capText(5), spend: null, wallMs: 1000, durationText: durationText(1000), finished: true }); } catch { /* the rest of the paint is not under test */ }
   assert.match(els['run-counters'].innerHTML, /^cost unknown of \$5\.00 cap &middot; took /);
 });
 

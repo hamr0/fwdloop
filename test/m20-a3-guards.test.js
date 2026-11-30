@@ -523,7 +523,7 @@ test('am8a item 1 k: only REVISE_PHASES and NOT_GREEN_PHASES (src/panel/author.j
   assert.deepEqual(copies(filesAndPage(), anyOrder('red', 'stopped'), '', [
     { file: 'panel/author.js', snippet: 'const NOT_GREEN_PHASES =', why: 'the one owner' },
     { file: 'panel/data.js', snippet: "'[✗]': endingWord('red') ?? ''", why: 'the run-state glyph table (glyph to ending word): a run ending, not a draft phase' },
-    { file: 'panel/index.html', snippet: 'if(state === "stopped") return "red"', why: 'a run state to a colour class ("red" is the colour), not a draft phase' },
+    { file: 'books.js', snippet: "'[✓]': 'green', '[✗]': 'red', '[▶]': 'amber', '[?]': 'magenta', '[!]': 'expired'", why: 'M21 am9: the one tone table (a run sign to a colour class; "red" and "stopped" are class names there), moved from the page to the server; not a draft phase' },
   ]), []);
 });
 

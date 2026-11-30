@@ -291,9 +291,10 @@ export function stepSignWord(state, stateText = null) {
   if (state === 'noted') return { sign: null, word: stateText || state, tone };
   const sign = STEP_SIGN[state] ?? null;
   if (sign === null) return { sign: null, word: state, tone };
-  return { sign, word: state === 'capped' ? state : (SIGN_WORDS[sign] ?? state), tone };
+  // a capped step's state value IS the table's word for a cap-halt (`deriveStepGroupState`), so it is its own word; every other state reads its sign's word
+  return { sign, word: state === endingWord('cap-halt') ? state : (SIGN_WORDS[sign] ?? state), tone };
 }
-const STEP_SIGN = Object.freeze(/** @type {Record<string, string>} */ ({ done: '[✓]', stopped: '[✗]', waiting: '[·]', 'user-stopped': '[■]', capped: '[■]' }));
+const STEP_SIGN = Object.freeze(/** @type {Record<string, string>} */ ({ done: '[✓]', stopped: '[✗]', waiting: '[·]', 'user-stopped': '[■]', [endingWord('cap-halt') ?? '']: '[■]' }));
 
 /**
  * M21 am9 item 1 (SC7): the draft's sign, word and tone, ONE rule for the card, the Audit header and the Run tab map box: a sign row (`ended` `done`) reads `[✓] passed`, a record without one reads `not signed`; no record: all null

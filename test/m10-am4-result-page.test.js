@@ -19,6 +19,8 @@ import { remember } from '../scripts/panel-fixtures/panel-auth.mjs';
 import { writeFlow } from '../src/flow.js';
 import { loadCatalogue } from '../src/catalogue.js';
 import { sandboxSend } from './send-sandbox.js';
+import { toneOf } from '../src/books.js';
+import { capText, durationText } from '../src/timewords.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.join(HERE, '..');
@@ -87,7 +89,7 @@ const norm = (h) => h.replace(/\s+/g, ' ').replace(/> </g, '><').replace(/ open=
 const M15_TOP_FILE = /<div class="field"><label>Saved<\/label><div class="ro-value" data-testid="result-file-top[^"]*"[^>]*>.*?<\/div><\/div>/;
 const ours = (h) => norm(h).replace(M15_TOP_FILE, '').replace('$0.04 of $1.00 cap<', '$0.04 of $1.00<').replace('/api/runs/flight-revised/run-3/download', '/api/runs/mvfphtwl/download');
 
-const DETAIL = { hasResult: true, word: 'passed', glyph: '[✓]', checkType: 'rubric', flow: 'flight-revised', runId: 'run-3', spend: '$0.04', capUsd: 1, wallMs: 91000 };
+const DETAIL = { hasResult: true, word: 'passed', glyph: '[✓]', tone: toneOf('glyph', '[✓]'), checkType: 'rubric', flow: 'flight-revised', runId: 'run-3', spend: '$0.04', capUsd: 1, capText: capText(1), wallMs: 91000, durationText: durationText(91000) };
 // the label rides the payload (am41 item 3: the page holds no copy of these words); bareloop's page has it in the source, the text drawn is the same
 const RESULT = { ...GOLDEN_JSON, flow: 'flight-revised', runId: 'run-3', notCheckedLabel: "Not checked (the AI's own reading)" };
 delete RESULT.runid;

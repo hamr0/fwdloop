@@ -11,8 +11,8 @@ const human = { ...base, model: null, tokens: null, unjudgedCount: 0 };
 const machine = { ...base, model: 'deepseek-flash', tokens: { inputTokens: 10, outputTokens: 5 }, gap: 'a FINISHED round returned text' };
 
 test('a human redo reads "redo by you: <gap>", no sign; the same red from a model reads failed ✗', () => {
-  assert.deepEqual(auditSignWord('red', 'hitl', 'longer', true), { sign: null, word: 'redo by you: longer', mark: '✗' });
-  assert.deepEqual(auditSignWord('red', 'hitl', 'x', false), { sign: '✗', word: 'failed', mark: '✗' });
+  assert.deepEqual(auditSignWord('red', 'hitl', 'longer', true), { sign: null, word: 'redo by you: longer', mark: '✗', tone: 'amber' });
+  assert.deepEqual(auditSignWord('red', 'hitl', 'x', false), { sign: '✗', word: 'failed', mark: '✗', tone: 'red' });
 });
 
 test('the Audit row fields, the heading and the try mark follow the same fact', () => {
