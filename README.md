@@ -20,7 +20,7 @@
 
 Hire an agent for a job, not a task. You sign the scope, it works inside a hard budget and time, it stops where you chose to review, and code checks the result before anything leaves.
 
-The "fwd" is from FDE, the Forward Deployed Engineer: someone who comes in to automate your job. No one fits that better than the job owner. You automate the repetitive parts of your own job, like checking a file when it gets updated and doing the calculations, and it asks you at the parts you want to review and pauses there.
+The best person to automate a job is the one who does it. No engineer brought in from outside knows which parts are routine and which need your eye. You hand over the repetitive parts, and it stops for you at the parts you want to check.
 
 fwdloop builds that for you. Write the job in plain language, as steps. Under each step, say what counts as success with a `~` rule. Add an `Ask:` line where it should pause for you, and a write at the end. The agent builds the workflow, and a step is green only when code says its output passes.
 
