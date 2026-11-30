@@ -43,7 +43,7 @@ The one difference from a lights-out machine: a person stands at the gate. The r
 
 ## Three kinds of jobs
 
-**Plain**: the job reads the files and pages you give it, works on them, and writes a result. Every fact it states is quoted from a saved copy of its source, and code checks each list item's fields and count. What code can't check is listed as Not checked, for you to judge at the Ask.
+**Plain**: the job reads the files and pages you give it, works on them, and writes a result. Facts it takes from a page are quoted from a saved copy of that page, and code checks each list item's fields and count. What code can't check is listed as Not checked, for you to judge at the Ask.
 > *"Find 3 nonstop flights under $150."* · *"Pick the 3 jobs for this week from my notes."* · *"Total the expenses over $500 in this sheet."*
 
 **MCP**: the same, for a job that works through an MCP server you pick on the card. The job gets all of that server's tools.
@@ -84,7 +84,9 @@ The panel test `test/m11-am20.test.js` forces symbol fonts to prove the ◷ chip
 - **Rails** · [bareagent](https://github.com/hamr0/bareagent) · [bareguard](https://github.com/hamr0/bareguard) · [barebox](https://github.com/hamr0/barebox) · [litectx](https://github.com/hamr0/litectx)
 - **Apps** · **fwdloop** · [bareloop](https://github.com/hamr0/bareloop)
 
-Built from [bareagent](https://github.com/hamr0/bareagent), [barebrowse](https://github.com/hamr0/barebrowse), [bareguard](https://github.com/hamr0/bareguard) and [litectx](https://github.com/hamr0/litectx). → [The whole suite](https://github.com/hamr0) fwdloop carries forward what the suite learned about gating every action and keeping cost and outcome honest, and adds the pauses, the checks and the people.
+fwdloop carries forward what the suite learned about gating every action and keeping cost and outcome honest, and adds the pauses, the checks and the people.
+
+Built from [bareagent](https://github.com/hamr0/bareagent), [barebrowse](https://github.com/hamr0/barebrowse), [bareguard](https://github.com/hamr0/bareguard) and [litectx](https://github.com/hamr0/litectx). → [The whole suite](https://github.com/hamr0)
 
 ## License
 
