@@ -1,7 +1,7 @@
 // M4c-fix amendment 1 (b) reopen an expired ask (human only) and (c) a run ended by expiry reads [!], never [✗].
 // $0: the CLI's fake model step. Each test names its item and was run red with that item's src change taken out.
 
-import { waitText } from '../src/timewords.js';
+import { reopenWaitText as waitText } from '../src/timewords.js';
 import assert from 'node:assert/strict';
 import { test, after } from 'node:test';
 import {

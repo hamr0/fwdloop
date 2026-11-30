@@ -25,7 +25,7 @@ import {
 } from 'node:fs';
 // fwd: sha256Hex from src/sha256.js (M21 item 12)
 import { sha256Hex } from '../sha256.js';
-import { durationText, waitText, plainWaitText, capText } from '../timewords.js';
+import { durationText, reopenWaitText, plainWaitText, capText } from '../timewords.js';
 import {
   COST_UNKNOWN, costText, NO_ROUND_PRICED, NO_PRICED_SPEND, ANSWER_UNREADABLE, OLD_LOCK_SAY, QUESTION_NOT_KEPT, DRAFT_NOT_KEPT, OLD_ASK_WHY, ASK_STEP_UNKNOWN_WHY, joinReds,
   NOT_RECORDED, TIME_NOT_RECORDED, RUN_PROCESS_GONE, RUN_PARKED_UNKNOWN, RUN_UNKNOWN_OLD, RUN_FRESH_NO_PROCESS, RUN_START_NOT_RECORDED, noEndingYetText, MODEL_NOT_YET, MODEL_NEVER_RECORDED,
@@ -2550,7 +2550,7 @@ function reopenOffer(ask, openAskJson, resume, lateAnswerSaved = false) {
   // `late`: an answer was saved but came after the deadline (the page says so, instead of "nobody answered");
   // `why` is that line, the one the Ask tab and the Inbox row both draw.
   return Number.isFinite(openAskJson.waitMs)
-    ? { waitMs: openAskJson.waitMs, waitText: waitText(openAskJson.waitMs), late: lateAnswerSaved, why: lateAnswerSaved ? LATE_ANSWER_WHY : NO_ANSWER_WHY }
+    ? { waitMs: openAskJson.waitMs, waitText: reopenWaitText(openAskJson.waitMs), late: lateAnswerSaved, why: lateAnswerSaved ? LATE_ANSWER_WHY : NO_ANSWER_WHY }
     : null;
 }
 

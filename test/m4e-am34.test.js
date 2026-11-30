@@ -14,7 +14,7 @@ import { getRunJob } from '../src/panel/data.js';
 import { NOT_CHECKED_LABEL, checkedLines } from '../src/checked.js';
 import { SETUP_FILE } from '../src/setup.js';
 import { sandboxSend } from './send-sandbox.js';
-import { plainWaitText, waitText as waitWords, capText } from '../src/timewords.js';
+import { plainWaitText, reopenWaitText as waitWords, capText } from '../src/timewords.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const fixture = (name) => readFileSync(path.join(HERE, 'fixtures', name), 'utf8');

@@ -395,23 +395,20 @@ test('item 4: reopenWaitText (timewords) keeps the Reopen button words; waitText
   assert.equal(askWaitText(45_000), '45s');
 });
 
-test('item 4: signed-diff `sec` is deleted; describeChange reads the same sentences for the round time and the ask wait', () => {
+test('item 4: signed-diff `sec` is deleted; describeChange reads the same sentences for the round time and the ask wait (a signed zero named: 0s, not 0h)', () => {
   assert.doesNotMatch(src('src/signed-diff.js'), /const sec = /);
   const base = fixture('job2-with-sources.signed.txt');
   const decl = fixture('job2.m1.declaration.json');
-  const round = /round budget (\d+[smh])/.exec(base);
-  const seen = [];
-  if (round) {
-    for (const [from, to] of [['1h', '90s'], ['30m', '1h'], ['45s', '2m']]) {
-      const out = describeChange({ oldProse: base.replace(round[0], `round budget ${from}`), newProse: base.replace(round[0], `round budget ${to}`), oldDecl: decl, newDecl: decl });
-      seen.push(out.find((s) => s.startsWith('the round time changed')));
-    }
-    assert.deepEqual(seen, ['the round time changed (from 1h to 90s)', 'the round time changed (from 30m to 1h)', 'the round time changed (from 45s to 2m)']);
-  }
-  const askLine = /Ask (\d+[smh])/.exec(base);
-  assert.ok(askLine, 'the fixture has an ask wait');
-  const out = describeChange({ oldProse: base, newProse: base.replace(askLine[0], 'Ask 45s'), oldDecl: decl, newDecl: decl });
-  assert.ok(out.some((s) => /^the wait of the ask at line \d+ changed \(from \S+ to 45s\)$/.test(s)), out.join(' | '));
+  const withRound = (rb) => base.replace('guardrail: cap $0.25 per run', `guardrail: cap $0.25 per run\nguardrail: round budget ${rb}`);
+  const round = (from, to) => describeChange({ oldProse: withRound(from), newProse: withRound(to), oldDecl: decl, newDecl: decl }).find((x) => x.startsWith('the round time changed'));
+  assert.equal(round('1h', '90s'), 'the round time changed (from 1h to 90s)');
+  assert.equal(round('30m', '1h'), 'the round time changed (from 30m to 1h)');
+  assert.equal(round('45s', '2m'), 'the round time changed (from 45s to 2m)');
+  assert.equal(round('0s', '1h'), 'the round time changed (from 0s to 1h)');
+  const withAsk = (w) => base.replace('4. ask: check it with me,', `4. ask ${w}: check it with me,`);
+  const ask = (from, to) => describeChange({ oldProse: withAsk(from), newProse: withAsk(to), oldDecl: decl, newDecl: decl }).find((x) => x.startsWith('the wait of the ask'));
+  assert.equal(ask('30m', '45s'), 'the wait of the ask at line 4 changed (from 30m to 45s)');
+  assert.equal(ask('2h', '90m'), 'the wait of the ask at line 4 changed (from 2h to 90m)');
 });
 
 // ---------------------------------------------------------------------------

@@ -17,7 +17,7 @@ import { sandboxSend } from './send-sandbox.js';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
 import { PAGE_WORDS_PRELUDE } from './page-words.mjs';
 import { askRefusalText, refusedSay } from '../src/refusalwords.js';
-import { plainWaitText, waitText as waitWords, capText } from '../src/timewords.js';
+import { plainWaitText, reopenWaitText as waitWords, capText } from '../src/timewords.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.join(HERE, '..');

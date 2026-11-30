@@ -1,5 +1,5 @@
 // M21 am9 item 4 / am9a item 2: the ONE owner of the time and cap strings a person reads (`12.3s`, `6m23s`, `30 min`, `2 h`, `1h 30m`, `$5.00`). The server hands them as
-// `durationText`, `waitText`, `capText`; the page keeps its own `duration()` only for the three surfaces that count in place every 2 s (Inbox `time left`, Ask tab `time left`, `time so far`).
+// `durationText`, `reopenWaitText`, `capText`; the page keeps its own `duration()` only for the three surfaces that count in place every 2 s (Inbox `time left`, Ask tab `time left`, `time so far`).
 // What this throws away: a value that is not a number reads `unknown` (never 0); a cap that is not a number reads `unknown`.
 
 /** @param {unknown} ms @returns {string} `12.3s`, `6m23s`; `unknown` for no number or a negative one */
@@ -14,7 +14,7 @@ export function durationText(ms) {
 }
 
 /** a signed wait in words on the Reopen button: `30 min`, `2 h`; anything not a whole minute reads as `durationText` @param {unknown} ms @returns {string} */
-export function waitText(ms) {
+export function reopenWaitText(ms) {
   if (typeof ms !== 'number' || !(ms > 0)) return 'unknown';
   const m = ms / 60000;
   if (m >= 60 && m % 60 === 0) return `${m / 60} h`;
