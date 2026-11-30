@@ -16,7 +16,11 @@ import path from 'node:path';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { loadCatalogue } from '../src/catalogue.js';
 import { writeFlow } from '../src/flow.js';
-import { runFlow, freezeInputs } from '../src/runner.js';
+import {
+  runFlow, freezeInputs, resumeRun, continueRun, makeParkingAskStep,
+} from '../src/runner.js';
+import { answerAsk } from '../src/ask.js';
+import { valuesHash, writeRunValues } from '../src/runvalues.js';
 import { freezeAndRecord } from './freeze-fixture.mjs';
 import { makeDocx } from './fixtures/docx-make.mjs';
 import { readRunSource } from '../src/cited-source.js';
@@ -477,4 +481,117 @@ rtest('item 5: the run\'s own frames: a model that gave no answer, an unpriced t
   exactly(down.result.red, `Step "${down.goal}", try 1: The model's provider failed: socket hang up.`);
   const twice = await runStep3('ms-down2', () => ({ ok: false, transport: true, costUsd: null }));
   exactly(twice.result.red, `Step "${twice.goal}", try 1: the model's provider failed twice in a row.`);
+});
+
+// ---------------------------------------------------------------------------
+// items 3 and 6: a run's saved records, resume and continue (real parked and cap-halted runs, edited the way a bad disk would)
+// ---------------------------------------------------------------------------
+const like = (actual, re) => { if (!(typeof actual === 'string' && re.test(actual))) MISS.push(`\n  want (matching): ${re}\n  got:             ${actual}`); };
+const lacks = (actual, word) => { if (typeof actual === 'string' && actual.includes(word)) MISS.push(`\n  still says "${word}": ${actual}`); };
+/** A run parked at its Ask (real runFlow, fake model step), with an accepted answer when `accept`. */
+async function parkedRun(tag, accept = false) {
+  const w = mkRun(tag);
+  const model = stepFn();
+  const r = await runFlow({ ...runArgs(w, model, { askStep: makeParkingAskStep() }), sources: w.sources });
+  assert.equal(r.outcome, 'paused', r.red);
+  if (accept) assert.equal(answerAsk({ runDir: r.runDir, askId: r.askId, decision: 'accept' }).ok, true);
+  return {
+    w, model, runDir: r.runDir, askId: r.askId,
+  };
+}
+const editState = (run, fn) => { const f = path.join(run.runDir, 'state.json'); writeFileSync(f, JSON.stringify(fn(JSON.parse(readFileSync(f, 'utf8'))))); };
+const resumeOf = (run) => resumeRun(runArgs(run.w, run.model));
+function signCap(w, version, capUsd) {
+  const values = { capUsd, destination: w.dest, askWaits: { 4: '30m' } };
+  const sig = JSON.parse(readFileSync(path.join(w.flowDir, 'signature.json'), 'utf8')).flow;
+  const hash = valuesHash({
+    flow: 'job2', flowSignatureHash: sig, runId: 'run-1', version, values,
+  });
+  const r = writeRunValues(w.runDir, {
+    version, runId: 'run-1', flow: 'job2', flowSignatureHash: sig, values, hash, signedBy: 'hamr', at: '2026-10-06T00:00:00Z',
+  });
+  assert.equal(r.ok, true, JSON.stringify(r));
+}
+/** A run stopped at its cap (halt record kept), the cap raised by a signed value, ready to continue. */
+async function haltedRun(tag) {
+  const w = mkRun(tag, '0.0105');
+  const model = stepFn();
+  const r1 = await runFlow({ ...runArgs(w, model, { askStep: makeParkingAskStep() }), sources: w.sources });
+  assert.equal(r1.outcome, 'cap-halt', r1.red);
+  signCap(w, 1, 0.25);
+  return { w, model, runDir: w.runDir };
+}
+const continueOf = (run) => continueRun(runArgs(run.w, run.model));
+const editHalt = (run, fn) => { const f = path.join(run.runDir, 'halt.json'); writeFileSync(f, JSON.stringify(fn(JSON.parse(readFileSync(f, 'utf8'))))); };
+const artifactFile = (run, i) => path.join(run.runDir, 'artifacts', `${JSON.parse(readFileSync(path.join(run.w.flowDir, 'declaration.json'), 'utf8')).steps[i].emits}.json`);
+
+rtest('item 3: a resume whose saved spend or deadline is impossible says what is wrong in plain words', async () => {
+  const a = await parkedRun('rc2', true);
+  editState(a, (s) => ({ ...s, spent: -0.5 }));
+  exactly((await resumeOf(a)).red, 'resume: This run\'s saved spend is below zero (-0.5), so it cannot be resumed.');
+  const b = await parkedRun('rc3', true);
+  editState(b, (s) => ({ ...s, expiresAt: 'sometime' }));
+  exactly((await resumeOf(b)).red, 'resume: This run\'s saved ask deadline ("sometime") is not a date, so it cannot be resumed.');
+});
+
+rtest('item 3: a continue with a bad stop record says so in plain words, and the file facts leave to `detail`', async () => {
+  const none = await haltedRun('rc4a');
+  unlinkSync(path.join(none.runDir, 'halt.json'));
+  exactly((await continueOf(none)).red, 'continue: This run did not stop at its cap or by Stop (no stop record was kept), so there is nothing to resume. Start a new run instead.');
+  const torn = await haltedRun('rc4b');
+  writeFileSync(path.join(torn.runDir, 'halt.json'), '{not json');
+  const t = await continueOf(torn);
+  exactly(t.red, 'continue: This run\'s saved state cannot be read.');
+  like(t.detail, /not valid JSON/);
+  const nostep = await haltedRun('rc4c');
+  editHalt(nostep, (h) => ({ ...h, stepIndex: 'x' }));
+  exactly((await continueOf(nostep)).red, 'continue: This run\'s saved stop record names no step number, so it cannot be continued.');
+  const past = await haltedRun('rc4d');
+  editHalt(past, (h) => ({ ...h, stepIndex: 99 }));
+  exactly((await continueOf(past)).red, 'continue: This run\'s saved stop record names step 99, but the job has only 5 steps.');
+});
+
+rtest('item 6: a continue under another job, or whose job copy changed, names the jobs (the two root paths go to `detail`)', async () => {
+  const other = await haltedRun('rs3');
+  editHalt(other, (h) => ({ ...h, flow: { ...h.flow, name: 'elsewhere' } }));
+  const r = await continueOf(other);
+  exactly(r.red, 'continue: This run was stopped under the job "elsewhere", not under "job2".');
+  like(String(r.detail), /\/job2/);
+  const changed = await haltedRun('rs4');
+  editHalt(changed, (h) => ({ ...h, signatureHash: 'not-the-signature' }));
+  exactly((await continueOf(changed)).red, 'continue: The job saved with this run is not the job it was stopped under.');
+});
+
+rtest('item 3: a saved result that is missing or cannot be read says which result and what to do (resume and continue)', async () => {
+  const a = await parkedRun('rc7a', true);
+  unlinkSync(artifactFile(a, 0));
+  exactly((await resumeOf(a)).red, 'resume: The saved result "resume-text" of this run is missing, so it cannot be resumed.');
+  const b = await parkedRun('rc7b', true);
+  writeFileSync(artifactFile(b, 0), '{not json');
+  const rb = (await resumeOf(b)).red;
+  like(rb, /^resume: The saved result "resume-text" of this run cannot be read \(.*\), so it cannot be resumed\.$/);
+  lacks(rb, 'refusing rather than');
+  lacks(rb, 'artifact "');
+  const c = await haltedRun('rc7c');
+  unlinkSync(artifactFile(c, 0));
+  exactly((await continueOf(c)).red, 'continue: The saved result "resume-text" of this run is missing, so it cannot be continued.');
+  const d = await haltedRun('rc7d');
+  writeFileSync(artifactFile(d, 0), '{not json');
+  like((await continueOf(d)).red, /^continue: The saved result "resume-text" of this run cannot be read \(.*\), so it cannot be continued\.$/);
+});
+
+rtest('item 6: a rerun answer with no reason, and a new run that already exists, read plain sentences', async () => {
+  const a = await parkedRun('rn2');
+  writeFileSync(path.join(a.runDir, 'answer.json'), JSON.stringify({
+    askId: a.askId, decision: 'rerun', reason: '   ', answeredAt: new Date().toISOString(),
+  }));
+  const r = await resumeOf(a);
+  exactly(r.red, 'resume: Please write a reason for the rerun.');
+  const b = await parkedRun('rn3');
+  mkdirSync(path.join(b.w.flowDir, 'runs', 'run-1-rerun-1'), { recursive: true });
+  writeFileSync(path.join(b.runDir, 'answer.json'), JSON.stringify({
+    askId: b.askId, decision: 'rerun', reason: 'again please', answeredAt: new Date().toISOString(),
+  }));
+  const r2 = await resumeOf(b);
+  like(r2.red, /^resume: The new run "run-1-rerun-1" for this rerun already exists\.$/);
 });
