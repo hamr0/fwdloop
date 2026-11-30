@@ -18,7 +18,7 @@
 
 **"Automate this job — it has humans in it."**
 
-Hire an agent for the repetitive parts of your job. You sign the scope, it works inside a hard budget and time, it stops where you chose to review, and code checks the result before anything leaves.
+Hire an agent for a job, not a task. You sign the scope, it works inside a hard budget and time, it stops where you chose to review, and code checks the result before anything leaves.
 
 The "fwd" is from FDE, the Forward Deployed Engineer: someone who comes in to automate your job. No one fits that better than the job owner. You automate the repetitive parts of your own job, like checking a file when it gets updated and doing the calculations, and it asks you at the parts you want to review and pauses there.
 
