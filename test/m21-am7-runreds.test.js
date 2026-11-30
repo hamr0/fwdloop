@@ -364,7 +364,7 @@ async function runStep3(tag, answer) {
     told.push(ctx.gap);
     return answer(ctx, n);
   };
-  const result = await runFlow({ ...runArgs(w, modelStep), sources: w.sources });
+  const result = await runFlow({ ...runArgs(w, modelStep, { askStep: makeParkingAskStep() }), sources: w.sources });
   return {
     w, result, goal, told,
   };
@@ -676,7 +676,7 @@ rtest('item 8: a run id or runs folder that points outside, or a folder that can
   const flow3 = path.join(base, 'job3');
   mkdirSync(flow3, { recursive: true });
   writeFileSync(path.join(flow3, 'runs'), 'a file where the runs folder should be');
-  like(claimRunId(flow3).red, /^A name for the new run could not be reserved: .+\.$|^The folder ".+" could not be found: .+\.$/);
+  like(claimRunId(flow3).red, /^A name for the new run could not be reserved( after \d+ tries|: .+)\.$|^The folder ".+" could not be found: .+\.$/);
 });
 
 rtest('item 8: a job that cannot be copied into the run, or does not match its signature, says so without file names', async () => {
@@ -891,7 +891,7 @@ rtest('retry text: the red a try ends with (a close red, a happened red, a model
   // a happened red and a close red: the same sentences the run ends with, told on try 2 (tested above for every kind: produced nothing, empty text, extra keys)
   const happened = await runStep3('retry-happened', (_c, n) => (n === 1 ? { ok: true, costUsd: 0.001, artifact: { text: '', done: true } } : { ok: true, costUsd: 0.001, artifact: { text: GOOD3, done: true } }));
   exactly(happened.told[1], `Step "${happened.goal}" produced empty text.`);
-  assert.equal(happened.result.outcome, 'complete');
+  assert.equal(happened.result.outcome, 'paused');
   const closeRed = await runStep3('retry-close', (_c, n) => (n === 1 ? { ok: true, costUsd: 0.001, artifact: { text: GOOD3, extra: 1, done: true } } : { ok: true, costUsd: 0.001, artifact: { text: GOOD3, done: true } }));
   exactly(closeRed.told[1], 'The answer has key(s) "extra" besides "text"; the check reads "text" only, so put the whole answer in "text".');
 });

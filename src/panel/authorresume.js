@@ -55,7 +55,7 @@ export function createResumeDoor(opts) {
     if (!named.ok) return no(400, { refused: 'flow', refusals: [{ field: 'flow', say: `${named.red}.` }] });
     const runId = typeof b.runId === 'string' ? b.runId : '';
     const rd = resolveRunDir(join(realRoot, flow), runId);
-    if (!rd.ok) return no(400, { refused: 'run-id', say: `${rd.red.replace(/^run: /, '')}.` });
+    if (!rd.ok) return no(400, { refused: 'run-id', say: rd.red });
     const cat = loadCatalogue();
     if (!cat.ok) return no(500, { refused: 'catalogue', say: 'The catalogue could not be loaded. Nothing was signed.' });
     // am12: the run's own saved copy. A run with none (before M6, or not there yet) reads the flow here only for the refusal words or the 404 below; its controls say canResume false

@@ -419,7 +419,7 @@ export function capFloorOf(hasRoundStep, home, pick) {
 export function destinationRefusal(dest, root) {
   if (CONTROL_RE.test(dest)) return 'The destination folder has a character that cannot be in a path.';
   const d = checkSendDestination(`file:${dest}`, { root });
-  return d.ok ? null : `${d.red.replace(/^destination: /, '')}.`;
+  return d.ok ? null : d.red;
 }
 
 /**

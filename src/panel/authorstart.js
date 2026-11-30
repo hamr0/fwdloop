@@ -66,9 +66,9 @@ export function createStarter(opts) {
   /** Is this run id one the CLI would take? Its own check, and no run dir (or file) of that name yet. @param {string} flow @param {unknown} runId */
   function checkRun(flow, runId) {
     const c = checkRunId(runId);
-    if (!c.ok) return { ok: false, say: `${c.red.replace(/^run: /, '')}.` };
+    if (!c.ok) return { ok: false, say: c.red };
     const r = resolveRunDir(join(realpathSync(root), flow), runId);
-    if (!r.ok) return { ok: false, say: `${r.red.replace(/^run: /, '')}.` };
+    if (!r.ok) return { ok: false, say: r.red };
     if (existsSync(r.runDir)) return { ok: false, say: `There is already a run "${runId}" of this flow. Use a new run id.` };
     return { ok: true, runDir: r.runDir };
   }
@@ -154,7 +154,7 @@ export function createStarter(opts) {
       const flowDir = join(realpathSync(root), flow);
       if (runId === '') {
         const r = freeRunId(flowDir); // the decider claimRunId uses: a stray file under a run name is skipped, not refused
-        if (!r.ok) return { status: 400, body: { ok: false, refused: 'run-id', say: `${r.red.replace(/^run: /, '')}.` } };
+        if (!r.ok) return { status: 400, body: { ok: false, refused: 'run-id', say: r.red } };
       } else {
         const run = checkRun(flow, runId);
         if (!run.ok) return { status: 400, body: { ok: false, refused: 'run-id', say: run.say } };
@@ -193,7 +193,7 @@ export function createStarter(opts) {
       let claimedDir = null;
       if (runId === '') {
         const c = claimRunId(join(realpathSync(root), flow));
-        if (!c.ok) return { status: 400, body: { ok: false, refused: 'run-id', say: `${c.red.replace(/^run: /, '')}.` } };
+        if (!c.ok) return { status: 400, body: { ok: false, refused: 'run-id', say: c.red } };
         ({ runId } = c);
         claimedDir = c.runDir;
       } else if (planRun) {

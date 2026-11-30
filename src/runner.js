@@ -41,7 +41,8 @@ import {
   runIdUsedText, toolNotSetUpText, inputUnreadableText, inputNotTableText, resultNotJsonText, inputMissingText, inputsChangedText, stepRedText,
   stepProviderFailedText, stepRanOutText, stepSameAgainText, stepRoundUnpricedText, stepNotDoneText, stepSaysNotDoneText, stepProducedText, stepCheckCouldNotJudgeText,
   spendBelowZeroText, deadlineBadText, STATE_UNREADABLE, NOTHING_TO_RESUME, STOP_RECORD_NO_STEP, stopRecordPastText, savedResultText, askResultText, stoppedUnderOtherJobText,
-  STOP_JOB_CHANGED, MODEL_NO_ANSWER, rerunExistsText, noDestinationSignedText, noStepToWriteText, writeResultText, resultSavedTwiceText,
+  STOP_JOB_CHANGED, MODEL_NO_ANSWER, destinationNotFileText, destinationNoFullPathText, destinationLinkOutsideText, destinationNotFolderText, destinationFlowRootText, destinationKeptText,
+  destinationNotWritableText, rerunExistsText, noDestinationSignedText, noStepToWriteText, writeResultText, resultSavedTwiceText,
 } from './refusalwords.js';
 import {
   accessSync, closeSync, constants as fsConstants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync,
@@ -555,14 +556,14 @@ function realOrResolved(p) {
  *  @returns {{ok:true, dir:string} | {ok:false, red:string}} */
 export function checkSendDestination(target, ctx = {}) {
   const match = /^file:(.+)$/.exec(target ?? '');
-  if (!match) return { ok: false, red: `destination: send target "${target}" is not a "file:<path>" target` };
+  if (!match) return { ok: false, red: destinationNotFileText(String(target)) };
   const absolute = isAbsolute(match[1]);
   const dir = absolute ? match[1] : join(REPO_ROOT, match[1]);
   if (!absolute) {
     const resolvedDir = resolve(dir);
     const resolvedRoot = resolve(REPO_ROOT);
     if (!isInside(resolvedDir, resolvedRoot)) {
-      return { ok: false, red: `destination: send target "${target}" resolves outside the repo (${dir})` };
+      return { ok: false, red: destinationNoFullPathText(target, dir) };
     }
     try {
       const realDir = realpathSync(dir);
@@ -570,7 +571,7 @@ export function checkSendDestination(target, ctx = {}) {
       if (!isInside(realDir, realRoot)) {
         return {
           ok: false,
-          red: `destination: send target "${target}" is a symlink that resolves outside the repo (${realDir})`,
+          red: destinationLinkOutsideText(target, realDir),
         };
       }
     } catch {
@@ -582,7 +583,7 @@ export function checkSendDestination(target, ctx = {}) {
     realDir = realpathSync(dir);
     if (!statSync(realDir).isDirectory()) throw new Error('not a directory');
   } catch {
-    return { ok: false, red: `destination: send target "${target}" is not an existing folder (${dir})` };
+    return { ok: false, red: destinationNotFolderText(target, dir) };
   }
   const refused = [];
   if (ctx.runDir) refused.push([realOrResolved(ctx.runDir), "the run's own folder (its records and inputs)"]);
@@ -590,7 +591,7 @@ export function checkSendDestination(target, ctx = {}) {
   if (ctx.root) {
     const realRoot = realOrResolved(ctx.root);
     if (realDir === realRoot) {
-      return { ok: false, red: `destination: send target "${target}" is the flow root (${realDir}) — refused` };
+      return { ok: false, red: destinationFlowRootText(target, realDir) };
     }
     if (isInside(realDir, realRoot)) {
       const child = realDir.slice(realRoot.length + 1).split(sep)[0];
@@ -603,13 +604,13 @@ export function checkSendDestination(target, ctx = {}) {
   }
   for (const [base, what] of refused) {
     if (isInside(realDir, base)) {
-      return { ok: false, red: `destination: send target "${target}" is ${what} (${realDir}) — refused` };
+      return { ok: false, red: destinationKeptText(target, what, realDir) };
     }
   }
   try {
     accessSync(dir, fsConstants.W_OK);
   } catch (err) {
-    return { ok: false, red: `destination: send target directory "${dir}" is not writable (${err.code})` };
+    return { ok: false, red: destinationNotWritableText(dir, err.code) };
   }
   return { ok: true, dir: absolute ? realDir : dir };
 }

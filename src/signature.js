@@ -8,6 +8,7 @@
 // human-signing step, later) passes signedAt and the file contents.
 
 import { sha256Hex } from './sha256.js';
+import { JOB_TEXT_CHANGED, JOB_PLAN_CHANGED } from './refusalwords.js';
 
 /** @typedef {import('./types.js').CanonicalBytesResult} CanonicalBytesResult */
 /** @typedef {import('./types.js').SignFlowResult} SignFlowResult */
@@ -222,9 +223,7 @@ export function verifyFlow({ proseText, declarationText, signature }) {
     } else {
       const found = sha256Hex(prose.bytes);
       if (found !== files['prose.txt']) {
-        reds.push(
-          `signature: prose.txt does not match its signed hash (signed ${files['prose.txt'].slice(0, 12)}…, found ${found.slice(0, 12)}…)`,
-        );
+        reds.push(JOB_TEXT_CHANGED);
       }
     }
 
@@ -234,9 +233,7 @@ export function verifyFlow({ proseText, declarationText, signature }) {
     } else {
       const found = sha256Hex(declaration.bytes);
       if (found !== files['declaration.json']) {
-        reds.push(
-          `signature: declaration.json does not match its signed hash (signed ${files['declaration.json'].slice(0, 12)}…, found ${found.slice(0, 12)}…)`,
-        );
+        reds.push(JOB_PLAN_CHANGED);
       }
     }
   }

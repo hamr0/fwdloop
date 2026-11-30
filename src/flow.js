@@ -34,6 +34,10 @@ import { describeChange } from './signed-diff.js';
 import { stripTrigger } from './trigger-line.js';
 import { isInside, readFileInside } from './inside.js';
 import { runNumberOf } from './runid.js';
+import {
+  RUN_ID_NOT_TEXT, RUN_ID_EMPTY, runIdLengthText, runIdStartText, runIdCharText, runIdDotsText, runIdOutsideText, folderNotFoundText, runsFolderLinkText, runIdLinkText,
+  runNameTriesText, runNameNotReservedText, jobCopyUnreadText, SIGNATURE_NOT_JSON, jobNotSignedText, JOB_COPY_EXISTS, jobCopyUnwrittenText,
+} from './refusalwords.js';
 
 /** @typedef {import('./types.js').WriteFlowResult} WriteFlowResult */
 /** @typedef {import('./types.js').ReadFlowResult} ReadFlowResult */
@@ -114,13 +118,13 @@ export function checkFlowName(name) {
  */
 export function checkRunId(runId) {
   if (typeof runId !== 'string') {
-    return { ok: false, red: 'run: runId must be a string' };
+    return { ok: false, red: RUN_ID_NOT_TEXT };
   }
   if (runId.length === 0) {
-    return { ok: false, red: 'run: runId must not be empty' };
+    return { ok: false, red: RUN_ID_EMPTY };
   }
   if (runId.length > 128) {
-    return { ok: false, red: `run: runId is ${runId.length} characters, must be 1..128` };
+    return { ok: false, red: runIdLengthText(runId.length) };
   }
   for (let i = 0; i < runId.length; i += 1) {
     const ch = runId[i];
@@ -130,16 +134,16 @@ export function checkRunId(runId) {
     const isDotDashUnderscore = ch === '.' || ch === '-' || ch === '_';
     if (i === 0) {
       if (!isDigit && !isUpper && !isLower) {
-        return { ok: false, red: `run: runId "${runId}" must start with a letter or digit, got "${ch}"` };
+        return { ok: false, red: runIdStartText(runId, ch) };
       }
       continue;
     }
     if (!isDigit && !isUpper && !isLower && !isDotDashUnderscore) {
-      return { ok: false, red: `run: runId "${runId}" character ${i} ("${ch}") is not one of A-Z, a-z, 0-9, ".", "-", "_"` };
+      return { ok: false, red: runIdCharText(runId, i, ch) };
     }
   }
   if (runId.includes('..')) {
-    return { ok: false, red: `run: runId "${runId}" must not contain ".."` };
+    return { ok: false, red: runIdDotsText(runId) };
   }
   return { ok: true };
 }
@@ -177,7 +181,7 @@ export function resolveRunDir(flowDir, runId) {
   const resolvedRunsDir = path.resolve(runsDir);
   const resolvedRunDir = path.resolve(runDir);
   if (!isInside(resolvedRunDir, resolvedRunsDir)) {
-    return { ok: false, red: `run: runId "${runId}" resolves outside the runs directory — refused` };
+    return { ok: false, red: runIdOutsideText(String(runId)) };
   }
 
   if (existsSync(runsDir)) {
@@ -187,10 +191,10 @@ export function resolveRunDir(flowDir, runId) {
       realRunsDir = realpathSync(runsDir);
       realFlowDir = realpathSync(flowDir);
     } catch (err) {
-      return { ok: false, red: `run: could not resolve "${runsDir}" — ${err.message}` };
+      return { ok: false, red: folderNotFoundText(runsDir, err.message) };
     }
     if (!isInside(realRunsDir, realFlowDir)) {
-      return { ok: false, red: `run: "${RUNS_DIR}" is a symlink that resolves outside the flow directory (${realRunsDir}) — refused` };
+      return { ok: false, red: runsFolderLinkText(realRunsDir) };
     }
 
     if (existsSync(runDir)) {
@@ -198,10 +202,10 @@ export function resolveRunDir(flowDir, runId) {
       try {
         realRunDir = realpathSync(runDir);
       } catch (err) {
-        return { ok: false, red: `run: could not resolve "${runDir}" — ${err.message}` };
+        return { ok: false, red: folderNotFoundText(runDir, err.message) };
       }
       if (!isInside(realRunDir, realRunsDir)) {
-        return { ok: false, red: `run: runId "${runId}" is a symlink that resolves outside the runs directory (${realRunDir}) — refused` };
+        return { ok: false, red: runIdLinkText(String(runId), realRunDir) };
       }
     }
   }
@@ -290,7 +294,7 @@ export function freeRunId(flowDir, from = /** @type {number} */ (runNumberOf(nex
     if (!r.ok) return r;
     try { lstatSync(r.runDir); } catch { return { ok: true, runId, runDir: r.runDir, n }; }
   }
-  return { ok: false, red: `run: could not claim a run name after ${CLAIM_TRIES} tries` };
+  return { ok: false, red: runNameTriesText(CLAIM_TRIES) };
 }
 
 /**
@@ -308,11 +312,11 @@ export function claimRunId(flowDir) {
       mkdirSync(f.runDir); // NOT recursive: the exclusive create IS the claim
       return { ok: true, runId: f.runId, runDir: f.runDir };
     } catch (err) {
-      if (/** @type {any} */ (err)?.code !== 'EEXIST') return { ok: false, red: `run: could not claim a run name — ${/** @type {Error} */ (err).message}` };
+      if (/** @type {any} */ (err)?.code !== 'EEXIST') return { ok: false, red: runNameNotReservedText(/** @type {Error} */ (err).message) };
       from = f.n + 1; // taken between the look and the claim
     }
   }
-  return { ok: false, red: `run: could not claim a run name after ${CLAIM_TRIES} tries` };
+  return { ok: false, red: runNameTriesText(CLAIM_TRIES) };
 }
 
 /**
@@ -894,13 +898,13 @@ export function writeRunJobCopy(flowDir, runDir, expectedFlowHash) {
   const texts = {};
   for (const f of FLOW_FILES) {
     const r = readFileInside(flowDir, f);
-    if (!r.ok) return { ok: false, red: `job copy: could not read ${f} (${r.missing ? 'missing' : r.red})` };
+    if (!r.ok) return { ok: false, red: jobCopyUnreadText(r.missing ? 'missing' : r.red) };
     texts[f] = r.text;
   }
   let signature;
-  try { signature = JSON.parse(texts['signature.json']); } catch { return { ok: false, red: 'job copy: signature.json is not valid JSON' }; }
+  try { signature = JSON.parse(texts['signature.json']); } catch { return { ok: false, red: SIGNATURE_NOT_JSON }; }
   const verified = verifyFlow({ proseText: texts['prose.txt'], declarationText: texts['declaration.json'], signature });
-  if (!verified.ok) return { ok: false, red: `job copy: the flow does not match its signature (${verified.reds[0]})` };
+  if (!verified.ok) return { ok: false, red: jobNotSignedText(verified.reds[0]) };
   // M6 F3: the copy must be the job the run verified at its start; a job replaced since is never copied (nothing is written)
   if (typeof expectedFlowHash === 'string' && signature.flow !== expectedFlowHash) return { ok: false, red: 'the job was replaced while this run was starting' };
   const dir = path.join(runDir, RUN_JOB_DIR);
@@ -909,7 +913,7 @@ export function writeRunJobCopy(flowDir, runDir, expectedFlowHash) {
     for (const f of FLOW_FILES) writeFileSync(path.join(dir, f), texts[f], { encoding: 'utf8', flag: 'wx' });
   } catch (err) {
     try { if (err.code !== 'EEXIST') rmSync(dir, { recursive: true, force: true }); } catch { /* best-effort */ }
-    return { ok: false, red: err.code === 'EEXIST' ? 'job copy: this run already has its copy — never overwritten' : `job copy: could not write (${err.code ?? err.message})` };
+    return { ok: false, red: err.code === 'EEXIST' ? JOB_COPY_EXISTS : jobCopyUnwrittenText(err.code ?? err.message) };
   }
   return { ok: true };
 }

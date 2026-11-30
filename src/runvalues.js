@@ -21,6 +21,9 @@ import { join } from 'node:path';
 import { readFileInside, readdirInside } from './inside.js';
 import { TRIGGER_RECORD_FILE } from './trigger-line.js';
 import { DEFAULT_ACTION_WAIT_MS } from './action-stop.js';
+import {
+  VALUES_NOT_MATCHING, valuesExistText, valuesNotSavedText, valuesUnreadableText, VALUES_CHANGED, VALUES_OTHER_JOB, VALUES_DESTINATION_BAD, VALUES_WAITS_BAD,
+} from './refusalwords.js';
 
 const VALUES_FILE_RE = /^signed-values(?:-r(\d+))?\.json$/;
 
@@ -87,12 +90,12 @@ export function writeRunValues(runDir, record) {
   const want = valuesHash({
     flow: record.flow, flowSignatureHash: record.flowSignatureHash, runId: record.version === 0 ? null : record.runId, version: record.version, values: record.values,
   });
-  if (want !== record.hash) return { ok: false, red: 'signed values: the hash does not match the values — nothing written' };
+  if (want !== record.hash) return { ok: false, red: VALUES_NOT_MATCHING };
   const file = join(runDir, valuesFileName(record.version));
   try {
     writeFileSync(file, `${JSON.stringify({ ...record, values: canonValues(record.values) }, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
   } catch (err) {
-    return { ok: false, red: err.code === 'EEXIST' ? `signed values: version ${record.version} of this run already exists — never overwritten` : `signed values: could not write ${valuesFileName(record.version)} (${err.code ?? err.message})` };
+    return { ok: false, red: err.code === 'EEXIST' ? valuesExistText(record.version) : valuesNotSavedText(err.code ?? err.message) };
   }
   return { ok: true, file };
 }
@@ -105,20 +108,20 @@ export function writeRunValues(runDir, record) {
  */
 function readValuesFile(runDir, name, version) {
   const f = readFileInside(runDir, name);
-  if (!f.ok) return { ok: false, red: `signed values: ${name} — ${f.missing ? 'unreadable' : f.red}` };
+  if (!f.ok) return { ok: false, red: valuesUnreadableText(f.missing ? 'unreadable' : f.red) };
   let record;
-  try { record = JSON.parse(f.text); } catch (err) { return { ok: false, red: `signed values: ${name} is not valid JSON — ${err.message}` }; }
+  try { record = JSON.parse(f.text); } catch (err) { return { ok: false, red: valuesUnreadableText(`not valid JSON — ${err.message}`) }; }
   const v = record?.values;
   const shaped = record && typeof record === 'object' && record.version === version && typeof record.flow === 'string' && typeof record.flowSignatureHash === 'string'
     && typeof record.hash === 'string' && v && typeof v === 'object' && Number.isFinite(v.capUsd) && v.capUsd > 0
     && (v.destination === null || (typeof v.destination === 'string' && v.destination !== ''))
     && v.askWaits && typeof v.askWaits === 'object' && Object.values(v.askWaits).every((w) => parseWaitMs(w) !== null)
     && (v.model === undefined || (v.model && typeof v.model.slot === 'string' && v.model.slot !== '' && typeof v.model.model === 'string' && v.model.model !== ''));
-  if (!shaped) return { ok: false, red: `signed values: ${name} does not have the shape of a signed values record` };
+  if (!shaped) return { ok: false, red: valuesUnreadableText('not in the form of a signed values record') };
   const want = valuesHash({
     flow: record.flow, flowSignatureHash: record.flowSignatureHash, runId: version === 0 ? null : (record.runId ?? null), version, values: v,
   });
-  if (want !== record.hash) return { ok: false, red: `signed values: ${name} does not match its own hash — it was changed after it was signed` };
+  if (want !== record.hash) return { ok: false, red: VALUES_CHANGED };
   return { ok: true, version, record };
 }
 
@@ -167,13 +170,13 @@ export function applyRunValues(arbiter, flow, flowSignatureHash, picked) {
   if (picked.none) return { ok: true, arbiter, version: null };
   const { record } = picked;
   if (record.flow !== flow || record.flowSignatureHash !== flowSignatureHash) {
-    return { ok: false, red: `signed values: ${valuesFileName(picked.version)} was signed for another flow or another signature of this flow — refusing` };
+    return { ok: false, red: VALUES_OTHER_JOB };
   }
   const own = flowValues(arbiter);
   const v = record.values;
-  if ((v.destination === null) !== (own.destination === null)) return { ok: false, red: 'signed values: the destination does not fit this flow (it has no single send folder to change) — refusing' };
+  if ((v.destination === null) !== (own.destination === null)) return { ok: false, red: VALUES_DESTINATION_BAD };
   const lines = Object.keys(own.askWaits).sort().join(',');
-  if (Object.keys(v.askWaits).sort().join(',') !== lines) return { ok: false, red: 'signed values: the ask waits do not name this flow\'s asks — refusing' };
+  if (Object.keys(v.askWaits).sort().join(',') !== lines) return { ok: false, red: VALUES_WAITS_BAD };
   return {
     ok: true,
     version: picked.version,
