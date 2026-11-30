@@ -4,8 +4,10 @@
 import {
   appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync,
 } from 'node:fs';
-import { dirname } from 'node:path';
+import { basename, dirname } from 'node:path';
 import { ledgerRowWrittenText } from './refusalwords.js';
+import { isRec } from './isrec.js';
+import { readFileInside } from './inside.js';
 
 /** The ledger's text, '' when there is no file yet. @param {string} file */
 export function ledgerText(file) {
@@ -30,19 +32,20 @@ export function appendRow(file, row, options) {
   appendFileSync(file, `${endsTorn(file) ? '\n' : ''}${JSON.stringify(row)}\n`, options);
 }
 
-/** M20 am3 item 12: the ONE tolerant JSONL parse: every line of the text that parses, in order; a blank, torn or unparseable line is skipped. @param {string} text @returns {any[]} */
+/** M20 am3 item 12 / M21 am11 item 9: the ONE tolerant JSONL parse: every line of the text that parses to an object, in order; a blank, torn or unparseable line, and a line that is `null`, a number, a string or an array, is skipped. @param {string} text @returns {any[]} */
 export function parseJsonl(text) {
-  return text.split('\n').filter(Boolean).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
+  return text.split('\n').filter(Boolean).flatMap((l) => { try { const r = JSON.parse(l); return isRec(r) ? [r] : []; } catch { return []; } });
 }
 
 /**
  * The ONE reader of a trigger ledger (the files ledger and the schedule ledger): every row on disk that parses, oldest first; a missing file is no rows;
  * a line a crash tore mid-append is skipped (it counts as not written; `appendTriggerLedger` starts each append on a fresh line, so it never glues onto the next row).
- * @param {string} file @param {string} [sig] M9 am20: only the rows of that schedule signing (the one schedule ledger carries every signing's rows); absent = every row
+ * @param {string} ledger @param {string} [sig] M9 am20: only the rows of that schedule signing (the one schedule ledger carries every signing's rows); absent = every row
  * @returns {any[]}
  */
-export function readTriggerLedger(file, sig) {
-  const rows = parseJsonl(ledgerText(file));
+export function readTriggerLedger(ledger, sig) {
+  const read = readFileInside(dirname(ledger), basename(ledger), 'named');
+  const rows = read.ok ? parseJsonl(read.text) : [];
   return sig === undefined ? rows : rows.filter((r) => r.sig === sig);
 }
 

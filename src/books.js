@@ -23,7 +23,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { readFileInside, readdirInside } from './inside.js';
-import { appendRow } from './jsonl-append.js';
+import { appendRow, parseJsonl } from './jsonl-append.js';
 import { TRIGGER_RECORD_FILE } from './trigger-line.js';
 import { NOT_RECORDED } from './refusalwords.js';
 
@@ -112,14 +112,7 @@ export function processStarted(runDir) {
  */
 export function readLines(baseDir, relPath) {
   const result = readFileInside(baseDir, relPath, 'named');
-  if (!result.ok) return [];
-  const rows = [];
-  for (const line of result.text.split('\n')) {
-    const trimmed = line.trim();
-    if (trimmed.length === 0) continue;
-    try { rows.push(JSON.parse(trimmed)); } catch { /* malformed line: skip, never crash the read */ }
-  }
-  return rows;
+  return result.ok ? parseJsonl(result.text) : [];
 }
 
 /**

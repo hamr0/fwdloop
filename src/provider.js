@@ -19,7 +19,7 @@ import {
 } from 'node:fs';
 import { dirname, basename } from 'node:path';
 import { readFileInside } from './inside.js';
-import { appendRow } from './jsonl-append.js';
+import { appendRow, parseJsonl } from './jsonl-append.js';
 import { readConfig, configDoorHome, cleanBaseUrl } from './config.js';
 import { isKeyName } from './keysfile.js';
 import { keyProviderUnknownText, keyNotSetText, keyNewlineText, keySpacesText } from './refusalwords.js';
@@ -332,14 +332,7 @@ export function spendRowCost(row) {
  */
 export function readSpendRows(path) {
   const result = readFileInside(dirname(path), basename(path), 'named');
-  if (!result.ok) return [];
-  const rows = [];
-  for (const line of result.text.split('\n')) {
-    const trimmed = line.trim();
-    if (trimmed.length === 0) continue;
-    try { rows.push(JSON.parse(trimmed)); } catch { /* malformed line: skip, never crash the read */ }
-  }
-  return rows;
+  return result.ok ? parseJsonl(result.text) : [];
 }
 
 /**

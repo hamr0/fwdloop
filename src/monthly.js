@@ -32,7 +32,7 @@ import { randomUUID } from 'node:crypto';
 import { readConfig, configHome, ConfigError } from './config.js';
 import { isFwdloopAlive, procStartOf } from './liveness.js';
 import { spendRowCost } from './provider.js';
-import { appendRow as appendLine } from './jsonl-append.js';
+import { appendRow as appendLine, parseJsonl } from './jsonl-append.js';
 import { readDirSpendRows } from './draftspend.js';
 import { realpathOfNew } from './inside.js';
 
@@ -55,12 +55,7 @@ function appendRow(home, row) {
 export function readRuns(home) {
   let text;
   try { text = readFileSync(runsPath(home), 'utf8'); } catch { return []; }
-  const rows = [];
-  for (const line of text.split('\n')) {
-    if (line === '') continue; // a blank or torn line is skipped by the parse below
-    try { const r = JSON.parse(line); if (r && typeof r === 'object') rows.push(r); } catch { /* skip */ }
-  }
-  return rows;
+  return parseJsonl(text);
 }
 
 const tokensOf = (t) => (t && typeof t === 'object'
