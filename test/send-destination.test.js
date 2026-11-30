@@ -65,7 +65,7 @@ test('(b) a relative target keeps today\'s meaning: inside the install folder, f
   assert.ok(ok.dir.endsWith('/poc/m0/out'));
   const escaped = checkSendDestination('file:../outside');
   assert.equal(escaped.ok, false);
-  assert.match(escaped.red, /resolves outside the repo/);
+  assert.match(escaped.red, /^The destination "file:\.\.\/outside" has no full path, so it must stay inside the fwdloop folder, and it does not \(/);
 });
 
 test('(c) the run folder, its inputs/, a flow folder and the config folder are refused at sign and at send', async () => {
@@ -146,8 +146,8 @@ test('(h) inside a flow folder, the flow root itself, and .drafts are refused by
   const cases = [
     [join(root, 'flowB', 'sub'), /is a flow folder/],
     [root, /is the flow root/],
-    [join(root, '.drafts', 'x'), /refused/],
-    [join(root, '.drafts'), /refused/],
+    [join(root, '.drafts', 'x'), /is the panel drafts folder .*, which fwdloop keeps for its own files\./],
+    [join(root, '.drafts'), /is the panel drafts folder .*, which fwdloop keeps for its own files\./],
   ];
   for (const [folder, why] of cases) {
     const d = checkSendDestination(`file:${folder}`, { root });

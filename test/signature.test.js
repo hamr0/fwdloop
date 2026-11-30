@@ -149,8 +149,8 @@ describe('one-byte edit (negative iii)', () => {
     const editedProse = `X${proseText.slice(1)}`;
     const result = verifyFlow({ proseText: editedProse, declarationText, signature });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => r.includes('prose.txt')));
-    assert.ok(!result.reds.some((r) => r.includes('declaration.json')));
+    assert.ok(result.reds.some((r) => r === 'The job text does not match what was signed.'));
+    assert.ok(!result.reds.some((r) => r === 'The job\'s plan does not match what was signed.'));
   });
 
   test('one changed value in declaration.json reds naming declaration.json only', () => {
@@ -160,8 +160,8 @@ describe('one-byte edit (negative iii)', () => {
     const editedDeclaration = JSON.stringify(parsed);
     const result = verifyFlow({ proseText, declarationText: editedDeclaration, signature });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => r.includes('declaration.json')));
-    assert.ok(!result.reds.some((r) => r.includes('prose.txt does not match')));
+    assert.ok(result.reds.some((r) => r === 'The job\'s plan does not match what was signed.'));
+    assert.ok(!result.reds.some((r) => r === 'The job text does not match what was signed.'));
   });
 
   test('CRLF prose verifies green against an LF-signed signature', () => {
@@ -188,7 +188,7 @@ describe('one-byte edit (negative iii)', () => {
     parsed.steps = [...parsed.steps].reverse();
     const result = verifyFlow({ proseText, declarationText: JSON.stringify(parsed), signature });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => r.includes('declaration.json')));
+    assert.ok(result.reds.some((r) => r === 'The job\'s plan does not match what was signed.'));
   });
 
   test('a trailing space added to a prose line is red (we do not trim)', () => {
@@ -197,7 +197,7 @@ describe('one-byte edit (negative iii)', () => {
     lines[0] = `${lines[0]} `;
     const result = verifyFlow({ proseText: lines.join('\n'), declarationText, signature });
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => r.includes('prose.txt')));
+    assert.ok(result.reds.some((r) => r === 'The job text does not match what was signed.'));
   });
 });
 
@@ -346,9 +346,9 @@ function mutate(field, value) {
  *  the two `files.*` fields (a content-hash-mismatch red says "prose.txt",
  *  not "files.prose.txt" — see the literal message format above). */
 function needleFor(field) {
-  if (field === 'files.prose.txt') return 'prose.txt';
-  if (field === 'files.declaration.json') return 'declaration.json';
-  return `field "${field}"`;
+  if (field === 'files.prose.txt') return ['prose.txt', 'The job text does not match what was signed.'];
+  if (field === 'files.declaration.json') return ['declaration.json', 'The job\'s plan does not match what was signed.'];
+  return [`field "${field}"`];
 }
 
 const covered = new Set();
@@ -361,8 +361,8 @@ function mutationCase(field, name, value) {
     assert.equal(result.ok, false, `expected a red for ${field}/${name}, got green`);
     const needle = needleFor(field);
     assert.ok(
-      result.reds.some((r) => r.includes(needle)),
-      `expected a red naming "${needle}", got:\n${result.reds.join('\n')}`,
+      result.reds.some((r) => needle.some((n) => r.includes(n))),
+      `expected a red naming "${needle.join('" or "')}", got:\n${result.reds.join('\n')}`,
     );
   });
 }
