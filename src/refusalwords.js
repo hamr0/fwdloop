@@ -624,3 +624,18 @@ export const JOB_NO_CAP = 'The job has no cap: add a line "cap $<amount> per run
 /** @param {string} role @param {string} roles */
 export const triggerInputUnknownText = (role, roles) => `The trigger names the input "${role}", which is not one of the job's inputs (${roles}).`;
 export const TRIGGER_FORMS = 'is not one of the trigger forms: "daily HH:MM", "weekdays HH:MM", "weekly <day> HH:MM", "file-updated <role> = file:<path>", "new-file <role> = file:<path>"';
+
+// item 5: the card and its doors (src/panel/author*.js, src/planrebuild.js, src/learnstore.js)
+export const DRAFT_RED_SAY = 'The plan the AI drafted did not pass the checks. Nothing was signed and nothing was sent. Fix the job and draft again; this draft is kept on disk and is never reused.';
+export const SHOWN_PLAN_CHANGED = `The plan on disk is not the one you were shown. ${TAIL.signed} Reload and read the plan again.`;
+export const SHOWN_CARD_CHANGED = `What you were shown is not what is on the card now. ${TAIL.signed} Look again, then sign.`;
+export const SHOWN_DISK_CHANGED = `What you were shown is not what is on disk now. ${TAIL.signed} Look again, then sign.`;
+export const TOOLS_UNREADABLE = 'The list of tools could not be read.';
+/** The heading the person typed in the job text, quoted back as they wrote it. @param {string} heading */
+export const jobHasHeadingText = (heading) => `The job contains the heading "${heading}". The cap, the destination and the inputs go in their own boxes, not in the job text.`;
+/** @param {string} file */
+export const ledgerNotV1Text = (file) => `The learnings file ${file} is not a version 1 learnings ledger. Fix or remove it.`;
+/** @param {string} file @param {string} message */
+export const ledgerNotJsonText = (file, message) => `The learnings file ${file} is not readable JSON (${message}). Fix or remove it.`;
+/** @param {string} tail */
+export const valuesNotSavedSay = (tail) => `The values you signed could not be saved. ${tail}`;

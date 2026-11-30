@@ -19,7 +19,9 @@ import { flowTypeOf } from '../declaration.js';
 import { endRow, readHistory, isGoodEnding } from '../books.js';
 import { canFlowRun, willNotRunSay } from '../canrun.js';
 import { loadCatalogue } from '../catalogue.js';
-import { toolsListUnreadableText } from '../refusalwords.js';
+import {
+  toolsListUnreadableText, TAIL, TOOLS_UNREADABLE, SHOWN_CARD_CHANGED,
+} from '../refusalwords.js';
 import { ConfigError, readConfig } from '../config.js';
 import {
   changeSentence, checkFlowName, listFlowNames, listRunIds, nextRunId, planForReuse, readFlow, resolveRunDir, suggestFlowName,
@@ -198,7 +200,7 @@ export function createFlowsDoor(opts) {
       const rr = resolveRunDir(join(realRoot, flow), planOf);
       if (!rr.ok) return reply(400, { refused: 'plan', say: `"${planOf}" is not a run name. Nothing was started.` });
       const cat = loadCatalogue();
-      if (!cat.ok) return reply(500, { refused: 'catalogue', say: 'The catalogue could not be read. Nothing was started.' });
+      if (!cat.ok) return reply(500, { refused: 'catalogue', say: `${TOOLS_UNREADABLE} ${TAIL.started}` });
       const pf = planForReuse({ root: realRoot, name: flow, runDir: rr.runDir, catalogue: cat.primitives });
       if (!pf.ok) return reply(409, { refused: 'plan', say: scrub(pf.red, keys) });
       if (!pf.same) { planRead = pf.read; planFrom = planOf; }
@@ -467,7 +469,7 @@ export function createFlowsDoor(opts) {
           return { status: 409, body: { ok: false, refused: 'needs-sign', say: 'This run changes the destination, the cap or an ask wait, so it has to be signed: use Sign & run (two clicks). Nothing was started.' } };
         }
         if (body.hash !== s.hash) {
-          return { status: 409, body: { ok: false, refused: 'stale-hash', say: 'What you were shown is not what is on the card now (its hash differs). Nothing was signed. Look again, then sign.' } };
+          return { status: 409, body: { ok: false, refused: 'stale-hash', say: SHOWN_CARD_CHANGED } };
         }
         values = {
           flow: s.flow, flowSignatureHash: s.read.signature.flow, version: 0, values: s.values, hash: s.hash, signedBy: userInfo().username, at: new Date().toISOString(),

@@ -15,7 +15,9 @@
 //   schedule-ledger.jsonl                ONE queue file for the life of the job: clock and file rows, each with `sig` = the signing that wrote it
 //   triggers.jsonl                       append-only history of every fire outcome (rows of this signing carry its `sig`)
 // An old trigger LINE inside a job's prose (signed before am20) is never read by this door: nothing fires, nothing arms.
-import { monthlyUnreadableText, toolsListUnreadableText } from '../refusalwords.js';
+import {
+  monthlyUnreadableText, toolsListUnreadableText, TOOLS_UNREADABLE, SHOWN_CARD_CHANGED,
+} from '../refusalwords.js';
 import { realpathSync } from 'node:fs';
 import { sha256Hex } from '../sha256.js';
 import { userInfo } from 'node:os';
@@ -269,7 +271,7 @@ export function createTriggerDoor(opts) {
       const rr = resolveRunDir(flowDir, planOf);
       if (!rr.ok) return reply(400, { refused: 'plan', say: `"${planOf}" is not a run name. Nothing was changed.` });
       const cat = loadCatalogue();
-      if (!cat.ok) return reply(500, { refused: 'catalogue', say: 'The catalogue could not be read. Nothing was changed.' });
+      if (!cat.ok) return reply(500, { refused: 'catalogue', say: `${TOOLS_UNREADABLE} Nothing was changed.` });
       const pf = planForReuse({ root: realRoot, name: flow, runDir: rr.runDir, catalogue: cat.primitives });
       if (!pf.ok) return reply(409, { refused: 'plan', say: pf.red.replace('Nothing was started.', 'Nothing was changed.') });
       scheduledFrom = planOf;
@@ -389,7 +391,7 @@ export function createTriggerDoor(opts) {
       const s = inspect(body);
       if (!s.ok) return s.reply;
       if (typeof body.hash !== 'string' || body.hash !== s.hash) {
-        return { status: 409, body: { ok: false, refused: 'stale-hash', say: 'What you were shown is not what is on the card now (its hash differs). Nothing was signed. Look again, then sign.' } };
+        return { status: 409, body: { ok: false, refused: 'stale-hash', say: SHOWN_CARD_CHANGED } };
       }
       const cur = readSchedule(s.flowDir);
       if (s.trigger === null) {

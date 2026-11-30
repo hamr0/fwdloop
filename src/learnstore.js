@@ -21,6 +21,7 @@ import { readRunInputs } from './runfile.js';
 import { listFlowNames, listRunIds, readRunJobCopy } from './flow.js';
 import { readFileInside, readdirInside } from './inside.js';
 import { loadCatalogue } from './catalogue.js';
+import { ledgerNotV1Text, ledgerNotJsonText } from './refusalwords.js';
 
 /**
  * M8 item 5a (loose end): the ONE function that turns a source as written into a place. The run-end notes (`learnAtRunEnd`: a path the panel/CLI gave the run) and
@@ -72,11 +73,11 @@ export function readLedger(home) {
   try {
     const d = JSON.parse(readFileSync(file, 'utf8'));
     if (!d || typeof d !== 'object' || d.version !== 1 || !Array.isArray(d.rows) || !Array.isArray(d.pending)) {
-      return { ledger: emptyLedger(), exists: true, problem: `${file} is not a version-1 learnings ledger — fix or remove it` };
+      return { ledger: emptyLedger(), exists: true, problem: ledgerNotV1Text(file) };
     }
     return { ledger: { ...emptyLedger(), ...d }, exists: true, problem: null };
   } catch (/** @type {any} */ e) {
-    return { ledger: emptyLedger(), exists: true, problem: `${file} is not readable JSON (${e?.code ?? 'parse error'}) — fix or remove it` };
+    return { ledger: emptyLedger(), exists: true, problem: ledgerNotJsonText(file, e?.code ?? 'parse error') };
   }
 }
 

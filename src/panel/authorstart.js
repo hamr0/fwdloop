@@ -25,7 +25,7 @@ import {
   existsSync, mkdirSync, realpathSync, rmdirSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { TAIL } from '../refusalwords.js';
+import { TAIL, valuesNotSavedSay } from '../refusalwords.js';
 import { fileURLToPath } from 'node:url';
 
 import { loadCatalogue } from '../catalogue.js';
@@ -224,7 +224,7 @@ export function createStarter(opts) {
       }
       if (values !== null) {
         const w = writeRunValues(runDirOf(), { ...values, runId });
-        if (!w.ok) { unclaim(); return { status: 500, body: { ok: false, refused: 'values', say: `The signed values could not be saved. ${NOTHING_SPENT}` } }; }
+        if (!w.ok) { unclaim(); return { status: 500, body: { ok: false, refused: 'values', say: valuesNotSavedSay(NOTHING_SPENT) } }; }
       }
       if (trigger !== null) {
         try { writeFileSync(join(runDirOf(), TRIGGER_RECORD_FILE), `${JSON.stringify(trigger)}\n`, { flag: 'wx', mode: 0o600 }); } catch { unclaim(); return { status: 500, body: { ok: false, refused: 'trigger', say: `The reason this run started could not be saved. ${NOTHING_SPENT}` } }; }

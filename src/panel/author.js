@@ -73,7 +73,9 @@ import { capAboveSpentText, capNotAboveSpent } from './authorvalues.js';
 import { createFlowsDoor } from './authorflows.js';
 import { createTriggerDoor } from './authortrigger.js';
 import { createResumeDoor } from './authorresume.js';
-import { TAIL, monthlyUnreadableText, OPEN_QUESTION_PANEL } from '../refusalwords.js';
+import {
+  TAIL, monthlyUnreadableText, OPEN_QUESTION_PANEL, SHOWN_PLAN_CHANGED, DRAFT_RED_SAY,
+} from '../refusalwords.js';
 import { createStarter } from './authorstart.js';
 import {
   childAlive, childRunning as childRunningNow, childState, providerKeys, spawnDetached, writePidFile,
@@ -92,7 +94,7 @@ const FINISHED = new Set(['abandoned', 'signed']);
 const STOPPED_SAY = 'The draft process ended before it finished (it was stopped from outside). Nothing was signed and nothing was sent. Draft again.';
 /** M6 am9: written once into a draft folder when the draft is a red run's redraft of an UNCHANGED job: `{flow, fromRun}`. Sign reads it; nothing else decides. */
 const RUN_OF_FILE = 'run-of.json';
-const RED_SAY = 'The drafter\'s plan did not pass the checks. Nothing was signed and nothing was sent. Fix the job and draft again; this draft is kept on disk and is never reused.';
+const RED_SAY = DRAFT_RED_SAY;
 /** Up to 2 revises per draft (amendment 14 item 3); a revise is used once its `draft-<n>/` exists (a refusal at $0 makes none). */
 export const MAX_REVISES = 2;
 /** M20 am8a: the phases in which a revise or the redraft after the human's answers is running over an existing plan (a first draft is `drafting`: another refusal). The panel hands the list to the page. */
@@ -715,7 +717,7 @@ export function createAuthor(opts) {
       const pot = potOf(dir, v.card);
       if (pot.refusal !== null) return { status: 400, body: { ok: false, refused: 'pot-empty', say: pot.refusal, split: pot.split } };
       if (typeof b.hash !== 'string' || b.hash !== v.hash) {
-        return { status: 409, body: { ok: false, refused: 'stale-hash', say: 'The plan on disk is not the one you were shown (its hash differs). Nothing was signed. Reload and read the plan again.' } };
+        return { status: 409, body: { ok: false, refused: 'stale-hash', say: SHOWN_PLAN_CHANGED } };
       }
       // everything the run needs is checked BEFORE signing, so a refusal never leaves a signed flow with no run
       const inputs = parseInputLines(typeof v.card.inputs === 'string' ? v.card.inputs : '');

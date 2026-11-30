@@ -10,7 +10,7 @@
 //
 // One writer of each field: `writeRunValues` writes the version file (this door is its only caller for versions >= 1); the runner reads the
 // highest version through `pickRunValues` and nothing else. The agent, the chat notes and the drafter have no path here.
-import { SPEND_RECORD_UNREADABLE_BOX } from '../refusalwords.js';
+import { SPEND_RECORD_UNREADABLE_BOX, TAIL, TOOLS_UNREADABLE, SHOWN_DISK_CHANGED } from '../refusalwords.js';
 import { realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { userInfo } from 'node:os';
@@ -57,7 +57,7 @@ export function createResumeDoor(opts) {
     const rd = resolveRunDir(join(realRoot, flow), runId);
     if (!rd.ok) return no(400, { refused: 'run-id', say: rd.red });
     const cat = loadCatalogue();
-    if (!cat.ok) return no(500, { refused: 'catalogue', say: 'The catalogue could not be loaded. Nothing was signed.' });
+    if (!cat.ok) return no(500, { refused: 'catalogue', say: `${TOOLS_UNREADABLE} ${TAIL.signed}` });
     // am12: the run's own saved copy. A run with none (before M6, or not there yet) reads the flow here only for the refusal words or the 404 below; its controls say canResume false
     const own = readRunPlan({ root: realRoot, name: flow, catalogue: cat.primitives, runDir: rd.runDir });
     const read = !own.ok && 'noCopy' in own ? readPlan({ root: realRoot, name: flow, catalogue: cat.primitives, runDir: rd.runDir }) : own;
@@ -140,7 +140,7 @@ export function createResumeDoor(opts) {
       const s = /** @type {any} */ (inspect(body));
       if (!s.ok) return s.reply;
       if (typeof s.hashGiven !== 'string' || s.hashGiven !== s.hash) {
-        return { status: 409, body: { ok: false, refused: 'stale-hash', say: 'What you were shown is not what is on disk now (its hash differs). Nothing was signed. Look again, then sign.' } };
+        return { status: 409, body: { ok: false, refused: 'stale-hash', say: SHOWN_DISK_CHANGED } };
       }
       const w = writeRunValues(s.runDir, {
         flow: s.flow, flowSignatureHash: s.signatureHash, runId: s.runId, version: s.version, values: s.values, hash: s.hash, signedBy: userInfo().username, at: new Date().toISOString(),

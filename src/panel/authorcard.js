@@ -25,7 +25,7 @@ import { isWebUrl, isWholeWebUrl } from '../weburl.js';
 import { checkSendDestination } from '../runner.js';
 import { parseSignedText } from '../signed-text.js';
 import { parseWaitMs, waitText } from '../waitwords.js';
-import { ASK_WAIT_BAD, ASK_FORM_BAD } from '../refusalwords.js';
+import { ASK_WAIT_BAD, ASK_FORM_BAD, jobHasHeadingText } from '../refusalwords.js';
 import { capTooSmallText } from '../draftspend.js';
 import { startableMcpServers, mcpConfigFor } from '../mcp-sources.js';
 import { mcpPickFor } from '../mcp-pick.js';
@@ -446,7 +446,7 @@ export function checkCard(card, { root, keys = [], home, runOf }) {
   // job
   if (card.job.trim() === '') no('job', 'The job is empty. Write one step per line.');
   else if (/^\s*arbiter guardrails\b/im.test(card.job)) {
-    no('job', 'The job contains an "Arbiter guardrails" heading. The cap, the destination and the inputs go in their own boxes, not in the job text.');
+    no('job', jobHasHeadingText(/^\s*(arbiter guardrails)\b/im.exec(card.job)?.[1] ?? 'Arbiter guardrails'));
   } else for (const r of parseJobBox(card.job).refusals) no('job', r.say);
 
   // ask wait: a number with s, m or h (it is written out on every ask line)
