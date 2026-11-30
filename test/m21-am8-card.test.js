@@ -841,7 +841,7 @@ rtest('item 9: each repeated sentence is written once, in src/refusalwords.js', 
 rtest('item 9: the signed tails are TAIL.* in the doors and the plain words stay plain words', () => {
   const doors = ['src/panel/author.js', 'src/panel/authorflows.js', 'src/panel/authorresume.js', 'src/panel/authortrigger.js', 'src/panel/authorstart.js', 'src/planrebuild.js', 'src/schedule-shape.js', 'src/panel/tickets.js', 'src/flow.js', 'src/authoring.js'];
   for (const f of doors) {
-    const text = src(f);
+    const text = src(f).split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n'); // code, not comments
     for (const tail of ['Nothing spent.', 'Nothing started.', 'Nothing was saved.', 'Nothing was signed.']) {
       if (text.includes(tail)) MISS.push(`\n  ${f} types the tail "${tail}" by hand (TAIL.* is the owner)`);
     }

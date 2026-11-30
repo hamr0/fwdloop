@@ -71,7 +71,7 @@ export function createResumeDoor(opts) {
     const lock = readResumeLock(rd.runDir);
     if (lockMayBeHeld(lock.state)) return no(409, { refused: 'already-resuming', say: 'This run is already carrying on. Wait a moment, then look again.' });
     const picked = pickRunValues(rd.runDir);
-    if (!picked.ok) return no(409, { refused: 'values', say: `${picked.red}. Nothing was signed.` });
+    if (!picked.ok) return no(409, { refused: 'values', say: `${picked.red}. ${TAIL.signed}` });
     const base = picked.none ? flowValues(read.arbiter) : picked.record.values;
     const version = picked.none ? 1 : picked.version + 1;
     const spent = auditSpend(rd.runDir);

@@ -16,7 +16,7 @@
 //   triggers.jsonl                       append-only history of every fire outcome (rows of this signing carry its `sig`)
 // An old trigger LINE inside a job's prose (signed before am20) is never read by this door: nothing fires, nothing arms.
 import {
-  monthlyUnreadableText, toolsListUnreadableText, TOOLS_UNREADABLE, SHOWN_CARD_CHANGED,
+  monthlyUnreadableText, toolsListUnreadableText, TOOLS_UNREADABLE, SHOWN_CARD_CHANGED, TAIL,
 } from '../refusalwords.js';
 import { realpathSync } from 'node:fs';
 import { sha256Hex } from '../sha256.js';
@@ -348,29 +348,29 @@ export function createTriggerDoor(opts) {
       if (cause.kind === 'ticket' && cause.role === role) { sources.push({ role, path: pages[role], ticket: cause.number, ...(cause.anyway === true ? { anyway: true } : {}) }); continue; }   // M12: this run's input is ONE ticket of the signed list
       if (Object.hasOwn(pages, role)) { sources.push({ role, path: pages[role] }); continue; } // M10 am3: a page input is its signed address, never an earlier run's or an arriving file
       const p = 'role' in trigger && trigger.role === role && cause.kind === 'file' ? cause.path : last[role];
-      if (!p) return ({ outcome: 'refused', why: `There is no earlier run of this job to take the input "${role}" from. Run it by hand once with that input. Nothing started.` });
-      try { sources.push({ role, path: realpathSync(p) }); } catch { return ({ outcome: 'refused', why: `The input "${role}" is not there (${p}). Nothing started.` }); }
+      if (!p) return ({ outcome: 'refused', why: `There is no earlier run of this job to take the input "${role}" from. Run it by hand once with that input. ${TAIL.started}` });
+      try { sources.push({ role, path: realpathSync(p) }); } catch { return ({ outcome: 'refused', why: `The input "${role}" is not there (${p}). ${TAIL.started}` }); }
     }
     const loaded = loadEnv();
     if (!loaded.ok) return ({ outcome: 'refused', why: String(loaded.refusal) });
     // the Run door's model check (its one `modelRefusal`), on the job's recorded model: a trigger picks no model, so a job without a record, or whose
     // line is no longer ticked / priced / keyed in Settings, is refused here at $0, never started
     const jobRec = readModelRecord(flowDir);
-    if (jobRec === null) return ({ outcome: 'refused', why: 'This job has no model recorded, so it cannot start by itself. Run it by hand once from the Chat card and pick a model. Nothing started.' });
+    if (jobRec === null) return ({ outcome: 'refused', why: `This job has no model recorded, so it cannot start by itself. Run it by hand once from the Chat card and pick a model. ${TAIL.started}` });
     // M6 am5 item 3: the model this schedule was signed with (a run field) wins over the job's recorded one; it is signed into the run's own values
     let rec = jobRec; let values = null;
     if (schedule.model !== null) rec = schedule.model;
     const destination = schedule.destination;
     if (destination !== null) {
       const why = destinationRefusal(destination, realpathSync(root));   // the Sign & run checks, again at the moment of use
-      if (why !== null) return ({ outcome: 'refused', why: `${why} Nothing started.` });
+      if (why !== null) return ({ outcome: 'refused', why: `${why} ${TAIL.started}` });
     }
     if (rec !== jobRec || destination !== null) {
       const vals = { ...flowValues(read.arbiter), ...(destination !== null ? { destination } : {}), ...(rec !== jobRec ? { model: rec } : {}) };
       values = { flow, flowSignatureHash: read.signature.flow, version: 0, values: vals, hash: valuesHash({ flow, flowSignatureHash: read.signature.flow, runId: null, version: 0, values: vals }), signedBy: userInfo().username, at: new Date(now()).toISOString() };
     }
     const modelSays = modelRefusal({ provider: rec.slot, model: rec.model }, loaded);
-    if (modelSays.length > 0) return ({ outcome: 'refused', why: modelSays[0].say.replace(/ Nothing spent\.$/, '. Nothing started.') });
+    if (modelSays.length > 0) return ({ outcome: 'refused', why: modelSays[0].say.replace(/ Nothing spent\.$/, `. ${TAIL.started}`) });
     return { read, planRun, sources, loaded, values, rec, jobRec };
   }
 
@@ -454,13 +454,13 @@ export function createTriggerDoor(opts) {
       const trigger = schedule.trigger;
       const prep = startChecks({ flow, flowDir, read, trigger, schedule }, { kind: 'ticket', role: trigger.role, number, anyway: true });
       if ('outcome' in prep) {
-        const say = prep.outcome === 'busy' ? `${prep.say} Nothing started.`
-          : prep.outcome === 'monthly-exhausted' ? 'This month\'s limit has no room for this job\'s cap. Nothing started.'
+        const say = prep.outcome === 'busy' ? `${prep.say} ${TAIL.started}`
+          : prep.outcome === 'monthly-exhausted' ? `This month's limit has no room for this job's cap. ${TAIL.started}`
             : String(prep.why);
         return { ok: false, say };
       }
       const started = starter.start({ kind: 'run', flow, runId: '', sources: prep.sources, values: prep.values, planOf: prep.planRun }, prep.loaded);
-      if (started.status !== 202) return { ok: false, say: String(started.body.say ?? 'The run did not start. Nothing started.') };
+      if (started.status !== 202) return { ok: false, say: String(started.body.say ?? `The run did not start. ${TAIL.started}`) };
       return { ok: true, say: `Ticket #${number} started now; the schedule is still off until a green run.` };
     },
 
@@ -487,10 +487,10 @@ export function createTriggerDoor(opts) {
     cardSchedule(spec, plan) {
       // M20 am5 item 1: the card's choice is checked as the Run card checks its own (`shapeOf`, `fileTriggerWhy`, the web-page input refusal), on the plan about to be signed
       const roles = (plan.arbiter.sources ?? []).map((/** @type {any} */ s) => s.role);
-      const unsigned = (/** @type {string} */ say) => ({ ok: /** @type {false} */ (false), say: say.replace(/ Nothing was changed\.$/, ' Nothing was signed.') });
+      const unsigned = (/** @type {string} */ say) => ({ ok: /** @type {false} */ (false), say: say.replace(/ Nothing was changed\.$/, ` ${TAIL.signed}`) });
       if (spec.kind === 'new-ticket') {
         const lists = Object.keys(ticketListsOf(plan.arbiter));
-        if (lists.length !== 1) return { ok: false, say: 'When a new ticket arrives needs exactly one ticket list in Inputs. Nothing was signed.' };
+        if (lists.length !== 1) return { ok: false, say: `When a new ticket arrives needs exactly one ticket list in Inputs. ${TAIL.signed}` };
         return newTicketTrigger(plan, { role: lists[0] });
       }
       const shaped = shapeOf(spec, roles);
@@ -498,11 +498,11 @@ export function createTriggerDoor(opts) {
       const trigger = shaped.trigger;
       if (trigger !== null && isFileKind(trigger.kind)) {
         const fileTrigger = /** @type {FileTrigger} */ (trigger);
-        if (Object.hasOwn(pageAddressesOf(plan.arbiter), fileTrigger.role)) return { ok: false, say: `The input "${fileTrigger.role}" is a web page, not a file, so no file arrival can start a run from it. Nothing was signed.` };
+        if (Object.hasOwn(pageAddressesOf(plan.arbiter), fileTrigger.role)) return { ok: false, say: `The input "${fileTrigger.role}" is a web page, not a file, so no file arrival can start a run from it. ${TAIL.signed}` };
         const why = fileTriggerWhy(fileTrigger);
-        if (why !== null) return { ok: false, say: `${why} Nothing was signed.` };
+        if (why !== null) return { ok: false, say: `${why} ${TAIL.signed}` };
       }
-      return trigger === null ? { ok: false, say: 'Pick when it runs from the choices. Nothing was signed.' } : { ok: true, trigger };
+      return trigger === null ? { ok: false, say: `Pick when it runs from the choices. ${TAIL.signed}` } : { ok: true, trigger };
     },
 
     /**

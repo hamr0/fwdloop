@@ -104,7 +104,7 @@ export const REVISE_PHASES = Object.freeze(['revising', 'redrafting']);
 export const NOT_GREEN_PHASES = Object.freeze(['red', 'stopped']);
 /** The phases in which a draft child is running (a first draft, a revise, or the redraft after the human's answers). */
 const LIVE_PHASES = new Set(['drafting', ...REVISE_PHASES]);
-const ANSWERS_NOT_DRAFTED_SAY = 'Your answers are saved, but the plan was not drafted again with them (the process did not start). Nothing was signed. Draft again from the card.';
+const ANSWERS_NOT_DRAFTED_SAY = `Your answers are saved, but the plan was not drafted again with them (the process did not start). ${TAIL.signed} Draft again from the card.`;
 const REDRAFT_RED_SAY = 'The plan drafted with your answers did not pass the checks. Nothing can be signed until a plan is green. Your answers are kept in the card: change it and draft again.';
 const BLANK_ANSWER_SAY = 'Write an answer. A question can\'t be skipped; the plan waits for it.';
 /** M10 am2 item 1: the sentence for a blank answer to a question the page look raised (bareloop's words). */
@@ -468,7 +468,7 @@ export function createAuthor(opts) {
     if (v.phase === 'questions-open') return no(409, 'question-open', OPEN_QUESTION_PANEL);
     if (v.phase !== 'green') return no(409, 'not-green', `This draft is ${v.phase}, not a finished plan, so it cannot be signed.`);
     const name = readTargetName(join(dir, v.plan));
-    if (name === null) return no(409, 'no-name', 'The draft has no readable flow name. Nothing was signed.');
+    if (name === null) return no(409, 'no-name', `The draft has no readable flow name. ${TAIL.signed}`);
     return {
       ok: true, v: /** @type {any} */ (v), name, dir,
     };
@@ -734,13 +734,13 @@ export function createAuthor(opts) {
       // M6 am9: a red run's redraft of an unchanged job is signed as the plan of a NEW run of the same workflow (the workflow's files are not written)
       const runOfRec = readJsonFile(dir, RUN_OF_FILE);
       const asRunOf = typeof runOfRec?.flow === 'string' ? { flow: runOfRec.flow } : undefined;
-      if (asRunOf !== undefined && runId !== '') return { status: 400, body: { ok: false, refused: 'run-id', say: 'This plan becomes the next run of its workflow by itself; a run name cannot be typed. Nothing was signed.' } };
+      if (asRunOf !== undefined && runId !== '') return { status: 400, body: { ok: false, refused: 'run-id', say: `This plan becomes the next run of its workflow by itself; a run name cannot be typed. ${TAIL.signed}` } };
       // M13 piece 5 (signed item 7): the card's Schedule row is checked now, on the plan about to be signed, so a refusal never leaves a signed job without its schedule. A plan that becomes the next
       // run of its workflow signs no job, so it signs no schedule: the workflow keeps the one it has.
       let cardSchedule = null;
       if (asRunOf === undefined && v.card.schedule) {
         const { declaration: planDecl, parsed: parsedPlan } = readPlanTexts(join(dir, v.plan));
-        if (!parsedPlan || !parsedPlan.ok || !planDecl) return { status: 409, body: { ok: false, refused: 'schedule', say: 'The plan could not be read to check its schedule. Nothing was signed.' } };
+        if (!parsedPlan || !parsedPlan.ok || !planDecl) return { status: 409, body: { ok: false, refused: 'schedule', say: `The plan could not be read to check its schedule. ${TAIL.signed}` } };
         const planned = triggerDoor.cardSchedule(v.card.schedule, { arbiter: parsedPlan.arbiter, declaration: planDecl });
         if (!planned.ok) return { status: 400, body: { ok: false, refused: 'schedule', say: planned.say } };
         cardSchedule = planned.trigger;
@@ -750,7 +750,7 @@ export function createAuthor(opts) {
       });
       if (!result.ok) {
         const keys = providerKeys(loaded);
-        return { status: 409, body: { ok: false, refused: 'sign-refused', say: 'The draft did not pass the signing checks. Nothing was signed.', reds: plainReds(result.reds).map((r) => scrub(String(r), keys)) } };
+        return { status: 409, body: { ok: false, refused: 'sign-refused', say: `The draft did not pass the signing checks. ${TAIL.signed}`, reds: plainReds(result.reds).map((r) => scrub(String(r), keys)) } };
       }
       if (asRunOf !== undefined) runId = result.runId;
       writeFileSync(join(dir, 'signed.json'), `${JSON.stringify({
@@ -865,20 +865,20 @@ export function createAuthor(opts) {
       // M10 am29: the button used rides as a typed `choice`. agree needs a proposal, drop/agree are look asks only.
       const choice = b.choice;
       // M10 am32 A: every new answer carries its button's choice; an answer with none is refused before anything is written (old answer files are still read by the readers)
-      if (choice === undefined) return { status: 400, body: { ok: false, refused: 'bad-choice', say: 'This page is out of date. Reload it and answer again. Nothing was saved.' } };
+      if (choice === undefined) return { status: 400, body: { ok: false, refused: 'bad-choice', say: `This page is out of date. Reload it and answer again. ${TAIL.saved}` } };
       {
         const proposes = look && typeof q.proposal === 'string' && (q.ask === 'reading' || q.ask === 'check' || q.ask === 'action');
-        if (choice !== 'agree' && choice !== 'drop' && choice !== 'rule' && choice !== 'column') return { status: 400, body: { ok: false, refused: 'bad-choice', say: 'That answer is not one of the choices. Nothing was saved.' } };
+        if (choice !== 'agree' && choice !== 'drop' && choice !== 'rule' && choice !== 'column') return { status: 400, body: { ok: false, refused: 'bad-choice', say: `That answer is not one of the choices. ${TAIL.saved}` } };
         // M17 am9 item 3: a column tie is a closed question. `column` is taken only as the name of one of ITS OWN tied columns; `rule` and `agree` are refused on it; `column` on any other question is not offered
         if (Array.isArray(q.columns) && q.columns.length > 0) {
           if (choice === 'rule' || choice === 'agree' || (choice === 'column' && !(typeof b.answer === 'string' && q.columns.includes(b.answer)))) return { status: 400, body: { ok: false, refused: 'bad-choice', say: TIE_PICK_SAY } };
-        } else if (choice === 'column') return { status: 400, body: { ok: false, refused: 'bad-choice', say: 'That choice is not offered for this question. Nothing was saved.' } };
-        if ((choice === 'agree' && !proposes) || (choice === 'drop' && !look)) return { status: 400, body: { ok: false, refused: 'bad-choice', say: 'That choice is not offered for this question. Nothing was saved.' } };
+        } else if (choice === 'column') return { status: 400, body: { ok: false, refused: 'bad-choice', say: `That choice is not offered for this question. ${TAIL.saved}` } };
+        if ((choice === 'agree' && !proposes) || (choice === 'drop' && !look)) return { status: 400, body: { ok: false, refused: 'bad-choice', say: `That choice is not offered for this question. ${TAIL.saved}` } };
       }
       const answer = choice === 'column' ? /** @type {string} */ (b.answer) : choice === 'agree' ? 'agree' : choice === 'drop' ? DROP_IT : typeof b.answer === 'string' ? (look ? b.answer.replace(/\s*\n\s*/g, ' ') : b.answer).trim().replace(/^(?:~\s*)+/, '') : '';
       if (answer === '') return { status: 400, body: { ok: false, refused: 'blank-answer', say: look ? LOOK_BLANK_ANSWER_SAY : BLANK_ANSWER_SAY } };
       if (!look && /[\r\n]/.test(answer)) return { status: 400, body: { ok: false, refused: 'one-line', say: ONE_LINE_ANSWER_SAY } };
-      if (keys.some((k) => k.length >= 8 && answer.includes(k))) return { status: 400, body: { ok: false, refused: 'key', say: 'This answer contains an API key. Keys go in Settings only. Nothing was saved.' } };
+      if (keys.some((k) => k.length >= 8 && answer.includes(k))) return { status: 400, body: { ok: false, refused: 'key', say: `This answer contains an API key. Keys go in Settings only. ${TAIL.saved}` } };
       if (childRunning(dir)) return { status: 409, body: { ok: false, refused: 'draft-live', say: 'The draft process is still finishing. Try again in a moment.' } };
       const last = v.questions.filter((x) => !x.answered).length === 1;
       const answerFile = join(planDir, ANSWER_FILE(v.openK));
@@ -886,7 +886,7 @@ export function createAuthor(opts) {
       // what this answer does (ruleOfAnswer, the one place): the `~` rule it adds, or the rule it leaves Not checked
       const effect = ruleOfAnswer(q, answer, choice);
       // M10 am30: a rule left Not checked is a `<line>.<rule>` pair, so only a question about one of the person's `~` rules (an integer ruleNo) can be dropped; any other drop is refused here, nothing written, nothing sent to the drafter
-      if (effect.left && !Number.isInteger(q.ruleNo)) return { status: 400, body: { ok: false, refused: 'bad-choice', say: 'That question is about the job line, not one of your ~ rules, so there is nothing to drop. Agree, or type your own words. Nothing was saved.' } };
+      if (effect.left && !Number.isInteger(q.ruleNo)) return { status: 400, body: { ok: false, refused: 'bad-choice', say: `That question is about the job line, not one of your ~ rules, so there is nothing to drop. Agree, or type your own words. ${TAIL.saved}` } };
       // the whole redraft is checked at $0 BEFORE the answer is written, so a refusal leaves the question open and nothing on disk
       /** @type {any} */
       let redraft = null;
@@ -904,7 +904,7 @@ export function createAuthor(opts) {
         const baseJob = typeof v.card.job === 'string' ? v.card.job : '';
         const jobWithAction = act !== undefined && act.action === 'known' && typeof act.actionLine === 'string' && act.actionLine !== '' ? `${baseJob.replace(/\s+$/, '')}\n${act.actionLine}` : baseJob;
         const grown = applyAnswers(jobWithAction, all);
-        if (grown.added !== adds.length) return { status: 409, body: { ok: false, refused: 'no-such-line', say: 'An answer is about a job line the card no longer has. Draft again from the card. Nothing was signed.' } };
+        if (grown.added !== adds.length) return { status: 409, body: { ok: false, refused: 'no-such-line', say: `An answer is about a job line the card no longer has. Draft again from the card. ${TAIL.signed}` } };
         const vet = vetCard({ ...v.card, job: grown.job }, loaded, draftedSoFar(dir, v.card), readJsonFile(dir, RUN_OF_FILE)?.flow);
         if (!vet.ok) return vet.reply;
         for (const other of listIds()) {
