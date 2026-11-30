@@ -247,12 +247,28 @@ export const askResultText = (id, goal, reason) => (reason === null ? `The resul
 export const wholeJobResultText = (id, goal, reason) => (reason === null ? `The saved result "${id}" of step "${goal}" is missing, so the whole job cannot be shown.` : `The saved result "${id}" of step "${goal}" cannot be read (${reason}), so the whole job cannot be shown.`);
 /** @param {string} reason */
 export const reportSheetUnreadableText = (reason) => `The report cannot read the saved sheet of this run: ${reason}.`;
-export const FILE_IS_LINK = 'A file of this run is a link, so it was not read.';
-export const FILE_OUTSIDE = 'A file of this run is outside its folder, so it was not read.';
-/** @param {string} message */
-export const fileNotFoundText = (message) => `A file of this run could not be found: ${message}.`;
-/** @param {string} message */
-export const fileNotReadText = (message) => `A file of this run could not be read: ${message}.`;
+// M21 am8 item 12: the ONE reader of a file inside a folder (src/inside.js) says it by the kind of folder its caller passed (never guessed from the path).
+// A run's own folder keeps am7's four sentences (its file names are developer words); a job's own folder says the part by role; any other read names the file.
+const JOB_PART = Object.freeze({ 'prose.txt': 'text', 'declaration.json': 'plan', 'signature.json': 'signature' });
+/**
+ * @param {'run'|'job'|'named'} kind @param {'link'|'outside'|'not-found'|'not-read'} why @param {string} rel the file, relative to the folder it was read in @param {string} [message] the system's message
+ */
+export function fileRefusedText(kind, why, rel, message = '') {
+  const part = kind === 'job' ? JOB_PART[/** @type {keyof typeof JOB_PART} */ (rel.split('/').pop() ?? '')] : undefined;
+  if (kind === 'run') {
+    if (why === 'link') return 'A file of this run is a link, so it was not read.';
+    if (why === 'outside') return 'A file of this run is outside its folder, so it was not read.';
+    return why === 'not-found' ? `A file of this run could not be found: ${message}.` : `A file of this run could not be read: ${message}.`;
+  }
+  if (part !== undefined) {
+    if (why === 'link') return `The job's ${part} is a link, so it was refused.`;
+    if (why === 'outside') return `The job's ${part} is outside its folder, so it was refused.`;
+    return `The job's ${part} could not be read: ${message}.`;
+  }
+  if (why === 'link') return `"${rel}" is a link, so it was not read.`;
+  if (why === 'outside') return `"${rel}" is outside its folder, so it was not read.`;
+  return why === 'not-found' ? `"${rel}" could not be found: ${message}.` : `"${rel}" could not be read: ${message}.`;
+}
 /** @param {string} a @param {string} b @param {string} emits */
 export const acceptedTwiceText = (a, b, emits) => `This run has more than one accepted answer (${a}, ${b}) for the step "${emits}", so it cannot tell which result to write.`;
 

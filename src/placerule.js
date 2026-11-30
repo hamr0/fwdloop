@@ -365,7 +365,7 @@ export function lastPlaceRead({ rows, job, workflowKey, runid }) {
   for (const row of [...rows].reverse()) {
     if (row.runid === runid || row.job !== job || typeof row.spine !== 'string') continue;
     // one read through the gateway: a missing spine is skipped WITHOUT counting (as `existsSync` did); one that exists but cannot be read (or is a symlink: the gateway refuses it) counts and is skipped
-    const spine = readFileInside(path.dirname(row.spine), path.basename(row.spine));
+    const spine = readFileInside(path.dirname(row.spine), path.basename(row.spine), 'named');
     if (!spine.ok && spine.missing) continue;
     if (looked >= LAST_READ_LOOK) break;
     looked += 1;

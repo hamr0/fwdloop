@@ -175,7 +175,7 @@ function pageUrlsByRole(arbiter) {
  */
 export function readDelivered(rec) {
   if (rec.dir === null) return { state: 'gone', buf: null };
-  const r = readFileInside(rec.dir, rec.name);
+  const r = readFileInside(rec.dir, rec.name, 'run');
   if (!r.ok) return { state: 'gone', buf: null };
   const buf = Buffer.from(r.text, 'utf8');
   if (rec.sha256 === null || sha256Hex(buf) !== rec.sha256) return { state: 'changed', buf: null };

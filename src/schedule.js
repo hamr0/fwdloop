@@ -63,7 +63,7 @@ function triggerOk(t) {
  * @param {string} flowDir @returns {Schedule|null}
  */
 export function readSchedule(flowDir) {
-  const f = readFileInside(flowDir, SCHEDULE_FILE);
+  const f = readFileInside(flowDir, SCHEDULE_FILE, 'named');
   if (!f.ok) return null;
   let o;
   try { o = JSON.parse(f.text); } catch { return null; }

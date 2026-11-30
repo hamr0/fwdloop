@@ -31,7 +31,7 @@ export function readRunSource(runDir, role, { docx = false } = {}) {
   const lower = entry.frozen.toLowerCase();
   if (docx && lower.endsWith('.docx')) return readRunDocx(runDir, role, entry);
   if (!TEXT_EXTS.some((x) => lower.endsWith(x))) return { ok: false, code: 'not-text', red: `input "${role}": a quote can be checked against a web page, a text file or a .docx here, not "${basename(entry.frozen)}"` };
-  const file = readBytesInside(runDir, frozenRel(entry.frozen));
+  const file = readBytesInside(runDir, frozenRel(entry.frozen), 'run');
   if (!file.ok) return { ok: false, code: 'unreadable', red: file.missing ? inputMissingText(role) : file.red };
   // the recorded hash is of the frozen BYTES: check them, then decode for use
   const sha256 = sha256Hex(file.bytes);
@@ -43,7 +43,7 @@ export function readRunSource(runDir, role, { docx = false } = {}) {
  *  @param {string} runDir @param {string} role @param {{frozen: string, sha256: string}} entry
  *  @returns {{ok: true, text: string, sha256: string, frozen: string}|{ok: false, red: string, code: 'unreadable'}} */
 function readRunDocx(runDir, role, entry) {
-  const where = resolveInside(runDir, frozenRel(entry.frozen));
+  const where = resolveInside(runDir, frozenRel(entry.frozen), 'run');
   if (!where.ok) return { ok: false, code: 'unreadable', red: where.missing ? inputMissingText(role) : where.red };
   const doc = readDocxSource(where.full);
   if (!doc.ok) return { ok: false, code: 'unreadable', red: docxFaultText(role, doc.fault) };

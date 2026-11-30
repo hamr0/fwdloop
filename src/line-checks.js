@@ -14,7 +14,7 @@ export const LINE_CHECKS_FILE = 'line-checks.json';
 
 /** The whole file as parsed, or why not. @param {string} runDir @returns {{ok: true, rec: Record<string, any>}|{ok: false, missing: boolean, red: string}} */
 function readWhole(runDir) {
-  const r = readFileInside(runDir, LINE_CHECKS_FILE);
+  const r = readFileInside(runDir, LINE_CHECKS_FILE, 'run');
   if (!r.ok) return r.missing ? { ok: false, missing: true, red: `no ${LINE_CHECKS_FILE}` } : { ok: false, missing: false, red: r.red };
   try {
     const rec = JSON.parse(r.text);

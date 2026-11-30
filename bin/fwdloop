@@ -549,7 +549,7 @@ function cmdInbox(rest) {
       // Consumed-marker check also goes through `readFileInside` — a
       // symlinked consumed marker is treated as "not consumed" (still shown
       // as open/expired), never as proof the ask was answered.
-      if (readFileInside(runDir, consumedAnswerName(ask.askId)).ok) continue; // eslint-disable-line no-continue -- this specific ask is already answered
+      if (readFileInside(runDir, consumedAnswerName(ask.askId), 'run').ok) continue; // eslint-disable-line no-continue -- this specific ask is already answered
       // A present-but-unparseable expiresAt (Date.parse -> NaN) must never
       // read as "not expired" — `Date.now() > NaN` is false, so the naive
       // compare below would show this as [open] with a "NaNs left"
@@ -963,7 +963,7 @@ async function cmdDraft(rest) {
   let carriedColumns;
   if (values.carry !== undefined) {
     const abs = resolve(values.carry);
-    const g = readFileInside(dirname(abs), basename(abs));
+    const g = readFileInside(dirname(abs), basename(abs), 'named');
     if (g.ok) { carriedPicks = readRecordFile(abs) ?? undefined; carriedChoices = readRowChoices(abs) ?? undefined; carriedSheetDropped = readSheetDropped(abs) ?? undefined; carriedShapeDropped = readShapeDropped(abs) ?? undefined; carriedColumns = readColumns(abs) ?? undefined; } // a missing or unreadable record is no record: every guardrail is asked, as before
   }
 
@@ -1010,7 +1010,7 @@ async function cmdDraft(rest) {
   // M4d am19 item 1: the hold is what is left of the cap (cap minus this job's drafting so far), the most the draft may spend, not one round
   // the ONE read of the prose file goes through the safe gateway (a symlink or an outside path is refused); draftToDir is handed this read
   const proseAbs = resolve(proseFile);
-  const gate = readFileInside(dirname(proseAbs), basename(proseAbs));
+  const gate = readFileInside(dirname(proseAbs), basename(proseAbs), 'named');
   const proseRead = gate.ok
     ? (gate.text.trim() === '' ? { ok: false, red: `prose: "${proseAbs}" is empty` } : gate)
     : { ok: false, red: gate.missing ? `prose: cannot read "${proseAbs}": ENOENT` : `prose: ${gate.red}` };

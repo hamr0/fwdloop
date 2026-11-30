@@ -107,7 +107,7 @@ export function writeRunValues(runDir, record) {
  * @returns {{ok: true, version: number, record: any} | {ok: false, red: string}}
  */
 function readValuesFile(runDir, name, version) {
-  const f = readFileInside(runDir, name);
+  const f = readFileInside(runDir, name, 'run');
   if (!f.ok) return { ok: false, red: valuesUnreadableText(f.missing ? 'unreadable' : f.red) };
   let record;
   try { record = JSON.parse(f.text); } catch (err) { return { ok: false, red: valuesUnreadableText(`not valid JSON — ${err.message}`) }; }

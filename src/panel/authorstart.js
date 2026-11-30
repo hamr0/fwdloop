@@ -89,7 +89,7 @@ export function createStarter(opts) {
     const carriedOn = () => {
       const live = runLiveness(resolved.runDir);
       if (live === 'running') return 'working';
-      if (readFileInside(resolved.runDir, 'ask.json').ok) return 'parked';
+      if (readFileInside(resolved.runDir, 'ask.json', 'run').ok) return 'parked';
       if (live === 'unknown' && booksFresh(resolved.runDir)) return 'working';
       return 'ended';
     };
@@ -104,7 +104,7 @@ export function createStarter(opts) {
     } else if (alive) return { ...base, phase: 'starting' };
     // a SKIPPED run (hamr 2026-10-30) ends before its first pid row, but its history row is a real ending: a grey one, never a refusal
     if (endRow(readHistory(flowDir), resolved.runDir, st.runId)?.outcome === 'skipped') return { ...base, phase: 'started', state: 'ended' };
-    const log = readFileInside(dir, 'child.log');
+    const log = readFileInside(dir, 'child.log', 'named');
     const tail = log.ok ? scrub(log.text, keys).trim().slice(-LOG_TAIL_CHARS).replace(/^fwdloop: /, '') : '';
     const say = tail === '' ? ENDED_SAY : (tail.includes(NOTHING_SPENT) ? tail : `${tail}\n${NOTHING_SPENT}`);
     return { ...base, phase: 'refused', say };
@@ -292,7 +292,7 @@ export function createStarter(opts) {
       const sd = startsDir();
       if (sd === null) return null;
       for (const id of readdirInside(sd, '.').filter((n) => ID_RE.test(n)).sort().reverse()) {
-        if (readFileInside(join(sd, id), 'cleared.json').ok) continue;
+        if (readFileInside(join(sd, id), 'cleared.json', 'named').ok) continue;
         const v = readStart(join(sd, id), id, keys);
         if (v === null || v.kind === 'trigger') continue;   // the Chat card never shows a start it did not make
         return v.phase === 'started' ? null : v;

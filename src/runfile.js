@@ -21,7 +21,7 @@ export const frozenRel = (name) => `${INPUTS_DIR}/${basename(name)}`;
  */
 export function readRunRecord(runDir) {
   if (typeof runDir !== 'string') return { ok: false, code: 'missing', red: `no ${RUN_FILE}` };
-  const r = readFileInside(runDir, RUN_FILE);
+  const r = readFileInside(runDir, RUN_FILE, 'run');
   if (!r.ok) return r.missing ? { ok: false, code: 'missing', red: `no ${RUN_FILE}` } : { ok: false, code: 'unreadable', red: r.red };
   try {
     const j = JSON.parse(r.text);

@@ -168,7 +168,7 @@ export function columnsOnLines(entries, lines) {
  * @returns {{kept: any[]|null, torn: boolean}}
  */
 export function readKept(dir, rel = '.') {
-  const g = readFileInside(dir, `${rel}/${RECORD_FILE}`);
+  const g = readFileInside(dir, `${rel}/${RECORD_FILE}`, 'named');
   if (!g.ok) return { kept: null, torn: false };
   let j;
   try { j = JSON.parse(g.text); } catch { return { kept: null, torn: true }; }

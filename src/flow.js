@@ -335,7 +335,7 @@ export function readDraftLog(dir, rel = '') {
  * unparseable (a torn write) or not an object. Never throws. @param {string} dir @param {string} rel @returns {any|null}
  */
 export function readJsonFile(dir, rel) {
-  const r = readFileInside(dir, rel);
+  const r = readFileInside(dir, rel, 'named');
   if (!r.ok) return null;
   try { const j = JSON.parse(r.text); return isRec(j) ? j : null; } catch { return null; }
 }
@@ -516,7 +516,7 @@ export function writeFlow({
  * @param {string} flowDir @returns {string|null}
  */
 export function signedHashOf(flowDir) {
-  const f = readFileInside(flowDir, 'signature.json');
+  const f = readFileInside(flowDir, 'signature.json', 'job');
   if (!f.ok) return null;
   try { const h = JSON.parse(f.text)?.flow; return typeof h === 'string' && h !== '' ? h : null; } catch { return null; }
 }
@@ -676,8 +676,8 @@ export function sameJob({ flowDir, runDir, catalogue }) {
   const kept = readRunJobCopy(runDir, catalogue);
   if (!kept.present) return { present: false };
   if (!kept.ok) return /** @type {any} */ ({ present: true, ok: false, reds: kept.reds });
-  const b = readFileInside(flowDir, 'declaration.json');
-  const bp = readFileInside(flowDir, 'prose.txt');
+  const b = readFileInside(flowDir, 'declaration.json', 'job');
+  const bp = readFileInside(flowDir, 'prose.txt', 'job');
   const same = b.ok && bp.ok && kept.declarationText === b.text && stripTrigger(kept.proseText ?? '') === stripTrigger(bp.text);
   return /** @type {any} */ ({ ...kept, same });
 }
@@ -693,7 +693,7 @@ export function copyRunPlan({ fromRunDir, runDir, catalogue }) {
   if (!kept.present || !kept.ok) return { ok: false, red: `The plan ${path.basename(fromRunDir)} kept is not there or does not verify, so it cannot be reused.` };
   const texts = {};
   for (const f of FLOW_FILES) {
-    const r = readFileInside(fromRunDir, `${RUN_JOB_DIR}/${f}`);
+    const r = readFileInside(fromRunDir, `${RUN_JOB_DIR}/${f}`, 'job');
     if (!r.ok) return { ok: false, red: `The plan ${path.basename(fromRunDir)} kept cannot be read (${f}).` };
     texts[f] = r.text;
   }
@@ -897,7 +897,7 @@ const RUN_JOB_DIR = 'job';
 export function writeRunJobCopy(flowDir, runDir, expectedFlowHash) {
   const texts = {};
   for (const f of FLOW_FILES) {
-    const r = readFileInside(flowDir, f);
+    const r = readFileInside(flowDir, f, 'job');
     if (!r.ok) return { ok: false, red: jobCopyUnreadText(r.missing ? 'missing' : r.red) };
     texts[f] = r.text;
   }
@@ -1000,8 +1000,8 @@ export function readRunJobCopy(runDir, catalogue) {
  * @returns {string[]}
  */
 function explainEdit(dir, signature, proseText, declarationText) {
-  const oldProse = readFileInside(dir, `${SIGNED_COPY_DIR}/prose.txt`);
-  const oldDecl = readFileInside(dir, `${SIGNED_COPY_DIR}/declaration.json`);
+  const oldProse = readFileInside(dir, `${SIGNED_COPY_DIR}/prose.txt`, 'job');
+  const oldDecl = readFileInside(dir, `${SIGNED_COPY_DIR}/declaration.json`, 'job');
   if (!oldProse.ok && oldProse.missing && !oldDecl.ok && oldDecl.missing) {
     return [CHANGED_PREFIX + '(signed before amendment 43: no copy to compare)'];
   }

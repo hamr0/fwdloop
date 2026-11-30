@@ -1286,7 +1286,7 @@ export const needsRemovedFile = (key) => `needs-removed-${sha256Hex(key).slice(0
 
 /** M11 am11 item 3: the human's Remove, written once for the episode it was written for, or null. @param {string} runDir @param {string} key @returns {{at: string}|null} */
 function readNeedsRemoval(runDir, key) {
-  const f = readFileInside(runDir, needsRemovedFile(key));
+  const f = readFileInside(runDir, needsRemovedFile(key), 'run');
   if (!f.ok) return null;
   try {
     const j = JSON.parse(f.text);
@@ -1922,7 +1922,7 @@ export function draftTotals(modelRows, ctx = {}) {
 export function getDraftBlock(flowDir, runDir) {
   const setup = readSetup(flowDir);
   // M16 item 5: a plan with a list tags the rule a person's answer added `[you]` (a row's `by`), an older plan keeps `[you picked]`
-  const youTag = (() => { try { const d = readFileInside(flowDir, 'declaration.json'); return d.ok && listLinesOf(JSON.parse(d.text)).size > 0 ? tagOf('you') : LABEL_PICKED; } catch { return LABEL_PICKED; } })();
+  const youTag = (() => { try { const d = readFileInside(flowDir, 'declaration.json', 'job'); return d.ok && listLinesOf(JSON.parse(d.text)).size > 0 ? tagOf('you') : LABEL_PICKED; } catch { return LABEL_PICKED; } })();
   const rows = [];
   const human = (r, attempt, extra) => ({
     attempt, step: 'drafting', class: 'hitl', verdict: 'hitl', at: r.at ?? null, setup: true, blocked: false, action: 'human', tokensDisplay: { kind: 'no-model' }, ...extra,
@@ -2583,7 +2583,7 @@ function legacyRunAsks(runDir, hasHistoryRow) {
 
   for (const file of consumedFiles) {
     const askId = /** @type {string} */ (askIdOfConsumedName(file));
-    const fileRead = readFileInside(runDir, file);
+    const fileRead = readFileInside(runDir, file, 'run');
     if (!fileRead.ok) {
       continue; // eslint-disable-line no-continue -- missing/symlink-refused, same as a torn write: skipped, never invented
     }

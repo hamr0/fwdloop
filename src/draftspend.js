@@ -50,7 +50,7 @@ export function writeDraftSpend(dir, rec) {
  * @returns {Record<string, any>|null}
  */
 export function readDraftSpend(dir) {
-  const r = readFileInside(dir, DRAFT_SPEND_FILE);
+  const r = readFileInside(dir, DRAFT_SPEND_FILE, 'named');
   if (!r.ok) return r.missing ? null : unknownRow();
   try {
     const j = JSON.parse(r.text);
@@ -90,7 +90,7 @@ const SESSION_ID_RE = /^d-[0-9a-z]{10}-[0-9a-f]{4}$/;
  * @param {string} sessionDir @returns {unknown}
  */
 export function readStartedOverFrom(sessionDir) {
-  const so = readFileInside(sessionDir, STARTED_OVER_FILE);
+  const so = readFileInside(sessionDir, STARTED_OVER_FILE, 'named');
   if (!so.ok) return null;
   try { return JSON.parse(so.text)?.startedOverFrom ?? null; } catch { return null; }
 }
@@ -129,7 +129,7 @@ export function draftingSpent(sessionDir, { ceilingUsd = 0, exclude } = {}, seen
   if (typeof from === 'string' && SESSION_ID_RE.test(from) && !seen.has(resolve(dirname(sessionDir), from))) {
     const prev = join(dirname(sessionDir), from);
     // M4d am21 item 2: a link naming a folder that is gone is NOT $0: what it spent cannot be counted (`missingEarlier`, never a clean figure)
-    if (!readFileInside(prev, 'card.json').ok) missingEarlier = true;
+    if (!readFileInside(prev, 'card.json', 'named').ok) missingEarlier = true;
     else {
       const before = draftingSpent(prev, { ceilingUsd }, seen);
       usd += before.usd;
@@ -162,7 +162,7 @@ export function potSplit(capUsd, spent) {
  */
 export function sessionPriorSpend(dir) {
   const sessionDir = dirname(resolve(dir));
-  if (!readFileInside(sessionDir, 'card.json').ok) return null;
+  if (!readFileInside(sessionDir, 'card.json', 'named').ok) return null;
   return (ceilingUsd) => draftingSpent(sessionDir, { ceilingUsd, exclude: basename(dir) }).usd;
 }
 
@@ -224,7 +224,7 @@ export function makeStepWriter(emit) {
  * @returns {{no: number, id: string, label: string, status: 'running'|'done'|'failed', startedAt: string, endedAt: string|null, wallMs: number|null}[]}
  */
 export function readDraftSteps(dir, file = 'child.log') {
-  const r = readFileInside(dir, file);
+  const r = readFileInside(dir, file, 'named');
   if (!r.ok) return [];
   /** @type {Map<number, any>} */
   const byNo = new Map();

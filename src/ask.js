@@ -227,7 +227,7 @@ export function brokenAnswerWhy(saved, openAskId) {
  * @returns {{ ok: true, name: string } | { ok: false, red: string }}
  */
 export function setAsideAnswer(runDir, askId, kind) {
-  const resolved = resolveInside(runDir, 'answer.json');
+  const resolved = resolveInside(runDir, 'answer.json', 'run');
   if (!resolved.ok) return { ok: false, red: `answer.json cannot be set aside — ${'red' in resolved ? resolved.red : 'it is missing'}` };
   for (let n = 1; n < 1000; n += 1) {
     const name = `answer.${askId}.${kind}.${n}.json`;
@@ -281,7 +281,7 @@ export function effectiveExpiresAt(runDir, askId, original) {
     if (!m || m[1] !== askId) continue; // eslint-disable-line no-continue
     const n = Number(m[2]);
     if (best && best.n >= n) continue; // eslint-disable-line no-continue
-    const r = readFileInside(runDir, name);
+    const r = readFileInside(runDir, name, 'run');
     if (!r.ok) continue; // eslint-disable-line no-continue
     let rec;
     try { rec = JSON.parse(r.text); } catch { continue; } // eslint-disable-line no-continue
@@ -300,7 +300,7 @@ export function effectiveExpiresAt(runDir, askId, original) {
  * @returns {{ok: false, missing: boolean, red?: string}|{ok: true, value: any, parseError: string|null}}
  */
 export function readAskFile(runDir) {
-  const r = readFileInside(runDir, 'ask.json');
+  const r = readFileInside(runDir, 'ask.json', 'run');
   if (!r.ok) return r;
   try { return { ok: true, value: JSON.parse(r.text), parseError: null }; } catch (err) { return { ok: true, value: undefined, parseError: /** @type {any} */ (err).message }; }
 }
@@ -593,7 +593,7 @@ export function writeAskArchive({
  * @returns {{ok: true, ask: any}|{ok: false, code: 'unreadable', read: any}|{ok: false, code: 'invalid', message: string}}
  */
 function readArchivedAsk(runDir, entry) {
-  const read = readFileInside(runDir, join('asks', entry));
+  const read = readFileInside(runDir, join('asks', entry), 'run');
   if (!read.ok) return { ok: false, code: 'unreadable', read };
   try { return { ok: true, ask: JSON.parse(read.text) }; } catch (err) { return { ok: false, code: 'invalid', message: err.message }; }
 }
@@ -612,7 +612,7 @@ function readArchivedAsk(runDir, entry) {
  */
 export function readAcceptedHashesByEmits(runDir) {
   const byEmits = new Map();
-  if (!resolveInside(runDir, 'asks').ok) return { ok: true, byEmits };
+  if (!resolveInside(runDir, 'asks', 'run').ok) return { ok: true, byEmits };
   const accepted = new Map(); // emits -> [askId]
   for (const entry of readdirInside(runDir, 'asks').sort()) {
     if (!entry.endsWith('.json')) continue; // eslint-disable-line no-continue
@@ -621,7 +621,7 @@ export function readAcceptedHashesByEmits(runDir) {
     if (!archived.ok) continue; // eslint-disable-line no-continue
     const emits = archived.ask?.emits;
     if (typeof emits !== 'string' || emits.length === 0) continue; // eslint-disable-line no-continue
-    const markerRead = readFileInside(runDir, consumedAnswerName(askId));
+    const markerRead = readFileInside(runDir, consumedAnswerName(askId), 'run');
     if (!markerRead.ok) continue; // eslint-disable-line no-continue
     let marker;
     try { marker = JSON.parse(markerRead.text); } catch { continue; } // eslint-disable-line no-continue
@@ -657,7 +657,7 @@ export function listArchivedAsks(runDir) {
   // for `runs/`) is refused here rather than followed to list an outside
   // directory, and any individual entry that is itself a symlink is skipped
   // before this loop ever sees its name.
-  const asksDirResolved = resolveInside(runDir, 'asks');
+  const asksDirResolved = resolveInside(runDir, 'asks', 'run');
   if (!asksDirResolved.ok) {
     if (asksDirResolved.missing) {
       return { archived: false, why: DRAFT_NOT_KEPT };
@@ -696,7 +696,7 @@ export function listArchivedAsks(runDir) {
     ask = archived.ask;
 
     const consumedRelPath = consumedAnswerName(askId);
-    const consumedRead = readFileInside(runDir, consumedRelPath);
+    const consumedRead = readFileInside(runDir, consumedRelPath, 'run');
     let answer = { status: 'open' };
     if (consumedRead.ok) {
       let parsed;
@@ -710,7 +710,7 @@ export function listArchivedAsks(runDir) {
       } catch (err) {
         answer = { status: 'open', why: `${join(runDir, consumedRelPath)} is not valid JSON — ${err.message}` };
       }
-    } else if (readFileInside(runDir, `ask.${askId}.stopped.json`).ok) {
+    } else if (readFileInside(runDir, `ask.${askId}.stopped.json`, 'run').ok) {
       // M4e amendment 13: a human stopped the run at this ask; no wait can expire on it.
       answer = { status: 'stopped' };
     } else if (typeof ask.expiresAt === 'string' && !Number.isNaN(Date.parse(ask.expiresAt))

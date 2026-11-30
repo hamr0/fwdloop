@@ -62,7 +62,7 @@ export function rebuildBlock({ planDir, asks }) {
   /** @type {Record<string, {text: string}>} */
   const pages = {};
   for (const p of Array.isArray(pageLook?.pages) ? pageLook.pages : []) {
-    const f = readFileInside(planDir, path.join(PAGES_DIR, String(p.frozen)));
+    const f = readFileInside(planDir, path.join(PAGES_DIR, String(p.frozen)), 'named');
     if (f.ok && typeof p.role === 'string') pages[p.role] = { text: f.text };
   }
   const ticketSources = declaration.flowType === 'tickets' ? ticketSourcesOf(parsed.arbiter.sources) : [];
@@ -197,8 +197,8 @@ export function rowEditPlan({ planDir, op, key, asks = true }) {
   const after = assembleAgain(b);
   if (!after.ok) return { ok: false, say: after.say, refused: 'rebuild' };
   const target = readJsonFile(planDir, 'target.json');
-  const inputFactsText = readFileInside(planDir, 'input-facts.json');
-  const targetText = readFileInside(planDir, 'target.json');
+  const inputFactsText = readFileInside(planDir, 'input-facts.json', 'named');
+  const targetText = readFileInside(planDir, 'target.json', 'named');
   if (!targetText.ok || !inputFactsText.ok || !isRec(target)) return { ok: false, say: 'This plan could not be read. Nothing was changed.', refused: 'rebuild' };
   const dj = (/** @type {unknown} */ o) => `${JSON.stringify(o, null, 2)}\n`;
   const declarationText = dj(after.declaration);
@@ -226,13 +226,13 @@ export function rowEditPlan({ planDir, op, key, asks = true }) {
   /** @type {Record<string, string>} */
   const kept = {};
   for (const f of ['prose.txt', 'target.json', 'input-facts.json', 'page-look.json', 'model.json', 'learnings.json']) {
-    const r = readFileInside(planDir, f);
+    const r = readFileInside(planDir, f, 'named');
     if (r.ok) kept[f] = r.text;
   }
   /** @type {Record<string, string>} */
   const pages = {};
   for (const f of readdirInside(planDir, PAGES_DIR)) {
-    const r = readFileInside(planDir, path.join(PAGES_DIR, f));
+    const r = readFileInside(planDir, path.join(PAGES_DIR, f), 'named');
     if (r.ok) pages[path.join(PAGES_DIR, f)] = r.text;
   }
   return {

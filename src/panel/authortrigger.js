@@ -59,7 +59,7 @@ const HISTORY_FILE = 'triggers.jsonl';
 
 /** Every fire outcome of a job, oldest first, through the safe gateway. @param {string} flowDir @returns {any[]} */
 export function readOutcomes(flowDir) {
-  const f = readFileInside(flowDir, HISTORY_FILE);
+  const f = readFileInside(flowDir, HISTORY_FILE, 'named');
   if (!f.ok) return [];
   return parseJsonl(f.text);
 }
@@ -78,7 +78,7 @@ export function appendOutcome(flowDir, row) {
 export function* greenRuns(flowDir) {
   const cur = {};
   for (const f of FLOW_FILES) {
-    const r = readFileInside(flowDir, f);
+    const r = readFileInside(flowDir, f, 'named');
     if (!r.ok) return;
     cur[f] = r.text;
   }

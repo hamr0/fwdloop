@@ -143,7 +143,7 @@ export function writeSetup({ flowDir, secrets = [], ...rest }) {
  * @returns {{ present: false } | { present: true, rows: any[], unreadable: number }}
  */
 export function readSetup(flowDir) {
-  const r = readFileInside(flowDir, SETUP_FILE);
+  const r = readFileInside(flowDir, SETUP_FILE, 'named');
   if (!r.ok) return { present: false };
   const rows = [];
   let unreadable = 0;

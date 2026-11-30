@@ -70,7 +70,7 @@ export function readPidRows(runDir) {
  *   | {ok: true, value: any, parseError: string|null, isObject: boolean, askId: string|null, decision: string|null, answeredAt: string|null, broken: boolean}}
  */
 export function readSavedAnswer(runDir) {
-  const r = readFileInside(runDir, 'answer.json');
+  const r = readFileInside(runDir, 'answer.json', 'run');
   if (!r.ok) return r.missing ? { ok: false, missing: true, red: 'answer.json is missing' } : { ok: false, missing: false, red: r.red };
   const text = r.text;
   let value;
@@ -110,7 +110,7 @@ export function processStarted(runDir) {
  * @returns {any[]}
  */
 export function readLines(baseDir, relPath) {
-  const result = readFileInside(baseDir, relPath);
+  const result = readFileInside(baseDir, relPath, 'named');
   if (!result.ok) return [];
   const rows = [];
   for (const line of result.text.split('\n')) {
@@ -325,7 +325,7 @@ export function auditRowAt(row) {
 export function readAudit(runDir, { strict = false } = {}) {
   if (!strict) return readLines(runDir, 'audit.jsonl');
   // strict mode (M20 am3 item 11): the money sum must balance, so a torn line is a red, never skipped; a missing or refused file is no rows
-  const result = readFileInside(runDir, 'audit.jsonl');
+  const result = readFileInside(runDir, 'audit.jsonl', 'run');
   if (!result.ok) return { ok: true, rows: [] };
   const rows = [];
   for (const line of result.text.split('\n')) {
@@ -341,7 +341,7 @@ export function readAudit(runDir, { strict = false } = {}) {
  * @returns {Record<string, any>|null}
  */
 export function readTriggerRecord(runDir) {
-  const f = readFileInside(runDir, TRIGGER_RECORD_FILE);
+  const f = readFileInside(runDir, TRIGGER_RECORD_FILE, 'run');
   if (!f.ok) return null;
   try { const j = JSON.parse(f.text); return j && typeof j === 'object' ? j : null; } catch { return null; }
 }
@@ -507,7 +507,7 @@ export function nextHaltConsumedName(runDir) {
 
 /** The one reader of halt.json (the run is waiting = the file EXISTS, parse or not: see {@link haltFileExists}): `{ok:true, halt}`, `{ok:false, missing:true}` (not resumable), or `{ok:false, red}`. @param {string} runDir */
 export function readHaltRecord(runDir) {
-  const r = readFileInside(runDir, HALT_FILE);
+  const r = readFileInside(runDir, HALT_FILE, 'run');
   if (!r.ok) return r.missing ? { ok: false, missing: true } : { ok: false, red: `halt.json — ${r.red}` };
   try { return { ok: true, halt: JSON.parse(r.text) }; } catch (err) { return { ok: false, red: `halt.json is not valid JSON — ${err.message}` }; }
 }
@@ -522,7 +522,7 @@ export function readHaltRecord(runDir) {
  * @returns {any|null}
  */
 export function readLog(runDir) {
-  const result = readFileInside(runDir, 'log.json');
+  const result = readFileInside(runDir, 'log.json', 'run');
   if (!result.ok) return null;
   try { return JSON.parse(result.text); } catch { return null; }
 }
@@ -536,7 +536,7 @@ export function readLog(runDir) {
  * @returns {any}
  */
 export function readRunState(runDir, { strict = false } = {}) {
-  const result = readFileInside(runDir, 'state.json');
+  const result = readFileInside(runDir, 'state.json', 'run');
   if (strict) {
     // strict mode (M20 am3 item 11, Resume): missing, refused and torn stay three different words
     if (!result.ok) return result.missing ? { ok: false, missing: true } : { ok: false, red: result.red };
@@ -552,5 +552,5 @@ export function readRunState(runDir, { strict = false } = {}) {
  * @param {string} runDir
  */
 export function haltFileExists(runDir) {
-  return readFileInside(runDir, HALT_FILE).ok;
+  return readFileInside(runDir, HALT_FILE, 'run').ok;
 }

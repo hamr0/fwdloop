@@ -166,7 +166,7 @@ export function requestStop(runDir) {
  * @param {string} runDir @param {() => string} [now]
  */
 export function readStopRequest(runDir, now) {
-  const r = readFileInside(runDir, STOP_FILE);
+  const r = readFileInside(runDir, STOP_FILE, 'run');
   if (!r.ok) return null;
   let at = null;
   try {
@@ -504,7 +504,7 @@ export function readRunPlaceRules(runDir, steps, manifest, earlier = {}) {
   if (facts.length === 0) return { ok: /** @type {true} */ (true), rows: null, values: {} };
   const read = readPlaceRules(facts.map((fact) => {
     const entry = manifest.find((e) => e?.id === fact.source);
-    const file = entry && typeof entry.frozen === 'string' ? readBytesInside(runDir, frozenRel(entry.frozen)) : null;
+    const file = entry && typeof entry.frozen === 'string' ? readBytesInside(runDir, frozenRel(entry.frozen), 'run') : null;
     return { fact, text: file && file.ok ? decodeInputBytes(file.bytes) : null, was: earlier[fact.key] ?? valueInWords(fact.place, fact.phrase) };
   }));
   if (!read.proceed) return { ok: /** @type {false} */ (false), words: stopWords(read.rows) };
@@ -660,7 +660,7 @@ export function writeArtifact(runDir, id, artifact, { overwrite = false } = {}) 
  * @returns {{ok:true, value:any} | {ok:false, missing:true} | {ok:false, missing:false, red:string}}
  */
 export function readArtifactResult(runDir, id) {
-  const result = readFileInside(runDir, `artifacts/${id}.json`);
+  const result = readFileInside(runDir, `artifacts/${id}.json`, 'run');
   if (!result.ok) return result;
   let value;
   try {
@@ -726,7 +726,7 @@ function readInputCells(runDir, id) {
   if (!manifest.ok) return manifest.code === 'missing' ? { ok: false, missing: true } : { ok: false, missing: false, red: manifest.red };
   const entry = manifest.entries.find((e) => e?.id === id);
   if (!entry || !isCellsPath(entry.frozen)) return { ok: false, missing: true };
-  const file = readBytesInside(runDir, frozenRel(entry.frozen));
+  const file = readBytesInside(runDir, frozenRel(entry.frozen), 'run');
   if (!file.ok) return file.missing ? { ok: false, missing: false, red: inputMissingText(id) } : { ok: false, missing: false, red: file.red };
   // the recorded hash is of the frozen BYTES (src/runner.js `hashFile` at freeze): check the bytes, then decode for use (a Windows-1252 file is not UTF-8 text)
   if (sha256Hex(file.bytes) !== entry.sha256) return { ok: false, missing: false, red: inputsChangedText([id]) };

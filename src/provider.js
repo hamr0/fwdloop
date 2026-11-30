@@ -321,7 +321,7 @@ export function spendRowCost(row) {
 }
 
 function readSpendTotal(path) {
-  const result = readFileInside(dirname(path), basename(path));
+  const result = readFileInside(dirname(path), basename(path), 'named');
   if (!result.ok) return 0;
   const lines = result.text.split('\n').filter((l) => l.trim());
   let total = 0;
@@ -340,7 +340,7 @@ function readSpendTotal(path) {
  * @returns {any[]}
  */
 export function readSpendRows(path) {
-  const result = readFileInside(dirname(path), basename(path));
+  const result = readFileInside(dirname(path), basename(path), 'named');
   if (!result.ok) return [];
   const rows = [];
   for (const line of result.text.split('\n')) {

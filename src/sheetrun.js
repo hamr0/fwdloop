@@ -32,7 +32,7 @@ export function sheetRolesOf(steps) {
  * @param {string} runDir @param {string} name the frozen file's name @returns {string|null}
  */
 export function tableShaOfFrozen(runDir, name) {
-  const file = readBytesInside(runDir, frozenRel(name));
+  const file = readBytesInside(runDir, frozenRel(name), 'run');
   return file.ok ? tableSha(sheetTable(parseCsv(decodeInputBytes(file.bytes)))) : null;
 }
 
@@ -57,7 +57,7 @@ export function readRunSheets(runDir, checks) {
     const entry = Array.isArray(entries) ? entries.find((e) => e?.id === role) : undefined;
     if (!entry || typeof entry.frozen !== 'string') return { ok: false, red: inputUnknownText(role) };
     if (typeof entry.tableSha !== 'string' || !SHA_RE.test(entry.tableSha)) return { ok: false, red: inputTableMissingText(role) };
-    const file = readBytesInside(runDir, frozenRel(entry.frozen));
+    const file = readBytesInside(runDir, frozenRel(entry.frozen), 'run');
     if (!file.ok) return { ok: false, red: file.missing ? inputMissingText(role) : file.red };
     tables[role] = sheetTable(parseCsv(decodeInputBytes(file.bytes)));
     inputs.push({ name: role, sha256: entry.tableSha });

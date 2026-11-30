@@ -219,7 +219,7 @@ export function createAuthor(opts) {
 
   /** The tail of a child's log, scrubbed and without its `fwdloop: ` prefix; '' when there is none. */
   function logTail(dir, rel, keys) {
-    const logText = readFileInside(dir, rel);
+    const logText = readFileInside(dir, rel, 'named');
     // the typed refusal record (`refusalOf` reads it) is machine text, never part of what the person is told
     return logText.ok ? scrub(logText.text, keys).split('\n').filter((l) => !l.startsWith(REFUSAL_RECORD) && !STEP_LINE_PREFIXES.some((p) => l.startsWith(p))).join('\n').trim().slice(-LOG_TAIL_CHARS).replace(/^fwdloop: /, '') : '';
   }
@@ -229,7 +229,7 @@ export function createAuthor(opts) {
    * stopped for any other reason. The box is what the refusing check named; the words are never read to find it. `say` stays the whole tail.
    */
   function refusalOf(dir, rel, keys) {
-    const log = readFileInside(dir, rel);
+    const log = readFileInside(dir, rel, 'named');
     if (!log.ok) return null;
     const lines = scrub(log.text, keys).split('\n').filter((l) => l.startsWith(REFUSAL_RECORD));
     if (lines.length === 0) return null;
@@ -282,7 +282,7 @@ export function createAuthor(opts) {
   function resultOf(dir, rel, keys) {
     const v = draftVerdict(dir, rel);
     if (v.verdict === 'green') {
-      const readout = readFileInside(dir, `${rel}/readout.txt`);
+      const readout = readFileInside(dir, `${rel}/readout.txt`, 'named');
       const text = readout.ok ? scrub(readout.text, keys) : '';
       return { phase: 'green', hash: v.hash, readout: text, readoutHeads: readoutHeadIndexes(text), stepList: stepListOf(dir, rel, keys) };
     }
@@ -388,7 +388,7 @@ export function createAuthor(opts) {
 
   function carryArgv(dir, ns, only) {
     const rels = only === undefined ? [...ns].sort((a, b) => b - a).map((x) => `draft-${x}`).concat('draft') : [only];
-    const rel = rels.find((r) => readFileInside(join(dir, r), RECORD_FILE).ok);
+    const rel = rels.find((r) => readFileInside(join(dir, r), RECORD_FILE, 'named').ok);
     return rel === undefined ? [] : ['--carry', recordPath(join(dir, rel))];
   }
 

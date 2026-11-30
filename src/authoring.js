@@ -117,7 +117,7 @@ export function sweepForSecrets(dir, secrets) {
   if (live.length === 0) return 0;
   let leaks = 0;
   for (const name of readdirInside(dir, '.')) {
-    const r = readFileInside(dir, name);
+    const r = readFileInside(dir, name, 'named');
     if (r.ok && live.some((s) => r.text.includes(s))) leaks += 1;
   }
   return leaks;
@@ -555,7 +555,7 @@ export function signDraft({
   const keys = keyValues(env, keyNames);
   if (sweepForSecrets(dir, keys) > 0) return refuse(`sign: "${dir}" contains a key value — nothing signed`);
   if (typeof approve !== 'string' || approve === '') return refuse('sign: --approve <hash> is required');
-  const read = (f) => readFileInside(dir, f);
+  const read = (f) => readFileInside(dir, f, 'named');
   const parts = {};
   for (const f of ['prose.txt', 'declaration.json', 'input-facts.json', 'readout.txt', SPEC_HASH_FILE, 'target.json']) {
     const r = f === SPEC_HASH_FILE ? dv.hashFile : read(f);
