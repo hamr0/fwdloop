@@ -20,8 +20,9 @@
 // Written atomically (tmp + rename), mode 0600.
 // fwd: isRec from src/isrec.js (M21 item 13)
 import { isRec } from './isrec.js';
+import { writeFileAtomic } from './writeatomic.js';
 import {
-  mkdirSync, readFileSync, renameSync, writeFileSync, chmodSync,
+  mkdirSync, readFileSync, chmodSync,
 } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { homedir } from 'node:os';
@@ -357,9 +358,6 @@ export function updateConfig(patch, opts = {}) {
   }
   const file = configPath(opts.home);
   mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
-  const tmp = `${file}.tmp-${process.pid}`;
-  writeFileSync(tmp, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
-  chmodSync(tmp, 0o600);
-  renameSync(tmp, file);
+  writeFileAtomic(file, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
   return next;
 }

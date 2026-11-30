@@ -36,6 +36,7 @@ import {
 } from './refusalwords.js';
 import { stripTrigger } from './trigger-line.js';
 import { isInside, readFileInside } from './inside.js';
+import { writeFileAtomic } from './writeatomic.js';
 import { runNumberOf } from './runid.js';
 import {
   JOB_PART, jobFileText, FLOW_NAME_NOT_TEXT, FLOW_NAME_EMPTY, flowNameLengthText, flowNameStartText, flowNameCharText, JOB_PLAN_NOT_JSON, flowNotCheckedText, flowExistsText, folderNotCreatedText,
@@ -475,12 +476,9 @@ export function writeFlow({
 
   const writeOne = (fileName, contents) => {
     const finalPath = path.join(dir, fileName);
-    const tmpPath = path.join(dir, `.${fileName}.tmp-${process.pid}-${Date.now()}`);
     try {
-      writeFileSync(tmpPath, contents, 'utf8');
-      renameSync(tmpPath, finalPath);
+      writeFileAtomic(finalPath, contents);
     } catch (err) {
-      try { rmSync(tmpPath, { force: true }); } catch { /* best-effort */ }
       throw new Error(jobFileNotWrittenText(err.message));
     }
     written.push(finalPath);

@@ -21,7 +21,7 @@
 import { isRec } from './isrec.js';
 import { plural } from './plural.js';
 import { usdText } from './refusalwords.js';
-import { renameSync, writeFileSync } from 'node:fs';
+import { writeFileAtomic } from './writeatomic.js';
 import { basename, dirname, join, resolve } from 'node:path';
 
 import { readdirInside, readFileInside } from './inside.js';
@@ -38,9 +38,7 @@ export const DRAFT_SPEND_FILE = 'draft-spend.json';
  */
 export function writeDraftSpend(dir, rec) {
   const file = join(dir, DRAFT_SPEND_FILE);
-  const tmp = `${file}.tmp`;
-  writeFileSync(tmp, `${JSON.stringify(rec, null, 2)}\n`, { mode: 0o600 });
-  renameSync(tmp, file);
+  writeFileAtomic(file, `${JSON.stringify(rec, null, 2)}\n`, { mode: 0o600 });
 }
 
 /**

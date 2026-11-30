@@ -2,7 +2,7 @@
 // `writeCitedLine`, src/cited-record.js) and `sheet` (what each sheet check said, per job line and try: written by `writeSheetLine`, src/sheet-record.js). Each section
 // is `{ lines: [...] }`. THIS file is the one writer of the file (`writeLineSection`) and the one reader of it (`readLineSection`): each section's writer says only what
 // its lines are. The write is a temporary file, then a rename, so a reader sees the old file or the new one; the other section is carried over untouched.
-import { writeFileSync, renameSync } from 'node:fs';
+import { writeFileAtomic } from './writeatomic.js';
 import { join } from 'node:path';
 import { readFileInside } from './inside.js';
 import { isRec } from './isrec.js';
@@ -48,7 +48,5 @@ export function writeLineSection(runDir, section, change) {
   const lines = change(had);
   if (lines === null) return;
   const file = join(runDir, LINE_CHECKS_FILE);
-  const tmp = `${file}.tmp`;
-  writeFileSync(tmp, `${JSON.stringify({ ...rec, [section]: { lines } }, null, 2)}\n`);
-  renameSync(tmp, file);
+  writeFileAtomic(file, `${JSON.stringify({ ...rec, [section]: { lines } }, null, 2)}\n`);
 }

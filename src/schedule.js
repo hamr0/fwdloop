@@ -11,7 +11,8 @@
 // of the earlier one can never carry over. Every ledger row carries the `sig` that wrote it; "since this signing" is a filter on `sig`.
 // fwd: sha256Hex from src/sha256.js (M21 item 12)
 import { sha256Hex } from './sha256.js';
-import { renameSync, rmSync, writeFileSync } from 'node:fs';
+import { rmSync } from 'node:fs';
+import { writeFileAtomic } from './writeatomic.js';
 import { isAbsolute, join } from 'node:path';
 
 import { readFileInside } from './inside.js';
@@ -83,9 +84,7 @@ export function readSchedule(flowDir) {
 /** THE writer of `schedule.json`: atomic (temp file, then rename). @param {string} flowDir @param {Schedule} schedule */
 export function writeSchedule(flowDir, schedule) {
   const file = scheduleFileOf(flowDir);
-  const tmp = `${file}.${process.pid}.tmp`;
-  writeFileSync(tmp, `${JSON.stringify(schedule, null, 2)}\n`, { mode: 0o600 });
-  renameSync(tmp, file);
+  writeFileAtomic(file, `${JSON.stringify(schedule, null, 2)}\n`, { mode: 0o600 });
 }
 
 /** The only remover of `schedule.json`. @param {string} flowDir */
