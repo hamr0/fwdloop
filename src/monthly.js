@@ -262,6 +262,9 @@ export function checkMonthlyRoom({ capUsd, home, now = Date.now }) {
   return { ok, holdId: '', room };
 }
 
+/** M21 am11 item 11: the ONE "needs" amount a person reads, in dollars: rounded UP to the next cent (never down to look like it fits; a hair under a cent boundary does not tip it). Display only: no hold or check reads it. @param {number} needUsd */
+const needUsdText = (needUsd) => (Math.ceil(needUsd * 100 - 1e-6) / 100).toFixed(2);
+
 /**
  * The short line under the Cap box (M4e amendment 4 item 1), from the same room: `needs $0.50 ($0.10 left monthly)` (red) when the
  * cap does not fit, `$4.90 left monthly` when it does; '' when no limit is set. Money is never rounded down to look like it fits.
@@ -272,7 +275,7 @@ export function monthlyNote(claim) {
   const { room } = claim;
   if (room.limitUsd === null || room.leftUsd === null) return { text: '', red: false };
   const left = `$${room.leftUsd.toFixed(2)}`;
-  if (!claim.ok) return { text: `needs $${(Math.ceil(room.needUsd * 100 - 1e-6) / 100).toFixed(2)} (${left} left monthly)`, red: true };
+  if (!claim.ok) return { text: `needs $${needUsdText(room.needUsd)} (${left} left monthly)`, red: true };
   return { text: `${room.atLeast ? 'at most ' : ''}${left} left monthly`, red: false };
 }
 
@@ -390,5 +393,5 @@ export function settleHold({
  */
 export function monthlyRefusalText(room) {
   const held = room.heldUsd > 0 ? `, $${room.heldUsd.toFixed(2)} held by ${room.heldRuns > 1 ? 'runs' : 'a run'} in progress` : '';
-  return `Max $${(room.leftUsd ?? 0).toFixed(2)} left this month (monthly limit $${(room.limitUsd ?? 0).toFixed(2)}${held}); this needs $${room.needUsd.toFixed(2)}.\n${REFUSAL_SENTENCE}`;
+  return `Max $${(room.leftUsd ?? 0).toFixed(2)} left this month (monthly limit $${(room.limitUsd ?? 0).toFixed(2)}${held}); this needs $${needUsdText(room.needUsd)}.\n${REFUSAL_SENTENCE}`;
 }

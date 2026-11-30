@@ -3,6 +3,7 @@
 // so the Audit rows, the summary and the cards can only agree. A run from before am29 has no diaries: no fold, `—` on the new lines, nothing made up.
 import { plural } from './plural.js';
 import { costText } from './refusalwords.js';
+import { durationText } from './timewords.js';
 import { readCalls, readTools, readChecks, newestChecksOf } from './diary.js';
 import { isStopNote, isHumanNo, isAskRow, toneOf } from './books.js';
 
@@ -24,9 +25,9 @@ export function loadDiaries(runDir) {
 
 /** The Decision words of a model call row. @param {any} c */
 function callDecision(c) {
-  const bits = [costText(c.costUsd)];
+  const bits = [costText(c.costUsd, c.spendComplete)];
   if (c.tokens) bits.push(`${c.tokens.in + c.tokens.out + c.tokens.cache} tokens`);
-  if (typeof c.ms === 'number') bits.push(`${(c.ms / 1000).toFixed(1)}s`);
+  if (typeof c.ms === 'number') bits.push(durationText(c.ms));
   return bits.join(' · ');
 }
 

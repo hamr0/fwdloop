@@ -42,7 +42,7 @@ import {
   stepProviderFailedText, stepRanOutText, stepSameAgainText, stepRoundUnpricedText, stepNotDoneText, stepSaysNotDoneText, stepProducedText, stepCheckCouldNotJudgeText,
   spendBelowZeroText, deadlineBadText, STATE_UNREADABLE, NOTHING_TO_RESUME, STOP_RECORD_NO_STEP, stopRecordPastText, savedResultText, askResultText, stoppedUnderOtherJobText,
   STOP_JOB_CHANGED, MODEL_NO_ANSWER, destinationNotFileText, destinationNoFullPathText, destinationLinkOutsideText, destinationNotFolderText, destinationFlowRootText, destinationKeptText,
-  destinationNotWritableText, joinReds, rerunExistsText, noDestinationSignedText, noStepToWriteText, writeResultText, resultSavedTwiceText,
+  destinationNotWritableText, usdText, joinReds, rerunExistsText, noDestinationSignedText, noStepToWriteText, writeResultText, resultSavedTwiceText,
 } from './refusalwords.js';
 import {
   accessSync, closeSync, constants as fsConstants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync,
@@ -999,7 +999,7 @@ async function runStepTries({
       return {
         ok: false,
         outcome: 'cap-halt',
-        red: `capped — money cap: step "${step.goal}" try ${attempt} could not fit under the cap ($${capUsd}; $${spent.value} spent so far)`,
+        red: `capped — money cap: step "${step.goal}" try ${attempt} could not fit under the cap (${usdText(capUsd)}; ${usdText(spent.value)} spent so far)`,
       };
     }
 
@@ -2529,7 +2529,7 @@ export async function resumeRun({
       return {
         outcome: 'refused',
         red: `resume: ${SPEND_RECORD_UNREADABLE}`,
-        detail: `run "${runId}" state.json field "spent" ($${state.spent}) is less than its own audit.jsonl sum ($${auditSum.total}) — `
+        detail: `run "${runId}" state.json field "spent" (${usdText(state.spent)}) is less than its own audit.jsonl sum (${usdText(auditSum.total)}) — `
           + "the books are the source of truth for money already spent; refusing rather than trusting state.json's lower figure",
       };
     }
