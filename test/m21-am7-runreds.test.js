@@ -28,6 +28,7 @@ import { DOCX_MAX_UNCOMPRESSED_BYTES } from '../src/docx.js';
 import { sendViaPrimitive } from '../src/send.js';
 import { canFlowRun, willNotRunSay, unbuildableSay } from '../src/canrun.js';
 import { resolvePrimitives } from '../src/primitives.js';
+import { makeLiveModelStep } from '../src/model-step.js';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const fixture = (n) => readFileSync(path.join(HERE, 'fixtures', n), 'utf8');
@@ -402,4 +403,78 @@ rtest('item 6: a step that ran out of tries, or had the same problem again, or w
   const cas = await runStep3('end-cas', () => ({ ok: true, costUsd: 0.001, artifact: { foo: 1, done: true } }));
   assert.equal(cas.result.outcome, 'close-casualty');
   exactly(cas.result.red, `Step "${cas.goal}": a check could not judge the answer: The answer must be an object shaped {text: string}, got {"foo":1}. (the answer could not be read)`);
+});
+
+// ---------------------------------------------------------------------------
+// item 5: the model's own failures (real makeLiveModelStep, a scripted provider, $0)
+// ---------------------------------------------------------------------------
+const MCTX = { goal: 'draft a thing', primitives: [], reads: {}, gap: null };
+const RATES = { in: 0.001, out: 0.002 };
+const USAGE = { inputTokens: 10, outputTokens: 5 };
+const textRound = (text = 'here is the answer') => ({ text, toolCalls: [], usage: USAGE, stopReason: 'stop', model: 'deepseek-flash' });
+const saveRound = () => ({
+  text: null, toolCalls: [{ id: 't1', name: 'emit_artifact', arguments: { text: 'saved', done: true } }], usage: USAGE, stopReason: 'tool_calls', model: 'deepseek-flash',
+});
+function scriptedProvider(script) {
+  const calls = [];
+  const p = {
+    calls,
+    generate: async (messages, tools, options = {}) => {
+      calls.push({ options: { ...options } });
+      if (messages[messages.length - 1]?.role === 'tool') return textRound('saved');
+      return script(calls.length, options, p);
+    },
+  };
+  return p;
+}
+const liveStep = (provider) => makeLiveModelStep({
+  spendPath: path.join(tmp('model'), 'spend.jsonl'), provider, rates: RATES, modelId: 'deepseek-flash',
+});
+
+rtest('item 5: a cut-off round, a bad JSON answer, an answer in text, an unpriced round: plain words, every number and message kept', async () => {
+  const cut = { text: '', toolCalls: [], usage: { inputTokens: 100, outputTokens: 16000, reasoningTokens: 15000 }, stopReason: 'max_tokens', model: 'deepseek-flash' };
+  exactly((await liveStep(scriptedProvider(() => cut))(MCTX, {}, { class: 'hitl' })).red,
+    'The model\'s answer was cut off at the output limit before it saved an answer: 16000 output tokens, 15000 of them thinking; the limit was 16000.');
+  const cutNoThinking = { ...cut, usage: { inputTokens: 100, outputTokens: 16000 } };
+  exactly((await liveStep(scriptedProvider(() => cutNoThinking))(MCTX, {}, { class: 'hitl' })).red,
+    'The model\'s answer was cut off at the output limit before it saved an answer: 16000 output tokens, thinking tokens not reported; the limit was 16000.');
+  const bad = scriptedProvider(() => {
+    bad.lastMalformedToolCall = { name: 'emit_artifact', rawArguments: '{"a":1}}', error: 'bad json at 8' };
+    return { ...textRound(''), stopReason: 'tool_use', malformedToolCall: bad.lastMalformedToolCall };
+  });
+  exactly((await liveStep(bad)(MCTX, {}, { class: 'hitl' })).red, 'The model\'s answer was not valid JSON twice in a row (bad json at 8); raw: {"a":1}}.');
+  // text on every round, a provider that refuses forcing: asked again without being made to
+  const refuses = scriptedProvider((n, options) => { if (options.toolChoice) throw new Error('400 Bad Request: tool_choice not supported'); return textRound('still text'); });
+  exactly((await liveStep(refuses)(MCTX, {}, { class: 'hitl' })).red,
+    'The model ended its round (stop) with text and did not save its answer, even when it was made to save and when it was asked again without being made to. Text: "still text"');
+  const always = scriptedProvider(() => textRound('text again'));
+  exactly((await liveStep(always)(MCTX, {}, { class: 'hitl' })).red, 'The model ended its round (stop) with text and did not save its answer, even when it was made to save and when it was asked again without being made to. Text: "text again"');
+  // an unpriced round 2
+  const unpriced = scriptedProvider((n) => (n === 1 ? textRound() : saveRound()));
+  const orig = unpriced.generate;
+  unpriced.generate = async (...a) => { const r = await orig(...a); return unpriced.calls.length === 2 ? { ...r, usage: undefined } : r; };
+  const u = await liveStep(unpriced)(MCTX, {}, { class: 'hitl' });
+  exactly(u.red, 'A model round was not priced: cost unknown.');
+  assert.equal(u.costUsd, null);
+});
+
+rtest('item 5: a provider that fails or does not answer in time reads `The model\'s provider failed: <msg>` / `The model did not answer in time: <msg>`', async () => {
+  const failing = { generate: async () => { throw new Error('400 bad request: nope'); } };
+  exactly((await liveStep(failing)(MCTX, {}, { class: 'hitl' })).red, 'The model\'s provider failed: 400 bad request: nope');
+  const slow = { generate: async () => { const e = new Error('deadline exceeded'); e.code = 'EDEADLINE'; throw e; } };
+  exactly((await liveStep(slow)(MCTX, {}, { class: 'hitl' })).red, 'The model did not answer in time: deadline exceeded');
+});
+
+rtest('item 5: the run\'s own frames: a model that gave no answer, an unpriced try, a provider that failed twice (real runFlow)', async () => {
+  const none = await runStep3('ms-none', () => ({ ok: false, costUsd: 0.001 }));
+  assert.equal(none.result.outcome, 'struck-out');
+  exactly(none.told[1], 'The model gave no answer.');
+  const unpriced = await runStep3('ms-unpriced', () => ({ ok: true, costUsd: null, artifact: { text: GOOD3, done: true } }));
+  assert.equal(unpriced.result.outcome, 'pricing-red');
+  exactly(unpriced.result.red, `Step "${unpriced.goal}", try 1: a model round was not priced: cost unknown (never counted as $0).`);
+  const down = await runStep3('ms-down', () => ({ ok: false, transport: true, costUsd: null, red: 'The model\'s provider failed: socket hang up' }));
+  assert.equal(down.result.outcome, 'provider-red');
+  exactly(down.result.red, `Step "${down.goal}", try 1: The model's provider failed: socket hang up.`);
+  const twice = await runStep3('ms-down2', () => ({ ok: false, transport: true, costUsd: null }));
+  exactly(twice.result.red, `Step "${twice.goal}", try 1: the model's provider failed twice in a row.`);
 });
