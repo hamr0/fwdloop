@@ -7657,7 +7657,7 @@
    "batch": 5,
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
-  "btn audit-part-toggle audit-learn-fold": {
+  "badge green sign-badge audit-passed-word": {
    "cat": "dev",
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },

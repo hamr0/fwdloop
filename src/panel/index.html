@@ -477,13 +477,6 @@
   .audit-group.audit-fold h4.audit-status-header::before{content:"\25B6  ";color:var(--text-faint);}
   .audit-group.audit-fold h4.audit-status-header[aria-expanded="true"]::before{content:"\25BC  ";}
   .audit-group.audit-fold h4.audit-status-header::after{content:none;}
-  /* M8 item 6: bareloop's learnings box, copied (borrowed-from: bareloop src/panel/index.html@v0.47.1 417e80c, the learnings arrow only): a framed row, the header a full-width button with the arrow, chip and words inline; the arrow is the same ▶ / ▼ the other Audit folds draw (h4.audit-status-header::before), faint, a smaller gap on a phone */
-  .audit-part{border:1px solid var(--border);margin-bottom:6px;background:var(--panel2);}
-  .audit-part-toggle{width:100%;text-align:left;display:block;white-space:normal;min-height:44px;padding:8px 10px;font-size:13px;}   /* the same size as a step row's header (h4.audit-status-header) */
-  .audit-part-toggle::before,.audit-part-toggle::after{content:"";}
-  .audit-part-toggle.audit-learn-fold::before{content:"\25B6  ";color:var(--text-faint);}
-  .audit-part-toggle.audit-learn-fold[aria-expanded="true"]::before{content:"\25BC  ";}
-  .audit-part-body{padding:8px 10px 10px;border-top:1px dotted var(--border-strong);}
   @media (max-width: 640px){
     /* (l) a phone: the name is the only thing that shrinks — drop the dots and the word "try", tighten the gaps */
     .audit-group.audit-fold{padding-left:8px;padding-right:8px;}
@@ -491,9 +484,6 @@
     .audit-group.audit-fold h4.audit-status-header > .badge{padding-left:0;padding-right:0;font-size:10px;}
     .audit-group.audit-fold h4.audit-status-header::before{content:"\25B6";}
     .audit-group.audit-fold h4.audit-status-header[aria-expanded="true"]::before{content:"\25BC";}
-    .audit-part-toggle{font-size:12px;padding-left:8px;padding-right:8px;}   /* a step row's header on a phone: 12px, its frame padding 8px */
-    .audit-part-toggle.audit-learn-fold::before{content:"\25B6 ";}
-    .audit-part-toggle.audit-learn-fold[aria-expanded="true"]::before{content:"\25BC ";}
     .audit-fold-sep{display:none;}
     .audit-fold-try{margin-left:.4em;}   /* the cost and the try count never touch: "$0.0010" + "1" must not read $0.00101 */
     /* the tail wraps inside the header (never spills or is cut): it may break at its spaces and shrink */
@@ -955,10 +945,10 @@
     .audit-group table.grid td{display:table-cell;white-space:normal;border-right:1px dotted var(--border);}
     .audit-group table.grid td.c{white-space:nowrap;padding:2px;}
     /* M8 item 6: a hint's table fits the box and wraps (as bareloop's does at 320), it does not scroll sideways */
-    .audit-part table.learn-hint{display:table;width:100%;min-width:0;max-width:100%;}
-    .audit-part table.learn-hint tbody{display:table-row-group;}
-    .audit-part table.learn-hint tr{display:table-row;padding:0;}
-    .audit-part table.learn-hint td{display:table-cell;padding:4px 6px;white-space:normal;overflow-wrap:anywhere;}
+    .audit-group table.learn-hint{display:table;width:100%;min-width:0;max-width:100%;}
+    .audit-group table.learn-hint tbody{display:table-row-group;}
+    .audit-group table.learn-hint tr{display:table-row;padding:0;}
+    .audit-group table.learn-hint td{display:table-cell;padding:4px 6px;white-space:normal;overflow-wrap:anywhere;}
   }
 
   /* M4d piece 4: the Settings view (a sibling of #main-view, opened from the header). Layout borrowed from bareloop:
@@ -4069,18 +4059,27 @@
     var it = items[0];
     var hints = Array.isArray(it.hints) ? it.hints : [];
     var count = Array.isArray(it.ids) ? it.ids.length : hints.length;
+    // the same component as the checks fold (auditChecksEl): div.audit-group.audit-fold + h4.audit-status-header, so it lines up with the other Audit rows by construction
     var wrap = document.createElement("div");
-    wrap.className = "audit-part";
+    wrap.className = "audit-group audit-fold closed";
     wrap.setAttribute("data-testid", "audit-group-learnings");
-    var head = document.createElement("button");
-    head.type = "button";
-    head.className = "btn audit-part-toggle audit-learn-fold";
-    head.setAttribute("aria-expanded", "false");
+    var head = document.createElement("h4");
+    head.className = "audit-status-header";
+    head.setAttribute("role", "button"); head.setAttribute("tabindex", "0"); head.setAttribute("aria-expanded", "false");
     head.setAttribute("data-testid", "audit-learnings-head");
-    var label = "What the planner was told from earlier runs \u00B7 " + count + (count === 1 ? " hint" : " hints");
-    head.innerHTML = stateDotHTML("green", "learnings", "audit-learnings-state") + " " + escapeXml(label);
+    head.style.cursor = "pointer";
+    var sign = document.createElement("span"), signGlyph = document.createElement("span");
+    sign.setAttribute("data-testid", "audit-learnings-state");
+    signGlyph.className = "audit-sign-glyph"; signGlyph.textContent = "[\u2713]";
+    sign.className = "badge green sign-badge audit-passed-word";
+    sign.appendChild(signGlyph); head.appendChild(sign);
+    var nm = document.createElement("span"); nm.className = "audit-fold-name keep"; nm.innerHTML = "<b class=\"audit-checks-word\">learnings</b>"; head.appendChild(nm);
+    var lead = document.createElement("span"); lead.textContent = "\u00b7"; head.appendChild(lead);
+    var tl = document.createElement("span"); tl.className = "audit-fold-tail wrap";
+    tl.textContent = "What the planner was told from earlier runs \u00B7 " + count + (count === 1 ? " hint" : " hints");
+    head.appendChild(tl);
     var list = document.createElement("div");
-    list.className = "audit-part-body";
+    list.className = "audit-fold-body";
     list.setAttribute("data-testid", "audit-learnings-list");
     list.hidden = true;
     var note = document.createElement("div");
@@ -4111,10 +4110,11 @@
       hint.appendChild(table);
       list.appendChild(hint);
     });
-    function paintLearn(open){ list.hidden = !open; head.setAttribute("aria-expanded", open ? "true" : "false"); }
+    function paintLearn(open){ list.hidden = !open; wrap.classList.toggle("closed", !open); head.setAttribute("aria-expanded", open ? "true" : "false"); }
     function toggleLearn(){ var open = list.hidden; auditExpanded["\u0000learnings"] = open; paintLearn(open); }   // folded on open; a re-render keeps what you chose for this run
     if(auditExpanded["\u0000learnings"] === true) paintLearn(true);
     head.addEventListener("click", toggleLearn);
+    head.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggleLearn(); } });
     wrap.appendChild(head); wrap.appendChild(list);
     box.appendChild(wrap);
   }
