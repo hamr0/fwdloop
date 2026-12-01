@@ -504,7 +504,6 @@
   .audit-fold-body{margin-top:8px;font-size:12px;min-width:0;max-width:100%;}
   .audit-fold-who{flex:none;margin-left:auto;font-weight:700;font-size:11px;white-space:nowrap;}
   .audit-fold-who.model{color:var(--cyan);} .audit-fold-who.human{color:var(--magenta,#9854f1);}
-  .audit-tally{color:var(--text-dim);margin:2px 0 4px;}
   .audit-try{margin:4px 0 2px;overflow-wrap:anywhere;}
   .audit-judged{color:var(--text-faint);}
   .audit-fold-label{color:var(--accent);text-transform:uppercase;font-size:10px;letter-spacing:.05em;margin-top:8px;}
@@ -2022,7 +2021,7 @@
         // group `tokensTotal` already reads (src/panel/data.js's
         // `summarizeStepTools`), never re-derived; `ungranted` is a real,
         // book-derived list, never guessed from `primitives` by exclusion.
-        toolsText: s.toolsText || null, ungranted: s.ungranted || [],
+        countsText: s.countsText || null, ungranted: s.ungranted || [],
         stoppedReason: s.stoppedReason || null,
         who: s.who || null, newLine: typeof s.newLine === "string" ? s.newLine : "\u2014", lastAnswerAt: s.lastAnswerAt || null,
         stateText: s.groupText || null, state: s.groupState || "pending",   // the server's one decider (deriveStepGroupState); no group = no row yet = not started
@@ -3329,29 +3328,18 @@
       markSpan.textContent = mark;
       div.appendChild(markSpan);
     });
+    if(box.countsText) div.appendChild(document.createTextNode(" \u00b7 " + box.countsText));   // M21 am13c: the server's totals, `<N> AI call(s) · <N> action(s)`
     return div;
   }
-  // Amendment M4a-3 (hamr's request): "tools: read 3 · write 1 · allowed:
-  // read, write" — `box.toolsTotal` (`src/panel/data.js`'s
-  // `summarizeStepTools`, sorted count desc/name asc) for the "tools:"
-  // half, `box.primitives` (the signed grant, unchanged shape) for the
-  // "allowed:" half. `box.toolsWhy` ("not recorded (before M4a-3)") stands
-  // in for "tools:" on a pre-M4a-3 step; no model call in the step at all
-  // (`toolsTotal` and `toolsWhy` both null) drops the "tools:" half
-  // entirely, leaving just "allowed: …". Returns `null` (no line at all)
-  // only when there is truly nothing to say on either half. A name in
-  // `box.ungranted` (a real book-derived list — never guessed from
-  // `primitives` by exclusion) appends a red-colored "· not allowed: …",
-  // using the page's own `--red` token, the same one `.mark.red`/
-  // `.badge.red` already use elsewhere on this page.
+  // The card's grant line: "allowed: read, write" (`box.primitives`, the signed grant). A name in `box.ungranted` (a real book-derived list, never guessed from `primitives` by exclusion)
+  // appends a red-colored "· not allowed: …", using the page's own `--red` token. The step's tool totals are not here: the top bar ends with the server's counts (M21 am13c).
   function buildStepToolsLineEl(box, idx){
-    var toolsBit = box.toolsText;   // the server's words (`toolsLineText`), the Audit group's tally too
     var allowedBit = box.primitives.length ? "allowed: " + box.primitives.join(", ") : null;
-    if(!toolsBit && !allowedBit && !box.ungranted.length) return null;
+    if(!allowedBit && !box.ungranted.length) return null;
     var div = document.createElement("div");
     div.className = "step-line";
     div.setAttribute("data-testid", "step-card-tools-" + idx);
-    var bits = [toolsBit, allowedBit].filter(function(b){ return !!b; });
+    var bits = [allowedBit].filter(function(b){ return !!b; });
     div.appendChild(document.createTextNode(bits.join(" · ")));
     if(box.ungranted.length){
       var ungrantedSpan = document.createElement("span");
@@ -3547,6 +3535,7 @@
     }
     var parts = {status: signText(g), state: g.state, tone: g.tone, signed: true, dot: AUDIT_DOT, name: g.goal || g.step, id: g.step, cost: g.cost || SAY.costUnknown};
     if(!g.run) parts.tries = {n: g.tryCount, marks: g.tryMarks, tones: g.tryTones};   // the run's own group has no tries
+    if(g.fold && g.fold.countsText) parts.counts = g.fold.countsText;   // M21 am13c: the step's totals, from the server
     if(g.stopReason) parts.reason = g.stopReason;   // a Stop's own row: the server's reason words after its figures
     return parts;
   }
@@ -3555,6 +3544,7 @@
     if(g.draft) return draftLineText(g.summary);
     var line = [p.status, p.id || p.name, p.cost].join(" " + p.dot + " ");
     if(p.tries) line += " \u00b7 try " + p.tries.n + " " + p.tries.marks.join("");
+    if(p.counts) line += " \u00b7 " + p.counts;
     if(p.reason) line += " \u00b7 " + p.reason;
     if(g.fold) line += " " + foldWhoWords(g.fold.who);
     return line;
@@ -3630,6 +3620,7 @@
         markSpan.textContent = mark;
         tail.appendChild(markSpan);
       });
+      if(p.counts){ tailPart("audit-fold-sep", " \u00b7 "); tailPart("audit-fold-counts", p.counts); }
       if(p.reason){ tailPart("audit-fold-sep", " \u00b7 "); tailPart("audit-stop-reason", p.reason); }
     }
     h4.appendChild(tail);
@@ -3724,7 +3715,7 @@
     var table = document.createElement("table");
     table.className = "rounds-table";
     table.setAttribute("data-testid", "rounds-table-" + stepKey);
-    table.innerHTML = "<thead><tr><th>Round</th><th>Try</th><th>Action</th><th>Path</th><th>Decision</th><th>Time</th></tr></thead><tbody></tbody>";
+    table.innerHTML = "<thead><tr><th>Round</th><th>Try</th><th>Action</th><th>File</th><th>Decision</th><th>Time</th></tr></thead><tbody></tbody>";
     var tbody = table.querySelector("tbody");
     scroll.appendChild(table);
     wrap.appendChild(scroll);
@@ -4056,7 +4047,6 @@
   function buildFoldBodyEl(g){
     var f = g.fold, human = f.who === "human";
     var body = foldEl("div", "audit-fold-body", null, "audit-fold-body-" + g.step);
-    if(f.tally) body.appendChild(foldEl("div", "audit-tally", f.tally, "audit-tally"));
     if(human){
       (f.tries || []).forEach(function(t){ body.appendChild(foldTryEl(t)); });
       body.appendChild(foldRoundsEl(g));

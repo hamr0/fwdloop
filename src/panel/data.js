@@ -34,7 +34,7 @@ import {
   ANSWER_SAVED_STOPPED_LABEL, RESUME_TOOK_OVER_LABEL, stoppedAtAskResumeText, STOPPED_AFTER_STEP_LABEL, capHaltResumeLabel, RERUN_STOPPED_LABEL, ASK_EXPIRED_LABEL, failedOutcomeLabel,
   ASK_EXPIRED_NOT_RESUMED_LABEL, ANSWERED_NOT_RESUMED_LABEL, NOT_READ_CANNOT_RESUME, resumeToGoOnText, FLOW_NO_RUNS_WHY, RUNNING_NO_SPEND_WHY, STOP_REASON_CLEAN, STOP_REASON_RERUN,
   waitingOnYouText, STOP_REASON_NOT_STOPPED, NO_HISTORY_ROW_WHY, copyMismatchText, RESULT_TAB_NOT_FOUND, unrecognisedAnswerText,
-  toolsLineText, STOPPED_BY_YOU_REASON, stopDividerText,
+  STOPPED_BY_YOU_REASON, stopDividerText,
 } from '../refusalwords.js';
 import { plainPlanCheck, pickPlanRed } from '../plain-checks.js';
 import { compareNatural } from '../natural.js';
@@ -887,7 +887,6 @@ export function deriveAuditGroups(enrichedRows) {
       tokensTotal: tokensTotalValue,
       toolsTotal,
       toolsWhy,
-      toolsText: toolsLineText(toolsTotal, toolsWhy),
       ungranted,
       tryCount: key === null ? 0 : tryMarks.length,
       tryMarks: key === null ? [] : tryMarks,
@@ -1752,7 +1751,7 @@ export function getRunDetail({
           tokensTotal: group ? group.tokensTotal : null,
           toolsTotal: group ? group.toolsTotal : null,
           toolsWhy: group ? group.toolsWhy : null,
-          toolsText: group ? group.toolsText : null,
+          countsText: group?.fold?.countsText ?? null,
           ungranted: group ? group.ungranted : [],
           tryMarks: group ? group.tryMarks : [],
           tryTones: group ? group.tryTones : [],

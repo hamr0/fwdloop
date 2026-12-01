@@ -308,19 +308,23 @@ export const CHECK_RETIRED_CITE = 'This step\'s check is the retired cell cite, 
 export const checkUnknownText = (kind) => `This step has an unknown kind of check ("${kind}").`;
 /** @param {string} goal */
 export const stepNotDoneText = (goal) => `Step "${goal}" did not say whether it finished.`;
-/** @param {string} goal @param {string} blocker */
-/** M21 am13 item 2: the step's tool tally in the Run tab card's words, `tools: read 3 · write 1` (or `tools: <why>` when the book did not record it); `null` with nothing to say. The one owner for the card and the Audit group. @param {Record<string, number>|null} toolsTotal @param {string|null} toolsWhy */
-export const toolsLineText = (toolsTotal, toolsWhy) => {
-  if (toolsWhy) return `tools: ${toolsWhy}`;
-  const pairs = toolsTotal ? Object.keys(toolsTotal).map((name) => `${name} ${toolsTotal[name]}`) : [];
-  return pairs.length ? `tools: ${pairs.join(' · ')}` : null;
-};
+/** M21 am13c item 3: the plain phrase for each tool a step can call, shown in the Rounds table's Action column; a tool not on this table (an MCP tool) keeps its own name. The one table; the page holds none. */
+const ACTION_WORDS = Object.freeze({
+  read: 'read a file', grep: 'searched a file', write: 'wrote a file', edit: 'changed a file', readDocx: 'read a Word file', addressCells: 'read as a sheet',
+  recall: 'searched the files', get: 'read back a part', impact: 'found what uses it', related: 'found linked files', recent: 'listed recent changes',
+  compress: 'read a function\'s outline', stash: 'set text aside', peek: 'glanced at set-aside text',
+});
+/** @param {string} tool */
+export const actionWords = (tool) => (Object.hasOwn(ACTION_WORDS, tool) ? /** @type {Record<string, string>} */ (ACTION_WORDS)[tool] : tool);
+/** M21 am13c item 1: the step's top-bar totals, `2 AI calls · 4 actions` (one form: `1 AI call`, `1 action`). @param {number} calls @param {number} actions */
+export const actionTotalsText = (calls, actions) => `${calls} AI call${calls === 1 ? '' : 's'} · ${actions} action${actions === 1 ? '' : 's'}`;
 // borrowed-from: bareloop src/refusalwords.js@v0.65.0 (:2146, `leg-stop/you-stopped`)
 /** M21 am13 item 1 (copied from bareloop v0.65.0 src/refusalwords.js `leg-stop/you-stopped`): why a step's try ended when the person pressed Stop; the words of the Grouped Audit's stopped row. */
 export const STOPPED_BY_YOU_REASON = 'you pressed Stop';
 // borrowed-from: bareloop src/panel/server.js@v0.65.0 (:439, `legDividersFor`)
 /** M21 am13 item 1 (bareloop v0.65.0 src/panel/server.js `legDividersFor`): the Grouped Audit's divider between a stopped try and the next; `resumedAt` is already written `MM/DD HH:MM`, or null (`resumed at an unknown time`). @param {string} reason @param {string|null} resumedAt */
 export const stopDividerText = (reason, resumedAt) => `stopped: ${reason} · resumed ${resumedAt ? resumedAt : 'at an unknown time'}`;
+/** @param {string} goal @param {string} blocker */
 export const stepSaysNotDoneText = (goal, blocker) => `Step "${goal}" says it did not finish: ${blocker}${blocker.endsWith('.') ? '' : '.'}`;
 /** @param {string} goal @param {'nothing'|'string'|'text'|'fields'|'object'} what */
 export const stepProducedText = (goal, what) => `Step "${goal}" produced ${{ nothing: 'nothing', string: 'an empty string', text: 'empty text', fields: 'no fields', object: 'an empty object' }[what]}.`;

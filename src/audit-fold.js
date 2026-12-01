@@ -2,7 +2,7 @@
 // (audit.jsonl's try rows + the three diaries in src/diary.js). Nothing here calls a model ($0 replay), and the page only draws what this returns,
 // so the Audit rows, the summary and the cards can only agree. A run from before am29 has no diaries: no fold, `—` on the new lines, nothing made up.
 import { plural } from './plural.js';
-import { costText } from './refusalwords.js';
+import { costText, actionWords, actionTotalsText } from './refusalwords.js';
 import { durationText } from './timewords.js';
 import { readCalls, readTools, readChecks, newestChecksOf } from './diary.js';
 import { isStopNote, isHumanNo, isAskRow, toneOf } from './books.js';
@@ -65,7 +65,7 @@ function answerShort(r) {
 
 /**
  * The fold of one step, or `null` for a step with nothing new to show (an old run, or a step that is neither a model step with records nor an ask).
- * @param {{rows:any[], tryMarks:string[], closeClass:string|null, toolsText?:string|null}} group `deriveAuditGroups`' group for the step
+ * @param {{rows:any[], tryMarks:string[], closeClass:string|null}} group `deriveAuditGroups`' group for the step
  * @param {ReturnType<typeof loadDiaries>} d
  * @param {{about?: string|null, rerun?: {words: string}|null}} [info] `about`: the file an ask is about; `rerun`: this run's reason for starting (run.json), given for its first step only
  */
@@ -129,7 +129,7 @@ export function deriveFold(group, d, info = {}) {
     // rounds count on through all of a step's tries, so they order the calls and tool calls; a try's check row goes after the last round it saw
     const items = [];
     calls.forEach((c, i) => items.push({ k: c.round * 2, i, row: { round: c.round, try: c.try, action: 'model call', path: null, decision: callDecision(c), at: c.at } }));
-    tools.forEach((t, i) => items.push({ k: t.round * 2 + 1, i: 1e6 + i, row: { round: t.round, try: t.try, action: `model · ${t.tool}`, path: t.path ?? null, decision: toolDecision(t), at: t.at } }));
+    tools.forEach((t, i) => items.push({ k: t.round * 2 + 1, i: 1e6 + i, row: { round: t.round, try: t.try, action: actionWords(t.tool), path: t.path ?? null, decision: toolDecision(t), at: t.at } }));
     checkRows.forEach((c, i) => items.push({ k: (c.lastRound ?? 0) * 2 + 1.5, i: 2e6 + i, row: { round: null, try: c.try, action: 'check', path: c.output?.file ?? null, decision: checkDecision(c.checks), at: c.at } }));
     // M14 am1 item 1 / item 11: a rerun's reason was handed to its first step (as its gap and in its memo) and is kept in the run's own run.json; it shows, in the shape of
     // the redo words (`humanWords`), as the first row of that step's first try
@@ -149,7 +149,8 @@ export function deriveFold(group, d, info = {}) {
   const lastAnswerRow = answered.length ? answered[answered.length - 1] : null;
   return {
     who: human ? 'human' : 'model',
-    tally: group.toolsText ?? null,   // M21 am13 item 2: the card's own words (`summarizeStepTools` through `toolsLineText`), no second tally
+    // M21 am13c item 1: the top bar's totals from the Rounds table's own rows (model calls; tool rows, allowed and denied, all tries); a human step or a step with no such rows has none, never 0
+    countsText: human || calls.length + tools.length === 0 ? null : actionTotalsText(calls.length, tools.length),
     tries,
     rows,
     counts: {

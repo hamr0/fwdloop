@@ -6,7 +6,6 @@
 // 127.0.0.1 on an OS-assigned port (`port: 0`). Every value in every fixture
 // is scrubbed/fake — no real names, emails, or phone numbers.
 
-import { toolsLineText } from '../src/refusalwords.js';
 import { auditSignWord, toneOf } from '../src/books.js';
 import assert from 'node:assert/strict';
 import { test, describe, after } from 'node:test';
@@ -2717,11 +2716,11 @@ describe('index.html — page source', () => {
     assert.match(body, /typeof box\.tokensTotal === "number"/);
   });
 
-  test('Amendment M4a-3: the tools/allowed line reads box.toolsText (the server words, M21 am13 item 2) for "tools:" and box.primitives (the signed grant) for "allowed:", and is wired into the card', () => {
+  test('Amendment M4a-3: the tools/allowed line reads box.primitives (the signed grant) for "allowed:", and is wired into the card', () => {
     const fnStart = source.indexOf('function buildStepToolsLineEl(box, idx){');
     const fnEnd = source.indexOf('\n  }', fnStart);
     const body = source.slice(fnStart, fnEnd);
-    assert.match(body, /box\.toolsText/);
+    assert.doesNotMatch(body, /toolsText|toolsTotal|toolsWhy/, 'the tools tally line is gone (M21 am13c item 2)');
     assert.match(body, /box\.primitives\.join\(", "\)/);
     assert.match(body, /box\.ungranted/);
     assert.match(source, /var toolsLineEl = buildStepToolsLineEl\(box, idx\);/);
@@ -2732,12 +2731,7 @@ describe('index.html — page source', () => {
     const fnStart = source.indexOf('function buildStepToolsLineEl(box, idx){');
     const fnEnd = source.indexOf('\n  }', fnStart);
     const body = source.slice(fnStart, fnEnd);
-    // M21 am13 item 2: the "tools: " words come from the server's one owner (`toolsLineText`), the same words the Audit group's tally says
     assert.doesNotMatch(body, /"tools: "/);
-    assert.equal(toolsLineText({ read: 3, write: 1 }, null), 'tools: read 3 · write 1');
-    assert.equal(toolsLineText(null, 'not recorded'), 'tools: not recorded');
-    assert.equal(toolsLineText({}, null), null);
-    assert.equal(toolsLineText(null, null), null);
     assert.match(body, /"allowed: " \+ box\.primitives\.join\(", "\)/);
     assert.match(body, /SAY\.notAllowed \+ box\.ungranted\.join\(", "\)/);
     // the ungranted half uses the page's own red token, not a hardcoded hex

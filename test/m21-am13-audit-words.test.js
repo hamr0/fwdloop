@@ -32,7 +32,7 @@ test('am13 item 2: the Audit group names the step by the card\'s goal, and its t
   const card = detail.steps.find((s) => s.emits === 'resume-summary');
   assert.equal(g.goal, card.goal, 'the Audit group and the Run tab card name the step with the same words');
   assert.match(g.goal, /^Draft the summary resume/);
-  assert.equal(g.fold.tally, 'tools: read 6');
+  assert.equal('tally' in g.fold, false, 'the tools tally line is gone (M21 am13c item 2)');
   assert.equal(g.step, 'resume-summary', 'the id stays the group key');
   assert.equal(readFileSync(path.join(w.runDir, 'audit.jsonl'), 'utf8'), before);
 });
@@ -51,12 +51,12 @@ for (const width of [1280, 390, 320]) {
     assert.ok(await chrome.waitFor('document.querySelector("[data-testid=audit-fold-body-resume-summary]")', 20000));
     const name = await chrome.ev('document.querySelector("#audit-group-resume-summary [data-testid=audit-group-name]").textContent');
     const title = await chrome.ev('document.querySelector("#audit-group-resume-summary [data-testid=audit-group-name]").title');
-    const tally = await chrome.ev('document.querySelector("#audit-group-resume-summary [data-testid=audit-tally]").textContent');
+    const tally = await chrome.ev('document.querySelector("#audit-group-resume-summary [data-testid=audit-tally]")');
     assert.match(name, /^Draft the summary resume/);
     const aria = await chrome.ev('document.querySelector("#audit-group-resume-summary h4").getAttribute("aria-label")');
     assert.match(aria, /^\[✓\] passed · resume-summary · \$\d/, 'the aria-label keeps the id, as before (M21 am13 item 2a)');
     assert.equal(title, 'resume-summary');
-    assert.equal(tally, 'tools: read 6');
+    assert.equal(tally, null, 'no tally line');
     assert.ok((await chrome.ev('document.documentElement.scrollWidth - document.documentElement.clientWidth')) <= 0, 'sideways scroll on the Audit tab');
   });
 }

@@ -52,5 +52,5 @@ test('hamr 2026-11-03: Audit tab captions are accent, size and weight kept; valu
   assert.match(body('.fx-try{'), /font-weight:700/, 'try label weight kept');
   assert.match(body('.audit-fold-label{'), /font-size:10px/); assert.match(body('.fx-label{'), /font-size:11px/);
   assert.match(body('.cell.fail{'), /color:var\(--red\)/); assert.match(body('.cell.pass{'), /color:var\(--green\)/);
-  assert.doesNotMatch(body('.fx-first{'), /accent/); assert.doesNotMatch(body('.audit-tally{'), /accent/);
+  assert.doesNotMatch(body('.fx-first{'), /accent/);
 });
