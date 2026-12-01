@@ -11,7 +11,7 @@
 //
 // borrowed-from: bareloop src/planrun.js@fd78723 (the gate audit sidecar + fs.deny of its path; the per-round rows emitted from the onLlmResult wrapper)
 import { join } from 'node:path';
-import { readdirSync } from 'node:fs';
+import { readdirInside } from './inside.js';
 import { appendRow } from './jsonl-append.js';
 import { readLines } from './books.js';
 import { redactSecrets } from './redact.js';
@@ -34,9 +34,7 @@ export const isDeniedRunEntry = (name) => DENIED_RES.some((re) => re.test(name))
 /** The absolute paths to hand a step's `fs.deny`: every plain name always (a file made later is still denied), every `*` name as the entries now in the folder. @param {string} runDir @returns {string[]} */
 export function deniedRunPaths(runDir) {
   const names = new Set(DENIED_RUN_ENTRIES.filter((n) => !n.includes('*')));
-  let found = [];
-  try { found = readdirSync(runDir); } catch { /* no folder yet: the plain names still stand */ }
-  for (const name of found) if (isDeniedRunEntry(name)) names.add(name);
+  for (const name of readdirInside(runDir, '')) if (isDeniedRunEntry(name)) names.add(name);
   return [...names].map((n) => join(runDir, n));
 }
 

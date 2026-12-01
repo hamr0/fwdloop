@@ -33,11 +33,13 @@ export function load() {
 export const strays = (files, re, allow) => Object.keys(files).filter((f) => !Object.hasOwn(allow, f) && re.test(code(files[f])));
 
 // item 11: audit.jsonl and state.json are read by one reader each (readAudit, readRunState, both with a named strict mode); halt.<n>.consumed.json is named in one place
-const AUDIT = { 'books.js': 'readAudit: the one reader and the appender', 'liveness.js': 'BOOK_FILES: a name in a list whose mtime says the run is alive; reads nothing' };
+const AUDIT = { 'books.js': 'readAudit: the one reader and the appender', 'liveness.js': 'BOOK_FILES: a name in a list whose mtime says the run is alive; reads nothing',
+  'diary.js': "the step's deny list (DENIED_RUN_ENTRIES, M21 am13 item 4): a name in a list the step may not read; reads nothing" };
 const STATE = {
   'books.js': 'readRunState: the one reader',
   'liveness.js': 'BOOK_FILES: mtime only; reads nothing',
   'runner.js': 'the parked-state writer (park) and the set-aside rename on stop; neither reads',
+  'diary.js': "the step's deny list (DENIED_RUN_ENTRIES, M21 am13 item 4): a name in a list the step may not read; reads nothing",
 };
 const HALT_CONSUMED = { 'books.js': 'haltConsumedCount / nextHaltConsumedName: the one place the name is spelled' };
 
@@ -55,6 +57,7 @@ const TRIGGER = {
   'panel/authorstart.js': 'the one writer (the start claim, flag wx)',
   'runvalues.js': 'a name in the "folder holds no run yet" list; reads nothing',
   'bin/fwdloop': 'a name in the "folder holds no run yet" list; reads nothing',
+  'diary.js': "the step's deny list (DENIED_RUN_ENTRIES, M21 am13 item 4): a name in a list the step may not read; reads nothing",
 };
 test('item 7: only the listed files name trigger.json in code', () => {
   assert.deepEqual(strays(load(), /TRIGGER_RECORD_FILE|['"`]trigger\.json['"`]/, TRIGGER), []);
@@ -90,7 +93,7 @@ test('item 1: only sameJob compares a run\'s prose with the flow\'s (stripTrigge
 // item 3 (am3a): three questions, three owners; each list of file names is spelled in its owner only
 test('item 3: each "folder holds ..." list is spelled once, in its owner', () => {
   const files = load();
-  const ONLY = (re, owner, why) => assert.deepEqual(strays(files, re, { [owner]: why }), [], why);
+  const ONLY = (re, owner, why) => assert.deepEqual(strays(files, re, { [owner]: why, 'diary.js': "the step's deny list (DENIED_RUN_ENTRIES, M21 am13 item 4): a name in a list the step may not read; reads nothing" }), [], why);
   ONLY(/valuesFileName\(0\)[^\n]*TRIGGER_RECORD_FILE|TRIGGER_RECORD_FILE[^\n]*valuesFileName\(0\)/, 'runvalues.js', 'dropUnstartedValues: may these pre-start files be deleted (2 names)');
   ONLY(/['"]setup\.jsonl['"][\s\S]{0,300}['"]plan\.json['"]|['"]plan\.json['"][\s\S]{0,300}['"]setup\.jsonl['"]/, 'bin/fwdloop', 'the CLI: does this folder hold no run yet (6 names)');
   ONLY(/['"]ask\.json['"]\s*,\s*['"]answer\.json['"]/, 'runner.js', 'checkFreshRunDir: is a stale ask or answer left here (2 names)');
@@ -108,6 +111,7 @@ test('item 5: only src/books.js spells the consumed-answer name; makeFileAskStep
 const SIGNED_VALUES = {
   'runvalues.js': 'the writer, readValuesFile (the one parser), listRunValues, pickRunValues',
   'bin/fwdloop': 'a name in the "folder holds no run yet" list (item 3); reads nothing',
+  'diary.js': "the step's deny list (DENIED_RUN_ENTRIES, M21 am13 item 4): a name in a list the step may not read; reads nothing",
 };
 test('item 6: only runvalues.js names the signed-values files in code', () => {
   assert.deepEqual(strays(load(), /signed-values|VALUES_FILE_RE|\bvaluesFileName\b/, SIGNED_VALUES), []);
