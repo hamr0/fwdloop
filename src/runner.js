@@ -2229,11 +2229,11 @@ async function foldFromStep({
  * truth for money already spent, so `state.spent` (a value carried in a
  * separately-writable state.json) is cross-checked against it before a
  * resume trusts it under the cap. Every row's `usd` here is expected to be
- * a finite number (the audit rows a park can precede — attempts, the pause
- * itself — never carry `usd: null`; only a `cap-halt` row does, and a
- * cap-halt ends the run without parking, so it can never appear in a
- * resumable run's audit.jsonl). A row this function cannot price refuses
- * rather than guessing (never `?? 0`, never skipped).
+ * a finite number (only a `cap-halt` row carries `usd: null`; it stays in
+ * audit.jsonl after Continue, so a continued run that parks can carry one —
+ * callers read the books through `auditSpend`, which skips that verdict). A
+ * row this function cannot price refuses rather than guessing (never
+ * `?? 0`, never skipped except by a verdict the caller names).
  * @param {string} runDir
  * @param {{skipVerdicts?: string[]}} [opts]
  * @returns {{ ok: true, total: number, complete: boolean } | { ok: false, red: string }}
@@ -2521,7 +2521,7 @@ export async function resumeRun({
     // for money already spent — if state.spent claims LESS than what the
     // audit already recorded, state.spent is wrong (or tampered) and must
     // never be trusted to gate further spend under the cap.
-    const auditSum = sumAuditUsd(runDir);
+    const auditSum = auditSpend(runDir);
     if (!auditSum.ok) {
       return { outcome: 'refused', red: `resume: ${SPEND_RECORD_UNREADABLE}`, detail: `run "${runId}" ${auditSum.red}` };
     }

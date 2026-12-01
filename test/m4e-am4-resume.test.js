@@ -16,10 +16,11 @@ import { writeFlow } from '../src/flow.js';
 import { loadCatalogue } from '../src/catalogue.js';
 import { readHistory, readAudit } from '../src/books.js';
 import {
-  runFlow, continueRun, makeParkingAskStep, requestStop, HALT_FILE,
+  runFlow, continueRun, resumeRun, makeParkingAskStep, requestStop, HALT_FILE,
 } from '../src/runner.js';
 import { readHaltRecord } from '../src/books.js';
 import { sendViaPrimitive } from '../src/send.js';
+import { answerAsk } from '../src/ask.js';
 import { valuesHash, writeRunValues, pickRunValues } from '../src/runvalues.js';
 import {
   killChildrenAfter, rq, until, world,
@@ -119,6 +120,33 @@ test('am4 (e) runner: a cap-halted run continues as the SAME run under a new sig
   assert.equal(again.ok, false);
   assert.match(again.red, /never overwritten/);
   assert.equal(sha(path.join(w.runDir, 'signed-values-r1.json')), v1);
+});
+
+// F302: the cap-halt row (usd null) stays in audit.jsonl after Continue; the later Resume of the parked Ask must read the books through the same owner (auditSpend) as Continue.
+test('F302 runner: Resume of a continued cap-halted run (cap-halt row, usd null, in audit.jsonl) is not refused for the spend record; a null-usd row that is not a cap-halt still is', async () => {
+  const w = mk('f302');
+  const { fn } = step();
+  const r1 = await runFlow({ ...args(w, fn, { askStep: makeParkingAskStep() }), sources: w.sources });
+  assert.equal(r1.outcome, 'cap-halt', r1.red);
+  const auditPath = path.join(w.runDir, 'audit.jsonl');
+  const capRow = readAudit(w.runDir).find((r) => r.verdict === 'cap-halt');
+  assert.ok(capRow && capRow.usd === null, 'the first leg wrote a cap-halt row with usd null');
+  signCap(w, 1, 0.25);
+  const r2 = await continueRun({ ...args(w, fn, { askStep: makeParkingAskStep() }) });
+  assert.equal(r2.outcome, 'paused', r2.red);
+  assert.ok(readAudit(w.runDir).some((r) => r.verdict === 'cap-halt'), 'the cap-halt row is still in the books');
+  const ans = answerAsk({ runDir: w.runDir, askId: r2.askId, decision: 'accept' });
+  assert.equal(ans.ok, true);
+  // guard stays: a second null-usd row that is NOT a cap-halt refuses by name
+  const good = readFileSync(auditPath, 'utf8');
+  writeFileSync(auditPath, `${good}${JSON.stringify({ verdict: 'ok', usd: null })}\n`);
+  const bad = await resumeRun(args(w, fn));
+  assert.equal(bad.outcome, 'refused');
+  assert.match(bad.red, /spend record cannot be read/);
+  writeFileSync(auditPath, good);
+  const r3 = await resumeRun(args(w, fn));
+  assert.doesNotMatch(r3.red || '', /spend record cannot be read/, r3.red);
+  assert.notEqual(r3.outcome, 'refused', `${r3.red} ${r3.detail}`);
 });
 
 test('am4 (e) runner: a cap at or below what is already spent is refused by name at $0 — no model call, the halt record stays', async () => {
