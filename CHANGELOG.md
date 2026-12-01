@@ -5,6 +5,52 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.41.0] - 2026-12-01
+
+M21: one owner for every sentence a person sees and for each rule that was written in more than one place, plus a
+resume fix and a tidier Audit learnings row. The POCs behind it (F285-F302) are in `docs/logs/FINDINGS.md`.
+
+### Added
+- Every sentence a person reads is written once, in `src/refusalwords.js`: sign, draft and refusal words, stop and
+  ending words, money and time words (`costText`, `usdText`, the four-decimal money text, `at least $X`, `Nothing was
+  spent.`), Ask words (the wait, expired, reopen, lock removal), MCP, schedule, destination and run-id words. The
+  panel and the CLI print the same sentence; the page prints what the server hands it and keeps no word table of its
+  own. A raw checker red that no plain rule matches keeps its raw text.
+- The CLI prints a plain line before each run result, from one owner (`src/runreport.js`), and the panel's word for
+  every ending.
+- `scripts/wordlist.mjs` lists the two-word-or-longer sentences in the code (`--check` verifies the saved list).
+
+### Changed
+- Developer words leave the screens: frames such as `sign:`, `draft:`, `prose:`, `flow:`, `signature:` and the words
+  "records", "the AI", "the plan" are said in plain words, by role.
+- The Audit row's badge, the step sign and the run's word and tone are handed by the server; the page redraws from
+  them (a capped row reads grey).
+- The Audit learnings row is built as the checks fold, with the same header, badge column, height, font, colour and
+  left edge as the other Audit rows.
+- A cap-halt red prints its money through the same text as every other money line; "needs" rounds up at both places
+  it is shown.
+- Job files are read through one reader: a linked folder anywhere inside the job's folder is refused, and the real
+  flows root reads the same way. A job file behind a link now reads the job's link red.
+- Inputs are read by one decoder: valid UTF-8 as UTF-8, otherwise Windows-1252, so a CSV saved by Excel keeps its
+  accented letters. The input's hash stays on its bytes. The AI's read, grep and edit tools decode the
+  same way through bare-agent.
+- Files that are saved with a temporary file and a rename go through one writer (`src/writeatomic.js`).
+- `bare-agent` is now `^0.62.0` (was `^0.59.0`; it supplies the decode option).
+- The README is rewritten in the shape of bareloop's: pitch, job kinds with an invoice-aging example, install.
+
+### Fixed
+- Resume after a continued cap-halt: a run whose cap-halt was continued (new cap signed, Continue, accept answered)
+  refused to Resume with the spend-record red, because the old `cap-halt` row (no cost) stayed in `audit.jsonl`. Resume
+  now reads the spend through `auditSpend`, which skips that row. A row with no cost that is not a cap-halt still
+  refuses (F302).
+
+### Development only (not in the package)
+- One owner each for: `deepFreeze`, `recordAudit`, `planRunDir`, `sha256Hex`, `wordCount`, `plural`, `isRec`,
+  `sameMonth`, `askDeadlineState`, `realpathOfNew`, `isInside`, `isWebUrl`, `readRunId`, the jsonl parse and the page
+  address check. The unused `readSpendTotal` and `assertUnderGlobalCap` were deleted. Words and behaviour are
+  unchanged except where listed above; the snapshot diffs were read line by line.
+- POCs F285-F302 are in `docs/logs/FINDINGS.md`; the POC scripts under `poc/` are not part of the package.
+
 ## [0.40.0] - 2026-11-28
 
 M20 amendments 9 to 9h: one table for an Audit row's word and sign, a few wrong words and off-by-one limits found in
