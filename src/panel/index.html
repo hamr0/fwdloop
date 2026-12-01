@@ -493,7 +493,8 @@
     .audit-fold-name{flex:0 1 auto;max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;}
   }
   /* M21 am13 item 1: a Stop's own row and the divider after it (the server's words); no caret, it does not fold */
-  .audit-group.audit-fold.audit-stop h4.audit-status-header::before{content:none;}
+  .audit-group.audit-fold .audit-stop h4.audit-status-header::before{content:none;}
+  .audit-stop{margin:4px 0;}
   .audit-stop-reason{flex:none;margin-left:.4em;}
   .audit-stop-divider{color:var(--text-dim);text-align:center;font-size:12px;margin:4px 0;overflow-wrap:anywhere;}
   .audit-group.audit-fold table{margin-top:8px;}
@@ -3552,7 +3553,7 @@
   function auditGroupHeaderText(g){
     var p = auditGroupHeaderParts(g);
     if(g.draft) return draftLineText(g.summary);
-    var line = [p.status, p.name, p.cost].join(" " + p.dot + " ");
+    var line = [p.status, p.id || p.name, p.cost].join(" " + p.dot + " ");
     if(p.tries) line += " \u00b7 try " + p.tries.n + " " + p.tries.marks.join("");
     if(p.reason) line += " \u00b7 " + p.reason;
     if(g.fold) line += " " + foldWhoWords(g.fold.who);
@@ -3646,7 +3647,7 @@
   // M21 am13 item 1: a Stop's own row (the group header's draw, with the Stop's sign, word, figures and reason from the server) and the divider after it (`s.divider`, null when the run did not go on).
   function buildAuditStopEls(g, s){
     var wrap = document.createElement("div");
-    ["audit-group", "audit-fold", "audit-stop", "closed"].forEach(function(c){ wrap.classList.add(c); });
+    wrap.classList.add("audit-stop");
     wrap.setAttribute("data-testid", "audit-stop-row");
     var h4 = buildAuditGroupHeaderEl({step: g.step, goal: g.goal, state: "user-stopped", sign: s.sign, word: s.word, tone: s.tone, cost: s.cost, tryCount: s.tryCount, tryMarks: s.tryMarks, tryTones: s.tryTones, stopReason: s.reason});
     wrap.appendChild(h4);
@@ -3659,6 +3660,22 @@
       out.push(d);
     }
     return out;
+  }
+  // M21 am13 item 1: put a group's Stop rows (and each one's divider) between the stopped try and the next try. A try's block starts at its `data-fxtry` element and runs to the next one;
+  // `afterTry` null (a Stop before any try) goes before the first. A group with no per-try list has none to sit between: the rows go above its table.
+  function placeStops(g, scope, fallbackBefore){
+    var tries = scope ? Array.prototype.slice.call(scope.querySelectorAll("[data-fxtry]")) : [];
+    (g.stops || []).forEach(function(s){
+      var els = buildAuditStopEls(g, s);
+      var host = null, ref = null;
+      if(tries.length){
+        var idx = s.afterTry === null || s.afterTry === undefined ? -1 : tries.map(function(t){ return t.getAttribute("data-fxtry"); }).lastIndexOf(String(s.afterTry));
+        if(idx < 0 && s.afterTry !== null && s.afterTry !== undefined) idx = tries.length - 1;
+        ref = tries[idx + 1] || null;
+        host = (ref || tries[0]).parentNode;
+      } else if(fallbackBefore){ host = fallbackBefore.parentNode; ref = fallbackBefore; }
+      if(host) els.forEach(function(el){ host.insertBefore(el, ref); });
+    });
   }
   // Grouped view: one section per step, server order preserved (first-seen
   // order of `r.step` across this run's own rows — never re-sorted).
@@ -3677,6 +3694,7 @@
   // an ask step's try: the answer and the file it was about (a model step's tries are the grid's columns)
   function foldTryEl(t){
     var wrap = document.createElement("div");
+    wrap.setAttribute("data-fxtry", String(t.n));
     var line = foldEl("div", "audit-try", null, "audit-try-line");
     line.appendChild(document.createTextNode("try " + t.n + " "));
     line.appendChild(foldEl("span", "mark " + t.tone, t.mark));
@@ -3895,7 +3913,7 @@
   // the rounds, folded per try: each fold builds its own try's rows (20 a page) the first time it opens
   function gridRoundsHtml(model){
     return '<div class="audit-fold-label">rounds per try</div><div class="fold-list">' + model.tries.map(function(t){
-      var line = '<div class="audit-try">try ' + t.n + " " + gridGlyph(t.glyph) + "</div>";
+      var line = '<div class="audit-try" data-fxtry="' + t.n + '">try ' + t.n + " " + gridGlyph(t.glyph) + "</div>";
       if(t.rows.length === 0) return line + '<div class="hint">no rounds recorded</div>';
       return line + '<details class="rounds-fold" data-fxrounds="' + t.n + '"><summary>try ' + t.n + " rounds (" + gridPlural(t.calls, "call") + ")" +
         '</summary><div class="rf-body"></div></details>';
@@ -4045,6 +4063,7 @@
     } else {
       body.appendChild(buildGridEl(g));
     }
+    placeStops(g, body, null);
     return body;
   }
   var auditExpanded = {}; // step -> true/false once a human toggled it; reset when the run changes
@@ -4329,7 +4348,6 @@
       if(rows.length === 0) return; // a group with no matching rows is hidden, never an empty shell
       anyVisible = true;
       var wrap = document.createElement("div");
-      (g.stops || []).forEach(function(s){ buildAuditStopEls(g, s).forEach(function(el){ container.appendChild(el); }); });   // M21 am13 item 1: each Stop is its own row, then its divider, before the step's group
       wrap.className = "audit-group";
       wrap.id = "audit-group-" + g.step;
       wrap.setAttribute("data-testid", "audit-group-" + g.step);
@@ -4369,6 +4387,7 @@
         table.setAttribute("data-testid", "audit-table-grouped-" + g.step);
       }
       wrap.appendChild(table);
+      if(!g.fold) placeStops(g, null, table);
       // M4c-fix amendment 2 (j): a step with exactly one try opens that try's detail with the group, closes with it
       // (the same `.open` tap-detail the row's own tap toggles; only the phone layout shows it).
       function syncSingleRow(open){
