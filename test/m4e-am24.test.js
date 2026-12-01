@@ -382,7 +382,7 @@ test('C4: a green plan carries Checked and Not checked (labelled) in its state a
   const w2 = await world();
   const id2 = (await w2.post('/api/author/draft', w2.card())).json().draftId;
   const g2 = await settleOn(w2, id2, ['green', 'red', 'stopped']);
-  assert.deepEqual(g2.notChecked, { label: 'Not checked', items: ['not checked \u00b7 "nothing goes out before I accept" \u2014 you judge it at the Ask'], by: { ['not checked \u00b7 "nothing goes out before I accept" \u2014 you judge it at the Ask']: 'you' }, readNotes: [], rows: [{ line: 0, text: 'nothing goes out before I accept', why: 'you judge it at the Ask', by: 'you' }] }); // M19 S6: the split rows of the look
+  assert.deepEqual(g2.notChecked, { label: 'Not checked', notCheckedWord: 'you judge these at Accept', items: ['not checked \u00b7 "nothing goes out before I accept" \u2014 you judge it at the Ask'], by: { ['not checked \u00b7 "nothing goes out before I accept" \u2014 you judge it at the Ask']: 'you' }, readNotes: [], rows: [{ line: 0, text: 'nothing goes out before I accept', why: 'you judge it at the Ask', by: 'you' }] }); // M19 S6: the split rows of the look; M21 am9a 3e: notCheckedWord, the one string the Not checked groups read
 });
 
 // ---- Piece 4: the panel page (source-level like test/m4e-revise-page.test.js; the real browser walk is separate) -----------------------------
@@ -491,7 +491,7 @@ test('P6: Your answers sit under their line; Checked is listed; Not checked alwa
   assert.deepEqual(none.blocks.map((b) => b.id), ['chat-checked', 'chat-notchecked'], 'no answers: no Your answers block');
   assert.equal(none.blocks[1].head, NOT_CHECKED_LABEL);
   assert.equal(none.blocks[1].sub, '');
-  assert.deepEqual(none.blocks[1].lines, ['The drafter listed nothing.']);
+  assert.deepEqual(none.blocks[1].lines, ['The AI listed nothing.']);
   for (const st of [null, { ...green, phase: 'red' }, { ...green, phase: 'questions-open' }, { phase: 'green' }]) assert.equal(ex(st), null);
   // the answers and the lists are escaped, never raw html
   assert.match(fnSrc('renderExtras'), /escapeXml\(b\.head\)[\s\S]*b\.lines\.map\(extraLineHTML\)/);

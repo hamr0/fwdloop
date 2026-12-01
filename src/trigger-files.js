@@ -17,7 +17,7 @@ import {
   existsSync, lstatSync, readFileSync, readdirSync, realpathSync,
 } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { createHash } from 'node:crypto';
+import { sha256Hex } from './sha256.js';
 import { compareNatural } from './natural.js';
 
 import { appendTriggerLedger, readTriggerLedger } from './jsonl-append.js';
@@ -89,15 +89,14 @@ export function recheck(item) {
   const p = join(parent, basename(item.path));
   let st;
   try { st = lstatSync(p); } catch { return { state: 'deleted', say: 'it was deleted' }; }
-  if (st.isSymbolicLink() || !st.isFile()) return { state: 'deleted', say: 'it is no longer a regular file (a symlink is refused)' };
+  if (st.isSymbolicLink() || !st.isFile()) return { state: 'deleted', say: 'it is no longer a regular file (a link is refused)' };
   let buf;
   try { buf = readFileSync(p); } catch { return { state: 'deleted', say: 'it was deleted' }; }
-  const sha = sha256(buf);
+  const sha = sha256Hex(buf);
   return sha === item.sha ? { state: 'ok', path: p, sha, size: buf.length } : { state: 'changed', sha };
 }
 
 /** @param {Buffer} buf */
-const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
 /**
  * The target is usable NOW, or an Error naming why: a file that is not a symlink and not something else (a file that does not exist yet
@@ -106,11 +105,11 @@ const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
  */
 export function checkTarget(mode, target) {
   if (mode === 'updated') {
-    if (existsSync(target) && lstatSync(target).isSymbolicLink()) throw new Error(`file to watch ${target} is a symlink; a symlink is refused`);
+    if (existsSync(target) && lstatSync(target).isSymbolicLink()) throw new Error(`the file to watch ${target} is a link, which is refused`);
     if (existsSync(target) && !lstatSync(target).isFile()) throw new Error(`${target} is not a file`);
   } else {
     let real;
-    try { real = realpathSync(target); } catch { throw new Error(`folder to watch ${target} does not exist`); }
+    try { real = realpathSync(target); } catch { throw new Error(`the folder to watch ${target} does not exist`); }
     if (!lstatSync(real).isDirectory()) throw new Error(`${target} is not a folder`);
   }
 }
@@ -147,7 +146,7 @@ export function watches(mode, target, filePath) {
  * @param {{mode:'new'|'updated', target:string, ledger:string, sig?:string}} opts target = folder (new) or file (updated); `sig` (M9 am20) = the schedule signing every row this trigger reads and writes belongs to
  */
 export function createFileTrigger({ mode, target, ledger, sig }) {
-  if (mode !== 'new' && mode !== 'updated') throw new Error(`file trigger mode "${mode}" is not one of new, updated`);
+  if (mode !== 'new' && mode !== 'updated') throw new Error(`the file trigger mode "${mode}" is not "new" or "updated"`);
   /** @type {Map<string, {key:string, same:number, takenKey:string|null}>} */
   const track = new Map();
   const toldRefused = new Set();
@@ -164,7 +163,7 @@ export function createFileTrigger({ mode, target, ledger, sig }) {
       const p = join(parent, basename(target));
       let st;
       try { st = lstatSync(p); } catch { return { files: [], refused }; }
-      if (st.isSymbolicLink()) return { files: [], refused: [{ path: p, why: 'a symlink is refused' }] };
+      if (st.isSymbolicLink()) return { files: [], refused: [{ path: p, why: 'a link is refused' }] };
       if (!st.isFile()) return { files: [], refused: [{ path: p, why: 'not a regular file' }] };
       return { files: [p], refused };
     }
@@ -175,7 +174,7 @@ export function createFileTrigger({ mode, target, ledger, sig }) {
       const p = join(real, name);
       let st;
       try { st = lstatSync(p); } catch { continue; }
-      if (st.isSymbolicLink()) refused.push({ path: p, why: 'a symlink is refused' });
+      if (st.isSymbolicLink()) refused.push({ path: p, why: 'a link is refused' });
       else if (st.isFile()) files.push(p);
     }
     return { files, refused };
@@ -186,7 +185,7 @@ export function createFileTrigger({ mode, target, ledger, sig }) {
     checkTarget(mode, target);
     for (const p of candidates().files) {
       const buf = readFileSync(p);
-      const sha = sha256(buf);
+      const sha = sha256Hex(buf);
       appendTriggerLedger(ledger, { id: `baseline:${sha}:${basename(p)}`, kind: 'baseline', sha, name: basename(p), size: buf.length, at: Date.now() }, sig); // write-once: re-arming adds nothing
     }
   }
@@ -196,7 +195,7 @@ export function createFileTrigger({ mode, target, ledger, sig }) {
     const buf = readFileSync(p);
     const st2 = lstatSync(p);
     if (`${st2.size}:${st2.mtimeMs}` !== t.key) return 'changed'; // changed while reading: retry next poll
-    const sha = sha256(buf);
+    const sha = sha256Hex(buf);
     if (!arrives(readTriggerLedger(ledger, sig), { sha }, mode)) return null; // ran, still queued, or still the starting point
     return { path: p, sha, size: buf.length };
   }

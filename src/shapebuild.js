@@ -13,13 +13,15 @@
 // What this throws away: a refused field or bound (only its plain reason is kept, in `refused`, and on the rule that named it); the AI's `required` on an AI-added field's bounds; a second field for one rule.
 // Not built (named): the `object` kind (src/shapemenu.js); an item count read from the person's words alone (a number, not a label): the spec says "else the count comes only from the person's words" and gives no
 // mechanism, so none is invented here. The part code signs from this (`buildShapePartOf`) and the run's brief are clauses 5 and 6, waiting for the bareguard release that carries `itemShape`.
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { createRubric } from 'bareguard';
 import { lineRules, wordsSaidOn } from './pagebits.js';
 import { underNumbers, atMostNumbers } from './blockpick.js';
 import { SHAPE_KINDS, ENTRY_KINDS, GROUNDED_BOUNDS, UPPER_BOUNDS, COUNT_BOUNDS, nameWhy, shapeNameRules } from './shapemenu.js';
+import { boundWhyText, BOUND_VALUES_BAD } from './refusalwords.js';
 
 /** @param {unknown} v @returns {v is Record<string, any>} */
-const isRec = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** why a `~` rule no field holds is Not checked, when no field named it (judged at Accept, not at an Ask) */
 export const NO_FIELD_WHY = 'No field was picked for it, so you judge it at Accept.';
@@ -75,14 +77,14 @@ export function boundGrounded(key, v, text, required = false) {
 
 /** the type of a bound: null when legal, else the plain reason @param {string} kind @param {string} key @param {unknown} v @returns {string|null} */
 function boundTypeWhy(kind, key, v) {
-  if (COUNT_BOUNDS.includes(key)) return Number.isInteger(v) && /** @type {number} */ (v) >= 0 ? null : `${key} must be a whole number, 0 or more`;
+  if (COUNT_BOUNDS.includes(key)) return Number.isInteger(v) && /** @type {number} */ (v) >= 0 ? null : boundWhyText('whole', key);
   if (['min', 'max', 'gt', 'lt'].includes(key)) {
-    if (kind === 'number' || kind === 'money') return typeof v === 'number' && Number.isFinite(v) ? null : `${key} must be a number`;
-    return typeof v === 'string' && v.trim() !== '' ? null : `${key} must be written as text for a ${kind}`;
+    if (kind === 'number' || kind === 'money') return typeof v === 'number' && Number.isFinite(v) ? null : boundWhyText('number', key);
+    return typeof v === 'string' && v.trim() !== '' ? null : boundWhyText('text', key, kind);
   }
-  if (key === 'values') return Array.isArray(v) && v.length >= 1 && v.length <= 50 && v.every((x) => typeof x === 'string' && x.trim() !== '') && new Set(v).size === v.length ? null : 'values must be 1 to 50 different words';
-  if (['ignoreCase', 'fromText', 'unique'].includes(key)) return typeof v === 'boolean' ? null : `${key} must be true or false`;
-  if (key === 'equals') return typeof v === 'boolean' ? null : 'equals must be true or false';
+  if (key === 'values') return Array.isArray(v) && v.length >= 1 && v.length <= 50 && v.every((x) => typeof x === 'string' && x.trim() !== '') && new Set(v).size === v.length ? null : BOUND_VALUES_BAD;
+  if (['ignoreCase', 'fromText', 'unique'].includes(key)) return typeof v === 'boolean' ? null : boundWhyText('boolean', key);
+  if (key === 'equals') return typeof v === 'boolean' ? null : boundWhyText('boolean', 'equals');
   return null;
 }
 
@@ -121,7 +123,7 @@ function buildBounds({ kind, bounds, required, ruleText, refuse, top = true }) {
   const out = {};
   const given = isRec(bounds) ? bounds : {};
   for (const [k, v] of Object.entries(given)) {
-    if (!/** @type {readonly string[]} */ (SHAPE_KINDS[/** @type {keyof typeof SHAPE_KINDS} */ (kind)]).includes(k)) { refuse(k, `${k} is not a bound of a ${kind} field`); continue; }
+    if (!/** @type {readonly string[]} */ (SHAPE_KINDS[/** @type {keyof typeof SHAPE_KINDS} */ (kind)]).includes(k)) { refuse(k, boundWhyText('not-bound', k, kind)); continue; }
     if (k === 'of') {
       if (!top) { refuse(k, 'a list entry cannot be a list'); continue; }
       const entry = typeof v === 'string' ? { kind: v } : isRec(v) ? v : null;
@@ -133,13 +135,13 @@ function buildBounds({ kind, bounds, required, ruleText, refuse, top = true }) {
     const typed = boundTypeWhy(kind, k, v);
     if (typed !== null) { refuse(k, typed); continue; }
     if (k === 'equals') { // R5
-      if (ruleText === null || typeof v !== 'boolean') refuse(k, ruleText === null ? 'equals needs a rule of your own on this field' : 'equals must be true or false');
+      if (ruleText === null || typeof v !== 'boolean') refuse(k, ruleText === null ? boundWhyText('needs-rule', 'equals') : boundWhyText('boolean', 'equals'));
       else out[k] = v;
       continue;
     }
     if (!GROUNDED_BOUNDS.includes(k)) { out[k] = v; continue; } // a modifier (currency, unit, fromText ...): how the value is read, not a bound
     // R1: only the field's own rule grounds a bound
-    if (ruleText === null && !(k === 'minChars' && v === 1 && required)) { refuse(k, `${k} ${JSON.stringify(v)} is not in a rule of yours for this field`); continue; }
+    if (ruleText === null && !(k === 'minChars' && v === 1 && required)) { refuse(k, boundWhyText('no-rule', k, JSON.stringify(v))); continue; }
     const text = ruleText ?? '';
     if (k === 'values') { // R3: each value on its own
       const good = /** @type {string[]} */ (v).filter((x) => boundGrounded(k, x, text));
@@ -147,13 +149,13 @@ function buildBounds({ kind, bounds, required, ruleText, refuse, top = true }) {
       if (good.length > 0) out.values = good;
       continue;
     }
-    if (!boundGrounded(k, v, text, required)) { refuse(k, `${k} ${JSON.stringify(v)} is not in your rule for this field`); continue; }
+    if (!boundGrounded(k, v, text, required)) { refuse(k, boundWhyText('not-in-rule', k, JSON.stringify(v))); continue; }
     out[k] = v;
   }
   if (ruleText !== null) lawOfWords(kind, out, ruleText);
   // an empty range is bareguard's refusal at sign time; say it here, at $0, in the same direction
   for (const [lo, hi] of [['minChars', 'maxChars'], ['minWords', 'maxWords'], ['minEntries', 'maxEntries']]) {
-    if (Number.isInteger(out[lo]) && Number.isInteger(out[hi]) && out[lo] > out[hi]) { refuse(hi, `${hi} is below ${lo}`); delete out[hi]; }
+    if (Number.isInteger(out[lo]) && Number.isInteger(out[hi]) && out[lo] > out[hi]) { refuse(hi, boundWhyText('range', hi, lo)); delete out[hi]; }
   }
   return out;
 }
@@ -180,7 +182,7 @@ export function buildShapeLine({ line, labels, suggestion, nameRules = shapeName
     for (const f of Array.isArray(arr) ? arr : []) {
       const nm = isRec(f) ? f.name : undefined;
       const rule = isRec(f) && Number.isInteger(f.fromRule) && f.fromRule >= 1 && f.fromRule <= rules.length ? /** @type {number} */ (f.fromRule) : null;
-      const refuse = (/** @type {string} */ helper, /** @type {string} */ why) => { refused.push({ helper, why }); if (rule !== null && !refusedFor.has(rule)) refusedFor.set(rule, `field refused: ${why}`); };
+      const refuse = (/** @type {string} */ helper, /** @type {string} */ why) => { refused.push({ helper, why }); if (rule !== null && !refusedFor.has(rule)) refusedFor.set(rule, why); };
       if (!isRec(f)) { refuse('schema', `an entry of ${listName} is not an object`); continue; }
       const nameBad = nameWhy(nm, nameRules);
       if (nameBad !== null) { refuse('name', nameBad); continue; }

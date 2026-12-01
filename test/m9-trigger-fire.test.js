@@ -285,7 +285,7 @@ test('a fire on a job canFlowRun refuses (an old check form that no longer runs)
   const row = door.fire(old, cause);
   assert.equal(row.outcome, 'refused', JSON.stringify(row));
   assert.match(row.why, /^This flow will not run: Line 1's check cannot cite cells any more/);
-  assert.equal(row.why, willNotRunSay('job2', `This flow will not run: Line ${steps[0].fromLine}'s check cannot cite cells any more. Draft it again to run it.`));
+  assert.equal(row.why, willNotRunSay('job2', `This flow will not run: Line ${steps[0].fromLine}'s check cannot cite cells any more. Draft it again to run it.`, true));
   assert.deepEqual(starts, [], 'nothing started');
   assert.deepEqual(f.runs(), [], 'no run folder');
   assert.deepEqual(f.rows().map((r) => r.outcome), ['refused']);

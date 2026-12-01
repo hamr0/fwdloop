@@ -12,7 +12,7 @@
 //  2. "Took over" is read from the BOOKS: the resume consumes `answer.json`
 //     by renaming it to `answer.<askId>.consumed.json` (F44) — never from the
 //     child's output. If the child exited, the answer is still unconsumed and
-//     its refusal is the run-lock one ("locked by another resumer"), start it
+//     the child ended with the run-lock exit code (`RESUME_LOCKED_EXIT`), start it
 //     again: up to `RESUME_MAX_TRIES` tries within `RESUME_WINDOW_MS` (signed
 //     numbers). Only the lock refusal is retried.
 //  3. Still unconsumed after the last try (or a non-lock refusal): the attempt
@@ -34,7 +34,8 @@
 // redact: it prints only its own error messages (never the key), so a key
 // could reach the log only through a provider error body that echoes it.
 
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
+import { sha256Hex } from '../sha256.js';
 import {
   existsSync, lstatSync, mkdirSync, readFileSync, statSync, unlinkSync,
 } from 'node:fs';
@@ -45,6 +46,8 @@ import { scrub } from '../draftfiles.js';
 import { keyValues } from '../keysfile.js';
 import { spawnDetached } from './spawn.js';
 import { consumedAnswerName } from '../books.js';
+import { RESUME_LOCKED_EXIT } from '../liveness.js';
+import { resumeNotStartedText } from '../refusalwords.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BIN = join(HERE, '..', '..', 'bin', 'fwdloop');
@@ -53,8 +56,6 @@ const BIN = join(HERE, '..', '..', 'bin', 'fwdloop');
 export const RESUME_MAX_TRIES = 5;
 export const RESUME_WINDOW_MS = 10_000;
 
-/** The runner's own lock refusal (`src/runner.js` resumeRun) — the ONLY one retried. */
-const LOCK_REFUSAL = /locked by another resumer/;
 /** How often the books are checked for the consumed marker while a child runs. */
 const POLL_MS = 20;
 /** A refusal longer than this is cut (verbatim up to the cut). */
@@ -91,7 +92,7 @@ export function createResumer(opts) {
   const {
     root, env = process.env, loadEnv, bin = BIN, maxTries = RESUME_MAX_TRIES, windowMs = RESUME_WINDOW_MS, slotMs = windowMs / maxTries,
   } = opts;
-  const rootTag = createHash('sha256').update(root).digest('hex').slice(0, 8);
+  const rootTag = sha256Hex(root).slice(0, 8);
   /** @type {Map<string, any>} */
   const attempts = new Map();
   /** Run key -> how many resume CHILD processes of this panel are alive for it. The one writer is
@@ -137,7 +138,7 @@ export function createResumer(opts) {
         resolve(v);
       };
       child.once('exit', (code, sig) => end({ kind: 'exited', code, sig, text: sliceOfLog() }));
-      child.once('error', (e) => end({ kind: 'exited', code: null, sig: null, text: `spawn failed: ${e.message}` }));
+      child.once('error', (e) => end({ kind: 'exited', code: null, sig: null, text: resumeNotStartedText(e.message) }));
       const iv = setInterval(() => {
         if (existsSync(consumedPath)) end({ kind: 'took-over' });
         else if (Date.now() > deadline) end({ kind: 'slow', pid: child.pid, text: sliceOfLog() });
@@ -179,7 +180,8 @@ export function createResumer(opts) {
         return;
       }
       const text = r.text.slice(0, MAX_REFUSAL_CHARS);
-      if (!LOCK_REFUSAL.test(r.text) || n === maxTries) {
+      // the runner's lock refusal (`src/runner.js` code `resume-locked`) is the ONLY one retried; the child says so by its exit code
+      if (r.code !== RESUME_LOCKED_EXIT || n === maxTries) {
         finish(rec, 'stuck', text.length > 0 ? text : `the resume exited (code ${r.code}${r.sig ? `, signal ${r.sig}` : ''}) without taking over the answer and printed nothing`);
         return;
       }
@@ -208,7 +210,7 @@ export function createResumer(opts) {
         flow, runId, askId, state: 'in-flight', tries: 0, maxTries, windowMs, refusal: null, startedAt: Date.now(), endedAt: null, logPath: null, superseded: false,
       };
       attempts.set(key, rec);
-      loop(rec, runDir).catch((e) => finish(rec, 'stuck', `the panel could not start the resume: ${e.message}`));
+      loop(rec, runDir).catch((e) => finish(rec, 'stuck', resumeNotStartedText(e.message)));
       return { ...rec };
     },
     /** True while this run is already resuming: a resume child of this panel is alive for it, or its

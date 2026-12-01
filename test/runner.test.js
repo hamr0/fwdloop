@@ -17,7 +17,8 @@ import path from 'node:path';
 
 import { writeFlow } from '../src/flow.js';
 import { loadCatalogue } from '../src/catalogue.js';
-import { sha256Hex, serializeArtifact } from '../src/ask.js';
+import { serializeArtifact } from '../src/ask.js';
+import { sha256Hex } from '../src/sha256.js';
 import {
   runFlow, buildExecutorContext, findForbiddenInContext, STRIKE_LIMIT, MAX_ATTEMPTS, writeArtifact, readArtifact,
 } from '../src/runner.js';
@@ -519,7 +520,7 @@ test('negative (iv): a corrupted declaration.json is refused by name, at $0', as
   });
 
   assert.equal(result.outcome, 'refused');
-  assert.match(result.red, /declaration\.json/);
+  assert.match(result.red, /^The job's plan is not valid JSON\.$/);
 
   const historyPath = path.join(root, 'job1', 'history.jsonl');
   const rows = readFileSync(historyPath, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
@@ -573,9 +574,9 @@ test('F46: a step granting an unwired verb (e.g. "compress") refuses runFlow at 
   });
 
   assert.equal(result.outcome, 'preflight-red');
-  assert.match(result.red, /resume-summary/, 'the refusal must name the step');
+  assert.match(result.red, /^Line \d+ uses "forget"/, 'the refusal must name the job line');
   assert.match(result.red, /"forget"/, 'the refusal must name the verb');
-  assert.match(result.red, /no wired implementation/);
+  assert.match(result.red, /which this version cannot run yet\./);
   assert.equal(result.spentUsd, 0);
 
   // Same book shape as any other preflight refusal (negative (iv), above):
@@ -882,8 +883,7 @@ test('M2 amendment 1 item 1: done:false halts "not-done", names the step and blo
   });
 
   assert.equal(result.outcome, 'not-done');
-  assert.match(result.red, /"invoice_facts"/);
-  assert.match(result.red, /jd not readable/);
+  assert.match(result.red, /^Step ".+" says it did not finish: jd not readable\.$/);
 
   // closeByClass never ran for this attempt: no artifact was written (a
   // green close would have written one), and the step immediately after
@@ -938,7 +938,7 @@ test('M2 amendment 1 item 1: a missing/non-boolean "done" halts naming the step,
   });
 
   assert.equal(result.outcome, 'not-done');
-  assert.match(result.red, /"invoice_facts" artifact has no boolean "done"/);
+  assert.match(result.red, /^Step ".+" did not say whether it finished\.$/);
 
   const runDir = path.join(root, 'job1', 'runs', 'run-1');
   assert.equal(readArtifact(runDir, 'invoice_facts'), undefined);
@@ -1331,7 +1331,7 @@ test('writeArtifact/readArtifact: writes and reads back an artifact file', () =>
 test('writeArtifact: refuses (throws) to overwrite an existing artifact id within a run', () => {
   const runDir = tmpRoot('artifact-overwrite');
   writeArtifact(runDir, 'some-id', { text: 'first' });
-  assert.throws(() => writeArtifact(runDir, 'some-id', { text: 'second' }), /already exists/);
+  assert.throws(() => writeArtifact(runDir, 'some-id', { text: 'second' }), /The result "some-id" of this run was already saved, so it was not written again\./);
   assert.deepEqual(readArtifact(runDir, 'some-id'), { text: 'first' }, 'the refused write must not have touched the file');
 });
 

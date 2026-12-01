@@ -49,7 +49,7 @@ test('every ~ rule maps to one field of the right kind and a grounded bound; a s
 test('R1: a bound is grounded only in the field\'s own rule (200 is in rule 3, not in rule 1)', () => {
   const ans = { fields: [f({ name: 'title', kind: 'text', bounds: { maxChars: 200 }, fromRule: 1 })] };
   const r = buildShapeLine({ line: TRACKER, labels: [], suggestion: ans, nameRules: NR });
-  assert.match(r.refused.map((x) => x.why).join('|'), /maxChars 200 is not in your rule for this field/);
+  assert.match(r.refused.map((x) => x.why).join('|'), /The most characters 200 is not in your rule for this field\./);
   assert.equal(r.fields.length, 0, 'the number is in another rule of the line, so the field has no limit of its own and covers nothing');
   assert.equal(r.rows[0].state, 'not-checked');
   assert.equal(r.rows[0].reason, NO_BOUND_WHY);
@@ -121,12 +121,12 @@ test('the menu check: kind, a bound the kind does not list, and a bound of the w
     f({ name: 'summary', kind: 'object', fromRule: 3 }),
   ] } });
   const why = r.refused.map((x) => x.why).join(' | ');
-  assert.match(why, /equals is not a bound of a text field/);
-  assert.match(why, /minChars must be a whole number/);
+  assert.match(why, /"equals" is not a bound of a text field\./);
+  assert.match(why, /The fewest characters must be a whole number, 0 or more\./);
   assert.match(why, /enum is not a field kind on the menu/);
   assert.match(why, /a nested object field is not offered yet/);
   assert.equal(r.rows[1].state, 'not-checked');
-  assert.match(String(r.rows[1].reason), /field refused: enum is not a field kind/);
+  assert.match(String(r.rows[1].reason), /^enum is not a field kind/);
   assert.equal(r.rows[2].state, 'not-checked');
 });
 
@@ -148,7 +148,7 @@ test('the name rules are bareguard\'s own and the reserved-word refusal is ON (w
   assert.ok(live.reserved?.includes('wrong-value'));
   assert.deepEqual(live.forbidden, IS.nameForbiddenChars);
   assert.equal(live.max, IS.nameMaxLength);
-  for (const bad of ['wrong-value', 'missing', 'count-under', 'duplicate']) assert.match(String(nameWhy(bad)), /the checker uses for its own gaps/);
+  for (const bad of ['wrong-value', 'missing', 'count-under', 'duplicate']) assert.match(String(nameWhy(bad)), / is a word the checker uses itself, so it cannot name a field\./);
   const r = buildShapeLine({ line: TRACKER, labels: [], suggestion: { fields: [f({ name: 'wrong-value', kind: 'text', fromRule: 1 })] } });
   assert.equal(r.fields.length, 0);
   assert.equal(r.reservedChecked, true);
@@ -224,7 +224,7 @@ test('REAL dell shape: `price` money with currency "EUR" is refused by bareguard
   const raw = RAW.dell.rawShape[0];
   const bad = buildShapeLine({ line: lineOf('dell'), labels: ['page'], suggestion: raw });
   assert.equal(bad.fields.some((x) => x.by === 'you'), false);
-  assert.match(bad.rows[0].reason ?? '', /^field refused: price: currency must be one of "\$", "\u20ac", "\u00a3"$/);
+  assert.match(bad.rows[0].reason ?? '', /^price: currency must be one of "\$", "\u20ac", "\u00a3"$/);
   const fixed = JSON.parse(JSON.stringify(raw));
   fixed.fields.find((/** @type {any} */ x) => x.name === 'price').bounds.currency = '\u20ac';
   const ok = buildShapeLine({ line: lineOf('dell'), labels: ['page'], suggestion: fixed });

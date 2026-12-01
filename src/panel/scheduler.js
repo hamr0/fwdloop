@@ -22,6 +22,7 @@ import {
 } from '../trigger-tickets.js';
 import { readOutcomes } from './authortrigger.js';
 import { readTriggerLedger } from '../jsonl-append.js';
+import { lookNotSavedText } from '../refusalwords.js';
 
 /**
  * @param {{ door: ReturnType<typeof import('./authortrigger.js').createTriggerDoor>, now?: () => number, intervalMs?: number, look?: typeof lookTickets, mcpConfig?: string }} opts
@@ -98,7 +99,7 @@ export function createScheduler(opts) {
       seen: first ? null : seenNumbers(ledger, sig), last: first ? new Map() : lastSeen(ledger, sig), watch, ...(cut === undefined ? {} : { cut }),
     })).catch((e) => ({ ok: /** @type {const} */ (false), error: String(e?.message ?? e) }))
       // M13 item 9.3: a save that throws (ledger path unwritable, disk full) is told once as a refusal and never leaves the look's promise rejected, so the panel stays up
-      .then((r) => { try { recordLook(ledger, sig, r, now()); } catch (e) { try { door.refuse(job, `ticket look: its result could not be saved: ${String(/** @type {any} */ (e)?.message ?? e).split('\n')[0]}`); } catch { /* telling is best effort */ } } })
+      .then((r) => { try { recordLook(ledger, sig, r, now()); } catch (e) { try { door.refuse(job, lookNotSavedText(String(/** @type {any} */ (e)?.message ?? e).split('\n')[0])); } catch { /* telling is best effort */ } } })
       .finally(() => { /** @type {any} */ (st).out = null; });
     st.out = out;
   }

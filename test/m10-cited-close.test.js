@@ -97,10 +97,10 @@ test('a frozen copy edited after the freeze halts the step as a casualty (never 
     });
     assert.equal(out.ok, false);
     assert.equal(out.outcome, 'close-casualty');
-    assert.match(out.red, /the frozen copy changed since it was frozen/);
+    assert.match(out.red, /The input "flights" changed after this run started\./);
     const rec = readCitedChecks(run);
     assert.equal(rec.lines[0].passed, false);
-    assert.ok(rec.lines[0].notChecked.some((t) => t.includes('changed since it was frozen')), JSON.stringify(rec.lines[0].notChecked));
+    assert.ok(rec.lines[0].notChecked.some((t) => t.includes('changed after this run started')), JSON.stringify(rec.lines[0].notChecked));
   } finally { rmSync(run, { recursive: true, force: true }); }
 });
 

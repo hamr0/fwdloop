@@ -2,6 +2,10 @@
 // fwd change 2026-11-16 (F201, hamr): the prompt states the goal, asks for meaning + a why per fact, and gives a "cannot" list for a rule the page cannot show
 // Not copied: runPageMap (bareloop's spend and transport plumbing; fwdloop meters through the drafter's own provider call, see src/pagelook.js),
 // and the ask half (DROP_IT, askableFromLook, ...), which is the next piece.
+// fwd: readAnswerObject from src/jsonbrace.js (M21 item 13)
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
+import { readAnswerObject } from './jsonbrace.js';
 import { lineRules } from './pagebits.js';
 import { validReading } from './pagerules.js';
 export const MAP_SHAPES = Object.freeze(['place', 'money', 'time', 'phrase']);
@@ -41,13 +45,14 @@ export function mapPrompt({ jobLines, label, text }) {
  * @param {unknown} text @returns {{ok: true, mapping: import('./pagerules.js').PageMap}|{ok: false}}
  */
 export function parseMapAnswer(text) {
+  const got = readAnswerObject(text);
+  if (!got.ok) return { ok: false };
   /** @type {any} */
-  let m;
-  try { m = JSON.parse(String(text ?? '').trim()); } catch { return { ok: false }; }
+  const m = got.value;
   const strs = (/** @type {unknown} */ v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
-  if (m === null || typeof m !== 'object' || Array.isArray(m) || !Array.isArray(m.facts)) return { ok: false };
+  if (!Array.isArray(m.facts)) return { ok: false };
   for (const f of m.facts) {
-    if (f === null || typeof f !== 'object' || Array.isArray(f)) return { ok: false };
+    if (!isRec(f)) return { ok: false };
     if (typeof f.name !== 'string' || !MAP_SHAPES.includes(f.shape) || !strs(f.words)) return { ok: false };
     if (f.from !== undefined && typeof f.from !== 'string') return { ok: false };
     for (const k of ['currency', 'unit']) if (f[k] !== undefined && !strs(f[k])) return { ok: false };

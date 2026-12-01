@@ -1,0 +1,12 @@
+bare-agent branch commit: ddd789e
+PASS (a) bytes 43616 6e9 0a -> "Café\n"
+PASS (b) 128 high bytes + 3 extra files; 0 differ
+PASS (c) bytes efbbbf436166e90a -> "ï»¿Café\n"; decodeInputBytes "ï»¿Café\n"
+PASS (d) cap 11 inside é: body "aaaaaaaaaa"; note "[truncated: 11 more bytes not shown]" vs default note "[truncated: 11 more bytes not shown]"; U+FFFD false; Ã false
+PASS (e) decode on: {"hits":[{"file":"/tmp/f290-auNm5l/e.txt","line":1,"text":"Café"}],"truncated":false,"fileCount":1}; default: {"hits":[],"truncated":false,"fileCount":1}
+PASS (f) bytes on disk 4372e86d650a (want 4372e86d650a)
+PASS (g) threw "shell_edit: the file is windows-1252 and cannot hold U+2713 — refusing to edit, the file is unchanged"; sha256 before 852bd196ab733e9d after 852bd196ab733e9d
+PASS (h) branch default "Caf�\n" hex 436166efbfbd0a; 0.59.0 "Caf�\n" hex 436166efbfbd0a
+PASS (i) default read with decode arg "Caf�\n" vs without "Caf�\n"
+PASS (j) 1252 bytes cap 4: body "Café"; note "[truncated: 5 more bytes not shown]" vs default note "[truncated: 5 more bytes not shown]" vs 0.59.0 note "[truncated: 5 more bytes not shown]"; U+FFFD false; Ã false
+10/10 cases pass

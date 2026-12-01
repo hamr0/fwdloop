@@ -50,6 +50,7 @@ import { createServer } from 'node:http';
 import { readFileSync, realpathSync } from 'node:fs';
 import { scheduleChoices } from '../schedule-choices.js';
 import { pageWords } from '../page-words.js';
+import { askRefusalText, refusedSay } from '../refusalwords.js';
 import { pageRules } from '../plain-checks.js';
 import { readOwnVersion } from '../version.js';
 import path, { dirname, join } from 'node:path';
@@ -116,10 +117,21 @@ function cleanPaths(text, root) {
   });
 }
 
-/** A refusal, by name. `refused` is the stable machine name, `red` the words.
+/** A refusal, by name. `refused` is the stable machine name, `red` the developer words, `say` the sentence the page prints (src/refusalwords.js; none for a name the page has no sentence for).
  *  @param {any} res @param {number} code @param {string} name @param {string} [detail] */
 function refuse(res, code, name, detail) {
-  sendJson(res, code, { ok: false, refused: name, red: detail ? `${name}: ${detail}` : name });
+  sendJson(res, code, { ok: false, refused: name, say: refusedSay(name), red: detail ? `${name}: ${detail}` : name });
+}
+
+/**
+ * M21 am5 item 2: the body of a refused answer or reopen. The library's typed `code` and `facts` become the sentence (the panel's: an expired ask can be reopened here);
+ * its developer words stay in `red`, with the run's path cleaned (as in every other refusal this server sends).
+ * @param {{ code?: string, facts?: { decision?: string }, red: string }} result @param {string} root
+ */
+function libraryRefusal(result, root) {
+  return {
+    ok: false, refused: 'library', code: result.code ?? null, say: askRefusalText(result.code, { ...result.facts, reopen: true }), red: cleanPaths(result.red, root),
+  };
 }
 
 /** Send a Settings handler's `{status, body}`; a throw is a plain 500, never a stack. @param {any} res @param {Promise<{status:number, body:any}>} pending @param {boolean} [headOnly] */
@@ -128,7 +140,7 @@ function settingsReply(res, pending, headOnly = false) {
     if (!headOnly) { sendJson(res, r.status, r.body); return; }
     res.writeHead(r.status, { 'content-type': 'application/json; charset=utf-8' });
     res.end();
-  }, () => sendJson(res, 500, { ok: false, refused: 'internal', say: 'Something went wrong inside the panel. Nothing was changed.' }));
+  }, () => sendJson(res, 500, { ok: false, refused: 'internal', say: refusedSay('internal') }));
 }
 
 /** @param {any} res */
@@ -190,7 +202,7 @@ function answerRoute(res, body, root, resumer) {
     runDir, askId, decision, reason,
   });
   if (!result.ok) {
-    sendJson(res, 409, { ok: false, refused: 'library', red: cleanPaths(result.red, root) });
+    sendJson(res, 409, libraryRefusal(result, root));
     return;
   }
   const attempt = resumer.start({
@@ -225,7 +237,7 @@ function reopenRoute(res, body, root, resumer) {
   }
   const result = reopenAsk({ runDir, askId, by: 'human via panel' });
   if (!result.ok) {
-    sendJson(res, 409, { ok: false, refused: 'library', red: cleanPaths(result.red, root) });
+    sendJson(res, 409, libraryRefusal(result, root));
     return;
   }
   sendJson(res, 200, {
@@ -372,7 +384,7 @@ function authorPost(res, url, body, author) {
   const sc = /^\/api\/author\/start\/([^/]+)\/clear$/.exec(url);
   if (sc) { send(author.startClear(sc[1])); return; }
   const m = /^\/api\/author\/([^/]+)\/abandon$/.exec(url);
-  if (m) { author.abandon(m[1]).then(send, () => sendJson(res, 500, { ok: false, refused: 'internal', red: 'internal error' })); return; }
+  if (m) { author.abandon(m[1]).then(send, () => sendJson(res, 500, { ok: false, refused: 'internal', say: refusedSay('internal'), red: 'internal error' })); return; }
   refuse(res, 404, 'not-found', url);
 }
 
@@ -462,12 +474,12 @@ export function handleRequest(req, res, opts) {
         else if (isNeedsRemove) needsRemoveRoute(res, body, opts.root, opts.resumer, opts.now);
         else if (isStop) {
           stopRoute(res, body, opts.root).catch(() => {
-            if (!res.headersSent) sendJson(res, 500, { ok: false, refused: 'internal', red: 'internal error' });
+            if (!res.headersSent) sendJson(res, 500, { ok: false, refused: 'internal', say: refusedSay('internal'), red: 'internal error' });
           });
         }
         else answerRoute(res, body, opts.root, opts.resumer);
       } catch (e) {
-        sendJson(res, 500, { ok: false, refused: 'internal', red: 'internal error' });
+        sendJson(res, 500, { ok: false, refused: 'internal', say: refusedSay('internal'), red: 'internal error' });
       }
     });
     return;

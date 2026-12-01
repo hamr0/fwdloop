@@ -4,10 +4,11 @@
 //   Drop    only an `[agent]` row, and only the check block drops it (src/checkblock.js `rowChoice`, M19 S3): the check leaves `close.sheet` and the block's `sheetDroppedRecord` keeps it in the picks record (`sheetDropped`). A `[you]` row has no Drop.
 //   Add     the block puts a dropped check back.
 // Words are fwd's existing sheet-check words (src/sheetblock.js `sheetPlainText`); nothing here words a check. What this throws away: the check's fields (id, claim, range ...); a row keeps its line, tag, part and key.
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { sheetLineBlocks, sheetPlainText } from './sheetblock.js';
 import { closePartsOf } from './checklistsign.js';
 
-const isRec = (/** @type {unknown} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** the key of a sheet row: the block's `L<line>.<tail>` shape, tail `sheet.<check id>` @param {number} line @param {string} id */
 export const sheetRowKey = (line, id) => `L${line}.sheet.${id}`;

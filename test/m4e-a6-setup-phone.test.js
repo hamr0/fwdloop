@@ -12,7 +12,7 @@ const fn = (name) => {
   assert.ok(start !== -1, `function ${name} not found`);
   return PAGE.slice(start, PAGE.indexOf('\n  }\n', start) + 5);
 };
-const NAMES = ['escapeXml', 'money', 'duration', 'plainWait', 'readableDateTime', 'closeClassLabel', 'auditTimeCellHtml', 'auditShortTime',
+const NAMES = ['escapeXml', 'money', 'duration', 'readableDateTime', 'closeClassLabel', 'auditTimeCellHtml', 'auditShortTime',
   'auditDetailHtml', 'auditGapText', 'auditCostCellText', 'auditAttemptText', 'auditCloseText', 'wireAuditRowEl', 'auditThinkingHtml', 'buildAuditRowEl'];
 
 function build(row) {

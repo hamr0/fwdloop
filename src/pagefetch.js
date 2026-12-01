@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { redactSecrets } from './redact.js';
+import { TAIL } from './refusalwords.js';
 
 /**
  * The page reader's bracketed tag (`[ref=549]`). The lookahead and lookbehind add no match and drop no match: a `[` that sits inside the run of an earlier
@@ -42,11 +43,6 @@ const CHROME_ROLES = new Set(['banner', 'navigation', 'contentinfo']);
 /** our own deadline around one whole fetch (a hung browser leaves no trace; this is the only thing that fires on the absence of an answer) */
 export const PAGE_FETCH_TIMEOUT_MS = 90_000;
 
-/** @param {unknown} v @returns {boolean} an http(s) address (the one spelling of "this Inputs value is a web address") */
-export function isWebUrl(v) {
-  return typeof v === 'string' && /^https?:\/\//i.test(v.trim());
-}
-
 /** M10 am3: the web pages a signed job names, role -> address (`source <role> = page:<address>`). The ONE reader of which roles are pages and what their signed address is.
  *  @param {{sources?: Array<{role: string, kind?: string, path: string}>}} arbiter @returns {Record<string, string>} */
 export function pageAddressesOf(arbiter) {
@@ -55,7 +51,20 @@ export function pageAddressesOf(arbiter) {
 
 /** M10 am3: why a run may not name another address for a page input (the signed address is the job's; a different one is a changed job). @param {string} role @param {string} signed */
 export function pageAddressRefusal(role, signed) {
-  return `the input "${role}" is a web page signed as ${signed}; a run cannot name a different address (a changed address is a changed job, a new workflow). Nothing started.`;
+  return `the input "${role}" is a web page signed as ${signed}; a run cannot name a different address (a changed address is a changed job, a new workflow). ${TAIL.started}`;
+}
+
+/**
+ * M21 am11 item 1d: the ONE check of a run's input rows against the signed page addresses: one refusal (`{field: 'inputs.<n>', say}`) for each row whose input is a signed web page and whose address is another one.
+ * @param {Array<{role: string, path: string}>} rows @param {Record<string, string>} pages `pageAddressesOf`'s signed addresses @returns {Array<{field: string, say: string}>}
+ */
+export function pageAddressRefusals(rows, pages) {
+  /** @type {Array<{field: string, say: string}>} */
+  const out = [];
+  rows.forEach((r, n) => {
+    if (Object.hasOwn(pages, r.role) && r.path !== pages[r.role]) out.push({ field: `inputs.${n}`, say: pageAddressRefusal(r.role, pages[r.role]) });
+  });
+  return out;
 }
 
 /**

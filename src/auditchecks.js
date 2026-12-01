@@ -9,7 +9,8 @@ import { newestChecksOf } from './diary.js';
 import { listPartRows, notCheckedView } from './checked.js';
 import { EVERY_STEP, EVERY_STEP_TEXTS } from './try-checks.js';
 import { sheetRowsOf } from './sheetrows.js';
-import { splitNotChecked, ncRowsOf } from './checklook.js';
+import { LOOK, splitNotChecked, ncRowsOf } from './checklook.js';
+import { toneOf } from './books.js';
 
 /** the words of a row no result was recorded for: never "passed" */
 export const AUDIT_NO_RESULT = 'no result recorded';
@@ -17,7 +18,7 @@ export const AUDIT_NO_RESULT = 'no result recorded';
 /**
  * @param {any} declaration the signed plan @param {any[]} diary the run's `checks` rows (src/diary.js readChecks) @param {{items?: string[], by?: Record<string, string>}|null} notChecked the sign row's Not-checked block
  * @param {{lines?: any[], csvRoles?: string[]}} [sheet] the signed job lines and CSV roles: a plan whose list has sheet rows (M16 am4) shows them here, tagged by where each comes from (hamr 2026-11-14)
- * @returns {{checks: AuditCheckRow[], notChecked: AuditCheckRow[], readNotes: string[], always: AuditCheckRow[], lines: AuditLine[], jobNotChecked: AuditCheckRow[]}|null} null for a plan with no list (it keeps its own Audit rows)
+ * @returns {{checks: AuditCheckRow[], notChecked: AuditCheckRow[], readNotes: string[], always: AuditCheckRow[], lines: AuditLine[], jobNotChecked: AuditCheckRow[], sign: string, tone: string, notCheckedWord: string}|null} null for a plan with no list (it keeps its own Audit rows)
  * @typedef {{n: number, text: string, checks: AuditCheckRow[], notChecked: AuditCheckRow[]}} AuditLine
  * @typedef {{text: string, by: 'you'|'agent'|'default'|null, result: 'passed'|'failed'|'none'|'not-checked', kind?: 'truth'|'shape'|'file', why?: string}} AuditCheckRow
  */
@@ -85,5 +86,8 @@ export function auditChecksOf(declaration, diary, notChecked, { lines: jobLines 
     notChecked: ncAll.filter((n) => n.line === l.n).map(ncOf),
   }));
   const jobNotChecked = ncAll.filter((n) => !known.has(n.line)).map(ncOf);
-  return { checks, notChecked: notRows, readNotes: view.readNotes, always, lines: lineBlocks, jobNotChecked };
+  // M21 am9a 3a: the fold's one state sign: any row failed = [✗]; else any row with no recorded result = [·]; else [✓] ("not checked" rows never move it); its tone is the one table's
+  const all = [...checks, ...always];
+  const sign = all.some((r) => r.result === 'failed') ? '[✗]' : all.some((r) => r.result === 'none') ? '[·]' : '[✓]';
+  return { checks, notChecked: notRows, readNotes: view.readNotes, always, lines: lineBlocks, jobNotChecked, sign, tone: toneOf('glyph', sign), notCheckedWord: LOOK.notCheckedTail };
 }

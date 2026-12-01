@@ -1,9 +1,10 @@
 // M13 piece 3 (hamr 2026-10-31): the log of `check tools` presses, `mcp-checks.jsonl` beside config.json. APPEND-ONLY: each press appends one line, nothing is ever rewritten
 // or removed. A line is `{server, path, at, ok, tools:[{name, hint}]}` or `{server, path, at, ok:false, error}`. The page shows the newest line per path and server.
 // A torn or foreign line is skipped when reading, so a half-written last line never hides the earlier ones.
-import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { configHome } from './config.js';
+import { appendRow, ledgerText, parseJsonl } from './jsonl-append.js';
 
 export const MCP_CHECKS_FILE = 'mcp-checks.jsonl';
 
@@ -13,17 +14,15 @@ export const mcpChecksFile = (home) => join(configHome(home), MCP_CHECKS_FILE);
 /** append ONE line; throws when it cannot be written @param {string|undefined} home @param {Record<string, any>} entry */
 export function appendMcpCheck(home, entry) {
   mkdirSync(configHome(home), { recursive: true, mode: 0o700 });
-  appendFileSync(mcpChecksFile(home), `${JSON.stringify(entry)}\n`, { mode: 0o600 });
+  appendRow(mcpChecksFile(home), entry, { mode: 0o600 });
 }
 
 /** every well-formed line, oldest first; none when the file is missing @param {string|undefined} home @returns {any[]} */
 function checkLines(home) {
-  let text = '';
-  try { text = readFileSync(mcpChecksFile(home), 'utf8'); } catch { return []; }
+  let rows;
+  try { rows = parseJsonl(ledgerText(mcpChecksFile(home))); } catch { return []; }
   const out = [];
-  for (const line of text.split('\n')) {
-    let r;
-    try { r = JSON.parse(line); } catch { continue; }
+  for (const r of rows) {
     if (typeof r?.server !== 'string' || typeof r?.path !== 'string' || typeof r?.at !== 'string') continue;
     out.push(r);
   }

@@ -29,7 +29,7 @@ test('Must fail: a job with a Destination ends with no write: the drafter has no
   const p = fakeProvider([toolReply(plan)]); p.recognise = 2;
   const r = await draft({ proseText: prose(['Write the note', 'Write it out'], 2, out()), actionMode: 'none', provider: p, rates: RATES, modelId: MODEL });
   assert.equal(r.ok, false);
-  assert.match(r.reds.join(' '), /actionMode must be check \| known/);
+  assert.match(r.reds.join(' '), /--action must be check or known, got "none"\./);
 });
 test('the drafter still takes check and known, and a dropped record is never written', async () => {
   for (const [mode, by] of [['check', 'agent'], ['known', 'you']]) {

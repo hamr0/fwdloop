@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
+import { toneOf } from '../src/books.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PAGE = readFileSync(path.join(HERE, '..', 'src', 'panel', 'index.html'), 'utf8');
@@ -108,7 +109,8 @@ test('am4 item 4: the Run tab\'s top action row: Stop while running ("stopping a
 
 test('am4 item 4 words: a stopped run wears [■] stopped from the one table, never the red [✗] failed; the page draws it from the server\'s word', () => {
   assert.match(PAGE, /\.dot\.stopped::before\{content:"\[■\]"/);
-  assert.match(PAGE, /if\(g === "\[■\]"\) return "stopped";/);
+  // M21 am9: the class a [■] run wears (`stopped`, the dot above) is the server's tone table's, not the page's
+  assert.equal(toneOf('glyph', '[■]'), 'stopped');
   assert.match(PAGE, /data-filter-value="\[■\]" title="stopped, can be resumed"/);
   // no second table of words on the page
   assert.doesNotMatch(PAGE, /word\s*[:=]\s*["']stopped["']/);

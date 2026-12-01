@@ -16,13 +16,14 @@ test('SHAPE_SYSTEM, shapeMenuLines, shapeLookPrompt and the constants are the ta
 });
 
 test('the look\'s failure words are the tag\'s: the cap, the failed call, the unreadable answer twice (the swap of "about the page")', async () => {
-  assert.ok(mine.includes(fx.capReason), 'the cap reason');
+  // M21 am4 item 2: the cap reason is no longer the tag's words ("ceiling" is a developer word); the tag fixture keeps the tag's text.
+  assert.ok(mine.includes("the AI's look at the shape of the answer was not made: the money for this draft was used up"), 'the cap reason');
   assert.ok(mine.includes(fx.failedReason + '${redactSecrets(String(r.error))}'), 'the failed-call reason');
   const job = [{ n: 1, text: 'x', rules: ['a'] }];
   const bad = await lookAtShape({ texts: { t: 'y' }, jobLines: job, lineNums: [1], callModel: async () => ({ text: 'no' }) });
   assert.deepEqual([bad.ok, bad.reason, bad.attempts], [false, fx.unreadable, 2]);
   const capped = await lookAtShape({ texts: { t: 'y' }, jobLines: job, lineNums: [1], ceilingUsd: 0.5, callModel: async () => ({ error: 'the draft budget is spent', budget: true }) });
-  assert.equal(capped.reason, "the AI's look at the shape of the answer was not made: the $0.5 ceiling was already spent");
+  assert.equal(capped.reason, "the AI's look at the shape of the answer was not made: the money for this draft was used up");
   const failed = await lookAtShape({ texts: { t: 'y' }, jobLines: job, lineNums: [1], callModel: async () => ({ error: 'boom' }) });
   assert.equal(failed.reason, 'the call about the shape of the answer failed: boom');
 });

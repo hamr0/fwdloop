@@ -7,11 +7,14 @@
 // Throws away: bareguard's `full` (expected values, evidence) is not kept - the red keeps the gaps, which name rows and counts and never a cell's text.
 import { createRubric, checkStep, runTableChecks, renderGaps, tableSha } from 'bareguard';
 import { parseCsv, sheetTable } from './csv.js';
-import { readFileInside } from './inside.js';
+import { decodeInputBytes, readBytesInside } from './inside.js';
 import { readRunInputs, frozenRel } from './runfile.js';
 import { sheetCheckSentence, bareguardChecks } from './sheetchecks.js';
 import { sheetCheckName, sheetFoundWords } from './sheetblock.js';
 import { isRec } from './isrec.js';
+import {
+  inputsNotSavedText, inputUnknownText, inputTableMissingText, inputMissingText, inputsChangedText, CHECK_NO_SHEET, checkStoppedText, checkNotFinishedText,
+} from './refusalwords.js';
 
 /** The sheet inputs any step's `close.sheet` reads, once each, in order. @param {any[]} steps @returns {string[]} */
 export function sheetRolesOf(steps) {
@@ -29,8 +32,8 @@ export function sheetRolesOf(steps) {
  * @param {string} runDir @param {string} name the frozen file's name @returns {string|null}
  */
 export function tableShaOfFrozen(runDir, name) {
-  const file = readFileInside(runDir, frozenRel(name));
-  return file.ok ? tableSha(sheetTable(parseCsv(file.text))) : null;
+  const file = readBytesInside(runDir, frozenRel(name), 'run');
+  return file.ok ? tableSha(sheetTable(parseCsv(decodeInputBytes(file.bytes)))) : null;
 }
 
 const SHA_RE = /^[0-9a-f]{64}$/;
@@ -43,7 +46,7 @@ const SHA_RE = /^[0-9a-f]{64}$/;
  */
 export function readRunSheets(runDir, checks) {
   const manifest = readRunInputs(runDir);
-  if (!manifest.ok) return { ok: false, red: manifest.code === 'missing' ? 'this run has no frozen inputs' : manifest.red };
+  if (!manifest.ok) return { ok: false, red: manifest.code === 'missing' ? inputsNotSavedText(null) : manifest.red };
   const { entries } = manifest;
   /** @type {Record<string, any>} */
   const tables = {};
@@ -52,11 +55,11 @@ export function readRunSheets(runDir, checks) {
     const role = isRec(c) ? c.table : undefined;
     if (typeof role !== 'string' || role in tables) continue;
     const entry = Array.isArray(entries) ? entries.find((e) => e?.id === role) : undefined;
-    if (!entry || typeof entry.frozen !== 'string') return { ok: false, red: `input "${role}": this run froze no input with that name` };
-    if (typeof entry.tableSha !== 'string' || !SHA_RE.test(entry.tableSha)) return { ok: false, red: `input "${role}": this run recorded no table fingerprint for it at its start` };
-    const file = readFileInside(runDir, frozenRel(entry.frozen));
-    if (!file.ok) return { ok: false, red: file.missing ? `input "${role}": the frozen copy is missing` : `input "${role}": ${file.red}` };
-    tables[role] = sheetTable(parseCsv(file.text));
+    if (!entry || typeof entry.frozen !== 'string') return { ok: false, red: inputUnknownText(role) };
+    if (typeof entry.tableSha !== 'string' || !SHA_RE.test(entry.tableSha)) return { ok: false, red: inputTableMissingText(role) };
+    const file = readBytesInside(runDir, frozenRel(entry.frozen), 'run');
+    if (!file.ok) return { ok: false, red: file.missing ? inputMissingText(role) : file.red };
+    tables[role] = sheetTable(parseCsv(decodeInputBytes(file.bytes)));
     inputs.push({ name: role, sha256: entry.tableSha });
   }
   return { ok: true, tables, inputs };
@@ -71,8 +74,8 @@ export function readRunSheets(runDir, checks) {
 export async function closeSheet(checks, artifact, sheet) {
   try {
     if (!sheet || sheet.ok !== true) {
-      const red = sheet && sheet.ok === false ? sheet.red : 'the run gave the check no saved sheet to read';
-      return /** @type {any} */ ({ verdict: 'unparseable', red: `sheet close: ${red}` });
+      const red = sheet && sheet.ok === false ? sheet.red : CHECK_NO_SHEET;
+      return /** @type {any} */ ({ verdict: 'unparseable', red });
     }
     if (!isRec(artifact)) return /** @type {any} */ ({ verdict: 'unparseable', red: 'a sheet step must answer with an object, one field per check named in its job' });
     const rubric = createRubric({ schema: 1, goal: 'sheet', inputs: sheet.inputs, checkpoints: { sheet: { gating: true, checks: bareguardChecks(checks) } }, maxReds: 3 });
@@ -80,10 +83,10 @@ export async function closeSheet(checks, artifact, sheet) {
     if (res.verdict === 'stopped') {
       const moved = sheet.inputs.filter((i) => tableSha(sheet.tables[i.name]) !== i.sha256).map((i) => i.name);
       if (moved.length > 0) {
-        return /** @type {any} */ ({ verdict: 'crash', red: `sheet close stopped: input ${moved.map((n) => `"${n}"`).join(', ')} - the saved sheet no longer gives the table this run recorded at its start` });
+        return /** @type {any} */ ({ verdict: 'crash', red: inputsChangedText(moved) });
       }
       const fault = res.fault;
-      return /** @type {any} */ ({ verdict: 'crash', red: `sheet close stopped: the ${fault?.id ?? 'sheet'} check stopped (${fault?.kind ?? 'no detail'}${fault?.detail ? `: ${fault.detail}` : ''})` });
+      return /** @type {any} */ ({ verdict: 'crash', red: checkStoppedText(fault?.id ?? 'sheet', fault?.kind ?? 'no detail', fault?.detail) });
     }
     const gaps = res.verdict === 'red' ? res.gaps : [];
     const rows = checks.map((c) => {
@@ -98,7 +101,7 @@ export async function closeSheet(checks, artifact, sheet) {
     }
     return /** @type {any} */ ({ verdict: 'green', red: null, reds: [], checks: rows, sheetRecord });
   } catch (err) {
-    return /** @type {any} */ ({ verdict: 'crash', red: `sheet close crashed: ${/** @type {any} */ (err).message}` });
+    return /** @type {any} */ ({ verdict: 'crash', red: checkNotFinishedText(/** @type {any} */ (err).message) });
   }
 }
 

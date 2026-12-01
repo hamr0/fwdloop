@@ -5,11 +5,14 @@
 // read the text comes from. Throws away: nothing for a page or a text file. A .csv input is not served here (it is read as cells).
 // A refusal carries `code`: 'no-manifest' / 'not-an-input' / 'not-text' (this is not a text source of this run) or 'unreadable' (it is one, and it cannot be trusted:
 // the copy is missing or changed); a step that merely READS a role (src/runner.js readArtifactsMapChecked) halts only on 'unreadable'.
-import { createHash } from 'node:crypto';
+import { sha256Hex } from './sha256.js';
 import { basename } from 'node:path';
-import { readFileInside, resolveInside } from './inside.js';
+import { decodeInputBytes, readBytesInside, resolveInside } from './inside.js';
 import { readRunInputs, frozenRel } from './runfile.js';
 import { readDocxSource } from './docx.js';
+import {
+  inputsNotSavedText, inputUnknownText, inputMissingText, inputsChangedText, docxFaultText,
+} from './refusalwords.js';
 
 /** the frozen files served as text: a saved page (.txt) or a text/markdown document. Any other kind (a spreadsheet, a .docx, a binary) is never served as text. */
 const TEXT_EXTS = Object.freeze(['.txt', '.md', '.markdown']);
@@ -22,27 +25,28 @@ const TEXT_EXTS = Object.freeze(['.txt', '.md', '.markdown']);
  */
 export function readRunSource(runDir, role, { docx = false } = {}) {
   const manifest = readRunInputs(runDir);
-  if (!manifest.ok) return { ok: false, code: manifest.code === 'missing' ? 'no-manifest' : 'unreadable', red: manifest.code === 'missing' ? `input "${role}": this run has no frozen inputs` : `input "${role}": ${manifest.red}` };
+  if (!manifest.ok) return { ok: false, code: manifest.code === 'missing' ? 'no-manifest' : 'unreadable', red: manifest.code === 'missing' ? inputsNotSavedText(role) : manifest.red };
   const entry = manifest.entries.find((e) => e?.id === role);
-  if (!entry || typeof entry.frozen !== 'string' || typeof entry.sha256 !== 'string') return { ok: false, code: 'not-an-input', red: `input "${role}": this run froze no input with that name` };
+  if (!entry || typeof entry.frozen !== 'string' || typeof entry.sha256 !== 'string') return { ok: false, code: 'not-an-input', red: inputUnknownText(role) };
   const lower = entry.frozen.toLowerCase();
   if (docx && lower.endsWith('.docx')) return readRunDocx(runDir, role, entry);
   if (!TEXT_EXTS.some((x) => lower.endsWith(x))) return { ok: false, code: 'not-text', red: `input "${role}": a quote can be checked against a web page, a text file or a .docx here, not "${basename(entry.frozen)}"` };
-  const file = readFileInside(runDir, frozenRel(entry.frozen));
-  if (!file.ok) return { ok: false, code: 'unreadable', red: file.missing ? `input "${role}": the frozen copy is missing` : `input "${role}": ${file.red}` };
-  const sha256 = createHash('sha256').update(file.text, 'utf8').digest('hex');
-  if (sha256 !== entry.sha256) return { ok: false, code: 'unreadable', red: `input "${role}": the frozen copy changed since it was frozen` };
-  return { ok: true, text: file.text, sha256, frozen: basename(entry.frozen) };
+  const file = readBytesInside(runDir, frozenRel(entry.frozen), 'run');
+  if (!file.ok) return { ok: false, code: 'unreadable', red: file.missing ? inputMissingText(role) : file.red };
+  // the recorded hash is of the frozen BYTES: check them, then decode for use
+  const sha256 = sha256Hex(file.bytes);
+  if (sha256 !== entry.sha256) return { ok: false, code: 'unreadable', red: inputsChangedText([role]) };
+  return { ok: true, text: decodeInputBytes(file.bytes), sha256, frozen: basename(entry.frozen) };
 }
 
 /** the run's own frozen .docx, through the same safe path check as every other read (no symlink, nothing outside the run folder), proved against the recorded sha256
  *  @param {string} runDir @param {string} role @param {{frozen: string, sha256: string}} entry
  *  @returns {{ok: true, text: string, sha256: string, frozen: string}|{ok: false, red: string, code: 'unreadable'}} */
 function readRunDocx(runDir, role, entry) {
-  const where = resolveInside(runDir, frozenRel(entry.frozen));
-  if (!where.ok) return { ok: false, code: 'unreadable', red: where.missing ? `input "${role}": the frozen copy is missing` : `input "${role}": ${where.red}` };
+  const where = resolveInside(runDir, frozenRel(entry.frozen), 'run');
+  if (!where.ok) return { ok: false, code: 'unreadable', red: where.missing ? inputMissingText(role) : where.red };
   const doc = readDocxSource(where.full);
-  if (!doc.ok) return { ok: false, code: 'unreadable', red: `input "${role}": ${doc.red}` };
-  if (doc.sha256 !== entry.sha256) return { ok: false, code: 'unreadable', red: `input "${role}": the frozen copy changed since it was frozen` };
+  if (!doc.ok) return { ok: false, code: 'unreadable', red: docxFaultText(role, doc.fault) };
+  if (doc.sha256 !== entry.sha256) return { ok: false, code: 'unreadable', red: inputsChangedText([role]) };
   return { ok: true, text: doc.text, sha256: doc.sha256, frozen: basename(entry.frozen) };
 }

@@ -22,38 +22,29 @@
 // makes its figure "at least". A row with no `at` (written before M4d, reachable only when an old run is
 // resumed) counts in "to date" only and is counted in `undatedRows`. Model time is the sum of rows' `wallMs`;
 // a row without one (a draft row) adds nothing and marks that figure "at least"; none at all = null.
+import { SPEND_NOT_RECORDED, NOT_RECORDED } from './refusalwords.js';
 import {
-  mkdirSync, readFileSync, realpathSync,
+  mkdirSync, readFileSync,
 } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 import { readConfig, configHome, ConfigError } from './config.js';
 import { isFwdloopAlive, procStartOf } from './liveness.js';
 import { spendRowCost } from './provider.js';
-import { appendRow as appendLine } from './jsonl-append.js';
+import { appendRow as appendLine, parseJsonl } from './jsonl-append.js';
 import { readDirSpendRows } from './draftspend.js';
+import { realpathOfNew } from './inside.js';
 
 export { ConfigError };
 
+/** The hold row could not be written: its message is a whole person-facing sentence, not a config problem to wrap. */
+export class SpendNotRecorded extends ConfigError {}
+
 export const REFUSAL_SENTENCE = 'Nothing spent. Raise the monthly limit in Settings, or wait for next month.';
-export const NOT_RECORDED = 'not recorded';
+export { NOT_RECORDED };
 
 const runsPath = (home) => join(configHome(home), 'runs.jsonl');
-
-/** realpath of the longest existing prefix of `p`, the rest appended (a run dir does not exist yet at claim time). @param {string} p */
-export function realpathLoose(p) {
-  const abs = resolve(p);
-  const rest = [];
-  let cur = abs;
-  for (;;) {
-    try { return join(realpathSync(cur), ...rest.reverse()); } catch { /* not there yet */ }
-    const up = dirname(cur);
-    if (up === cur) return abs;
-    rest.push(basename(cur));
-    cur = up;
-  }
-}
 
 function appendRow(home, row) {
   mkdirSync(configHome(home), { recursive: true, mode: 0o700 });
@@ -64,18 +55,14 @@ function appendRow(home, row) {
 export function readRuns(home) {
   let text;
   try { text = readFileSync(runsPath(home), 'utf8'); } catch { return []; }
-  const rows = [];
-  for (const line of text.split('\n')) {
-    if (line === '') continue; // a blank or torn line is skipped by the parse below
-    try { const r = JSON.parse(line); if (r && typeof r === 'object') rows.push(r); } catch { /* skip */ }
-  }
-  return rows;
+  return parseJsonl(text);
 }
 
 const tokensOf = (t) => (t && typeof t === 'object'
   ? ['inputTokens', 'outputTokens', 'cacheReadTokens', 'cacheCreationTokens'].reduce((n, k) => n + (Number.isFinite(t[k]) ? t[k] : 0), 0)
   : 0);
-const sameMonth = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+/** M21 item 13: the ONE "same local year and month"; each side is a Date, a millisecond count or an ISO string. @param {Date|number|string} a @param {Date|number|string} b */
+export const sameMonth = (a, b) => { const x = new Date(a); const y = new Date(b); return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth(); };
 
 /** Every run/draft dir the record names (deduped by realpath), including dirs a settle note adds. */
 function namedDirs(rows) {
@@ -275,6 +262,9 @@ export function checkMonthlyRoom({ capUsd, home, now = Date.now }) {
   return { ok, holdId: '', room };
 }
 
+/** M21 am11 item 11: the ONE "needs" amount a person reads, in dollars: rounded UP to the next cent (never down to look like it fits; a hair under a cent boundary does not tip it). Display only: no hold or check reads it. @param {number} needUsd */
+const needUsdText = (needUsd) => (Math.ceil(needUsd * 100 - 1e-6) / 100).toFixed(2);
+
 /**
  * The short line under the Cap box (M4e amendment 4 item 1), from the same room: `needs $0.50 ($0.10 left monthly)` (red) when the
  * cap does not fit, `$4.90 left monthly` when it does; '' when no limit is set. Money is never rounded down to look like it fits.
@@ -285,7 +275,7 @@ export function monthlyNote(claim) {
   const { room } = claim;
   if (room.limitUsd === null || room.leftUsd === null) return { text: '', red: false };
   const left = `$${room.leftUsd.toFixed(2)}`;
-  if (!claim.ok) return { text: `needs $${(Math.ceil(room.needUsd * 100 - 1e-6) / 100).toFixed(2)} (${left} left monthly)`, red: true };
+  if (!claim.ok) return { text: `needs $${needUsdText(room.needUsd)} (${left} left monthly)`, red: true };
   return { text: `${room.atLeast ? 'at most ' : ''}${left} left monthly`, red: false };
 }
 
@@ -312,12 +302,12 @@ export function claimHold({
   const holdId = randomUUID();
   try {
     appendRow(home, {
-      kind: 'hold', holdId, what, flow, runId, runDir: realpathLoose(runDir), pid: process.pid, procStart: procStartOf('self'),
+      kind: 'hold', holdId, what, flow, runId, runDir: realpathOfNew(runDir), pid: process.pid, procStart: procStartOf('self'),
       // No limit set: $0 is held and no check runs, but the row still names the run dir so its spend is counted.
       holdUsd: limit === null ? 0 : holdUsd, spentAtHold, at: nowIso,
     });
   } catch (/** @type {any} */ e) {
-    throw new ConfigError(`cannot write this hold to ${runsPath(home)} (${e?.code ?? 'error'}) — refusing rather than run with its spend unrecorded or past the monthly limit unchecked`);
+    throw new SpendNotRecorded(SPEND_NOT_RECORDED);
   }
   if (limit === null) return { ok: true, holdId, room };
   const rows = readRuns(home);
@@ -343,7 +333,7 @@ export function nameRunDir({
   if (!holdId) return;
   try {
     appendRow(home, {
-      kind: 'named', holdId, at: new Date(now()).toISOString(), alsoRunDirs: [realpathLoose(runDir)],
+      kind: 'named', holdId, at: new Date(now()).toISOString(), alsoRunDirs: [realpathOfNew(runDir)],
     });
   } catch { /* see above */ }
 }
@@ -391,7 +381,7 @@ export function settleHold({
   if (!holdId) return;
   try {
     appendRow(home, {
-      kind: 'settled', holdId, at: new Date(now()).toISOString(), why, ...(alsoRunDirs?.length ? { alsoRunDirs: alsoRunDirs.map(realpathLoose) } : {}),
+      kind: 'settled', holdId, at: new Date(now()).toISOString(), why, ...(alsoRunDirs?.length ? { alsoRunDirs: alsoRunDirs.map(realpathOfNew) } : {}),
     });
   } catch { /* see above */ }
   rollSettled({ home, now });
@@ -403,5 +393,5 @@ export function settleHold({
  */
 export function monthlyRefusalText(room) {
   const held = room.heldUsd > 0 ? `, $${room.heldUsd.toFixed(2)} held by ${room.heldRuns > 1 ? 'runs' : 'a run'} in progress` : '';
-  return `Max $${(room.leftUsd ?? 0).toFixed(2)} left this month (monthly limit $${(room.limitUsd ?? 0).toFixed(2)}${held}); this needs $${room.needUsd.toFixed(2)}.\n${REFUSAL_SENTENCE}`;
+  return `Max $${(room.leftUsd ?? 0).toFixed(2)} left this month (monthly limit $${(room.limitUsd ?? 0).toFixed(2)}${held}); this needs $${needUsdText(room.needUsd)}.\n${REFUSAL_SENTENCE}`;
 }

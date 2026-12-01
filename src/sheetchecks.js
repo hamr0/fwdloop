@@ -9,6 +9,7 @@
 // Third outcomes, each named, never silently fine: a sheet bareguard cannot read as a table (`tableSha` null: a row with another cell count than the header,
 // a repeated header), a role with no drafting copy, a refusal by `createRubric`.
 
+import { plural } from './plural.js';
 import { checkTables, tableSha, groundedLiterals, rubricVocabulary } from 'bareguard';
 import { wordsSaidOn, lineRules } from './pagebits.js';
 import { isRec } from './isrec.js';
@@ -107,7 +108,7 @@ export function sheetCoversReds(checks, jobLine) {
   for (const c of checks) {
     if (!isRec(c) || c.covers === undefined) continue;
     if (!Array.isArray(c.covers) || c.covers.some((x) => !Number.isInteger(x) || x < 1 || x > nRules)) {
-      reds.push(`declaration: line ${jobLine.n}: the sheet check${typeof c.id === 'string' ? ` '${c.id}'` : ''} "covers" must list rule numbers of line ${jobLine.n}'s guardrail (it has ${nRules} rule${nRules === 1 ? '' : 's'}, counted from 1)`);
+      reds.push(`declaration: line ${jobLine.n}: the sheet check${typeof c.id === 'string' ? ` '${c.id}'` : ''} "covers" must list rule numbers of line ${jobLine.n}'s guardrail (it has ${plural(nRules, 'rule', 'rules')}, counted from 1)`);
     }
   }
   return reds;

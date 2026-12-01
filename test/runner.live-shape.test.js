@@ -23,7 +23,8 @@ import { writeFlow } from '../src/flow.js';
 import { loadCatalogue } from '../src/catalogue.js';
 import { runFlow } from '../src/runner.js';
 import { makeLiveModelStep } from '../src/model-step.js';
-import { sha256Hex, serializeArtifact } from '../src/ask.js';
+import { serializeArtifact } from '../src/ask.js';
+import { sha256Hex } from '../src/sha256.js';
 import { sandboxSend } from './send-sandbox.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -247,7 +248,7 @@ test('job #2 live-shape: an ask timeout halts the run "ask-timeout", a pause spe
   });
 
   assert.equal(result.outcome, 'ask-timeout');
-  assert.match(result.red, /ask-timeout: step .* expired waiting for a human answer/);
+  assert.match(result.red, /^Step ".*": nobody answered in time\.$/); // M21 am5 item 3
 
   const historyRows = readFileSync(path.join(root, 'job2', 'history.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
   const last = historyRows[historyRows.length - 1];

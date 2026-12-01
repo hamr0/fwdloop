@@ -5,6 +5,8 @@
 // Pure - no I/O, no clock, no model. The rule bodies are PORTED from the frozen POC (scratch idea-a-v2/rules.mjs and
 // rules-v3-candidate.mjs; sha256 recorded in commit 0bcc5fe), with the OUT branches (R2, R2a, R2b, R2c, R3, R3U, V4, pageClaims) deleted.
 
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { lineRules } from './pagebits.js';
 import { MAX_CURRENCIES, MAX_UNITS, MAX_UNIT_CHARS, FACT_OPS, boundOk } from './pagebits.js';
 import { countExact, countPhrase, squash, normLabel, isAmountShape } from './pagebits.js';
@@ -19,7 +21,6 @@ import { countExact, countPhrase, squash, normLabel, isAmountShape } from './pag
  */
 
 /** @param {unknown} v @returns {v is Record<string, any>} */
-const isRec = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /**
  * Which job line, and which `~` rule under it, a map fact carries out. The map writes `from` as "line N", "line N rule M", "rule M" or

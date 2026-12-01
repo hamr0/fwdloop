@@ -22,6 +22,7 @@ import {
 import { readResumeLock } from '../src/liveness.js';
 import { spawnHolder } from './fixtures/lock-holder.mjs';
 import { sandboxSend } from './send-sandbox.js';
+import { toneOf } from '../src/books.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BIN = path.join(HERE, '..', 'bin', 'fwdloop');
@@ -248,13 +249,16 @@ test('(c) a stuck Inbox card has the [II] sign and opens the Ask tab, whose stuc
   assert.equal(s[0].askId, askId);
   assert.equal(s[0].stuck, true);
   // the page: the card's sign, its status line, the click -> Ask tab, and the button for a not-started resume
-  assert.match(PAGE, /row\.stuck \? "stuck pulse"/);
-  assert.match(PAGE, /if\(row\.stuck\) return row\.stuckLine \|\| row\.stuckLabel;/);
+  // M21 am9: the dot class (`stuck`, pulsing) and the status line are the server's (`tone`, `statusLine`); the page draws what it is handed
+  assert.equal(s[0].tone, 'stuck');
+  assert.equal(s[0].statusLine, s[0].stuckLine || s[0].stuckLabel);
+  assert.match(PAGE, /sign\.className = "dot " \+ row\.tone \+ \(\(row\.working \|\| row\.stuck \|\| row\.waiting\) \? " pulse" : ""\)/);
+  assert.match(PAGE, /function stopStatusLine\(row\)\{ return row\.statusLine; \}/);
   assert.match(PAGE, /selectRun\(row\.flow, row\.runId, wrap, "\.inbox-row", row\.askId\);\s*document\.getElementById\("tab-ask"\)\.click\(\);/);
   assert.match(PAGE, /resume\.state === "not-started"\)\{\s*return \{ kind: "stuck"/);
   assert.match(PAGE, /makeButton\("Continue the run", "btn-resume-again"/);
   assert.match(PAGE, /\.dot\.stuck::before\{content:"\[II\]"/);
-  assert.match(PAGE, /if\(g === "\[II\]"\) return "stuck";/);
+  assert.equal(toneOf('glyph', '[II]'), 'stuck');   // M21 am9: the class the [II] dot wears is the server's tone table's
   // reduced motion keeps the sign, drops only the pulse (the one existing rule covers [II])
   assert.match(PAGE, /prefers-reduced-motion: reduce\)\{\s*\.dot\.pulse::before\{animation:none/);
 });
@@ -290,7 +294,9 @@ test('(c) the Ask header for a stuck run: server marks exactly the saved-answer 
   assert.match(head, /if\(ask\.stuck\)\{[^}]*badge\.className = "dot stuck pulse";/);
   const at = PAGE.indexOf('function askStatusBlock');
   const status = PAGE.slice(at, PAGE.indexOf('// ---- M4b piece 4', at));
-  assert.match(status, /if\(ask\.open && ask\.resume\) return null;/);
+  // M21 am9: the server hands no line for an open ask with a saved answer (`statusLine` null); the page draws none
+  assert.equal(asks().blocks[0].current.statusLine, null);
+  assert.match(status, /if\(ask\.statusLine === null\) return null;/);
   assert.doesNotMatch(status, /resume\.label/, 'the resume label is said by the header meta line only');
   assert.match(head, /if\(statusBlock\) body\.appendChild\(statusBlock\)/);
 });
@@ -337,7 +343,8 @@ test('(d) try-again with a LIVE holder refuses by name and leaves the lock and t
   writeFileSync(lockOf(root, 'r1'), h.lockText);
   const r = await cli(['resume', 'r1', '--flow', 'job2', '--root', root]).done;
   assert.notEqual(r.code, 0);
-  assert.match(r.out, new RegExp(`locked by another resumer \\(pid ${h.pid}, `));
+  assert.match(r.out, /This run is already being resumed by another process\./); // M21 am5 item 3: the pid and path are developer detail now, not on the screen
+  assert.equal(r.code, 75, 'the lock refusal ends with the lock exit code (the panel retries on it, never on the words)');
   assert.equal(readFileSync(lockOf(root, 'r1'), 'utf8'), h.lockText, 'lock untouched');
   assert.ok(existsSync(path.join(runDirOf(root, 'r1'), 'answer.json')), 'answer untouched');
   assert.equal(consumed(root, 'r1').length, 0);
@@ -350,8 +357,8 @@ test('(d) an EMPTY lock (pre-amendment) is refused by name with its path, never 
   writeFileSync(lockOf(root, 'r1'), '');
   const r = await cli(['resume', 'r1', '--flow', 'job2', '--root', root]).done;
   assert.notEqual(r.code, 0);
-  assert.match(r.out, /resume lock with no recorded holder/);
-  assert.ok(r.out.includes(lockOf(root, 'r1')), 'names the lock path');
+  assert.match(r.out, /An old resume lock is in the way\./);
+  assert.ok(!r.out.includes(lockOf(root, 'r1')), 'M21 am5 item 3: the lock path is developer detail, not on the screen');
   assert.ok(existsSync(lockOf(root, 'r1')));
   assert.equal(readFileSync(lockOf(root, 'r1'), 'utf8'), '');
   assert.equal(consumed(root, 'r1').length, 0);
@@ -372,7 +379,7 @@ test('(d) a symlinked lock is never followed: read as empty, refused', async () 
   assert.equal(readResumeLock(runDirOf(root, 'r1')).state, 'empty');
   const r = await cli(['resume', 'r1', '--flow', 'job2', '--root', root]).done;
   assert.notEqual(r.code, 0);
-  assert.match(r.out, /no recorded holder/);
+  assert.match(r.out, /An old resume lock is in the way\./);
 });
 
 test('(d) two concurrent try-agains on a dead holder\'s lock: exactly one resumes, never two at once', async () => {

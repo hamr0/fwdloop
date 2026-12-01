@@ -1,11 +1,14 @@
 // M16 (docs/wiki/the-module-ladder.md, "M16"): the pieces of the drafter that touch the check block, in one place. src/drafter.js calls them in bareloop's order (authorjob.js@v0.56.0:
 // build the block after the look, carry the last picks, the AI's pre-edits, the asks; then authorflow.js@v0.56.0: the row-edit turn, a revise only when an edit was refused, at most twice).
 // borrowed-from: bareloop src/authorflow.js@v0.56.0 (3383cce) (renderRejectBlock, 'edits' kind only; MAX_REVISIONS; the plan-red words)
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { redactSecrets } from './redact.js';
 import { newJobBlock } from './blocklines.js';
 import { EDIT_OPS } from './checkblock.js';
 import { isCountable } from './blockpick.js';
 import { ticketRuleField } from './ticketrows.js';
+import { buildFaultText } from './refusalwords.js';
 
 /** the cap of refusals one revise turn carries (bareloop REVISE_RED_CAP) */
 export const REVISE_RED_CAP = 20;
@@ -18,7 +21,7 @@ export function renderRejectBlock(reds, cap = REVISE_RED_CAP) {
 }
 
 /** the words a plan-red on a part the block built stops with (bareloop authorflow.js@v0.56.0): our fault, never sent to the AI @param {string[]} reds */
-export const buildFaultWords = (reds) => `The plan code built from your checks did not pass its own gate (${reds.slice(0, 2).join('; ')}). That is a fault in the build, not in your job: nothing was spent on a close.`;
+export const buildFaultWords = (reds) => buildFaultText(reds.slice(0, 2).join('; '));
 
 /**
  * Is this validator red about a check the BLOCK built (R2)? It names a line the block gave a check to (`builtLines`, from the red's own line number) and is about a close the code wrote: the quote check, a
@@ -69,9 +72,9 @@ export function ledgerEdits(extra) {
 /**
  * M4d am39 on the row-edit turn: a brace-repaired reply is used only when the block can read every edit in it (an `edits` list of objects with a known op). A reply the block would refuse as unreadable
  * is a structure failure instead, as the declaration turn does for an unknown key.
- * @param {any} value
+ * @param {any} value @returns {boolean}
  */
-export const repairedEditsReadable = (value) => Array.isArray(value?.edits) && value.edits.every((/** @type {any} */ e) => e && typeof e === 'object' && !Array.isArray(e) && EDIT_OPS.includes(e.op));
+export const repairedEditsReadable = (value) => Array.isArray(value?.edits) && value.edits.every((/** @type {any} */ e) => isRec(e) && EDIT_OPS.includes(e.op));
 
 /** one applied reply as the round log keeps it: each edit, kept or refused with its own reason @param {{edits: any[]}} rec */
 export const editRecord = (rec) => rec.edits.map((e) => ({ op: e?.op, accepted: e.accepted === true, ...(e.accepted === true ? {} : { refusedBecause: e.refusedBecause }) }));

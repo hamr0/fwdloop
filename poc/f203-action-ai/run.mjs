@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { Loop, HaltError } from 'bare-agent';
 import { makeProvider, readPriceConfig, resolveUsableModel, ceilingCostUsd, checkKeyPreflight } from '../../src/provider.js';
 import { LIVE_PROVIDER_OPTIONS } from '../../src/model-step.js';
-import { DRAFT_MAX_TOKENS } from '../../src/drafter.js';
+import { CEILING_OUTPUT_TOKENS } from '../../src/provider.js';
 import { CASES, DESTINATION } from './cases.mjs';
 import {
   RECOGNISE_SYSTEM, SUGGEST_SYSTEM, RECOGNISE_SCHEMA, SUGGEST_SCHEMA, RECOGNISE_TOOL, SUGGEST_TOOL, jobView,
@@ -42,7 +42,7 @@ if (DRY) {
 }
 
 if (PREFLIGHT) {
-  console.log(`preflight ok: model ${MODEL} slot ${SLOT} dry=${DRY} prices ${JSON.stringify(prices?.perM)} maxTokens ${DRAFT_MAX_TOKENS} ${JSON.stringify(LIVE_PROVIDER_OPTIONS)} ceiling/round $${ceilingCostUsd(rates, 2000).toFixed(4)}`);
+  console.log(`preflight ok: model ${MODEL} slot ${SLOT} dry=${DRY} prices ${JSON.stringify(prices?.perM)} maxTokens ${CEILING_OUTPUT_TOKENS} ${JSON.stringify(LIVE_PROVIDER_OPTIONS)} ceiling/round $${ceilingCostUsd(rates, 2000).toFixed(4)}`);
   for (const c of CASES) { const v = jobView(c.job, DESTINATION); console.log(`${c.id} ${c.kind} lines ${v.count} asks ${JSON.stringify(v.askLines)} expected ${JSON.stringify(c.expected)}`); }
   process.exit(0);
 }
@@ -65,7 +65,7 @@ async function forcedRound({ system, user, name, desc, schema }) {
   const loop = new Loop({ provider, rates, onLlmResult: async (ev) => { events.push(ev); } });
   let res; let threw = null;
   try {
-    res = await loop.run([{ role: 'system', content: system }, { role: 'user', content: user }], [tool], { maxTokens: DRAFT_MAX_TOKENS, thinkingMode: 'off', toolChoice: { name } });
+    res = await loop.run([{ role: 'system', content: system }, { role: 'user', content: user }], [tool], { maxTokens: CEILING_OUTPUT_TOKENS, thinkingMode: 'off', toolChoice: { name } });
   } catch (e) { threw = e; }
   const ceiling = ceilingCostUsd(rates, system.length + user.length + JSON.stringify(schema).length);
   const priced = events.length > 0 && events.every((e) => typeof e.costUsd === 'number');

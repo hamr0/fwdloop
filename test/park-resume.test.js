@@ -309,7 +309,7 @@ test('negative (iii): a frozen input changed while parked makes resume refuse, n
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /frozen input "resume" changed while parked/);
+  assert.match(resumed.red, /The input "resume" changed while the run waited\./);
 });
 
 // ---------------------------------------------------------------------------
@@ -372,7 +372,7 @@ test('negative (v): two concurrent resumeRun calls — exactly one proceeds, the
   const outcomes = [a.outcome, b.outcome].sort();
   assert.deepEqual(outcomes, ['complete', 'refused']);
   const refused = a.outcome === 'refused' ? a : b;
-  assert.match(refused.red, /run "run-1" is locked by another resumer/);
+  assert.match(refused.red, /This run is already being resumed by another process\./);
 });
 
 // ---------------------------------------------------------------------------
@@ -399,8 +399,8 @@ test('an empty resume.lock (a pre-amendment killed resumer) is a red naming it a
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /resume lock with no recorded holder/);
-  assert.ok(resumed.red.includes(lockPath), 'names the lock path');
+  assert.match(resumed.red, /An old resume lock is in the way\./);
+  assert.ok(resumed.detail.includes(lockPath), 'the developer detail names the lock path');
   assert.ok(existsSync(lockPath), 'an empty lock must never be deleted/stolen by a refused resumer');
 });
 
@@ -431,7 +431,8 @@ test('orchestrator fix 1: a non-finite state.json "spent" refuses the resume, na
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /run "run-1" state\.json field "spent" is not a finite number/);
+  assert.equal(resumed.red, "resume: This run's spend record cannot be read, so it will not be resumed. Nothing spent.");
+  assert.match(resumed.detail, /run "run-1" state\.json field "spent" is not a finite number/);
 });
 
 // A present-but-unparseable state.json "expiresAt" (Date.parse -> NaN) must
@@ -457,7 +458,7 @@ test('debrief fix: a garbage (unparseable) state.json "expiresAt" refuses the re
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /run "run-1" state\.json field "expiresAt" \("not-a-real-date"\) is not a parseable date/);
+  assert.match(resumed.red, /This run's saved ask deadline \("not-a-real-date"\) is not a date, so it cannot be resumed\./);
   assert.equal(existsSync(path.join(parked.runDir, 'answer.json')), true, 'the refusal must happen BEFORE the answer is consumed');
 });
 
@@ -486,7 +487,7 @@ test('debrief fix: a negative state.json "spent" refuses the resume, naming the 
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /run "run-1" state\.json field "spent" is negative \(-0\.5\)/);
+  assert.match(resumed.red, /This run's saved spend is below zero \(-0\.5\), so it cannot be resumed\./);
 });
 
 test('debrief fix: a state.json "spent" lower than the run\'s own audit.jsonl sum refuses the resume, naming both figures', async () => {
@@ -511,7 +512,8 @@ test('debrief fix: a state.json "spent" lower than the run\'s own audit.jsonl su
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /run "run-1" state\.json field "spent" \(\$[\d.]+\) is less than its own audit\.jsonl sum \(\$[\d.]+\)/);
+  assert.equal(resumed.red, "resume: This run's spend record cannot be read, so it will not be resumed. Nothing spent.");
+  assert.match(resumed.detail, /run "run-1" state\.json field "spent" \(\$[\d.]+\) is less than its own audit\.jsonl sum \(\$[\d.]+\)/);
 });
 
 test('debrief fix: an honest state.json "spent" (matching the audit sum) still resumes normally', async () => {
@@ -567,7 +569,8 @@ test('F48 round 3 follow-up: a state.json symlinked to a forged outside file is 
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /state\.json for run "run-1" — "state\.json" is a symlink, refused/);
+  assert.match(resumed.red, /This run's saved state cannot be read\./);
+  assert.match(resumed.detail, /state\.json for run "run-1" — A file of this run is a link, so it was not read\./);
   assert.notEqual(resumed.outcome, 'complete');
   rmSync(outsideDir, { recursive: true, force: true });
 });
@@ -809,7 +812,8 @@ test('orchestrator fix 6: resumeRun refuses when the parked state\'s recorded fl
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /was parked against flow .*some-other-flow.*not the requested .*job2/);
+  assert.match(resumed.red, /This run was waiting under a different job\./);
+  assert.match(resumed.detail, /was parked against flow .*some-other-flow.*not the requested .*job2/);
 });
 
 // ---------------------------------------------------------------------------

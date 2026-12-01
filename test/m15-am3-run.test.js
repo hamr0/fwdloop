@@ -10,7 +10,8 @@ import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { writeFlow } from '../src/flow.js';
 import { loadCatalogue } from '../src/catalogue.js';
 import { runFlow } from '../src/runner.js';
-import { sha256Hex, serializeArtifact } from '../src/ask.js';
+import { serializeArtifact } from '../src/ask.js';
+import { sha256Hex } from '../src/sha256.js';
 import { sendViaPrimitive } from '../src/send.js';
 import { SEND_DIR } from './send-sandbox.js';
 

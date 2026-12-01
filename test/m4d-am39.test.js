@@ -32,7 +32,9 @@ const malformed = (rawArguments) => ({
 const dl = (r) => r.log.filter((e) => ['first', 'revision', 'structure-retry'].includes(e.kind));
 const run = (provider) => draft({ proseText: job2Fixture().prose, provider, rates: RATES, modelId: MODEL });
 const RETRY_WORDS = (why) => `Your last reply was not a usable tool call (${why}). Call emit_declaration now with a complete, valid JSON declaration.`;
-const WHY = "the tool call's arguments were not valid JSON (Unexpected non-whitespace character after JSON at position 99)";
+const WHY = "The model's answer was not valid JSON (Unexpected non-whitespace character after JSON at position 99).";
+// what the model is told on the retry is its own words (the tool call's arguments), not the person's sentence above
+const WHY_TOLD = "the tool call's arguments were not valid JSON (Unexpected non-whitespace character after JSON at position 99)";
 
 test('(a) a valid plan plus one } goes green with no structure retry and the repair is logged', async () => {
   const raw = `${JSON.stringify(validArgs())}}`;
@@ -58,7 +60,7 @@ test('(b)+(c) a repaired answer with an unknown key is not used: today\'s struct
   assert.equal(dl(r)[0].rawArguments, raw);
   assert.equal(dl(r)[0].outcome, `structure: ${WHY}`);
   assert.deepEqual(dl(r).map((e) => e.kind), ['first', 'structure-retry']);
-  assert.equal(p.calls[1].messages.at(-1).content, RETRY_WORDS(WHY));
+  assert.equal(p.calls[1].messages.at(-1).content, RETRY_WORDS(WHY_TOLD));
   assert.equal(dl(r)[0].retention, undefined);
 });
 

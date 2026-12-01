@@ -6,7 +6,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createShellTools } from 'bare-agent/tools';
 import { checkSendDestination } from '../../src/runner.js';
-import { serializeArtifact, sha256Hex } from '../../src/ask.js';
+import { serializeArtifact } from '../../src/ask.js';
+import { sha256Hex } from '../../src/sha256.js';
 import { fileText } from './render.mjs';
 
 const WRITE = createShellTools().tools.find((t) => t.name === 'shell_write');

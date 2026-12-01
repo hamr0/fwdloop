@@ -207,7 +207,7 @@ test('a rerun target runId that already exists is refused by name, never silentl
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /rerun target run "run-1-rerun-1" already exists/);
+  assert.match(resumed.red, /The new run "run-1-rerun-1" for this rerun already exists\./);
 });
 
 // ---------------------------------------------------------------------------
@@ -253,6 +253,6 @@ test('rerun with a blank reason is refused by resumeRun\'s own re-check, even if
 
   const resumed = await resumeRun(baseRunArgs({ root, modelStep }));
   assert.equal(resumed.outcome, 'refused');
-  assert.match(resumed.red, /rerun answer for run "run-1" carries a blank reason/);
+  assert.match(resumed.red, /Please write a reason for the rerun\./);
   assert.equal(existsSync(path.join(root, 'job2', 'runs', 'run-1-rerun-1')), false, 'no new run must ever start from a blank-reason rerun');
 });

@@ -10,7 +10,8 @@ import { after, before, test } from 'node:test';
 
 import { sendViaPrimitive } from '../src/send.js';
 import { renderReportBody } from '../src/report.js';
-import { serializeArtifact, sha256Hex } from '../src/ask.js';
+import { serializeArtifact } from '../src/ask.js';
+import { sha256Hex } from '../src/sha256.js';
 
 let base;
 let dest;
@@ -79,7 +80,7 @@ test('M15 am3 item 6: the report is written only from a send with a body; a send
   mkdirSync(dir4);
   const r = await sendViaPrimitive(`file:${dir4}`, 'job', { text: 'x' }, sha256Hex(serializeArtifact({ text: 'x' })), ctx);
   assert.equal(r.ok, false);
-  assert.match(r.red, /no report body/);
+  assert.equal(r.red, 'There is no report to write, so nothing was written.');
   assert.deepEqual(readdirSync(dir4), []);
 });
 
@@ -118,7 +119,7 @@ test('am2 (5) in the report: every value is present, in order, none changed', ()
 test('the hash binding stays: a changed accepted artifact is refused and nothing is written', async () => {
   const r = await sendOf({ text: 'changed' }, 'changed', sha256Hex(serializeArtifact({ text: 'what was accepted' })));
   assert.equal(r.ok, false);
-  assert.match(r.red, /changed after it was accepted/);
+  assert.match(r.red, /changed after you accepted it/); // M21 am5 item 5
   assert.equal(readdirSync(dest).length, 1, 'only the first test\'s file is there: nothing was written by this send');
 });
 

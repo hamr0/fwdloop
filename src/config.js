@@ -18,12 +18,17 @@
 // A missing file = `{}` (nothing set). An unreadable or unparseable file THROWS `ConfigError` —
 // never `{}`: a broken config must not silently mean "no limit" or "the table's price".
 // Written atomically (tmp + rename), mode 0600.
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
+import { writeFileAtomic } from './writeatomic.js';
 import {
-  mkdirSync, readFileSync, renameSync, writeFileSync, chmodSync,
+  mkdirSync, readFileSync, chmodSync,
 } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { SHAPE_IDS } from './providershapes.js';
+// fwd: isWholeWebUrl from src/weburl.js, the one reader of a whole web address (M21 item 8)
+import { isWholeWebUrl } from './weburl.js';
 
 /** A plain-words config failure (bad value, secret-shaped string, unreadable file). */
 export class ConfigError extends Error {}
@@ -121,7 +126,7 @@ export function providerFieldProblem(field, v) {
   } else if (field === 'legacyMaxTokens') {
     if (typeof v !== 'boolean') return 'must be true or false';
   } else if (field === 'baseUrl') {
-    if (typeof v !== 'string' || !(v === '' || /^https?:\/\/\S+$/.test(v))) return 'must be empty (the default) or an http(s) address';
+    if (typeof v !== 'string' || !(v === '' || isWholeWebUrl(v))) return 'must be empty (the default) or an http(s) address';
   } else return 'is not a provider field';
   return null;
 }
@@ -155,7 +160,7 @@ export function modelsProblem(list) {
   if (!Array.isArray(list)) return 'The model list must be a list of lines.';
   const seen = new Set();
   for (const line of list) {
-    if (line === null || typeof line !== 'object' || Array.isArray(line)) return 'Each model line must be an object.';
+    if (!isRec(line)) return 'Each model line must be an object.';
     const bad = providerFieldProblem('model', line.model);
     if (bad) return `The model name ${bad}.`;
     if (seen.has(line.model)) return `The model "${line.model}" is listed twice.`;
@@ -175,7 +180,7 @@ export function modelsProblem(list) {
 /** @param {any} models */
 function validateModels(models) {
   if (models === undefined) return;
-  if (models === null || typeof models !== 'object' || Array.isArray(models)) throw new ConfigError('models must be an object of provider slots');
+  if (!isRec(models)) throw new ConfigError('models must be an object of provider slots');
   for (const [slot, list] of Object.entries(models)) {
     if (!SLOT_RE.test(slot)) throw new ConfigError(`models: "${slot}" is not a provider slot name`);
     const problem = modelsProblem(list);
@@ -186,12 +191,12 @@ function validateModels(models) {
 /** @param {any} providers */
 function validateProviders(providers) {
   if (providers === undefined) return;
-  if (providers === null || typeof providers !== 'object' || Array.isArray(providers)) {
+  if (!isRec(providers)) {
     throw new ConfigError('providers must be an object of provider slots');
   }
   for (const [slot, row] of Object.entries(providers)) {
     if (!SLOT_RE.test(slot)) throw new ConfigError(`providers: "${slot}" is not a provider slot name`);
-    if (row === null || typeof row !== 'object' || Array.isArray(row)) throw new ConfigError(`providers.${slot} must be an object`);
+    if (!isRec(row)) throw new ConfigError(`providers.${slot} must be an object`);
     for (const [field, v] of Object.entries(row)) {
       if (!PROVIDER_FIELDS.includes(field)) throw new ConfigError(`providers.${slot}.${field} is not a provider field (${PROVIDER_FIELDS.join(', ')})`);
       const problem = providerFieldProblem(field, v);
@@ -219,12 +224,12 @@ function validateDoc(doc) {
   validateProviders(doc.providers);
   validateModels(doc.models);
   if (doc.prices === undefined) return;
-  if (doc.prices === null || typeof doc.prices !== 'object' || Array.isArray(doc.prices)) {
+  if (!isRec(doc.prices)) {
     throw new ConfigError('prices must be an object of provider slots');
   }
   for (const [slot, row] of Object.entries(doc.prices)) {
     if (!SLOT_RE.test(slot)) throw new ConfigError(`prices: "${slot}" is not a provider slot name`);
-    if (row === null || typeof row !== 'object' || Array.isArray(row)) throw new ConfigError(`prices.${slot} must be an object`);
+    if (!isRec(row)) throw new ConfigError(`prices.${slot} must be an object`);
     for (const [field, v] of Object.entries(row)) {
       if (!PRICE_FIELDS.includes(field)) throw new ConfigError(`prices.${slot}.${field} is not a price field (${PRICE_FIELDS.join(', ')})`);
       if (!isPrice(v)) throw new ConfigError(`prices.${slot}.${field} must be a number above 0 (USD per 1M tokens)`);
@@ -253,7 +258,7 @@ export function readConfig(opts = {}) {
   } catch {
     throw new ConfigError(`${file} is not readable JSON — fix or remove it`);
   }
-  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+  if (!isRec(parsed)) {
     throw new ConfigError(`${file} must hold a JSON object — fix or remove it`);
   }
   try {
@@ -353,9 +358,6 @@ export function updateConfig(patch, opts = {}) {
   }
   const file = configPath(opts.home);
   mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
-  const tmp = `${file}.tmp-${process.pid}`;
-  writeFileSync(tmp, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
-  chmodSync(tmp, 0o600);
-  renameSync(tmp, file);
+  writeFileAtomic(file, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
   return next;
 }

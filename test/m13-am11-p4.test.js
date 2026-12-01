@@ -141,7 +141,7 @@ test('what goes out is changed between the Accept and the send: refused by sha, 
   writeFileSync(f, readFileSync(f, 'utf8').replace('NOTE TIDY', 'NOTE TIDX'));
   const res = await resumeRun(args(r, 'p4-tam'));
   assert.equal(res.outcome, 'red');
-  assert.match(res.red, /changed after it was accepted/);
+  assert.match(res.red, /changed after you accepted it/); // M21 am5 item 5
   assert.deepEqual(shipped(), []);
 });
 

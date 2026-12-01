@@ -3,9 +3,11 @@
 // It is bareguard's own: `rubricVocabulary.rules.itemShape.fields.fields` (ruling #83; bareguard ^0.37.0) lists the kinds, the options each kind accepts, and the name rules (`reservedNames`, `nameForbiddenChars`, `nameMaxLength`).
 // What stays bareloop's: which options are BOUNDS the person must have written (GROUNDED_BOUNDS and its kin below), and which kind is not offered.
 // Not offered: the `object` kind (nested field specs, depth 2). The builder refuses it in plain words; a shape job with a nested object is not built yet.
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { rubricVocabulary } from 'bareguard';
+import { FIELD_NAME_NEEDED, fieldNameLongText, fieldNameCharText, fieldNameReservedText } from './refusalwords.js';
 
-const isRec = (/** @type {unknown} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** bareguard's field-spec descriptor of `itemShape` @type {any} */
 const IS = /** @type {any} */ (rubricVocabulary).rules.itemShape.fields.fields;
@@ -55,10 +57,10 @@ export function shapeNameRules() {
  * @returns {string|null}
  */
 export function nameWhy(name, rules = shapeNameRules()) {
-  if (typeof name !== 'string' || name.trim() === '') return 'a field name is needed';
-  if (name.length > rules.max) return `a field name is at most ${rules.max} characters`;
+  if (typeof name !== 'string' || name.trim() === '') return FIELD_NAME_NEEDED;
+  if (name.length > rules.max) return fieldNameLongText(rules.max);
   const bad = rules.forbidden.find((c) => name.includes(c));
-  if (bad !== undefined) return `a field name cannot hold "${bad}"`;
-  if (rules.reserved !== null && rules.reserved.includes(name)) return `"${name}" is a word the checker uses for its own gaps, so it cannot name a field`;
+  if (bad !== undefined) return fieldNameCharText(bad);
+  if (rules.reserved !== null && rules.reserved.includes(name)) return fieldNameReservedText(name);
   return null;
 }

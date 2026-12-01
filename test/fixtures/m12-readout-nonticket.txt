@@ -2,7 +2,7 @@ DRAFT READOUT — NOT SIGNED — flow "f"
 
 Drafted by: m in 1 round(s), cost $0.0100
 Flows root: /r  (the flow is written to <flows root>/f when you sign)
-Cap per run (signed by you in the prose): $0.5
+Cap per run (signed by you in the prose): $0.50
 
 INPUTS
   a = /x  [headings: Intro]
@@ -14,7 +14,7 @@ STEPS
      grants: none (pure stop) | reads: x | emits: y | check: hitl
 
 ASKS (human stops)
-  line 2: "ok?" (ttl 1h)
+  line 2: "ok?" (wait 1h)
 
 SEND TARGET (nothing leaves before an accepted ask)
   line 3 -> file:/out

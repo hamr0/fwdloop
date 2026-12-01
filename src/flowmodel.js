@@ -16,7 +16,7 @@ export const MODEL_FILE = 'model.json';
  * @returns {{ slot: string, model: string, thinking?: true }|null} null when there is no usable record (missing, unreadable, or not a name and a model id)
  */
 export function readModelRecord(dir) {
-  const r = readFileInside(dir, MODEL_FILE);
+  const r = readFileInside(dir, MODEL_FILE, 'named');
   if (!r.ok) return null;
   try {
     const j = JSON.parse(r.text);
@@ -92,7 +92,7 @@ export function copyLearningsRecord(fromDir, toDir) {
 
 /** @param {string} flowDir @param {string} runDir @returns {boolean} true when the flow's record moved into the run (it is no longer in the flow folder) */
 export function takeLearningsRecord(flowDir, runDir) {
-  if (!readFileInside(flowDir, LEARNINGS_FILE).ok || readFileInside(runDir, LEARNINGS_FILE).ok) return false;
+  if (!readFileInside(flowDir, LEARNINGS_FILE, 'named').ok || readFileInside(runDir, LEARNINGS_FILE, 'run').ok) return false;
   renameSync(join(flowDir, LEARNINGS_FILE), join(runDir, LEARNINGS_FILE));
   return true;
 }
@@ -102,7 +102,7 @@ export function takeLearningsRecord(flowDir, runDir) {
  * @param {string} runDir @returns {{phase: string, text: string, ids: string[], chars: number}|null}
  */
 export function readLearningsRecord(runDir) {
-  const r = readFileInside(runDir, LEARNINGS_FILE);
+  const r = readFileInside(runDir, LEARNINGS_FILE, 'run');
   if (!r.ok) return null;
   try {
     const j = JSON.parse(r.text);

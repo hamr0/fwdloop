@@ -5,9 +5,15 @@
 // ENDED / NEXT shape borrowed from bareloop's ENDED block (P5) — `endedFor` in bareloop src/panel/server.js:
 // borrowed-from: bareloop src/panel/server.js@f845ee7 (the reason/next pair per ending, and the honest fixed fallback).
 // The table here is fwdloop's own: it is keyed by the outcomes fwdloop's history row can hold.
+// fwd: plural from src/plural.js (M21 item 13)
+import { TAIL } from './refusalwords.js';
+import { endingWord } from './books.js';
+import { plural } from './plural.js';
+import { sameMonth } from './monthly.js';
 import { homedir } from 'node:os';
 import { basename } from 'node:path';
 import { isFileKind } from './trigger-files.js';
+import { TICKET_LOOK_MS } from './trigger-tickets.js';
 
 /** @typedef {import('./trigger-line.js').Trigger} Trigger */
 
@@ -75,7 +81,7 @@ export function nextInWords(ms, now) {
 export const SCHEDULE_WAITING_SAY = 'Schedule waiting for a green run';
 
 /** M13 item 9b.3: the one line for a look that could not read, with its cause (never "0 new"). @param {{at: number, why: string}} p */
-export const lookProblemWords = (p) => `could not read the tickets: ${String(p.why).trim().replace(/\.$/, '')}. It looks again in 15 minutes.`;
+export const lookProblemWords = (p) => `could not read the tickets: ${String(p.why).trim().replace(/\.$/, '')}. It looks again in ${TICKET_LOOK_MS / 60_000} minutes.`;
 
 /**
  * NEXT of a job with a trigger. One sentence, first match wins:
@@ -94,9 +100,8 @@ export function scheduledNextFor(f) {
   const say = (text, red = false) => ({ text, red });
   if (waitingLine !== null) return say(`Waiting for your answer at line ${waitingLine}; the next run waits too.`);
   const last = lastOutcome && typeof lastOutcome === 'object' ? lastOutcome : null;
-  const sameMonth = last !== null && typeof last.at === 'string' && Number.isFinite(Date.parse(last.at))
-    && new Date(Date.parse(last.at)).getFullYear() === new Date(now).getFullYear() && new Date(Date.parse(last.at)).getMonth() === new Date(now).getMonth();
-  if (last !== null && last.outcome === 'monthly-exhausted' && sameMonth && typeof last.leftUsd === 'number' && typeof last.needUsd === 'number') {
+  const thisMonth = last !== null && typeof last.at === 'string' && Number.isFinite(Date.parse(last.at)) && sameMonth(last.at, now);
+  if (last !== null && last.outcome === 'monthly-exhausted' && thisMonth && typeof last.leftUsd === 'number' && typeof last.needUsd === 'number') {
     const left = last.atLeast === true ? `at most ${money(last.leftUsd)} left` : `${money(last.leftUsd)} left`;
     return say(`Paused: not enough money left this month (${left}, a run needs up to ${money(last.needUsd)}). Raise the monthly limit in Settings, or it starts again on the 1st.`, true);
   }
@@ -147,7 +152,7 @@ export function endedWords(f) {
     case 'complete':
       return { reason: 'Goal met.', next: destination ? `The result is in ${tilde(destination, home)}.` : 'The result is in the step cards below.' };
     case 'skipped':
-      return { reason: `Skipped: ${typeof skipReason === 'string' && skipReason !== '' ? skipReason : 'the ticket did not match'}. Nothing was spent.`, next: anywayOffered === false ? 'Nothing to do.' : 'Nothing to do. Run it anyway from the ticket list in the Result tab.' };
+      return { reason: `Skipped: ${typeof skipReason === 'string' && skipReason !== '' ? skipReason : 'the ticket did not match'}. ${TAIL.spent}`, next: anywayOffered === false ? 'Nothing to do.' : 'Nothing to do. Run it anyway from the ticket list in the Result tab.' };
     case 'stopped':
       return { reason: 'Stopped by you.', next: resumeOrAgain };
     case 'cap-halt':
@@ -174,9 +179,9 @@ export function endedWords(f) {
     case 'rerun':
       return { reason: 'You ended this run on purpose; a fresh run was started.', next: 'Look at the newest run of this job.' };
     case 'preflight-red':
-      return { reason: 'It did not start: the job could not pass its pre-run checks. Nothing was spent.', ...splitNext([['fix it:', 'what the Audit / logs tab names'], ['then:', 'run it again from the Chat card']]) };
+      return { reason: `It did not start: the job could not pass its pre-run checks. ${TAIL.spent}`, ...splitNext([['fix it:', 'what the Audit / logs tab names'], ['then:', 'run it again from the Chat card']]) };
     case 'refused':
-      return { reason: 'It did not start: the run was refused. Nothing was spent.', ...splitNext([['see why:', 'the Audit / logs tab'], ['then:', 'fix that and run it again from the Chat card']]) };
+      return { reason: `It did not start: the run was refused. ${TAIL.spent}`, ...splitNext([['see why:', 'the Audit / logs tab'], ['then:', 'fix that and run it again from the Chat card']]) };
     default: {
       // an unknown code: say so, name the code (from the books, capped), guess nothing
       const code = String(outcome).replace(/[^\w-]/g, '').slice(0, 40);
@@ -286,14 +291,13 @@ export function scheduleBlockWords(f) {
     const stamp = `last ${shortStamp(p.at)}`;
     if (p.outcome === 'busy') return { line1: head, line2: `${stamp} · busy: ${SCHEDULE_BUSY_SAY} · ${next}`, red: false };
     if (p.outcome === 'monthly-exhausted') {
-      const month = (/** @type {number} */ ms) => { const d = new Date(ms); return d.getFullYear() * 12 + d.getMonth(); };
-      const still = month(Date.parse(p.at)) === month(f.nowMs ?? Date.now());
+      const still = sameMonth(Date.parse(p.at), f.nowMs ?? Date.now());
       return { line1: head, line2: `${stamp} · ${monthUsedUpWords(p)} · ${still ? 'next: raise the limit in Settings, or it starts on the 1st' : next}`, red: still };
     }
     return { line1: head, line2: `${stamp} · refused: ${String(p.why ?? 'it was refused').trim()} · next: fix it in Cancel / modify schedule`, red: true };
   }
   if (!f.last) return { line1: head, line2: `no run yet · ${next}`, red: false };
-  const outcome = f.last.outcome === 'waiting' ? 'waiting for your answer (the next run does not wait)' : `${f.last.outcome}${f.last.catchUp ? ' · catch-up' : ''}`;
+  const outcome = f.last.outcome === 'waiting' ? 'waiting for your answer (the next run does not wait)' : `${endingWord(f.last.outcome) ?? f.last.outcome}${f.last.catchUp ? ' · catch-up' : ''}`;
   return { line1: head, line2: `last ${shortStamp(f.last.at)} · ${f.last.runId} · ${outcome} · ${next}`, red: false };
 }
 
@@ -335,7 +339,7 @@ export function scheduleAuditWords(f) {
   const listed = f.fires.filter((r) => startedNothing(r) || droppedByChange(r)).reverse();
   const sign = f.running ? '[\u25B6]' : (f.block.red ? '[\u2717]' : '[\u00B7]');
   const k = tries.length;
-  const head = [f.block.line1, f.from ? `from ${f.from}` : null, k > 0 ? `${k} ${k === 1 ? 'try' : 'tries'} started nothing` : null].filter((x) => x !== null).join(' \u00b7 ');
+  const head = [f.block.line1, f.from ? `from ${f.from}` : null, k > 0 ? `${plural(k, 'try', 'tries')} started nothing` : null].filter((x) => x !== null).join(' \u00b7 ');
   const kind = startedKind(f.rec);
   let what = 'by hand.';
   if (kind === 'clock') what = `started by the schedule \u00b7 ${f.rec.words ?? f.rec.trigger ?? 'a schedule'}${f.rec.catchUp === true ? ' \u00b7 catch-up' : ''}`;

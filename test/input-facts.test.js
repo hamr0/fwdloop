@@ -95,7 +95,7 @@ test('readInputFacts: missing, empty and corrupt sources are named reds; non-fil
   ]);
   assert.equal(r.ok, false);
   assert.equal(r.reds.length, 3);
-  assert.ok(r.reds.some((x) => x.includes('"gone"') && x.includes('cannot read')));
+  assert.ok(r.reds.some((x) => x.includes('"gone"') && x.includes('cannot be read')));
   assert.ok(r.reds.some((x) => x.includes('"empty"') && x.includes('empty')));
   assert.ok(r.reds.some((x) => x.includes('"zip"')));
   assert.deepEqual(r.inputFacts, {});

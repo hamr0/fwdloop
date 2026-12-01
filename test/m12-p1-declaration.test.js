@@ -83,7 +83,7 @@ describe('1a (M13 p4 rewrite of F105): preflight refuses a step tool the job doe
   test('a step grants a tool the job does not list: refused, naming step and tool', () => {
     const decl = { flowType: 'tickets', steps: [step(['issue_read', 'delete_repo'])], mcp: { server: 'github', tools: ['issue_read', 'list_issues'] } };
     const red = findMcpPlanRed(decl);
-    assert.equal(red, 'preflight: step "ticket_digest" (line 1) grants tool "delete_repo", which the job does not list for server "github"');
+    assert.equal(red, 'Line 1 uses the tool "delete_repo", which this job does not list for "github".');
     const can = canFlowRun({ ok: true, declaration: decl });
     assert.equal(can.ok, false);
     assert.match(can.red, /delete_repo/);
@@ -99,7 +99,7 @@ describe('1a (M13 p4 rewrite of F105): preflight refuses a step tool the job doe
   });
   test('a generic MCP job with no step granting a tool: refused naming the server', () => {
     const decl = { flowType: 'mcp', steps: [step()], mcp: { server: 'github', tools: ['issue_read'] } };
-    assert.equal(findMcpPlanRed(decl), 'preflight: MCP job (server "github") has no step that calls one of its tools');
+    assert.equal(findMcpPlanRed(decl), 'No line of this job uses a tool of "github".');
     assert.equal(canFlowRun({ ok: true, declaration: decl }).ok, false);
     assert.equal(findMcpPlanRed({ ...decl, steps: [step(['issue_read'])] }), null);
   });

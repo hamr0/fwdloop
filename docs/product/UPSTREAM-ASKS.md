@@ -95,6 +95,21 @@ it · the fix (upstream commit/PR) · the version fwdloop consumed.**
   does not wait. fwdloop validates with pre-registered POCs on guard's branch before release and on
   the installed package after.
 
+- **bare-agent · a non-UTF-8 decode option for shell_read and shell_grep** (asked 2026-11-29,
+  asked, waiting). An opt-in decode for the two shell tools (a function bytes→string, or a named
+  mode like 'utf8-else-1252'). The default stays utf8. Truncation byte counts stay as they are
+  (the cap is on bytes, and decoding comes after it). *Why:* tools/shell.js:315-333 (shell_read)
+  and :871 (shell_grep) decode with toString('utf8'), in installed 0.59.0 and also on npm 0.61.0.
+  A Windows-1252 file ("Café", byte 0xE9) reads as "Caf�" before the model sees it. M21 am3
+  (signed 2026-11-29) put one decoder, decodeInputBytes in src/inside.js, on 7 fwdloop readers
+  (F289; hamr walk hash-csv run-4: "Café" kept, 0 U+FFFD). The 8th reader is the model's
+  read/grep tools for .txt/.md roles, which bare-agent owns. fwdloop does not fork or wrap them.
+  *Who:* hamr chose option A, 2026-11-29. Sent to the `agent` session the same day. *Status:* this
+  spot of am3 stays open until bare-agent ships the option. It blocks nothing else. fwdloop
+  validates with a pre-registered $0 POC on agent's branch before release, and again on the
+  installed package after.
+  - *Status 2026-11-29: shipped in bare-agent 0.62.0 as `createShellTools({ decode: 'utf8-else-1252' })` for shell_read, shell_grep and shell_edit (shell_write stays UTF-8; shell_edit writes a 1252 file back in 1252). Validated by F290 on the branch and the installed package (11/11). Used in fwdloop at 0e33d594 (src/primitives.js), proven by F293 (test/m21-am3-shell-decode.test.js). The 8th reader of M21 am3 is closed.*
+
 ## Watch list (not asks — becomes one only when a run proves it)
 
 - **bare-agent · `response_format` / JSON-schema pass-through in the OpenAI provider.** The

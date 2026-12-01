@@ -35,6 +35,8 @@
 // grep that covers src/signed-text.js and src/declaration.js covers this
 // file too).
 
+import { isRec } from './isrec.js';
+import { deepFreeze } from './deepfreeze.js';
 import { readFileSync } from 'node:fs';
 
 /** @typedef {import('./types.js').CatalogueEntry} CatalogueEntry */
@@ -75,11 +77,6 @@ const PRIMITIVE_REQUIRED = Object.freeze([
 const PLUMBING_ALLOWED = Object.freeze(['name', 'package', 'symbol']);
 const PLUMBING_REQUIRED = Object.freeze(['name', 'package', 'symbol']);
 
-/** @returns {value is Record<string, any>} */
-function isPlainObject(value) {
-  return !!value && typeof value === 'object' && !Array.isArray(value);
-}
-
 function isNonEmptyString(value) {
   return typeof value === 'string' && value.length > 0;
 }
@@ -93,7 +90,7 @@ function checkOwnKeys(obj, allowed, path, reds) {
 }
 
 function checkPrimitiveEntry(entry, path, reds) {
-  if (!isPlainObject(entry)) {
+  if (!isRec(entry)) {
     reds.push(`catalogue: ${path} must be an object`);
     return;
   }
@@ -130,7 +127,7 @@ function checkPrimitiveEntry(entry, path, reds) {
 }
 
 function checkPlumbingEntry(entry, path, reds) {
-  if (!isPlainObject(entry)) {
+  if (!isRec(entry)) {
     reds.push(`catalogue: ${path} must be an object`);
     return;
   }
@@ -166,7 +163,7 @@ export function parseCatalogue(text) {
 
   const reds = [];
 
-  if (!isPlainObject(parsed)) {
+  if (!isRec(parsed)) {
     return deepFreeze({ ok: false, reds: ['catalogue: must be an object'] });
   }
 
@@ -196,7 +193,7 @@ export function parseCatalogue(text) {
   if (primitives !== null) {
     const seenAt = new Map();
     primitives.forEach((entry, i) => {
-      if (!isPlainObject(entry) || !isNonEmptyString(entry.verb)) return;
+      if (!isRec(entry) || !isNonEmptyString(entry.verb)) return;
       if (seenAt.has(entry.verb)) {
         reds.push(`catalogue: verb "${entry.verb}" is duplicated at primitives[${seenAt.get(entry.verb)}] and primitives[${i}]`);
       } else {
@@ -208,7 +205,7 @@ export function parseCatalogue(text) {
     if (plumbing !== null) {
       const verbs = new Set(seenAt.keys());
       plumbing.forEach((entry) => {
-        if (isPlainObject(entry) && isNonEmptyString(entry.name) && verbs.has(entry.name)) {
+        if (isRec(entry) && isNonEmptyString(entry.name) && verbs.has(entry.name)) {
           reds.push(`catalogue: plumbing name "${entry.name}" clashes with a primitive verb of the same name`);
         }
       });
@@ -290,7 +287,7 @@ export function primitiveFor(primitives, verb) {
  * @returns {Promise<{ resolved: true } | { resolved: false, reason: string }>}
  */
 export async function resolveEntry(entry) {
-  if (!isPlainObject(entry) || !isNonEmptyString(entry.package) || !isNonEmptyString(entry.symbol)) {
+  if (!isRec(entry) || !isNonEmptyString(entry.package) || !isNonEmptyString(entry.symbol)) {
     return { resolved: false, reason: 'entry is missing a package or symbol to resolve' };
   }
 
@@ -339,12 +336,4 @@ export async function resolveEntry(entry) {
     return { resolved: false, reason: `${entry.package} has no exported function "${entry.symbol}" (verb/name "${label}")` };
   }
   return { resolved: true };
-}
-
-function deepFreeze(value) {
-  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const key of Object.keys(value)) deepFreeze(value[key]);
-  }
-  return value;
 }

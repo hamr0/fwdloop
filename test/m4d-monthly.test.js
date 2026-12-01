@@ -24,6 +24,7 @@ import { createResumer } from '../src/panel/resume.js';
 import { install } from './fixtures/m4d-fake-openai.mjs';
 import { job2Fixture } from './drafter-fixture.mjs';
 import { sandboxSend } from './send-sandbox.js';
+import { SPEND_NOT_RECORDED } from '../src/refusalwords.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BIN = path.join(HERE, '..', 'bin', 'fwdloop');
@@ -276,7 +277,7 @@ test('no limit set and runs.jsonl cannot be written: the claim refuses by name (
   mkdirSync(path.join(home, 'runs.jsonl')); // a directory where the record file must be: append fails
   assert.throws(
     () => claimHold({ what: 'run', flow: 'f', runId: 'r', runDir: tmp('x'), holdUsd: 0.25, home }),
-    (e) => e instanceof ConfigError && /cannot write this hold to .*runs\.jsonl/.test(e.message),
+    (e) => e instanceof ConfigError && e.message === SPEND_NOT_RECORDED,
   );
 });
 

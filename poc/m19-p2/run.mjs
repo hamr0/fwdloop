@@ -3,7 +3,7 @@
 //   --dry   fake provider, $0, no key: proves the harness reaches the call and scores (output defaults to .claude/scratch/v061/p2-dry)
 //   --preflight  builds the live provider with a dummy key (no call, nothing written) to prove the model and its prices resolve
 //   live    key ONLY from env DEEPSEEK_API_KEY (the orchestrator exports it); empty is refused at $0 BEFORE any file is written. The key is never printed or written.
-// Real call path copied from src/drafter.js `makeCallModel` (kind shape-map): the hold against the cap, `new Loop({ provider, rates, onLlmResult })`, run([system,user], [], { maxTokens: DRAFT_MAX_TOKENS,
+// Real call path copied from src/drafter.js `makeCallModel` (kind shape-map): the hold against the cap, `new Loop({ provider, rates, onLlmResult })`, run([system,user], [], { maxTokens: CEILING_OUTPUT_TOKENS,
 // thinkingMode: attempt 1 'off' (the drafter's default draftThinking), a retry 'on' }), every round metered, a cut-off or thrown round booked. It runs the REAL lookAtShape, buildShapes and the block's setShape.
 // Read-only over ~/.config/fwdloop: each draft folder is COPIED to scratch first.
 import fs from 'node:fs';
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { Loop } from 'bare-agent';
 import { makeProvider, ModelRefusal, sumMeterings, ceilingCostUsd } from '../../src/provider.js';
 import { LIVE_PROVIDER_OPTIONS } from '../../src/model-step.js';
-import { DRAFT_MAX_TOKENS } from '../../src/drafter.js';
+import { CEILING_OUTPUT_TOKENS } from '../../src/provider.js';
 import { rebuildBlock } from '../../src/planrebuild.js';
 import { blockJobLines } from '../../src/blocklines.js';
 import { listLinesOf } from '../../src/checklistsign.js';
@@ -91,7 +91,7 @@ if (dry) {
 }
 if (!rates || !(rates.in > 0) || !(rates.out > 0)) stop('no price for the model: refused, never priced as 0');
 
-if (has('preflight')) { console.log(`preflight ok: model ${modelId}, rates per 1K in ${rates.in} out ${rates.out}, maxTokens ${DRAFT_MAX_TOKENS}, ${JSON.stringify(LIVE_PROVIDER_OPTIONS)}; no call made, nothing written`); process.exit(0); }
+if (has('preflight')) { console.log(`preflight ok: model ${modelId}, rates per 1K in ${rates.in} out ${rates.out}, maxTokens ${CEILING_OUTPUT_TOKENS}, ${JSON.stringify(LIVE_PROVIDER_OPTIONS)}; no call made, nothing written`); process.exit(0); }
 
 // ---- outputs: a result that already exists is refused, never overwritten
 const answersFile = path.join(OUT, 'answers.json');
@@ -119,7 +119,7 @@ const callModel = async (content, attempt) => {
   calls += 1;
   let res; let threw = null;
   try {
-    res = await loop.run([{ role: 'system', content: SHAPE_SYSTEM }, { role: 'user', content }], [], { maxTokens: DRAFT_MAX_TOKENS, thinkingMode: attempt === 1 ? 'off' : 'on' });
+    res = await loop.run([{ role: 'system', content: SHAPE_SYSTEM }, { role: 'user', content }], [], { maxTokens: CEILING_OUTPUT_TOKENS, thinkingMode: attempt === 1 ? 'off' : 'on' });
   } catch (err) { threw = err; if (roundEvents.length === 0) unmetered += 1; }
   const entry = { job: currentJob, kind: SHAPE_CALL_LABEL, attempt, thinkingAsked: attempt === 1 ? 'off' : 'on', costUsd: roundEvents.length ? (roundEvents.every((e) => e.costUsd != null) ? roundEvents.reduce((s, e) => s + e.costUsd, 0) : null) : null, tokens: roundEvents.map((e) => e.usage ?? null) };
   if (res?.thinkingApplied !== undefined) entry.thinkingApplied = res.thinkingApplied;

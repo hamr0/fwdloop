@@ -11,13 +11,19 @@
 // in-memory content handed in — so a write that silently truncates to 0
 // bytes reds here, not upstream).
 
-import { createHash } from 'node:crypto';
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
+// fwd: sha256Hex from src/sha256.js (M21 item 12)
+import { sha256Hex } from './sha256.js';
+import {
+  NO_ACCEPT_RECORDED, RESULT_CHANGED_AFTER_ACCEPT, NO_RESULT_TO_WRITE, resultNotObjectText, NO_REPORT_TO_WRITE, reportNamesTakenText, wroteZeroBytesText,
+} from './refusalwords.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createShellTools } from 'bare-agent/tools';
 
 import { checkSendDestination } from './runner.js';
-import { serializeArtifact, sha256Hex } from './ask.js';
+import { serializeArtifact } from './ask.js';
 import { nextFreeName, reportFileText, MAX_SAME_DAY } from './report.js';
 
 const { tools: SHELL_TOOLS } = createShellTools();
@@ -34,7 +40,7 @@ const WRITE_TOOL = FOUND_WRITE_TOOL;
  *   (`answerAsk`, M4b piece 3). Required: none recorded (an answer written by an
  *   older version, or no accept in this process) refuses by name.
  * @param {{root?: string, runDir?: string, report?: {runNo: number|null, now?: Date, body: string}}} [ctx] the flow root and this run's folder, for the destination refusals; the report's body, run number and day
- * @returns {Promise<{ok:true, path:string, name:string, bytes:number, sha256:string, taken:string|null} | {ok:false, red:string}>}
+ * @returns {Promise<{ok:true, path:string, name:string, bytes:number, sha256:string, taken:string|null} | {ok:false, red:string, detail?:string}>}
  */
 export async function sendViaPrimitive(target, jobName, content, acceptedSha256, ctx = {}) {
   const destination = checkSendDestination(target, ctx);
@@ -53,10 +59,10 @@ export async function sendViaPrimitive(target, jobName, content, acceptedSha256,
   // actually reaches disk (and this function) is always the remaining
   // object, never `null` and never a bare non-object value.
   if (content === undefined) {
-    return { ok: false, red: 'send: no content to send (artifact missing or its read was refused) — refused' };
+    return { ok: false, red: NO_RESULT_TO_WRITE };
   }
-  if (content === null || typeof content !== 'object' || Array.isArray(content)) {
-    return { ok: false, red: `send: content is not an artifact object (got ${JSON.stringify(content)}) — refused` };
+  if (!isRec(content)) {
+    return { ok: false, red: resultNotObjectText(JSON.stringify(content)) };
   }
 
   // M4b scope item 4 (F48 finding C): at use time, AFTER the destination
@@ -66,26 +72,26 @@ export async function sendViaPrimitive(target, jobName, content, acceptedSha256,
   // anything is written to the destination.
   const serialised = serializeArtifact(content);
   if (typeof acceptedSha256 !== 'string' || acceptedSha256.length === 0) {
-    return { ok: false, red: 'send: no accepted-artifact hash was recorded for this accept — refused (nothing shipped)' };
+    return { ok: false, red: NO_ACCEPT_RECORDED, detail: 'send: no accepted-artifact hash was recorded for this accept' };
   }
   const actualSha256 = sha256Hex(serialised);
   if (actualSha256 !== acceptedSha256) {
-    return { ok: false, red: `send: the artifact changed after it was accepted (accepted sha256 ${acceptedSha256}, about to send ${actualSha256}) — refused (nothing shipped)` };
+    return { ok: false, red: RESULT_CHANGED_AFTER_ACCEPT, detail: `send: the artifact changed after it was accepted (accepted sha256 ${acceptedSha256}, about to send ${actualSha256})` };
   }
 
   const report = ctx.report;
-  if (!report || typeof report.body !== 'string') return { ok: false, red: 'send: no report body was given for this send — refused (nothing shipped)' };
+  if (!report || typeof report.body !== 'string') return { ok: false, red: NO_REPORT_TO_WRITE };
   // M15 am3 item 1 (replaces M4e amendment 1's refusal for this file): a taken name is never written over; the report lands under the next free same-day name. `shell_write` has no exclusive-create
   // mode, so this is an existence check immediately before the write (a dangling symlink at the name counts as present); a file created in the instants between the check and the write is still overwritten.
   const now = report.now ?? new Date();
   const pick = nextFreeName(destination.dir, jobName, now);
-  if (pick.name === null) return { ok: false, red: `send: every same-day name for "${jobName}" is taken (up to -${MAX_SAME_DAY}) — never overwritten (nothing shipped)` };
+  if (pick.name === null) return { ok: false, red: reportNamesTakenText(jobName, MAX_SAME_DAY) };
   const path = join(destination.dir, pick.name);
   await WRITE_TOOL.execute({ path, content: reportFileText(jobName, report.runNo, now, report.body) });
 
   const bytes = readFileSync(path);
   if (bytes.byteLength === 0) {
-    return { ok: false, red: `send: "${path}" wrote 0 bytes` };
+    return { ok: false, red: wroteZeroBytesText(path) };
   }
-  return { ok: true, path, name: pick.name, bytes: bytes.byteLength, sha256: createHash('sha256').update(bytes).digest('hex'), taken: pick.taken };
+  return { ok: true, path, name: pick.name, bytes: bytes.byteLength, sha256: sha256Hex(bytes), taken: pick.taken };
 }

@@ -366,8 +366,8 @@ test('(viii) lock held past the retry window: API says "your answer is saved; th
   assert.match(stuck.label, /^working on your answer$/, 'a live holder is carrying it on (amendment 2 (e)): [▶], never stuck, never "answered"');
   assert.equal(stuck.glyph, '[▶]');
   assert.equal(stuck.resume.tries, 5, 'all five tries were used');
-  assert.match(stuck.resume.reason, /^fwdloop: refused — resume: run "run-1" is locked by another resumer \(pid \d+, /, 'the resume\'s own refusal, verbatim, naming the live holder');
-  assert.ok(stuck.resume.reason.includes(lockPath(run)));
+  assert.equal(stuck.resume.reason, 'fwdloop: refused — resume: This run is already being resumed by another process.', 'the resume\'s own refusal, verbatim (M21 am5 item 3: the holder\'s pid and the lock path are developer detail, not on the screen)');
+  assert.ok(!stuck.resume.reason.includes(lockPath(run)));
   assert.notEqual(stuck.glyph, '[✓]');
   assert.match(stuck.stopReasonWhy, /your answer is saved; the run stopped before using it/);
   const list = (await rq(port, { url: '/api/runs' })).json().rows.find((x) => x.runId === run.runId);
@@ -430,7 +430,7 @@ test('resume log: kept with its refusal text while the resume is locked out, del
   await answer(port, token, run, 'redo', 'redo, but locked');
   await pollData(port, run, (d) => d.resume && d.resume.state === 'not-started', 30000);
   assert.equal(logs().length, 1, 'a refused resume keeps its log');
-  assert.match(readFileSync(logs()[0], 'utf8'), /locked by another resumer/);
+  assert.match(readFileSync(logs()[0], 'utf8'), /This run is already being resumed by another process\./);
 
   await holder.kill();
   await resumePost(port, token, run);
@@ -531,7 +531,7 @@ test('key hygiene: the sentinel key is in 0 HTTP responses, 0 book files and 0 r
   assert.ok(SEEN.length >= 9);
   for (const s of SEEN) assert.equal(s.includes(SENTINEL), false, `sentinel in an HTTP response: ${s.slice(0, 80)}`);
   assert.ok(logs.length >= 1, 'a resume log must exist for this check to mean anything');
-  assert.ok(logTexts.some((t) => t.includes('locked by another resumer')), 'the log holds the real refusal');
+  assert.ok(logTexts.some((t) => t.includes('This run is already being resumed by another process.')), 'the log holds the real refusal');
   for (const t of logTexts) assert.equal(t.includes(SENTINEL), false, 'sentinel in a resume log');
   for (const f of walk(run.root)) assert.equal(readFileSync(f).includes(SENTINEL), false, `sentinel in ${f}`);
   console.log(`# MEASURE hygiene: ${SEEN.length} responses, ${walk(run.root).length} book files, ${logs.length} log file(s) scanned, 0 sentinel hits`);

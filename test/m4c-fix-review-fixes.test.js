@@ -20,7 +20,8 @@ test('takeResumeLock: a holder write that fails (real EFBIG) leaves no resume.lo
     assert.equal(r.status, 0, r.stderr);
     const out = JSON.parse(r.stdout);
     assert.equal(out.result.outcome, 'refused');
-    assert.match(out.result.red, /could not record the lock holder/);
+    assert.match(out.result.red, /The resume could not start\./); // M21 am5 item 3: the sentence is the red; the developer words are `detail`
+    assert.match(out.result.detail, /could not record the lock holder/);
     assert.equal(out.lockLeft, false, 'the empty lock this call just created must be removed');
   } finally {
     rmSync(root, { recursive: true, force: true });

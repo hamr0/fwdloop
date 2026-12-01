@@ -18,10 +18,10 @@ const run = (provider, extra = {}) => draft({ proseText: job2Fixture().prose, pr
 
 const dl = (r) => r.log.filter((e) => ['first', 'revision', 'structure-retry'].includes(e.kind)); // M16 (a): the list's two turns are extra log rows; these tests are about the declaration rounds
 
-test('A: bare-agent 0.59.0 is installed and package.json asks for it', () => {
+test('A: bare-agent 0.62.0 is installed and package.json asks for it', () => {
   const v = JSON.parse(readFileSync(new URL('../node_modules/bare-agent/package.json', import.meta.url), 'utf8')).version;
   assert.match(v, /^0\.52\.|^0\.5[3-9]\.|^0\.[6-9]\d\./);
-  assert.match(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).dependencies['bare-agent'], /0\.59\.0/);
+  assert.match(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).dependencies['bare-agent'], /\^0\.62\.0/);
 });
 
 test('B1: the row\'s Base URL is the 3rd argument of bareagent\'s lookup (a row of the common chat protocol on a host bareagent knows resolves by that host)', () => {
@@ -83,7 +83,7 @@ test('D3: a ValidationError (raw thinking + thinkingMode) is a plain provider-re
   const r = await run(provider, { draftThinking: 'off' });
   assert.equal(r.stop, 'provider-red');
   assert.equal(r.spendComplete, false);
-  assert.match(r.reds[0], /^provider-red: .*raw thinking option/);
+  assert.match(r.reds[0], /^The model's provider failed: .*raw thinking option/);
 });
 
 test('E1: the page view of a green plan carries the thinking line in its step list (from log.json; M4d am10 moved it there); applied is a plain "thinking off"', async () => {

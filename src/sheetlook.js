@@ -6,6 +6,8 @@
 // Throws away: nothing silently. A word that is no column and gets no offer comes back in `dropped` with its reason code (src/pagedropwords.js, the one table)
 // and as a Not-checked line. Third outcomes: an unreadable answer twice (stop), a cut-off answer (unreadable), a failed call (stop, its reason).
 // A rule the model gave no word for is left alone: a cells guardrail is checked by the cells close as it always was (this look adds checks, it removes none).
+import { isRec } from './isrec.js';
+import { readAnswerObject } from './jsonbrace.js';
 import { parseCsv } from './csv.js';
 import { MAP_UNREADABLE } from './pagemap.js';
 import { tieOf } from './pagerules.js';
@@ -54,14 +56,14 @@ export function sheetPrompt({ jobLines, label, text, headings }) {
  * @param {unknown} text @returns {{ok: true, words: {from: string, word: string, kind: 'number'|'other'}[]}|{ok: false}}
  */
 export function parseSheetAnswer(text) {
-  /** @type {any} */
-  let m;
-  try { m = JSON.parse(String(text ?? '').trim()); } catch { return { ok: false }; }
-  if (m === null || typeof m !== 'object' || Array.isArray(m) || !Array.isArray(m.facts)) return { ok: false };
+  const got = readAnswerObject(text);
+  if (!got.ok) return { ok: false };
+  const m = got.value;
+  if (!Array.isArray(m.facts)) return { ok: false };
   /** @type {{from: string, word: string, kind: 'number'|'other'}[]} */
   const words = [];
   for (const f of m.facts) {
-    if (f === null || typeof f !== 'object' || Array.isArray(f)) return { ok: false };
+    if (!isRec(f)) return { ok: false };
     if (typeof f.from !== 'string' || typeof f.word !== 'string' || f.word.trim() === '' || f.word.length > 100) return { ok: false };
     if (f.kind !== 'number' && f.kind !== 'other') return { ok: false };
     words.push({ from: f.from, word: f.word.trim(), kind: f.kind });

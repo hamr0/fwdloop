@@ -5,6 +5,7 @@
 // ask, NEVER skipped). Normaliser borrowed in shape from fwdloop poc/mcp/f96/f96.mjs (the F96 rules, 12 of 12 on real tickets), re-shaped to a pure function.
 
 /** `P0`..`P3`, optionally after `priority`, `priority:`, `priority /` or `priority -`; no letter or digit may follow the digit (`P12`, `p2p` are no priority; `P1-urgent` is P1) */
+import { isRec } from './isrec.js';
 const PRIORITY_LABEL = /^(?:priority\s*[:/-]?\s*)?p([0-3])(?![a-z0-9])/;
 
 /**
@@ -34,7 +35,7 @@ export function priorityOf(labels) {
 export function readTicketFields(text) {
   let o;
   try { o = JSON.parse(text); } catch { return { ok: false }; }
-  if (!o || typeof o !== 'object' || Array.isArray(o)) return { ok: false };
+  if (!isRec(o)) return { ok: false };
   const labels = (Array.isArray(o.labels) ? o.labels : []).map((l) => (typeof l === 'string' ? l : l?.name)).filter((l) => typeof l === 'string' && l.trim() !== '');
   return { ok: true, labels, state: typeof o.state === 'string' ? o.state.toLowerCase() : null, title: typeof o.title === 'string' ? o.title : null };
 }

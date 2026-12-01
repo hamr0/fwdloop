@@ -1,8 +1,11 @@
 // M4d am29 items 4-8: the Audit step fold, the Run summary's two lines and the step card's one line, all derived HERE from the run's files on disk
 // (audit.jsonl's try rows + the three diaries in src/diary.js). Nothing here calls a model ($0 replay), and the page only draws what this returns,
 // so the Audit rows, the summary and the cards can only agree. A run from before am29 has no diaries: no fold, `—` on the new lines, nothing made up.
+import { plural } from './plural.js';
+import { costText } from './refusalwords.js';
+import { durationText } from './timewords.js';
 import { readCalls, readTools, readChecks, newestChecksOf } from './diary.js';
-import { isStopNote, isHumanNo, isAskRow } from './books.js';
+import { isStopNote, isHumanNo, isAskRow, toneOf } from './books.js';
 
 /** A Stop's notes are not tries: the asked/not-honoured rows, and a `stopped` row that cut no try (no attempt number). @param {any} r */
 export function isTryRow(r) {
@@ -20,14 +23,11 @@ export function loadDiaries(runDir) {
   };
 }
 
-const money = (n) => (typeof n === 'number' ? `$${n.toFixed(4)}` : 'cost unknown');
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-
 /** The Decision words of a model call row. @param {any} c */
 function callDecision(c) {
-  const bits = [money(c.costUsd)];
+  const bits = [costText(c.costUsd, c.spendComplete)];
   if (c.tokens) bits.push(`${c.tokens.in + c.tokens.out + c.tokens.cache} tokens`);
-  if (typeof c.ms === 'number') bits.push(`${(c.ms / 1000).toFixed(1)}s`);
+  if (typeof c.ms === 'number') bits.push(durationText(c.ms));
   return bits.join(' · ');
 }
 
@@ -40,6 +40,8 @@ function checkDecision(checks) {
   return failed.length === 0 ? `✓ all ${checks.length} passed` : `✗ ${failed.map((c) => `#${c.n}`).join(' ')} failed`;
 }
 
+const ASK_EXPIRED_WORDS = 'the ask expired';
+
 /** What the human did, in the signed words, from the ask step's own audit row; `null` for a row that is not an answer. @param {any} r */
 export function humanWords(r) {
   if (r.verdict === 'paused') return 'paused for you';
@@ -47,8 +49,8 @@ export function humanWords(r) {
   if (r.verdict === 'red') return `you said redo: "${r.gap ?? ''}"`;
   if (r.verdict === 'stopped') return 'you cancelled';
   if (r.verdict === 'refused') return String(r.gap ?? 'refused');
-  if (r.verdict === 'ask-timeout') return 'the ask timed out';
-  if (r.verdict === 'ask-expired') return 'the ask expired';
+  if (r.verdict === 'ask-timeout') return ASK_EXPIRED_WORDS; // M21 am5 item 4: one word for nobody answering
+  if (r.verdict === 'ask-expired') return ASK_EXPIRED_WORDS;
   return null;
 }
 
@@ -134,6 +136,12 @@ export function deriveFold(group, d, info = {}) {
     if (info.rerun && tryRows.length > 0) items.push({ k: -1, i: -1, row: { round: null, try: tryRows[0].attempt, action: 'human', path: null, decision: rerunWords(info.rerun.words), at: null } });
     items.sort((a, b) => a.k - b.k || a.i - b.i);
     for (const it of items) rows.push(it.row);
+  }
+
+  // M21 am9 item 1 / am9a 3c: each try's colour (`tone`, beside its `mark`, which stays a string) and, for a red try with no check record, `verdict: 'none'` (the grid draws `?` for it)
+  for (const t of tries) {
+    t.tone = toneOf('mark', t.mark);
+    if (t.mark === '✗' && !(Array.isArray(t.checks) && t.checks.length > 0)) t.verdict = 'none';
   }
 
   const tally = {};

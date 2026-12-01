@@ -43,12 +43,18 @@
 // reading, flagged there as an interpretation call, not a rule from the
 // signed text).
 
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { createRubric, checkStep, numbersInQuote } from 'bareguard';
 import { plainWords } from './checkwords.js';
 import { checkCited } from './citedcheck.js';
 import { closeSheet } from './sheetrun.js';
 import { shapeItemCheck, SHAPE_FIELD } from './shaperows.js';
 import { plainStepGap } from './rubricstep.js';
+import {
+  checkNoSourceText, ANSWER_SHAPE_CITED, ANSWER_SHAPE_ITEMS, answerShapeTextText, checkNotFinishedText, checkStoppedText, extraKeysText, NO_INVOICE_LINES, invoiceLinesText,
+  quotesMissingText, CHECK_RETIRED_CITE, checkUnknownText, joinReds,
+} from './refusalwords.js';
 
 /** @typedef {import('./types.js').CloseVerdict} CloseVerdict */
 
@@ -73,19 +79,19 @@ export function isCellsPath(p) {
 export async function closeCited(part, artifact, source) {
   try {
     if (!source || source.ok !== true) {
-      const red = source && source.ok === false ? source.red : `input "${part?.source}": the run gave the check no saved copy to read`;
-      return /** @type {CloseVerdict} */ ({ verdict: 'unparseable', red: `cited close: ${red}`, cited: { part, check: { verdict: 'stopped', gapLines: [], fault: red, sha256: '', claims: [], evidence: [] } } });
+      const red = source && source.ok === false ? source.red : checkNoSourceText(part?.source);
+      return /** @type {CloseVerdict} */ ({ verdict: 'unparseable', red, cited: { part, check: { verdict: 'stopped', gapLines: [], fault: red, sha256: '', claims: [], evidence: [] } } });
     }
-    if (!artifact || typeof artifact !== 'object' || Array.isArray(artifact)) {
-      return /** @type {CloseVerdict} */ ({ verdict: 'unparseable', red: 'cited artifact must be an object shaped {results: [{quote, values}]}' });
+    if (!isRec(artifact)) {
+      return /** @type {CloseVerdict} */ ({ verdict: 'unparseable', red: ANSWER_SHAPE_CITED });
     }
     const check = await checkCited({ part, text: source.text, results: artifact.results });
     const cited = { part, check, results: artifact.results };
     if (check.verdict === 'green') return /** @type {CloseVerdict} */ ({ verdict: 'green', red: null, cited });
     if (check.verdict === 'red') return /** @type {CloseVerdict} */ ({ verdict: 'red', red: check.gapLines.join('\n'), cited });
-    return /** @type {CloseVerdict} */ ({ verdict: 'crash', red: `cited close stopped: ${check.fault}`, cited });
+    return /** @type {CloseVerdict} */ ({ verdict: 'crash', red: checkNotFinishedText(check.fault), cited });
   } catch (err) {
-    return /** @type {CloseVerdict} */ ({ verdict: 'crash', red: `cited close crashed: ${err.message}` });
+    return /** @type {CloseVerdict} */ ({ verdict: 'crash', red: checkNotFinishedText(err.message) });
   }
 }
 
@@ -98,15 +104,15 @@ export async function closeCited(part, artifact, source) {
  */
 export async function closeItemShape(step, artifact) {
   try {
-    if (!artifact || typeof artifact !== 'object' || Array.isArray(artifact)) {
-      return /** @type {CloseVerdict} */ ({ verdict: 'unparseable', red: 'itemShape artifact must be an object shaped {results: [...]}' });
+    if (!isRec(artifact)) {
+      return /** @type {CloseVerdict} */ ({ verdict: 'unparseable', red: ANSWER_SHAPE_ITEMS });
     }
     const fact = step?.close?.class === 'green' && step.close.cited ? step.close.cited : null;
     const rubric = createRubric({ schema: 1, goal: 'shape', inputs: [], checkpoints: { close: { gating: true, checks: [shapeItemCheck(step.close.itemShape, 'shape', fact)] } } });
     const res = await checkStep(rubric, 'close', Object.hasOwn(artifact, SHAPE_FIELD) ? { [SHAPE_FIELD]: /** @type {any} */ (artifact)[SHAPE_FIELD] } : {});
     if (res.verdict === 'stopped') {
       const fault = /** @type {NonNullable<typeof res.fault>} */ (res.fault);
-      return { verdict: 'crash', red: `itemShape close crashed: the ${fault.id} check stopped (${fault.kind}${fault.detail ? `: ${fault.detail}` : ''})` };
+      return { verdict: 'crash', red: checkStoppedText(fault.id, fault.kind, fault.detail) };
     }
     if (res.verdict === 'red') {
       // an answer with no `results` at all reads to bareguard as an empty artifact (`happened`): it is the tag's whole-field gap `missing`
@@ -116,7 +122,7 @@ export async function closeItemShape(step, artifact) {
     }
     return { verdict: 'green', red: null };
   } catch (err) {
-    return { verdict: 'crash', red: `itemShape close crashed: ${err.message}` };
+    return { verdict: 'crash', red: checkNotFinishedText(err.message) };
   }
 }
 
@@ -181,7 +187,7 @@ export function renderSoftgreenGaps(gaps, shape) {
     const keys = extra.keys ?? [];
     const moreKeys = (extra.itemsTotal ?? keys.length) - keys.length;
     return {
-      red: `softgreen artifact has key(s) ${keys.map((k) => `"${k}"`).join(', ')}${moreKeys > 0 ? ` and ${moreKeys} more` : ''} besides "text"; the check reads "text" only, so put the whole answer in "text"`,
+      red: extraKeysText(keys, moreKeys),
       reds: [`extra key(s): ${keys.join(', ')}${moreKeys > 0 ? ` and ${moreKeys} more` : ''}`],
     };
   }
@@ -204,8 +210,8 @@ export function renderSoftgreenGaps(gaps, shape) {
       reds.push(`${g.section}: ${g.words} words, about ${g.asked} asked (${g.lo}-${g.hi})`);
       moreSections = Math.max(moreSections, (g.itemsTotal ?? 0) - sectionWordGaps.length);
     } else if (g.check === 'blockLines') {
-      if (kinds.includes('zero-lines')) reds.push('text has no non-empty lines to check against linesPerInvoice');
-      if (kinds.includes('not-multiple')) reds.push(`text has ${g.measured} non-empty line(s), not a multiple of linesPerInvoice ${g.limit}`);
+      if (kinds.includes('zero-lines')) reds.push(NO_INVOICE_LINES);
+      if (kinds.includes('not-multiple')) reds.push(invoiceLinesText(g.measured, g.limit));
       for (const it of g.items ?? []) {
         const block = Number(/^block (\d+):/.exec(it)?.[1]);
         reds.push(`invoice block starting at line ${(block - 1) * (shape.linesPerInvoice ?? 1) + 1} is missing "${partAfter(it)}"`);
@@ -221,7 +227,7 @@ export function renderSoftgreenGaps(gaps, shape) {
     }
   }
   if (moreSections > 0) reds.push(`${moreSections} more section(s) are outside the range`);
-  return { red: reds.join('; '), reds };
+  return { red: joinReds(reds), reds };
 }
 
 /** The words each softgreen check is listed under (M4d am29 item 2), by its rubric id; the numbers and names come from the signed shape. @param {Record<string, any>} c a check of `softgreenSpec` */
@@ -262,7 +268,7 @@ async function softgreenCheckResults(shape, gaps, text) {
       const n = mine[0]?.measured ?? await countWordsWithBareguard(text);
       result = typeof n === 'number' ? `${n} words` : null;
     } else if (mine.length > 0) {
-      result = renderSoftgreenGaps(mine, shape).reds.join('; ');
+      result = joinReds(renderSoftgreenGaps(mine, shape).reds);
     }
     out.push({
       id: c.id, text: softgreenCheckText(c), ok: mine.length === 0, result,
@@ -295,7 +301,7 @@ export async function closeSoftgreen(artifact, shape) {
     text = undefined;
   }
   if (typeof text !== 'string') {
-    return /** @type {CloseVerdict} */ ({ verdict: 'unparseable', red: `softgreen artifact must be an object shaped {text: string}, got ${describeArtifact(artifact)}` });
+    return /** @type {CloseVerdict} */ ({ verdict: 'unparseable', red: answerShapeTextText(describeArtifact(artifact)) });
   }
   try {
     const rubric = buildSoftgreenRubric(shape);
@@ -303,13 +309,13 @@ export async function closeSoftgreen(artifact, shape) {
     if (res.verdict === 'stopped') {
       // bareguard's StepResult carries the first fault whenever the verdict is 'stopped' (rubric.js: "the first fault, when stopped").
       const fault = /** @type {NonNullable<typeof res.fault>} */ (res.fault);
-      return { verdict: 'crash', red: `softgreen close crashed: the ${fault.id} check stopped (${fault.kind}${fault.detail ? `: ${fault.detail}` : ''})` };
+      return { verdict: 'crash', red: checkStoppedText(fault.id, fault.kind, fault.detail) };
     }
     const checks = await softgreenCheckResults(shape, res.verdict === 'red' ? res.gaps : [], text);
     if (res.verdict === 'red') return { verdict: 'red', ...renderSoftgreenGaps(res.gaps, shape), checks };
     return { verdict: 'green', red: null, reds: [], checks };
   } catch (err) {
-    return { verdict: 'crash', red: `softgreen close crashed: ${err.message}` };
+    return { verdict: 'crash', red: checkNotFinishedText(err.message) };
   }
 }
 
@@ -341,8 +347,8 @@ export async function closeByClass(step, artifact, ctx) {
 export function closeNumbers(step, artifact, from, numbers) {
   const text = artifact && typeof artifact === 'object' ? /** @type {any} */ (artifact).text : undefined;
   const words = `every number in the text is in a quote checked on line ${from.join(', ')}`;
-  if (typeof text !== 'string') return { verdict: 'unparseable', red: `numbers check: the answer must be shaped {text: string} so its numbers can be read, got ${describeArtifact(artifact)}`, text: words };
-  if (!numbers) return { verdict: 'crash', red: `numbers check crashed: the quotes of line ${from.join(', ')} are not available to this run`, text: words };
+  if (typeof text !== 'string') return { verdict: 'unparseable', red: answerShapeTextText(describeArtifact(artifact), true), text: words };
+  if (!numbers) return { verdict: 'crash', red: quotesMissingText(from.join(', ')), text: words };
   const gone = from.filter((n) => numbers.missing.includes(n) || !Array.isArray(numbers.quotes[String(n)]));
   if (gone.length) return { verdict: 'red', red: `line ${gone.join(', ')}'s answer is not there yet, so the numbers in line ${step.fromLine}'s text cannot be tied to it`, text: words };
   const t = numbersInQuote(text, from.flatMap((n) => numbers.quotes[String(n)]).join('\n'));
@@ -374,7 +380,7 @@ async function closeByClassOwn(step, artifact, ctx) {
  * @param {any} step @param {unknown} artifact @param {Parameters<typeof closeOne>[2]} ctx @returns {Promise<CloseVerdict>}
  */
 async function closeFactAndPicks(step, artifact, ctx) {
-  const rec = artifact && typeof artifact === 'object' && !Array.isArray(artifact);
+  const rec = isRec(artifact);
   const { text, ...factArtifact } = rec ? /** @type {Record<string, any>} */ (artifact) : /** @type {Record<string, any>} */ ({});
   const fact = /** @type {any} */ (await closeOne(step, rec ? factArtifact : artifact, ctx));
   // am22 (2): missing text is red, never green. Code adds the `nonEmpty` floor to the person's picks (a count like "at most 80 words" passes an empty text), so empty = missing.
@@ -400,8 +406,8 @@ async function closeOne(step, artifact, ctx) {
   // M19 S5, O1: a list of items and no quote reads `results` only (class green: option (ii); class softgreen: option (i)); which class code signs for it is `SHAPE_ONLY_CLASS`, src/blockassemble.js
   if ((cls === 'green' || cls === 'softgreen') && step?.close?.itemShape && !step.close.cited && !Array.isArray(step.close.sheet)) return await closeItemShape(step, artifact);
   if (cls === 'green' && Array.isArray(step?.close?.sheet)) return await closeSheet(step.close.sheet, artifact, ctx.sheet);
-  if (cls === 'green') return { verdict: 'crash', red: 'closeByClass: a green step with no close.sheet or close.cited is the retired cell cite' };
+  if (cls === 'green') return { verdict: 'crash', red: CHECK_RETIRED_CITE };
   if (cls === 'softgreen') return await closeSoftgreen(artifact, step?.close?.shape ?? {});
   if (cls === 'hitl') return { verdict: 'hitl', red: null };
-  return { verdict: 'crash', red: `closeByClass: unknown close class ${JSON.stringify(cls)}` };
+  return { verdict: 'crash', red: checkUnknownText(String(cls)) };
 }

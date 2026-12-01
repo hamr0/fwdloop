@@ -247,11 +247,11 @@ test('(xiii) money route: an unknown-cost spend row gives atLeast true (never 0)
   assert.equal(m.byProvider.deepseek.month.atLeast, true);
   assert.equal(m.preM4dRunsNotCounted, true);
   const fmt = new Function(`${fnSrc('fmtUsd')}\nreturn fmtUsd;`)();
-  assert.equal(fmt(m.month.usd, m.month.atLeast), `≥$${m.month.usd.toFixed(4)}`);
+  assert.equal(fmt(m.month.usd, m.month.atLeast), `at least $${m.month.usd.toFixed(4)}`);
   assert.equal(fmt(0.5, false), '$0.5000');
-  assert.equal(fmt(undefined, true), 'unknown', 'a missing figure is never rendered as $0');
+  assert.equal(fmt(undefined, true), 'cost unknown', 'a missing figure is never rendered as $0');
   const mins = new Function(`${fnSrc('fmtMinutes')}\nreturn fmtMinutes;`)();
-  assert.equal(mins(2, true), '≥2.0 min');
+  assert.equal(mins(2, true), 'at least 2.0 min');
   assert.equal(mins(null, true), 'not recorded');
   // the page paints every money figure and the breakdown through fmtUsd/fmtMinutes with the server's atLeast flags
   assert.match(PAGE, /fmtUsd\(m\.usd, m\.atLeast\)/);
@@ -413,7 +413,7 @@ test('page: the Money tab is a strip plus a breakdown TABLE; plurals; "0 min" on
   assert.equal(runPaintMoney(big).els['ml-tokens'].textContent, '16.8M / 950', 'bareloop tokensText: M, k and plain branches');
   // an unknown cost reads at-least, never $0; a typed limit box is not overwritten
   const unk = runPaintMoney({ ...base, month: { ...bucket(0.5, 1200, 2), atLeast: true } }).els;
-  assert.equal(unk['ml-usd'].textContent, '≥$0.5000 / $1.5000');
+  assert.equal(unk['ml-usd'].textContent, 'at least $0.5000 / $1.5000');
   assert.equal(runPaintMoney(base, { activeIsLimit: true }).mlLimit.value, 'untouched');
   assert.equal(runPaintMoney(base).mlLimit.value, '3');
 });

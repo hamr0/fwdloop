@@ -56,7 +56,7 @@ test('B1: a round-1 provider error (bare-agent throws it) keeps {asked, status:n
 test('B2: the time limit (EDEADLINE) keeps {asked, status:null}', async () => {
   const step = mk('b2', { generate: async () => { throw Object.assign(new Error('deadline'), { code: 'EDEADLINE' }); } });
   const r = await step(CTX, {}, { class: 'hitl', thinkingMode: 'on' });
-  assert.match(r.red, /^wall-halt/);
+  assert.match(r.red, /^The model did not answer in time: /);
   assert.deepEqual(r.thinking, { asked: 'on', status: null });
 });
 

@@ -173,7 +173,7 @@ test('(iii)(iv)(v) refusals over HTTP name the box, spend $0 and create nothing 
     [{ inputs: `resume: ${w.inDir}` }, 'inputs'],
     [{ inputs: `resume: ${path.join(w.inDir, 'missing.md')}` }, 'inputs'],
     [{ inputs: `: ${path.join(w.inDir, 'resume.md')}` }, 'inputs'], [{ inputs: 'no colon' }, 'inputs'],
-    [{ job: '~early\nstep' }, 'job'], [{ askWait: '30s' }, 'askWait'],
+    [{ job: '~early\nstep' }, 'job'], [{ askWait: '1d' }, 'askWait'],
     [{ capUsd: '0' }, 'capUsd'], [{ destination: w.root }, 'destination'],
   ];
   for (const [over, field] of cases) {

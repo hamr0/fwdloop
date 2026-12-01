@@ -1,6 +1,6 @@
 // M9 amendment 23 (signed 2026-10-18): the Audit `schedule` header reads like the other part headers:
 // `▾ [✗] failed schedule · <schedule words> · from run-1 · 5 tries started nothing`. The word comes from the server's one sign->word table
-// (data.js SIGN_WORDS, sent as `signWords`), never typed in the page. Real panel page in headless chromium (skips when none). $0.
+// (data.js SIGN_WORDS, stamped on every row), never typed in the page. Real panel page in headless chromium (skips when none). $0.
 import assert from 'node:assert/strict';
 import { test, after } from 'node:test';
 import { appendFileSync, writeFileSync } from 'node:fs';

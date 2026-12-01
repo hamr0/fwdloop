@@ -10,6 +10,9 @@
 //
 // One writer of each field: `writeRunValues` writes the version file (this door is its only caller for versions >= 1); the runner reads the
 // highest version through `pickRunValues` and nothing else. The agent, the chat notes and the drafter have no path here.
+import {
+  SPEND_RECORD_UNREADABLE_BOX, TAIL, TOOLS_UNREADABLE, SHOWN_DISK_CHANGED, FLOWS_FOLDER_MISSING, notSignedFlowText,
+} from '../refusalwords.js';
 import { realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { userInfo } from 'node:os';
@@ -47,20 +50,20 @@ export function createResumeDoor(opts) {
   function inspect(body, formOnly = false) {
     const no = (status, body2) => ({ ok: /** @type {false} */ (false), reply: { status, body: { ok: false, ...body2 } } });
     let realRoot;
-    try { realRoot = realpathSync(root); } catch { return no(400, { refused: 'root', say: 'The flows folder this panel serves does not exist.' }); }
+    try { realRoot = realpathSync(root); } catch { return no(400, { refused: 'root', say: FLOWS_FOLDER_MISSING }); }
     const b = body && typeof body === 'object' ? body : {};
     const flow = typeof b.flow === 'string' ? b.flow : '';
     const named = checkFlowName(flow);
-    if (!named.ok) return no(400, { refused: 'flow', refusals: [{ field: 'flow', say: `${named.red}.` }] });
+    if (!named.ok) return no(400, { refused: 'flow', refusals: [{ field: 'flow', say: named.red }] });
     const runId = typeof b.runId === 'string' ? b.runId : '';
     const rd = resolveRunDir(join(realRoot, flow), runId);
-    if (!rd.ok) return no(400, { refused: 'run-id', say: `${rd.red.replace(/^run: /, '')}.` });
+    if (!rd.ok) return no(400, { refused: 'run-id', say: rd.red });
     const cat = loadCatalogue();
-    if (!cat.ok) return no(500, { refused: 'catalogue', say: 'The catalogue could not be loaded. Nothing was signed.' });
+    if (!cat.ok) return no(500, { refused: 'catalogue', say: `${TOOLS_UNREADABLE} ${TAIL.signed}` });
     // am12: the run's own saved copy. A run with none (before M6, or not there yet) reads the flow here only for the refusal words or the 404 below; its controls say canResume false
     const own = readRunPlan({ root: realRoot, name: flow, catalogue: cat.primitives, runDir: rd.runDir });
     const read = !own.ok && 'noCopy' in own ? readPlan({ root: realRoot, name: flow, catalogue: cat.primitives, runDir: rd.runDir }) : own;
-    if (!read.ok) return no(400, { refused: 'flow', say: `"${flow}" is not a signed flow that passes its checks, so a run of it will not resume.${changeSentence(read.reds)}` });
+    if (!read.ok) return no(400, { refused: 'flow', say: `${notSignedFlowText(flow, 'a run of it will not resume')}${changeSentence('changed' in read ? read.changed : undefined)}` });
     const controls = getRunControls({
       root: realRoot, flow, runId, catalogue: cat.primitives,
     });
@@ -70,11 +73,11 @@ export function createResumeDoor(opts) {
     const lock = readResumeLock(rd.runDir);
     if (lockMayBeHeld(lock.state)) return no(409, { refused: 'already-resuming', say: 'This run is already carrying on. Wait a moment, then look again.' });
     const picked = pickRunValues(rd.runDir);
-    if (!picked.ok) return no(409, { refused: 'values', say: `${picked.red}. Nothing was signed.` });
+    if (!picked.ok) return no(409, { refused: 'values', say: `${picked.red}. ${TAIL.signed}` });
     const base = picked.none ? flowValues(read.arbiter) : picked.record.values;
     const version = picked.none ? 1 : picked.version + 1;
     const spent = auditSpend(rd.runDir);
-    if (!spent.ok) return no(409, { refused: 'books', say: `The run's books cannot be read (${spent.red}). Nothing was signed.` });
+    if (!spent.ok) return no(409, { refused: 'books', say: SPEND_RECORD_UNREADABLE_BOX });
     const hasRound = read.declaration.steps.some((st) => !(read.arbiter.asks ?? []).some((a) => a.line === st.fromLine));
     if (formOnly) return { ok: /** @type {true} */ (true), flow, runId, runDir: rd.runDir, version, base, spentUsd: spent.total, read, hasRound };
     const checked = checkValues({
@@ -139,7 +142,7 @@ export function createResumeDoor(opts) {
       const s = /** @type {any} */ (inspect(body));
       if (!s.ok) return s.reply;
       if (typeof s.hashGiven !== 'string' || s.hashGiven !== s.hash) {
-        return { status: 409, body: { ok: false, refused: 'stale-hash', say: 'What you were shown is not what is on disk now (its hash differs). Nothing was signed. Look again, then sign.' } };
+        return { status: 409, body: { ok: false, refused: 'stale-hash', say: SHOWN_DISK_CHANGED } };
       }
       const w = writeRunValues(s.runDir, {
         flow: s.flow, flowSignatureHash: s.signatureHash, runId: s.runId, version: s.version, values: s.values, hash: s.hash, signedBy: userInfo().username, at: new Date().toISOString(),

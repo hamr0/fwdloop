@@ -44,7 +44,7 @@ test('sign keeps a write-once copy of both signed files; it changes no existing 
   rmSync(path.join(x.dir, 'prose.txt')); rmSync(path.join(x.dir, 'declaration.json')); rmSync(path.join(x.dir, 'signature.json'));
   const again = writeFlow({ root: x.root, name: 'f', proseText: PROSE, declaration: DECL, signedBy: 'hamr', signedAt: '2026-10-10T12:00:00Z', catalogue: CAT });
   assert.equal(again.ok, false);
-  assert.match(again.reds.join('\n'), /"signed" already exists/);
+  assert.match(again.reds.join('\n'), /^The flow "f" already exists at .*\/f\/signed\.$/);
   assert.equal(readFileSync(path.join(x.dir, 'signed', 'prose.txt'), 'utf8'), PROSE);
 });
 
@@ -54,8 +54,8 @@ test('an old flow (no signed/ copy) still reads, and a red says there is no copy
   assert.equal(read(x.root).ok, true, 'a flow signed before am43 reads exactly as before');
   writeFileSync(path.join(x.dir, 'prose.txt'), PROSE.replace('cap $0.25', 'cap $0.30'));
   const t = read(x.root).reds.join('\n');
-  assert.match(t, /prose\.txt does not match its signed hash/, 'the file-level red is kept');
-  assert.match(t, /signed before amendment 43: no copy to compare/);
+  assert.match(t, /The job text does not match what was signed\./, 'the file-level red is kept');
+  assert.match(t, /\(signed before copies were kept: no copy to compare\)/);
 });
 
 test('a job line changed', () => assert.match(edit('2. then read the chat message', '2. then read the chat note'), /line 2 changed/));
@@ -67,7 +67,7 @@ test("a line's guardrail changed", () => {
 test('a line removed', () => assert.match(edit('2. then read the chat message and work out which customer it is about.\n   guardrail: if more than one customer matches, ask me, do not pick\n', ''), /line 2 was removed/));
 test('a prose edit that no longer parses is named with why', () => assert.match(edit('6. and send it once I accept.\n', ''), /no longer reads as a signed job \(.*line 6/));
 test('a line added', () => assert.match(edit('6. and send it once I accept.\n', '6. and send it once I accept.\n7. then tidy up.\n'), /line 7 was added/));
-test('the cap changed', () => assert.match(edit('cap $0.25', 'cap $0.30'), /the cap changed \(from \$0\.25 to \$0\.3\)/));
+test('the cap changed', () => assert.match(edit('cap $0.25', 'cap $0.30'), /the cap changed \(from \$0\.25 to \$0\.30\)/));
 test("an ask's wait changed", () => assert.match(edit('5. ask: check', '5. ask 10m: check'), /the wait of the ask at line 5 changed \(from 30m to 10m\)/));
 test('the send destination changed', () => assert.match(edit('to file:poc/m0/out', 'to file:poc/m0/elsewhere'), /the send destination at line 6 changed/));
 test('an input changed', () => assert.match(edit('aging.csv', 'other.csv'), /the input "aging" changed/));
@@ -81,7 +81,7 @@ test('the plan changed (declaration.json)', () => {
   assert.match(t, /the plan changed/);
   assert.doesNotMatch(t, /line \d+/, 'prose unchanged: no line named');
 });
-test('a spacing-only edit is named, never dropped', () => assert.match(edit('1. When', '1.  When'), /prose\.txt changed in wording or spacing/));
+test('a spacing-only edit is named, never dropped', () => assert.match(edit('1. When', '1.  When'), /the job text changed in wording or spacing/));
 
 test("a copy that does not match the signature is never compared against", () => {
   const x = signed();

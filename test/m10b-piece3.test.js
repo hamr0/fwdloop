@@ -153,7 +153,7 @@ test('a number in a check that is not in the job line or its guardrail is refuse
   const { r } = await run(c);
   assert.equal(r.ok, true, r.reds.join('\n'));
   assert.equal(r.declaration.steps[1].close.sheet.some((x) => JSON.stringify(x).includes('700')), false, 'the check with 700 is not in the plan');
-  assert.deepEqual(r.notChecked, [R1_NOPICK, 'line 2: "flag amounts over 500" \u2014 suggestion refused: groundedLiterals: number 700 (where[0].value) is not in your words']);
+  assert.deepEqual(r.notChecked, [R1_NOPICK, 'line 2: "flag amounts over 500" \u2014 number 700 is not in your words.']);
   const said = CHECKS(); said[1].where[0].value = 30; // 30 sits inside "1-30": a number the person wrote
   assert.deepEqual((await run(said)).r.notChecked, [R1_NOPICK]);
   const part = CHECKS(); part[1].where[0].value = 50; // 50 only sits inside "500": not said
@@ -169,7 +169,7 @@ test('an asOf (or a date value) not written in the job is refused by code (M17 a
   const d = CHECKS(); d[1].where = [{ column: 'Due date', cmp: 'before', value: '2026-09-09' }]; d[1].dateFormats = ISO;
   const dd = await run(d);
   assert.equal(dd.r.ok, true, dd.r.reds.join('\n'));
-  assert.deepEqual(dd.r.notChecked, [R1_NOPICK, 'line 2: "flag amounts over 500" \u2014 suggestion refused: groundedLiterals: date "2026-09-09" (where[0].value) is not in your words']);
+  assert.deepEqual(dd.r.notChecked, [R1_NOPICK, 'line 2: "flag amounts over 500" \u2014 date "2026-09-09" is not in your words.']);
 });
 
 test('a step whose sheet checks are all table checks has nothing to answer: refused at the line, and the drafter was told', async () => {

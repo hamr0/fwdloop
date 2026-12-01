@@ -14,6 +14,8 @@
 // Pure: no I/O, no clock, no model. ONE block for every job (hamr 2026-11-15: "same flow as rubric, no exceptions; same CheckBlock, only the TYPE of checks varies"). A rubric job's rows are facts, phrases and
 // counts built into rubric-step parts; a repo job (`repo` option) holds `~` rule rows the write fence keeps (or that the person answers about), `!` rows for the drafter's catalogue work stages, and the same `$` rows.
 // The same rows store, the same asks, the same Drop/carry, the same signedRows and closeView serve both.
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import { globToPrefix } from './globprefix.js';
 import { countExact, countPhrase, isAmountShape, isPhraseShape, isLegalCount } from './pagebits.js';
 import { checkFactWords, keptSetOf } from './factwords.js';
@@ -50,7 +52,6 @@ export const EDIT_OPS = Object.freeze(['add', 'reading', 'pick', 'not-checkable'
 export const isFactKind = (kind) => kind === 'fact' || kind === 'phrase';
 
 const norm = (/** @type {unknown} */ t) => String(t ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
-const isRec = (/** @type {unknown} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const proved = (/** @type {unknown} */ text, /** @type {unknown} */ w) => typeof text === 'string' && typeof w === 'string' && w.trim() !== '' && (countExact(text, w) > 0 || countPhrase(text, w) > 0);
 const cleanName = (/** @type {unknown} */ n) => String(n ?? '').replace(/[^A-Za-z _-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 64);
 /** does `text` hold `w` as whole words (case and spacing aside)? One reader for "its words appear in the job" */

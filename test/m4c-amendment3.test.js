@@ -147,7 +147,7 @@ test('(b) an answer with a missing or unparseable saved time is refused by name 
     pastDeadline(root, 'r1', askId, stamp);
     const r = await cli(['resume', 'r1', '--flow', 'job2', '--root', root]).done;
     assert.notEqual(r.code, 0, tag);
-    assert.match(r.out, /missing or unreadable answeredAt/, tag);
+    assert.match(r.out, /Your saved answer could not be read\./, tag); // M21 am5 item 3: the one sentence for every unreadable saved answer
     assert.ok(existsSync(path.join(runDirOf(root, 'r1'), 'answer.json')), `${tag}: answer untouched`);
     assert.equal(consumed(root, 'r1').length, 0, tag);
     assert.equal(historyOf(root).length, 0, `${tag}: not cancelled, not completed`);
@@ -210,7 +210,7 @@ test('(e) after a try-again refused for a lock with no recorded holder, the stuc
   writeFileSync(lockOf(root, 'r1'), '');
   const r = await cli(['resume', 'r1', '--flow', 'job2', '--root', root]).done;
   assert.notEqual(r.code, 0);
-  const refusal = /resume: run .*/.exec(r.out)[0];
+  const refusal = /resume: .*/.exec(r.out)[0];
   const resumeAttempt = (flow, runId) => (runId === 'r1'
     ? { flow, runId, askId: stopsOf(root, 'r1')[0].askId, state: 'stuck', tries: 1, maxTries: 1, refusal }
     : null);
@@ -227,7 +227,8 @@ test('(e) after a try-again refused for a lock with no recorded holder, the stuc
   assert.equal(tab.resume.label, STUCK_LOCK_LABEL);
   assert.equal(tab.resume.lockPath, lockOf(root, 'r1'));
   assert.doesNotMatch(PAGE, /Remove this file by hand/);
-  assert.match(PAGE, /"An old resume lock is in the way\."/);
+  assert.doesNotMatch(PAGE, /"An old resume lock is in the way\."/); // M21 am5 item 3: the sentence is the server's (`lockWhy`)
+  assert.equal(tab.resume.lockWhy, 'An old resume lock is in the way.');
   // and whatever the last refusal said does not change it: the lock file decides
   const otherAttempt = (flow, runId) => ({ ...resumeAttempt(flow, runId), refusal: 'resume: run "r1" is locked by another resumer (pid 1, x)' });
   assert.equal(listRuns({ root, catalogue: CATALOGUE, resumeAttempt: otherAttempt }).find((x) => x.runId === 'r1').label, STUCK_LOCK_LABEL);

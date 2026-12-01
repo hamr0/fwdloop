@@ -2,13 +2,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { stepSignWord } from '../src/panel/data.js';
+import { servedDraft } from '../scripts/panel-fixtures/served-row.mjs';
 
 const PAGE = fs.readFileSync(new URL('../src/panel/index.html', import.meta.url), 'utf8');
 
 function load() {
   const body = PAGE.slice(PAGE.indexOf('function escapeXml'), PAGE.indexOf('function wireMapClicks'));
   // eslint-disable-next-line no-new-func
-  return new Function(`${body}\nreturn { draftBox, buildStepBoxes, buildStepMapHTML, markLineStarts, stateWord };`)();
+  return new Function(`${body}\nreturn { draftBox, buildStepBoxes, buildStepMapHTML, markLineStarts, signText };`)();
 }
 
 const NAMES = ['scout', 'plan', 'doc-checks', 'doc-email', 'doc-sink', 'doc-run', 'doc-audit-sweep'];
@@ -16,19 +18,19 @@ function boxes(f) {
   const raw = NAMES.map((n) => ({ emits: n, goal: 'g', closeClass: 'green', attempts: [{ verdict: 'green' }], tryCount: 1 }));
   raw[5].tryCount = 2; raw[5].attempts = [{ verdict: 'red' }, { verdict: 'green' }];
   const st = f.buildStepBoxes(raw);
-  st.forEach((b, i) => { b.state = i < 6 ? 'done' : 'stopped'; b.n = i + 1; });
+  st.forEach((b, i) => { b.state = i < 6 ? 'done' : 'stopped'; Object.assign(b, stepSignWord(b.state)); b.n = i + 1; });   // the sign, word and tone are the server's (stepSignWord)
   return st;
 }
 const text = (html, cls) => [...html.matchAll(new RegExp(`<span class="${cls}">((?:[^<]|<span class="chip-retry">[^<]*</span>)*)</span>`, 'g'))].map((m) => m[1].replace(/<[^>]*>/g, ''));
 
 test('am31: each box keeps its two lines exactly as before (name from stepTitleText, then the status word); a name is never cut', () => {
   const f = load();
-  const html = f.buildStepMapHTML([f.draftBox({ present: true })].concat(boxes(f)));
+  const html = f.buildStepMapHTML([f.draftBox(servedDraft({ present: true, ended: 'done' }))].concat(boxes(f)));
   // captured from the SVG renderer before the change (wide layout, nothing cut)
   assert.deepEqual(text(html, 'chip-name'), ['drafting', '1 scout', '2 plan', '3 doc-checks', '4 doc-email', '5 doc-sink', '6 doc-run', '7 doc-audit-sweep']);
-  assert.deepEqual(text(html, 'chip-state'), ['done', 'done', 'done', 'done', 'done', 'done', '↻2 ' + f.stateWord('done'), 'stopped'].map((s) => s === 'done' || s === 'stopped' ? f.stateWord(s) : s));
+  assert.deepEqual(text(html, 'chip-state'), ['done', 'done', 'done', 'done', 'done', 'done', '↻2 ' + f.signText(stepSignWord('done')), 'stopped'].map((s) => s === 'done' || s === 'stopped' ? f.signText(stepSignWord(s)) : s));
   assert.doesNotMatch(html, /…/, 'no ellipsis cut');
-  assert.match(f.buildStepMapHTML([f.draftBox({ present: false })]), /no draft record/);
+  assert.match(f.buildStepMapHTML([f.draftBox(servedDraft({ present: false, why: 'no draft record' }))]), /no draft record/);
 });
 
 test('am31: an arrow after every box but the last (stuck to its box); a lead arrow on every box but the first; none alone', () => {

@@ -18,12 +18,14 @@
 // history); both throw (never silently coerce) on a violation, so a bad
 // caller fails loudly at the one place that would otherwise hide it.
 
+import { isRec } from './isrec.js';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { readFileInside, readdirInside } from './inside.js';
-import { appendRow } from './jsonl-append.js';
+import { appendRow, parseJsonl } from './jsonl-append.js';
 import { TRIGGER_RECORD_FILE } from './trigger-line.js';
+import { NOT_RECORDED } from './refusalwords.js';
 
 function appendLine(filePath, row) {
   mkdirSync(dirname(filePath), { recursive: true });
@@ -69,14 +71,14 @@ export function readPidRows(runDir) {
  *   | {ok: true, value: any, parseError: string|null, isObject: boolean, askId: string|null, decision: string|null, answeredAt: string|null, broken: boolean}}
  */
 export function readSavedAnswer(runDir) {
-  const r = readFileInside(runDir, 'answer.json');
+  const r = readFileInside(runDir, 'answer.json', 'run');
   if (!r.ok) return r.missing ? { ok: false, missing: true, red: 'answer.json is missing' } : { ok: false, missing: false, red: r.red };
   const text = r.text;
   let value;
   try { value = JSON.parse(text); } catch (err) {
     return { ok: true, value: undefined, parseError: err.message, isObject: false, askId: null, decision: null, answeredAt: null, broken: true };
   }
-  const isObject = value !== null && typeof value === 'object' && !Array.isArray(value);
+  const isObject = isRec(value);
   const askId = isObject && typeof value.askId === 'string' && value.askId.length > 0 ? value.askId : null;
   const answeredAt = isObject && typeof value.answeredAt === 'string' ? value.answeredAt : null;
   return {
@@ -109,15 +111,8 @@ export function processStarted(runDir) {
  * @returns {any[]}
  */
 export function readLines(baseDir, relPath) {
-  const result = readFileInside(baseDir, relPath);
-  if (!result.ok) return [];
-  const rows = [];
-  for (const line of result.text.split('\n')) {
-    const trimmed = line.trim();
-    if (trimmed.length === 0) continue;
-    try { rows.push(JSON.parse(trimmed)); } catch { /* malformed line: skip, never crash the read */ }
-  }
-  return rows;
+  const result = readFileInside(baseDir, relPath, 'named');
+  return result.ok ? parseJsonl(result.text) : [];
 }
 
 /**
@@ -290,7 +285,7 @@ export function auditRowTokens(row) {
  */
 export function auditRowTools(row) {
   if (!row || !Object.prototype.hasOwnProperty.call(row, 'tools')) {
-    return { tools: null, ungranted: [], why: 'not recorded (before M4a-3)' };
+    return { tools: null, ungranted: [], why: NOT_RECORDED };
   }
   return { tools: row.tools, ungranted: row.ungranted ?? [] };
 }
@@ -307,7 +302,7 @@ export function auditRowTools(row) {
  */
 export function auditRowAt(row) {
   if (!row || !Object.prototype.hasOwnProperty.call(row, 'at')) {
-    return { at: null, why: 'not recorded (before M4a-2)' };
+    return { at: null, why: NOT_RECORDED };
   }
   return { at: row.at };
 }
@@ -324,7 +319,7 @@ export function auditRowAt(row) {
 export function readAudit(runDir, { strict = false } = {}) {
   if (!strict) return readLines(runDir, 'audit.jsonl');
   // strict mode (M20 am3 item 11): the money sum must balance, so a torn line is a red, never skipped; a missing or refused file is no rows
-  const result = readFileInside(runDir, 'audit.jsonl');
+  const result = readFileInside(runDir, 'audit.jsonl', 'run');
   if (!result.ok) return { ok: true, rows: [] };
   const rows = [];
   for (const line of result.text.split('\n')) {
@@ -340,7 +335,7 @@ export function readAudit(runDir, { strict = false } = {}) {
  * @returns {Record<string, any>|null}
  */
 export function readTriggerRecord(runDir) {
-  const f = readFileInside(runDir, TRIGGER_RECORD_FILE);
+  const f = readFileInside(runDir, TRIGGER_RECORD_FILE, 'run');
   if (!f.ok) return null;
   try { const j = JSON.parse(f.text); return j && typeof j === 'object' ? j : null; } catch { return null; }
 }
@@ -468,13 +463,34 @@ export const isAskRow = (row) => row !== null && typeof row === 'object' && Obje
  * `hitl` step that the person wrote is their redo, no sign, "redo by you: <gap>" (mark ✗); the same red written by a model is a plain red, failed ✗. A verdict that is not a string reads "unknown" ✗; a verdict with no `audit` column (a run-only ending, or a word the table
  * does not hold) reads failed ✗, as the page always drew it.
  * @param {unknown} verdict @param {string|null|undefined} [closeClass] @param {string|null|undefined} [gap] @param {boolean} [human]
- * @returns {{sign: '✓'|'✗'|'■'|null, word: string, mark: '✓'|'✗'|'·'|'■'}}
+ * @returns {{sign: '✓'|'✗'|'■'|null, word: string, mark: '✓'|'✗'|'·'|'■', tone: string}}
  */
 export function auditSignWord(verdict, closeClass, gap, human = false) {
-  if (closeClass === 'hitl' && verdict === 'red' && human) return { sign: null, word: `redo by you${gap ? `: ${gap}` : ''}`, mark: '✗' };
-  if (typeof verdict !== 'string') return { sign: '✗', word: 'unknown', mark: '✗' };
+  const one = (/** @type {{sign: '✓'|'✗'|'■'|null, word: string, mark: '✓'|'✗'|'·'|'■'}} */ r) => ({ ...r, tone: toneOf('row', r.sign) });
+  if (closeClass === 'hitl' && verdict === 'red' && human) return one({ sign: null, word: `redo by you${gap ? `: ${gap}` : ''}`, mark: '✗' });
+  if (typeof verdict !== 'string') return one({ sign: '✗', word: 'unknown', mark: '✗' });
   const col = Object.hasOwn(ENDINGS, verdict) ? /** @type {any} */ (ENDINGS)[verdict].audit : undefined;
-  return col ?? { sign: '✗', word: 'failed', mark: '✗' };
+  return one(col ?? { sign: '✗', word: 'failed', mark: '✗' });
+}
+
+/**
+ * M21 am9 item 1 / am9a item 3: the ONE table of colours the page draws (a tone is the CSS class the surface takes). The page keeps none: the server hands `tone` on every row, group,
+ * try mark, run and Inbox row. Each sub-table has its own fallback (what a key it does not hold reads):
+ *   row    an Audit row's verdict badge by its sign: ✓ green, ✗ red, ■ grey (M21 am9 item 2: a capped row is grey), no sign amber (paused, stopped by you, expired, refused, redo, reopened, lock removed)
+ *   mark   a try mark: ✓ green, ✗ red, · and ■ grey
+ *   state  a step's state: done green, waiting amber, stopped red, every other state (user-stopped, capped, noted, pending) grey
+ *   glyph  a run's sign: ✓ green, ✗ red, ▶ amber, ? magenta, ! expired, II stuck, ■ stopped, – skipped, anything else grey
+ */
+const TONES = Object.freeze({
+  row: { table: { '✓': 'green', '✗': 'red', '■': 'grey' }, fallback: 'amber' },
+  mark: { table: { '✓': 'green', '✗': 'red' }, fallback: 'grey' },
+  state: { table: { done: 'green', waiting: 'amber', stopped: 'red' }, fallback: 'grey' },
+  glyph: { table: { '[✓]': 'green', '[✗]': 'red', '[▶]': 'amber', '[?]': 'magenta', '[!]': 'expired', '[II]': 'stuck', '[■]': 'stopped', '[–]': 'skipped' }, fallback: 'grey' },
+});
+/** @param {'row'|'mark'|'state'|'glyph'} kind @param {unknown} key @returns {string} */
+export function toneOf(kind, key) {
+  const t = TONES[kind];
+  return typeof key === 'string' && Object.hasOwn(t.table, key) ? /** @type {any} */ (t.table)[key] : t.fallback;
 }
 
 /**
@@ -506,7 +522,7 @@ export function nextHaltConsumedName(runDir) {
 
 /** The one reader of halt.json (the run is waiting = the file EXISTS, parse or not: see {@link haltFileExists}): `{ok:true, halt}`, `{ok:false, missing:true}` (not resumable), or `{ok:false, red}`. @param {string} runDir */
 export function readHaltRecord(runDir) {
-  const r = readFileInside(runDir, HALT_FILE);
+  const r = readFileInside(runDir, HALT_FILE, 'run');
   if (!r.ok) return r.missing ? { ok: false, missing: true } : { ok: false, red: `halt.json — ${r.red}` };
   try { return { ok: true, halt: JSON.parse(r.text) }; } catch (err) { return { ok: false, red: `halt.json is not valid JSON — ${err.message}` }; }
 }
@@ -521,7 +537,7 @@ export function readHaltRecord(runDir) {
  * @returns {any|null}
  */
 export function readLog(runDir) {
-  const result = readFileInside(runDir, 'log.json');
+  const result = readFileInside(runDir, 'log.json', 'run');
   if (!result.ok) return null;
   try { return JSON.parse(result.text); } catch { return null; }
 }
@@ -535,7 +551,7 @@ export function readLog(runDir) {
  * @returns {any}
  */
 export function readRunState(runDir, { strict = false } = {}) {
-  const result = readFileInside(runDir, 'state.json');
+  const result = readFileInside(runDir, 'state.json', 'run');
   if (strict) {
     // strict mode (M20 am3 item 11, Resume): missing, refused and torn stay three different words
     if (!result.ok) return result.missing ? { ok: false, missing: true } : { ok: false, red: result.red };
@@ -551,5 +567,5 @@ export function readRunState(runDir, { strict = false } = {}) {
  * @param {string} runDir
  */
 export function haltFileExists(runDir) {
-  return readFileInside(runDir, HALT_FILE).ok;
+  return readFileInside(runDir, HALT_FILE, 'run').ok;
 }

@@ -81,7 +81,7 @@ describe('Must fail: an unreadable list is never "0 new" (item 5)', () => {
   test('GitHub\'s device-login text -> unreadable, naming the token', async (t) => {
     const w = world(t, { env: { FAKE_REPLY: 'device' } });
     const r = await w.look({ seen });
-    assert.deepEqual(r, { ok: false, error: 'GitHub token unavailable — is pass locked?' });
+    assert.deepEqual(r, { ok: false, error: 'GitHub token unavailable — the server asked for a login (is pass locked?)' });
   });
   test('a server error -> unreadable with its first line', async (t) => {
     const w = world(t, { env: { FAKE_REPLY: 'error' } });

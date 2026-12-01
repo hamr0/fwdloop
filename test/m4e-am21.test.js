@@ -38,7 +38,7 @@ test('22 a signed flow the preflight refuses is NOT in the Run-a-signed-flow lis
   // its reason still shows on Run again
   const run = await w.get('/api/author/run-again?flow=bad&runId=seed');
   assert.equal(run.status, 409, run.text);
-  assert.match(run.json().say, /^"bad" will not run: preflight: step ".*" \(line \d+\) grants verb "forget"/);
+  assert.match(run.json().say, /^"bad" will not run: Line \d+ uses "forget", which this version cannot run yet\./);
 });
 
 test('22 the run door still refuses a refused flow up front: 409, nothing is created', async () => {

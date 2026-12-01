@@ -2,8 +2,11 @@
 // panel: only `POST /api/remove-lock` (src/panel/server.js) calls it. No runner, resume or agent path imports this
 // file — the machine never removes a lock it cannot judge (test: m4c-fix-remove-lock.test.js greps every src file).
 import { realpathSync, unlinkSync } from 'node:fs';
-import { join, sep } from 'node:path';
+import { join } from 'node:path';
+import { isInside } from '../inside.js';
 import { appendAudit } from '../books.js';
+import { lockRemovedGapText } from '../refusalwords.js';
+import { shortStamp } from '../summary-words.js';
 import { readResumeLock } from '../liveness.js';
 
 /**
@@ -23,7 +26,7 @@ export function removeOldLock({ root, runDir, nowIso = new Date().toISOString() 
   try {
     const real = realpathSync(runDir);
     const realRoot = realpathSync(root);
-    inside = (real + sep).startsWith(realRoot + sep) && real === realpathSync(join(lock.path, '..'));
+    inside = isInside(real, realRoot) && real === realpathSync(join(lock.path, '..'));
   } catch { inside = false; }
   if (!inside) return { ok: false, refused: 'lock-outside-run', red: 'the resume lock is not inside this run — not removed' };
   // Amendment 3 (d): look once more right before the unlink. This shrinks the window, it cannot close it: a resume
@@ -35,7 +38,7 @@ export function removeOldLock({ root, runDir, nowIso = new Date().toISOString() 
   }
   appendAudit(runDir, {
     step: 'ask', attempt: null, class: null, verdict: 'lock-removed',
-    gap: `removed by human via panel at ${nowIso}`,
+    gap: lockRemovedGapText(shortStamp(nowIso)),
     usd: 0, spendComplete: true, wallMs: 0, model: null, modelMatch: null, strike: false, at: nowIso, tokens: null, tools: null, refused: [],
   });
   return { ok: true, at: nowIso };

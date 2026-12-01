@@ -17,7 +17,12 @@ export const MCP_PASS_ENV = ['PATH', 'HOME'];
 export const mcpStartOpts = () => ({ passEnv: MCP_PASS_ENV, cwd: homedir() });
 
 /** the refusal for a failed bridge start: a bad home folder (bare-agent throws ValidationError before any spawn) says so plainly, any other cause keeps its own first line */
-export const startRefusal = (/** @type {string} */ server, /** @type {any} */ e) => `${server} did not start: ${e?.name === 'ValidationError' ? `the home folder could not be used (${firstLine(e)})` : firstLine(e)}`;
+export const startRefusal = (/** @type {string} */ server, /** @type {any} */ e) => didNotStartText(server, e?.name === 'ValidationError' ? `the home folder could not be used (${firstLine(e)})` : firstLine(e));
+// M21 am7 item 9: the three signed MCP sentences and the signed login red, written once; the run (src/runner.js) and the ticket look (src/trigger-tickets.js) call these
+export const notInMcpJsonText = (/** @type {string} */ server) => `${server} is not in ~/.mcp.json`;
+export const didNotStartText = (/** @type {string} */ server, /** @type {string} */ why) => `${server} did not start: ${why}`;
+export const doesNotOfferText = (/** @type {string} */ server, /** @type {string} */ tool) => `${server} does not offer ${tool}`;
+export const GITHUB_LOGIN_RED = 'GitHub token unavailable — the server asked for a login (is pass locked?)';
 
 /** the user's own `~/.mcp.json`: the config a caller that names no place falls back to (a server found nowhere then reads "not in ~/.mcp.json") */
 export const USER_MCP_CONFIG = () => join(homedir(), '.mcp.json');
@@ -56,18 +61,18 @@ export async function readTicketMcp({ listUrl, number, mcp, configPath: explicit
   // M13 piece 4: the frozen read starts the server with issue_read alone, whatever else the job lists (the job lists every tool of its server)
   if (!tools.includes('issue_read')) return { ok: false, error: `the job does not list issue_read, the tool that reads a ticket` };
   const { file: configPath, remote } = configForServer(server, explicitConfig);
-  if (!discoverServers([configPath]).has(server)) return { ok: false, error: `${server} is not in ~/.mcp.json` };
+  if (!discoverServers([configPath]).has(server)) return { ok: false, error: notInMcpJsonText(server) };
   if (remote) return { ok: false, error: remoteRefusal(server) };
   let bridge;
   try {
     bridge = await createMCPBridge({ configPaths: [configPath], ...mcpStartOpts(), timeout: timeoutMs, callTimeout: timeoutMs, confirmServer: () => true, allow: { [server]: ['issue_read'] } });
     const failed = bridge.errors.find((e) => e.server === server);
-    if (failed) return { ok: false, error: `${server} did not start: ${firstLine(failed.error)}` };
+    if (failed) return { ok: false, error: didNotStartText(server, firstLine(failed.error)) };
     const lacking = bridge.missing?.[0];
-    if (lacking) return { ok: false, error: `${server} does not offer ${lacking.tool}` };
+    if (lacking) return { ok: false, error: doesNotOfferText(server, lacking.tool) };
     const prefix = `${server}_`;
     const tool = bridge.tools.find((t) => t.name === `${prefix}issue_read`);
-    if (!tool) return { ok: false, error: `${server} does not offer issue_read` };
+    if (!tool) return { ok: false, error: doesNotOfferText(server, 'issue_read') };
     const call = { tool: 'issue_read', owner, repo, issue_number: number };
     const record = { server, exposed: bridge.tools.map((t) => t.name), missing: bridge.missing ?? [], calls: [call] };
     const url = list.ticketUrl(number);
@@ -78,7 +83,7 @@ export async function readTicketMcp({ listUrl, number, mcp, configPath: explicit
       return { ok: false, error: `${server}: issue_read failed: ${firstLine(e)}` };
     }
     const text = typeof reply === 'string' ? reply : (Array.isArray(reply) ? reply : []).map((c) => c?.text ?? '').join('');
-    if (isDeviceLogin(text)) return { ok: false, error: 'GitHub token unavailable — the server asked for a login (is pass locked?)' };
+    if (isDeviceLogin(text)) return { ok: false, error: GITHUB_LOGIN_RED };
     if (text.trim() === '') return { ok: false, error: `${server}: issue_read returned nothing for ${url}` };
     return { ok: true, text, url, record };
   } catch (e) {

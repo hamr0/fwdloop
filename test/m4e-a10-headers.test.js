@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 
-import { deriveStepGroupState, deriveAuditGroups, SIGN_WORDS } from '../src/panel/data.js';
+import { deriveStepGroupState, deriveAuditGroups, stepSignWord } from '../src/panel/data.js';
 
 const PAGE = readFileSync(new URL('../src/panel/index.html', import.meta.url), 'utf8');
 const cut = (name) => {
@@ -12,10 +12,12 @@ const cut = (name) => {
   assert.ok(start > 0, `${name} not found`);
   return PAGE.slice(start, PAGE.indexOf('\n  }\n', start) + 5);
 };
-const stepSignLine = PAGE.split('\n').find((l) => l.trim().startsWith('var STEP_SIGN ='));
-const fns = ['countWord', 'money', 'duration', 'draftFigures', 'draftHumanWord', 'draftCallsWord', 'stateWord', 'draftLineText', 'auditGroupHeaderParts', 'auditGroupHeaderText', 'auditStateClass', 'buildStepBoxes'];
-const page = new Function(`var signWords=${JSON.stringify(SIGN_WORDS)};function verdictPassed(v){return v==="green"||v==="hitl";}${stepSignLine}\n${fns.map((n) => { try { return cut(n); } catch { return ''; } }).join('\n')}
-return {stateWord, auditStateClass, auditGroupHeaderText, draftLineText, buildStepBoxes, auditGroupHeaderParts: typeof auditGroupHeaderParts === 'undefined' ? null : auditGroupHeaderParts};`)();
+const fns = ['countWord', 'money', 'draftFigures', 'draftHumanWord', 'draftCallsWord', 'signText', 'draftWhyOf', 'draftLineText', 'auditGroupHeaderParts', 'auditGroupHeaderText', 'buildStepBoxes'];
+const page = new Function(`function verdictPassed(v){return v==="green"||v==="hitl";}\n${fns.map((n) => { try { return cut(n); } catch { return ''; } }).join('\n')}
+return {signText, auditGroupHeaderText, draftLineText, buildStepBoxes, auditGroupHeaderParts: typeof auditGroupHeaderParts === 'undefined' ? null : auditGroupHeaderParts};`)();
+// M21 am9a: the sign, word and colour a step state reads are the SERVER's (stepSignWord), drawn by the page's own signText
+const word = (state, text) => page.signText(stepSignWord(state, text));
+const tone = (state) => stepSignWord(state).tone;
 
 const row = (verdict, step = 's1', extra = {}) => ({ step, verdict, class: 'green', wallMs: 1000, usd: 0.005, spendComplete: true, ...extra });
 const group = (rows) => deriveAuditGroups(rows)[0];
@@ -34,9 +36,9 @@ test('(b) waiting reads [·] waiting; a red group reads [✗] failed; never the 
 });
 
 test('(c) the Draft header: [✓] passed, at least N model calls for an old flow; not signed plain; no record unchanged', () => {
-  const d = { present: true, ended: 'done', timeMs: 155000, cost: '$0.0200', calls: 2, callsAtLeast: true };
+  const d = { present: true, ended: 'done', sign: '[✓]', word: 'passed', tone: 'green', timeMs: 155000, durationText: '2m35s', cost: '$0.0200', calls: 2, callsAtLeast: true };
   assert.equal(page.draftLineText(d), '[✓] passed · drafting · 2m35s · $0.0200 · at least 2 model calls · human checks unknown ✓');
-  assert.equal(page.draftLineText({ ...d, ended: null }), 'not signed · drafting · 2m35s · $0.0200 · at least 2 model calls · human checks unknown');
+  assert.equal(page.draftLineText({ ...d, ended: null, sign: null, word: 'not signed', tone: 'grey' }), 'not signed · drafting · 2m35s · $0.0200 · at least 2 model calls · human checks unknown');
   assert.equal(page.draftLineText({ present: false, why: 'no draft record' }), 'drafting · no draft record');
 });
 
@@ -53,8 +55,8 @@ test('(d) the visible header and its aria carry the same words, step, run and Dr
 test('(f) a step the human stopped is user-stopped: [■] stopped, grey, never failed', () => {
   assert.equal(deriveStepGroupState([row('green'), row('stopped')]), 'user-stopped');
   assert.equal(deriveStepGroupState([row('stopped'), row('stop-asked')]), 'user-stopped');
-  assert.equal(page.stateWord('user-stopped'), '[■] stopped');
-  assert.equal(page.auditStateClass('user-stopped'), 'grey');
+  assert.equal(word('user-stopped'), '[■] stopped');
+  assert.equal(tone('user-stopped'), 'grey');
   assert.match(page.auditGroupHeaderText(group([row('stopped')])), /^\[■\] stopped · s1/);
   assert.match(PAGE, /\.map-chip\.s-user-stopped\{[^}]*grey-dot/);
 });
@@ -64,11 +66,11 @@ test('(g) a red step with a not-honoured stop row reads failed; a passed step wi
   assert.equal(deriveStepGroupState([row('green'), row('stop-asked')]), 'done');
   // the step card state is the server's groupState, not a client re-derivation from the attempts (a trailing stop note made it read stopped)
   const attempts = [row('green'), row('stop-asked')];
-  const [box] = page.buildStepBoxes([{ emits: 's1', attempts, groupState: 'done' }]);
+  const [box] = page.buildStepBoxes([{ emits: 's1', attempts, groupState: 'done', ...stepSignWord('done') }]);
   assert.equal(box.state, 'done');
-  assert.equal(page.stateWord(box.state), '[✓] passed');
-  const [red] = page.buildStepBoxes([{ emits: 's1', attempts: [row('red'), row('stop-not-honoured')], groupState: 'stopped' }]);
-  assert.equal(page.stateWord(red.state), '[✗] failed');
+  assert.equal(page.signText(box), '[✓] passed');
+  const [red] = page.buildStepBoxes([{ emits: 's1', attempts: [row('red'), row('stop-not-honoured')], groupState: 'stopped', ...stepSignWord('stopped') }]);
+  assert.equal(page.signText(red), '[✗] failed');
   const [none] = page.buildStepBoxes([{ emits: 's1', attempts: [], groupState: null }]);
   assert.equal(none.state, 'pending');
 });
@@ -91,7 +93,7 @@ test('walk fixes: (1) the Draft tail wraps at a phone, (2) the visible header ha
 
 test('M20 am9: a step whose last row is a cap-halt is capped: [■] capped, grey like a stopped one', () => {
   assert.equal(deriveStepGroupState([row('green'), row('cap-halt')]), 'capped');
-  assert.equal(page.stateWord('capped'), '[■] capped');
-  assert.equal(page.auditStateClass('capped'), 'grey');
+  assert.equal(word('capped'), '[■] capped');
+  assert.equal(tone('capped'), 'grey');
   assert.match(PAGE, /\.map-chip\.s-capped\{[^}]*grey-dot/);
 });

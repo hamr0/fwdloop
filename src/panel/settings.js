@@ -12,6 +12,7 @@
 //   - no route reads or writes a flow or its cap. The only files touched are config.json (via
 //     `updateConfig`) and the keys file (read through `keysForDoor`), both under the one config home.
 // Every refusal is a plain sentence in `say`; nothing here puts an HTTP code, an id or a path on the page.
+import { MONTHLY_LIMIT_BAD } from '../refusalwords.js';
 import {
   effectiveModels, resolveSlot, checkKeyPreflight,
 } from '../provider.js';
@@ -283,11 +284,11 @@ export function createSettings(cfg) {
 
   function moneyPost(body) {
     if (body === null || typeof body !== 'object' || !Object.hasOwn(body, 'monthlyLimitUsd')) {
-      return refuse('bad-limit', 'Send a number above 0, or leave it empty for no limit. Nothing was saved.');
+      return refuse('bad-limit', MONTHLY_LIMIT_BAD);
     }
     const raw = body.monthlyLimitUsd;
     const clear = raw === null || raw === '';
-    if (!clear && !isNumberAbove0(raw)) return refuse('bad-limit', 'The monthly limit must be a number above 0, or empty for no limit. Nothing was saved.');
+    if (!clear && !isNumberAbove0(raw)) return refuse('bad-limit', MONTHLY_LIMIT_BAD);
     try {
       updateConfig({ monthlyLimitUsd: clear ? null : raw }, { home: cfg.home });
     } catch (e) {

@@ -126,7 +126,7 @@ test('(xv) a blank reason on redo is refused by name; the refusal says redo, nev
     assert.doesNotMatch(lib.red, /reject/i);
     const c = cli(['answer', run.askId, word, '--root', run.root]);
     assert.notEqual(c.status, 0);
-    assert.match(c.stderr, /needs a non-blank reason to redo/);
+    assert.match(c.stderr, /Please write a reason for the redo\./);
     assert.doesNotMatch(c.stderr, /reject/i);
   }
   assert.equal(existsSync(path.join(run.runDir, 'answer.json')), false, 'nothing written');
@@ -250,7 +250,8 @@ test('(xvi) a run ended by rerun is [✗] "stopped by you (rerun)..." and never 
   const detail = getRunDetail({ root, flow: 'endflow', runId: 'run-rerun', catalogue: CATALOGUE });
   assert.equal(detail.glyph, '[✗]');
   assert.equal(detail.label, 'stopped by you (rerun), a fresh run was started');
-  assert.doesNotMatch(JSON.stringify({ ...detail, signWords: undefined }), /failed/i, 'run header, summary and stop reason never say failed');
+  // the step cards' own sign and word (`steps[].sign`, `steps[].word`) are the server's handed fields since M21 am9 (the page drew them from its table before, and `signWords` was stripped here); the header, summary and stop reason are what this asserts
+  assert.doesNotMatch(JSON.stringify({ ...detail, steps: undefined }), /failed/i, 'run header, summary and stop reason never say failed');
   const row = listRuns({ root, catalogue: CATALOGUE }).find((r) => r.runId === 'run-rerun');
   assert.equal(row.glyph, '[✗]');
   assert.doesNotMatch(JSON.stringify(row), /failed/i, 'the run list row never says failed');

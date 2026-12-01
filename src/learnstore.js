@@ -7,7 +7,8 @@
 // scratch home and never create the real directory). It lives outside every person's repo, is written atomically
 // (temp file + rename) and mode 600, and every string in it passes the one secret inventory before it is written.
 
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync, chmodSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { writeFileAtomic } from './writeatomic.js';
 import { join, dirname, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { compareNatural } from './natural.js';
@@ -21,6 +22,7 @@ import { readRunInputs } from './runfile.js';
 import { listFlowNames, listRunIds, readRunJobCopy } from './flow.js';
 import { readFileInside, readdirInside } from './inside.js';
 import { loadCatalogue } from './catalogue.js';
+import { ledgerNotV1Text, ledgerNotJsonText } from './refusalwords.js';
 
 /**
  * M8 item 5a (loose end): the ONE function that turns a source as written into a place. The run-end notes (`learnAtRunEnd`: a path the panel/CLI gave the run) and
@@ -72,11 +74,11 @@ export function readLedger(home) {
   try {
     const d = JSON.parse(readFileSync(file, 'utf8'));
     if (!d || typeof d !== 'object' || d.version !== 1 || !Array.isArray(d.rows) || !Array.isArray(d.pending)) {
-      return { ledger: emptyLedger(), exists: true, problem: `${file} is not a version-1 learnings ledger — fix or remove it` };
+      return { ledger: emptyLedger(), exists: true, problem: ledgerNotV1Text(file) };
     }
     return { ledger: { ...emptyLedger(), ...d }, exists: true, problem: null };
   } catch (/** @type {any} */ e) {
-    return { ledger: emptyLedger(), exists: true, problem: `${file} is not readable JSON (${e?.code ?? 'parse error'}) — fix or remove it` };
+    return { ledger: emptyLedger(), exists: true, problem: ledgerNotJsonText(file, e?.code ?? 'parse error') };
   }
 }
 
@@ -88,10 +90,7 @@ export function readLedger(home) {
 export function writeLedger(ledger, home) {
   const file = ledgerPath(home);
   mkdirSync(dirname(file), { recursive: true });
-  const tmp = `${file}.tmp-${process.pid}`;
-  writeFileSync(tmp, `${JSON.stringify(redactDeep(ledger), null, 1)}\n`, { mode: 0o600 });
-  chmodSync(tmp, 0o600);
-  renameSync(tmp, file);
+  writeFileAtomic(file, `${JSON.stringify(redactDeep(ledger), null, 1)}\n`, { mode: 0o600 });
   return file;
 }
 

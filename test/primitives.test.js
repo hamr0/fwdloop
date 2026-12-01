@@ -25,7 +25,7 @@ test('menu-is-inventory: a verb not in the catalogue is a red, not a stub, and s
   const runDir = tmpRunDir();
   const { tools, reds } = resolvePrimitives(CATALOGUE, ['not-a-real-verb'], { runDir });
   assert.equal(tools['not-a-real-verb'], undefined);
-  assert.ok(reds.some((r) => /not in the catalogue/.test(r)));
+  assert.ok(reds.some((r) => r === 'The job uses "not-a-real-verb", which this version does not know.'));
 });
 
 test('a catalogue-present but unimplemented verb (e.g. litectx\'s "forget", refused by M7: memory lasts one run) reds naming the gap, other verbs still resolve', () => {
@@ -33,7 +33,7 @@ test('a catalogue-present but unimplemented verb (e.g. litectx\'s "forget", refu
   const { tools, reds } = resolvePrimitives(CATALOGUE, ['forget', 'read'], { runDir });
   assert.equal(tools.forget, undefined);
   assert.ok(tools.read);
-  assert.ok(reds.some((r) => /"forget".*no M2 implementation/.test(r)));
+  assert.ok(reds.some((r) => r === 'The job uses "forget", which this version cannot run yet.'));
 });
 
 test('read: a path inside the run dir succeeds', async () => {
@@ -373,7 +373,7 @@ test('symlinked <runDir>/out: resolvePrimitives builds NO tool, reds naming bare
   const { tools, reds } = resolvePrimitives(CATALOGUE, SYMLINK_VERBS, { runDir });
   assert.deepEqual(Object.keys(tools), [], 'fail closed: not even readDocx/addressCells');
   assert.equal(reds.length, 1);
-  assert.match(reds[0], /^primitives: bareguard refused the step's file scope — /);
+  assert.match(reds[0], /^The files this step may use could not be set up: /);
   assert.match(reds[0], /is or contains a symlink/);
   assert.equal(readFileSync(path.join(outside, 'x.txt'), 'utf8'), 'original');
 });

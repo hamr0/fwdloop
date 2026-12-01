@@ -7,7 +7,12 @@
 // This module never reads the clock, never touches disk — the caller (a
 // human-signing step, later) passes signedAt and the file contents.
 
-import { createHash } from 'node:crypto';
+import { sha256Hex } from './sha256.js';
+import { deepFreeze } from './deepfreeze.js';
+import {
+  JOB_TEXT_CHANGED, JOB_PLAN_CHANGED, JOB_PLAN_NOT_JSON, SIGNATURE_NO_SIGNER, SIGNATURE_NO_TIME, SIGNATURE_NOT_OBJECT, signatureVersionText, signatureKindText, SIGNATURE_NO_FILES,
+  signatureNotListedText, signatureDamagedFileText, signatureExtraFilesText, SIGNATURE_DAMAGED_OVERALL, SIGNATURE_CHANGED,
+} from './refusalwords.js';
 
 /** @typedef {import('./types.js').CanonicalBytesResult} CanonicalBytesResult */
 /** @typedef {import('./types.js').SignFlowResult} SignFlowResult */
@@ -64,7 +69,7 @@ export function canonicalBytes(kind, content) {
     try {
       parsed = JSON.parse(content);
     } catch {
-      return { ok: false, red: 'declaration.json: is not valid JSON' };
+      return { ok: false, red: JOB_PLAN_NOT_JSON };
     }
     const canonical = JSON.stringify(sortKeysDeep(parsed));
     return { ok: true, bytes: Buffer.from(canonical, 'utf8') };
@@ -80,10 +85,6 @@ function sortKeysDeep(value) {
     return sorted;
   }
   return value;
-}
-
-function hashHex(bytes) {
-  return createHash('sha256').update(bytes).digest('hex');
 }
 
 /**
@@ -110,7 +111,7 @@ function hashHex(bytes) {
  */
 export function computeFlowHash(proseHash, declHash, signedBy, signedAt) {
   const encoded = JSON.stringify([proseHash, declHash, signedBy, signedAt]);
-  return hashHex(Buffer.from(encoded, 'utf8'));
+  return sha256Hex(encoded);
 }
 
 /**
@@ -124,21 +125,21 @@ export function signFlow({ proseText, declarationText, signedBy, signedAt }) {
   const reds = [];
 
   if (typeof signedBy !== 'string' || signedBy.trim().length === 0) {
-    reds.push('signature: field "signedBy" is required and must be a non-empty string');
+    reds.push(SIGNATURE_NO_SIGNER);
   }
   if (typeof signedAt !== 'string' || !ISO8601_RE.test(signedAt)) {
-    reds.push('signature: field "signedAt" is required and must be an ISO-8601 string');
+    reds.push(SIGNATURE_NO_TIME);
   }
 
   const prose = canonicalBytes('prose.txt', proseText);
-  if (!prose.ok) reds.push(`signature: ${prose.red}`);
+  if (!prose.ok) reds.push(prose.red);
   const declaration = canonicalBytes('declaration.json', declarationText);
-  if (!declaration.ok) reds.push(`signature: ${declaration.red}`);
+  if (!declaration.ok) reds.push(declaration.red);
 
   if (reds.length > 0 || !prose.ok || !declaration.ok) return deepFreeze({ ok: false, reds });
 
-  const proseHash = hashHex(prose.bytes);
-  const declarationHash = hashHex(declaration.bytes);
+  const proseHash = sha256Hex(prose.bytes);
+  const declarationHash = sha256Hex(declaration.bytes);
   const flowHash = computeFlowHash(proseHash, declarationHash, signedBy, signedAt);
 
   return deepFreeze({
@@ -165,94 +166,80 @@ export function verifyFlow({ proseText, declarationText, signature }) {
   const reds = [];
 
   if (typeof signature !== 'object' || signature === null || Array.isArray(signature)) {
-    return deepFreeze({ ok: false, reds: ['signature: signature must be an object'] });
+    return deepFreeze({ ok: false, reds: [SIGNATURE_NOT_OBJECT] });
   }
   /** @type {any} */
   const sig = signature;
 
   if (sig.version !== 2) {
-    reds.push(`signature: field "version" is unknown (expected 2, got ${JSON.stringify(sig.version)})`);
+    reds.push(signatureVersionText(JSON.stringify(sig.version)));
   }
   if (sig.algorithm !== 'sha256') {
-    reds.push(`signature: field "algorithm" is unknown (expected "sha256", got ${JSON.stringify(sig.algorithm)})`);
+    reds.push(signatureKindText(JSON.stringify(sig.algorithm)));
   }
 
   const files = sig.files;
   let filesOk = true;
   if (typeof files !== 'object' || files === null || Array.isArray(files)) {
-    reds.push('signature: field "files" must be an object with "prose.txt" and "declaration.json"');
+    reds.push(SIGNATURE_NO_FILES);
     filesOk = false;
   } else {
     for (const name of KNOWN_FILES) {
       if (!(name in files)) {
-        reds.push(`signature: field "files.${name}" is missing`);
+        reds.push(signatureNotListedText(name));
         filesOk = false;
       } else if (typeof files[name] !== 'string' || !HEX64_RE.test(files[name])) {
-        reds.push(`signature: field "files.${name}" is not a valid sha256 hex digest`);
+        reds.push(signatureDamagedFileText(name));
         filesOk = false;
       }
     }
     const extra = Object.keys(files).filter((k) => !KNOWN_FILES.includes(k));
     if (extra.length > 0) {
-      reds.push(`signature: field "files" has unexpected entries: ${extra.join(', ')}`);
+      reds.push(signatureExtraFilesText(extra.join(', ')));
       filesOk = false;
     }
   }
 
   const signedByOk = typeof sig.signedBy === 'string' && sig.signedBy.trim().length > 0;
   if (!signedByOk) {
-    reds.push('signature: field "signedBy" is required and must be a non-empty string');
+    reds.push(SIGNATURE_NO_SIGNER);
   }
   const signedAtOk = typeof sig.signedAt === 'string' && ISO8601_RE.test(sig.signedAt);
   if (!signedAtOk) {
-    reds.push('signature: field "signedAt" is required and must be an ISO-8601 string');
+    reds.push(SIGNATURE_NO_TIME);
   }
 
   if (typeof sig.flow !== 'string' || !HEX64_RE.test(sig.flow)) {
-    reds.push('signature: field "flow" is not a valid sha256 hex digest');
+    reds.push(SIGNATURE_DAMAGED_OVERALL);
   } else if (filesOk) {
     const expectedFlow = computeFlowHash(files['prose.txt'], files['declaration.json'], sig.signedBy, sig.signedAt);
     if (expectedFlow !== sig.flow) {
-      reds.push(
-        'signature: field "flow" does not match signedBy/signedAt/the file hashes — signature.json was changed after signing',
-      );
+      reds.push(SIGNATURE_CHANGED);
     }
   }
 
   if (filesOk) {
     const prose = canonicalBytes('prose.txt', proseText);
     if (!prose.ok) {
-      reds.push(`signature: ${prose.red}`);
+      reds.push(prose.red);
     } else {
-      const found = hashHex(prose.bytes);
+      const found = sha256Hex(prose.bytes);
       if (found !== files['prose.txt']) {
-        reds.push(
-          `signature: prose.txt does not match its signed hash (signed ${files['prose.txt'].slice(0, 12)}…, found ${found.slice(0, 12)}…)`,
-        );
+        reds.push(JOB_TEXT_CHANGED);
       }
     }
 
     const declaration = canonicalBytes('declaration.json', declarationText);
     if (!declaration.ok) {
-      reds.push(`signature: ${declaration.red}`);
+      reds.push(declaration.red);
     } else {
-      const found = hashHex(declaration.bytes);
+      const found = sha256Hex(declaration.bytes);
       if (found !== files['declaration.json']) {
-        reds.push(
-          `signature: declaration.json does not match its signed hash (signed ${files['declaration.json'].slice(0, 12)}…, found ${found.slice(0, 12)}…)`,
-        );
+        reds.push(JOB_PLAN_CHANGED);
       }
     }
   }
 
   if (reds.length > 0) return deepFreeze({ ok: false, reds });
   return deepFreeze({ ok: true });
-}
-
-function deepFreeze(value) {
-  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
-    Object.freeze(value);
-    for (const key of Object.keys(value)) deepFreeze(value[key]);
-  }
-  return value;
 }

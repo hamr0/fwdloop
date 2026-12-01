@@ -56,7 +56,7 @@ test('a prose with no signed cap is refused at $0 by the signed-text check, neve
   const r = await draft({ proseText: fx.prose.replace(/^guardrail: cap .*\n/m, ''), provider: p, rates: BIG, modelId: MODEL });
   assert.equal(r.ok, false);
   assert.equal(p.calls.length, 0);
-  assert.match(r.reds.join(' '), /capUsd/);
+  assert.ok(r.reds.includes('The job has no cap: add a line "cap $<amount> per run" (the card sets it in its Cap box).'), r.reds.join(' '));
 });
 
 test('the CLI has no --budget flag', () => {

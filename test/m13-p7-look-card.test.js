@@ -25,10 +25,10 @@ test('a look that could not read shows on the Run card as one line naming the ca
   locked(w, true);
   await w.tick();
   const f = w.door.facts('tk');
-  assert.match(f.lookProblem.why, /GitHub token unavailable — is pass locked\?/);
+  assert.match(f.lookProblem.why, /GitHub token unavailable — the server asked for a login \(is pass locked\?\)/);
   const blk = scheduleBlockWords({ ...f, last: null, problem: null });
   assert.equal(blk.red, true);
-  assert.match(blk.line2, /could not read the tickets: GitHub token unavailable — is pass locked\?/);
+  assert.match(blk.line2, /could not read the tickets: GitHub token unavailable — the server asked for a login \(is pass locked\?\)/);
   assert.doesNotMatch(blk.line2, /0 new|waiting for a new ticket/);
   const nx = scheduledNextFor({ ...f, lastOutcome: null, waitingLine: null, now: w.clock.t });
   assert.match(nx.text, /could not read the tickets: GitHub token unavailable/);

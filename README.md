@@ -16,17 +16,19 @@
   <img src="https://img.shields.io/badge/status-WIP-orange" alt="status: WIP">
 </p>
 
-**"Automate this job — it has humans in it."** [WIP]
+**"Automate this job — it has humans in it."**
 
-fwdloop builds workflows that automate jobs with a human in the loop. You describe the job
-as plain steps and a few guardrails: what to gather, what to work out, where to stop and
-check with a person, what to send when they say yes. An agent builds the workflow from that
-description. You dry-run it, accept it once, and then it runs on its trigger, pausing where
-you said, checking that every step actually happened, and staying under budgets it cannot
-change.
+Hire an agent for a job, not a task. You sign the scope, it works inside a hard budget and time, it stops where you chose to review, and code checks the result before anything leaves.
 
-It is built mainly for that shape of work: gather, decide, pause, hand off, continue. Not a
-general agent. Not a chat bot. A workflow that a person can read, approve, rerun, and edit.
+The best person to automate a job is the one who does it: no engineer brought in from outside knows which parts are routine and which need your eye. So you write the job in plain language, as steps. Under each step, a `~` rule says what counts as success. An `Ask:` line marks where it pauses for you to check, and the last step writes the result out. fwdloop builds the workflow from that, and a step is green only when code's checks pass.
+
+The harness (cap, monthly limit, the time limit on every Ask, the signed destination) and the checks both sit outside the agent loop. The agent can't judge itself. Every try, its cost and its check result are recorded, and reading them in the Audit tab costs nothing.
+
+A local panel you run on your own machine: write the job, draft it, sign it, run it, answer the Ask, Accept the result, schedule it once it's green. It runs as you, with your permissions, so give it files and pages you'd let an agent read.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/hamr0/fwdloop/main/docs/media/walkthrough.gif" alt="The fwdloop panel on a real past run: a job that reads a public flights page and lists 3 Madrid to Rome flights, shown across the Job tab, the Run waiting at the Ask, the Ask, the passed Run, the Audit and the Result" width="900">
+</p>
 
 ## The factory that builds the factory
 
@@ -39,20 +41,39 @@ Software factories run a flow someone wrote in advance. fwdloop builds the flow 
 
 The one difference from a lights-out machine: a person stands at the gate. The run parks at your Ask, spending nothing, and only after your accept does it act on the world.
 
-## See it
+*Memory, in the usual three kinds:* **procedural** (how to do it) is the signed plan, run again without drafting when only the inputs, cap or model change; **semantic** (the facts) is the frozen copy of every input, hash-checked, with page facts quoted from the saved copy, and the in-run code index a step can use if the job grants it; **episodic** (what happened) is the carry memo inside a run and the lessons ledger across runs.
 
-A real past run: a job that reads a public flights page, lists 3 Madrid→Rome flights, asks a
-human to check them, then writes the result out. Shown across the panel's Job, Run, Ask, Audit and Result tabs.
+## What it's for
 
-<img src="https://raw.githubusercontent.com/hamr0/fwdloop/main/docs/media/walkthrough.gif" alt="fwdloop panel walkthrough: Job, Run waiting at the Ask, Ask, passed Run, Audit, Result" width="100%">
+Repeatable office jobs that a person owns and checks, like invoicing. Sort every invoice from an aging report into its overdue bucket (Current, 1-30, 31-60, 61-90, 90+), total each bucket, and stop for you before the result is written out. Code checks the sheet: every invoice appears exactly once, and code writes the counts and totals. Anything it can't check is listed as Not checked, for you at the Ask.
+> *"Put each invoice in its overdue bucket."* · *"Total the expenses over $500 in this sheet."* · *"Pick the 3 jobs for this week from my notes."*
 
-## Where it comes from
+A job starts by hand, or on a trigger you set once it has had one green run: every day, on weekdays, or weekly at a time you pick, when a file is updated, or when a new file arrives in a folder. The panel has to be running; a time missed while it was off runs once when it comes back. A job can also work through an MCP server, or read tickets from one.
 
-fwdloop carries forward what the bare suite learned about agentic automation: how to author
-a workflow rather than hand-write it, how to gate every action, how to keep a person as the
-last word, and how to make cost and outcome honest. It borrows those solved problems and
-primitives directly, as a sibling of the suite, and adds the part that was missing: the
-pauses, the checks, and the people.
+```
+Job
+Read the aging report
+Put each invoice in its overdue bucket as of 2026-10-11: Current, 1-30, 31-60, 61-90, 90+
+~ every invoice appears exactly once
+Ask: check it with me
+Write it out
+
+Inputs
+aging: /home/you/invoices/ar-aging.csv
+Destination: /home/you/fwdloop-out
+```
+
+A line is a step; the panel numbers them. A `~` line under it is your rule for that step. Every rule gets a code check, or is listed as Not checked. An `Ask:` line is a pure stop: the run parks there, spending nothing, until you answer or its time runs out. `Write it out` is the last step: it ships the artifact you accepted to the Destination, and nothing leaves without it.
+
+## Install
+
+Quick start: `npm install -g fwdloop`, then `fwdloop`. A menu: 1 start, 2 stop, 3 restart, 4 status, 5 install (sets up `~/.config/fwdloop/`), 6 update (checks for a newer fwdloop; online only when you press it). WIP: expect changes between versions.
+
+All jobs live in `~/.config/fwdloop/flows`, next to the settings; `--root <folder>` points a command somewhere else.
+
+The in-run `impact` tool needs ripgrep (`rg`) on PATH; without it the tool is refused with a message, never a wrong answer.
+
+The panel test `test/m11-am20.test.js` forces symbol fonts to prove the ◷ chip is sized by measurement, and fails on purpose when fewer than two of Symbola, FreeSans, Noto Sans Mono Condensed and Adwaita Mono are installed. On Debian/Ubuntu: `sudo apt-get install fonts-symbola fonts-freefont-ttf` (CI installs the same two).
 
 ## bare suite
 
@@ -60,16 +81,10 @@ pauses, the checks, and the people.
 - **Rails** · [bareagent](https://github.com/hamr0/bareagent) · [bareguard](https://github.com/hamr0/bareguard) · [barebox](https://github.com/hamr0/barebox) · [litectx](https://github.com/hamr0/litectx)
 - **Apps** · **fwdloop** · [bareloop](https://github.com/hamr0/bareloop)
 
+fwdloop carries forward what the suite learned about gating every action and keeping cost and outcome honest, and adds the pauses, the checks and the people.
+
 Built from [bareagent](https://github.com/hamr0/bareagent), [barebrowse](https://github.com/hamr0/barebrowse), [bareguard](https://github.com/hamr0/bareguard) and [litectx](https://github.com/hamr0/litectx). → [The whole suite](https://github.com/hamr0)
-
-## Status
-
-Work in progress, on npm as `fwdloop` (`npm install -g fwdloop`); expect changes between versions. `fwdloop` with no arguments opens a menu to start the panel; the menu also checks for a newer fwdloop on `6 update` (online only when pressed). All jobs live in `~/.config/fwdloop/flows`, next to the settings; `--root <folder>` points a command somewhere else.
-
-The in-run `impact` tool needs ripgrep (`rg`) on PATH; without it the tool is refused with a message, never a wrong answer.
-
-The panel test `test/m11-am20.test.js` forces symbol fonts to prove the ◷ chip is sized by measurement, and fails on purpose when fewer than two of Symbola, FreeSans, Noto Sans Mono Condensed and Adwaita Mono are installed. On Debian/Ubuntu: `sudo apt-get install fonts-symbola fonts-freefont-ttf` (CI installs the same two).
 
 ## License
 
-Apache-2.0. See `LICENSE` and `NOTICE`.
+Apache License, Version 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).

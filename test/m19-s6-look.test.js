@@ -28,7 +28,7 @@ const fnSource = (/** @type {string} */ name) => {
 };
 const page = () => {
   const ctx = vm.createContext({});
-  vm.runInContext(PAGE_WORDS_PRELUDE + '\n' + ['escapeXml', 'glyphClass', 'stateDotHTML', 'tagWordOf', 'byTagOf', 'ckTagHtml', 'ckRowHtml', 'ckGroupHtml', 'planFoldHtml', 'planLegend', 'planViewHtml', 'actionRowHtml', 'planControlHTML', 'auditCheckRowHtml'].map(fnSource).join('\n'), ctx);
+  vm.runInContext(PAGE_WORDS_PRELUDE + '\n' + ['escapeXml', 'stateDotHTML', 'tagWordOf', 'byTagOf', 'ckTagHtml', 'ckRowHtml', 'ckGroupHtml', 'planFoldHtml', 'planLegend', 'planViewHtml', 'actionRowHtml', 'planControlHTML', 'auditCheckRowHtml'].map(fnSource).join('\n'), ctx);
   return /** @type {any} */ (ctx);
 };
 const text = (/** @type {string} */ h) => h.replace(/<[^>]*>/g, ' ').replace(/&quot;/g, '"').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
@@ -58,7 +58,7 @@ test('D Must-fail 1: the group titles, the tail, the tags, the kind words and th
   const p = page();
   const plan = {
     lines: [{ n: 1, text: 'one', rules: [], checks: [{ name: 'at most 80 words', by: 'you', kind: 'truth', key: 'L1.~1' }, { name: 'the file exists', by: 'default', kind: 'file', key: 'L1.$floor' }, { name: 'tag', by: 'agent', kind: 'shape', key: 'L1.shape.tag', drop: true }] }, { n: 2, text: 'two', rules: [], checks: [] }],
-    suggested: [{ key: 'L1.x', line: 1, text: 'Nonstop', dropped: true }], ncRows: [{ line: 1, text: 'tone', why: 'because', by: 'you' }, { line: 0, text: 'loose', by: 'agent' }], readNotes: [], alwaysOn: ['the model said done: true'],
+    suggested: [{ key: 'L1.x', line: 1, text: 'Nonstop', dropped: true }], ncRows: [{ line: 1, text: 'tone', why: 'because', by: 'you' }, { line: 0, text: 'loose', by: 'agent' }], readNotes: [], notCheckedWord: LOOK.notCheckedTail, alwaysOn: ['the model said done: true'],
   };
   const h = p.planViewHtml(plan, p.planControlHTML);
   const t = text(h);
@@ -171,14 +171,14 @@ test('am2 Must-fail 1: the card and Job tab legend equals the tag\'s words (bare
   const ours = HTML.join('\n');
   assert.equal(ours.split(legend).length - 1, 1, 'the one plan view (card and Job tab) carries the tag\'s legend');
   assert.ok(!/Done when every ›/.test(ours), 'the old legend is gone');
-  const h = page().planViewHtml({ lines: [{ n: 1, text: 'one', rules: [], checks: [{ name: 'a', by: 'you', kind: 'truth', key: 'L1.~1' }] }], suggested: [], ncRows: [], readNotes: [], alwaysOn: [] }, page().planControlHTML);
+  const h = page().planViewHtml({ lines: [{ n: 1, text: 'one', rules: [], checks: [{ name: 'a', by: 'you', kind: 'truth', key: 'L1.~1' }] }], suggested: [], ncRows: [], readNotes: [], notCheckedWord: LOOK.notCheckedTail, alwaysOn: [] }, page().planControlHTML);
   assert.ok(text(h).includes(legend), 'the rendered card shows the legend');
 });
 
 test('am2 Must-fail 2: no card, Job tab or readout NOT CHECKED row starts with `not checked · `', () => {
   const items = ['not checked · "tone" — You chose to leave it Not checked.', `not checked · "exactly 3 bullets" — ${ASK_LINE_REASON}`, 'line 2: not checked · "x" — r'];
   for (const r of ncRowsOf(items)) assert.ok(!/^not checked · /.test(r.text), `row text "${r.text}"`);
-  const h = page().planViewHtml({ lines: [{ n: 1, text: 'one', rules: [], checks: [] }], suggested: [], ncRows: ncRowsOf(items), readNotes: [], alwaysOn: [] });
+  const h = page().planViewHtml({ lines: [{ n: 1, text: 'one', rules: [], checks: [] }], suggested: [], ncRows: ncRowsOf(items), readNotes: [], notCheckedWord: LOOK.notCheckedTail, alwaysOn: [] });
   assert.ok(!/not checked ·/.test(text(h)), 'the card has no prefix');
   const decl = { flowType: 'plain', inputFacts: {}, steps: [{ fromLine: 1, emits: 'a1', goal: 'one', primitives: [], reads: [], close: { class: 'hitl' } }] };
   const nc = ['not checked · "tone" — why'];

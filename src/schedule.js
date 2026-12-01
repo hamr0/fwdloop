@@ -9,8 +9,10 @@
 // never half); `removeSchedule` the only one that removes it. `dropQueue` / `carryQueue` are the only places a waiting file leaves a queue because
 // the schedule changed. The signing id (`sig`) is `sha256(bound + signedAt)`: the same schedule signed again after a Cancel is a NEW signing, so rows
 // of the earlier one can never carry over. Every ledger row carries the `sig` that wrote it; "since this signing" is a filter on `sig`.
-import { createHash } from 'node:crypto';
-import { renameSync, rmSync, writeFileSync } from 'node:fs';
+// fwd: sha256Hex from src/sha256.js (M21 item 12)
+import { sha256Hex } from './sha256.js';
+import { rmSync } from 'node:fs';
+import { writeFileAtomic } from './writeatomic.js';
 import { isAbsolute, join } from 'node:path';
 
 import { readFileInside } from './inside.js';
@@ -41,7 +43,7 @@ export const scheduleFileOf = (flowDir) => join(flowDir, SCHEDULE_FILE);
 export const ledgerOf = (flowDir) => join(flowDir, LEDGER_FILE);
 
 /** @param {string} bound @param {string} signedAt */
-export const sigOf = (bound, signedAt) => createHash('sha256').update(`${bound}\n${signedAt}`).digest('hex');
+export const sigOf = (bound, signedAt) => sha256Hex(`${bound}\n${signedAt}`);
 
 const isFile = (/** @type {any} */ t) => isFileKind(t?.kind);
 const isTicket = (/** @type {any} */ t) => t?.kind === 'new-ticket';
@@ -62,7 +64,7 @@ function triggerOk(t) {
  * @param {string} flowDir @returns {Schedule|null}
  */
 export function readSchedule(flowDir) {
-  const f = readFileInside(flowDir, SCHEDULE_FILE);
+  const f = readFileInside(flowDir, SCHEDULE_FILE, 'named');
   if (!f.ok) return null;
   let o;
   try { o = JSON.parse(f.text); } catch { return null; }
@@ -82,9 +84,7 @@ export function readSchedule(flowDir) {
 /** THE writer of `schedule.json`: atomic (temp file, then rename). @param {string} flowDir @param {Schedule} schedule */
 export function writeSchedule(flowDir, schedule) {
   const file = scheduleFileOf(flowDir);
-  const tmp = `${file}.${process.pid}.tmp`;
-  writeFileSync(tmp, `${JSON.stringify(schedule, null, 2)}\n`, { mode: 0o600 });
-  renameSync(tmp, file);
+  writeFileAtomic(file, `${JSON.stringify(schedule, null, 2)}\n`, { mode: 0o600 });
 }
 
 /** The only remover of `schedule.json`. @param {string} flowDir */

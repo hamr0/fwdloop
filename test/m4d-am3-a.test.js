@@ -82,7 +82,7 @@ test('item 3: a cap cut-off on tries 1 and 2 opens the try-3 question; a questio
   assert.match(p.calls[2].messages.at(-1).content, /questions/);
   assert.deepEqual(r.questions, [{ line: 1, question: 'which file?' }], 'a cut-off names no line: every job line may be asked about');
   assert.equal(r.revisions, 2);
-  assert.match(r.log.find((e) => e.kind === 'first').outcome, /^structure: truncated/, 'still named truncation, never "no tool call"');
+  assert.match(r.log.find((e) => e.kind === 'first').outcome, /^structure: The model's answer was cut off at the output limit before it saved an answer\.$/, 'still named truncation, never "no tool call"');
 });
 
 test('item 3: a cut-off try 1 then a validator red on try 2 also opens try 3', async () => {
@@ -101,7 +101,7 @@ test('item 3: one cut-off then a finished try 2 never opens questions; a cut-off
   const r2 = await run(p2);
   assert.equal(r2.ok, false);
   assert.equal(r2.stop, 'structure');
-  assert.match(r2.reds[0], /^truncated:/);
+  assert.match(r2.reds[0], /^The model's answer was cut off at the output limit before it saved an answer\.$/);
   assert.equal(r2.structureRetries, MAX_STRUCTURE_RETRIES);
   assert.equal(r2.rounds, 2 + 3 + MAX_STRUCTURE_RETRIES, 'M16 (a): +2 the list\'s two turns; two failed tries, then try 3 with its structure retries');
 });

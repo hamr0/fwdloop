@@ -189,11 +189,20 @@ function mutationCase(field, name, text) {
   test(`mutation: ${field} — ${name}`, () => {
     const result = parseSignedText(text);
     assert.equal(result.ok, false, `expected a red for ${field}/${name}, got green`);
-    const needle = `field "${field}"`;
-    assert.ok(
-      result.reds.some((r) => r.includes(needle)),
-      `expected a red naming ${needle}, got:\n${result.reds.join('\n')}`,
-    );
+    // M21 am5 item 1: an Ask-mark red names its line ("Line N: ..."); M21 am8 item 4: every other field's red is its signed sentence
+    const SIGNED = {
+      asks: /^Line \d+: /,
+      capUsd: /^(Line \d+: the cap (must read "cap \$<amount> per run": |must be more than 0, got |is written twice; it is allowed once\.)|The job has no cap: add a line "cap \$<amount> per run" \(the card sets it in its Cap box\)\.$)/,
+      redoCap: /^Line \d+: the redo cap (must read "redo cap <number>": |must be 1 to 3, got |is written twice; it is allowed once\.)/,
+      sends: /^Line \d+: (the destination kind "[^"]+" is not available yet\.|the send names line \d+, which is not one of the numbered lines\.|a second send at line \d+; a line takes one\.|the destination path is empty\.)$/,
+      skills: /^Line \d+: (the skill name "[^"]+" must be lowercase letters, digits, "_" or "-", starting with a letter\.|skills must read "skills <name>\[, <name>\.\.\.\]": |skills are written twice; they are allowed once\.)/,
+      sources: /^Line \d+: (the source kind "[^"]+" is not available yet\.|the role "[^"]+" is used twice\.|one source per line \(not joined by ";" or ","\): |the source path is empty\.|a source must read "source <role> = file:<path>": )/,
+      roundBudgetMs: /^Line \d+: the round time (must read "round budget <number>s", "m" or "h": |is written twice; it is allowed once\.)/,
+      trigger: /^(Line \d+: the trigger (is written twice; it is allowed once\.|[^\n]*: ")|The trigger names the input "[^"]+", which is not one of the job's inputs \([^)]*\)\.$)/,
+    };
+    const signed = SIGNED[field];
+    assert.ok(signed !== undefined, `no signed sentence family for ${field}`);
+    assert.ok(result.reds.some((r) => signed.test(r)), `expected a red in the signed form of ${field}, got:\n${result.reds.join('\n')}`);
   });
 }
 
@@ -321,7 +330,7 @@ describe('send path parsing (M1 review correction a)', () => {
     ]);
     const result = parseSignedText(text);
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => /field "sends" has an empty path/.test(r)));
+    assert.ok(result.reds.some((r) => /^Line \d+: the destination path is empty\.$/.test(r)));
   });
 
   test('an empty send path with trailing spaces is still a red', () => {
@@ -331,7 +340,7 @@ describe('send path parsing (M1 review correction a)', () => {
     ]);
     const result = parseSignedText(text);
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => /field "sends" has an empty path/.test(r)));
+    assert.ok(result.reds.some((r) => /^Line \d+: the destination path is empty\.$/.test(r)));
   });
 });
 
@@ -372,7 +381,7 @@ test('unrecognised arbiter keyword is a red naming the line and the grammar', ()
   const text = buildText([...BASE_ARBITER_ORDER.map((k) => BASE_ARBITER[k]), 'guardrail: tripwire on friday']);
   const result = parseSignedText(text);
   assert.equal(result.ok, false);
-  assert.ok(result.reds.some((r) => /is not in the grammar/.test(r)));
+  assert.ok(result.reds.some((r) => /^Line \d+: ".*" is not a form this version reads\.$/.test(r)));
 });
 
 // ---------------------------------------------------------------------------
@@ -452,8 +461,8 @@ describe('the ask mark (M1 amendment 3)', () => {
         const result = parseSignedText(text);
         assert.equal(result.ok, false, `expected red for "${lineText}"`);
         assert.ok(
-          result.reds.some((r) => r.includes('line 3') && r.includes('field "asks"')),
-          `expected a red naming line 3 and field "asks", got:\n${result.reds.join('\n')}`,
+          result.reds.some((r) => r.startsWith('Line 3: ')),
+          `expected a red naming Line 3, got:\n${result.reds.join('\n')}`,
         );
       });
     }
@@ -487,8 +496,8 @@ describe('the ask mark (M1 amendment 3)', () => {
     const result = parseSignedText(text);
     assert.equal(result.ok, false);
     assert.equal(result.reds.length, 1, `expected exactly one red, got:\n${result.reds.join('\n')}`);
-    assert.ok(result.reds[0].includes('line 5'));
-    assert.ok(result.reds[0].includes('ask:'));
+    assert.ok(result.reds[0].startsWith('Line 5: '));
+    assert.ok(result.reds[0].includes('"Ask:"'));
   });
 
   test('a marked line may carry its own guardrail — both are kept', () => {
@@ -573,7 +582,7 @@ test('an orphan guardrail (no numbered line above it) is a red', () => {
   ].join('\n');
   const result = parseSignedText(text);
   assert.equal(result.ok, false);
-  assert.ok(result.reds.some((r) => /has no numbered line above it/.test(r)));
+  assert.ok(result.reds.some((r) => /^Line \d+: a "guardrail:" line needs a numbered line above it\.$/.test(r)));
 });
 
 test('a duplicate line number is a red', () => {
@@ -586,7 +595,7 @@ test('a duplicate line number is a red', () => {
   ].join('\n');
   const result = parseSignedText(text);
   assert.equal(result.ok, false);
-  assert.ok(result.reds.some((r) => /not increasing/.test(r)));
+  assert.ok(result.reds.some((r) => /^Line \d+: the number \d+ must be higher than the one before \(\d+\)\.$/.test(r)));
 });
 
 test('a decreasing line number is a red', () => {
@@ -599,7 +608,7 @@ test('a decreasing line number is a red', () => {
   ].join('\n');
   const result = parseSignedText(text);
   assert.equal(result.ok, false);
-  assert.ok(result.reds.some((r) => /not increasing/.test(r)));
+  assert.ok(result.reds.some((r) => /^Line \d+: the number \d+ must be higher than the one before \(\d+\)\.$/.test(r)));
 });
 
 test('numbering may start above 1', () => {
@@ -619,7 +628,7 @@ test('a missing "Arbiter guardrails" heading is a red', () => {
   const text = ['1. Do the thing.'].join('\n');
   const result = parseSignedText(text);
   assert.equal(result.ok, false);
-  assert.ok(result.reds.some((r) => /missing "Arbiter guardrails" heading/.test(r)));
+  assert.ok(result.reds.some((r) => r === 'The job has no cap. A job text file needs the heading "Arbiter guardrails" and a line "cap $<amount> per run" (the card sets the cap in its Cap box).'));
 });
 
 test('non-string input is a red, never a throw', () => {
@@ -685,7 +694,7 @@ describe('ReDoS resistance', () => {
     const elapsed = performance.now() - start;
     assert.ok(elapsed < 50, `expected < 50ms, took ${elapsed}ms`);
     assert.equal(result.ok, false);
-    assert.ok(result.reds.some((r) => /is not in the grammar/.test(r)));
+    assert.ok(result.reds.some((r) => /^Line \d+: ".*" is not a form this version reads\.$/.test(r)));
   });
 
   test('no `new RegExp(` anywhere in src/', () => {

@@ -8,9 +8,14 @@
 //
 // This module is the graduation (a REWRITE, never a copy) of the round-3 POC (F321). Pure except `lastPlaceRead`, which reads earlier runs' spines.
 
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import path from 'node:path';
 import { readFileInside, readdirInside } from './inside.js';
 import { readPlaceRows } from './runfile.js';
+// fwd: runNumberOf from src/runid.js, the one run-id reader (M21 item 9)
+import { runNumberOf } from './runid.js';
+import { TAIL } from './refusalwords.js';
 
 /** the two rule kinds on the menu: the version in a heading, and the date on the same heading line */
 export const PLACE_KINDS = Object.freeze(['headingBetween', 'headingDateAfter']);
@@ -49,7 +54,7 @@ const SEMVER_HEADING = /^(#{1,6}) \[?v?(\d+\.\d+\.\d+)(?!\d|\.\d)/;
  * @param {unknown} rule @returns {string|null}
  */
 export function placeRuleProblem(rule) {
-  if (rule === null || typeof rule !== 'object' || Array.isArray(rule)) return 'a place rule is {kind, prefix, end, shape, skip}';
+  if (!isRec(rule)) return 'a place rule is {kind, prefix, end, shape, skip}';
   const r = /** @type {Record<string, any>} */ (rule);
   for (const k of Object.keys(r)) if (!PLACE_FIELDS.includes(k)) return `"${k}" is not a field of a place rule (fields: ${PLACE_FIELDS.join(', ')})`;
   if (!PLACE_KINDS.includes(r.kind)) return `kind is one of ${PLACE_KINDS.join(' | ')}`;
@@ -214,7 +219,6 @@ export function fitPlacePhrase(words, text) {
 // ---- the facts a spec carries -----------------------------------------------------------------------------------------------------------
 
 /** @param {unknown} v @returns {v is Record<string, any>} */
-const isRec = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /**
  * @typedef {{key: string, name: string, source: string, stage: number, part: number, fact: number, place: PlaceRule, phrase: string}} PlaceFact
@@ -316,7 +320,7 @@ export function readPlaceRules(items) {
 }
 
 /** the end of the stop words: what the person can do, and that nothing ran or was spent */
-export const STOP_TAIL = 'Reuse workflow and adjust the rules, or check the input. The run did not start. Nothing spent.';
+export const STOP_TAIL = `Reuse workflow and adjust the rules, or check the input. The run did not start. ${TAIL.spent}`;
 
 /**
  * The words of the $0 stop, plain words from code. Every rule is listed, found or not: "<name>: found <value>" (with "(was <last>)" when the value is
@@ -361,7 +365,7 @@ export function lastPlaceRead({ rows, job, workflowKey, runid }) {
   for (const row of [...rows].reverse()) {
     if (row.runid === runid || row.job !== job || typeof row.spine !== 'string') continue;
     // one read through the gateway: a missing spine is skipped WITHOUT counting (as `existsSync` did); one that exists but cannot be read (or is a symlink: the gateway refuses it) counts and is skipped
-    const spine = readFileInside(path.dirname(row.spine), path.basename(row.spine));
+    const spine = readFileInside(path.dirname(row.spine), path.basename(row.spine), 'named');
     if (!spine.ok && spine.missing) continue;
     if (looked >= LAST_READ_LOOK) break;
     looked += 1;
@@ -383,9 +387,8 @@ export const LAST_READ_LOOK = 25;
  * @param {{flowDir: string, runId: string}} o @returns {Record<string, string>}
  */
 export function lastRunPlaceRead({ flowDir, runId }) {
-  const num = (/** @type {string} */ id) => { const m = /^run-(\d+)$/.exec(id); return m === null ? null : Number(m[1]); };
-  const me = num(runId);
-  const earlier = readdirInside(flowDir, 'runs').map((id) => ({ id, n: num(id) })).filter((r) => r.n !== null && (me === null || /** @type {number} */ (r.n) < me))
+  const me = runNumberOf(runId);
+  const earlier = readdirInside(flowDir, 'runs').map((id) => ({ id, n: runNumberOf(id) })).filter((r) => r.n !== null && (me === null || /** @type {number} */ (r.n) < me))
     .sort((a, b) => /** @type {number} */ (b.n) - /** @type {number} */ (a.n)).slice(0, LAST_READ_LOOK);
   /** @type {Record<string, string>} */
   const out = {};

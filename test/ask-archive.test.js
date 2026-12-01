@@ -250,7 +250,7 @@ test('M4a-1 (c): listArchivedAsks pairs each archived ask with its answer by ask
 // invented entry.
 // ---------------------------------------------------------------------------
 
-test('M4a-1: a run dir with no asks/ directory reads as "draft not kept (before M4a-1)", never an invented entry', () => {
+test('M4a-1: a run dir with no asks/ directory reads as "draft not kept", never an invented entry', () => {
   const runDir = tmpRoot('pre-m4a1');
   mkdirSync(runDir, { recursive: true });
   // A pre-M4a-1 run dir has ask.json but no asks/ subdirectory at all.
@@ -260,5 +260,5 @@ test('M4a-1: a run dir with no asks/ directory reads as "draft not kept (before 
 
   const result = listArchivedAsks(runDir);
   assert.equal(result.archived, false);
-  assert.equal(result.why, 'draft not kept (before M4a-1)');
+  assert.equal(result.why, 'draft not kept'); // M21 am5 item 4: no "(before M4a-1)"
 });

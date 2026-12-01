@@ -7,7 +7,8 @@ import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, statSy
 import { join, resolve, dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { createRubric, checkStep } from 'bareguard';
-import { checkCited, buildCitedSpec, factPartReds, factClaims, sha256Text } from '../../src/citedcheck.js';
+import { checkCited, buildCitedSpec, factPartReds, factClaims } from '../../src/citedcheck.js';
+import { sha256Hex as sha256Text } from '../../src/sha256.js';
 
 const CAND = process.argv.includes('--candidate');
 const ROOTS = [join(homedir(), '.config/fwdloop/flows'), resolve('.claude/scratch/m19-walk-YBSm/flows')];

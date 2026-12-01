@@ -9,7 +9,7 @@ import { parseMapAnswer } from '../src/pagemap.js';
 import { applyPageWords, lookFactOf } from '../src/pagelook.js';
 import { PAGE, raw, JOB } from './fixtures/m10-map/load.mjs';
 import { closeByClass } from '../src/closers.js';
-import { sha256Text } from '../src/citedcheck.js';
+import { sha256Hex } from '../src/sha256.js';
 
 const ADDRESS = 'https://www.google.com/travel/flights?q=Flights+from+AMS+to+LHR&hl=en&curr=USD';
 const prose = (guard = 'under $150; departure time between 05:00 and 23:59; nonstop') => `1. List 3 flights from Amsterdam to London,
@@ -62,7 +62,7 @@ const reds = (d, o) => { const r = check(d, o); return r.ok ? [] : [...r.reds]; 
 
 // ---- the fact line's close, with a pick ----
 const page = 'Release notes\n## [1.2.0] - 2026-10-01\nChanged: the exporter now streams rows.\n';
-const source = { ok: true, text: page, sha256: sha256Text(page) };
+const source = { ok: true, text: page, sha256: sha256Hex(page) };
 const factPart = { source: 'notes', facts: [{ name: 'heading', shape: 'phrase', phrase: '## [1.2.0] - 2026-10-01' }], count: { min: 1, max: 1 } };
 const stepWith = (picked) => ({ close: { class: 'green', cited: factPart, ...(picked ? { picked } : {}) } });
 const words = (n) => Array.from({ length: n }, (_, i) => `w${i}`).join(' ');

@@ -41,8 +41,8 @@ STEPS
        [default]  file   the model said done: true
 
 ASKS (human stops)
-  line 3: "check the list with me" (ttl 1h)
-  line 5: "check the summary with me" (ttl 1h)
+  line 3: "check the list with me" (wait 1h)
+  line 5: "check the summary with me" (wait 1h)
 
 SEND TARGET (nothing leaves before an accepted ask)
   line 6 -> file:@@DIR@@/out

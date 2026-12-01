@@ -19,7 +19,7 @@ import {
   readConfig, updateConfig, configPath, ConfigError,
 } from '../src/config.js';
 import {
-  resolveUsableModel, makeProvider, ceilingCostUsd, readSpendRows, assertUnderGlobalCap, priceRecord, spendRowCost,
+  resolveUsableModel, makeProvider, ceilingCostUsd, readSpendRows, priceRecord, spendRowCost,
 } from '../src/provider.js';
 import { makeLiveModelStep } from '../src/model-step.js';
 import { draft } from '../src/drafter.js';
@@ -71,6 +71,8 @@ const spendPathIn = () => path.join(tmp('spend'), 'spend.jsonl');
 const CTX = { goal: 'draft a thing', primitives: [], reads: {}, gap: null };
 const liveStep = (spendPath) => makeLiveModelStep({ slot: 'DEEPSEEK_API_KEY', model: 'deepseek-flash', spendPath, env: { DEEPSEEK_API_KEY: KEY } });
 const close = (a, b, eps = 1e-12) => assert.ok(Math.abs(a - b) <= eps, `${a} vs ${b}`);
+// M21 am11 item 8: the sum of a spend book, every row at its booked cost (a null-cost row at its ceiling), from the two kept readers
+const spendSum = (file) => readSpendRows(file).reduce((n, r) => n + spendRowCost(r).usd, 0);
 
 // ---------------------------------------------------------------------------
 // config.js
@@ -235,7 +237,7 @@ test('(x) a price set in config is booked from the next call; every earlier row 
       assert.equal(rows1.length, 1);
       close(rows1[0].costUsd, 2 * COST_TABLE_U); // two rounds at the first typed price
       assert.deepEqual(rows1[0].price.source, { in: 'model', cachedIn: 'input', out: 'model' });
-      const total1 = assertUnderGlobalCap(spendPath, 1e9);
+      const total1 = spendSum(spendPath);
       close(total1, rows1[0].costUsd);
 
       updateConfig({ models: { DEEPSEEK_API_KEY: [{ model: 'deepseek-flash', use: true, ...SET_PRICE }] } }, { home }); // the price changes between two calls
@@ -246,7 +248,7 @@ test('(x) a price set in config is booked from the next call; every earlier row 
       assert.deepEqual(rows2[0], rows1[0], 'the earlier row is byte-for-byte what it was');
       close(rows2[1].costUsd, 2 * COST_SET_U);
       assert.deepEqual(rows2[1].price, { ...SET_BOOKED, source: { in: 'model', cachedIn: 'input', out: 'model' } });
-      close(assertUnderGlobalCap(spendPath, 1e9), rows1[0].costUsd + rows2[1].costUsd, 1e-12); // = old row as booked + new row
+      close(spendSum(spendPath), rows1[0].costUsd + rows2[1].costUsd, 1e-12); // = old row as booked + new row
 
       updateConfig({ prices: { DEEPSEEK_API_KEY: { inPerM: 9 } } }, { home }); // a later change touches neither
       assert.deepEqual(readSpendRows(spendPath).slice(0, 2), rows2);
@@ -325,16 +327,16 @@ test('every new spend row carries provider and price (model step and draft row);
   assert.deepEqual(Object.keys(rows[1].price).sort(), ['cachedInPerM', 'inPerM', 'outPerM', 'source']);
   assert.equal(summarizeSpendRows(rows).empty, false);
   assert.equal(summarizeSpendRows([old]).rounds, 1);
-  close(assertUnderGlobalCap(spendPath, 1e9), 0.0001 + rows[1].costUsd);
+  close(spendSum(spendPath), 0.0001 + rows[1].costUsd);
   // M4d am5 item 6: a null-cost OLD row (no recorded price) can no longer be repriced from a code table: it counts its floor and reads
   // incomplete ("at least"), never as a clean total; a null-cost NEW row is held at its OWN booked price's ceiling
   const nullOld = spendPathIn();
   appendFileSync(nullOld, `${JSON.stringify({ model: 'deepseek-flash', costUsd: null, spendComplete: false, calls: 1, rounds: 0 })}\n`);
-  close(assertUnderGlobalCap(nullOld, 1e9), 0);
+  close(spendSum(nullOld), 0);
   assert.equal(spendRowCost(JSON.parse(readFileSync(nullOld, 'utf8'))).complete, false);
   const nullNew = spendPathIn();
   appendFileSync(nullNew, `${JSON.stringify({ model: 'deepseek-flash', costUsd: null, spendComplete: false, calls: 1, rounds: 0, price: { inPerM: 1, cachedInPerM: 0.1, outPerM: 4 } })}\n`);
-  close(assertUnderGlobalCap(nullNew, 1e9), 32 * 0.001 + 16 * 0.004);
+  close(spendSum(nullNew), 32 * 0.001 + 16 * 0.004);
   // the draft row (authoring.js): provider + price
   const out = tmp('draft');
   const flowsRoot = tmp('flows');

@@ -16,6 +16,8 @@
 // This file owns no arbiter state: it starts/stops the panel process and reads the run list at $0. Every OS touch (spawn, kill, open,
 // port bind, clock, stdin) comes through `deps` so tests inject all of them and never see a real panel.
 
+// fwd: plural from src/plural.js (M21 item 13)
+import { plural } from './plural.js';
 import {
   existsSync, statSync, mkdirSync, chmodSync,
 } from 'node:fs';
@@ -242,7 +244,6 @@ async function headerOnce(io, d, shown) {
 const fail = (io, d, text) => io.err((d.paintErr ?? d.paint ?? PLAIN).red(text));
 
 /** @param {number} n @param {string} one @param {string} many */
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /** @param {LauncherDeps} d */
 const sleepOf = (d) => d.sleep ?? ((/** @type {number} */ ms) => new Promise((r) => { setTimeout(r, ms); }));

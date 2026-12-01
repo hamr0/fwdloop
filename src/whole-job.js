@@ -7,6 +7,7 @@ import { renderReportBody } from './report.js';
 import { readRunSheets } from './sheetrun.js';
 import { readSheetChecks } from './sheet-record.js';
 import { lineRules } from './pagebits.js';
+import { wholeJobResultText, reportSheetUnreadableText, ACCEPTED_NOT_WHOLE } from './refusalwords.js';
 
 /**
  * The Ask the action reads: the Ask right before the one signed send (M13 am11: the action ships the step before it). -1 = none.
@@ -74,7 +75,7 @@ export function reportContextOf({ runDir, steps, jobLines, checkList }) {
   let tables = {};
   if (checks.length > 0) {
     const sheet = readRunSheets(runDir, checks);
-    if (!sheet.ok) return { ok: false, red: `ask: the report cannot read the saved sheet — ${sheet.red}` };
+    if (!sheet.ok) return { ok: false, red: reportSheetUnreadableText(sheet.red) };
     tables = sheet.tables;
   }
   const record = checks.length > 0 ? readSheetChecks(runDir) : null;
@@ -90,10 +91,10 @@ export function reportContextOf({ runDir, steps, jobLines, checkList }) {
 /**
  * @param {{ steps: { fromLine: number, goal: string, emits?: string, close?: any }[], askLines: Map<number, any>, lastAskIndex: number,
  *   readResult: (id: string) => ({ ok: true, value: any } | { ok: false, missing: true } | { ok: false, missing: false, red: string }),
- *   context: ReturnType<typeof reportContextOf>, redPrefix?: string }} p `redPrefix` is `ask: ` (an Ask job's words, unchanged); M15 am4 gives a job with no Ask `send: `
+ *   context: ReturnType<typeof reportContextOf> }} p
  * @returns {{ ok: true, value: { text: string } } | { ok: false, red: string }}
  */
-export function wholeJobText({ steps, askLines, lastAskIndex, readResult, context, redPrefix = 'ask: ' }) {
+export function wholeJobText({ steps, askLines, lastAskIndex, readResult, context }) {
   if (!context.ok) return { ok: false, red: context.red };
   /** @type {Parameters<typeof renderReportBody>[0]} */
   const lines = [];
@@ -107,9 +108,7 @@ export function wholeJobText({ steps, askLines, lastAskIndex, readResult, contex
     if (!r.ok) {
       return {
         ok: false,
-        red: r.missing
-          ? `${redPrefix}the saved output "${s.emits}" of step "${s.goal}" is missing — refusing to show the whole job`
-          : `${redPrefix}the saved output "${s.emits}" of step "${s.goal}" — ${r.red}`,
+        red: wholeJobResultText(String(s.emits), s.goal, r.missing ? null : r.red),
       };
     }
     const jl = context.jobLines.find((/** @type {any} */ l) => l && l.n === s.fromLine);
@@ -135,14 +134,14 @@ export function sendBodyOf({ content, wholeIdx, steps, sendIndex, askLines, cont
   if (wholeIdx >= 0) {
     return typeof content?.text === 'string' && Object.keys(content).length === 1
       ? { ok: true, body: content.text }
-      : { ok: false, red: 'send: the accepted answer is not the whole-job text — refusing to write a report from it' };
+      : { ok: false, red: ACCEPTED_NOT_WHOLE };
   }
   if (!context.ok) return { ok: false, red: context.red };
   const before = steps[sendIndex - 1];
   if (askLines.size === 0) {
     if (!readResult) return { ok: false, red: 'send: no reader for the run\'s saved outputs was given — refusing to write a report' };
     const whole = wholeJobText({
-      steps, askLines, lastAskIndex: sendIndex, context, redPrefix: 'send: ',
+      steps, askLines, lastAskIndex: sendIndex, context,
       readResult: (id) => (before && id === before.emits ? { ok: true, value: content } : readResult(id)),
     });
     return whole.ok ? { ok: true, body: whole.value.text } : whole;

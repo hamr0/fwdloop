@@ -118,7 +118,7 @@ test('Must fail: an unreadable list reads as "0 new"; it is an `unreadable` row 
   await f.step();
   const u = f.rows('unreadable');
   assert.equal(u.length, 1);
-  assert.equal(u[0].why, 'GitHub token unavailable — is pass locked?');
+  assert.equal(u[0].why, 'GitHub token unavailable — the server asked for a login (is pass locked?)');
   assert.deepEqual(f.rows('baseline'), [], 'no starting point from an unreadable list');
   await f.step(15 * MIN);
   assert.equal(f.rows('unreadable').length, 2);
@@ -200,7 +200,7 @@ test('M13 item 9.3, Must fail: a look whose result cannot be saved (the ledger c
     await assert.doesNotReject(f.s.settled(), 'the look settles; a failed save is not an unhandled rejection');
   } finally { chmodSync(f.dir, 0o700); }
   assert.equal(f.refused.length, 1);
-  assert.match(f.refused[0], /ticket look.*could not be saved/);
+  assert.match(f.refused[0], /^The ticket look could not save its result: .+\.$/);
   f.s.tick();                       // the 15-minute rule still holds: no second look at once, no throw
   await f.s.settled();
   assert.equal(f.refused.length, 1);

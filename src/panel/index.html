@@ -477,13 +477,6 @@
   .audit-group.audit-fold h4.audit-status-header::before{content:"\25B6  ";color:var(--text-faint);}
   .audit-group.audit-fold h4.audit-status-header[aria-expanded="true"]::before{content:"\25BC  ";}
   .audit-group.audit-fold h4.audit-status-header::after{content:none;}
-  /* M8 item 6: bareloop's learnings box, copied (borrowed-from: bareloop src/panel/index.html@v0.47.1 417e80c, the learnings arrow only): a framed row, the header a full-width button with the arrow, chip and words inline; the arrow is the same ▶ / ▼ the other Audit folds draw (h4.audit-status-header::before), faint, a smaller gap on a phone */
-  .audit-part{border:1px solid var(--border);margin-bottom:6px;background:var(--panel2);}
-  .audit-part-toggle{width:100%;text-align:left;display:block;white-space:normal;min-height:44px;padding:8px 10px;}
-  .audit-part-toggle::before,.audit-part-toggle::after{content:"";}
-  .audit-part-toggle.audit-learn-fold::before{content:"\25B6  ";color:var(--text-faint);}
-  .audit-part-toggle.audit-learn-fold[aria-expanded="true"]::before{content:"\25BC  ";}
-  .audit-part-body{padding:8px 10px 10px;border-top:1px dotted var(--border-strong);}
   @media (max-width: 640px){
     /* (l) a phone: the name is the only thing that shrinks — drop the dots and the word "try", tighten the gaps */
     .audit-group.audit-fold{padding-left:8px;padding-right:8px;}
@@ -491,8 +484,6 @@
     .audit-group.audit-fold h4.audit-status-header > .badge{padding-left:0;padding-right:0;font-size:10px;}
     .audit-group.audit-fold h4.audit-status-header::before{content:"\25B6";}
     .audit-group.audit-fold h4.audit-status-header[aria-expanded="true"]::before{content:"\25BC";}
-    .audit-part-toggle.audit-learn-fold::before{content:"\25B6 ";}
-    .audit-part-toggle.audit-learn-fold[aria-expanded="true"]::before{content:"\25BC ";}
     .audit-fold-sep{display:none;}
     .audit-fold-try{margin-left:.4em;}   /* the cost and the try count never touch: "$0.0010" + "1" must not read $0.00101 */
     /* the tail wraps inside the header (never spills or is cut): it may break at its spaces and shrink */
@@ -578,7 +569,7 @@
   /* hamr's 2026-09-27 review: the group header's own state word (g.state,
      rendered as a <span class="badge STATE">) and its per-try marks
      (<span class="mark STATE">) reuse the SAME color vocabulary the runs
-     list already uses (glyphClass/.badge) — one color vocabulary, not a
+     list already uses (the server's tone/.badge) — one color vocabulary, not a
      second one invented for the Audit tab. `.badge` already draws the
      "[" "]" brackets and the color; `.mark` is the bare-text equivalent for
      a try mark, which never carries brackets. */
@@ -954,10 +945,10 @@
     .audit-group table.grid td{display:table-cell;white-space:normal;border-right:1px dotted var(--border);}
     .audit-group table.grid td.c{white-space:nowrap;padding:2px;}
     /* M8 item 6: a hint's table fits the box and wraps (as bareloop's does at 320), it does not scroll sideways */
-    .audit-part table.learn-hint{display:table;width:100%;min-width:0;max-width:100%;}
-    .audit-part table.learn-hint tbody{display:table-row-group;}
-    .audit-part table.learn-hint tr{display:table-row;padding:0;}
-    .audit-part table.learn-hint td{display:table-cell;padding:4px 6px;white-space:normal;overflow-wrap:anywhere;}
+    .audit-group table.learn-hint{display:table;width:100%;min-width:0;max-width:100%;}
+    .audit-group table.learn-hint tbody{display:table-row-group;}
+    .audit-group table.learn-hint tr{display:table-row;padding:0;}
+    .audit-group table.learn-hint td{display:table-cell;padding:4px 6px;white-space:normal;overflow-wrap:anywhere;}
   }
 
   /* M4d piece 4: the Settings view (a sibling of #main-view, opened from the header). Layout borrowed from bareloop:
@@ -1770,7 +1761,7 @@
   // formatter) because this is browser script, which cannot import a
   // node:fs-using ESM module. ----
   function money(n, spendComplete){
-    if(typeof n !== "number") return "unknown";
+    if(typeof n !== "number") return "cost unknown";
     var text = "$" + n.toFixed(4);
     return spendComplete === false ? "at least " + text : text;
   }
@@ -1782,21 +1773,21 @@
   // recorded" in that middle slot instead of a number; a row with no model
   // call at all (an ask/hitl row) drops the tokens slot entirely — never a
   // fake "0 tokens".
-  // a Sign & run row's ask waits read through plainWait (same as the Job tab); every other row's gap is as recorded
+  // a Sign & run row's ask waits read the server's waitText (same as the Job tab); every other row's gap is as recorded
   function auditGapText(r){
     if(!Array.isArray(r.gapWaits) || !r.gapWaits.length) return r.gap || "";
-    var waits = r.gapWaits.map(function(w){ return "line " + w.line + ": " + (typeof w.waitMs === "number" ? plainWait(w.waitMs) : w.wait); }).join(", ");
+    var waits = r.gapWaits.map(function(w){ return "line " + w.line + ": " + w.waitText; }).join(", ");
     return (r.gapHead || []).concat(["ask waits " + waits]).join(" · ");
   }
   function auditCostCellText(r){
     if(r.setup && typeof r.usd !== "number" && (r.verdict === "hitl" || r.tryRow === true)) return "—";   // a try row (its plan row has the cost) or a setup row you wrote (card, note, sign) has no cost of its own
-    if(r.setup) return money(r.usd, r.spendComplete) + (typeof r.wallMs === "number" ? " \u00b7 " + duration(r.wallMs) : "");   // a draft/change row: its own booked cost ("unknown" when nobody booked it) and time (left out when not recorded)
+    if(r.setup) return money(r.usd, r.spendComplete) + (typeof r.durationText === "string" ? " \u00b7 " + r.durationText : "");   // a draft/change row: its own booked cost ("unknown" when nobody booked it) and time (left out when not recorded)
     var bits = [money(r.usd, r.spendComplete)];
     var td = r.tokensDisplay;
     if(td && td.kind === "total") bits.push(td.total + " tokens");
     else if(td && td.kind === "not-recorded") bits.push("tokens not recorded");
     // td.kind === "no-model": no tokens slot at all.
-    bits.push(duration(r.wallMs));
+    bits.push(r.durationText);
     return bits.join(" · ");
   }
   // fix (2026-09-28, borrowed-from: bareloop src/panel/index.html@2711b1b):
@@ -1833,14 +1824,6 @@
     if(rem === 60){ m += 1; rem = 0; }
     return m + "m" + String(rem).padStart(2, "0") + "s";
   }
-  // A signed wait in words: "30 min", "2 h"; anything not a whole minute falls back to `duration`.
-  function waitText(ms){
-    if(typeof ms !== "number" || !(ms > 0)) return "unknown";
-    var m = ms / 60000;
-    if(m >= 60 && m % 60 === 0) return (m / 60) + " h";
-    if(m >= 1 && Number.isInteger(m)) return m + " min";
-    return duration(ms);
-  }
   // M4e amendment 7 item 7 (hamr's ruling 2026-10-06): the second line of a Signed flow row — bareloop's reuse-estimate shape
   // (borrowed-from: bareloop src/panel/server.js@1927350 `reuseLine`) with fwdloop's own first part. What is unknown is said, never
   // rendered as $0 or 0 time; the money and the time go through the page's one money() and duration().
@@ -1849,7 +1832,7 @@
     var s = (f && f.stats) || {};
     var head = countWord(s.steps || 0, "step") + " · " + countWord(s.asks || 0, "ask") + " · " + (s.green || 0) + " green · " + (s.notGreen || 0) + " not green";
     var cost = typeof s.avgSpendUsd === "number" ? money(s.avgSpendUsd) : null;
-    var time = typeof s.avgWallMs === "number" ? duration(s.avgWallMs) : null;
+    var time = typeof s.durationText === "string" ? s.durationText : null;
     if(cost !== null && time !== null) return head + " · about " + cost + " and " + time + " a run";
     if(cost !== null) return head + " · about " + cost + " a run, time not recorded";
     if(time !== null) return head + " · about " + time + " a run, cost not recorded";
@@ -1884,7 +1867,7 @@
   // amendment 6 reads "no draft record" and no cost.
   // The Draft's three figures, ONE function for the card's line 2, the Audit header and its aria: `<time> · $<cost> · <n> model calls`.
   function draftFigures(d){
-    return [typeof d.timeMs === "number" ? duration(d.timeMs) : "time unknown", d.cost || "cost unknown", draftCallsWord(d)];
+    return [typeof d.durationText === "string" ? d.durationText : "time unknown", d.cost || "cost unknown", draftCallsWord(d)];
   }
   // M4e amendment 11: the human-checks words, ONE function for the drafting card's line 2 and the Audit Draft header (`1 human check`, `2 human checks`).
   function draftHumanWord(d){
@@ -1897,19 +1880,25 @@
     var p = auditGroupHeaderParts({draft: true, summary: d});
     return [p.status, p.name].concat(p.draftFigs || [p.why]).filter(function(x){ return x; }).join(" \u00b7 ") + (p.passed ? " \u2713" : "");
   }
-  // M4e amendment 9: the drafting card, step 0 of the Run tab, from ONE function: `title` (`0 · drafting`, bold h4), `status` (the step card's `stateWord`: `[✓] passed`
+  // M4e amendment 9: the drafting card, step 0 of the Run tab, from ONE function: `title` (`0 · drafting`, bold h4), `status` (the server's sign and word, `signText`: `[✓] passed`
   // with a sign row, plain `not signed` without; none for a flow with no draft record), then `lines`: `<time> · $<cost> · <n> model calls · <h> human checks · ✓`
   // (a figure not recorded reads unknown, never 0; the mark only on passed) and what happened (`d.happened`, joined by ` · `). Same `draftTotals` as the Audit header.
   function draftCardLines(d){
-    if(!d || !d.present) return {title: "0 \u00b7 drafting", status: null, passed: false, lines: [(d && d.why) || "no draft record"]};
-    var passed = d.ended === "done";
+    if(!d || !d.present) return {title: "0 \u00b7 drafting", status: null, passed: false, lines: [draftWhyOf(d)]};
+    var passed = d.sign !== null;
     var figs = draftFigures(d).concat([draftHumanWord(d)]);
     if(passed) figs.push("\u2713");
-    return {title: "0 \u00b7 drafting", status: passed ? stateWord("done") : "not signed", passed: passed, lines: [figs.join(" \u00b7 "), (d.happened || []).join(" \u00b7 ")]};
+    return {title: "0 \u00b7 drafting", status: signText(d), tone: d.tone, signed: passed, passed: passed, lines: [figs.join(" \u00b7 "), (d.happened || []).join(" \u00b7 ")]};
   }
+  // M21 am9: the sign and the word the server handed, drawn as `[✓] passed`, or the word alone when there is no sign
+  function signText(x){ return x.sign ? x.sign + " " + x.word : x.word; }
+  // the words of a flow with no draft record: the server's, the one writer
+  function draftWhyOf(d){ return (d && d.why) || "no draft record"; }
   // The Map's first box: the Draft, then step 1. A box with no audit attempts of its own; its state word says "no draft record" when there is none.
   function draftBox(d){
-    return {draft: true, emits: "drafting", goal: "", closeClass: null, primitives: [], attempts: [], tryCount: 0, tryMarks: [], state: d && d.present ? "done" : "pending", noRecord: !(d && d.present), n: 0};
+    var has = !!(d && d.present);
+    // the box reads the card's rule (`d.sign`, `d.word`, `d.tone`, handed by the server); `state` is only the chip's class name (`ended`: `done`, or `not signed`)
+    return {draft: true, emits: "drafting", goal: "", closeClass: null, primitives: [], attempts: [], tryCount: 0, tryMarks: [], tryTones: [], state: has ? d.ended : "pending", sign: has ? d.sign : null, word: has ? d.word : draftWhyOf(d), tone: has ? d.tone : "grey", noRecord: !has, n: 0};
   }
   // A readable local date/time instead of a raw ISO timestamp (fix #5) — an
   // unparseable value still shows the raw string (never blank/nothing), so
@@ -1926,17 +1915,8 @@
   // parked on a human) reads "waiting on you", matching the SAME words the
   // run-row `[·]` glyph already uses (src/panel/data.js's computeGlyph) —
   // never the bracket glyph `[▶]`, which the scope reserves for "running".
-  // M4c-fix amendment 2 (g): a step's own sign + word come from the SAME one table the run rows use (the server's
-  // SIGN_WORDS, sent on the run detail as `signWords`); the page keeps no table of its own. Not started: no sign.
-  var signWords = {};
-  var STEP_SIGN = { done: "[\u2713]", stopped: "[\u2717]", waiting: "[\u00b7]", "user-stopped": "[\u25a0]", capped: "[\u25a0]" };
-  function stateWord(state, text){
-    if(state === "pending") return "not started";
-    if(state === "noted") return text || state;   // M20 am9a: no sign; the server's word for the last row (the owner's)
-    var g = STEP_SIGN[state];
-    if(state === "capped") return g + " " + state;   // the state value IS the server's word for a cap-halt step (the table's)
-    return g && signWords[g] ? g + " " + signWords[g] : state;
-  }
+  // M21 am9 item 1: a step's sign, word and tone come from the server (`sign`, `word`, `tone` on every step group, map box and card, src/panel/data.js `stepSignWord`);
+  // the page keeps no table of its own. Not started: no sign, the word `not started`.
   // fwdloop's close-class vocabulary (M4a scope item 4): `green` -> "cited"
   // (a mechanical, exact-match close), `softgreen` -> "shape" (a shape/
   // section check), `hitl` -> "human check" (no mechanical verdict — the
@@ -1969,7 +1949,7 @@
   // per-step attribution invented here. Tool-call counts are never shown —
   // no fwdloop book holds them (hamr's own instruction: omit, don't fake 0).
   function spendSummaryText(spendSummary){
-    if(!spendSummary || spendSummary.empty) return (spendSummary && spendSummary.why) || "no spend.jsonl rows yet";
+    if(!spendSummary || spendSummary.empty) return spendSummary ? spendSummary.why : "";
     var bits = [spendSummary.rounds + " round" + (spendSummary.rounds === 1 ? "" : "s")];
     bits.push("tokens in " + (typeof spendSummary.tokensIn === "number" ? spendSummary.tokensIn : "unknown"));
     bits.push("tokens out " + (typeof spendSummary.tokensOut === "number" ? spendSummary.tokensOut : "unknown"));
@@ -1989,24 +1969,7 @@
     if(!word) return escapeXml(fallback || "unknown");
     return '<b class="sign-word">' + escapeXml(word) + '</b>' + (line ? (sep || " &mdash; ") + escapeXml(line) : "");
   }
-  function dotClass(g, pulse){ return "dot " + glyphClass(g) + (pulse ? " pulse" : ""); }
-  function glyphClass(g){
-    if(g === "[✓]") return "green";
-    if(g === "[✗]") return "red";
-    if(g === "[▶]") return "amber";
-    if(g === "[?]") return "magenta";
-    // hamr's 2026-09-27 browser-walk bug #3: an expired, unresumed ask is
-    // its own state — never grey ("waiting"/"answered", still actionable)
-    // and never red/magenta (the run itself didn't fail, and the books DO
-    // know what happened) — amber, same "needs attention" color family as
-    // "running", but a different glyph, so it gets its own dot class
-    // (never "amber", which draws the reserved running arrow [▶]).
-    if(g === "[!]") return "expired";
-    if(g === "[II]") return "stuck";
-    if(g === "[■]") return "stopped";
-    if(g === "[–]") return "skipped";
-    return "grey"; // "[·]" — waiting on a human, or answered-not-resumed
-  }
+  function dotClass(tone, pulse){ return "dot " + tone + (pulse ? " pulse" : ""); }
 
   // ---- step map renderer (box-drawing geometry kept from the borrowed
   // page's step-map builder; the DATA it draws is fwdloop's own: one box per
@@ -2045,7 +2008,7 @@
         // deriveAuditGroups, off the SAME enriched rows) — never re-derived
         // here. `null`/`[]` for a step with no group at all (never
         // attempted yet), matching data.js's own honesty rules exactly.
-        timeMs: s.timeMs, cost: s.cost, costWhy: s.costWhy, tokensTotal: s.tokensTotal, tryMarks: s.tryMarks || [],
+        timeMs: s.timeMs, durationText: s.durationText, cost: s.cost, costWhy: s.costWhy, tokensTotal: s.tokensTotal, tryMarks: s.tryMarks || [], tryTones: s.tryTones || [],
         // Amendment M4a-3: the step's own tool tally + the signed grant it
         // ran under — `toolsTotal`/`toolsWhy` off the SAME server-computed
         // group `tokensTotal` already reads (src/panel/data.js's
@@ -2055,19 +2018,20 @@
         stoppedReason: s.stoppedReason || null,
         who: s.who || null, newLine: typeof s.newLine === "string" ? s.newLine : "\u2014", lastAnswerAt: s.lastAnswerAt || null,
         stateText: s.groupText || null, state: s.groupState || "pending",   // the server's one decider (deriveStepGroupState); no group = no row yet = not started
+        sign: s.sign, word: s.word, tone: s.tone,
       };
     });
   }
   // borrowed-from: bareloop src/panel/index.html@9edb3e1 (on d25e52a). The map is plain HTML + CSS (.map-chips / .map-item /
   // .map-chip): the browser wraps it, so no width arithmetic and no sideways scroll. Each box keeps its two lines — the name
-  // (stepTitleText) then the status word (stateWord); a retried box (am35) is dashed and its status line starts with "↻N".
+  // (stepTitleText) then the status word (signText); a retried box (am35) is dashed and its status line starts with "↻N".
   function buildStepMapHTML(steps){
     var last = steps.length - 1;
     var body = steps.map(function(s, idx){
       var tries = boxRetryTry(s);
       var cls = "map-chip s-" + String(s.state).replace(/[^a-z-]/g, "") + (tries ? " retry" : "");
       var name = escapeXml(stepTitleText(idx, s));
-      var state = escapeXml(s.noRecord ? "no draft record" : stateWord(s.state, s.stateText));
+      var state = escapeXml(signText(s));
       // hamr review #4: each box is a clickable button tagged with the step's own `emits` id — the click listener that
       // jumps to the Audit tab's matching group is wired AFTER insertion (wireMapClicks), never inline here.
       var chip = '<button type="button" class="' + cls + ' map-step" data-emits="' + escapeXml(s.emits) + '"' + (tries ? ' data-retry="' + tries + '"' : '') +
@@ -2175,11 +2139,11 @@
   // The words for a run card's spend and time — every card of the runs list says the same
   // thing, from the same server fields.
   function runSpendText(r){
-    return r.spend || r.spendWhy || "unknown";
+    return r.spend || r.spendWhy || "cost unknown";
   }
   // M4e amendment 7 item 5: a run's wall time in plain units ("6m23s"), the ONE formatter (`duration`); unrecorded = no part, never a made-up one.
   function runWallText(r){
-    return typeof r.wallMs === "number" ? duration(r.wallMs) : null;
+    return typeof r.durationText === "string" ? r.durationText : null;
   }
   // The ONE date of every card in the runs list: local `MM/DD HH:MM` (the mockup's "10/13 19:12"). An unparseable stamp is shown raw, never blank.
   function rlShortDate(iso){
@@ -2287,10 +2251,10 @@
   }
   // line 1 and 2 of a Running now / Needs you card; both jump to the run (rlJump). The tag is a label (a span), never a button.
   function rlJumpCardHtml(r, need){
-    var cost = r.spend || "unknown";
+    var cost = r.spend || "cost unknown";
     var faint = r.startedAt ? '<span data-rl-since="' + escapeXml(r.startedAt) + '"></span>' : 'time unknown';
     return '<button class="rl-card ' + (need ? 'rl-need' : 'rl-live') + '" type="button" data-rl-jump="' + escapeXml(r.flow + "|" + r.runId) + '"' + (need ? ' data-rl-need="1"' : '') + ' data-testid="rl-' + (need ? 'need' : 'live') + '-' + escapeXml(r.flow) + '-' + escapeXml(r.runId) + '">' +
-      '<span class="rl-l1"><span class="' + dotClass(r.glyph, r.pulse) + '"></span><span class="rl-nm" title="' + escapeXml(r.flow) + '">' + escapeXml(r.flow) + '</span> <span class="rl-rest">&middot;</span> <span class="rl-rn">' + escapeXml(r.runId) + '</span>' +   // M11 am12: job, a middle dot, run-N (Running now and Needs you only)
+      '<span class="rl-l1"><span class="' + dotClass(r.tone, r.pulse) + '"></span><span class="rl-nm" title="' + escapeXml(r.flow) + '">' + escapeXml(r.flow) + '</span> <span class="rl-rest">&middot;</span> <span class="rl-rn">' + escapeXml(r.runId) + '</span>' +   // M11 am12: job, a middle dot, run-N (Running now and Needs you only)
       (need ? '<span class="rl-pill rl-pill-need">' + escapeXml(r.needs) + '</span>' : ' <span class="rl-rest">&middot; ' + faint + ' &middot; ' + escapeXml(cost) + '</span>') + '</span>' +
       '<span class="rl-l2">' + escapeXml(r.label || "unknown") + (need ? ' &middot; ' + escapeXml(runAtText(r)) : '') + '</span></button>';
   }
@@ -2327,11 +2291,10 @@
   }
   // a run card inside a job: `[sign] run-N  date · model` / `word — why · $cost · wall`
   function rlRunCardHtml(r, selected, hit){
-    var why = (r.word === "passed" && r.glyph === "[✓]" && !r.line) ? "goal met" : r.line;
     var bits = [runSpendText(r), runWallText(r)].filter(function(b){ return b !== null && b !== undefined; });
     return '<button class="rl-card' + (selected ? ' rl-sel' : (hit ? ' rl-hit' : '')) + (r.live ? ' rl-live' : '') + '" type="button" data-rl-run="' + escapeXml(r.flow + "|" + r.runId) + '" data-testid="rl-run-' + escapeXml(r.flow) + '-' + escapeXml(r.runId) + '" aria-pressed="' + (selected ? 'true' : 'false') + '" title="' + escapeXml(r.flow + " (" + r.runId + ")") + '">' +
-      '<span class="rl-l1"><span class="' + dotClass(r.glyph, r.pulse) + '"></span><span class="rl-rn">' + escapeXml(r.runId) + '</span> <span class="rl-rest">&middot; ' + escapeXml([runAtText(r), r.model].filter(function(b){ return b; }).join(" · ")) + '</span></span>' +
-      '<span class="rl-l2">' + signHtml(r.word, why, r.label) + ' &middot; ' + escapeXml(bits.join(" · ")) + '</span></button>';
+      '<span class="rl-l1"><span class="' + dotClass(r.tone, r.pulse) + '"></span><span class="rl-rn">' + escapeXml(r.runId) + '</span> <span class="rl-rest">&middot; ' + escapeXml([runAtText(r), r.model].filter(function(b){ return b; }).join(" · ")) + '</span></span>' +
+      '<span class="rl-l2">' + signHtml(r.word, r.line, r.label) + ' &middot; ' + escapeXml(bits.join(" · ")) + '</span></button>';
   }
   // a job card: `[sign] job  k runs` / `word · why` of its newest run, highlighted when the selected run is one of its runs; not clickable. Inside: the newest run's card, then the older-runs fold.
   function rlJobCardHtml(c){
@@ -2340,11 +2303,10 @@
     if(c.empty){
       return top + '<span class="rl-l1"><span class="dot grey"></span><span class="rl-nm" title="' + escapeXml(c.flow) + '">' + escapeXml(c.flow) + '</span></span><span class="rl-l2">' + escapeXml(h.why || "no runs yet") + '</span></div>';
     }
-    var why = (h.word === "passed" && h.glyph === "[✓]" && !h.line) ? "goal met" : h.line;
     var isSel = function(r){ return c.sel.flow === c.flow && r.runId === c.sel.runId; };
     var hits = c.older.hits;
-    var out = top + '<span class="rl-l1"><span class="' + dotClass(h.glyph, h.pulse) + '"></span><span class="rl-nm" title="' + escapeXml(c.flow) + '">' + escapeXml(c.flow) + '</span> <span class="rl-cnt">&middot; ' + c.count + ' run' + (c.count === 1 ? '' : 's') + '</span></span>' +
-      '<span class="rl-l2">' + signHtml(h.word, why, h.label, " &middot; ") + '</span>' +
+    var out = top + '<span class="rl-l1"><span class="' + dotClass(h.tone, h.pulse) + '"></span><span class="rl-nm" title="' + escapeXml(c.flow) + '">' + escapeXml(c.flow) + '</span> <span class="rl-cnt">&middot; ' + c.count + ' run' + (c.count === 1 ? '' : 's') + '</span></span>' +
+      '<span class="rl-l2">' + signHtml(h.word, h.line, h.label, " &middot; ") + '</span>' +
       '<div class="rl-runs">' + rlRunCardHtml(h, isSel(h), hits.indexOf(h) !== -1);
     if(c.older.total > 0){
       out += '<button class="rl-fold" type="button" data-rl-fold="' + escapeXml(c.flow) + '" data-testid="rl-fold-' + escapeXml(c.flow) + '" aria-expanded="' + (c.older.open ? 'true' : 'false') + '">' + (c.older.open ? '▾' : '▸') + ' older runs (' + c.older.total + ')</button>';
@@ -2903,7 +2865,7 @@
     var h = '<tr data-testid="grid-row" data-run="' + escapeXml(r.runId) + '"><td class="r"><div class="tg-rowname">' + (skip ? "" :
       '<button class="q-fold tg-arrow" type="button" data-testid="grid-open" data-run="' + escapeXml(r.runId) + '" aria-label="show the steps of ' + escapeXml(r.name) + '" aria-expanded="' + open + '"></button>') + nameBtn +
       (r.unsure ? '<span class="badge grey tg-unsure" data-testid="grid-unsure">unsure</span>' : "") + '</div></td>' +
-      tgCell(r.ex) + tgCellOJ(r.oj) + tgCellV(r.cost.mark, r.cost.value) + tgCellV(r.time.mark, duration(r.time.value)) + '</tr>';
+      tgCell(r.ex) + tgCellOJ(r.oj) + tgCellV(r.cost.mark, r.cost.value) + tgCellV(r.time.mark, r.time.durationText) + '</tr>';
     if(skip){
       h += '<tr class="step-sub"><td colspan="5"><div class="tg-skipwhy"><span class="badge grey">skipped</span><span data-testid="ticket-reason">' + escapeXml((r.reason ? r.reason + " · " : "") + r.cost.value) + '</span>' +
         (r.anyway && !(gridUi.anyway && gridUi.anyway.number === r.number) ? '<button class="btn small" type="button" data-testid="ticket-anyway-open" data-number="' + r.number + '">Run it anyway</button>' : "") + '</div>';
@@ -2920,7 +2882,7 @@
   }
   function tgStatsHTML(st){
     var c = st.counts;
-    return '<p class="tg-stats" data-testid="grid-stats"><b>' + c.wait + '</b> needs you · <b>' + c.stop + '</b> stopped · <b>' + c.done + '</b> passed · <b>' + c.skip + '</b> skipped · spent <b>' + escapeXml(st.spent === null ? "unknown" : st.spent) + '</b></p>';
+    return '<p class="tg-stats" data-testid="grid-stats"><b>' + c.wait + '</b> needs you · <b>' + c.stop + '</b> stopped · <b>' + c.done + '</b> passed · <b>' + c.skip + '</b> skipped · spent <b>' + escapeXml(st.spent === null ? "cost unknown" : st.spent) + '</b></p>';
   }
   function tgTableHTML(g){
     var h = '<div class="grid-wrap"><table class="grid tg" data-testid="grid-table"><thead><tr><th class="r">run</th><th class="t">every step<span class="hint">exists, done</span></th><th class="t">output judged</th><th class="t">cost</th><th class="t">time</th></tr></thead><tbody>';
@@ -3015,7 +2977,7 @@
     var rerunOpen = !!body.querySelector("#result-rerun-box:not([hidden])");
     var counters = document.getElementById("run-counters").textContent.split(" \u00b7 ");
     h += '<div class="job-card" data-testid="result-head"><h4>Result</h4>' +
-      resultField("Status", '<div class="ro-value">' + stateDotHTML(glyphClass(detail.glyph), detail.word || "", "result-status") +
+      resultField("Status", '<div class="ro-value">' + stateDotHTML(detail.tone, detail.word || "", "result-status") +
         ' \u00b7 ' + escapeXml(detail.checkType) + ' \u00b7 ' + escapeXml(detail.flow + " (" + detail.runId + ")") + '</div>') +
       '<div class="field-row">' + resultField("Money", '<div class="ro-value" data-testid="result-counters">' + escapeXml(counters[0] || "") + '</div>') +
       resultField("Time", '<div class="ro-value">' + escapeXml((counters[1] || "").replace(/^took /, "")) + '</div>') + '</div>' +
@@ -3086,7 +3048,7 @@
   // ---- M9 piece 6: the summary block, first thing on the run page. The sentences are CODE-OWNED on the server (`summary` of the run detail,
   // src/summary-words.js); this only paints them. ENDED / NEXT while a finished run; SCHEDULED / NEXT for a job with a trigger.
   // borrowed-from: bareloop src/panel/index.html@f845ee7 (renderEnded)
-  // M9 am13: ONE framed box, rows `label | value`. Frame: red on a SCHEDULE problem (sm.schedule.red, the one owner is scheduleBlockOf), else the colour of the run's card (glyphClass; M9 am14). ENDED and NEXT text are never red; only a problem reddens SCHEDULE.
+  // M9 am13: ONE framed box, rows `label | value`. Frame: red on a SCHEDULE problem (sm.schedule.red, the one owner is scheduleBlockOf), else the colour of the run's card (the server's `tone`; M9 am14). ENDED and NEXT text are never red; only a problem reddens SCHEDULE.
   function summaryRow(label, value, testid, red, grey){
     var c = red ? ' is-red' : (grey ? ' is-grey' : '');
     return '<div class="ended-row"><span class="ended-label' + c + '">' + label + '</span><span class="ended-text' + c + '"' + (testid ? ' data-testid="' + testid + '"' : '') + '>' + escapeXml(value) + '</span></div>';
@@ -3104,7 +3066,7 @@
     var sc = sm.schedule || null;
     var nowText = typeof sm.now === "string" && sm.now ? sm.now : null;
     if(sm.ended || sc || nowText){
-      var tone = glyphClass(detail.glyph); // M9 am14: the colour of that run's card in the runs list, one decider (its dot)
+      var tone = detail.tone; // M9 am14: the colour of that run's card in the runs list, one decider (its dot; the server's `tone`)
       if(sc && sc.red === true) tone = "red";
       box.hidden = false;
       box.className = "ended-block" + (tone ? " " + tone : "");
@@ -3120,14 +3082,8 @@
     var verdict = document.getElementById("active-wf-verdict");
     var date = document.getElementById("active-wf-date");
 
-    if(detail.signWords){
-      var wordsChanged = JSON.stringify(detail.signWords) !== JSON.stringify(signWords);
-      signWords = detail.signWords;
-      // the audit reply can land before this detail: the groups it painted had no sign words, and the poll skips an unchanged audit
-      if(wordsChanged && lastAuditResult) renderAudit(lastAuditResult);
-    }
     name.textContent = detail.flow + " (" + detail.runId + ")";
-    dot.className = dotClass(detail.glyph, detail.pulse);
+    dot.className = dotClass(detail.tone, detail.pulse);
     verdict.innerHTML = signHtml(detail.word, detail.line, detail.label);
     // browser re-walk bug #4: this is the DATE field — it must use its own
     // why (`detail.atWhy`), never `detail.outcomeWhy` (a different book
@@ -3143,14 +3099,14 @@
     // "took Xs" for a finished run, straight off the history row's own
     // wallMs (never derived/guessed) — a died/parked run or one whose
     // history row predates the field both say why instead (fix #5).
-    var capText = typeof detail.capUsd === "number" ? ("$" + detail.capUsd.toFixed(2)) : "unknown";
-    var spendText = detail.spend || (detail.glyph === "[▶]" ? "no priced spend yet" : "unknown — no spend recorded yet");
-    var wallText = typeof detail.wallMs === "number" ? ("took " + duration(detail.wallMs)) : (detail.wallMsWhy || "wall time unknown");
+    var capText = detail.capText;
+    var spendText = detail.spend || (detail.glyph === "[▶]" ? "no priced spend yet" : "cost unknown");
+    var wallText = typeof detail.durationText === "string" ? ("took " + detail.durationText) : (detail.wallMsWhy || "time not recorded");
     document.getElementById("run-counters").innerHTML =
       escapeXml(spendText) + " of " + escapeXml(capText) + " cap &middot; " + escapeXml(wallText);
 
     var box = document.getElementById("summary-box");
-    box.className = "summary-box " + glyphClass(detail.glyph);   // M9 am19: the same colour rule as the frame above (glyphClass, the card dot's)
+    box.className = "summary-box " + detail.tone;   // M9 am19: the same colour rule as the frame above (the card dot's tone)
     var stepBoxes = buildStepBoxes(detail.steps);
     var stepsDone = stepBoxes.filter(function(s){ return s.state === "done"; }).length;
     var stepsText = stepBoxes.length === 0
@@ -3165,10 +3121,10 @@
     // from a second, separately-fetched copy of the audit rows.
     var modelText = detail.model || (detail.modelWhy || "no model call recorded yet");
     // M9 am21/am22: the run's time follows its cost on the top line, after a middle dot like the cost's: the same number as the `took ...` line (one source, detail.wallMs); a finished run without one says so, never 0; a run still going or waiting shows none.
-    var headTime = !runFinished(detail) ? "" : (typeof detail.wallMs === "number" ? duration(detail.wallMs) : "time not recorded");
+    var headTime = !detail.finished ? "" : (typeof detail.durationText === "string" ? detail.durationText : "time not recorded");
     var closeText = closeClassSummaryText(detail.steps) || (detail.stepsWhy || "no steps recorded");
     box.innerHTML =
-      '<div class="summary-headline"><span class="' + dotClass(detail.glyph, detail.pulse) + '"></span>' + signHtml(detail.word, detail.line, detail.label) + ' &middot; <span class="num">' + escapeXml(spendText) + '</span>' + (headTime ? ' &middot; ' + escapeXml(headTime) : '') + '</div>' +
+      '<div class="summary-headline"><span class="' + dotClass(detail.tone, detail.pulse) + '"></span>' + signHtml(detail.word, detail.line, detail.label) + ' &middot; <span class="num">' + escapeXml(spendText) + '</span>' + (headTime ? ' &middot; ' + escapeXml(headTime) : '') + '</div>' +
       '<div class="summary-row" data-testid="summary-model"><span class="sum-label">model:</span><span class="sum-val">' + escapeXml(modelText) + '</span></div>' +
       '<div class="summary-row"><span class="sum-label">steps:</span><span class="sum-val">' + stepsText + '</span></div>' +
       '<div class="summary-row" data-testid="summary-why"><span class="sum-label">why:</span><span class="sum-val">' + escapeXml(detail.stopReason || detail.stopReasonWhy || "not recorded") + '</span></div>' +
@@ -3269,7 +3225,7 @@
     }
     else if(c.noCopySay){ var nc = document.createElement("div"); nc.className = "answer-msg refused"; nc.setAttribute("data-testid", "run-no-copy-say"); nc.textContent = c.noCopySay; el.appendChild(nc); }
     // M11 am22: Reopen is also here, from the server's `detail.reopen` (the Ask tab's own `reopenOffer` answer); the click is the Ask tab's `sendReopen`, the line its why
-    if(detail.reopen) el.appendChild(makeButton("Reopen for another " + waitText(detail.reopen.waitMs), "run-reopen", function(){ sendReopen(el, detail, detail.reopen.askId); }));
+    if(detail.reopen) el.appendChild(makeButton("Reopen for another " + detail.reopen.waitText, "run-reopen", function(){ sendReopen(el, detail, detail.reopen.askId); }));
     // M11 am11 item 3: a stopped / stuck run in Needs you can leave it; the Run tab's own button, shown only when the server says it is removable
     if(detail.needsYou && detail.needsYou.removable) el.appendChild(makeRemoveNeedsButton(detail.flow, detail.runId, function(){ return reloadRun(detail.flow, detail.runId); }));
     if(detail.reopen) el.appendChild(textDiv("hint", detail.reopen.why));
@@ -3301,7 +3257,7 @@
     head.appendChild(h4);
     if(c.status !== null){
       var badge = document.createElement("span");
-      badge.className = "badge " + (c.passed ? auditStateClass("done") + " sign-badge" : auditStateClass("pending"));
+      badge.className = "badge " + c.tone + (c.signed ? " sign-badge" : "");
       badge.setAttribute("data-testid", "step-card-draft-state");
       badge.textContent = c.status;
       head.appendChild(badge);
@@ -3318,7 +3274,7 @@
   }
   // The card's HEADER line: "N · step-name  [state]  [close class]" — real
   // case, bold from CSS (`.step-card .step-head`), the state/close chips
-  // keeping their own `.badge` color. `auditStateClass` is the SAME
+  // keeping their own `.badge` color. the server's `tone` is the SAME
   // function the Audit tab's group headers use to color their own state
   // word — never a second color scheme for the Run tab's cards.
   function buildStepCardHeadEl(box, idx){
@@ -3328,9 +3284,9 @@
     h4.textContent = (idx + 1) + " · " + box.emits;
     head.appendChild(h4);
     var stateBadge = document.createElement("span");
-    stateBadge.className = "badge " + auditStateClass(box.state) + (STEP_SIGN[box.state] ? " sign-badge" : "");
+    stateBadge.className = "badge " + box.tone + (box.sign ? " sign-badge" : "");
     stateBadge.setAttribute("data-testid", "step-card-state-" + idx);
-    stateBadge.textContent = stateWord(box.state, box.stateText);
+    stateBadge.textContent = signText(box);
     head.appendChild(stateBadge);
     var closeBadge = document.createElement("span");
     closeBadge.className = "badge cyan";
@@ -3350,18 +3306,18 @@
   // piece read straight off the SAME server-computed group
   // (src/panel/data.js's deriveAuditGroups) the Audit tab's own header uses.
   // Marks are built as real, colored `<span class="mark STATE">` elements
-  // (`auditMarkClass`), the SAME way `buildAuditGroupHeaderEl` already
+  // (`tryTones`), the SAME way `buildAuditGroupHeaderEl` already
   // builds its own try marks.
   function buildStepActionsLineEl(box, idx){
     var div = document.createElement("div");
     div.className = "step-line";
     div.setAttribute("data-testid", "step-card-actions-" + idx);
-    var bits = [duration(box.timeMs), (box.cost || box.costWhy || "cost unknown")];
+    var bits = [box.durationText, (box.cost || box.costWhy || "cost unknown")];
     if(typeof box.tokensTotal === "number") bits.push(box.tokensTotal + " tokens");
     div.appendChild(document.createTextNode(bits.join(" · ") + " · try " + (box.tryCount || 0) + " "));
-    (box.tryMarks || []).forEach(function(mark){
+    (box.tryMarks || []).forEach(function(mark, i){
       var markSpan = document.createElement("span");
-      markSpan.className = "mark " + auditMarkClass(mark);
+      markSpan.className = "mark " + box.tryTones[i];
       markSpan.textContent = mark;
       div.appendChild(markSpan);
     });
@@ -3484,7 +3440,7 @@
     var glyph = r.sign;
     var word = r.word;
     var isRejectRow = r.class === "hitl" && r.verdict === "red" && r.action === "human";   // the person's redo (the server's `action`); a model's red keeps its gap
-    var badgeClass = glyph === "✓" ? "green" : (glyph === "✗" ? "red" : "amber");
+    var badgeClass = r.tone;   // M21 am9 item 2: the server hands the row's colour (a capped row is grey)
     var action = typeof r.action === "string" && r.action.length > 0 ? r.action : r.verdict; // server always sets `action` (deriveAuditAction); this fallback is belt-and-braces only
     // Amendment M4a-3: append this row's own tool tally to the Action cell,
     // ONLY for a model-call row whose `tools` was actually recorded
@@ -3575,19 +3531,19 @@
   // presentational formatter; nothing here re-derives state/cost/tries).
   // Tokens are appended ONLY when the server sent a real total (omitted,
   // never "0 tokens", for a pre-M4a-2 row or a no-model-call step).
-  // M4e amendment 10: ONE function for each header line's words, `auditGroupHeaderParts` (status in the step card's `stateWord`, name, then the Draft's figures
+  // M4e amendment 10: ONE function for each header line's words, `auditGroupHeaderParts` (status in the server's sign and word, name, then the Draft's figures
   // or the step's cost and tries); `buildAuditGroupHeaderEl` draws these parts and `auditGroupHeaderText` joins them, so the visible line and its aria are
-  // the same words. `status` is null with no draft record; `state` colors it (`auditStateClass`); `signed`: the status carries its own brackets.
+  // the same words. `status` is null with no draft record; `tone` colors it; `signed`: the status carries its own brackets.
   function auditGroupHeaderParts(g){
     var AUDIT_DOT = "\u00b7";   // the separator between the status badge and the name, read by the visible header and the aria line alike
     if(g.draft){
       var ds = g.summary;
       if(!(ds && ds.present)) return {status: null, name: "drafting", why: (ds && ds.why) || "no draft record"};
-      var passed = ds.ended === "done";
-      return {status: passed ? stateWord("done") : "not signed", state: passed ? "done" : "pending", signed: true, name: "drafting", dot: AUDIT_DOT, draftFigs: draftFigures(ds).concat([draftHumanWord(ds)]), passed: passed};
+      var passed = ds.sign !== null;
+      return {status: signText(ds), state: ds.ended, tone: ds.tone, signed: true, name: "drafting", dot: AUDIT_DOT, draftFigs: draftFigures(ds).concat([draftHumanWord(ds)]), passed: passed};
     }
-    var parts = {status: stateWord(g.state, g.stateText), state: g.state, signed: true, dot: AUDIT_DOT, name: g.step, cost: g.cost || "cost unknown"};
-    if(!g.run) parts.tries = {n: g.tryCount, marks: g.tryMarks};   // the run's own group has no tries
+    var parts = {status: signText(g), state: g.state, tone: g.tone, signed: true, dot: AUDIT_DOT, name: g.step, cost: g.cost || "cost unknown"};
+    if(!g.run) parts.tries = {n: g.tryCount, marks: g.tryMarks, tones: g.tryTones};   // the run's own group has no tries
     return parts;
   }
   function auditGroupHeaderText(g){
@@ -3599,22 +3555,11 @@
     return line;
   }
   // hamr's 2026-09-27 review: the header's status word gets the SAME color
-  // vocabulary the runs list already uses (glyphClass's green/red/amber/
+  // vocabulary the runs list already uses (the server's tone: green/red/amber/
   // grey) — never a second color scheme invented for the Audit tab. A
   // group's `g.state` is server-derived (`deriveStepGroupState`) to exactly
   // one of 'done'/'waiting'/'stopped' — 'grey' below is an unreached
   // fallback, never a real state this function is asked to color.
-  function auditStateClass(state){
-    if(state === "done") return "green";
-    if(state === "waiting") return "amber";
-    if(state === "stopped") return "red";
-    return "grey";   // user-stopped (the same --grey-dot as the [■] dot), pending
-  }
-  function auditMarkClass(mark){
-    if(mark === "✓") return "green";
-    if(mark === "✗") return "red";
-    return "grey"; // "·" — still open, no resolution row yet
-  }
   // The Draft group's header tail (amendment 7 item 2, 10): `· <time> · $<cost> · <n> model calls ✓` from `auditGroupHeaderParts`' figures (the one
   // `draftFigures`, `draftCallsWord`); a flow with no draft record says so and has no cost. Apart from buildAuditGroupHeaderEl so the step groups' title keeps no time in it.
   function draftTailInto(tail, p){
@@ -3636,7 +3581,7 @@
     var p = auditGroupHeaderParts(g);
     if(p.status !== null){
       var stateSpan = document.createElement("span");
-      stateSpan.className = "badge " + auditStateClass(p.state) + (p.state === "noted" ? "" : " sign-badge");
+      stateSpan.className = "badge " + p.tone + (p.state === "noted" ? "" : " sign-badge");
       stateSpan.setAttribute("data-testid", "audit-group-state");
       var signEnd = p.status.indexOf(" ");
       if(p.state === "done" && p.status.charAt(0) === "[" && signEnd > 0){
@@ -3674,9 +3619,9 @@
       tailPart("audit-fold-sep", " · ");
       tailPart("audit-fold-try", "try ");
       tailPart("audit-fold-n", p.tries.n + " ");
-      p.tries.marks.forEach(function(mark){
+      p.tries.marks.forEach(function(mark, i){
         var markSpan = document.createElement("span");
-        markSpan.className = "mark " + auditMarkClass(mark);
+        markSpan.className = "mark " + p.tries.tones[i];
         markSpan.textContent = mark;
         tail.appendChild(markSpan);
       });
@@ -3711,7 +3656,7 @@
     var wrap = document.createElement("div");
     var line = foldEl("div", "audit-try", null, "audit-try-line");
     line.appendChild(document.createTextNode("try " + t.n + " "));
-    line.appendChild(foldEl("span", "mark " + auditMarkClass(t.mark), t.mark));
+    line.appendChild(foldEl("span", "mark " + t.tone, t.mark));
     [t.answer, t.about ? "about " + t.about : null].forEach(function(x){ if(x) line.appendChild(document.createTextNode(" \u00b7 " + x)); });
     wrap.appendChild(line);
     return wrap;
@@ -3781,7 +3726,7 @@
   // `red` = that first failing check with the try's error lines (the errors list's one line per red try); null when no check failed.
   function gridTryOf(t){
     var out = {
-      n: t.n, glyph: t.mark, hint: t.thinking || "", noVerdict: null, known: Array.isArray(t.checks) && t.checks.length > 0, inflight: t.mark === "·",
+      n: t.n, glyph: t.verdict === "none" ? "?" : t.mark, hint: t.thinking || "", noVerdict: t.verdict === "none" ? (gridGapLines(t.gap)[0] || "no verdict") : null, known: Array.isArray(t.checks) && t.checks.length > 0, inflight: t.mark === "·",
       cells: {}, order: [], output: t.output || null, hints: t.hints && t.hints.text ? t.hints : null, memo: t.memo && t.memo.text ? t.memo : null, red: null
     };
     if(out.known){
@@ -3794,10 +3739,6 @@
         out.cells[cell.name] = cell;
         out.order.push(cell.name);
       });
-    } else if(t.mark === "✗"){
-      // red with no check record: no check ran, so no verdict; its own gap words stay
-      out.glyph = "?";
-      out.noVerdict = gridGapLines(t.gap)[0] || "no verdict";
     }
     return out;
   }
@@ -4118,18 +4059,27 @@
     var it = items[0];
     var hints = Array.isArray(it.hints) ? it.hints : [];
     var count = Array.isArray(it.ids) ? it.ids.length : hints.length;
+    // the same component as the checks fold (auditChecksEl): div.audit-group.audit-fold + h4.audit-status-header, so it lines up with the other Audit rows by construction
     var wrap = document.createElement("div");
-    wrap.className = "audit-part";
+    wrap.className = "audit-group audit-fold closed";
     wrap.setAttribute("data-testid", "audit-group-learnings");
-    var head = document.createElement("button");
-    head.type = "button";
-    head.className = "btn audit-part-toggle audit-learn-fold";
-    head.setAttribute("aria-expanded", "false");
+    var head = document.createElement("h4");
+    head.className = "audit-status-header";
+    head.setAttribute("role", "button"); head.setAttribute("tabindex", "0"); head.setAttribute("aria-expanded", "false");
     head.setAttribute("data-testid", "audit-learnings-head");
-    var label = "What the planner was told from earlier runs \u00B7 " + count + (count === 1 ? " hint" : " hints");
-    head.innerHTML = stateDotHTML(glyphClass("[\u2713]"), "learnings", "audit-learnings-state") + " " + escapeXml(label);
+    head.style.cursor = "pointer";
+    var sign = document.createElement("span"), signGlyph = document.createElement("span");
+    sign.setAttribute("data-testid", "audit-learnings-state");
+    signGlyph.className = "audit-sign-glyph"; signGlyph.textContent = "[\u2713]";
+    sign.className = "badge green sign-badge audit-passed-word";
+    sign.appendChild(signGlyph); head.appendChild(sign);
+    var nm = document.createElement("span"); nm.className = "audit-fold-name keep"; nm.innerHTML = "<b class=\"audit-checks-word\">learnings</b>"; head.appendChild(nm);
+    var lead = document.createElement("span"); lead.textContent = "\u00b7"; head.appendChild(lead);
+    var tl = document.createElement("span"); tl.className = "audit-fold-tail wrap";
+    tl.textContent = "What the planner was told from earlier runs \u00B7 " + count + (count === 1 ? " hint" : " hints");
+    head.appendChild(tl);
     var list = document.createElement("div");
-    list.className = "audit-part-body";
+    list.className = "audit-fold-body";
     list.setAttribute("data-testid", "audit-learnings-list");
     list.hidden = true;
     var note = document.createElement("div");
@@ -4160,10 +4110,11 @@
       hint.appendChild(table);
       list.appendChild(hint);
     });
-    function paintLearn(open){ list.hidden = !open; head.setAttribute("aria-expanded", open ? "true" : "false"); }
+    function paintLearn(open){ list.hidden = !open; wrap.classList.toggle("closed", !open); head.setAttribute("aria-expanded", open ? "true" : "false"); }
     function toggleLearn(){ var open = list.hidden; auditExpanded["\u0000learnings"] = open; paintLearn(open); }   // folded on open; a re-render keeps what you chose for this run
     if(auditExpanded["\u0000learnings"] === true) paintLearn(true);
     head.addEventListener("click", toggleLearn);
+    head.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggleLearn(); } });
     wrap.appendChild(head); wrap.appendChild(list);
     box.appendChild(wrap);
   }
@@ -4217,7 +4168,7 @@
       var checked = (l ? l.checks.map(checkRow) : []).concat(own ? jobChecks : []);
       var notc = (l ? nc.filter(function(r){ return r.line === l.n; }) : []).concat(own ? jobNc : []).map(ncRow);
       var sg = sugg.filter(function(x){ return l ? (x.line === l.n || (own && !lines.some(function(y){ return y.n === x.line; }))) : !lines.some(function(y){ return y.n === x.line; }); }).map(suggRow);
-      return ckGroupHtml("CHECKED", checked, "plan-checked") + ckGroupHtml("NOT CHECKED", notc, "plan-notchecked", "you judge these at Accept") + (sg.length ? '<div class="ck-g jp-sug" data-testid="plan-suggested"><div class="ck-h">SUGGESTED \u00B7 add if you want it</div>' + sg.join("") + "</div>" : "");
+      return ckGroupHtml("CHECKED", checked, "plan-checked") + ckGroupHtml("NOT CHECKED", notc, "plan-notchecked", plan.notCheckedWord) + (sg.length ? '<div class="ck-g jp-sug" data-testid="plan-suggested"><div class="ck-h">SUGGESTED \u00B7 add if you want it</div>' + sg.join("") + "</div>" : "");
     };
     lines.forEach(function(l){
       h += '<div class="jl" data-testid="plan-line"><span class="num">' + escapeXml(String(l.n)) + "</span>" + escapeXml(l.text);
@@ -4240,12 +4191,6 @@
     return ckRowHtml({ by: r.by, kind: nc ? "" : r.kind, text: r.text, why: nc ? r.why : "", testid: "audit-check-row", attrs: ' data-result="' + escapeXml(r.result) + '"', right: nc ? "" : stateDotHTML(res[0], res[1], "audit-check-state"),
       under: r.result === "failed" && r.why ? '<div class="hint ck-under" data-testid="audit-check-why">' + escapeXml(r.why) + "</div>" : "" });
   }
-  // the fold's one state sign: any row failed = [\u2717]; else any row with no recorded result = [\u00B7]; else [\u2713] ("not checked" rows never move it)
-  function auditChecksSignClass(rows){
-    if(rows.some(function(r){ return r.result === "failed"; })) return glyphClass("[\u2717]");
-    if(rows.some(function(r){ return r.result === "none"; })) return glyphClass("[\u00B7]");
-    return glyphClass("[\u2713]");
-  }
   function auditChecksEl(ac){
     var all = (ac.checks || []).concat(ac.always || []);
     var nPass = all.filter(function(r){ return r.result === "passed"; }).length;
@@ -4260,11 +4205,11 @@
     btn.setAttribute("role", "button"); btn.setAttribute("tabindex", "0"); btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("data-testid", "audit-checks-toggle");
     btn.style.cursor = "pointer";
-    var signCls = auditChecksSignClass(all);
+    // the fold's one state sign and its colour come from the server (`ac.sign`, `ac.tone`)
     var sign = document.createElement("span"), signGlyph = document.createElement("span");
     sign.setAttribute("data-testid", "audit-checks-state");
-    signGlyph.className = "audit-sign-glyph"; signGlyph.textContent = signCls === "green" ? "[\u2713]" : signCls === "red" ? "[\u2717]" : "[\u00B7]";
-    sign.className = "badge " + signCls + " sign-badge" + (signCls === "green" ? " audit-passed-word" : "");
+    signGlyph.className = "audit-sign-glyph"; signGlyph.textContent = ac.sign;
+    sign.className = "badge " + ac.tone + " sign-badge" + (ac.tone === "green" ? " audit-passed-word" : "");
     sign.appendChild(signGlyph); btn.appendChild(sign);
     var nm = document.createElement("span"); nm.className = "audit-fold-name keep"; nm.innerHTML = "<b class=\"audit-checks-word\">checks</b>"; btn.appendChild(nm);
     var lead = document.createElement("span"); lead.textContent = "\u00b7"; btn.appendChild(lead);
@@ -4283,14 +4228,14 @@
     var blocks = lineBlocks.map(function(l, i, all){
       var own = all.length === 1;
       return '<div class="jl" data-testid="audit-line"><span class="lbl">Line ' + escapeXml(String(l.n)) + "</span> " + escapeXml(l.text) +
-        grp("CHECKED", (l.checks || []).concat(own ? (ac.always || []) : []), "audit-checks-checks") + grp("NOT CHECKED", (l.notChecked || []).concat(own ? (ac.jobNotChecked || []) : []), "audit-checks-notchecked", "you judge these at Accept") + "</div>";
+        grp("CHECKED", (l.checks || []).concat(own ? (ac.always || []) : []), "audit-checks-checks") + grp("NOT CHECKED", (l.notChecked || []).concat(own ? (ac.jobNotChecked || []) : []), "audit-checks-notchecked", ac.notCheckedWord) + "</div>";
     });
     if(lineBlocks.length !== 1){
-      var rest = grp("CHECKED", ac.always || [], "audit-checks-always") + grp("NOT CHECKED", ac.jobNotChecked || [], "audit-checks-notchecked", "you judge these at Accept");
+      var rest = grp("CHECKED", ac.always || [], "audit-checks-always") + grp("NOT CHECKED", ac.jobNotChecked || [], "audit-checks-notchecked", ac.notCheckedWord);
       if(rest) blocks.push('<div class="jl" data-testid="audit-job-level"><span class="lbl">Every line</span>' + rest + "</div>");
     }
     // a run read without its per-line data (an older record, a row owned by a line the job text lacks) keeps the flat groups, no row lost
-    body.innerHTML = '<div class="jp">' + (lineBlocks.length ? blocks.join("") : grp("CHECKED", (ac.checks || []).concat(ac.always || []), "audit-checks-checks") + grp("NOT CHECKED", ac.notChecked || [], "audit-checks-notchecked", "you judge these at Accept")) + readSec(ac.readNotes) + "</div>";
+    body.innerHTML = '<div class="jp">' + (lineBlocks.length ? blocks.join("") : grp("CHECKED", (ac.checks || []).concat(ac.always || []), "audit-checks-checks") + grp("NOT CHECKED", ac.notChecked || [], "audit-checks-notchecked", ac.notCheckedWord)) + readSec(ac.readNotes) + "</div>";
     function paint(open){ body.hidden = !open; wrap.classList.toggle("closed", !open); btn.setAttribute("aria-expanded", open ? "true" : "false"); }
     function toggle(){ var open = body.hidden; auditExpanded["\u0000checks"] = open; paint(open); }
     btn.addEventListener("click", toggle);
@@ -4498,14 +4443,6 @@
   // getRunJob (src/panel/data.js), which reads fwdloop's own signed
   // declaration.json + signature.json (one per flow, unlike bareloop's
   // multi-source provenance chain — DROPPED per the M4a fit-check). ----
-  // M4e amendment 6 item 6: ONE wait formatter for the Job block's "~ waits" row and the Ask row: "1h", "30m", "1h 30m", never "60m00s".
-  // A wait that is not a whole number of seconds falls back to `duration`.
-  function plainWait(ms){
-    if(typeof ms !== "number" || !(ms > 0)) return "unknown";
-    if(ms % 1000 !== 0) return duration(ms);
-    var t = ms / 1000, h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
-    return [h ? h + "h" : "", m ? m + "m" : "", sec ? sec + "s" : ""].filter(Boolean).join(" ");
-  }
   // hamr's 2026-09-27 exit-check review #5: ONE row-per-piece renderer,
   // shared by the multi-row Job fields (asks/sources/sends) — a real `.ro-value` per item (never a single
   // " · "-joined line, which used to hide a book text value if it happened
@@ -4529,7 +4466,7 @@
   // adds `→ <destination>`. The ask step reads `step 4 · ASK · waits 1h`.
   function stepSummaryText(st, job){
     var head = "step " + st.step + " · ";
-    if(st.ask) return head + "ASK · waits " + plainWait(st.waitMs);
+    if(st.ask) return head + "ASK · waits " + st.waitText;
     var out = ((st.mayDo || []).length ? st.mayDo.join(", ") + " " : "") + "→ " + (st.makes || "unknown");
     var sends = (job.sends || []).filter(function(sd){ return sd.line === st.line; });
     var writes = (st.mayDo || []).some(function(p){ return p === "write" || p === "send"; });
@@ -4551,7 +4488,7 @@
     fold.appendChild(textDiv("plan-row", "reads: " + ((st.reads || []).length ? st.reads.join(", ") : "nothing")));
     fold.appendChild(textDiv("plan-row", "makes: " + (st.makes || "unknown")));
     fold.appendChild(textDiv("plan-row", "may do: " + ((st.mayDo || []).length ? st.mayDo.join(", ") : "nothing (pure stop)")));
-    if(st.ask) fold.appendChild(textDiv("plan-row", "check: ASK · waits " + plainWait(st.waitMs)));
+    if(st.ask) fold.appendChild(textDiv("plan-row", "check: ASK · waits " + st.waitText));
     // P4c: a plan with a list shows the lead sentence and the sheet block under its job line, not in the fold
     else if(!(job.plan && job.plan.always)){
       // M10 am11: each check sentence is its own row
@@ -4578,7 +4515,7 @@
       var lineNos = (job.prose || []).map(function(x){ return x.line; });
       var restNc = (nc.rows || []).filter(function(r){ return (many && !r.line) || (r.line && lineNos.indexOf(r.line) < 0); }).map(function(r){ return ckRowHtml({ by: r.by, text: r.text, why: r.why, testid: "plan-refused" }); });
       var restChecked = many ? (plan.always || []).map(function(g){ return ckRowHtml({ by: "default", kind: "file", text: g, testid: "plan-always" }); }) : [];
-      var rest = ckGroupHtml("CHECKED", restChecked, "plan-checked") + ckGroupHtml("NOT CHECKED", restNc, "plan-notchecked", "you judge these at Accept");
+      var rest = ckGroupHtml("CHECKED", restChecked, "plan-checked") + ckGroupHtml("NOT CHECKED", restNc, "plan-notchecked", plan.notCheckedWord);
       jpFolds.innerHTML = (rest ? '<div class="jl" data-testid="plan-job-level"><span class="lbl">Every line</span>' + rest + "</div>" : "") + planFoldHtml("How the page was read", nc.readNotes, "plan-readnotes", function(){ return ""; });
       tail.appendChild(jpFolds);
       return;
@@ -4589,7 +4526,7 @@
     sum.className = "plan-sum";
     sum.textContent = nc.label || "";
     fold.appendChild(sum);
-    if(!nc.recorded) fold.appendChild(textDiv("plan-row", "not recorded (signed before amendment 34)"));
+    if(!nc.recorded) fold.appendChild(textDiv("plan-row", "not recorded"));
     else if(!(nc.items || []).length) fold.appendChild(textDiv("plan-row", "the AI listed nothing"));
     else nc.items.forEach(function(it){ fold.appendChild(textDiv("plan-row", it)); });
     tail.appendChild(fold);
@@ -4637,7 +4574,7 @@
           cell.appendChild(textDiv("ro-value sub", "~ " + g.guardrail));
         });
         (job.asks || []).filter(function(ak){ return ak.line === l.line; }).forEach(function(ak){
-          cell.appendChild(textDiv("ro-value sub", "~ waits " + plainWait(ak.waitMs)));
+          cell.appendChild(textDiv("ro-value sub", "~ waits " + ak.waitText));
         });
         (job.sends || []).filter(function(sd){ return sd.line === l.line; }).forEach(function(sd){
           cell.appendChild(textDiv("ro-value sub", "~ writes out to " + (sd.target || "unknown")));
@@ -4653,7 +4590,7 @@
         var oneJobLine = job.prose.length === 1;
         var ownNc = ncAll.filter(function(r){ return r.line === l.line || (oneJobLine && !r.line); }).map(function(r){ return ckRowHtml({ by: r.by, text: r.text, why: r.why, testid: "plan-refused" }); });
         var ownChecked = listChecked.concat(oneJobLine && job.plan && job.plan.always ? job.plan.always.map(function(g){ return ckRowHtml({ by: "default", kind: "file", text: g, testid: "plan-always" }); }) : []);
-        if(listChecked.length || ownNc.length || (oneJobLine && job.plan && job.plan.always)) listRowsHtml += ckGroupHtml("CHECKED", ownChecked, "plan-checked") + ckGroupHtml("NOT CHECKED", ownNc, "plan-notchecked", "you judge these at Accept");
+        if(listChecked.length || ownNc.length || (oneJobLine && job.plan && job.plan.always)) listRowsHtml += ckGroupHtml("CHECKED", ownChecked, "plan-checked") + ckGroupHtml("NOT CHECKED", ownNc, "plan-notchecked", job.plan.notCheckedWord);
         if(listRowsHtml){ var jpRows = document.createElement("div"); jpRows.className = "jp"; jpRows.innerHTML = listRowsHtml; cell.appendChild(jpRows); }
         ((job.plan && job.plan.steps) || []).filter(function(st){ return st.line === l.line; }).forEach(function(st){
           placed[st.step] = true;
@@ -4679,7 +4616,7 @@
     if(mcpRows.length) renderRowsField("details-mcp", mcpRows, "", function(t){ return t; });
     // review #5: "Ask" — one row per signed ask line.
     renderRowsField("details-asks", job.asks, "no signed asks", function(ak){
-      return "line " + ak.line + " · \"" + ak.question + "\" · waits " + plainWait(ak.waitMs);
+      return "line " + ak.line + " · \"" + ak.question + "\" · waits " + ak.waitText;
     });
     // hamr review #7: no declaration/signature book records a model on the
     // flow itself (checked against `src/panel/data.js`'s own
@@ -4691,12 +4628,12 @@
     document.getElementById("details-thinking").textContent = typeof job.thinkingRule === "string" ? job.thinkingRule : "—";
     document.getElementById("details-started").textContent = job.started || "—";
     document.getElementById("details-schedule").textContent = job.schedule || "none";
-    // M4e amendment 6 item 5 + amendment 7 item 4: "$<cap> per run · 1h wait · redo up to <n>"; several asks: "waits 1h, 30m", each through plainWait.
+    // M4e amendment 6 item 5 + amendment 7 item 4: "$<cap> per run · 1h wait · redo up to <n>"; several asks: "waits 1h, 30m", each the server's waitText.
     // fwdloop has no run-wide time limit (each ask has its own wait), so no ask means no wait part at all.
-    var waitParts = (job.asks || []).filter(function(ak){ return typeof ak.waitMs === "number"; }).map(function(ak){ return plainWait(ak.waitMs); });
+    var waitParts = (job.asks || []).filter(function(ak){ return typeof ak.waitMs === "number"; }).map(function(ak){ return ak.waitText; });
     var waitText = waitParts.length === 0 ? "" : (waitParts.length === 1 ? waitParts[0] + " wait" : "waits " + waitParts.join(", "));
     document.getElementById("details-cap").textContent =
-      (typeof job.capUsd === "number" ? ("$" + job.capUsd.toFixed(2)) : "unknown")
+      job.capText
       + " per run" + (waitText ? " · " + waitText : "") + " · redo up to " + (typeof job.redoCap === "number" ? job.redoCap : "unknown");
     // review #5: "Inputs" — role -> the full signed path (a web address shows its address), by hamr 2026-10-24.
     renderRowsField("details-sources", job.sources, "no signed sources", function(s){
@@ -4726,19 +4663,20 @@
   // One last-payload signature per render. Equal payload = the DOM is not touched. `selectRun` resets
   // the ones a different selection invalidates.
   var lastSig = { inbox: null, runs: null, detail: null, asks: null, audit: null };
-  // `timeLeftMs` differs on every poll and is not part of what a page draw is built from (the words move in place: `liveLeft`/`tickLeft`),
+  // `timeLeftMs` differs on every poll and is not part of what a page draw is built from (the words move in place: `liveLeft`/`tickLeft`); neither is `statusLine`,
+  // whose `time left` words are that same countdown (every other status line is made of fields that stay in the payload),
   // so it is left out: a poll that changed nothing else is "unchanged" and rebuilds nothing (a rebuild resets every scrolled box).
   function sig(obj){
-    try { return JSON.stringify(obj, function(k, v){ return k === "timeLeftMs" ? undefined : v; }); } catch(e){ return null; }
+    try { return JSON.stringify(obj, function(k, v){ return (k === "timeLeftMs" || k === "statusLine") ? undefined : v; }); } catch(e){ return null; }
   }
   // "time left" counts down IN PLACE. ONE writer: `liveLeft` stamps the element with when its time ends and how to say it; `tickLeft` (the page's
   // 2 s tick) says it again. Nothing else re-draws these words, so the countdown never costs a rebuild over what the human is reading.
   function liveLeft(el, timeLeftMs, say){
-    if(typeof timeLeftMs !== "number") { say(timeLeftMs); return; }
+    if(typeof timeLeftMs !== "number") { say(timeLeftMs, true); return; }
     el.classList.add("live-left");
     el._endsAt = Date.now() + timeLeftMs;
     el._say = say;
-    say(timeLeftMs);
+    say(timeLeftMs, true);
   }
   // M4d am18: the page keeps the version it was served with (the header's data-version, am17); the Inbox poll reports the server's. A different one = the panel
   // restarted on newer code under this open tab: say so. Pure text rule (null = no bar), one painter.
@@ -4845,12 +4783,9 @@
   var openRunLive = true;    // is the open run still changing? (true until its detail says otherwise)
   var wasHidden = false;
   // One writer of `openRunLive`: every paint of the open run's detail goes through here.
-  // M9 am21: the ONE decider of a finished run ([✓] [✗] [■]); the open-run poll and the summary line's time both ask it.
-  function runFinished(d){
-    return !!d && (d.glyph === "[\u2713]" || d.glyph === "[\u2717]" || d.glyph === "[\u25A0]");
-  }
+  // M9 am21: the server decides a finished run (`finished`: sign [✓] [✗] or [■]); the open-run poll and the summary line's time both ask it.
   function paintRun(d){
-    openRunLive = !runFinished(d);
+    openRunLive = !(d && d.finished);
     var next = sig(d);
     if(next !== null && next === lastSig.detail) return;
     lastSig.detail = next;
@@ -4937,10 +4872,10 @@
     if(fresh) return { done: true, cls: "info", text: "the run is parked at a new ask — the doors above are for it" };
     if(detail && detail.glyph === "[✓]") return { done: true, cls: "info", text: "run finished [✓] — the sent artifact is in the Run tab" };
     if(detail && detail.outcome === "rerun") return { done: true, cls: "info", text: "rerun: this run ended and a fresh run was started — find it in Runs" };
-    if(detail && detail.glyph === "[✗]") return { done: true, cls: "info", text: "run ended [✗] " + (detail.label || "") };
-    if(detail && detail.glyph === "[■]") return { done: true, cls: "info", text: "run stopped [■] — " + (detail.line || detail.label || "") };
+    // M21 am5 item 3: an ended run reads the server's own word and line (a capped run is "capped", not "stopped"); the page picks no word
+    if(detail && (detail.glyph === "[✗]" || detail.glyph === "[■]")) return { done: true, cls: "info", text: (detail.word ? detail.word + " — " : "") + (detail.line || "") };
     var st = asks && asks.resume ? asks.resume.label : null;
-    return { done: false, cls: "info", text: (st || "answer applied") + " — run: " + ((detail && detail.label) || "state unknown") };
+    return { done: false, cls: "info", text: (st || "answer applied") + " — run: " + ((detail && detail.label) || "not recorded") };
   }
   // A watch outcome never overwrites a refusal the human has not yet clicked past (M4c item 7).
   function sayLive(flow, runId, o){
@@ -4964,7 +4899,7 @@
     sayLive(mine.flow, mine.runId, o);
     if(o.done){ endPending(mine.flow, mine.runId, res[1]); stopLive(); return; }
     if(Date.now() > mine.until){
-      say(mine.flow, mine.runId, "info", "no outcome after " + Math.round(LIVE_MAX_MS / 60000) + " minutes of watching — reload the page to check the run's books");
+      say(mine.flow, mine.runId, "info", "no outcome after " + Math.round(LIVE_MAX_MS / 60000) + " minutes of watching — reload the page to check the run's records");
       endPending(mine.flow, mine.runId, res[1]);
       stopLive();
     }
@@ -5014,17 +4949,10 @@
   // archived ask.json itself failed to parse). No evidence renders here any
   // more — clicking a stop selects its run and opens the wide right pane's
   // Ask tab, focused on that one ask. The answer doors live in the Ask tab. --
-  function stopStatusLine(row){
-    if(row.waiting) return "time left: " + duration(row.timeLeftMs);
-    if(row.stuck) return row.stuckLine || row.stuckLabel;
-    if(row.working) return "working on your " + row.working + "…";
-    if(row.open && row.resume) return row.resume.label;
-    var bits = [row.statusText || row.status];
-    if(row.reason) bits.push("reason: " + row.reason);
-    if(row.answeredAt) bits.push("answered " + (readableDateTime(row.answeredAt) || row.answeredAt));
-    if(row.why) bits.push(row.why);
-    return bits.join(" · ");
-  }
+  // M21 am9 item 1 (OW4): the status line is the server's one string (`row.statusLine`); the page only re-says the duration of `time left` in place
+  function stopStatusLine(row){ return row.statusLine; }
+  // `time left: <duration>`: the first paint is the handed line, a tick re-says only its last word, the duration (`duration()` stays for the ticking surfaces)
+  function timeLeftSay(line){ return function(ms, first){ return first ? line : line.replace(/\S+$/, duration(ms)); }; }
   function renderStopRow(row){
     var wrap = document.createElement("div");
     wrap.className = "hist-row inbox-row s" + row.section;
@@ -5042,11 +4970,11 @@
     // resume starting: [·] still; section 3: the status word.
     if(row.section === 1 || row.working || row.resume){
       var sign = document.createElement("span");
-      sign.className = "dot " + (row.working ? "amber pulse" : (row.stuck ? "stuck pulse" : (row.waiting ? "grey pulse" : "grey")));
+      sign.className = "dot " + row.tone + ((row.working || row.stuck || row.waiting) ? " pulse" : "");
       head.appendChild(sign);
     } else {
       var badge = document.createElement("span");
-      badge.className = "badge " + (row.status === "accepted" ? "green" : (row.status === "redo" ? "red" : "grey"));
+      badge.className = "badge " + row.tone;
       badge.textContent = row.status;
       head.appendChild(badge);
     }
@@ -5057,7 +4985,8 @@
     var meta = textDiv("wf-sign-line", "");
     meta.setAttribute("data-testid", "inbox-sign-word");
     if(row.waiting){
-      liveLeft(meta, row.timeLeftMs, function(ms){ var h = signHtml(row.word, "time left: " + duration(ms), "time left: " + duration(ms)); if(meta._h !== h){ meta._h = h; meta.innerHTML = h; } });
+      var sayLeft = timeLeftSay(row.statusLine);
+      liveLeft(meta, row.timeLeftMs, function(ms, first){ var t = sayLeft(ms, first); var h = signHtml(row.word, t, t); if(meta._h !== h){ meta._h = h; meta.innerHTML = h; } });
     } else {
       meta.innerHTML = signHtml(row.word, stopStatusLine(row), stopStatusLine(row));
     }
@@ -5169,16 +5098,13 @@
   function askStatusBlock(ask){
     if(ask.waiting){
       var left = textDiv("wf-meta", "");
-      liveLeft(left, ask.timeLeftMs, function(ms){ var t = "time left: " + duration(ms); if(left.textContent !== t) left.textContent = t; });
+      var sayAskLeft = timeLeftSay(ask.statusLine);
+      liveLeft(left, ask.timeLeftMs, function(ms, first){ var t = sayAskLeft(ms, first); if(left.textContent !== t) left.textContent = t; });
       return left;
     }
-    // an open ask with a saved answer: the header meta line already says the resume label (stuck or starting) — once.
-    if(ask.open && ask.resume) return null;
-    var bits = [ask.statusText || ask.status];
-    if(ask.reason) bits.push("reason: " + ask.reason);
-    if(ask.answeredAt) bits.push("answered " + (readableDateTime(ask.answeredAt) || ask.answeredAt));
-    if(ask.why) bits.push(ask.why);
-    return textDiv("wf-meta", bits.join(" · "));
+    // an open ask with a saved answer: the header meta line already says the resume label (stuck or starting) — once (the server hands no line for it).
+    if(ask.statusLine === null) return null;
+    return textDiv("wf-meta", ask.statusLine);
   }
   // ---- M4b piece 4: answer doors. The panel is a CLIENT of the arbiter: it sends
   // what the human typed and shows the server's/library's refusal by name; it
@@ -5199,7 +5125,7 @@
     }
     // amendment 1 (b): an expired ask offers one human action, the reopen (never an answer word)
     if(ask && !ask.open && ask.reopen){
-      return { kind: "expired", waitMs: ask.reopen.waitMs, late: !!ask.reopen.late, line: ask.reopen.why, why: "no answer doors: this ask expired — reopen it to answer" };
+      return { kind: "expired", waitMs: ask.reopen.waitMs, waitText: ask.reopen.waitText, late: !!ask.reopen.late, line: ask.reopen.why, why: "no answer doors: this ask expired — reopen it to answer" };
     }
     if(!ask || !ask.open){
       return { kind: "none", why: "This ask is " + ((ask && ask.status) || "closed") + ". There is nothing left to answer." };
@@ -5213,7 +5139,7 @@
         return { kind: "starting", text: "Your answer is saved; the run is starting up." };
       }
       if(resume.state === "not-started"){
-        return { kind: "stuck", lockPath: resume.lockPath || null };
+        return { kind: "stuck", lockPath: resume.lockPath || null, lockWhy: resume.lockWhy || "" };
       }
       return { kind: "none", why: resume.label + "." };
     }
@@ -5255,49 +5181,14 @@
   }
   // Every refusal the page shows is a plain sentence — never an HTTP status, a refusal code, an askId or a path.
   // `r` is { status, body, text } from postJSON; `decision` is the answer word of an answer click (else null).
-  // The server's own refusal name (`refused`) is matched first; a library refusal is matched by what it says.
-  function networkText(){ return "Could not reach the panel, so nothing is confirmed. Check it is still running; the header above shows what the books say."; }
+  // M21 am5 item 2: the server sends the sentence (`say`); the page matches no words and keeps no sentence table.
+  function networkText(){ return "Could not reach the panel, so nothing is confirmed. Check it is still running; the header above shows what its records say."; }
   // A redo or rerun needs a reason. The page only saves the round trip: the library still judges every answer.
   function reasonMissing(decision, value){ return inWords(PAGE_WORDS.reasonDecisions, decision) && String(value).trim() === ""; }
   function blankReasonText(decision){ return "Please write a reason for the " + (decision === "rerun" ? "rerun" : "redo") + "."; }
   function refusalText(r, decision){
-    var byName = {
-      "already-resuming": "This run is already carrying on. Wait a moment, then look again.",
-      "no-saved-answer": "There is no saved answer to continue from.",
-      "run-ended": "This run has already ended.",
-      "lock-has-holder": "Something is working on this run now, so the old lock was left alone. Look again in a moment.",
-      "no-lock": "The old lock is already gone. Continue the run instead.",
-      "lock-outside-run": "That run can't be found.",
-      "flow-outside-root": "That run can't be found.",
-      "bad-flow": "That run can't be found.",
-      "bad-runId": "That run can't be found.",
-      "askid-required": "That click was not understood. Reload the page and try again.",
-      "body-not-json": "That click was not understood. Reload the page and try again.",
-      "body-too-large": "That is too long to send. Please shorten your reason.",
-      "origin-not-own": "The panel does not recognise this page. Reload it.",
-      "host-not-own-address": "The panel does not recognise this page. Reload it.",
-      "internal": "Something went wrong inside the panel. Nothing was changed."
-    };
-    var byWords = [
-      [/needs a non-blank reason/, null],
-      [/expired at/, "The time to answer ran out. Reopen it to give it more time."],
-      [/already answered/, "This ask was already answered."],
-      [/answer saved in time|has an answer saved/, "Your answer is saved. Continue the run instead."],
-      [/has not expired/, "This ask has not run out of time yet."],
-      [/already reopened/, "This ask was already reopened."],
-      [/unrecognised decision/, "That answer is not recognised."],
-      [/no readable artifact/, "There is no draft to accept."],
-      [/no open ask|is unknown for run/, "This ask is no longer open."],
-      [/nothing was reopened/, "Could not clear the late answer; nothing was reopened."],
-      [/could not write|set aside/, "Your answer could not be saved. Nothing was changed."]
-    ];
     var b = r && r.body;
-    var name = b && typeof b.refused === "string" ? b.refused : "";
-    var red = b && typeof b.red === "string" ? b.red : "";
-    if(Object.prototype.hasOwnProperty.call(byName, name)) return byName[name];
-    for(var i = 0; i < byWords.length; i++){
-      if(byWords[i][0].test(red)) return byWords[i][1] === null ? blankReasonText(decision) : byWords[i][1];
-    }
+    if(b && typeof b.say === "string" && b.say !== "") return b.say;
     return "That did not go through. Reload the page to see where this run stands.";
   }
   // While a POST is out the buttons are disabled (stops a double click) — nothing else is ever disabled.
@@ -5469,7 +5360,7 @@
       // [!] expired: the time ran out. One button, the human's: a fresh window of the same signed length on the same draft.
       var bar3 = document.createElement("div");
       bar3.className = "actions-row";
-      bar3.appendChild(makeButton("Reopen for another " + waitText(model.waitMs), "btn-reopen", function(){ sendReopen(root, ctx, ask.askId); }));
+      bar3.appendChild(makeButton("Reopen for another " + model.waitText, "btn-reopen", function(){ sendReopen(root, ctx, ask.askId); }));
       // M11 am11 item 3: an expired-ask run that is in Needs you can leave it; the server (`needsYou.removable`) says so, never a live ask
       if(ctx.removable) bar3.appendChild(makeRemoveNeedsButton(ctx.flow, ctx.runId, function(){ return reloadRun(ctx.flow, ctx.runId); }));
       root.appendChild(bar3);
@@ -5486,7 +5377,7 @@
       }
       root.appendChild(bar2);
       root.appendChild(textDiv("hint", model.lockPath
-        ? "An old resume lock is in the way."
+        ? model.lockWhy
         : "Your answer is saved; the run stopped before using it."));
     } else {
       root.appendChild(textDiv("hint", model.why));
@@ -5996,7 +5887,7 @@
     // identical lines in a row. `ctx` = { model, starting }.
     function stepsFor(state, ctx){
       var out = [];
-      var who = ctx.model ? ctx.model : "the drafter";
+      var who = ctx.model ? ctx.model : "the AI";
       // M4d am10: when the server sent the draft's own list (state.stepList, built by one function in src/draft-steps.js) it is rendered as it is,
       // each ✗ plan-check refusal turned into its plain sentence; a draft with no log lists what it always did (`fallback`).
       function draftLines(fallback){
@@ -6077,7 +5968,7 @@
     // pure: the plan view's model for a plan with a list: each job line with its `~` rules, its lead sentence (src/checked.js), the built rows of the list, a sheet line's block; then the suggestions and the three folds
     function planOfState(state, list){
       var nc = state.notChecked || {};
-      var plan = {lines: [], suggested: list.suggested || [], notChecked: nc.items || [], notCheckedBy: nc.by && typeof nc.by === "object" ? nc.by : {}, readNotes: nc.readNotes || [], alwaysOn: state.always || [], ncRows: (nc.rows || []).map(function(r){ return Object.assign({}, r); })};
+      var plan = {lines: [], suggested: list.suggested || [], notChecked: nc.items || [], notCheckedBy: nc.by && typeof nc.by === "object" ? nc.by : {}, notCheckedWord: nc.notCheckedWord, readNotes: nc.readNotes || [], alwaysOn: state.always || [], ncRows: (nc.rows || []).map(function(r){ return Object.assign({}, r); })};
       (state.planLines || []).forEach(function(pl){
         var l = {n: pl.n, text: pl.text, rules: pl.rules || [], leads: [], checks: [], extra: []};
         state.checked.forEach(function(c){
@@ -6125,7 +6016,7 @@
       blocks.push({id: "chat-checked", head: "Checked", sub: "built by the machine from the plan's checks", lines: checkedLines});
       var nc = state.notChecked || {};
       var ncBy = nc.by && typeof nc.by === "object" ? nc.by : {};
-      blocks.push({id: "chat-notchecked", head: nc.label || "", sub: "", lines: (nc.items && nc.items.length) ? nc.items.map(function(x){ return ncBy[x] ? {text: "- " + x, by: ncBy[x], op: "", key: ""} : "- " + x; }) : ["The drafter listed nothing."]});
+      blocks.push({id: "chat-notchecked", head: nc.label || "", sub: "", lines: (nc.items && nc.items.length) ? nc.items.map(function(x){ return ncBy[x] ? {text: "- " + x, by: ncBy[x], op: "", key: ""} : "- " + x; }) : ["The AI listed nothing."]});
       // M10 am11: code's notes about written forms it did not use are their own list, after Not checked (none = no block)
       if(nc.readNotes && nc.readNotes.length) blocks.push({id: "chat-readnotes", head: "How the page was read", sub: "", lines: nc.readNotes.map(function(x){ return "- " + x; })});
       return {blocks: blocks};
@@ -7587,12 +7478,12 @@
   // painted only when it is opened, a tab is chosen, or a button here is pressed — and a price/limit box the
   // person has typed in ("dirty") is never overwritten by a repaint. No key value ever reaches this page. ----
   function fmtUsd(n, atLeast){
-    if(typeof n !== "number" || !isFinite(n)) return "unknown";
-    return (atLeast ? "≥" : "") + "$" + n.toFixed(4);
+    if(typeof n !== "number" || !isFinite(n)) return "cost unknown";
+    return (atLeast ? "at least " : "") + "$" + n.toFixed(4);
   }
   function fmtMinutes(m, atLeast){
     if(typeof m !== "number" || !isFinite(m)) return "not recorded";
-    return (atLeast ? "≥" : "") + (m < 10 ? m.toFixed(1) : String(Math.round(m))) + " min";
+    return (atLeast ? "at least " : "") + (m < 10 ? m.toFixed(1) : String(Math.round(m))) + " min";
   }
   // borrowed-from: bareloop src/panel/index.html@5a5a811 (tokensText)
   function tokensText(n){

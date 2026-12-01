@@ -19,6 +19,7 @@ import {
 } from '../src/panel/data.js';
 import { createAuthor } from '../src/panel/author.js';
 import { killChildrenAfter, world } from './m4e-world.mjs';
+import { statusLineOf } from '../src/panel/data.js';
 
 killChildrenAfter();
 const { runFlow, makeParkingAskStep, requestStop } = R;
@@ -189,9 +190,11 @@ test('I4 a run stopped after a step keeps its label, and its asks (none) gain no
 });
 
 test('I4 the page draws the Inbox and Ask-tab status from statusText when the server gives it', () => {
+  // M21 am9: the line is the server's (`statusLineOf`: the statusText, else the status); the page draws `statusLine` on the Inbox row and the Ask tab
   const stopStatusLine = new Function(`${cut('stopStatusLine')}\nreturn stopStatusLine;`)();
-  assert.equal(stopStatusLine({ status: 'stopped', statusText: AT_ASK }), AT_ASK);
-  assert.equal(stopStatusLine({ status: 'accepted' }), 'accepted');
-  assert.match(cut('askStatusBlock'), /statusText/);
-  assert.match(PAGE, /ask\.statusText \|\| ask\.status/);
+  const line = (row) => stopStatusLine({ ...row, statusLine: statusLineOf(row, true) });
+  assert.equal(line({ status: 'stopped', statusText: AT_ASK }), AT_ASK);
+  assert.equal(line({ status: 'accepted' }), 'accepted');
+  assert.equal(statusLineOf({ status: 'stopped', statusText: AT_ASK }, false), AT_ASK);
+  assert.match(cut('askStatusBlock'), /statusLine/);
 });

@@ -13,9 +13,18 @@
 // cannot sign under a different name/dir than the readout showed. It does NOT cover log.json /
 // spend.jsonl (a record of how the draft was made, not of what is signed).
 
-import { createHash } from 'node:crypto';
+// fwd: sha256Hex from src/sha256.js (M21 item 12)
+import { sha256Hex } from './sha256.js';
 import {
-  existsSync, mkdirSync, readFileSync, realpathSync, rmdirSync, writeFileSync,
+  COST_UNKNOWN, costText, OPEN_QUESTION_CLI, OPEN_QUESTION_PANEL, ANSWERED_QUESTION, DRAFT_INPUTS_NOT_JSON, DRAFT_TARGET_NOT_JSON, jobTextUnreadableText, jobTextEmptyText, DRAFT_ROOT_REQUIRED,
+  draftInsideFlowsText, JOB_TEXT_HAS_KEY, draftFolderTakenText, draftFolderNotCreatedText, spendNotBookedText, draftKeyLeakText, draftNotWrittenText, draftHoldsKeyText, draftContainsKeyText,
+  APPROVE_REQUIRED, draftNotGreenText, APPROVE_MISMATCH, DRAFT_CHECK_RECORD_BAD, draftFileNotJsonText, toolsListUnreadableSignText, inputMissingAtText, draftNamedOtherText,
+  workflowNotReadableText, jobNotJobOfText,
+} from './refusalwords.js';
+import { waitText } from './waitwords.js';
+import { usdText } from './draftspend.js';
+import {
+  existsSync, mkdirSync, readFileSync, rmdirSync, writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
 
@@ -32,7 +41,7 @@ import { loadCatalogue } from './catalogue.js';
 import { WIRED_VERBS } from './primitives.js';
 import { canonicalBytes } from './signature.js';
 import { writeFlow, writeRunPlan, readFlow, readJsonFile, checkFlowName, readDraftLog } from './flow.js';
-import { readFileInside, readdirInside } from './inside.js';
+import { isInside, readFileInside, readdirInside, realpathOfNew } from './inside.js';
 import { jobKeyOfSigned } from './jobkey.js';
 import { checkSendDestination } from './runner.js';
 import { checkKeyPreflight, appendSpendRow } from './provider.js';
@@ -62,7 +71,6 @@ export const PAGES_DIR = 'pages';
 export const PAGE_LOOK_FILE = 'page-look.json';
 export const SIGN_LINE = (dir, hash) => `DRAFTED — NOT SIGNED. To sign: fwdloop sign ${dir} --approve ${hash}`;
 
-const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 /**
  * The one spec hash. sha256 over the four canonical parts, JSON-array framed so no part can
@@ -79,13 +87,13 @@ export function specHash({
   if (!decl.ok) return { ok: false, red: decl.red };
   // canonicalBytes' 'declaration.json' kind is the generic sorted-key JSON canonicaliser.
   const facts = canonicalBytes('declaration.json', inputFactsText);
-  if (!facts.ok) return { ok: false, red: 'input-facts.json: is not valid JSON' };
+  if (!facts.ok) return { ok: false, red: DRAFT_INPUTS_NOT_JSON };
   const readout = canonicalBytes('prose.txt', readoutText);
   if (!readout.ok) return { ok: false, red: readout.red };
   const target = canonicalBytes('declaration.json', targetText);
-  if (!target.ok) return { ok: false, red: 'target.json: is not valid JSON' };
-  const framed = JSON.stringify([sha(prose.bytes), sha(decl.bytes), sha(facts.bytes), sha(readout.bytes), sha(target.bytes)]);
-  return { ok: true, hash: sha(Buffer.from(framed, 'utf8')) };
+  if (!target.ok) return { ok: false, red: DRAFT_TARGET_NOT_JSON };
+  const framed = JSON.stringify([sha256Hex(prose.bytes), sha256Hex(decl.bytes), sha256Hex(facts.bytes), sha256Hex(readout.bytes), sha256Hex(target.bytes)]);
+  return { ok: true, hash: sha256Hex(framed) };
 }
 
 /**
@@ -98,14 +106,13 @@ export function readTargetName(planDir) {
   return typeof name === 'string' && name !== '' ? name : null;
 }
 
-export const OPEN_QUESTION_SAY = 'A question the plan raised is still open. Answer it in the panel (fwdloop panel), then sign the plan it drafts after your answers. Nothing was signed.';
-export const ANSWERED_QUESTION_SAY = 'This plan raised questions, and your answers went into a newer plan. Sign the newest plan, not this one. Nothing was signed.';
+export const OPEN_QUESTION_SAY = OPEN_QUESTION_CLI;
 
-/** The ONE check that a plan folder with questions is not signable (CLI sign, the page's sign route and signDraft all call it). null = fine. @param {string} planDir */
-export function questionsRefusal(planDir) {
+/** The ONE check that a plan folder with questions is not signable (CLI sign, the page's sign route and signDraft all call it). null = fine. @param {string} planDir @param {'cli'|'panel'} [surface] who reads the sentence */
+export function questionsRefusal(planDir, surface = 'cli') {
   const q = readQuestions(planDir);
   if (q.questions.length === 0) return null;
-  return q.open.length > 0 ? OPEN_QUESTION_SAY : ANSWERED_QUESTION_SAY;
+  return q.open.length > 0 ? (surface === 'panel' ? OPEN_QUESTION_PANEL : OPEN_QUESTION_CLI) : ANSWERED_QUESTION;
 }
 
 /** Count files directly inside `dir` that contain a secret literally. */
@@ -114,27 +121,11 @@ export function sweepForSecrets(dir, secrets) {
   if (live.length === 0) return 0;
   let leaks = 0;
   for (const name of readdirInside(dir, '.')) {
-    const r = readFileInside(dir, name);
+    const r = readFileInside(dir, name, 'named');
     if (r.ok && live.some((s) => r.text.includes(s))) leaks += 1;
   }
   return leaks;
 }
-
-/** Exact signed TTL with its unit, never rounded: 2h / 30m / 20s / 1500ms (the largest unit that divides it exactly). */
-export function fmtTtl(ms) {
-  if (!Number.isFinite(ms)) return String(ms);
-  if (ms % 3600000 === 0 && ms > 0) return `${ms / 3600000}h`;
-  if (ms % 60000 === 0 && ms > 0) return `${ms / 60000}m`;
-  if (ms % 1000 === 0) return `${ms / 1000}s`;
-  return `${ms}ms`;
-}
-
-/** One cost renderer: an incomplete total is "at least", never a bare number. */
-export const costText = (n, spendComplete = true) => {
-  if (n == null) return 'UNKNOWN (unpriced round)';
-  return spendComplete === false ? `at least $${n.toFixed(4)} (incomplete: a provider call is unpriced)` : `$${n.toFixed(4)}`;
-};
-const usd = costText;
 
 /** The readout's section headings: the ONE list. buildReadout writes them from here and `readoutHeadIndexes` finds them by it,
  *  so the panel's bold and the template cannot drift (M4e amendment 7 item 3). */
@@ -176,9 +167,9 @@ export function buildReadout({
 }) {
   const out = [];
   out.push(`${READOUT_HEADER_PREFIX}"${name}"`, '');
-  out.push(`Drafted by: ${modelId ?? '?'} in ${rounds} round(s), cost ${usd(costUsd, spendComplete)}`);
+  out.push(`Drafted by: ${modelId ?? '?'} in ${rounds} round(s), ${costUsd == null ? COST_UNKNOWN : `cost ${costText(costUsd, spendComplete)}`}`);
   if (typeof root === 'string') out.push(`Flows root: ${root}  (the flow is written to <flows root>/${name} when you sign)`);
-  out.push(`Cap per run (signed by you in the prose): $${arbiter.capUsd}`, '');
+  out.push(`Cap per run (signed by you in the prose): ${usdText(arbiter.capUsd)}`, '');
   out.push(READOUT_HEADS.inputs);
   for (const s of arbiter.sources) {
     const h = declaration.inputFacts?.[s.role];
@@ -266,7 +257,7 @@ export function buildReadout({
     if (rest.length) out.push(`  ${LOOK.everyLine.toUpperCase()}`, ...rest);
   }
   out.push('', READOUT_HEADS.asks);
-  for (const a of arbiter.asks) out.push(`  line ${a.line}: "${a.question}" (ttl ${fmtTtl(a.ttlMs)})`);
+  for (const a of arbiter.asks) out.push(`  line ${a.line}: "${a.question}" (wait ${waitText(a.ttlMs)})`);
   if (arbiter.asks.length === 0) out.push('  none');
   out.push('', READOUT_HEADS.sends);
   for (const s of arbiter.sends) out.push(`  line ${s.line} -> ${s.target.kind}:${s.target.path}`);
@@ -284,25 +275,11 @@ export function buildReadout({
   return `${out.join('\n')}\n`;
 }
 
-/** realpath of a path that may not exist yet: the real path of its nearest existing ancestor plus the rest. */
-function realpathOfNew(p) {
-  const rest = [];
-  let cur = path.resolve(p);
-  for (;;) {
-    try { return path.join(realpathSync(cur), ...rest.reverse()); } catch (e) {
-      const up = path.dirname(cur);
-      if (up === cur || e.code === 'EACCES') return path.resolve(p);
-      rest.push(path.basename(cur));
-      cur = up;
-    }
-  }
-}
-
 /** Read the prose file. Refuses (a red, never a throw) on unreadable or blank. */
 export function readProseFile(file) {
   let text;
-  try { text = readFileSync(file, 'utf8'); } catch (e) { return { ok: false, red: `prose: cannot read "${file}": ${e.code ?? e.message}` }; }
-  if (text.trim() === '') return { ok: false, red: `prose: "${file}" is empty` };
+  try { text = readFileSync(file, 'utf8'); } catch (e) { return { ok: false, red: jobTextUnreadableText(file, e.code ?? e.message) }; }
+  if (text.trim() === '') return { ok: false, red: jobTextEmptyText(file) };
   return { ok: true, text };
 }
 
@@ -355,7 +332,7 @@ export async function draftToDir({
   const refuse = (reds, box = /** @type {string|null} */ (null)) => ({ ok: false, wrote: false, reds, costUsd: 0, box });
   const nameCheck = checkFlowName(name);
   if (!nameCheck.ok) return refuse([nameCheck.red], 'flowName');
-  if (typeof root !== 'string' || root === '') return refuse(['draft: --root <flows dir> is required']);
+  if (typeof root !== 'string' || root === '') return refuse([DRAFT_ROOT_REQUIRED]);
   // An unsigned draft folder inside the flows root would list as a flow in the panel and Inbox (checked by realpath, at use time).
   const realRoot = realpathOfNew(root);
   const realDir = realpathOfNew(dir);
@@ -363,8 +340,8 @@ export async function draftToDir({
   // M4e piece 2: the panel's own draft folders live at exactly `<root>/.drafts/<id>/...` (a dot-name is never a flow:
   // `checkFlowName` refuses it, so `listFlowNames`/`readFlow` never list it). Nothing else under the root is allowed.
   const panelDrafts = rel.startsWith(`${PANEL_DRAFTS_DIR}${path.sep}`) && !path.isAbsolute(rel);
-  if (!panelDrafts && (rel === '' || (rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel)))) {
-    return refuse([`draft: "${dir}" is inside the flows root "${root}" — an unsigned draft would show as a flow; use a --out outside the flows root`]);
+  if (!panelDrafts && isInside(realDir, realRoot)) {
+    return refuse([draftInsideFlowsText(dir, root)]);
   }
   const read = proseRead ?? readProseFile(proseFile); // the CLI reads the file once (for its hold) and hands that read in
   if (!read.ok) return refuse([String(read.red)]);
@@ -375,16 +352,16 @@ export async function draftToDir({
     if (refusal !== null) return refuse([refusal], 'model');
   }
   const secrets = keyValues(env, [...new Set([...(keyNames ?? []), ...(typeof slot === 'string' ? [slot] : [])])]);
-  if (secrets.some((s) => s.length >= 8 && prose.text.includes(s))) return refuse(['prose: contains an API key value — refused']);
+  if (secrets.some((s) => s.length >= 8 && prose.text.includes(s))) return refuse([JOB_TEXT_HAS_KEY]);
   // Red messages can echo what a provider's error body echoed (a key): scrubbed like every file, before anything prints them.
   const cleanReds = (reds) => (reds ?? []).map((r) => scrub(String(r), secrets));
   // Claim the dir BEFORE the paid round (exclusive mkdir: a race or an existing path refuses at $0).
-  const exists = () => refuse([`draft: "${dir}" already exists — never overwritten, use a new dir`]);
+  const exists = () => refuse([draftFolderTakenText(dir)]);
   if (existsSync(dir)) return exists();
   try {
     claimPlanDir(dir);
   } catch (e) {
-    return e.code === 'EEXIST' ? exists() : refuse([`draft: cannot create "${dir}": ${e.code ?? e.message}`]);
+    return e.code === 'EEXIST' ? exists() : refuse([draftFolderNotCreatedText(dir, e.code ?? e.message)]);
   }
 
   // Spend is booked per call into `<dir>/draft-spend.json` (src/draftspend.js), so a draft stopped between rounds
@@ -406,7 +383,7 @@ export async function draftToDir({
         calls, spendComplete: !inFlight && unmetered === 0 && metered.costUsd !== null, inFlight, at: startedAt, startedAt, updatedAt: now,
       });
     } catch (e) {
-      if (inFlight) throw new Error(`draft: cannot book the spend before the call (${e.code ?? e.message}) — nothing was spent`);
+      if (inFlight) throw new Error(spendNotBookedText(e.code ?? e.message));
       // after a call the cost is already in the file as "one call in flight" (a ceiling): the honest direction, so no throw
     }
   };
@@ -539,13 +516,13 @@ export async function draftToDir({
     if (pick !== null) writeModelRecord(dir, pick);
     leaks = sweepForSecrets(dir, secrets);
     if (leaks > 0) {
-      const red = `scrub: ${leaks} file(s) in the draft dir contain a key value`;
+      const red = draftKeyLeakText(leaks);
       writeFileSync(path.join(dir, LEAK_MARKER_FILE), `${red}\n`); // no spec.hash; sign also refuses on this marker
       return { ok: false, wrote: true, reds: [red], costUsd: result.costUsd, spendComplete: result.spendComplete, leaks };
     }
     if (hash) writeFileSync(path.join(dir, SPEC_HASH_FILE), `${hash}\n`);
   } catch (e) {
-    return paidFail(`write failed after the paid round (${e.code ?? e.message}); the draft dir is incomplete and never signable`);
+    return paidFail(draftNotWrittenText(e.code ?? e.message));
   }
   return {
     ok: result.ok, wrote: true, dir, hash, questions: result.questions?.length ?? 0, reds: cleanReds(result.reds), costUsd: result.costUsd, spendComplete: result.spendComplete, stop: result.stop, rounds: result.rounds, calls: result.calls, leaks: 0,
@@ -560,34 +537,35 @@ export async function draftToDir({
  * (`writeFlow` checks the hash is still the job's); without it a taken name is refused as ever.
  * M6 am9: `asRunOf: {flow}` (a red run's redraft of an UNCHANGED job) signs the plan as the plan of a NEW run of that existing workflow: the workflow's own files are
  * never written (`writeRunPlan`), and a plan whose job key is not the workflow's is refused here, at sign time.
- * @param {{dir: any, approve?: any, signedBy: any, signedAt?: string, env?: Record<string, string|undefined>, keyNames?: string[], sessionDir?: string, replaces?: {flowHash: string}, asRunOf?: {flow: string}}} a
+ * @param {{dir: any, approve?: any, signedBy: any, signedAt?: string, env?: Record<string, string|undefined>, keyNames?: string[], sessionDir?: string, replaces?: {flowHash: string}, asRunOf?: {flow: string}, surface?: 'cli'|'panel'}} a
  */
 export function signDraft({
-  dir, approve, signedBy, signedAt = new Date().toISOString(), env = process.env, keyNames, sessionDir, replaces, asRunOf,
+  dir, approve, signedBy, signedAt = new Date().toISOString(), env = process.env, keyNames, sessionDir, replaces, asRunOf, surface = 'cli',
 }) {
   const refuse = (...reds) => ({ ok: false, reds });
   const dv = draftVerdict(dir);
-  if (dv.leak.ok) return refuse(`sign: "${dir}" carries a key-leak marker (${LEAK_MARKER_FILE}) — never signed`);
-  const openQuestion = questionsRefusal(dir);
-  if (openQuestion !== null) return refuse(`sign: ${openQuestion}`);
+  if (dv.leak.ok) return refuse(draftHoldsKeyText(dir));
+  const openQuestion = questionsRefusal(dir, surface);
+  if (openQuestion !== null) return refuse(openQuestion);
   // Sign is $0 and takes no key, so it can only sweep for the keys it is told of (`keyNames`, the rows set up in Settings).
   // With none set the sweep is skipped: the marker above and the missing spec.hash are then the guard.
   const keys = keyValues(env, keyNames);
-  if (sweepForSecrets(dir, keys) > 0) return refuse(`sign: "${dir}" contains a key value — nothing signed`);
-  if (typeof approve !== 'string' || approve === '') return refuse('sign: --approve <hash> is required');
-  const read = (f) => readFileInside(dir, f);
+  if (sweepForSecrets(dir, keys) > 0) return refuse(draftContainsKeyText(dir));
+  if (typeof approve !== 'string' || approve === '') return refuse(APPROVE_REQUIRED);
+  const read = (f) => readFileInside(dir, f, 'named');
   const parts = {};
-  for (const f of ['prose.txt', 'declaration.json', 'input-facts.json', 'readout.txt', SPEC_HASH_FILE, 'target.json']) {
+  // the second word is the part's name in a refusal sentence
+  for (const [f, part] of [['prose.txt', 'job text'], ['declaration.json', 'plan'], ['input-facts.json', 'input record'], ['readout.txt', 'readout'], [SPEC_HASH_FILE, 'check record'], ['target.json', 'target']]) {
     const r = f === SPEC_HASH_FILE ? dv.hashFile : read(f);
-    if (!r.ok) return refuse(`sign: "${dir}" is not a green draft — ${f} ${r.missing ? 'is missing' : `is refused (${r.red})`}`);
+    if (!r.ok) return refuse(draftNotGreenText(dir, part, r.missing ? null : r.red));
     parts[f] = r.text;
   }
   const h = specHash({
     proseText: parts['prose.txt'], declarationText: parts['declaration.json'], inputFactsText: parts['input-facts.json'], readoutText: parts['readout.txt'], targetText: parts['target.json'],
   });
-  if (!h.ok) return refuse(`sign: ${h.red}`);
-  if (approve !== h.hash) return refuse('sign: --approve does not match the draft as it is now (edited since it was drafted, or the wrong hash) — nothing signed');
-  if (parts[SPEC_HASH_FILE].trim() !== h.hash) return refuse('sign: spec.hash was not written by the draft for these files — nothing signed');
+  if (!h.ok) return refuse(h.red);
+  if (approve !== h.hash) return refuse(APPROVE_MISMATCH);
+  if (parts[SPEC_HASH_FILE].trim() !== h.hash) return refuse(DRAFT_CHECK_RECORD_BAD);
 
   let target;
   let declaration;
@@ -595,14 +573,14 @@ export function signDraft({
     target = JSON.parse(parts['target.json']);
     declaration = JSON.parse(parts['declaration.json']);
   } catch (e) {
-    return refuse(`sign: draft file is not valid JSON — ${e.message}`);
+    return refuse(draftFileNotJsonText(e.message));
   }
   const signed = parseSignedText(parts['prose.txt']);
   if (!signed.ok) return { ok: false, reds: signed.reds };
   const ttlReds = unsignedAskTtls(signed.arbiter);
   if (ttlReds.length) return { ok: false, reds: ttlReds };
   const cat = loadCatalogue();
-  if (!cat.ok) return refuse(`sign: catalogue: ${cat.reds.join('; ')}`);
+  if (!cat.ok) return refuse(toolsListUnreadableSignText(cat.reds.join('; ')));
   const verdict = validateDeclaration(declaration, {
     arbiter: signed.arbiter, lines: signed.lines, catalogue: cat.primitives, wired: WIRED_VERBS, verbatimGoals: true, fitJobLine: true,
     addedCounts: addedCountsOf(readRowChoices(recordPath(dir)), signed.lines),
@@ -623,19 +601,19 @@ export function signDraft({
 
   const reds = [];
   for (const s of signed.arbiter.sources) {
-    if (s.kind === 'file' && !existsSync(s.path)) reds.push(`sign: input source "${s.role}" is missing at ${s.path}`);
+    if (s.kind === 'file' && !existsSync(s.path)) reds.push(inputMissingAtText(s.role, s.path));
   }
   for (const s of signed.arbiter.sends) {
     const d = checkSendDestination(`${s.target.kind}:${s.target.path}`, { root: target.root });
-    if (!d.ok) reds.push(`sign: ${d.red}`);
+    if (!d.ok) reds.push(d.red);
   }
   if (reds.length) return { ok: false, reds };
 
   if (asRunOf !== undefined) {
-    if (target.name !== asRunOf.flow) return refuse(`sign: this draft is named "${target.name}", not the workflow "${asRunOf.flow}" it was drafted as a run of — nothing signed`);
+    if (target.name !== asRunOf.flow) return refuse(draftNamedOtherText(target.name, asRunOf.flow));
     const existing = readFlow({ root: target.root, name: asRunOf.flow, catalogue: cat.primitives });
-    if (!existing.ok) return refuse(`sign: the workflow "${asRunOf.flow}" is not a signed flow that reads (${existing.reds[0]}) — nothing signed`);
-    if (jobKeyOfSigned(signed) !== jobKeyOfSigned(existing)) return refuse(`sign: the job in this plan is not the job of "${asRunOf.flow}", so it cannot be a run of it (a changed job is a new workflow) — nothing signed`);
+    if (!existing.ok) return refuse(workflowNotReadableText(asRunOf.flow, existing.reds[0]));
+    if (jobKeyOfSigned(signed) !== jobKeyOfSigned(existing)) return refuse(jobNotJobOfText(asRunOf.flow));
     const ran = writeRunPlan({
       root: target.root, name: target.name, proseText: parts['prose.txt'], declaration, signedBy, signedAt, catalogue: cat.primitives,
     });

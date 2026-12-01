@@ -9,6 +9,8 @@
 //
 // Every refusal is `{ field, say }`: the box it names and a plain sentence. A refusal spends $0 and creates
 // nothing — this module writes nothing at all.
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from '../isrec.js';
 import {
   accessSync, constants as fsConstants, lstatSync, realpathSync, statSync,
 } from 'node:fs';
@@ -19,9 +21,13 @@ import { isFlowType } from '../declaration.js';
 import { sameRuleWords } from '../blockpick.js';
 import { isShapeAsk } from '../pageask.js';
 import { isColumnChoiceRule, columnChoiceParts, swapColumnWord } from '../sheetoffer.js';
-import { isWebUrl } from '../pagefetch.js';
+import { isWebUrl, isWholeWebUrl } from '../weburl.js';
 import { checkSendDestination } from '../runner.js';
 import { parseSignedText } from '../signed-text.js';
+import { parseWaitMs, waitText } from '../waitwords.js';
+import {
+  ASK_WAIT_BAD, ASK_FORM_BAD, jobHasHeadingText, CAP_NOT_ABOVE_ZERO,
+} from '../refusalwords.js';
 import { capTooSmallText } from '../draftspend.js';
 import { startableMcpServers, mcpConfigFor } from '../mcp-sources.js';
 import { mcpPickFor } from '../mcp-pick.js';
@@ -50,10 +56,8 @@ function capText(n) {
 
 const str = (v) => (typeof v === 'string' ? v : '');
 
-/** The ask wait the card takes (amendment 2 item 5): a whole number above 0 with `m` or `h`, nothing else. */
-const WAIT_RE = /^(\d+)([mh])$/i;
-/** @param {string} t @returns {boolean} */
-export const isAskWait = (t) => { const m = WAIT_RE.exec(t); return m !== null && Number(m[1]) > 0; };
+/** The ask wait the card takes (M21 am5 item 1): what the signed text reads, through the one reader (`parseWaitMs`). @param {string} t @returns {boolean} */
+export const isAskWait = (t) => parseWaitMs(t) !== null && !/\s/.test(t); // the card writes the wait into `ask <wait>:` as typed, so no space inside
 
 /** The first 40 characters of a line, for a refusal sentence. @param {string} t */
 const snip = (t) => (t.length > 40 ? `${t.slice(0, 40)}…` : t);
@@ -84,8 +88,8 @@ export function parseJobBox(text) {
     }
     const n = steps.length + 1;
     if (/^ask[: ]/i.test(t)) {
-      const m = /^ask(?:\s+(\d+)\s*([mh]))?\s*:\s*(.*)$/i.exec(t);
-      if (!m) no('is not an ask. Write it as "Ask: question" or "Ask 2h: question" (m for minutes, h for hours).');
+      const m = /^ask(?:\s+(\d+)\s*([smh]))?\s*:\s*(.*)$/i.exec(t);
+      if (!m) no(ASK_FORM_BAD);
       else if (m[1] !== undefined && Number(m[1]) <= 0) no('has an ask wait of 0. The wait must be above 0.');
       else if (m[3] === '') no('is an ask with no question after the colon.');
       else steps.push({ n, text: t, ask: { wait: m[1] === undefined ? null : `${Number(m[1])}${m[2].toLowerCase()}`, question: m[3] }, guardrails: [] });
@@ -265,17 +269,12 @@ export function cardFields(body) {
     // M13 piece 4: the Flow type (plain | mcp | tickets) and the MCP pick; sent only when the card names one, signed with the job
     ...(str(b.flowType).trim() !== '' && str(b.flowType).trim() !== 'plain' ? { flowType: str(b.flowType).trim(), mcp: str(b.mcp).trim() } : {}),
     // M13 piece 5 (item 7): the Schedule row, signed with the job. Absent = By hand (no schedule.json). Only the typed fields are kept.
-    ...(b.schedule && typeof b.schedule === 'object' && !Array.isArray(b.schedule)
+    ...(isRec(b.schedule)
       ? { schedule: b.schedule.kind === 'new-ticket' ? { kind: 'new-ticket' } : {
         // only the typed fields the page sent, so a file choice carries no time and a clock choice no file (`shapeOf` refuses a field the kind does not take)
         kind: b.schedule.kind, ...Object.fromEntries(['hour', 'minute', 'day', 'role', 'path', 'folder'].filter((k) => b.schedule[k] !== undefined).map((k) => [k, b.schedule[k]])),
       } } : {}),
   };
-}
-
-/** M10 am3: is this web address whole (a host after the scheme, no spaces)? The ONE reader of a typed page address. @param {string} v */
-export function pageAddressOk(v) {
-  return /^https?:\/\/[^\s/?#]+\S*$/i.test(v);
 }
 
 /** The Run-a-signed-flow door's rows (a role is fixed by the signed flow): what the page sent, as `{role, path}`. @param {any} v */
@@ -298,17 +297,11 @@ export function cardToProse(card) {
   return `${out.join('\n')}\n`;
 }
 
-/** An ask wait in ms as the card spells it (`30m`, `2h`), or null when it is not a whole number of minutes. @param {number} ms */
-function waitText(ms) {
-  if (!Number.isInteger(ms) || ms <= 0 || ms % 60000 !== 0) return null;
-  return ms % 3600000 === 0 ? `${ms / 3600000}h` : `${ms / 60000}m`;
-}
-
 /**
  * M6: a signed job turned back into the card's fields (the job box, inputs box, destination, cap, ask wait), from `parseSignedText`'s `lines` and
  * `arbiter`. The ONE rule of fidelity is mechanical: the card is offered only if writing it again (`cardToProse` -> `parseSignedText`) gives back the
  * SAME lines and the SAME arbiter (an old unsigned `ask:` wait is the one thing allowed to differ: it comes back signed at its 30m). A setting the
- * card has no box for (a redo cap, a second send, a send off the last line, a wait in seconds) makes the answer `{ok:false, say}`; nothing is dropped.
+ * card has no box for (a redo cap, a second send, a send off the last line) makes the answer `{ok:false, say}`; nothing is dropped.
  * @param {{ lines: {n: number, text: string, guardrail: string}[], arbiter: any }} signed
  * @returns {{ ok: true, card: { job: string, inputs: string, destination: string, capUsd: string, askWait: string } } | { ok: false, say: string }}
  */
@@ -320,9 +313,7 @@ export function cardFromSigned({ lines, arbiter }) {
   for (const l of lines) {
     const ak = asks.get(l.n);
     if (ak) {
-      const w = waitText(ak.ttlMs);
-      if (w === null) return no();
-      firstWait ??= w;
+      firstWait ??= waitText(ak.ttlMs);
     }
     if (ak) jobLines.push(`Ask ${waitText(ak.ttlMs)}: ${l.text}`);
     else jobLines.push(l.text);
@@ -382,7 +373,7 @@ export function checkInputRows(rows) {
     if (row.path === '') { no(`The input "${row.role}" has a role but no path.`); return; }
     if (CONTROL_RE.test(row.path)) { no(`The path for "${row.role}" has a character that cannot be in a path.`); return; }
     if (isWebUrl(row.path)) { // M10 am3: a web page's address is signed with the job; there is no file to look at
-      if (!pageAddressOk(row.path)) no(`The address for "${row.role}" must be a full http:// or https:// address with no spaces.`);
+      if (!isWholeWebUrl(row.path)) no(`The address for "${row.role}" must be a full http:// or https:// address with no spaces.`);
       return;
     }
     if (!isAbsolute(row.path)) { no(`The path for "${row.role}" must be a full path starting with "/".`); return; }
@@ -430,7 +421,7 @@ export function capFloorOf(hasRoundStep, home, pick) {
 export function destinationRefusal(dest, root) {
   if (CONTROL_RE.test(dest)) return 'The destination folder has a character that cannot be in a path.';
   const d = checkSendDestination(`file:${dest}`, { root });
-  return d.ok ? null : `${d.red.replace(/^destination: /, '')}.`;
+  return d.ok ? null : d.red;
 }
 
 /**
@@ -446,7 +437,7 @@ export function checkCard(card, { root, keys = [], home, runOf }) {
 
   // flow name: the CLI's own check, and not an existing flow (a changed job is a NEW workflow, M6 am5, so a taken name is always refused)
   const name = checkFlowName(card.flowName);
-  if (!name.ok) no('flowName', `${name.red}. Use lowercase letters, digits, "-" or "_".`);
+  if (!name.ok) no('flowName', `${name.red} Use lowercase letters, digits, "-" or "_".`);
   else {
     let there = true;
     try { lstatSync(join(root, card.flowName)); } catch { there = false; }
@@ -457,20 +448,20 @@ export function checkCard(card, { root, keys = [], home, runOf }) {
   // job
   if (card.job.trim() === '') no('job', 'The job is empty. Write one step per line.');
   else if (/^\s*arbiter guardrails\b/im.test(card.job)) {
-    no('job', 'The job contains an "Arbiter guardrails" heading. The cap, the destination and the inputs go in their own boxes, not in the job text.');
+    no('job', jobHasHeadingText(/^\s*(arbiter guardrails)\b/im.exec(card.job)?.[1] ?? 'Arbiter guardrails'));
   } else for (const r of parseJobBox(card.job).refusals) no('job', r.say);
 
-  // ask wait: a number with m or h (it is written out on every ask line)
-  if (!isAskWait(card.askWait)) no('askWait', 'The ask wait must be a number with m or h, such as 30m or 1h.');
+  // ask wait: a number with s, m or h (it is written out on every ask line)
+  if (!isAskWait(card.askWait)) no('askWait', ASK_WAIT_BAD);
 
   // cap
   if (typeof card.capUsd === 'string' || typeof card.capUsd === 'number') {
-    if (!(Number.isFinite(Number(card.capUsd)) && Number(card.capUsd) > 0)) no('capUsd', 'The cap must be a number above 0 (dollars per run).');
+    if (!(Number.isFinite(Number(card.capUsd)) && Number(card.capUsd) > 0)) no('capUsd', CAP_NOT_ABOVE_ZERO);
     else {
       const floor = capFloorOf(parseJobBox(card.job).steps.some((s) => s.ask === null), home, card);
       if (Number(card.capUsd) < floor.usd) no('capUsd', capTooSmallText('drafting', Number(card.capUsd), floor.usd, String(floor.model)));
     }
-  } else no('capUsd', 'The cap must be a number above 0 (dollars per run).');
+  } else no('capUsd', CAP_NOT_ABOVE_ZERO);
 
   // destination: one folder, required (M13 am6); the accepted result is sent there at the last step
   const dest = card.destination;

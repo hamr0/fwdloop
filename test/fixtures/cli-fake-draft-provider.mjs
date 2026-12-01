@@ -23,8 +23,11 @@
 // FWDLOOP_TEST_DRAFT_TICKET=1 -> the plan reads the `jd` input as a ticket list (M13 piece 4: the card's Flow type is Tickets, jd is a GitHub issues list; the job's mcp block is set by code from the MCP's newest OK check).
 // FWDLOOP_TEST_DRAFT_MCP=1 -> the first step calls the MCP tool `issue_read` live (a generic MCP job; the step's mcpTools must be in the checked tool list).
 // FWDLOOP_TEST_DRAFT_MODE=bad -> the model always grants an unwired verb (a red draft).
+// FWDLOOP_TEST_DRAFT_MODE=text -> every declaration round answers text, no tool call (the `structure` stop); =truncated -> every round is cut off at the output cap (M21 am10 item 7).
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
-import { RATES, MODEL, validArgs, fakeProvider, toolReply, textReply } from '../drafter-fixture.mjs';
+import {
+  RATES, MODEL, validArgs, fakeProvider, toolReply, textReply, truncatedReply,
+} from '../drafter-fixture.mjs';
 import { pageText } from './m10-page-server.mjs';
 import { MAP_SYSTEM } from '../../src/pagemap.js';
 import { SHEET_MARK } from '../../src/sheetlook.js';
@@ -120,6 +123,8 @@ export default function make() {
     if (process.env.FWDLOOP_TEST_DRAFT_LOG) appendFileSync(process.env.FWDLOOP_TEST_DRAFT_LOG, `${JSON.stringify(messages)}\n`);
     const system = String(messages.find((m) => m.role === 'system')?.content ?? '');
     if (Number(process.env.FWDLOOP_TEST_DRAFT_RETRY ?? 0) > retriesDone) { retriesDone += 1; return toolReply(redArgs); }
+    if (process.env.FWDLOOP_TEST_DRAFT_MODE === 'text') return textReply();
+    if (process.env.FWDLOOP_TEST_DRAFT_MODE === 'truncated') return truncatedReply();
     if (system.includes('HANGMARK')) return new Promise((r) => { setTimeout(r, 3_600_000); });
     if (system.includes('REDMARK')) return toolReply(redArgs);
     if (system.includes('QMARK') && !system.includes('ANSMARK')) {

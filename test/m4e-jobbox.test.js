@@ -43,7 +43,7 @@ test('(b) a ~ line before the first step is refused by its line; empty lines are
 
 test('an ask that is not Ask: or Ask <n>m|h:, an ask with no question, a bare ~ are refused by line', () => {
   for (const [text, re] of [
-    ['Ask my boss', /not an ask/], ['ask 30s: q', /not an ask/], ['ask 2d: q', /not an ask/], ['Ask:', /no question/], ['Ask 0h: q', /above 0/],
+    ['Ask my boss', /not an ask/], ['ask 2d: q', /not an ask/], ['Ask:', /no question/], ['Ask 0h: q', /above 0/],
     ['step\n~', /only a ~/],
   ]) {
     const r = parseJobBox(text);
@@ -53,9 +53,9 @@ test('an ask that is not Ask: or Ask <n>m|h:, an ask with no question, a bare ~ 
   assert.equal(parseJobBox('say hello\nAsking is fine').refusals.length, 0, 'prose that merely starts with "ask" letters is a step');
 });
 
-test('(e) the ask wait is a whole number above 0 with m or h, nothing else', () => {
-  for (const ok of ['1h', '30m', '2H', '90M']) assert.equal(isAskWait(ok), true, ok);
-  for (const bad of ['', '1', 'h', '0h', '0m', '1d', '30s', '1.5h', '-1h', '1 h', ' 1h', 'abc']) assert.equal(isAskWait(bad), false, JSON.stringify(bad));
+test('(e) the ask wait is a whole number above 0 with s, m or h, nothing else', () => {
+  for (const ok of ['1h', '30m', '2H', '90M', '30s']) assert.equal(isAskWait(ok), true, ok);
+  for (const bad of ['', '1', 'h', '0h', '0m', '1d', '1.5h', '-1h', '1 h', ' 1h', 'abc']) assert.equal(isAskWait(bad), false, JSON.stringify(bad));
 });
 
 test('(c) inputs: one name: path per line, split at the first colon, blank lines skipped, numbered as shown; no colon is flagged', () => {

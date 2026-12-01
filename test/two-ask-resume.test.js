@@ -250,7 +250,7 @@ test('M4b am2: two accepted asks for one emits — resume refuses by name (never
     writeFileSync(m, JSON.stringify({ ...readJson(m), decision: 'accept', artifactSha256: 'f'.repeat(64) }));
     const res = await resumeRun(baseArgs(a.root, runId));
     assert.equal(res.outcome, 'refused');
-    assert.match(res.red, /more than one accepted ask/);
+    assert.match(res.red, /^This run has more than one accepted answer \(.+, .+\) for the step "resume-summary-approved", so it cannot tell which result to write\.$/);
     assert.equal(existsSync(path.join(a.runDir, 'answer.json')), true, 'answer not consumed');
     assert.deepEqual(shippedFiles(), []);
   } finally { cleanShipped(runId); }

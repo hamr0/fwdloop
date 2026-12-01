@@ -36,18 +36,18 @@ test('a frozen copy edited after it was frozen is refused by name, never read', 
     writeFileSync(r.manifest[0].frozen, PAGE.replace('Nonstop', 'Nonstop!'));
     const got = readRunSource(run, 'flights');
     assert.equal(got.ok, false);
-    assert.match(got.red, /input "flights": the frozen copy changed since it was frozen/);
+    assert.equal(got.red, 'The input "flights" changed after this run started.');
   } finally { rmSync(run, { recursive: true, force: true }); }
 });
 
 test('no frozen inputs, an unknown role, a missing file and a spreadsheet are each refused with their own words', async () => {
   const run = tmp('run');
   try {
-    assert.match(readRunSource(run, 'flights').red, /this run has no frozen inputs/);
+    assert.equal(readRunSource(run, 'flights').red, 'The input "flights" cannot be read: this run saved no inputs.');
     const r = await freezeInputs(run, [{ id: 'flights', path: 'https://example.test/f' }], { fetchPage: pageSeam(PAGE) });
-    assert.match(readRunSource(run, 'hotels').red, /froze no input with that name/);
+    assert.equal(readRunSource(run, 'hotels').red, 'This run has no input called "hotels".');
     rmSync(r.manifest[0].frozen);
-    assert.match(readRunSource(run, 'flights').red, /the frozen copy is missing/);
+    assert.equal(readRunSource(run, 'flights').red, 'The input "flights" is missing.');
     mkdirSync(join(run, 'inputs'), { recursive: true });
     writeFileSync(join(run, 'run.json'), JSON.stringify({ inputs: [{ id: 'aging', source: 'a.csv', frozen: join(run, 'inputs', 'aging.csv'), sha256: 'x', bytes: 1 }] }));
     assert.match(readRunSource(run, 'aging').red, /a quote can be checked against a web page, a text file or a .docx here, not "aging.csv"/);

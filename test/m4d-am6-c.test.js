@@ -43,12 +43,12 @@ test('C2: a draft needs a picked model that is still ticked: none picked, nothin
     assert.equal(existsSync(path.join(w.root, '.drafts')) ? readdirSync(path.join(w.root, '.drafts')).length : 0, 0, 'nothing created');
     assert.deepEqual(w.starts(), []);
   };
-  await refused(w.card({ provider: '', model: '' }), 'Pick a model. Nothing was spent.');
-  await refused(w.card({ model: 'not-ticked' }), 'Tick not-ticked in Settings > Providers with both prices first. Nothing was spent.');
-  await refused(w.card({ provider: 'OTHER_KEY' }), 'OTHER_KEY is not set up: put its key in your keys file and type its Base URL in Settings > Providers. Nothing was spent.');
+  await refused(w.card({ provider: '', model: '' }), 'Pick a model. Nothing spent.');
+  await refused(w.card({ model: 'not-ticked' }), 'Tick not-ticked in Settings > Providers with both prices first. Nothing spent.');
+  await refused(w.card({ provider: 'OTHER_KEY' }), 'OTHER_KEY is not set up: put its key in your keys file and type its Base URL in Settings > Providers. Nothing spent.');
   updateConfig({ models: { DEEPSEEK_API_KEY: [{ model: 'fake-ticked', use: false }] } }, { home: w.home });
-  await refused(w.card({}), 'Tick fake-ticked in Settings > Providers with both prices first. Nothing was spent.');
-  await refused(w.card({ provider: '', model: '' }), 'Tick a model in Settings > Providers. Nothing was spent.');
+  await refused(w.card({}), 'Tick fake-ticked in Settings > Providers with both prices first. Nothing spent.');
+  await refused(w.card({ provider: '', model: '' }), 'Tick a model in Settings > Providers. Nothing spent.');
 });
 
 test('C3: the picked model drafts the job and is recorded with it: card.json, the draft folder, then the signed flow and the Job tab - and the thinking tick is per job, off unless sent', async () => {

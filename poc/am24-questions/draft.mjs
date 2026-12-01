@@ -15,9 +15,9 @@ export { linesNamedByReds };
 import { loadCatalogue } from '../../src/catalogue.js';
 import { WIRED_VERBS, wiredMenu } from '../../src/primitives.js';
 import { readInputFacts } from '../../src/input-facts.js';
-import { makeProvider, sumMeterings, ceilingCostUsd } from '../../src/provider.js';
+import { makeProvider, sumMeterings, ceilingCostUsd, CEILING_OUTPUT_TOKENS } from '../../src/provider.js';
 import {
-  buildDeclarationSchema, buildSystemPrompt, goalForLine, DRAFT_MAX_TOKENS, DRAFT_SKILLS,
+  buildDeclarationSchema, buildSystemPrompt, goalForLine, DRAFT_SKILLS,
   MAX_STRUCTURE_RETRIES, MAX_REVISIONS,
 } from '../../src/drafter.js';
 // DRAFT_PROVIDER_OPTIONS left src/drafter.js (M4d am3: provider.js draftCallOptions owns it); this frozen POC keeps its old value.
@@ -202,7 +202,7 @@ export async function draftWithQuestions({
       result = await loop.run(
         [{ role: 'system', content: system }, { role: 'user', content: userText }],
         [tool],
-        { maxTokens: DRAFT_MAX_TOKENS, toolChoice: { name: TOOL } },
+        { maxTokens: CEILING_OUTPUT_TOKENS, toolChoice: { name: TOOL } },
       );
     } catch (err) {
       if (roundEvents.length === 0) unmetered += 1;

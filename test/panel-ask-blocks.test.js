@@ -21,6 +21,7 @@ import { writeFlow } from '../src/flow.js';
 import { loadCatalogue } from '../src/catalogue.js';
 import { runFlow, resumeRun, makeParkingAskStep } from '../src/runner.js';
 import { answerAsk } from '../src/ask.js';
+import { askRefusalText } from '../src/refusalwords.js';
 import { getRunAsks, getRunDetail, groupAskBlocks } from '../src/panel/data.js';
 import { sandboxSend } from './send-sandbox.js';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
@@ -234,7 +235,7 @@ test('item 6: a 202 hides the doors and names what is happening, per decision; t
 });
 
 test('item 6: a 409 keeps the doors and shows the refusal; nothing is pending', async () => {
-  const { scope, calls } = clickHarness(async () => ({ status: 409, body: { ok: false, red: 'answerAsk: already answered' }, text: '' }));
+  const { scope, calls } = clickHarness(async () => ({ status: 409, body: { ok: false, refused: 'library', code: 'ask-answered', say: askRefusalText('ask-answered'), red: 'answerAsk: already answered' }, text: '' }));
   scope.sendAnswer(fakeRoot, ask, ctx, 'redo');
   await flush();
   assert.equal(scope.pending, null);

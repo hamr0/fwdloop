@@ -6,6 +6,7 @@
 // number is one the person's rule names.
 import { rubricVocabulary } from 'bareguard';
 import { plainWords, OFFERED } from './checkwords.js';
+import { PICK_UNREADABLE, ruleUnknownText, ruleNotOfferedText } from './refusalwords.js';
 
 export { plainWords };
 
@@ -119,11 +120,11 @@ const tokens = (/** @type {unknown} */ t) => new Set(norm(t).match(/[\p{L}\p{N}]
  * @returns {{kept: true, check: Record<string, any>}|{kept: false, why: string}}
  */
 export function keepOrDrop(guardrail, sug) {
-  if (sug == null || typeof sug !== 'object') return { kept: false, why: 'unreadable suggestion' };
+  if (sug == null || typeof sug !== 'object') return { kept: false, why: PICK_UNREADABLE };
   const { rule } = sug;
   if (rule === 'none' || rule === undefined || rule === null) return { kept: false, why: 'none' };
-  if (typeof rule !== 'string' || !Object.hasOwn(VOCAB, rule)) return { kept: false, why: `rule "${rule}" is not on bareguard's list` };
-  if (!OFFERED.includes(rule)) return { kept: false, why: `rule "${rule}" is on bareguard's list but is not offered here` };
+  if (typeof rule !== 'string' || !Object.hasOwn(VOCAB, rule)) return { kept: false, why: ruleUnknownText(rule) };
+  if (!OFFERED.includes(rule)) return { kept: false, why: ruleNotOfferedText(rule) };
   const own = Object.keys(VOCAB[rule].fields).filter((k) => !IGNORED.has(k));
   for (const k of own) if (VOCAB[rule].fields[k].required && sug[k] == null) return { kept: false, why: `${rule} needs ${k}` };
   const allowed = new Set([...own, 'rule', 'line', 'guardrail']);
@@ -203,7 +204,7 @@ export function partOfPick(check, text, rules) {
 // borrowed-from: bareloop src/checkpick.js@v0.61.0 (fc56e1f3)
 /** the numbers a text says as "under / fewer than / less than / below N" (the one reader of that wording: a list-items rule and a shape field's bound both use it) @param {string} text @returns {number[]} */
 export function underNumbers(text) {
-  return [...String(text).matchAll(/(?<!\b(?:no|not)\s)\b(?:(?:fewer|less)\s+than|under|below)\s+(\d+)\b/gi)].map((m) => Number(m[1]));
+  return [...String(text).matchAll(FEWER_THAN)].map((m) => Number(m[1]));
 }
 /** the numbers a text says as "at most / up to / no more than / not more than N" @param {string} text @returns {number[]} */
 export function atMostNumbers(text) {

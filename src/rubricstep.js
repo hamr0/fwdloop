@@ -1,10 +1,15 @@
 // borrowed-from: bareloop src/rubricstep.js@v0.56.0 (3383cce) (rubricStepShapeReds, readLimit, holdsManyBounds, defaultCitedText, NEGATING_RE, boundInWords and what they call; the five patterns built from text are literals here, src/ builds none, test/signed-text.test.js; fwd's own boundInWords and lineRules, src/pagebits.js, are an older copy: boundInWords reads time and date bounds only in this one)
 // The part of the rubric step the check block calls: the shape reds of a step's parts, the limit reader (code reads ONE amount or ONE range from the person's rule words)
 // and the default cited text. The rest of the rubric step (building, grading and reading a step file) is not wanted here.
+// fwd: isRec from src/isrec.js (M21 item 13)
+// fwd: plural from src/plural.js (M21 item 13)
+import { plural } from './plural.js';
+import { isRec } from './isrec.js';
 import { lineRules } from './pagebits.js';
 import { factShapeReds } from './citedcheck.js';
 import { shapeShapeReds, shapeFieldSentence, shapeExampleItem } from './shaperows.js';
 import { plainShapeGap } from './shapewords.js';
+import { rowPointsNowhereText, checkHasNoRowText, listNotMatchText } from './refusalwords.js';
 
 // borrowed-from: bareloop src/rubricstep.js@v0.60.0 (the one spelling of the keys of a repo job's stage row, of a job-level guard row and of the write-fence row; fwd has no repo job, so only the block's repo rows read them)
 export const stageKeyOf = (/** @type {string} */ name) => `S.${name}`;
@@ -61,7 +66,6 @@ const PART_FIELDS = Object.freeze(['text', 'class', 'check', 'value', 'names', '
 /** @typedef {{code: string, path: string, detail: string}} ShapeRed */
 
 /** @param {unknown} v @returns {v is Record<string, any>} */
-const isRec = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** @param {unknown} v @returns {v is string} */
 const nonEmpty = (v) => typeof v === 'string' && v.trim() !== '';
@@ -280,9 +284,9 @@ export function listMatchesClose(closeDecl) {
       || (r.kind === 'rule' && r.line === n && Array.isArray(p.rules) && p.rules.includes(r.rule))));
   if (bad.length === 0 && bare.length === 0) return { ok: true };
   const parts = [];
-  if (bad.length) parts.push(`a row points at a check the close does not run: ${bad.map((/** @type {any} */ r) => r.key).join('; ')}`);
-  if (bare.length) parts.push(`a check in the close has no row: line ${bare.map(({ n, i }) => `${n} part ${i + 1}`).join('; ')}`);
-  return { ok: false, error: `The list of checks does not match the signed close (${parts.join(' | ')}). Nothing was signed — draft again.` };
+  if (bad.length) parts.push(rowPointsNowhereText(bad.map((/** @type {any} */ r) => r.key).join('; ')));
+  if (bare.length) parts.push(checkHasNoRowText(bare.map(({ n, i }) => `${n} part ${i + 1}`).join('; ')));
+  return { ok: false, error: listNotMatchText(parts.join(' | ')) };
 }
 
 // borrowed-from: bareloop src/rubricstep.js@v0.61.0 (fc56e1f3) (shapeBriefOf and the LIST-line brief of lineBriefs: the lines are the tag's, written by code from the signed shape; the first line of a shape-only or text+list line is fwd's adapted
@@ -312,7 +316,7 @@ export function shapeLineBrief(n, shape, alsoText = false) {
   const fields = shape.fields.filter(isRec);
   // M19 am11 item 3: the count as it is signed (`exactly N items`, `at least N items`, `at most N items`)
   const lo = Number.isInteger(shape.minItems) ? shape.minItems : null; const hi = Number.isInteger(shape.maxItems) ? shape.maxItems : null;
-  const s = (/** @type {number} */ k) => `${k} item${k === 1 ? '' : 's'}`;
+  const s = (/** @type {number} */ k) => `${plural(k, 'item', 'items')}`;
   const count = lo !== null && lo === hi ? `exactly ${s(lo)}` : lo !== null || hi !== null ? [...(lo !== null ? [`at least ${s(lo)}`] : []), ...(hi !== null ? [`at most ${s(hi)}`] : [])].join(' and ') : 'one item for every one you find';
   return [
     alsoText

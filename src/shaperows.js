@@ -6,12 +6,16 @@
 //   { class: 'shape', text, fields: [{ name, spec: {kind, required?, ...bounds}, rule?: <the ~ rule number it comes from>, row?: 'agent' }], minItems?, maxItems?, rules?: [<rule numbers>] }
 // Rows of one shape line: a `[you]` row per `~` rule that has a field (the rule's own row, kind `rule`), an `[agent]` row per extra field (kind `shape`, key `L<n>.shape.<name>`), and the line's `[default]` row (key
 // `L<n>.$shape`): the answer is a list of items, with the item count when the person's words gave one.
+// fwd: isRec from src/isrec.js (M21 item 13)
+// fwd: plural from src/plural.js (M21 item 13)
+import { plural } from './plural.js';
+import { isRec } from './isrec.js';
 import { createRubric, rubricVocabulary } from 'bareguard';
 import { lineRules, isAmountShape } from './pagebits.js';
 import { nameWhy, shapeNameRules, SHAPE_KINDS } from './shapemenu.js';
-import { countCheck } from './blockpick.js';
+import { countCheck, underNumbers } from './blockpick.js';
+import { ITEMS_RANGE_BAD, shapeCannotBeUsedText } from './refusalwords.js';
 
-const isRec = (/** @type {unknown} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** the key of an `[agent]` shape row and of a line's `[default]` shape row @param {number} line @param {string} name */
 export const shapeRowKey = (line, name) => `L${line}.shape.${name}`;
@@ -20,7 +24,7 @@ export const shapeDefaultKey = (line) => `L${line}.$shape`;
 
 /** the words of the `[default]` row of a shape line, drawn only when the person's words gave an item count (hamr 2026-11-18: the card's `$` row is the Not checked line): `exactly 2 items` @param {{min?: number, max?: number}|null} [count] @returns {string|null} */
 export function shapeDefaultWords(count = null) {
-  if (count && Number.isInteger(count.min) && count.min === count.max) return `the answer lists exactly ${count.min} item${count.min === 1 ? '' : 's'}`;
+  if (count && Number.isInteger(count.min) && count.min === count.max) return `the answer lists exactly ${plural(/** @type {number} */ (count.min), 'item', 'items')}`;
   return null;
 }
 
@@ -44,7 +48,7 @@ export function itemCountOf(text) {
 export function shapeCountWords(part) {
   const lo = Number.isInteger(part.minItems) ? /** @type {number} */ (part.minItems) : null;
   const hi = Number.isInteger(part.maxItems) ? /** @type {number} */ (part.maxItems) : null;
-  const s = (/** @type {number} */ n) => `${n} item${n === 1 ? '' : 's'}`;
+  const s = (/** @type {number} */ n) => `${plural(n, 'item', 'items')}`;
   if (lo !== null && lo === hi) return shapeDefaultWords({ min: lo, max: lo });
   const w = [...(lo !== null ? [`at least ${s(lo)}`] : []), ...(hi !== null ? [`at most ${s(hi)}`] : [])];
   return w.length ? `the answer lists ${w.join(' and ')}` : null;
@@ -64,7 +68,8 @@ export const SHAPE_HEAD = SHAPE_HEAD_PARTS.join(' \u00B7 ');
 /** an upper bound `n` as the person's own form: "under N unit" when their words say under/fewer than/less than/below N+1 (so the signed N is "under N+1"), else "at most N unit" @param {number} n @param {string} unit @param {string} said */
 export function upper(n, unit, said) {
   const u = unit ? ` ${unit}` : '';
-  return [...String(said).matchAll(/(?:under|fewer than|less than|below)\s+(\d+)\b/gi)].some((m) => m[1] === String(n + 1)) ? `under ${n + 1}${u}` : `at most ${n}${u}`;
+  // fwd: the bound words are read by blockpick's `underNumbers` (M21 item 7), so "not under 5" is not read as "under 5"
+  return underNumbers(said).includes(n + 1) ? `under ${n + 1}${u}` : `at most ${n}${u}`;
 }
 
 /** one bound range as words: `at least 3`, `at most 10`, `over 3`, `under 10` @param {Record<string, any>} s @param {string} said @returns {string[]} */
@@ -225,13 +230,13 @@ export function shapeShapeReds(part, w, red, factPart = null) {
     if (Object.hasOwn(f, 'row') && f.row !== 'agent') red('invalid-value', `${fw}.row`, '"agent" (the tag of a field code made its own row) or absent');
   });
   for (const k of ['minItems', 'maxItems']) if (Object.hasOwn(part, k) && !(Number.isInteger(part[k]) && part[k] >= (k === 'maxItems' ? 1 : 0))) red('invalid-value', `${w}.${k}`, 'a whole number of items');
-  if (Number.isInteger(part.minItems) && Number.isInteger(part.maxItems) && part.minItems > part.maxItems) red('invalid-value', `${w}.maxItems`, 'maxItems is below minItems');
+  if (Number.isInteger(part.minItems) && Number.isInteger(part.maxItems) && part.minItems > part.maxItems) red('invalid-value', `${w}.maxItems`, ITEMS_RANGE_BAD);
   if (!isRec(part) || fs.some((/** @type {any} */ f) => !isRec(f) || !isRec(f.spec))) return;
   // bareguard is the judge of whether the shape is SIGNABLE: ask it here, at $0
   try {
     createRubric({ schema: 1, goal: 'shape', inputs: [], checkpoints: { shape: { gating: false, checks: [shapeItemCheck(part, 'shape', factPart)] } } });
   } catch (e) {
-    red('invalid-value', `${w}.fields`, `bareguard refuses this shape: ${String(/** @type {any} */ (e)?.message ?? e)}`);
+    red('invalid-value', `${w}.fields`, shapeCannotBeUsedText(String(/** @type {any} */ (e)?.message ?? e)));
   }
 }
 

@@ -70,9 +70,9 @@ for (const width of [1280, 700, 390, 320]) {
     const q = (/** @type {string} */ e) => o.chrome.ev(e);
     assert.ok(await o.chrome.waitFor(`!!document.querySelector("${BOX}")`, 15000), 'the box is drawn');
     // the `[✓]` is the state dot's own drawn sign (bareloop's stateDotHTML), so the text is the word and the title; the sign is read from the dot's ::before
-    assert.equal(await q(`${HEAD}.textContent`), `learnings What the planner was told from earlier runs · ${h.ids.length} ${h.ids.length === 1 ? 'hint' : 'hints'}`);
-    assert.equal(await q(`getComputedStyle(${HEAD}.querySelector(".dot"), "::before").content`), '"[✓]"', 'the chip is [✓]');
-    assert.equal(await q(`${HEAD}.tagName`), 'BUTTON', 'the header is one full-width toggle');
+    assert.equal(await q(`${HEAD}.textContent`), `[✓]learnings·What the planner was told from earlier runs · ${h.ids.length} ${h.ids.length === 1 ? 'hint' : 'hints'}`);
+    assert.equal(await q(`${HEAD}.querySelector("[data-testid=audit-learnings-state]").textContent`), '[✓]', 'the chip is [✓]');
+    assert.equal(await q(`${HEAD}.getAttribute("role")`), 'button', 'the header is one full-width toggle, as the checks fold\'s');
     assert.equal(await q(`getComputedStyle(document.querySelector("${BOX}")).borderTopWidth`), '1px', 'the header and body sit in one framed row');
     assert.equal(await q(`(function(){ var h = ${HEAD}; return h.offsetHeight < 80 || h.getBoundingClientRect().width > 0; })()`), true);
     assert.equal(await q('document.getElementById("audit-learnings").hidden'), false);
@@ -97,8 +97,7 @@ for (const width of [1280, 700, 390, 320]) {
     assert.match(await q(`getComputedStyle(${HEAD}, "::before").content`), /^"\u25B6\s*"$/, 'folded: ▶');
     assert.equal(await q(`getComputedStyle(${HEAD}, "::before").color === getComputedStyle(document.querySelector(".audit-fold h4") || document.body).color`), false, 'faint, not the text colour');
     await q(`${HEAD}.click()`);
-    assert.equal(await q(`${HEAD}.children[0].getBoundingClientRect().top === ${HEAD}.querySelector(".st-word").getBoundingClientRect().top || Math.abs(${HEAD}.children[0].getBoundingClientRect().top - ${HEAD}.querySelector(".st-word").getBoundingClientRect().top) < 8`), true, 'chip and word are on one line');
-    assert.equal(await q(`(function(){ var r = document.createRange(); r.selectNodeContents(${HEAD}); var t = r.getClientRects(); var first = ${HEAD}.querySelector(".step-state").getBoundingClientRect(); var next = ${HEAD}.lastChild; var rr = document.createRange(); rr.setStart(next, 0); rr.setEnd(next, 1); return rr.getBoundingClientRect().top < first.bottom; })()`), true, 'the title starts on the chip\'s line (one inline flow, as bareloop)');
+    assert.equal(await q(`${HEAD}.children[0].getBoundingClientRect().top === ${HEAD}.querySelector("b").getBoundingClientRect().top || Math.abs(${HEAD}.children[0].getBoundingClientRect().top - ${HEAD}.querySelector("b").getBoundingClientRect().top) < 8`), true, 'chip and word are on one line');
     console.log(`# m8-6 ${width}px spill ${JSON.stringify(spill)}`);
     assert.ok(spill.doc <= 0, `sideways scroll ${JSON.stringify(spill)}`);
     assert.deepEqual(Object.keys(spill).filter((k) => k !== 'doc'), [], `a box spills its own width: ${JSON.stringify(spill)}`);
@@ -127,3 +126,26 @@ test('page: the hint text is escaped (<script> in a hint is text, never markup),
   assert.equal(new Set(ids).size, ids.length, `every id on the page is unique: ${JSON.stringify(ids)}`);
   assert.ok(ids.includes('audit-learnings'));
 });
+
+// the learnings row is built as the checks fold: the same frame, header height, badge column, name text, font size/weight/colour, at every width (and a step row's frame and header too)
+const LOOK = (/** @type {string} */ frame, /** @type {string} */ head) => `(function(){
+  var f = document.querySelector(${JSON.stringify(frame)}), h = f.querySelector("h4"), b = h.querySelector(".badge"), n = h.querySelector(".audit-fold-name") || h.children[1];
+  var fr = f.getBoundingClientRect(), hr = h.getBoundingClientRect(), cs = getComputedStyle(h), bs = getComputedStyle(b);
+  var br = b.getBoundingClientRect();
+  return { frameLeft: Math.round(fr.left), frameW: Math.round(fr.width), lineH: cs.lineHeight, padV: cs.paddingTop + '/' + cs.paddingBottom, minH: cs.minHeight, badgeH: Math.round(br.height), badgeLeft: Math.round(br.left), nameGap: Math.round(n.getBoundingClientRect().left - br.right),
+    size: cs.fontSize, weight: cs.fontWeight, color: cs.color, badgeSize: bs.fontSize, badgeWeight: bs.fontWeight, badgeColor: bs.color }; })()`;
+for (const width of [1280, 390, 320]) {
+  test(`page ${width}px: the learnings row is built as the checks fold (frame, header height, badge column, name, font)`, { skip: SKIP && 'no browser' }, async (t) => {
+    const o = await openAudit(width, record(handed()));
+    if (!o) { t.skip('no chromium installed'); return; }
+    assert.ok(await o.chrome.waitFor(`!!document.querySelector("${BOX}") && !!document.querySelector("[data-testid=audit-checks-group]")`, 15000));
+    const learn = await o.chrome.ev(LOOK(BOX));
+    const checks = await o.chrome.ev(LOOK('[data-testid=audit-checks-group]'));
+    const step = await o.chrome.ev(LOOK('[data-testid=audit-groups] .audit-group.audit-fold:not([data-testid=audit-checks-group]):not([data-testid=audit-group-schedule])'));
+    console.log(`# learnings-look ${width}px ${JSON.stringify({ learn, checks, step })}`);
+    // the checks badge is grey ([·]) before a run result and wider text differs by name, so the badge colour/size and the name text are compared with a green step row only
+    for (const other of [checks, step]) for (const k of ['frameLeft', 'frameW', 'lineH', 'padV', 'minH', 'badgeLeft', 'size', 'weight', 'color']) assert.equal(learn[k], other[k], `${k}: learnings ${learn[k]} vs ${other[k]}`);
+    assert.equal(learn.nameGap, checks.nameGap, 'the gap from the badge to the name, as the checks row');
+    for (const k of ['badgeH', 'badgeSize', 'badgeWeight', 'badgeColor']) assert.equal(learn[k], step[k], `${k} as a step row`);
+  });
+}

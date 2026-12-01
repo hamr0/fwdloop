@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { greenWorld } from './m9-trigger-world.mjs';
 import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { killChildrenAfter } from './m4e-world.mjs';
+import { toneOf } from '../src/books.js';   // M21 am9: the colour of a run's sign is the server's `tone` (the one table); the case hands it with the glyph
 
 killChildrenAfter();
 const CLOSERS = [];
@@ -21,15 +22,15 @@ void fileURLToPath; void path;
 const ENDED = { reason: '10/16 06:31 · failed · Stopped at line 1: the step said it did not finish.', next: 'Run it again from the Chat card.' };
 const SCHED = (red) => ({ line1: 'when a new file arrives in ~/fwdloop-in/', line2: 'last 10/16 06:31 · run-4 · failed · next: waiting for a new file', red });
 const CASES = {
-  passedHealthy: { glyph: '[✓]', summary: { ended: ENDED, schedule: SCHED(false) } },
-  failedHealthy: { glyph: '[✗]', summary: { ended: ENDED, schedule: SCHED(false) } },
-  failedProblem: { glyph: '[✗]', summary: { ended: ENDED, schedule: SCHED(true) } },
-  crashed: { glyph: '[?]', summary: { ended: ENDED } },
-  stopped: { glyph: '[■]', summary: { ended: ENDED, schedule: SCHED(false) } },
-  runningSched: { glyph: '[▶]', summary: { schedule: SCHED(false) } },
-  waiting: { glyph: '[·]', summary: { schedule: SCHED(false) } },
-  expired: { glyph: '[!]', summary: { ended: ENDED } },
-  stuck: { glyph: '[II]', summary: { ended: ENDED } },
+  passedHealthy: { glyph: '[✓]', tone: toneOf('glyph', '[✓]'), summary: { ended: ENDED, schedule: SCHED(false) } },
+  failedHealthy: { glyph: '[✗]', tone: toneOf('glyph', '[✗]'), summary: { ended: ENDED, schedule: SCHED(false) } },
+  failedProblem: { glyph: '[✗]', tone: toneOf('glyph', '[✗]'), summary: { ended: ENDED, schedule: SCHED(true) } },
+  crashed: { glyph: '[?]', tone: toneOf('glyph', '[?]'), summary: { ended: ENDED } },
+  stopped: { glyph: '[■]', tone: toneOf('glyph', '[■]'), summary: { ended: ENDED, schedule: SCHED(false) } },
+  runningSched: { glyph: '[▶]', tone: toneOf('glyph', '[▶]'), summary: { schedule: SCHED(false) } },
+  waiting: { glyph: '[·]', tone: toneOf('glyph', '[·]'), summary: { schedule: SCHED(false) } },
+  expired: { glyph: '[!]', tone: toneOf('glyph', '[!]'), summary: { ended: ENDED } },
+  stuck: { glyph: '[II]', tone: toneOf('glyph', '[II]'), summary: { ended: ENDED } },
 };
 
 async function world(t, width) {
@@ -91,7 +92,7 @@ test('am13 at 1280: one box, frame by the run\'s sign, ENDED/NEXT never red, SCH
   for (const k of Object.keys(CASES)) assert.equal(r[k].endedRed, false, `ENDED/NEXT never red: ${J(k)}`);
 });
 
-test('am19 at 1280: the older SUMMARY box takes the same colour as the frame above it, for every glyph (one rule, glyphClass)', async (t) => {
+test('am19 at 1280: the older SUMMARY box takes the same colour as the frame above it, for every glyph (one rule, the server tone)', async (t) => {
   const chrome = await world(t, 1280);
   if (!chrome) return;
   const want = { passedHealthy: 'green', failedHealthy: 'red', crashed: 'magenta', stopped: 'grey', runningSched: 'amber', waiting: 'grey', expired: 'amber', stuck: 'amber' };

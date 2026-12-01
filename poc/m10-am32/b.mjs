@@ -20,7 +20,8 @@ import {
   makeProvider, sumMeterings, ceilingCostUsd, checkKeyPreflight, appendSpendRow, priceRecord,
 } from '../../src/provider.js';
 import { LIVE_PROVIDER_OPTIONS } from '../../src/model-step.js';
-import { buildDeclarationSchema, buildSystemPrompt, DRAFT_MAX_TOKENS, DRAFT_SKILLS } from '../../src/drafter.js';
+import { buildDeclarationSchema, buildSystemPrompt, DRAFT_SKILLS } from '../../src/drafter.js';
+import { CEILING_OUTPUT_TOKENS } from '../../src/provider.js';
 import { ratesFor } from '../rates.mjs';
 import { ledgerTotalUsd, scrub, secretsFromEnv } from '../m6a/batch.mjs';
 import { VAGUE } from '../am24-questions/jobs.mjs';
@@ -36,7 +37,7 @@ const TOOL = 'emit_declaration';
 const SLOT = 'DEEPSEEK_API_KEY'; // makeProvider's first argument is the key name, as checkKeyPreflight's
 // The real drafter's path (src/drafter.js ~496 and ~834): provider options are LIVE_PROVIDER_OPTIONS, no raw `thinking` field; thinking is bareagent's per-call `thinkingMode`, 'off' for a forced tool call.
 const PROVIDER_OPTIONS = LIVE_PROVIDER_OPTIONS;
-const RUN_OPTIONS = { maxTokens: DRAFT_MAX_TOKENS, thinkingMode: 'off', toolChoice: { name: TOOL } };
+const RUN_OPTIONS = { maxTokens: CEILING_OUTPUT_TOKENS, thinkingMode: 'off', toolChoice: { name: TOOL } };
 
 const NEW_FIELDS_PROMPT = [
   'Every question must also carry two more fields.',
@@ -108,7 +109,7 @@ if (dry) {
     ceilingUsd = ceilingCostUsd(ratesFor(undefined, MODEL));
   } catch (e) { providerBuilt = `NOT built: ${scrub(e.message, secretsFromEnv(process.env.DEEPSEEK_API_KEY))}`; }
   process.stdout.write(`${JSON.stringify({
-    dry: true, providerCalled: false, runOptions: RUN_OPTIONS, wireThinking, providerBuilt, roundCeilingUsd: ceilingUsd, job: VAGUE[0].id, model: MODEL, toolChoice: { name: TOOL }, maxTokens: DRAFT_MAX_TOKENS,
+    dry: true, providerCalled: false, runOptions: RUN_OPTIONS, wireThinking, providerBuilt, roundCeilingUsd: ceilingUsd, job: VAGUE[0].id, model: MODEL, toolChoice: { name: TOOL }, maxTokens: CEILING_OUTPUT_TOKENS,
     userText, systemChars: system.length, systemTail: system.slice(-900),
     questionsRequired: schema.required.includes('questions'), questionsSchema: qi,
   }, null, 2)}\n`);

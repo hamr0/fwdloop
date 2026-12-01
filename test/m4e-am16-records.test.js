@@ -158,8 +158,8 @@ test('C8 a Stop whose ask cannot be set aside says the stop failed, names the er
     root: w.root, name: 'job2', runId: 'run-1', catalogue: CAT,
   });
   assert.notEqual(r.outcome, 'stopped', JSON.stringify(r));
-  assert.match(r.red, /the stop failed/i);
-  assert.match(r.red, /E[A-Z]+/, 'names the error code');
+  assert.equal(r.red, 'The stop failed: the Ask could not be set aside.'); // M21 am5 item 3
+  assert.match(r.detail, /E[A-Z]+/, 'the developer detail names the error code');
   assert.equal(existsSync(path.join(w.runDir, 'ask.json')), true, 'the ask is still waiting');
   assert.equal(existsSync(path.join(w.runDir, 'state.json')), true);
   assert.equal(existsSync(path.join(w.runDir, HALT_FILE)), false);
@@ -201,7 +201,7 @@ test('C11 {"at":"last tuesday"} stops cleanly with full records', async () => {
   assert.equal(r.outcome, 'stopped', r.red);
   const rows = readAudit(w.runDir).filter((x) => /^stop/.test(x.verdict));
   assert.deepEqual(rows.map((x) => x.verdict), ['stop-asked', 'stopped']);
-  assert.match(rows[0].gap, /^stop asked \(you\) at \d{4}-\d\d-\d\dT/, rows[0].gap);
+  assert.match(rows[0].gap, /^stop asked by you at \d\d\/\d\d \d\d:\d\d$/, rows[0].gap);
   assert.ok(!Number.isNaN(Date.parse(rows[0].at)), `row time ${rows[0].at}`);
   assert.equal(readHaltRecord(w.runDir).ok, true);
   assert.equal(lastHist(w).outcome, 'stopped');

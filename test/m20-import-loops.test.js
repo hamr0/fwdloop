@@ -1,5 +1,5 @@
 // M20 am3b item 2 (item 14): a static import loop in src/ or bin/ is a fact that two files cannot be understood or tested alone. This walks every static
-// `import ... from './x'`, `export ... from './x'` and bare `import './x'` (the walk of poc/m20-f269/cycles.harness.mjs) and fails on any loop not on LISTED, each with its reason.
+// `import ... from './x'`, `export ... from './x'` bare `import './x'` and (M21 am6 item 2) `import('./x')` type imports (the walk of poc/m20-f269/cycles.harness.mjs) and fails on any loop not on LISTED, each with its reason.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -30,13 +30,17 @@ const resolveSpec = (from, spec) => {
   return null;
 };
 
-/** every strongly connected set of more than one file (or a file that imports itself), as sorted relative names @returns {{graph: Map<string, string[]>, loops: string[][], unresolved: string[]}} */
+/** every strongly connected set of more than one file (or a file that imports itself), as sorted relative names @returns {{graph: Map<string, string[]>, loops: string[][], unresolved: string[], typeImports: number}} */
 export function importLoops() {
+  let typeImports = 0;
   const graph = new Map();
   const unresolved = [];
   for (const f of files()) {
-    const text = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    const raw = readFileSync(f, 'utf8');
+    const text = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     const specs = new Set();
+    // M21 am6 item 2: `import('./x.js')` type imports live in JSDoc blocks (and a real dynamic import in code), so this reads the text with only whole-line // comments cut
+    for (const m of raw.replace(/^\s*\/\/.*$/gm, '').matchAll(/\bimport\(\s*['"](\.[^'"]+)['"]\s*\)/g)) { specs.add(m[1]); typeImports += 1; }
     for (const m of text.matchAll(/(?:^|\n)\s*(?:import|export)\b[^'"`;]*?\bfrom\s*['"](\.[^'"]+)['"]/g)) specs.add(m[1]);
     for (const m of text.matchAll(/(?:^|\n)\s*import\s*['"](\.[^'"]+)['"]/g)) specs.add(m[1]);
     graph.set(f, [...specs].map((sp) => { const r = resolveSpec(f, sp); if (!r) unresolved.push(`${rel(f)} -> ${sp}`); return r; }).filter(Boolean));
@@ -55,7 +59,7 @@ export function importLoops() {
     }
   };
   for (const v of graph.keys()) if (!idx.has(v)) go(v);
-  return { graph, loops, unresolved };
+  return { graph, loops, unresolved, typeImports };
 }
 
 test('item 14: every static import resolves, and every import loop in src and bin is on the list with its reason', () => {

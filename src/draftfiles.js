@@ -16,9 +16,9 @@ export const LEAK_MARKER_FILE = 'scrub-leak.red';
  * @returns {{verdict: 'green'|'red'|'none', hash: string|null, hashFile: ReturnType<typeof readFileInside>, leak: ReturnType<typeof readFileInside>, log: any, reds: string[]}}
  */
 export function draftVerdict(dir, rel = '.') {
-  const hashFile = readFileInside(dir, `${rel}/${SPEC_HASH_FILE}`);
+  const hashFile = readFileInside(dir, `${rel}/${SPEC_HASH_FILE}`, 'named');
   const hash = hashFile.ok && hashFile.text.trim() !== '' ? hashFile.text.trim() : null;
-  const leak = readFileInside(dir, `${rel}/${LEAK_MARKER_FILE}`);
+  const leak = readFileInside(dir, `${rel}/${LEAK_MARKER_FILE}`, 'named');
   const log = readDraftLog(dir, rel);
   const reds = [...(Array.isArray(log?.reds) ? log.reds.map(String) : []), ...(leak.ok ? [leak.text.trim()] : [])];
   return { verdict: hash ? 'green' : (leak.ok || (log && log.ok === false)) ? 'red' : 'none', hash, hashFile, leak, log, reds };
@@ -37,14 +37,14 @@ export const ANSWER_FILE = (k) => `answer-${k}.json`;
  */
 export function readQuestions(planDir) {
   const none = { questions: [], open: [] };
-  const f = readFileInside(planDir, QUESTIONS_FILE);
+  const f = readFileInside(planDir, QUESTIONS_FILE, 'named');
   if (!f.ok) return none;
   let list;
   try { list = JSON.parse(f.text)?.questions; } catch { return none; }
   if (!Array.isArray(list)) return none;
   const questions = list.map((q, i) => {
     const k = i + 1;
-    const a = readFileInside(planDir, ANSWER_FILE(k));
+    const a = readFileInside(planDir, ANSWER_FILE(k), 'named');
     let answer = null;
     let at;
     /** @type {string|null|undefined} the `~` rule the answer added (null = it left the rule Not checked), as the answer file recorded it */
@@ -122,6 +122,6 @@ export function readRedraftMarker(dir, n) {
  * @returns {{proseText: string|null, parsed: ReturnType<typeof parseSignedText>|null, declaration: any}}
  */
 export function readPlanTexts(dir, rel = '.') {
-  const prose = readFileInside(dir, `${rel}/prose.txt`);
+  const prose = readFileInside(dir, `${rel}/prose.txt`, 'named');
   return { proseText: prose.ok ? prose.text : null, parsed: prose.ok ? parseSignedText(prose.text) : null, declaration: readJsonFile(dir, `${rel}/declaration.json`) };
 }

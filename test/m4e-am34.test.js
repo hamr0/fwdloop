@@ -14,6 +14,7 @@ import { getRunJob } from '../src/panel/data.js';
 import { NOT_CHECKED_LABEL, checkedLines } from '../src/checked.js';
 import { SETUP_FILE } from '../src/setup.js';
 import { sandboxSend } from './send-sandbox.js';
+import { plainWaitText, reopenWaitText as waitWords, capText } from '../src/timewords.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const fixture = (name) => readFileSync(path.join(HERE, 'fixtures', name), 'utf8');
@@ -86,7 +87,7 @@ test('the page (am37): one column, no side-by-side grid, no two block headings; 
   assert.equal(NOT_CHECKED_LABEL, "not checked (the AI's own reading)");
   assert.match(PAGE, /nothing \(pure stop\)/);
   assert.match(PAGE, /ASK · waits /);
-  assert.match(PAGE, /not recorded \(signed before amendment 34\)/);
+  assert.match(PAGE, /"not recorded"/);
   assert.match(PAGE, /createElement\("details"\)/);
   assert.match(PAGE, /createElement\("summary"\)/);
   const tokens = PAGE.match(/--plan:#[0-9a-fA-F]{3,8}/g) || [];
@@ -115,7 +116,7 @@ function fakeDom() {
 }
 function render(job) {
   const document = fakeDom();
-  const src = ['duration', 'plainWait', 'textDiv', 'sheetBlockLines', 'renderRowsField', 'readableDateTime', 'stepSummaryText', 'jobStepFold', 'planLegend', 'paintJobPlan', 'renderJob'].map(fn).join('\n');
+  const src = ['duration', 'textDiv', 'sheetBlockLines', 'renderRowsField', 'readableDateTime', 'stepSummaryText', 'jobStepFold', 'planLegend', 'paintJobPlan', 'renderJob'].map(fn).join('\n');
   new Function('document', `${src}\nreturn { renderJob };`)(document).renderJob(job);
   return document;
 }
@@ -125,14 +126,14 @@ const PLAN = {
     { step: 1, line: 1, reads: [], makes: 'resume-text', mayDo: ['readDocx'], check: ['No machine check of the content: you check it at the ask.'], checkClass: 'hitl', ask: false, waitMs: null },
     { step: 2, line: 3, reads: ['resume-text', 'jd-text'], makes: 'resume-summary', mayDo: ['read'], check: ['The reply is checked as plain text only.', 'The whole output is under 600 words.'], checkClass: 'softgreen', ask: false, waitMs: null },
     { step: 3, line: 3, reads: ['resume-summary'], makes: 'summaryResume', mayDo: [], check: ['z'], checkClass: 'softgreen', ask: false, waitMs: null },
-    { step: 4, line: 4, reads: ['resume-summary'], makes: 'approved', mayDo: [], check: ['x'], checkClass: 'hitl', ask: true, waitMs: 5400000 },
+    { step: 4, line: 4, reads: ['resume-summary'], makes: 'approved', mayDo: [], check: ['x'], checkClass: 'hitl', ask: true, waitMs: 5400000, waitText: plainWaitText(5400000) },
   ],
   notChecked: { label: NOT_CHECKED_LABEL, items: ['tone', 'the JD match'], recorded: true },
 };
 const JOB = {
   resolved: true, flow: 'f', model: null, modelWhy: 'x',
   prose: [{ line: 1, text: 'a' }, { line: 2, text: 'no step here' }, { line: 3, text: 'c' }, { line: 4, text: 'd' }],
-  guardrails: [{ line: 3, guardrail: 'g3' }], asks: [{ line: 4, question: 'q', waitMs: 5400000 }], sends: [], sources: [], capUsd: 0.5, redoCap: 3, signature: null, signatureWhy: 'unsigned', plan: PLAN,
+  guardrails: [{ line: 3, guardrail: 'g3' }], asks: [{ line: 4, question: 'q', waitMs: 5400000, waitText: plainWaitText(5400000) }], sends: [], sources: [], capUsd: 0.5, capText: capText(0.5), redoCap: 3, signature: null, signatureWhy: 'unsigned', plan: PLAN,
 };
 const lineEls = (d) => d.els['details-prose'].children;
 
@@ -225,7 +226,7 @@ test('Not checked always carries its label; items one row each; an older flow sa
   assert.ok(t.includes('plan-row|tone') && t.includes('plan-row|the JD match'));
   t = walk(render({ ...JOB, plan: { ...PLAN, notChecked: { label: NOT_CHECKED_LABEL, items: [], recorded: false } } }).els['details-plan-tail']);
   assert.ok(t.includes("<summary>plan-sum|not checked (the AI's own reading)"));
-  assert.ok(t.includes('plan-row|not recorded (signed before amendment 34)'), t.join('\n'));
+  assert.ok(t.includes('plan-row|not recorded'), t.join('\n'));
   t = walk(render({ ...JOB, plan: { ...PLAN, notChecked: { label: NOT_CHECKED_LABEL, items: [], recorded: true } } }).els['details-plan-tail']);
   assert.ok(t.includes("<summary>plan-sum|not checked (the AI's own reading)"));
 });
@@ -236,6 +237,6 @@ test('your words and the plan never share an element: no ro-value / sub row carr
 });
 
 test('a run with its own signed values shows that run\'s plan (the wait on the ask step follows the job data)', () => {
-  const j = { ...JOB, asks: [{ line: 4, question: 'q', waitMs: 1800000 }], plan: { ...PLAN, steps: PLAN.steps.map((s) => (s.ask ? { ...s, waitMs: 1800000 } : s)) } };
+  const j = { ...JOB, asks: [{ line: 4, question: 'q', waitMs: 1800000, waitText: plainWaitText(1800000) }], plan: { ...PLAN, steps: PLAN.steps.map((s) => (s.ask ? { ...s, waitMs: 1800000, waitText: plainWaitText(1800000) } : s)) } };
   assert.equal(lineEls(render(j))[3].children[2].children[0].textContent, 'step 4 · ASK · waits 30m');
 });

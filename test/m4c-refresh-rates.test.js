@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
+import { finishedGlyph } from '../src/panel/data.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const page = readFileSync(path.join(HERE, '..', 'src', 'panel', 'index.html'), 'utf8');
@@ -59,7 +60,7 @@ function inboxHarness(state = {}) {
     var INBOX_HEADS = { 1: "waiting on you", 2: "working", 3: "answered" };
     var inboxOpenN = 0, inboxTotal = 0;
     var inboxBar = { setItems: function(r){ buildInbox(document.getElementById("inbox-list"), r, inboxOpenN); } };
-    ${['sig', 'escapeXml', 'signHtml', 'withScrollPreserved', 'withFocusPreserved', 'textDiv', 'liveLeft', 'stopStatusLine', 'renderStopRow', 'inboxHeadText', 'renderInbox', 'buildInbox'].map(fnSrc).join('\n')}
+    ${['sig', 'escapeXml', 'signHtml', 'withScrollPreserved', 'withFocusPreserved', 'textDiv', 'liveLeft', 'timeLeftSay', 'stopStatusLine', 'renderStopRow', 'inboxHeadText', 'renderInbox', 'buildInbox'].map(fnSrc).join('\n')}
     return { renderInbox: renderInbox, pick: function(f, r, a){ currentFlow = f; currentRunId = r; currentAskId = a; } };
   `)(doc, state);
   const list = doc.getElementById('inbox-list');
@@ -92,7 +93,7 @@ function loopHarness(world) {
     var runsFilterBar = { setItems: function(){}, refresh: function(){} };
     function renderInbox(){ seen.inbox++; } function renderRun(){} function renderAudit(){} function renderAsk(r){ return seen.renderAsk ? seen.renderAsk(r) : undefined; }
     function watchStep(){}
-    ${['holdAskRender', 'sig', 'tickLeft', 'setRunsData', 'withScrollPreserved', 'runFinished', 'paintRun', 'paintAsks', 'reloadLists', 'reloadRun', 'schedulePoll', 'pageTick'].map(fnSrc).join('\n')}
+    ${['holdAskRender', 'sig', 'tickLeft', 'setRunsData', 'withScrollPreserved', 'paintRun', 'paintAsks', 'reloadLists', 'reloadRun', 'schedulePoll', 'pageTick'].map(fnSrc).join('\n')}
     return { schedulePoll: schedulePoll, hold: holdAskRender, state: { get openRunLive(){ return openRunLive; } } };
   `)(getJSON, doc, (fn) => { timers.push(fn); return timers.length; }, () => {}, seen, { now: () => clock.now });
   const tick = async () => { clock.now += 2000; const fn = timers.pop(); assert.ok(fn, 'a tick was scheduled'); fn(); await sleep(20); };
@@ -102,7 +103,7 @@ function loopHarness(world) {
 }
 
 test('(a) lists are fetched at most once per 10 s across 2 s ticks while the open run is read every tick', async () => {
-  const world = { runs: [{ flow: 'job2', runId: 'r1', glyph: '[▶]' }], inbox: [], detail: { glyph: '[▶]' } };
+  const world = { runs: [{ flow: 'job2', runId: 'r1', glyph: '[▶]' }], inbox: [], detail: { glyph: '[▶]', finished: finishedGlyph('[▶]') } };
   const h = loopHarness(world);
   for (let i = 0; i < 5; i++) await h.tick();   // t = 2, 4, 6, 8, 10 s
   assert.equal(h.count('/api/runs/job2/r1'), 5, 'the open run is read on every 2 s tick');
@@ -146,13 +147,13 @@ test('(c) a selected Inbox row stays selected + aria-pressed (and keyboard-focus
 });
 
 test('(d) the open run going live -> done forces one immediate list refresh, ahead of the 10 s mark', async () => {
-  const world = { runs: [{ flow: 'job2', runId: 'r1', glyph: '[▶]' }], inbox: [], detail: { glyph: '[▶]' } };
+  const world = { runs: [{ flow: 'job2', runId: 'r1', glyph: '[▶]' }], inbox: [], detail: { glyph: '[▶]', finished: finishedGlyph('[▶]') } };
   const h = loopHarness(world);
   await h.tick();                                  // t=2: lists due (first), run live
   assert.equal(h.count('/api/inbox'), 1);
   await h.tick();                                  // t=4: throttled
   assert.equal(h.count('/api/inbox'), 1);
-  world.detail = { glyph: '[✓]' };                  // the run finishes
+  world.detail = { glyph: '[✓]', finished: finishedGlyph('[✓]') };                  // the run finishes
   await h.tick();                                  // t=6: this tick sees it
   assert.equal(h.count('/api/inbox'), 2, 'one immediate refresh on live -> done, 4 s early');
   assert.equal(h.count('/api/runs'), 2);
@@ -164,7 +165,7 @@ test('(d) the open run going live -> done forces one immediate list refresh, ahe
 
 test('(e) a redraw held over a typed reason is retried on the next tick even though the payload no longer changes', async () => {
   const ask = (n) => ({ asks: [{ askId: 'a1', waiting: true }], blocks: [{ stepName: 'ask', n }] });
-  const world = { runs: [], inbox: [], detail: { glyph: '[▶]' }, asks: ask(1) };
+  const world = { runs: [], inbox: [], detail: { glyph: '[▶]', finished: finishedGlyph('[▶]') }, asks: ask(1) };
   const h = loopHarness(world);
   const box = { askId: 'a1', value: 'half a reas', focused: false };   // the human is typing on ask A
   const drawn = [];
@@ -199,7 +200,7 @@ test('(f) the real renderAsk returns false when held and true after drawing the 
 });
 
 test('(g) a finished run is re-read at the list rate (10 s), not never and not every 2 s', async () => {
-  const world = { runs: [], inbox: [], detail: { glyph: '[✓]', v: 1 } };
+  const world = { runs: [], inbox: [], detail: { glyph: '[✓]', finished: finishedGlyph('[✓]'), v: 1 } };
   const h = loopHarness(world);
   await h.tick();                                  // t=2: first read, lists due, run is finished
   assert.equal(h.count('/api/runs/job2/r1'), 1);
@@ -221,7 +222,7 @@ test('(h) a run whose books cannot be read drops to the list rate, not 2 s forev
   assert.equal(h.count('/api/runs/job2/r1'), 1, 'not re-read every 2 s');
   await h.tick();                                  // t=12
   assert.equal(h.count('/api/runs/job2/r1'), 2, 'retried at the list rate');
-  world.detailFails = false; world.detail = { glyph: '[▶]' };
+  world.detailFails = false; world.detail = { glyph: '[▶]', finished: finishedGlyph('[▶]') };
   for (let i = 0; i < 5; i++) await h.tick();     // t=14..22: the next list-rate read finds it live and puts it back on the 2 s beat
   assert.equal(h.state.openRunLive, true);
   assert.ok(h.count('/api/runs/job2/r1') >= 3, 'back to the 2 s beat once readable');
@@ -238,15 +239,15 @@ test('(i) selectRun: a late detail reply for a run you left never paints over th
     var lastSig = { inbox: null, runs: null, detail: null, asks: null, audit: null };
     var pendingAnswer = null; ${fnSrc('sig')} ${fnSrc('paintAsks')}
     function clearSelection(){} function renderAudit(){} function renderJob(){} function renderAsk(){}
-    function paintRun(d){ painted.push(d.runId); openRunLive = !(d && d.glyph === "[\u2713]"); }
+    function paintRun(d){ painted.push(d.runId); openRunLive = !(d && d.finished); }
     ${fnSrc('selectRun')}
     return { selectRun: selectRun, st: { get live(){ return openRunLive; }, get run(){ return currentRunId; } } };
   `)(getJSON, doc, painted);
   scope.selectRun('f', 'A', null, '.x');
   scope.selectRun('f', 'B', null, '.x');
-  replies['/api/runs/f/B'].res({ runId: 'B', glyph: '[▶]' });
+  replies['/api/runs/f/B'].res({ runId: 'B', glyph: '[▶]', finished: finishedGlyph('[▶]') });
   await sleep(5);
-  replies['/api/runs/f/A'].res({ runId: 'A', glyph: '[✓]' });   // A answers late, and is finished
+  replies['/api/runs/f/A'].res({ runId: 'A', glyph: '[✓]', finished: finishedGlyph('[✓]') });   // A answers late, and is finished
   await sleep(5);
   assert.deepEqual(painted, ['B'], 'the late reply for A paints nothing');
   assert.equal(scope.st.live, true, "A's finished glyph never reached openRunLive");

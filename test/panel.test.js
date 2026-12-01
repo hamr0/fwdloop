@@ -6,7 +6,7 @@
 // 127.0.0.1 on an OS-assigned port (`port: 0`). Every value in every fixture
 // is scrubbed/fake — no real names, emails, or phone numbers.
 
-import { auditSignWord } from '../src/books.js';
+import { auditSignWord, toneOf } from '../src/books.js';
 import assert from 'node:assert/strict';
 import { test, describe, after } from 'node:test';
 import http from 'node:http';
@@ -28,7 +28,7 @@ import {
   computeGlyph, costDisplay, listRuns, getRunDetail, getRunAudit, getRunJob, listStops, getRunAsks,
   deriveRunModel, deriveAuditAction, summarizeSpendRows, deriveAuditTokensDisplay, deriveAuditAtWhy,
   isBlockedVerdict, deriveStepTryMarks, deriveStepGroupState, deriveAuditGroups, deriveAskStepInfo,
-  deriveAuditToolsPhrase,
+  deriveAuditToolsPhrase, stepSignWord,
 } from '../src/panel/data.js';
 import { readSpendRows, appendSpendRow } from '../src/provider.js';
 import { writeAskArchive } from '../src/ask.js';
@@ -675,7 +675,7 @@ describe('deriveAuditAtWhy (hamr review 2026-09-27 item d: the Time column)', ()
   });
 
   test('a pre-M4a-2 row (no "at" key at all) carries the fixed "not recorded" why', () => {
-    assert.match(deriveAuditAtWhy({ model: 'deepseek-flash', usd: 0.0026 }), /not recorded \(before M4a-2\)/);
+    assert.equal(deriveAuditAtWhy({ model: 'deepseek-flash', usd: 0.0026 }), 'not recorded');
   });
 
   test('PROOF (this can fail): reverting to `row.at ?? null` (no hasOwnProperty check) would return null instead of the why string above', () => {
@@ -688,7 +688,7 @@ describe('summarizeSpendRows (hamr review #1: run-level spend.jsonl totals)', ()
   test('zero rows: empty with a why, never a fabricated zero total', () => {
     const s = summarizeSpendRows([]);
     assert.equal(s.empty, true);
-    assert.match(s.why, /no rows/);
+    assert.match(s.why, /no model round has been priced yet/);
   });
 
   test('rounds/tokens sum across every row when every row carries them', () => {
@@ -777,7 +777,7 @@ describe('listRuns', () => {
     const died = rows.find((r) => r.flow === FLOW && r.runId === 'run-died');
     assert.equal(died.at, null);
     assert.equal(died.askedAt, null);
-    assert.match(died.atWhy, /no history row/);
+    assert.equal(died.atWhy, 'no ending recorded yet (parked or died before one was written)');
   });
 });
 
@@ -867,7 +867,7 @@ describe('getRunDetail', () => {
       root: ROOT, flow: FLOW, runId: 'run-died', catalogue: CATALOGUE,
     });
     assert.equal(died.wallMs, null);
-    assert.match(died.wallMsWhy, /no history row/);
+    assert.equal(died.wallMsWhy, 'no ending recorded yet (parked or died before it finished)');
   });
 
   test('M4a piece 3 fix #6 re-walk: an ask (hitl) step\'s own paused-then-resolved pair never gets a reject-boundary label', () => {
@@ -965,7 +965,7 @@ describe('getRunDetail', () => {
       root: ROOT, flow: FLOW, runId: 'run-died', catalogue: CATALOGUE,
     });
     assert.equal(detail.model, null);
-    assert.match(detail.modelWhy, /no audit.jsonl row/);
+    assert.equal(detail.modelWhy, 'no model step has run yet');
     assert.equal(detail.spendSummary.empty, true);
   });
 
@@ -1177,7 +1177,7 @@ describe('getRunAudit', () => {
     assert.equal(result.rows.length, 1);
     const row = result.rows[0];
     assert.deepEqual(row.tokensDisplay, { kind: 'not-recorded' });
-    assert.match(row.atWhy, /not recorded \(before M4a-2\)/);
+    assert.equal(row.atWhy, 'not recorded');
     assert.equal(row.at, undefined);
     assert.equal(row.action, 'model call');
   });
@@ -1265,7 +1265,7 @@ describe('getRunAudit', () => {
       ];
       const [g] = deriveAuditGroups(rows);
       assert.equal(g.toolsTotal, null);
-      assert.match(g.toolsWhy, /not recorded \(before M4a-3\)/);
+      assert.equal(g.toolsWhy, 'not recorded');
     });
 
     test('PROOF (the pre-M4a-3 why can fail): a naive summer would show {read:2} instead of honestly withholding the total', () => {
@@ -1333,7 +1333,7 @@ describe('getRunAudit', () => {
     // run-partial's own row has usd:null, so nothing priced at all — cost
     // stays null with a why, never a made-up "at least $0".
     assert.equal(g.cost, null);
-    assert.match(g.costWhy, /no row in this step has a known cost/);
+    assert.match(g.costWhy, /^cost unknown$/);
   });
 
   test('a group with a pre-M4a-2 row (tokens missing, not null) withholds the WHOLE group\'s token total, never a partial sum shown as complete', () => {
@@ -1491,7 +1491,7 @@ describe('getRunJob', () => {
       root: ROOT, flow: FLOW, runId: 'run-died', catalogue: CATALOGUE,
     });
     assert.equal(job.model, null);
-    assert.match(job.modelWhy, /no audit.jsonl row/);
+    assert.equal(job.modelWhy, 'no model has ever been recorded for this run');
   });
 
   test('every run under one flow reads the SAME signed job (one signature.json per flow)', () => {
@@ -1533,7 +1533,7 @@ describe('listStops (M4a-1: every stop across every flow)', () => {
     assert.equal(row.open, false);
     assert.equal(row.timeLeftMs, null);
     assert.equal(row.evidence.draft, null);
-    assert.match(row.evidence.why, /draft not kept \(before M4a-1\)/);
+    assert.equal(row.evidence.why, 'draft not kept'); // M21 am5 item 4
     // negative: the question is not invented from the still-on-disk
     // ask.json either — the brief's consumed-answer shape names only
     // askId/decision/reason/answeredAt.
@@ -1544,7 +1544,7 @@ describe('listStops (M4a-1: every stop across every flow)', () => {
     const row = rows.find((r) => r.flow === FLOW && r.runId === 'run-legacy');
     assert.ok(row);
     assert.equal(row.status, 'unanswered');
-    assert.match(row.why, /pre-M3/);
+    assert.equal(row.why, 'an old ask that can no longer be answered; shown for the record');
   });
 
   test('an M3-shape ask surfaces its unjudged artifact, with both its goal ("step") and its real id ("emits")', () => {
@@ -1670,7 +1670,7 @@ describe('getRunAsks (M4a-1: the Ask tab)', () => {
     const ask = result.asks[0];
     assert.equal(ask.archived, false);
     assert.equal(ask.evidence.draft, null);
-    assert.match(ask.evidence.why, /draft not kept \(before M4a-1\)/);
+    assert.equal(ask.evidence.why, 'draft not kept');
     assert.equal(ask.question, null);
   });
 
@@ -1735,7 +1735,7 @@ describe('getRunAsks (M4a-1: the Ask tab)', () => {
     const result = getRunAsks({ root: ROOT, flow: FLOW, runId: 'run-ask-steps' });
     assert.equal(result.asks[0].stepName, 'resume-text');
     assert.equal(result.asks[0].stepLine, null);
-    assert.match(result.asks[0].stepWhy, /no declared step/);
+    assert.equal(result.asks[0].stepWhy, 'The step for this ask could not be told.');
   });
 
   test('review #3: ask/paused-row count mismatch refuses to guess a step — null + a stated why, for every ask', () => {
@@ -1745,7 +1745,7 @@ describe('getRunAsks (M4a-1: the Ask tab)', () => {
     assert.equal(result.asks.length, 1);
     assert.equal(result.asks[0].stepName, null);
     assert.equal(result.asks[0].stepLine, null);
-    assert.match(result.asks[0].stepWhy, /does not match/);
+    assert.equal(result.asks[0].stepWhy, 'The step for this ask could not be told.');
   });
 
   test('PROOF (review #3 can fail): deriveAskStepInfo pairs by POSITION, not by re-reading the CURRENT ask.json — reverting to "always use the first paused row" would misname the second ask', () => {
@@ -2102,7 +2102,9 @@ describe('index.html — page source', () => {
 
   test('fix #4 (replaced, amendment 2 (g)): the legend line under the map is gone; each step shows its own sign and word', () => {
     assert.doesNotMatch(source, /map-legend|stepMapLegendHTML/);
-    assert.match(source, /return g && signWords\[g\] \? g \+ " " \+ signWords\[g\] : state;/);
+    // M21 am9: the sign and word are the server's (`stepSignWord`); the page draws them with `signText`
+    assert.match(source, /function signText\(x\)\{ return x\.sign \? x\.sign \+ " " \+ x\.word : x\.word; \}/);
+    assert.deepEqual(['done', 'stopped', 'waiting', 'pending'].map((st) => { const x = stepSignWord(st); return x.sign ? `${x.sign} ${x.word}` : x.word; }), ['[✓] passed', '[✗] failed', '[·] waiting', 'not started']);
   });
 
   // fix #6 originally required the "after reject: " boundary label to be
@@ -2393,27 +2395,17 @@ describe('index.html — page source', () => {
     const fnStart = source.indexOf('function buildAuditGroupHeaderEl');
     const fnEnd = source.indexOf('\n  }', fnStart);
     const body = source.slice(fnStart, fnEnd);
-    assert.match(body, /stateSpan\.className = "badge " \+ auditStateClass\(p\.state\)/);
+    assert.match(body, /stateSpan\.className = "badge " \+ p\.tone/);
     assert.match(body, /stateSpan\.textContent = p\.status/);
     // never re-derived by slicing/parsing a rendered "[state]" string apart.
     assert.doesNotMatch(body, /\.split\(|\.match\(|\.indexOf\("\["|\.slice\(1/);
   });
 
-  test('review: auditStateClass maps each of the three real group states to a DISTINCT status color, reusing the runs-list vocabulary (green/amber/red)', () => {
-    const fnStart = source.indexOf('function auditStateClass');
-    const fnEnd = source.indexOf('\n  }', fnStart);
-    const body = source.slice(fnStart, fnEnd);
-    assert.match(body, /state === "done"/);
-    assert.match(body, /state === "waiting"/);
-    assert.match(body, /state === "stopped"/);
-    // include the function's own closing brace (fnEnd stops just BEFORE it,
-    // matching the other body-regex checks in this file) so this parses as
-    // a complete function declaration.
-    const fullFn = source.slice(fnStart, fnEnd + '\n  }'.length);
-    const evalAuditStateClass = new Function(fullFn + '\nreturn auditStateClass;')();
-    const seen = ['done', 'waiting', 'stopped'].map(evalAuditStateClass);
+  test('review: the server maps each of the three real group states to a DISTINCT status color, reusing the runs-list vocabulary (green/amber/red)', () => {
+    const seen = ['done', 'waiting', 'stopped'].map((st) => stepSignWord(st).tone);
     assert.deepEqual(seen, ['green', 'amber', 'red']);
     assert.equal(new Set(seen).size, 3, 'the three real states must not collapse onto the same color');
+    assert.equal(stepSignWord('pending').tone, 'grey');
   });
 
   test('PROOF (state-color check can fail): mapping every state to "grey" would fail the distinctness assertion above', () => {
@@ -2427,12 +2419,9 @@ describe('index.html — page source', () => {
     const fnEnd = source.indexOf('\n  }', fnStart);
     const body = source.slice(fnStart, fnEnd);
     assert.match(body, /p\.tries\.marks\.forEach/);
-    assert.match(body, /markSpan\.className = "mark " \+ auditMarkClass\(mark\)/);
-    const markFnStart = source.indexOf('function auditMarkClass');
-    const markFnEnd = source.indexOf('\n  }', markFnStart);
-    const markBody = source.slice(markFnStart, markFnEnd);
-    assert.match(markBody, /mark === "✓"/);
-    assert.match(markBody, /mark === "✗"/);
+    assert.match(body, /markSpan\.className = "mark " \+ p\.tries\.tones\[i\]/);
+    // the colours are the server's (`tryTones`, src/books.js toneOf): ✓ green, ✗ red, · and ■ grey
+    assert.deepEqual(['✓', '✗', '·', '■'].map((m) => toneOf('mark', m)), ['green', 'red', 'grey', 'grey']);
   });
 
   // browser re-walk (2026-09-27), bugs #1-#4.
@@ -2448,11 +2437,8 @@ describe('index.html — page source', () => {
     assert.match(source, /var when = r\.at \|\| r\.askedAt \|\| r\.startedAt;/, "the list date falls back to the run's own askedAt");
   });
 
-  test('hamr 2026-09-27 browser-walk bug #3: glyphClass maps the new [!] "ask expired" glyph to a real color, never the grey/red/magenta bucket', () => {
-    var fnStart = source.indexOf('function glyphClass');
-    var fnEnd = source.indexOf('\n  }', fnStart);
-    var body = source.slice(fnStart, fnEnd);
-    assert.match(body, /g === "\[!\]"/);
+  test('hamr 2026-09-27 browser-walk bug #3: the server\'s tone maps the new [!] "ask expired" glyph to a real color, never the grey/red/magenta bucket', () => {
+    assert.equal(toneOf('glyph', '[!]'), 'expired');
   });
 
   test('re-walk #3 / hamr 2026-09-27 exit-check review #1: a grouped audit header\'s cost floor is derived server-side (data.js\'s deriveAuditGroups), never re-summed client-side', () => {
@@ -2716,7 +2702,7 @@ describe('index.html — page source', () => {
     const headFnStart = source.indexOf('function buildStepCardHeadEl(box, idx){');
     const headFnEnd = source.indexOf('\n  }', headFnStart);
     const headFnBody = source.slice(headFnStart, headFnEnd);
-    assert.match(headFnBody, /auditStateClass\(box\.state\)/);
+    assert.match(headFnBody, /"badge " \+ box\.tone/);
   });
 
   test('the actions line never renders a calls/tools count — fwdloop has no per-step call/tool book to fill it from', () => {
@@ -2785,37 +2771,14 @@ describe('index.html — page source', () => {
   // rule and asserts that rule's content is the exact glyph glyphClass
   // returned that class for. A regression that put "[!]" (or any other
   // glyph) back onto a class whose CSS draws a different glyph fails here.
-  test('glyphClass maps every real glyph to a CSS dot class whose own ::before content is that exact glyph (never two glyphs sharing one dot class)', () => {
-    const fnStart = source.indexOf('function glyphClass(g){');
-    assert.ok(fnStart >= 0, 'expected to find function glyphClass(g){');
-    const fnEnd = source.indexOf('\n  }', fnStart);
-    const fnBody = source.slice(fnStart, fnEnd);
-
+  test('the server\'s tone maps every real glyph to a CSS dot class whose own ::before content is that exact glyph (never two glyphs sharing one dot class)', () => {
     const glyphs = ['[✓]', '[✗]', '[▶]', '[?]', '[!]', '[·]'];
-    assert.deepEqual(glyphs, ['[✓]', '[✗]', '[▶]', '[?]', '[!]', '[·]']);
-
-    function classFor(glyph) {
-      const escaped = glyph.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const explicit = fnBody.match(new RegExp('if\\(g === "' + escaped + '"\\) return "(\\w+)";'));
-      if (explicit) return explicit[1];
-      // no explicit branch for this glyph — it must fall through to the
-      // function's own final, unconditional return (today's fallback for
-      // "[·]", the default/grey "waiting on a human" state).
-      const fallback = fnBody.match(/return "(\w+)"; \/\/ "\[·\]"/);
-      assert.ok(fallback, 'expected glyphClass\'s fallback return to be commented with its glyph, e.g. return "grey"; // "[·]" ...');
-      return fallback[1];
-    }
-
     for (const glyph of glyphs) {
-      const cls = classFor(glyph);
-      assert.ok(cls, `expected glyphClass to resolve a class for glyph ${glyph}`);
+      const cls = toneOf('glyph', glyph);
+      assert.ok(cls, `expected a class for glyph ${glyph}`);
       const ruleMatch = source.match(new RegExp('\\.dot\\.' + cls + '::before\\{content:"(\\[.\\])"'));
-      assert.ok(ruleMatch, `expected a .dot.${cls}::before{content:"..."} CSS rule (glyphClass maps ${glyph} to class "${cls}")`);
-      assert.equal(
-        ruleMatch[1],
-        glyph,
-        `glyphClass("${glyph}") returns class "${cls}", but .dot.${cls}::before draws "${ruleMatch[1]}" instead of "${glyph}"`,
-      );
+      assert.ok(ruleMatch, `expected a .dot.${cls}::before{content:"..."} CSS rule (the tone of ${glyph} is class "${cls}")`);
+      assert.equal(ruleMatch[1], glyph, `the tone of "${glyph}" is class "${cls}", but .dot.${cls}::before draws "${ruleMatch[1]}" instead of "${glyph}"`);
     }
   });
 });

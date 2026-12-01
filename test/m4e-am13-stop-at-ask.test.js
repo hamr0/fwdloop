@@ -84,7 +84,7 @@ const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 function assertStoppedAtAsk(w, label) {
   const rows = stopRows(w.runDir);
   assert.deepEqual(rows.map((x) => x.verdict), ['stop-asked', 'stopped'], `${label}: rows ${JSON.stringify(rows.map((x) => x.gap))}`);
-  assert.match(rows[0].gap, /^stop asked \(you\) at \d{4}-\d\d-\d\dT/, label);
+  assert.match(rows[0].gap, /^stop asked by you at \d\d\/\d\d \d\d:\d\d$/, label);
   assert.equal(rows[1].gap, AT_ASK, label);
   assert.equal(existsSync(path.join(w.runDir, 'ask.json')), false, `${label}: no ask.json left waiting`);
   assert.equal(existsSync(path.join(w.runDir, STOP_FILE)), false, `${label}: the request is consumed`);
@@ -312,7 +312,8 @@ test('am13 (e) an answer saved to the OLD ask is never used: Stop moves it aside
   writeFileSync(path.join(w.runDir, 'answer.json'), JSON.stringify({ askId: w.ask.askId, decision: 'accept', answeredAt: new Date().toISOString() }));
   const refused = await resumeRun(args(w, w.model.fn));
   assert.equal(refused.outcome, 'refused');
-  assert.match(refused.red, /does not match open askId/);
+  assert.match(refused.red, /The saved answer is for a different ask\./); // M21 am5 item 3
+  assert.match(refused.detail, /does not match open askId/);
   assert.equal(existsSync(path.join(w.runDir, `answer.${w.ask.askId}.consumed.json`)), false);
   assert.equal(readJson(path.join(w.runDir, 'ask.json')).askId, fresh.askId);
   assert.equal(existsSync(path.join(w.dest, 'job2-run-1-send.json')) || readdirSync(w.dest).length > 0, false, 'nothing was sent');
@@ -371,7 +372,7 @@ test('am13 (h) a Stop whose time is missing (`at` null) still stops AT the ask (
   }
 });
 
-test('am13 (g) not honoured stays for a run that COMPLETES first: a Stop landing as the signed send closes leaves "not honoured: the run ended (complete) first"', async () => {
+test('am13 (g) not honoured stays for a run that COMPLETES first: a Stop landing as the signed send closes leaves "not honoured: the run had already ended"', async () => {
   const w = await parked('g1');
   assert.equal(answerAsk({ runDir: w.runDir, askId: w.ask.askId, decision: 'accept' }).ok, true);
   const send = async (...a) => { requestStop(w.runDir); return sendViaPrimitive(...a); };
@@ -379,7 +380,7 @@ test('am13 (g) not honoured stays for a run that COMPLETES first: a Stop landing
   assert.equal(done.outcome, 'complete', done.red);
   const rows = stopRows(w.runDir);
   assert.deepEqual(rows.map((x) => x.verdict), ['stop-asked', 'stop-not-honoured']);
-  assert.equal(rows[1].gap, 'not honoured: the run ended (complete) first');
+  assert.equal(rows[1].gap, 'not honoured: the run had already ended');
 });
 
 test('am13 (g) not honoured stays for a run that HALTS first: a Stop during the try that strikes the step out leaves "(struck-out)"', async () => {
@@ -389,7 +390,7 @@ test('am13 (g) not honoured stays for a run that HALTS first: a Stop during the 
   assert.equal(r.outcome, 'struck-out', r.red);
   const rows = stopRows(w.runDir);
   assert.deepEqual(rows.map((x) => x.verdict), ['stop-asked', 'stop-not-honoured']);
-  assert.equal(rows[1].gap, 'not honoured: the run ended (struck-out) first');
+  assert.equal(rows[1].gap, 'not honoured: the run had already ended');
 });
 
 test('am13 control: a run with no Stop parks as before — ask written, no stop rows, the paused row present', async () => {

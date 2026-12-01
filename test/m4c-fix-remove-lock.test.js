@@ -17,6 +17,8 @@ import { answerAsk } from '../src/ask.js';
 import { createPanelServer } from '../src/panel/server.js';
 import { removeOldLock } from '../src/panel/lock.js';
 import { auditSignWord } from '../src/books.js';
+import { refusedSay } from '../src/refusalwords.js';
+import { shortStamp } from '../src/summary-words.js';
 import { getRunAudit, getRunAsks } from '../src/panel/data.js';
 import { remember, cookieHeader } from '../scripts/panel-fixtures/panel-auth.mjs';
 import { spawnHolder } from './fixtures/lock-holder.mjs';
@@ -114,8 +116,8 @@ test('(h) route: gated like the other POSTs; an empty lock is removed, ONE audit
   assert.equal(row.usd, 0);
   assert.equal(row.spendComplete, true);
   assert.equal(row.model, null);
-  assert.match(row.gap, /^removed by human via panel at \d{4}-\d\d-\d\dT/);
-  assert.ok(row.gap.endsWith(row.at), 'the gap names the same time as `at`');
+  assert.match(row.gap, /^removed by you at \d\d\/\d\d \d\d:\d\d$/); // M21 am5 item 4
+  assert.ok(row.gap.endsWith(shortStamp(row.at)), 'the gap names the same time as `at`');
   assert.equal(auditRows(run.runDir).filter((r) => r.verdict === 'lock-removed').length + before - 1 <= auditRows(run.runDir).length, true);
   for (let i = 0; i < 400 && !history(run.root).some((x) => x.runId === run.runId); i += 1) await sleep(50); // eslint-disable-line no-await-in-loop
   assert.equal(history(run.root).find((x) => x.runId === run.runId)?.outcome, 'complete', 'the run continued to the end');
@@ -222,7 +224,9 @@ test('(h) the page: "Remove the old lock" only for a lock with no holder, one co
   assert.match(PAGE, /makeButton\("Remove the old lock", "btn-remove-lock"/);
   assert.match(PAGE, /postJSON\("\/api\/remove-lock"/);
   assert.doesNotMatch(PAGE, /Remove this file by hand/);
-  assert.match(PAGE, /"lock-has-holder": "Something is working on this run now/);
+  // M21 am5 item 2: the sentence is the server's (src/refusalwords.js), not the page's
+  assert.match(refusedSay('lock-has-holder'), /^Something is working on this run now/);
+  assert.doesNotMatch(PAGE, /Something is working on this run now/);
   // M20 am9: the word is the server's (the one table, src/books.js), not the page's
   assert.equal(auditSignWord('lock-removed').word, 'old lock removed by you');
   // a lock-removed row is neutral, like ask-reopened: no pass/fail glyph

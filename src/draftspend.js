@@ -16,7 +16,12 @@
 // The record is shaped like a spend row, so `spendRowCost` (src/provider.js, the one cost rule) prices it:
 //   { kind:'draft-live', provider, model, price, tokens, costUsd (metered floor, null when unpriced), rounds, calls,
 //     spendComplete (false while a call is in flight or any call is unmetered/unpriced), inFlight, at, startedAt, updatedAt }
-import { renameSync, writeFileSync } from 'node:fs';
+// fwd: plural from src/plural.js (M21 item 13)
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
+import { plural } from './plural.js';
+import { usdText } from './refusalwords.js';
+import { writeFileAtomic } from './writeatomic.js';
 import { basename, dirname, join, resolve } from 'node:path';
 
 import { readdirInside, readFileInside } from './inside.js';
@@ -33,9 +38,7 @@ export const DRAFT_SPEND_FILE = 'draft-spend.json';
  */
 export function writeDraftSpend(dir, rec) {
   const file = join(dir, DRAFT_SPEND_FILE);
-  const tmp = `${file}.tmp`;
-  writeFileSync(tmp, `${JSON.stringify(rec, null, 2)}\n`, { mode: 0o600 });
-  renameSync(tmp, file);
+  writeFileAtomic(file, `${JSON.stringify(rec, null, 2)}\n`, { mode: 0o600 });
 }
 
 /**
@@ -45,11 +48,11 @@ export function writeDraftSpend(dir, rec) {
  * @returns {Record<string, any>|null}
  */
 export function readDraftSpend(dir) {
-  const r = readFileInside(dir, DRAFT_SPEND_FILE);
+  const r = readFileInside(dir, DRAFT_SPEND_FILE, 'named');
   if (!r.ok) return r.missing ? null : unknownRow();
   try {
     const j = JSON.parse(r.text);
-    if (!j || typeof j !== 'object' || Array.isArray(j)) return unknownRow();
+    if (!isRec(j)) return unknownRow();
     return j;
   } catch { return unknownRow(); }
 }
@@ -85,7 +88,7 @@ const SESSION_ID_RE = /^d-[0-9a-z]{10}-[0-9a-f]{4}$/;
  * @param {string} sessionDir @returns {unknown}
  */
 export function readStartedOverFrom(sessionDir) {
-  const so = readFileInside(sessionDir, STARTED_OVER_FILE);
+  const so = readFileInside(sessionDir, STARTED_OVER_FILE, 'named');
   if (!so.ok) return null;
   try { return JSON.parse(so.text)?.startedOverFrom ?? null; } catch { return null; }
 }
@@ -124,7 +127,7 @@ export function draftingSpent(sessionDir, { ceilingUsd = 0, exclude } = {}, seen
   if (typeof from === 'string' && SESSION_ID_RE.test(from) && !seen.has(resolve(dirname(sessionDir), from))) {
     const prev = join(dirname(sessionDir), from);
     // M4d am21 item 2: a link naming a folder that is gone is NOT $0: what it spent cannot be counted (`missingEarlier`, never a clean figure)
-    if (!readFileInside(prev, 'card.json').ok) missingEarlier = true;
+    if (!readFileInside(prev, 'card.json', 'named').ok) missingEarlier = true;
     else {
       const before = draftingSpent(prev, { ceilingUsd }, seen);
       usd += before.usd;
@@ -135,8 +138,7 @@ export function draftingSpent(sessionDir, { ceilingUsd = 0, exclude } = {}, seen
   return { usd, notPriced, complete: notPriced === 0 && !missingEarlier, missingEarlier };
 }
 
-/** Money to 4 places, trailing zeros kept to 2 (`0.05`, `0.0016`). @param {number} n */
-export const usdText = (n) => `$${String(Math.round(n * 1e4) / 1e4).replace(/^(\d+)$/, '$1.00').replace(/^(\d+\.\d)$/, '$10')}`;
+export { usdText };
 
 /**
  * M4d amendment 16 items 1, 3, 5: the split of the card's Cap $ at Sign & run. `leftUsd` is what the first run may spend, rounded DOWN to 4 places (never
@@ -146,7 +148,7 @@ export const usdText = (n) => `$${String(Math.round(n * 1e4) / 1e4).replace(/^(\
 export function potSplit(capUsd, spent) {
   const leftUsd = Math.max(0, Math.floor((capUsd - spent.usd) * 1e4 + 1e-6) / 1e4);
   const drafting = spent.notPriced > 0
-    ? `drafting spent at most ${usdText(spent.usd)} (${spent.notPriced} round${spent.notPriced === 1 ? '' : 's'} not priced)`
+    ? `drafting spent at most ${usdText(spent.usd)} (${plural(spent.notPriced, 'round', 'rounds')} not priced)`
     : `drafting spent ${usdText(spent.usd)}`;
   return { capUsd, spentUsd: spent.usd, notPriced: spent.notPriced, leftUsd, line: `Cap ${usdText(capUsd)} · ${drafting} · this run up to ${usdText(leftUsd)}` };
 }
@@ -158,7 +160,7 @@ export function potSplit(capUsd, spent) {
  */
 export function sessionPriorSpend(dir) {
   const sessionDir = dirname(resolve(dir));
-  if (!readFileInside(sessionDir, 'card.json').ok) return null;
+  if (!readFileInside(sessionDir, 'card.json', 'named').ok) return null;
   return (ceilingUsd) => draftingSpent(sessionDir, { ceilingUsd, exclude: basename(dir) }).usd;
 }
 
@@ -220,7 +222,7 @@ export function makeStepWriter(emit) {
  * @returns {{no: number, id: string, label: string, status: 'running'|'done'|'failed', startedAt: string, endedAt: string|null, wallMs: number|null}[]}
  */
 export function readDraftSteps(dir, file = 'child.log') {
-  const r = readFileInside(dir, file);
+  const r = readFileInside(dir, file, 'named');
   if (!r.ok) return [];
   /** @type {Map<number, any>} */
   const byNo = new Map();

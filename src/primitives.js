@@ -33,7 +33,8 @@ import { readDocxText } from './docx.js';
 import { parseCsv } from './csv.js';
 import { makeCtxTools } from './ctx-tools.js';
 import { diaryPaths } from './diary.js';
-import { readdirInside } from './inside.js';
+import { decodeInputBytes, readdirInside } from './inside.js';
+import { fileScopeBadText, verbUnknownText, verbCannotRunText, toolsListUnreadableText } from './refusalwords.js';
 
 // bare-agent >=0.47.0: `noFollowSymlinks: true` makes shell_read/write/edit/
 // grep throw `err.code === 'ELOOP'` when the path's FINAL component is a
@@ -43,7 +44,9 @@ import { readdirInside } from './inside.js';
 // gap the lexical-only `isPathAllowed` this module used to run could not:
 // a symlink planted inside the run dir after the gate check but before the
 // real open used to be followed silently.
-const { tools: SHELL_TOOLS } = createShellTools({ noFollowSymlinks: true });
+// bare-agent >=0.62.0: `decode: 'utf8-else-1252'` makes shell_read/grep/edit read a Windows-1252 file as its own letters
+// (edit writes it back in 1252); write stays UTF-8. The same decode the other readers use (inside.js decodeInputBytes).
+const { tools: SHELL_TOOLS } = createShellTools({ noFollowSymlinks: true, decode: 'utf8-else-1252' });
 
 function shellTool(name) {
   const found = SHELL_TOOLS.find((t) => t.name === name);
@@ -294,7 +297,7 @@ function addressCellsPrimitiveTool(inputsByRole) {
     execute: async ({ role }) => {
       const frozen = inputsByRole[role];
       if (!frozen) throw new Error(`addressCells: no frozen input for role "${role}" (available: ${roles.join(', ')})`);
-      const text = readFileSync(frozen, 'utf8');
+      const text = decodeInputBytes(readFileSync(frozen));
       const { header, rows } = parseCsv(text);
       return { kind: 'cells', header, rows };
     },
@@ -317,7 +320,7 @@ export const WIRED_VERBS = new Set(['read', 'grep', 'write', 'edit', 'readDocx',
  *  not refusal. Throws only if catalogue.json itself is unreadable. */
 export function wiredMenu(skills) {
   const cat = loadCatalogue();
-  if (!cat.ok) throw new Error(`catalogue unreadable: ${cat.reds.join('; ')}`);
+  if (!cat.ok) throw new Error(toolsListUnreadableText(cat.reds.join('; ')));
   return cat.primitives.filter((e) => WIRED_VERBS.has(e.verb) && (!skills || skills.includes(e.skill)));
 }
 
@@ -368,7 +371,7 @@ export function resolvePrimitives(catalogue, grantedVerbs, ctx) {
       ...(mcp ? { tools: { allowlist: [...(grantedVerbs ?? []), ...mcp.tools.map((t) => mcpToolName(mcp.server, t))] } } : {}),
     });
   } catch (err) {
-    return { tools: {}, reds: [`primitives: bareguard refused the step's file scope — ${err.message}`] };
+    return { tools: {}, reds: [fileScopeBadText(err.message)] };
   }
 
   // M4d am29 item 1: how many times the gate was asked, so a tool call's diary row can say `allow`, the deny and its rule,
@@ -394,12 +397,12 @@ export function resolvePrimitives(catalogue, grantedVerbs, ctx) {
   for (const verb of grantedVerbs ?? []) {
     const entry = primitiveFor(catalogue, verb);
     if (!entry) {
-      reds.push(`primitives: verb "${verb}" is not in the catalogue`);
+      reds.push(verbUnknownText(verb));
       // eslint-disable-next-line no-continue
       continue;
     }
     if (!WIRED_VERBS.has(verb)) {
-      reds.push(`primitives: verb "${verb}" is in the catalogue but has no M2 implementation yet`);
+      reds.push(verbCannotRunText(verb));
       // eslint-disable-next-line no-continue
       continue;
     }
@@ -431,7 +434,7 @@ export function resolvePrimitives(catalogue, grantedVerbs, ctx) {
         break;
       default:
         if (CTX_VERBS.includes(verb)) tools[verb] = ctxTool(verb);
-        else reds.push(`primitives: verb "${verb}" is in the catalogue but has no M2 implementation yet`);
+        else reds.push(verbCannotRunText(verb));
     }
   }
 

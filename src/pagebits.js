@@ -2,6 +2,8 @@
 // the rest of those files (bareguard-facing fact checks, label scans, the rubric step) is not wanted here and is not copied.
 
 // borrowed-from: bareloop src/facts.js@b7d3306 (FACT_OPS, MAX_CURRENCIES, MAX_UNITS, MAX_UNIT_CHARS, asList, boundOk)
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 export const FACT_OPS = Object.freeze(['lt', 'lte', 'gt', 'gte', 'between']);
 export const MAX_CURRENCIES = 3;
 export const MAX_UNITS = 10;
@@ -90,7 +92,6 @@ export function normLabel(t) {
 }
 
 // borrowed-from: bareloop src/rubricstep.js@2f93962 (lineRules, boundSpellings, boundInWords, wordsSaidOn)
-const isRec = (/** @type {unknown} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 /** the ~ rules of one job line, one string each (`rules` when the line has the array, else the joined `rule` split on "; ") @param {any} l @returns {string[]} */
 export function lineRules(l) {
   if (isRec(l) && Array.isArray(l.rules)) return l.rules.filter((/** @type {unknown} */ r) => typeof r === 'string' && r);

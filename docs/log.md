@@ -98,3 +98,5 @@
 ## [2026-11-18] reorg | discover+apply-reorg+lint over 14 doc(s), due reported
 ## [2026-11-21] index-flat | 20 row(s) (10 product, 8 logs, 2 archive)
 ## [2026-11-25] index-flat | 20 row(s) (10 product, 8 logs, 2 archive)
+## [2026-11-30] index-flat | 20 row(s) (10 product, 8 logs, 2 archive)
+## [2026-12-01] index-flat | 20 row(s) (10 product, 8 logs, 2 archive)

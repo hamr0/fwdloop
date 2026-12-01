@@ -71,6 +71,6 @@ test('(c) a rule whose check was refused keeps the refusal as its reason', async
   const r = await run([bad, OVER]);
   assert.equal(r.ok, true, JSON.stringify(r.reds));
   const line = r.notChecked.find((t) => t.startsWith(R1));
-  assert.ok(line && line.includes('suggestion refused: '), String(line));
+  assert.ok(line && line.endsWith(' — The table check already fails on the sheet.'), String(line));
   assert.equal(line.includes(NO_PICK), false);
 });

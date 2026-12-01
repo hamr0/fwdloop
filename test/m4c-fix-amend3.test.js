@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 import { reopenAsk } from '../src/ask.js';
+import { askRefusalText } from '../src/refusalwords.js';
 import { signParts } from '../src/panel/data.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -58,7 +59,7 @@ test('amend3 (b): reopen with a late answer that cannot be set aside is refused 
     for (let n = 1; n < 1000; n += 1) writeFileSync(path.join(runDir, `answer.${askId}.late.${n}.json`), '{}');
     const before = readdirSync(runDir).sort();
     const r = reopenAsk({ runDir, askId, by: 'human', clock: () => '2026-10-04T10:00:00.000Z' });
-    assert.deepEqual(r, { ok: false, red: 'Could not clear the late answer; nothing was reopened.' });
+    assert.deepEqual(r, { ok: false, code: 'reopen-late-not-cleared', red: 'Could not clear the late answer; nothing was reopened.' });
     assert.deepEqual(readdirSync(runDir).sort(), before, 'no reopen record, nothing else written');
     assert.equal(existsSync(path.join(runDir, 'audit.jsonl')), false, 'no audit row');
     assert.ok(readFileSync(path.join(runDir, 'answer.json'), 'utf8').includes('accept'), 'the answer was left where it was');
@@ -73,7 +74,8 @@ test('amend3 (b): the page shows that refusal as the plain sentence', () => {
   const fn = page.slice(start, page.indexOf('\n  }', start) + 4);
   const refusalText = new Function(`${fn} return refusalText;`)();
   const red = 'Could not clear the late answer; nothing was reopened.';
-  assert.equal(refusalText({ status: 409, body: { ok: false, refused: 'library', red } }, 'redo'), red);
+  // M21 am5 item 2: the server sends the sentence (the library's typed code through the one table); the page prints it
+  assert.equal(refusalText({ status: 409, body: { ok: false, refused: 'library', code: 'reopen-late-not-cleared', say: askRefusalText('reopen-late-not-cleared'), red } }, 'redo'), red);
 });
 
 // (c) the two Inbox words. The labels themselves are asserted by test/panel-resume.test.js (275, 279) and the others

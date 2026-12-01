@@ -13,7 +13,12 @@
 // says why in its `trace`; the phrases left are ALL signed, R2c). The evidence offsets are bareguard's and are carried out for the Result tab's proof fold; no verdict is derived from them.
 // Third outcomes, each named, never green: `stopped` (the rubric could not be built, or bareguard stopped), a source that is not the frozen text.
 
-import { createHash } from 'node:crypto';
+// fwd: isRec from src/isrec.js (M21 item 13)
+// fwd: plural from src/plural.js (M21 item 13)
+import { plural } from './plural.js';
+import { isRec } from './isrec.js';
+// fwd: sha256Hex from src/sha256.js (M21 item 12)
+import { sha256Hex } from './sha256.js';
 import { createRubric, checkStep } from 'bareguard';
 import { plainWords } from './checkwords.js';
 import { asList, FACT_OPS, boundOk, isAmountShape, isPhraseShape, isLegalCount, MAX_CURRENCIES, MAX_UNITS, MAX_UNIT_CHARS } from './pagebits.js';
@@ -41,10 +46,8 @@ export const phraseWordsOf = (f) => (Array.isArray(f.anyOf) ? f.anyOf.map(String
 export const quotedWords = (words) => words.map((w) => `"${w}"`).join(', ');
 const NAME_RE = /^[A-Za-z][A-Za-z _-]{0,63}$/;
 
-const isRec = (/** @type {unknown} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** @param {string} t @returns {string} the sha256 of the text, hex */
-export const sha256Text = (t) => createHash('sha256').update(t, 'utf8').digest('hex');
 
 /**
  * A money unit list with an entry listed twice, equal after the whitespace normalization bareguard's quote matcher applies (bareguard 0.26.0: its
@@ -380,7 +383,7 @@ export function writtenSpans(part, evidence) {
 export function countSentence(part) {
   const c = isRec(part.count) ? part.count : null;
   if (!c) return null;
-  const n = (/** @type {number} */ v) => `${v} result${v === 1 ? '' : 's'}`;
+  const n = (/** @type {number} */ v) => `${plural(v, 'result', 'results')}`;
   if (c.min !== undefined && c.max !== undefined) return c.min === c.max ? `fact · results — exactly ${n(c.min)}, each quoted from "${part.source}"` : `fact · results — ${c.min} to ${c.max} results, each quoted from "${part.source}"`;
   return c.min !== undefined ? `fact · results — at least ${n(c.min)}, each quoted from "${part.source}"` : `fact · results — at most ${n(c.max)}, each quoted from "${part.source}"`;
 }
@@ -408,7 +411,7 @@ export function factBrief(f) {
  */
 export function citedBrief(part) {
   const c = isRec(part.count) ? part.count : null;
-  const n = (/** @type {number} */ v) => `${v} result${v === 1 ? '' : 's'}`;
+  const n = (/** @type {number} */ v) => `${plural(v, 'result', 'results')}`;
   const howMany = c === null ? null : c.min !== undefined && c.max !== undefined ? (c.min === c.max ? `Give exactly ${n(c.min)}.` : `Give ${c.min} to ${c.max} results.`) : c.min !== undefined ? `Give at least ${n(c.min)}.` : `Give at most ${n(c.max)}.`;
   const money = Array.isArray(part.facts) && part.facts.some((/** @type {any} */ f) => f.shape === 'money');
   return {
@@ -500,7 +503,7 @@ function plainGap(g, part) {
  * @returns {Promise<{verdict: 'green'|'red'|'stopped', gapLines: string[], fault: string|null, sha256: string, claims: any[], evidence: any[]}>}
  */
 export async function checkCited({ part, text, results }) {
-  const sha256 = sha256Text(text);
+  const sha256 = sha256Hex(text);
   const none = { claims: /** @type {any[]} */ ([]), evidence: /** @type {any[]} */ ([]), sha256 };
   const reds = factPartReds(part);
   if (reds.length) return { verdict: 'stopped', gapLines: [], fault: `the facts to check are not valid: ${reds[0]}`, ...none };

@@ -10,9 +10,10 @@
 //
 // No trigger line = By hand (`trigger: null`), so a job signed before M9 parses and hashes exactly as it did. Never cron text.
 // Every regex is a fixed literal, anchored, with no nested quantifiers (signed-text.js's ReDoS rule).
-import { createHash } from 'node:crypto';
+import { sha256Hex } from './sha256.js';
 
 import { validateSchedule } from './trigger-clock.js';
+import { TRIGGER_FORMS } from './refusalwords.js';
 
 /** @typedef {import('./trigger-clock.js').Schedule} Schedule */
 /** @typedef {Schedule | {kind:'file-updated', role:string, path:string} | {kind:'new-file', role:string, folder:string} | {kind:'new-ticket', role:string, list:string, server:string, tool:string, watch?:string[]}} Trigger */
@@ -43,7 +44,7 @@ export function parseTrigger(text) {
     if (where === '') return { ok: false, error: 'has an empty path' };
     return { ok: true, trigger: file[1] === 'new-file' ? { kind: 'new-file', role: file[2], folder: where } : { kind: 'file-updated', role: file[2], path: where } };
   }
-  return { ok: false, error: `is not "daily HH:MM", "weekdays HH:MM", "weekly <day> HH:MM", "file-updated <role> = file:<path>" or "new-file <role> = file:<folder>": "${t}"` };
+  return { ok: false, error: TRIGGER_FORMS };
 }
 
 /** The signed-text line for a trigger. @param {Trigger} t */
@@ -71,7 +72,7 @@ export function stripTrigger(prose) {
  */
 export function triggerHash({ flow, flowSignatureHash, trigger, model = null, destination = null, inputs = null, plan = null }) {
   // M6 am5 item 3: the scheduled model is part of what the click signs; absent = the exact bytes (and hashes) a trigger had before
-  return createHash('sha256').update(JSON.stringify({ m9: 'trigger', flow, flowSignatureHash, trigger, ...(model ? { model } : {}), ...(destination ? { destination } : {}), ...(inputs ? { inputs } : {}), ...(plan ? { plan } : {}) })).digest('hex');
+  return sha256Hex(JSON.stringify({ m9: 'trigger', flow, flowSignatureHash, trigger, ...(model ? { model } : {}), ...(destination ? { destination } : {}), ...(inputs ? { inputs } : {}), ...(plan ? { plan } : {}) }));
 }
 
 /** M9: the file a triggered start writes (once, before the spawn) into the run's own folder: why this run started. `appendHistory` copies it into the run's history row. */

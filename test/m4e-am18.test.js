@@ -41,7 +41,7 @@ for (const [label, shape] of [
   test(`run time: ${label} cannot build, so the step is crash, never green`, async () => {
     const r = await C.closeSoftgreen({ text: 'x' }, shape);
     assert.equal(r.verdict, 'crash', JSON.stringify(r));
-    assert.match(r.red, /softgreen close crashed/);
+    assert.match(r.red, /^A check of this step could not finish: invalid rubric: /);
   });
 }
 

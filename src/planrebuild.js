@@ -5,9 +5,11 @@
 // the block's own `rowChoice`, assembles the checks again and hands back the files of a NEW plan. It makes no provider call, builds no provider, spawns nothing. The rebuild is only trusted when,
 // before the choice, it reproduces the saved plan's list exactly; if an input changed since the draft the person is told so and nothing is written.
 // What this throws away: nothing of the old plan (it is never rewritten, records are write-once).
+// fwd: isRec from src/isrec.js (M21 item 13)
+import { isRec } from './isrec.js';
 import path from 'node:path';
 import { parseSignedText } from './signed-text.js';
-import { readDraftLog, readJsonFile } from './flow.js';
+import { readDraftLog, readJsonFile, parseJsonObject } from './flow.js';
 import { readFileInside, readdirInside } from './inside.js';
 import { readInputFacts } from './input-facts.js';
 import { blockJobLines } from './blocklines.js';
@@ -33,13 +35,15 @@ import { parseShapeAnswer, SHAPE_CALL_LABEL } from './shapelook.js';
 import { lineRules } from './pagebits.js';
 import { buildReadout, specHash, PAGES_DIR } from './authoring.js';
 import { NOT_CHECKED_FILE, SPEC_HASH_FILE, readNotCheckedFile, readPlanTexts } from './draftfiles.js';
+import {
+  TOOLS_UNREADABLE, PLAN_UNREADABLE,
+} from './refusalwords.js';
 
 /** what a person is told when the saved inputs no longer give the saved list: nothing is written */
 export const REBUILD_CHANGED_SAY = 'The inputs of this plan have changed since it was drafted, so its checks cannot be changed here. Draft again from the card. Nothing was changed.';
 /** a plan that has no list (drafted before M16) */
 export const NO_LIST_SAY = 'This plan has no list of checks to change. Nothing was changed.';
 
-const isRec = (/** @type {unknown} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /**
  * Rebuild the block of a saved plan at $0. `choices` = the Drop/Add choices the plan was made with (its record's `rowChoices`).
@@ -49,7 +53,7 @@ const isRec = (/** @type {unknown} */ v) => v !== null && typeof v === 'object' 
 export function rebuildBlock({ planDir, asks }) {
   const no = (/** @type {string} */ say) => ({ ok: /** @type {const} */ (false), say });
   const { proseText, parsed, declaration } = readPlanTexts(planDir);
-  if (proseText === null || !parsed || !parsed.ok || !isRec(declaration)) return no('This plan could not be read. Nothing was changed.');
+  if (proseText === null || !parsed || !parsed.ok || !isRec(declaration)) return no(PLAN_UNREADABLE);
   // the lines the block was given; a CSV job's sheet lines (M16 am4) have rows on the list too, but the block never had them
   const lineSet = listLinesOf(declaration);
   if (cardLinesOf(declaration).size === 0) return no(NO_LIST_SAY);
@@ -61,7 +65,7 @@ export function rebuildBlock({ planDir, asks }) {
   /** @type {Record<string, {text: string}>} */
   const pages = {};
   for (const p of Array.isArray(pageLook?.pages) ? pageLook.pages : []) {
-    const f = readFileInside(planDir, path.join(PAGES_DIR, String(p.frozen)));
+    const f = readFileInside(planDir, path.join(PAGES_DIR, String(p.frozen)), 'named');
     if (f.ok && typeof p.role === 'string') pages[p.role] = { text: f.text };
   }
   const ticketSources = declaration.flowType === 'tickets' ? ticketSourcesOf(parsed.arbiter.sources) : [];
@@ -70,10 +74,10 @@ export function rebuildBlock({ planDir, asks }) {
   const texts = { ...(facts.docs ?? {}), ...Object.fromEntries(Object.entries(pages).map(([role, pg]) => [role, pg.text])) };
   // the lines the block was given are the lines the saved list has rows on
   const all = blockJobLines(proseText, undefined, []);
-  if (!all.ok) return no('This plan could not be read. Nothing was changed.');
+  if (!all.ok) return no(PLAN_UNREADABLE);
   const tied = all.jobLines.filter((l) => !lineSet.has(l.n)).map((l) => l.n);
   const plan = blockJobLines(proseText, undefined, tied);
-  if (!plan.ok) return no('This plan could not be read. Nothing was changed.');
+  if (!plan.ok) return no(PLAN_UNREADABLE);
   const blockLineNums = new Set(plan.jobLines.map((l) => l.n));
   const inBlock = (/** @type {{line: number}} */ x) => blockLineNums.has(x.line);
   // M19 S3: a sheet line is the block's too; the draft saved what code built from the AI's sheet suggestions (log.json `sheetBuilt`), so the block holds its sheet rows again without a call. A plan that has sheet checks
@@ -152,7 +156,7 @@ function assembleAgain(b, from = b.declaration) {
   const ticketLines = withTickets.tickets.notChecked.map((t) => `not checked · "${t.rule}" — ${t.reason}`);
   const a = { ...built, declaration: withTickets.declaration, notChecked: [...built.notChecked, ...ticketLines], notCheckedBy: { ...built.notCheckedBy, ...Object.fromEntries(ticketLines.map((t) => [t, 'you'])) } };
   const cat = loadCatalogue();
-  if (!cat.ok) return { ok: false, say: 'The catalogue could not be read. Nothing was changed.' };
+  if (!cat.ok) return { ok: false, say: `${TOOLS_UNREADABLE} Nothing was changed.` };
   const inPlan = new Set(b.block.rows.filter((r) => r.state === 'built').flatMap((r) => (r.factNames ?? []).map((/** @type {string} */ nm) => `${r.line}:${nm}`)));
   const planFacts = b.look.facts.filter((f) => !b.lineSet.has(f.line) || inPlan.has(`${f.line}:${f.name}`));
   const pageSources = (b.parsed.arbiter.sources ?? []).some((/** @type {any} */ s) => s.kind === 'page');
@@ -195,10 +199,10 @@ export function rowEditPlan({ planDir, op, key, asks = true }) {
   const shapeDroppedNow = b.block.shapeDroppedRecord();
   const after = assembleAgain(b);
   if (!after.ok) return { ok: false, say: after.say, refused: 'rebuild' };
-  const target = readJsonFile(planDir, 'target.json');
-  const inputFactsText = readFileInside(planDir, 'input-facts.json');
-  const targetText = readFileInside(planDir, 'target.json');
-  if (!targetText.ok || !inputFactsText.ok || !isRec(target)) return { ok: false, say: 'This plan could not be read. Nothing was changed.', refused: 'rebuild' };
+  const inputFactsText = readFileInside(planDir, 'input-facts.json', 'named');
+  const targetText = readFileInside(planDir, 'target.json', 'named');
+  const target = targetText.ok ? parseJsonObject(targetText.text) : null;
+  if (!targetText.ok || !inputFactsText.ok || !isRec(target)) return { ok: false, say: PLAN_UNREADABLE, refused: 'rebuild' };
   const dj = (/** @type {unknown} */ o) => `${JSON.stringify(o, null, 2)}\n`;
   const declarationText = dj(after.declaration);
   // the "Not checked" list: what the old plan listed, less what the old list made, plus what the changed list makes (the AI's own list stays)
@@ -225,13 +229,13 @@ export function rowEditPlan({ planDir, op, key, asks = true }) {
   /** @type {Record<string, string>} */
   const kept = {};
   for (const f of ['prose.txt', 'target.json', 'input-facts.json', 'page-look.json', 'model.json', 'learnings.json']) {
-    const r = readFileInside(planDir, f);
+    const r = readFileInside(planDir, f, 'named');
     if (r.ok) kept[f] = r.text;
   }
   /** @type {Record<string, string>} */
   const pages = {};
   for (const f of readdirInside(planDir, PAGES_DIR)) {
-    const r = readFileInside(planDir, path.join(PAGES_DIR, f));
+    const r = readFileInside(planDir, path.join(PAGES_DIR, f), 'named');
     if (r.ok) pages[path.join(PAGES_DIR, f)] = r.text;
   }
   return {

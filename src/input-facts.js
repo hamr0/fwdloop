@@ -10,10 +10,14 @@
 // Ported from poc/m6a/schema.mjs readInputFacts@867c25b; the docx side now
 // lists headings (the POC had [] for docx).
 
+import { wordCount } from './wordcount.js';
+import { plural } from './plural.js';
 import { readFileSync } from 'node:fs';
 import { readDocxText, readDocxHeadings } from './docx.js';
 import { isCellsPath } from './closers.js';
 import { parseCsv } from './csv.js';
+import { decodeInputBytes } from './inside.js';
+import { inputPageNotFetchedText, inputNotReadText, inputEmptyText } from './refusalwords.js';
 
 /**
  * @param {Array<{kind?:string, role:string, path:string}>} sources arbiter.sources
@@ -33,12 +37,12 @@ export function readInputFacts(sources, { pages = {} } = {}) {
   const docs = {};
   const info = [];
   const list = [];
-  const headingsDetail = (n) => `${n} heading${n === 1 ? '' : 's'}`;
+  const headingsDetail = (n) => `${plural(n, 'heading', 'headings')}`;
   const reds = [];
   for (const s of sources ?? []) {
     if (s.kind === 'page') {
       const page = pages[s.role];
-      if (!page) { reds.push(`input "${s.role}": the web page was not fetched`); continue; }
+      if (!page) { reds.push(inputPageNotFetchedText(s.role)); continue; }
       list.push({ role: s.role, detail: `a web page, ${page.text.length} characters` });
       info.push(`- ${s.role}: a web page (${s.path}), saved at drafting, ${page.text.length} characters`);
       continue;
@@ -49,22 +53,22 @@ export function readInputFacts(sources, { pages = {} } = {}) {
       if (!r.ok) { reds.push(`input "${s.role}": ${r.red}`); continue; }
       const h = readDocxHeadings(s.path);
       if (!h.ok) { reds.push(`input "${s.role}": ${h.red}`); continue; }
-      const words = r.text.trim() === '' ? 0 : r.text.trim().split(/\s+/).length;
+      const words = wordCount(r.text);
       inputFacts[s.role] = h.headings;
       docs[s.role] = r.text;
       list.push({ role: s.role, detail: headingsDetail(h.headings.length) });
       info.push(`- ${s.role}: a .docx file, ${r.paragraphs} paragraphs, ~${words} words, headings: ${h.headings.join(', ') || '(none)'} (read it with "readDocx")`);
     } else {
       let raw;
-      try { raw = readFileSync(s.path, 'utf8'); } catch (e) { reds.push(`input "${s.role}": cannot read file: ${e.message}`); continue; }
-      if (raw.trim() === '') { reds.push(`input "${s.role}": "${s.path}" is empty`); continue; }
+      try { raw = decodeInputBytes(readFileSync(s.path)); } catch (e) { reds.push(inputNotReadText(s.role, e.message)); continue; }
+      if (raw.trim() === '') { reds.push(inputEmptyText(s.role, s.path)); continue; }
       const headings = raw.split(/\r?\n/).filter((l) => /^#{1,6}\s+\S/.test(l)).map((l) => l.replace(/^#{1,6}\s*/, '').trim());
       inputFacts[s.role] = headings;
       if (isCellsPath(s.path)) sheets[s.role] = raw; else docs[s.role] = raw;
       list.push({ role: s.role, detail: isCellsPath(s.path) ? `${parseCsv(raw).header.length} columns` : headingsDetail(headings.length) });
       info.push(isCellsPath(s.path)
         ? `- ${s.role}: a CSV file with cells (a step reads it by listing "${s.role}" in its reads; or with "read")`
-        : `- ${s.role}: a text/markdown file, ~${raw.trim().split(/\s+/).length} words, headings: ${headings.join(', ') || '(none)'} (read it with "read")`);
+        : `- ${s.role}: a text/markdown file, ~${wordCount(raw)} words, headings: ${headings.join(', ') || '(none)'} (read it with "read")`);
     }
   }
   return { ok: reds.length === 0, inputFacts, info, list, reds, sheets, docs };

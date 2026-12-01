@@ -29,9 +29,9 @@ test('item 6: a version the parser refuses shows as its refusal, not as a signed
     assert.equal(listed[1].ok, false);
     assert.equal(listed[2].ok, false);
     const red = listed[1].red;
-    assert.match(red, /^signed values: signed-values-r1\.json is not valid JSON/);
+    assert.match(red, /^The values signed for this run cannot be read \(not valid JSON/);
     const red2 = listed[2].red;
-    assert.match(red2, /hash/, 'the hand-edited version is refused for its hash');
+    assert.equal(red2, 'The values signed for this run were changed after you signed them.', 'the hand-edited version is refused for its hash');
 
     let rows;
     assert.doesNotThrow(() => { rows = getDraftBlock(dir, dir).rows; }, 'the Audit list reads a refused version without reading its record');

@@ -3,13 +3,14 @@
 // guardrail. Run fields (cap, destination, input paths, ask waits, trigger, model) are not in it, so changing one never makes a new workflow.
 // What this throws away: the ask wait, spacing/blank lines/case of the `Ask` mark, and everything outside the job lines. NOT a signature.
 // TWO producers, ONE canonical form: the signed flow (parseSignedText's lines + arbiter) and the card's job box (parseJobBox).
-import { createHash } from 'node:crypto';
+// fwd: sha256Hex from src/sha256.js (M21 item 12)
+import { sha256Hex } from './sha256.js';
 
 import { joinGuardrails, parseJobBox } from './panel/authorcard.js';
 
 /** @param {{ask: boolean, text: string, guardrail: string}[]} steps */
 function keyOf(steps) {
-  return createHash('sha256').update(`job-key-v1\n${JSON.stringify(steps)}`).digest('hex');
+  return sha256Hex(`job-key-v1\n${JSON.stringify(steps)}`);
 }
 
 /** The key of the job as the card's job box types it. @param {string} job */

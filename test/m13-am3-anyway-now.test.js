@@ -73,7 +73,7 @@ const refusals = [
   ['the monthly check has a problem', { monthlyClaim: () => ({ problem: 'The monthly limit is unreadable' }) }, /unreadable/],
   ['a run is busy', { scheduleBusy: () => 'A run of this job is working.' }, /working.*Nothing started/],
   ['the key is empty / missing', { loadEnv: () => ({ ok: false, refusal: 'The key is empty.' }) }, /key is empty/],
-  ['the model is not ticked', { modelRefusal: () => [{ field: 'model', say: 'That model is not ticked. Nothing was spent.' }] }, /not ticked.*Nothing started/],
+  ['the model is not ticked', { modelRefusal: () => [{ field: 'model', say: 'That model is not ticked. Nothing spent.' }] }, /not ticked.*Nothing started/],
 ];
 for (const [name, over, re] of refusals) {
   test(`refusal, ${name}: nothing starts, $0, nothing queued`, async (t) => {

@@ -25,6 +25,9 @@ import {
   existsSync, mkdirSync, realpathSync, rmdirSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
+import {
+  TAIL, valuesNotSavedSay, FLOWS_FOLDER_MISSING, runExistsText, RUN_ALREADY_STARTING,
+} from '../refusalwords.js';
 import { fileURLToPath } from 'node:url';
 
 import { loadCatalogue } from '../catalogue.js';
@@ -48,7 +51,7 @@ const newId = () => `s-${Date.now().toString(36).padStart(10, '0')}-${randomByte
 function writeStartRecord(dir, rec) {
   writeFileSync(join(dir, 'start.json'), `${JSON.stringify({ ...rec, startedAt: new Date().toISOString() }, null, 2)}\n`, { mode: 0o600 });
 }
-const NOTHING_SPENT = 'Nothing spent.';
+const NOTHING_SPENT = TAIL.spent;
 const ENDED_SAY = `The run process ended before it started. ${NOTHING_SPENT}`;
 
 /**
@@ -65,10 +68,10 @@ export function createStarter(opts) {
   /** Is this run id one the CLI would take? Its own check, and no run dir (or file) of that name yet. @param {string} flow @param {unknown} runId */
   function checkRun(flow, runId) {
     const c = checkRunId(runId);
-    if (!c.ok) return { ok: false, say: `${c.red.replace(/^run: /, '')}.` };
+    if (!c.ok) return { ok: false, say: c.red };
     const r = resolveRunDir(join(realpathSync(root), flow), runId);
-    if (!r.ok) return { ok: false, say: `${r.red.replace(/^run: /, '')}.` };
-    if (existsSync(r.runDir)) return { ok: false, say: `There is already a run "${runId}" of this flow. Use a new run id.` };
+    if (!r.ok) return { ok: false, say: r.red };
+    if (existsSync(r.runDir)) return { ok: false, say: runExistsText(runId) };
     return { ok: true, runDir: r.runDir };
   }
 
@@ -88,7 +91,7 @@ export function createStarter(opts) {
     const carriedOn = () => {
       const live = runLiveness(resolved.runDir);
       if (live === 'running') return 'working';
-      if (readFileInside(resolved.runDir, 'ask.json').ok) return 'parked';
+      if (readFileInside(resolved.runDir, 'ask.json', 'run').ok) return 'parked';
       if (live === 'unknown' && booksFresh(resolved.runDir)) return 'working';
       return 'ended';
     };
@@ -103,7 +106,7 @@ export function createStarter(opts) {
     } else if (alive) return { ...base, phase: 'starting' };
     // a SKIPPED run (hamr 2026-10-30) ends before its first pid row, but its history row is a real ending: a grey one, never a refusal
     if (endRow(readHistory(flowDir), resolved.runDir, st.runId)?.outcome === 'skipped') return { ...base, phase: 'started', state: 'ended' };
-    const log = readFileInside(dir, 'child.log');
+    const log = readFileInside(dir, 'child.log', 'named');
     const tail = log.ok ? scrub(log.text, keys).trim().slice(-LOG_TAIL_CHARS).replace(/^fwdloop: /, '') : '';
     const say = tail === '' ? ENDED_SAY : (tail.includes(NOTHING_SPENT) ? tail : `${tail}\n${NOTHING_SPENT}`);
     return { ...base, phase: 'refused', say };
@@ -148,19 +151,19 @@ export function createStarter(opts) {
    * @returns {{ status: number, body: any }|null}
    */
   function canStart({ flow, runId, planRun = false }, loaded) {
-    if (startsDir() === null) return { status: 400, body: { ok: false, refused: 'root', say: 'The flows folder this panel serves does not exist.' } };
+    if (startsDir() === null) return { status: 400, body: { ok: false, refused: 'root', say: FLOWS_FOLDER_MISSING } };
     if (!planRun) {
       const flowDir = join(realpathSync(root), flow);
       if (runId === '') {
         const r = freeRunId(flowDir); // the decider claimRunId uses: a stray file under a run name is skipped, not refused
-        if (!r.ok) return { status: 400, body: { ok: false, refused: 'run-id', say: `${r.red.replace(/^run: /, '')}.` } };
+        if (!r.ok) return { status: 400, body: { ok: false, refused: 'run-id', say: r.red } };
       } else {
         const run = checkRun(flow, runId);
         if (!run.ok) return { status: 400, body: { ok: false, refused: 'run-id', say: run.say } };
       }
     }
     const startingId = startingFor(flow, providerKeys(loaded));
-    if (startingId !== null) return { status: 409, body: { ok: false, refused: 'start-live', startId: startingId, say: 'A run of this flow is already starting. Wait for it.' } };
+    if (startingId !== null) return { status: 409, body: { ok: false, refused: 'start-live', startId: startingId, say: RUN_ALREADY_STARTING } };
     return null;
   }
 
@@ -192,7 +195,7 @@ export function createStarter(opts) {
       let claimedDir = null;
       if (runId === '') {
         const c = claimRunId(join(realpathSync(root), flow));
-        if (!c.ok) return { status: 400, body: { ok: false, refused: 'run-id', say: `${c.red.replace(/^run: /, '')}.` } };
+        if (!c.ok) return { status: 400, body: { ok: false, refused: 'run-id', say: c.red } };
         ({ runId } = c);
         claimedDir = c.runDir;
       } else if (planRun) {
@@ -212,7 +215,7 @@ export function createStarter(opts) {
       if (values !== null || trigger !== null || planOf !== null) {
         // the run folder holds its signed values (and a triggered start's reason) from before the first step: a claimed one already exists,
         // a typed id's is made here (exclusively: a folder that appeared meanwhile refuses)
-        try { if (claimedDir === null) mkdirSync(runDirOf()); } catch { return { status: 400, body: { ok: false, refused: 'run-id', say: `There is already a run "${runId}" of this flow. Use a new run id.` } }; }
+        try { if (claimedDir === null) mkdirSync(runDirOf()); } catch { return { status: 400, body: { ok: false, refused: 'run-id', say: runExistsText(runId) } }; }
       }
       if (planOf !== null) {
         // M6 am9: this run executes the plan another run kept: a verified copy goes into its folder BEFORE the spawn (the source is read through the same safe door)
@@ -223,7 +226,7 @@ export function createStarter(opts) {
       }
       if (values !== null) {
         const w = writeRunValues(runDirOf(), { ...values, runId });
-        if (!w.ok) { unclaim(); return { status: 500, body: { ok: false, refused: 'values', say: `The signed values could not be saved. ${NOTHING_SPENT}` } }; }
+        if (!w.ok) { unclaim(); return { status: 500, body: { ok: false, refused: 'values', say: valuesNotSavedSay(NOTHING_SPENT) } }; }
       }
       if (trigger !== null) {
         try { writeFileSync(join(runDirOf(), TRIGGER_RECORD_FILE), `${JSON.stringify(trigger)}\n`, { flag: 'wx', mode: 0o600 }); } catch { unclaim(); return { status: 500, body: { ok: false, refused: 'trigger', say: `The reason this run started could not be saved. ${NOTHING_SPENT}` } }; }
@@ -260,10 +263,10 @@ export function createStarter(opts) {
     startContinue({ flow, runId, version }, loaded) {
       const { env } = loaded;
       const sd = startsDir();
-      if (sd === null) return { status: 400, body: { ok: false, refused: 'root', say: 'The flows folder this panel serves does not exist.' } };
+      if (sd === null) return { status: 400, body: { ok: false, refused: 'root', say: FLOWS_FOLDER_MISSING } };
       const keys = providerKeys(loaded);
       const startingId = startingFor(flow, keys);
-      if (startingId !== null) return { status: 409, body: { ok: false, refused: 'start-live', startId: startingId, say: 'A run of this flow is already starting. Wait for it.' } };
+      if (startingId !== null) return { status: 409, body: { ok: false, refused: 'start-live', startId: startingId, say: RUN_ALREADY_STARTING } };
       const id = newId();
       const dir = join(sd, id);
       mkdirSync(sd, { recursive: true, mode: 0o700 });
@@ -291,7 +294,7 @@ export function createStarter(opts) {
       const sd = startsDir();
       if (sd === null) return null;
       for (const id of readdirInside(sd, '.').filter((n) => ID_RE.test(n)).sort().reverse()) {
-        if (readFileInside(join(sd, id), 'cleared.json').ok) continue;
+        if (readFileInside(join(sd, id), 'cleared.json', 'named').ok) continue;
         const v = readStart(join(sd, id), id, keys);
         if (v === null || v.kind === 'trigger') continue;   // the Chat card never shows a start it did not make
         return v.phase === 'started' ? null : v;

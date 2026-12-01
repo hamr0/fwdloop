@@ -7,11 +7,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
+import { served } from '../scripts/panel-fixtures/served-row.mjs';
 
 const PAGE = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'panel', 'index.html'), 'utf8');
 const fnSrc = (name) => cutFn(PAGE, name, '  ');
 const NAMES = [
-  'escapeXml', 'duration', 'glyphClass', 'dotClass', 'signHtml', 'readableDateTime', 'runSpendText', 'runWallText', 'runAtText',
+  'escapeXml', 'dotClass', 'signHtml', 'readableDateTime', 'runSpendText', 'runWallText', 'runAtText',
   'rlShortDate', 'groupRunsByFlow', 'matchesSearch', 'filterRuns', 'filterWorkflows', 'filtersActive',
   'rlModel', 'rlSectHtml', 'rlJumpCardHtml', 'rlScheduledCardHtml', 'rlRunCardHtml', 'rlJobCardHtml', 'rlTopHtml', 'rlSchedShown', 'rlSchedHtml', 'rlJobsHtml',
 ];
@@ -23,7 +24,7 @@ const both = (m, f) => lib.rlTopHtml(m, f) + lib.rlSchedHtml(m, f);
 const LIMITS = { quietDays: 30, olderRuns: 7 };
 const NONE = { results: [], time: 'all', search: '' };
 
-const run = (flow, n, over = {}) => ({
+const run = (flow, n, over = {}) => served({
   flow, runId: `run-${n}`, glyph: '[✓]', word: 'passed', line: null, label: 'passed', pulse: false, spend: '$0.0100', spendWhy: null,
   wallMs: 60_000, at: '2026-10-12T10:00:00.000Z', askedAt: null, startedAt: null, model: 'deepseek-flash', needs: null, live: false, ...over,
 });
@@ -118,10 +119,10 @@ test('cards: Running now / Needs you jump; the tag is a label; the Scheduled car
   assert.match(bare, /<div class="rl-card" data-testid="rl-sched-x"/, 'a job with no run has nothing to open: not a button');
 });
 
-test('Running now: an unknown cost reads "unknown" (never $0, never the long reason)', () => {
+test('Running now: an unknown cost reads "cost unknown" (never $0, never the long reason)', () => {
   const rows = [run('aging', 5, { glyph: '[▶]', live: true, word: 'running', label: 'running', startedAt: '2026-10-13T10:00:00.000Z', at: null, spend: null, spendWhy: 'running — no priced spend yet' })];
   const t = text(lib.rlTopHtml(model(payload(rows, [meta('aging')])))).replace(/\s+/g, ' ');
-  assert.match(t, /· unknown/);
+  assert.match(t, /· cost unknown/);
   assert.doesNotMatch(t, /\$0\b|no priced spend/);
 });
 
@@ -322,7 +323,7 @@ function listHarness() {
     function tickSince(){}
     function currentRunsFilters(){ return NONE; }
     function withFocusPreserved(el, fn){ fn(); }
-    ${['escapeXml', 'duration', 'glyphClass', 'dotClass', 'signHtml', 'readableDateTime', 'runSpendText', 'runWallText', 'runAtText', 'rlShortDate', 'groupRunsByFlow', 'matchesSearch', 'filterRuns', 'filterWorkflows', 'filtersActive', 'rlModel', 'rlSectHtml', 'rlJumpCardHtml', 'rlScheduledCardHtml', 'rlRunCardHtml', 'rlJobCardHtml', 'rlTopHtml', 'rlSchedShown', 'rlSchedHtml', 'rlJobsHtml', 'paintRunsList'].map(fnSrc).join('\n')}
+    ${['escapeXml', 'dotClass', 'signHtml', 'readableDateTime', 'runSpendText', 'runWallText', 'runAtText', 'rlShortDate', 'groupRunsByFlow', 'matchesSearch', 'filterRuns', 'filterWorkflows', 'filtersActive', 'rlModel', 'rlSectHtml', 'rlJumpCardHtml', 'rlScheduledCardHtml', 'rlRunCardHtml', 'rlJobCardHtml', 'rlTopHtml', 'rlSchedShown', 'rlSchedHtml', 'rlJobsHtml', 'paintRunsList'].map(fnSrc).join('\n')}
     return { paintRunsList, setSel: function(f, r){ currentFlow = f; currentRunId = r; } };`;
   const rows = runsOf('f', 3);
   const api = new Function('document', 'ROWS', 'JOBS', 'LIMITS', 'NONE', body)({ getElementById: (id) => els[id] }, rows, [meta('f')], LIMITS, NONE);

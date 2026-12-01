@@ -96,7 +96,7 @@ test('(d) Run again on a flow the run\'s preflight would refuse says why in pref
   w.seedPassed('job2', 'run-1');
   const r = await again(w, 'job2-live-1', 'run-2');
   assert.equal(r.status, 409, r.text);
-  assert.match(r.json().say, /step "resume-summary" \(line 3\) grants verb "forget", which has no wired implementation/);
+  assert.match(r.json().say, /Line 3 uses "forget", which this version cannot run yet\./);
   for (const [flow, run, status] of [['job2', 'run-9', 404], ['nope', 'run-1', 404], ['job2', '../x', 400], ['', '', 400]]) {
     // eslint-disable-next-line no-await-in-loop
     assert.equal((await again(w, flow, run)).status, status, `${flow}/${run}`);
@@ -118,7 +118,7 @@ test('M4e am7 item 7: runner.js holds no verb decider of its own — it imports 
   const runner = readFileSync(path.join(HERE, '..', 'src', 'runner.js'), 'utf8');
   const canrun = readFileSync(path.join(HERE, '..', 'src', 'canrun.js'), 'utf8');
   assert.doesNotMatch(runner, /function findUnwiredVerbStep/, 'runner.js must not define its own findUnwiredVerbStep');
-  assert.doesNotMatch(runner, /which has no wired implementation/, 'runner.js must not carry its own red wording');
+  assert.doesNotMatch(runner, /which this version cannot run yet/, 'runner.js must not carry its own red wording');
   assert.doesNotMatch(runner, /WIRED_VERBS/, 'runner.js must not carry its own verb list');
   assert.match(runner, /import \{[^}]*findUnwiredVerbStep[^}]*\} from '\.\/canrun\.js'/);
   assert.match(runner, /import \{[^}]*unwiredRed[^}]*\} from '\.\/canrun\.js'/);

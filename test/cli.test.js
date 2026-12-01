@@ -172,7 +172,7 @@ test('cli: resume of a parked run whose out/ became a symlink refuses by name at
 
   const result = runCli(['resume', 'run-1', '--flow', 'job2', '--root', root], fakeModelEnv());
   assert.notEqual(result.status, 0, result.stdout);
-  assert.match(result.stderr, /bareguard refused the step's file scope/);
+  assert.match(result.stderr, /The files this step may use could not be set up/);
   assert.match(result.stderr, /is or contains a symlink/);
   assert.deepEqual(snap(), before, 'no audit/spend/history row may be written by the refused resume');
   assert.equal(existsSync(path.join(runDir, 'resume.lock')), false, 'refused before the resume lock');
@@ -210,7 +210,7 @@ test('cli: run, inbox, show, answer, resume via a symlinked --root behave as via
   const viaLink = runCli(['inbox', '--root', link], fakeModelEnv());
   const viaReal = runCli(['inbox', '--root', real], fakeModelEnv());
   assert.equal(viaLink.status, 0, viaLink.stderr);
-  const noClock = (t) => t.replace(/\d+s left/, 'Ns left');
+  const noClock = (t) => t.replace(/(\d+m\d\d|\d+\.\d)s left/, 'Ns left');
   assert.equal(noClock(viaLink.stdout), noClock(viaReal.stdout));
   assert.match(viaLink.stdout, new RegExp(`${askId}\\s+flow=job2 run=run-1 \\[open\\]`));
 
@@ -462,7 +462,7 @@ test('cli: run refuses a path-escaping --run-id, at $0, before writing anything 
   ], fakeModelEnv());
 
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /runId/);
+  assert.match(result.stderr, /The run id "\.\.\/\.\.\/\.\.\/\.\.\/tmp\/pwned" must start with a letter or digit/);
   assert.equal(existsSync(escapeTarget), false, 'the escaping runId must never have created anything outside runs/');
   assert.equal(existsSync(path.join(root, 'job2', 'runs', 'pwned')), false);
 });
@@ -506,7 +506,7 @@ test('cli: resume refuses a path-escaping runId positional', async () => {
 
   const result = runCli(['resume', '../../../../tmp/pwned', '--flow', 'job2', '--root', root], fakeModelEnv());
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /runId/);
+  assert.match(result.stderr, /The run id "\.\.\/\.\.\/\.\.\/\.\.\/tmp\/pwned" must start with a letter or digit/);
 });
 
 // ---------------------------------------------------------------------------
@@ -548,9 +548,9 @@ test('cli: run refuses at preflight when a step grants an unwired verb (litectx\
   ], fakeModelEnv());
 
   assert.notEqual(result.status, 0, result.stdout);
-  assert.match(result.stderr, /resume-summary/, 'the refusal must name the step');
+  assert.match(result.stderr, /Line 3 uses/, 'the refusal must name the job line');
   assert.match(result.stderr, /"forget"/, 'the refusal must name the verb');
-  assert.match(result.stderr, /no wired implementation/);
+  assert.match(result.stderr, /which this version cannot run yet/);
   assert.equal(existsSync(path.join(root, 'job2-unwired', 'runs', 'run-1')), false, 'no run dir may exist — refused before any run dir was created');
   // The refusal now lives in `runFlow` itself (F46, moved from bin/fwdloop so
   // any caller gets it — see src/runner.js's `findUnwiredVerbStep`), which

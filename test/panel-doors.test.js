@@ -9,6 +9,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
+import { askRefusalText, refusedSay } from '../src/refusalwords.js';
+import { statusLineOf } from '../src/panel/data.js';
+import { durationText } from '../src/timewords.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(HERE, '..', 'src', 'panel', 'index.html'), 'utf8');
@@ -65,9 +68,9 @@ test('doors: try-again is offered ONLY for not-started (never for doors/starting
 });
 
 test('refusals: every one is a plain sentence — no HTTP status, refusal code, askId or path (M4c-fix walk issue 3)', () => {
-  assert.equal(refusalText({ status: 409, body: { ok: false, refused: 'library', red: 'answerAsk: askId "x" is unknown for run /r' }, text: '' }),
+  assert.equal(refusalText({ status: 409, body: { ok: false, refused: 'library', code: 'ask-closed', say: askRefusalText('ask-closed'), red: 'answerAsk: askId "x" is unknown for run /r' }, text: '' }),
     'This ask is no longer open.');
-  assert.equal(refusalText({ status: 403, body: { refused: 'origin-not-own', red: 'origin-not-own: http://evil.example' }, text: '' }),
+  assert.equal(refusalText({ status: 403, body: { refused: 'origin-not-own', say: refusedSay('origin-not-own'), red: 'origin-not-own: http://evil.example' }, text: '' }),
     'The panel does not recognise this page. Reload it.');
   assert.equal(refusalText({ status: 405, body: null, text: 'method not allowed' }), 'That did not go through. Reload the page to see where this run stands.');
 });
@@ -86,7 +89,7 @@ test('live: outcomes are read from the books — stuck stops quietly, a new open
   // the SAME ask still open is not "re-parked"
   assert.equal(liveOutcome('a1', { glyph: '[·]', label: 'l' }, asks([openAsk], { state: 'starting', label: 'your answer is saved; the run is picking it up' })).done, false);
   assert.match(liveOutcome('a1', { glyph: '[✓]' }, asks([], null)).text, /finished \[✓\]/);
-  assert.match(liveOutcome('a1', { glyph: '[✗]', label: 'failed (red)' }, asks([], null)).text, /ended \[✗\] failed \(red\)/);
+  assert.match(liveOutcome('a1', { glyph: '[✗]', label: 'failed (red)', word: 'failed', line: 'red' }, asks([], null)).text, /^failed — red$/);
   assert.match(liveOutcome('a1', { glyph: '[✗]', label: 'stopped by you', outcome: 'rerun' }, asks([], null)).text, /fresh run was started/);
   const waiting = liveOutcome('a1', { glyph: '[?]', label: 'running or died: unknown' }, asks([{ askId: 'a1', open: false }], { state: 'took-over', label: 'resume took over the answer' }));
   assert.equal(waiting.done, false);
@@ -94,15 +97,15 @@ test('live: outcomes are read from the books — stuck stops quietly, a new open
 });
 
 test('inbox row: a saved-unconsumed answer says its resume label in words, never a "time left" countdown', () => {
-  const stopStatusLine = new Function('duration', 'readableDateTime', `${fnSrc('stopStatusLine')}\nreturn stopStatusLine;`)(
-    (ms) => `${ms}ms`, (x) => x,
-  );
+  // M21 am9: the line is the server's one string (`statusLineOf`); the page draws `row.statusLine`
+  const stopStatusLine = new Function(`${fnSrc('stopStatusLine')}\nreturn stopStatusLine;`)();
+  const line = (row) => stopStatusLine({ ...row, statusLine: statusLineOf(row, true) });
   const waiting = { open: true, waiting: true, timeLeftMs: 1500, status: 'unanswered', resume: null };
-  assert.equal(stopStatusLine(waiting), 'time left: 1500ms');
+  assert.equal(line(waiting), `time left: ${durationText(1500)}`);
   const saved = {
     open: true, waiting: false, timeLeftMs: null, status: 'unanswered', resume: { label: 'your answer is saved; the run stopped before using it' },
   };
-  assert.equal(stopStatusLine(saved), 'your answer is saved; the run stopped before using it');
+  assert.equal(line(saved), 'your answer is saved; the run stopped before using it');
 });
 
 test('liveOutcome: the watch-stop for a rerun-ended run reads the typed outcome, never the label text', () => {

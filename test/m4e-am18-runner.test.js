@@ -126,7 +126,7 @@ test('close-casualty with spend: an unjudgeable answer on a buildable softgreen 
     const r = await runFlow({ ...w.args(), sources: w.sources });
     assert.equal(r.outcome, 'close-casualty', JSON.stringify(r).slice(0, 300));
     assert.match(r.red, /resume-summary|Draft the summary/, 'names the step');
-    assert.match(r.red, /unparseable/);
+    assert.match(r.red, /the answer could not be read/);
     const rows = readAudit(w.runDir);
     const bad = rows.filter((x) => x.step === 'resume-summary');
     assert.equal(bad.length, 1, 'one attempt, a casualty is not a retry');

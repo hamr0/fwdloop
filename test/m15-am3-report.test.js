@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, symlinkSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { renderReportBody, reportFileText, reportHead, nextFreeName, runNumberOf, plainDate, REPORT_RENAMED } from '../src/report.js';
+import { renderReportBody, reportFileText, reportHead, nextFreeName, plainDate, REPORT_RENAMED } from '../src/report.js';
+import { runNumberOf } from '../src/runid.js';
 
 const where = [{ column: 'Amount', cmp: 'gt', value: 500 }];
 const SHEET = [

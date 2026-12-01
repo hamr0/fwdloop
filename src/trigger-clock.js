@@ -11,6 +11,7 @@
 //   { id:'armed:<ms>', kind:'armed', at }                       the trigger was set: the starting point
 //   { id:'fire:<slotMs>', kind:'fire', slot, at, catchUp, missed } one run started for that slot
 // Starting a run is NOT this file; the caller does it after `recordFire`.
+import { isRec } from './isrec.js';
 import { appendTriggerLedger } from './jsonl-append.js';
 
 /** @typedef {{kind:'daily'|'weekdays', hour:number, minute:number} | {kind:'weekly', day:string, hour:number, minute:number}} Schedule */
@@ -33,7 +34,7 @@ const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
  * @returns {Schedule}
  */
 export function validateSchedule(s) {
-  if (!s || typeof s !== 'object' || Array.isArray(s)) throw new Error('schedule must be an object like { kind, hour, minute }, not text');
+  if (!isRec(s)) throw new Error('schedule must be an object like { kind, hour, minute }, not text');
   const o = /** @type {Record<string, unknown>} */ (s);
   if (!isClockKind(o.kind)) throw new Error(`schedule kind "${o.kind}" is not one of ${CLOCK_KINDS.join(', ')}`);
   const allowed = o.kind === 'weekly' ? ['kind', 'day', 'hour', 'minute'] : ['kind', 'hour', 'minute'];

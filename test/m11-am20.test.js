@@ -11,6 +11,7 @@ import { greenWorld } from './m9-trigger-world.mjs';
 import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { killChildrenAfter } from './m4e-world.mjs';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
+import { served } from '../scripts/panel-fixtures/served-row.mjs';
 
 killChildrenAfter();
 const CLOSERS = [];
@@ -19,14 +20,14 @@ after(async () => { for (const c of CLOSERS) await c(); });
 const PAGE = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'panel', 'index.html'), 'utf8');
 const fnSrc = (name) => cutFn(PAGE, name, '  ');
 const NAMES = [
-  'escapeXml', 'duration', 'glyphClass', 'dotClass', 'signHtml', 'readableDateTime', 'runSpendText', 'runWallText', 'runAtText',
+  'escapeXml', 'dotClass', 'signHtml', 'readableDateTime', 'runSpendText', 'runWallText', 'runAtText',
   'rlShortDate', 'groupRunsByFlow', 'matchesSearch', 'filterRuns', 'filterWorkflows', 'filtersActive',
   'rlModel', 'rlSectHtml', 'rlJumpCardHtml', 'rlScheduledCardHtml', 'rlTopHtml', 'rlSchedShown', 'rlSchedHtml', 'rlSchedCountText',
 ];
 const lib = new Function(`${NAMES.map(fnSrc).join('\n')}\nreturn {${NAMES.join(',')}};`)();
 const LIMITS = { quietDays: 30, olderRuns: 7 };
 const F = (over = {}) => ({ results: [], time: 'all', search: '', scheduled: false, ...over });
-const run = (flow, n, over = {}) => ({
+const run = (flow, n, over = {}) => served({
   flow, runId: `run-${n}`, glyph: '[✓]', word: 'passed', line: null, label: 'passed', pulse: false, spend: '$0.0100', spendWhy: null,
   wallMs: 60_000, at: new Date(2026, 9, 12, 13, 46).toISOString(), askedAt: null, startedAt: null, model: 'deepseek-flash', needs: null, live: false, ...over,
 });

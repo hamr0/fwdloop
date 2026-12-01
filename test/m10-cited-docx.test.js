@@ -43,7 +43,7 @@ test('a frozen .docx edited after it was frozen is refused by name, never read',
     const got = readRunSource(run, 'terms', { docx: true });
     assert.equal(got.ok, false);
     assert.equal(got.code, 'unreadable');
-    assert.match(got.red, /input "terms": the frozen copy changed since it was frozen/);
+    assert.equal(got.red, 'The input "terms" changed after this run started.');
   } finally { rmSync(run, { recursive: true, force: true }); rmSync(src, { recursive: true, force: true }); }
 });
 
@@ -58,7 +58,7 @@ test('a frozen file that is no zip is refused as unreadable, not served as text'
     const got = readRunSource(run, 'bad', { docx: true });
     assert.equal(got.ok, false);
     assert.equal(got.code, 'unreadable');
-    assert.match(got.red, /input "bad": .*End Of Central Directory/);
+    assert.equal(got.red, 'The input "bad" is not a valid .docx file (its zip directory is missing or damaged).');
   } finally { rmSync(run, { recursive: true, force: true }); rmSync(src, { recursive: true, force: true }); }
 });
 

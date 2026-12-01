@@ -34,7 +34,7 @@ test('C3: authoring exports the ONE draft-key check; a clean key passes, a bad o
   assert.equal(authoring.draftKeyRefusal('DEEPSEEK_API_KEY', { DEEPSEEK_API_KEY: 'sk-fake-clean-value' }), null);
   for (const [what, env] of BAD_KEYS) {
     const said = authoring.draftKeyRefusal('DEEPSEEK_API_KEY', env);
-    assert.match(String(said), /^key: DEEPSEEK_API_KEY /, what);
+    assert.match(String(said), /^DEEPSEEK_API_KEY (is not set|is empty|contains)/, what);
     assert.ok(!String(said).includes('sk-fake'), `${what}: the value is never in the sentence`);
   }
 });

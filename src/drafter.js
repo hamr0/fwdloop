@@ -15,6 +15,11 @@
 // Unknown cost is never 0: sumMeterings gives null, and the budget check
 // prices an unpriced round at the ceiling.
 
+// fwd: isRec from src/isrec.js (M21 item 13)
+import {
+  NO_PRICE_TO_HOLD, actionFlagBadText, PAGE_NEEDS_FOLDER, DRAFT_MONEY_USED_UP, DRAFT_ANSWER_CUT_OFF, DRAFT_ANSWER_IN_TEXT, draftAnswerNotJsonText, providerFailedText, toolsListUnreadableText,
+} from './refusalwords.js';
+import { isRec } from './isrec.js';
 import { Loop, HaltError } from 'bare-agent';
 import { capTooSmallText, usdText } from './draftspend.js';
 import { parseSignedText, unsignedAskTtls } from './signed-text.js';
@@ -64,7 +69,7 @@ import { buildSheetChecks, unbuiltSheetLines } from './sheetbuild.js';
 import { ticketRuleField, proposalReds, withTicketRows } from './ticketrows.js';
 import { TICKET_FIELDS } from './checklistsign.js';
 import {
-  makeProvider, ModelRefusal, sumMeterings, ceilingCostUsd, priceRecord,
+  makeProvider, ModelRefusal, sumMeterings, ceilingCostUsd, priceRecord, CEILING_OUTPUT_TOKENS,
 } from './provider.js';
 import { LIVE_PROVIDER_OPTIONS } from './model-step.js';
 import { ConfigError } from './config.js';
@@ -73,7 +78,6 @@ import { repairTrailingBraces } from './jsonbrace.js';
 
 export const MAX_STRUCTURE_RETRIES = 2;
 export const MAX_REVISIONS = 2;
-export const DRAFT_MAX_TOKENS = 16000;
 export const DRAFT_SKILLS = Object.freeze(['core']);
 
 export const CLASSES = Object.freeze(['green', 'softgreen', 'hitl']);
@@ -213,7 +217,7 @@ export function buildRoundSchema(menu, { questions = false, ticket = undefined }
 export function linesNamedByReds(reds, declaration, lineNums) {
   const found = new Set();
   const steps = Array.isArray(declaration?.steps) ? declaration.steps : [];
-  const stepLine = (i) => (isPlainObject(steps[i]) && Number.isInteger(steps[i].fromLine) ? steps[i].fromLine : null);
+  const stepLine = (i) => (isRec(steps[i]) && Number.isInteger(steps[i].fromLine) ? steps[i].fromLine : null);
   for (const red of reds) {
     for (const m of red.matchAll(/\bline (\d+)\b/g)) found.add(Number(m[1]));
     for (const m of red.matchAll(/guardrailClasses key "(\d+)"|unjudgeable key "(\d+)"/g)) found.add(Number(m[1] ?? m[2]));
@@ -233,7 +237,7 @@ export function normalizeQuestions(raw, failedLines) {
   if (raw === undefined || raw === null) return { kept, dropped };
   if (!Array.isArray(raw)) return { kept, dropped: [{ reason: 'questions is not a list', raw }] };
   for (const q of raw) {
-    if (!isPlainObject(q) || !Number.isInteger(q.line)) { dropped.push({ reason: 'no line', raw: q }); continue; }
+    if (!isRec(q) || !Number.isInteger(q.line)) { dropped.push({ reason: 'no line', raw: q }); continue; }
     if (!failedLines.includes(q.line)) { dropped.push({ reason: `line ${q.line} is not a line try 2's checks failed on`, raw: q }); continue; }
     if (typeof q.question !== 'string' || q.question.trim() === '') { dropped.push({ reason: 'blank question', raw: q }); continue; }
     if (kept.length >= MAX_QUESTIONS) { dropped.push({ reason: 'third question', raw: q }); continue; }
@@ -348,8 +352,6 @@ function reviseMessage(reds) {
     + `${TOOL} again with the complete corrected declaration:\n${reds.map((r) => `- ${r}`).join('\n')}`;
 }
 
-function isPlainObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-
 /**
  * Draft one declaration. `provider`/`rates`/`modelId` may be injected (tests,
  * the batch); otherwise a live provider is built from `slot` (throws on a bad
@@ -394,9 +396,9 @@ export async function draft({
   // ---- $0 gates, before any provider is built -------------------------------
   // `draftThinking` ('on'|'off', M4d am6 item 7 / am7: the Chat tick-box, per job) is an intent only: turning thinking on or off on the wire is bareagent's (am7 item 3).
   if (!isThinkingMode(draftThinking)) return fail([`config: draftThinking must be on | off, got ${JSON.stringify(draftThinking)}`]);
-  if (actionMode !== null && actionMode !== 'check' && actionMode !== 'known') return fail([`config: actionMode must be check | known, got ${JSON.stringify(actionMode)}`]);
+  if (actionMode !== null && actionMode !== 'check' && actionMode !== 'known') return fail([actionFlagBadText(JSON.stringify(actionMode))]);
   const parsed = parseSignedText(proseText);
-  if (!parsed.ok) return fail(parsed.reds.map((r) => `signed-text: ${r}`), { box: 'job' });
+  if (!parsed.ok) return fail(parsed.reds, { box: 'job' });
   const { lines } = parsed;
   let { arbiter } = parsed;
   const ttlReds = unsignedAskTtls(arbiter);
@@ -435,10 +437,10 @@ export async function draft({
   const lineNums = lines.map((l) => l.n);
   // Full catalogue + the wired set: an unwired verb reds "not wired" by name; an unsigned skill reds by skill.
   const cat = loadCatalogue();
-  if (!cat.ok) return fail([`catalogue: ${cat.reds.join('; ')}`]);
+  if (!cat.ok) return fail([toolsListUnreadableText(cat.reds.join('; '))]);
   const validationCatalogue = cat.primitives;
   // The hold: the picked model's own Settings prices (or the rates a test injected) times the token bounds - never a table.
-  if (!rates) return fail(['price: this round has no price to hold - tick a model in Settings > Providers with both prices first'], { box: 'model' });
+  if (!rates) return fail([NO_PRICE_TO_HOLD], { box: 'model' });
   const roundCeiling = ceilingCostUsd(rates);
   // M4d am13: the draft is capped by the card's Cap $ (the cap signed in the prose), the same number the run is capped at.
   // One round at its ceiling must fit that cap, or refuse at $0 before any provider call.
@@ -475,7 +477,7 @@ export async function draft({
   /** @type {Record<string, {text: string, entry: {id: string, source: string, frozen: string, sha256: string, bytes: number}}>} */
   const pages = {};
   if (pageSources.length) {
-    if (typeof draftDir !== 'string' || draftDir === '') return fail(['draft: a web page input needs a folder to keep its drafting copy']);
+    if (typeof draftDir !== 'string' || draftDir === '') return fail([PAGE_NEEDS_FOLDER]);
     for (const s of pageSources) {
       const fr = await freezePage(draftDir, s.role, s.path, { fetchPage });
       if (!fr.ok) { removeFrozenPages(draftDir, Object.values(pages).map((pg) => pg.entry.frozen)); return fail([fr.red]); }
@@ -509,7 +511,7 @@ export async function draft({
       const spentBefore = meterings.reduce((sum, ev) => sum + (ev.costUsd ?? roundCeiling), 0);
       if (spentBefore + ceilingCostUsd(rates, sys.length + messages.reduce((n, m) => n + m.content.length, 0) + JSON.stringify(spec.schema).length) > budgetUsd) {
         if (meterings.length === 0 && calls === 0) { removeFrozenPages(/** @type {string} */ (draftDir), Object.values(pages).map((q) => q.entry.frozen)); return { early: fail([tooSmall(roundCeiling)], { box: 'capUsd' }) }; }
-        return { early: earlyStop(['the draft budget is spent'], 'budget') };
+        return { early: earlyStop([DRAFT_MONEY_USED_UP], 'budget') };
       }
       /** @type {any} */
       let captured;
@@ -521,7 +523,7 @@ export async function draft({
       let res;
       let threw = null;
       try {
-        res = await forcedLoop.run([{ role: 'system', content: sys }, ...messages], [tool], { maxTokens: DRAFT_MAX_TOKENS, thinkingMode: 'off', toolChoice: { name: spec.name } });
+        res = await forcedLoop.run([{ role: 'system', content: sys }, ...messages], [tool], { maxTokens: CEILING_OUTPUT_TOKENS, thinkingMode: 'off', toolChoice: { name: spec.name } });
       } catch (err) {
         threw = err;
         if (roundEvents.length === 0) unmetered += 1;
@@ -530,15 +532,15 @@ export async function draft({
       entry = /** @type {Record<string, any>} */ ({ round: log.length + 1, kind });
       if (res?.thinkingApplied !== undefined) entry.thinkingApplied = res.thinkingApplied;
       if (res?.thinkingStatus !== undefined) entry.thinkingStatus = res.thinkingStatus;
-      if (threw && !(isPlainObject(captured) && threw instanceof HaltError)) {
-        entry.outcome = `provider-red: ${threw.message}`;
+      if (threw && !(isRec(captured) && threw instanceof HaltError)) {
+        entry.outcome = providerFailedText(threw.message);
         log.push(entry);
-        return { early: earlyStop([`provider-red: ${threw.message}`], 'provider-red') };
+        return { early: earlyStop([providerFailedText(threw.message)], 'provider-red') };
       }
-      if (!isPlainObject(captured)) {
+      if (!isRec(captured)) {
         // the raw answer is kept (log.json), the cut-off said out loud
         const malformed = provider?.lastMalformedToolCall ?? null;
-        entry.outcome = res?.stopReason === 'max_tokens' ? 'structure: truncated: the round hit the output cap with no completed tool call' : 'structure: no usable tool call (text instead of the tool)';
+        entry.outcome = `structure: ${res?.stopReason === 'max_tokens' ? DRAFT_ANSWER_CUT_OFF : DRAFT_ANSWER_IN_TEXT}`;
         if (typeof malformed?.rawArguments === 'string') entry.rawArguments = malformed.rawArguments;
         else if (typeof res?.text === 'string' && res.text !== '') entry.rawText = res.text;
         // M4d am39: only a malformed-JSON round (never a cut-off, never text) whose answer is a complete object plus trailing `}` is repaired
@@ -554,7 +556,7 @@ export async function draft({
       entry.outcome = 'answered';
       entry.args = captured;
       log.push(entry);
-      return { args: captured, entry };
+      return { args: /** @type {any} */ (captured), entry };
     }
     return { args: null, entry };
   };
@@ -596,7 +598,7 @@ export async function draft({
       }
       proseText = withoutSend(proseText);
       const again = parseSignedText(proseText);
-      if (!again.ok) return fail(again.reds.map((r) => `signed-text: ${r}`));
+      if (!again.ok) return fail(again.reds);
       arbiter = again.arbiter;
     }
   }
@@ -611,7 +613,7 @@ export async function draft({
   /** one map call (a page's or a sheet's): its hold, its metering and its book are the drafting round's own (the `kind` names it in the round log) */
   const makeCallModel = (kind, system = MAP_SYSTEM) => async (content, attempt) => {
     const spentSoFar = meterings.reduce((sum, ev) => sum + (ev.costUsd ?? roundCeiling), 0);
-    if (spentSoFar + ceilingCostUsd(rates, content.length + system.length) > budgetUsd) { mapCut = 'budget'; return { error: 'the draft budget is spent', budget: true }; }
+    if (spentSoFar + ceilingCostUsd(rates, content.length + system.length) > budgetUsd) { mapCut = 'budget'; return { error: DRAFT_MONEY_USED_UP, budget: true }; }
     const roundEvents = [];
     const mapLoop = new Loop({ provider, rates, onLlmResult: async (ev) => { roundEvents.push(ev); meterings.push(ev); } });
     calls += 1;
@@ -619,7 +621,7 @@ export async function draft({
     let res;
     let threw = null;
     try {
-      res = await mapLoop.run([{ role: 'system', content: system }, { role: 'user', content }], [], { maxTokens: DRAFT_MAX_TOKENS, thinkingMode: attempt === 1 ? draftThinking : 'on' });
+      res = await mapLoop.run([{ role: 'system', content: system }, { role: 'user', content }], [], { maxTokens: CEILING_OUTPUT_TOKENS, thinkingMode: attempt === 1 ? draftThinking : 'on' });
     } catch (err) {
       threw = err;
       if (roundEvents.length === 0) unmetered += 1;
@@ -628,7 +630,7 @@ export async function draft({
     const entry = { round: log.length + 1, kind };
     if (res?.thinkingApplied !== undefined) entry.thinkingApplied = res.thinkingApplied;
     if (res?.thinkingStatus !== undefined) entry.thinkingStatus = res.thinkingStatus;
-    if (threw) { entry.outcome = `provider-red: ${threw.message}`; log.push(entry); mapCut = 'provider-red'; return { error: threw.message, threw }; }
+    if (threw) { entry.outcome = providerFailedText(threw.message); log.push(entry); mapCut = 'provider-red'; return { error: threw.message, threw }; }
     const cutOff = res?.stopReason === 'max_tokens';
     entry.outcome = cutOff ? 'truncated' : 'answered';
     if (kind === SHAPE_CALL_LABEL && typeof res?.text === 'string' && res.text !== '') entry.rawText = res.text;
@@ -734,7 +736,7 @@ export async function draft({
   // a job with a CSV input: a line with a rule that is not a count belongs to the sheet path even when the sheet look tied none of its words (its sheet checks are the drafter's, M10b, which the list leaves as they are; the declaration is not there yet to say it)
   const csvRuleLines = Object.keys(facts.sheets ?? {}).length ? jobLines.filter((l) => !askLines.has(l.n) && lineRules(l).some((r) => !isCountable(r))).map((l) => l.n) : [];
   const blockPlan = blockJobLines(proseText, undefined, [...new Set([...sheetFacts.filter((f) => f.forRule !== undefined), ...sheetAsks, ...sheetLooks.flatMap((l) => l.dropped)].map((x) => x.line)), ...csvRuleLines]);
-  if (blockPlan && !blockPlan.ok) return fail(blockPlan.reds.map((r) => `signed-text: ${r}`));
+  if (blockPlan && !blockPlan.ok) return fail(blockPlan.reds);
   const blockLineNums = new Set(blockPlan ? blockPlan.jobLines.map((l) => l.n) : []);
   // M19 S3: the sheet lines (a CSV input and a line with `~` rules that the list's own rows do not take) are the check block's too: it holds their rules and their sheet checks (src/checkblock.js `setSheet`), the AI names a sheet line by its job number
   const sheetTables = Object.keys(facts.sheets ?? {}).length ? Object.fromEntries(Object.entries(facts.sheets).map(([role, t]) => [role, sheetTable(parseCsv(t))])) : undefined;
@@ -861,7 +863,7 @@ export async function draft({
         const reds = proposalReds(f, got.args[f]);
         if (reds.length === 0) { ticketProposal[f] = got.args[f]; delete ticketProposal.refused[f]; } else ticketProposal.refused[f] = reds[0];
       }
-      if (sheetTurn && Array.isArray(got.args.sheetChecks)) sheetSuggested = got.args.sheetChecks.filter((/** @type {any} */ x) => x && typeof x === 'object' && !Array.isArray(x));
+      if (sheetTurn && Array.isArray(got.args.sheetChecks)) sheetSuggested = got.args.sheetChecks.filter((/** @type {any} */ x) => isRec(x));
       const rec = block.applyDelta({ label: `row-edit-${rev + 1}`, edits: editsOf(got.args) });
       block.reconcile();
       got.entry.edits = editRecord(rec);
@@ -950,7 +952,7 @@ export async function draft({
         [tool],
         // M4d am4: thinking 'on' forces no tool (provider default 'auto'; a text reply goes to the structure retry); 'off' forces it.
         // M4d am7 item 3: `thinkingMode` is bareagent's switch ('on' | 'off'); we send no raw `thinking` field anywhere.
-        { maxTokens: DRAFT_MAX_TOKENS, thinkingMode: draftThinking, ...(draftThinking === 'on' ? {} : { toolChoice: { name: TOOL } }) },
+        { maxTokens: CEILING_OUTPUT_TOKENS, thinkingMode: draftThinking, ...(draftThinking === 'on' ? {} : { toolChoice: { name: TOOL } }) },
       );
     } catch (err) {
       threw = err;
@@ -963,18 +965,19 @@ export async function draft({
     if (result?.thinkingStatus !== undefined) entry.thinkingStatus = result.thinkingStatus; // 'applied' | 'unsupported' | 'ignored' | 'unknown' (bare-agent >= 0.52)
 
     if (threw) {
-      entry.outcome = `provider-red: ${threw.message}`;
+      entry.outcome = providerFailedText(threw.message);
       log.push(entry);
       stop = 'provider-red';
-      lastReds = [`provider-red: ${threw.message}`];
+      lastReds = [providerFailedText(threw.message)];
       break;
     }
 
     // M4d am39: a structure failure is handled by one function, so a brace repair that the validator then refuses takes the very same path.
-    const structureFailure = (/** @type {string} */ why) => {
-      entry.outcome = `structure: ${why}`;
+    // `say` is what a person reads (the Audit try, the CLI red); `why` is what the model is told on its next try, byte for byte as it was (the retry text never changes with the words a person reads)
+    const structureFailure = (/** @type {{why: string, say: string}} */ { why, say }) => {
+      entry.outcome = `structure: ${say}`;
       log.push(entry);
-      lastReds = [why];
+      lastReds = [say];
       // M4d am3 A3: a round cut off at the output cap before tries 1 and 2 are spent is a FAILED TRY, advancing the same counter a
       // validator red does, so the try-3 question can open. A cut-off names no line, so then every job line may be asked about.
       if (result?.stopReason === 'max_tokens' && revisions < MAX_REVISIONS) {
@@ -996,25 +999,26 @@ export async function draft({
       if (askOpen) userText += `\n\n${QUESTIONS_PROMPT}`;
       return 'continue';
     };
-    /** @type {string | null} the structure reason, kept while a brace-repaired answer waits for the validator */
+    /** @type {{why: string, say: string} | null} the structure reason, kept while a brace-repaired answer waits for the validator */
     let braceWhy = null;
-    if (!isPlainObject(captured)) {
+    if (!isRec(captured)) {
       const malformed = provider?.lastMalformedToolCall ?? null;
       const why = result?.stopReason === 'max_tokens' ? 'truncated: the round hit the output cap with no completed tool call'
         : malformed ? `the tool call's arguments were not valid JSON (${malformed.error})`
           : 'no usable tool call (text instead of the tool)';
+      const say = result?.stopReason === 'max_tokens' ? DRAFT_ANSWER_CUT_OFF : malformed ? draftAnswerNotJsonText(malformed.error) : DRAFT_ANSWER_IN_TEXT;
       // the raw answer is kept (log.json): the unparseable arguments as sent, else the model's text
       if (typeof malformed?.rawArguments === 'string') entry.rawArguments = malformed.rawArguments;
       else if (typeof result?.text === 'string' && result.text !== '') entry.rawText = result.text;
       // M4d am39: only a malformed-JSON round (never a cut-off, never text) whose answer is a complete object plus trailing `}` is repaired
       const fixed = malformed && result?.stopReason !== 'max_tokens' ? repairTrailingBraces(malformed.rawArguments) : null;
       if (!fixed) {
-        const next = structureFailure(why);
+        const next = structureFailure({ why, say });
         if (next === 'break') break;
         continue;
       }
       captured = fixed.value;
-      braceWhy = why;
+      braceWhy = { why, say };
       entry.braceRepair = { dropped: fixed.dropped, used: true };
     }
 
@@ -1037,7 +1041,7 @@ export async function draft({
     }
     // M6a amendment 1 (F50): the goal is the signed line, set by the machine; whatever the model sent is overwritten.
     if (Array.isArray(declaration.steps)) {
-      declaration.steps = declaration.steps.map((st) => (isPlainObject(st) ? { ...st, goal: goalForLine(st.fromLine, lines) } : st));
+      declaration.steps = declaration.steps.map((st) => (isRec(st) ? { ...st, goal: goalForLine(st.fromLine, lines) } : st));
     }
     // M13 am9 item 4: the last Ask before the action reads every step; code sets it, whatever the model sent
     if (Array.isArray(declaration.steps)) declaration.steps = readEveryStep(declaration.steps, arbiter);
@@ -1046,7 +1050,7 @@ export async function draft({
     delete declaration.pickedLines; // the record of picked fact lines is code's too (assembleFromBlock)
     if (Array.isArray(declaration.steps)) {
       declaration.steps = declaration.steps.map((st) => {
-        if (!isPlainObject(st) || !isPlainObject(st.close) || (st.close.shape === undefined && st.close.picked === undefined)) return st;
+        if (!isRec(st) || !isRec(st.close) || (st.close.shape === undefined && st.close.picked === undefined)) return st;
         // M10 am22 (3): `close.picked` is code's from the list (assembleFromBlock, next); one the drafter sent is dropped here too
         const { shape: _drop, picked: _dropPicked, ...close } = st.close;
         return { ...st, close };
@@ -1059,7 +1063,7 @@ export async function draft({
     let carriedSheet = false;
     if (sheetTables) {
       declaration.steps = (Array.isArray(declaration.steps) ? declaration.steps : []).map((/** @type {any} */ st) => {
-        if (!isPlainObject(st) || !isPlainObject(st.close)) return st;
+        if (!isRec(st) || !isRec(st.close)) return st;
         const { sheet: carried, ...close } = st.close;
         if (carried !== undefined) carriedSheet = true;
         return { ...st, close };
@@ -1075,7 +1079,7 @@ export async function draft({
     let sheetHitl = null;
     if (sheetTables) {
       // a suggestion for a line with no green step that reads a sheet has nowhere to go (recorded, as before)
-      const placedLines = new Set((Array.isArray(declaration.steps) ? declaration.steps : []).filter((/** @type {any} */ st) => isPlainObject(st) && isPlainObject(st.close) && st.close.class === 'green' && Array.isArray(st.reads) && st.reads.some((/** @type {string} */ r) => sheetRoleList.includes(r))).map((/** @type {any} */ st) => st.fromLine));
+      const placedLines = new Set((Array.isArray(declaration.steps) ? declaration.steps : []).filter((/** @type {any} */ st) => isRec(st) && isRec(st.close) && st.close.class === 'green' && Array.isArray(st.reads) && st.reads.some((/** @type {string} */ r) => sheetRoleList.includes(r))).map((/** @type {any} */ st) => st.fromLine));
       const unplaced = sheetSuggested.filter((x) => !placedLines.has(x.line)).map((x) => ({ line: x.line, helper: 'line', why: `line ${String(x.line)} has no green step that reads a sheet` }));
       // M17 am5 / P5: a sheet step the builder built no check for is closed here (its class is the assembly's decision), its rules Not checked below
       const closed = closeUnbuiltSheetSteps(declaration, unbuiltSheetLines({ declaration, lines, roles: sheetRoleList, notChecked: sheetBuilt?.notChecked ?? {} }));
@@ -1172,6 +1176,7 @@ export async function draft({
   // Runner convention: `costUsd` is the priced sum (null when ANY round is unpriced, so the CLI prints UNKNOWN,
   // never a bare number), and `spendComplete:false` marks a call that failed unmetered or a round left unpriced.
   return withAction({
-    ok: false, declaration: lastDecl, reds: lastReds, rounds: m.rounds, calls, spendComplete: unmetered === 0 && m.costUsd !== null, costUsd: m.costUsd, modelReturned: m.model, modelId, price: priceRecord(prices, rates), tokens: m.tokens, structureRetries, revisions, stop, log, thinking: thinkingOf(), inputs: facts.list, ...extras, ...pageExtras,
+    // M21 am10a: a budget stop says so first (the last reds, if any, stay after it), so the CLI's red line is never empty
+    ok: false, declaration: lastDecl, reds: stop === 'budget' ? [DRAFT_MONEY_USED_UP, ...lastReds] : lastReds, rounds: m.rounds, calls, spendComplete: unmetered === 0 && m.costUsd !== null, costUsd: m.costUsd, modelReturned: m.model, modelId, price: priceRecord(prices, rates), tokens: m.tokens, structureRetries, revisions, stop, log, thinking: thinkingOf(), inputs: facts.list, ...extras, ...pageExtras,
   });
 }

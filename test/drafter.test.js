@@ -81,7 +81,7 @@ test('(c2) truncation is named truncation, not "no tool call"; structure retries
   assert.equal(r.stop, 'structure');
   assert.equal(r.structureRetries, MAX_STRUCTURE_RETRIES);
   assert.equal(r.rounds, BLOCK + MAX_REVISIONS + 1 + MAX_STRUCTURE_RETRIES, 'M4d am3 A3: two cut-offs are two failed tries, try 3 then has its structure retries');
-  assert.match(r.reds[0], /^truncated:/);
+  assert.match(r.reds[0], /^The model's answer was cut off at the output limit/);
 });
 
 test('(c3) text instead of the tool is a structure failure, then recovers', async () => {
@@ -132,7 +132,7 @@ test('$0 gates: bad prose and an unreadable source refuse before any provider ca
   const fx = job2Fixture();
   const gone = await draft({ proseText: fx.prose.replace(fx.jd, '/nonexistent/jd.md'), provider: p, rates: RATES, modelId: MODEL });
   assert.equal(gone.ok, false);
-  assert.match(gone.reds[0], /input "jd": cannot read file/);
+  assert.match(gone.reds[0], /The input "jd" cannot be read/);
   assert.equal(p.calls.length, 0);
   assert.equal(bad.costUsd, 0);
 });

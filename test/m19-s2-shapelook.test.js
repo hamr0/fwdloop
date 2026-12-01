@@ -78,7 +78,7 @@ test('the cap is reached before the call: NO shape call, the log line says the c
   const q = router({ submit_edits: EDITS, suggest_extra_checks: big, map: reply(SHAPE_RAW) });
   const r = await run(q, trackerProse(t));
   assert.equal(mapCalls(q).length, 0);
-  assert.equal(r.log.find((/** @type {any} */ e) => e.kind === 'shape-skipped')?.line, "the shape look did not complete: the AI's look at the shape of the answer was not made: the $0.5 ceiling was already spent; going on without a shape");
+  assert.equal(r.log.find((/** @type {any} */ e) => e.kind === 'shape-skipped')?.line, "the shape look did not complete: the AI's look at the shape of the answer was not made: the money for this draft was used up; going on without a shape");
 });
 
 test('a transport failure is retried once and the failed attempt is booked UNPRICED (spend not complete, never $0 for it); the retry answers and the shape is built', async (t) => {

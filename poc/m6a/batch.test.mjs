@@ -97,10 +97,13 @@ test('(e3) the cap trips MID-batch: later drafts do not start, the reason is rec
 
 test('(f) key preflight refuses unset / empty / whitespace / newline keys at $0 — nothing written', async () => {
   const { prose } = job2Fixture();
-  for (const [label, key] of [['unset', undefined], ['empty', ''], ['spaces', '   '], ['newline', 'sk-abcdefghijk\nsecondline']]) {
+  const notSet = /^DEEPSEEK_API_KEY is not set\. Export it before running\.$/;
+  const spaces = /^DEEPSEEK_API_KEY contains spaces or control characters\. Export only the first line of the pass entry\.$/;
+  const newline = /^DEEPSEEK_API_KEY contains a newline\. Export only the first line of the pass entry\.$/;
+  for (const [label, key, want] of [['unset', undefined, notSet], ['empty', '', notSet], ['spaces', '   ', spaces], ['newline', 'sk-abcdefghijk\nsecondline', newline]]) {
     const dir = outDir();
     const env = key === undefined ? {} : { DEEPSEEK_API_KEY: key };
-    await assert.rejects(runBatch({ n: 1, tag: `k-${label}`, proseText: prose, outDir: dir, env, writeLine: quiet }), /key: DEEPSEEK_API_KEY/, label);
+    await assert.rejects(runBatch({ n: 1, tag: `k-${label}`, proseText: prose, outDir: dir, env, writeLine: quiet }), (e) => want.test(e.message), label);
     assert.deepEqual(readdirSync(dir), [], `${label}: no ledger, no results`);
   }
 });

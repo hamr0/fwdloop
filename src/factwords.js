@@ -1,6 +1,9 @@
 // borrowed-from: bareloop src/factwords.js@v0.56.0 (3383cce) (checkFactWords, keptSetOf and what they call; squash, countExact and countPhrase are fwd's, src/pagebits.js, the same counts with no built pattern; fwd's own keptSetOf, src/citedwords.js, is a different older copy and stays for the page-word path)
 // THE FOUND-ONCE CHECK: code proves, at $0, that every word a fact check depends on is really in the person's source, and that every label (anchor) is one PICKED
 // from the list code made from that source (src/labelscan.js), never typed. Nothing is graded here and no model is involved.
+// fwd: plural from src/plural.js (M21 item 13)
+import { TAIL } from './refusalwords.js';
+import { plural } from './plural.js';
 import { labelOnList, scanLabels } from './labelscan.js';
 import { asList, normLabel, countExact, countPhrase } from './pagebits.js';
 import { dropSentence } from './pagedropwords.js';
@@ -41,7 +44,7 @@ export function checkFactWords({ part, text, line, scan = scanLabels(text), kept
   /** @type {{code: string, detail: string}[]} */
   const reds = [];
   const src = part.source;
-  const red = (/** @type {string} */ code, /** @type {string} */ msg) => reds.push({ code, detail: `line ${line}: ${msg} Nothing was signed.` });
+  const red = (/** @type {string} */ code, /** @type {string} */ msg) => reds.push({ code, detail: `line ${line}: ${msg} ${TAIL.signed}` });
   for (const f of Array.isArray(part.facts) ? part.facts : []) {
     const who = `fact "${f.name}"`;
     // a word the page rules DROPPED (and no other fact kept) can never come back through the drafter (idea A core, spec 4.3)
@@ -63,7 +66,7 @@ export function checkFactWords({ part, text, line, scan = scanLabels(text), kept
       } else if (Number.isInteger(part.count?.min) && countExact(text, label) < part.count.min) {
         const n = part.count.min;
         const seen = countExact(text, label);
-        red('rubric-fact-label-rare', `${who}: the label ${JSON.stringify(label)} is in the input "${src}" only ${seen} time${seen === 1 ? '' : 's'}, but this line asks for ${n} results, so a label that sits in each result must be there at least ${n} times. Pick a label that is counted ${n} or more times.`);
+        red('rubric-fact-label-rare', `${who}: the label ${JSON.stringify(label)} is in the input "${src}" only ${plural(seen, 'time', 'times')}, but this line asks for ${n} results, so a label that sits in each result must be there at least ${n} times. Pick a label that is counted ${n} or more times.`);
       }
     } else if (f.anchor !== undefined && f.shape !== 'phrase') {
       const list = listOf(f.shape);
@@ -77,7 +80,7 @@ export function checkFactWords({ part, text, line, scan = scanLabels(text), kept
         // M1: a label that starts each result must repeat as often as results were asked for; one that sits once on the page
         // (a sort tab, a switch) is in no result, so no one-result quote can hold it
         const n = part.count.min;
-        red('rubric-fact-label-rare', `${who}: the label ${JSON.stringify(row.label)} is in the input "${src}" only ${row.count} time${row.count === 1 ? '' : 's'}, but this line asks for ${n} results, so a label that sits in each result must be there at least ${n} times. Pick a label from the list that is counted ${n} or more times.`);
+        red('rubric-fact-label-rare', `${who}: the label ${JSON.stringify(row.label)} is in the input "${src}" only ${plural(row.count, 'time', 'times')}, but this line asks for ${n} results, so a label that sits in each result must be there at least ${n} times. Pick a label from the list that is counted ${n} or more times.`);
       }
     }
     // a look fact that carries lang / decimal: the signed fact must sign the same, or a drafter that drops it signs a fact that reds at run time
@@ -86,7 +89,7 @@ export function checkFactWords({ part, text, line, scan = scanLabels(text), kept
       if (mine.length && !mine.some((k) => (k.lang === undefined || k.lang === f.lang) && (k.decimal === undefined || k.decimal === (f.decimal ?? '.')))) {
         const k = mine[0];
         const [field, value] = k.lang !== undefined && k.lang !== f.lang ? ['lang', k.lang] : ['decimal', k.decimal];
-        reds.push({ code: 'rubric-fact-form-unsigned', detail: `line ${line}: the fact ${JSON.stringify(f.name)} must sign ${field} ${JSON.stringify(value)}, as the page look found. Nothing spent.` });
+        reds.push({ code: 'rubric-fact-form-unsigned', detail: `line ${line}: the fact ${JSON.stringify(f.name)} must sign ${field} ${JSON.stringify(value)}, as the page look found. ${TAIL.signed}` });
       }
     }
     if (f.until !== undefined) dropRed('closing label', f.until);
@@ -101,7 +104,7 @@ export function checkFactWords({ part, text, line, scan = scanLabels(text), kept
         // M4: the words each result's quote must say must repeat as often as results were asked for; page-header words (counted
         // once or twice) are in no result, so no one-result quote can say them
         const n = part.count.min;
-        red('rubric-fact-phrase-rare', `${who}: the words ${shown} are in the input "${src}" only ${seen} time${seen === 1 ? '' : 's'}, but this line asks for ${n} results - each result's own quote must say them. Pick words every result says, or drop this check.`);
+        red('rubric-fact-phrase-rare', `${who}: the words ${shown} are in the input "${src}" only ${plural(seen, 'time', 'times')}, but this line asks for ${n} results - each result's own quote must say them. Pick words every result says, or drop this check.`);
       }
     }
     // a unit (one string, or every one of a list) must be found as whole words; a currency sign (each of a list) must be found as written

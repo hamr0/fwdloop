@@ -5,9 +5,12 @@
 // schedule's signed tool, and it writes nothing. The ledger rows (arrived / ran / baseline / unreadable) are the scheduler's, written by the functions
 // below, the same rows as the file trigger's (src/trigger-files.js): a ticket is `sha: ticket:<number>` (a re-arrival by a watched change: `ticket:<number>:<n>`)
 // and `name: #<number>`, so `queueOf`, `recordRan` and `recordDropped` work on it unchanged.
+import { plural } from './plural.js';
 import { createMCPBridge, discoverServers } from 'bare-agent/mcp';
 
-import { configForServer, remoteRefusal, mcpStartOpts, startRefusal, firstLine, isDeviceLogin } from './ticket-mcp.js';
+import {
+  configForServer, remoteRefusal, mcpStartOpts, startRefusal, firstLine, isDeviceLogin, notInMcpJsonText, didNotStartText, doesNotOfferText, GITHUB_LOGIN_RED,
+} from './ticket-mcp.js';
 import { parseTicketList, isTicketNumber, TICKET_MAX } from './ticket-shape.js';
 import { queueOf } from './trigger-files.js';
 import { appendTriggerLedger, readTriggerLedger } from './jsonl-append.js';
@@ -54,17 +57,17 @@ export async function lookTickets({
   const { owner, repo } = parsed;
   const { server, tool } = mcp;
   const { file: configPath, remote } = configForServer(server, explicitConfig);
-  if (!discoverServers([configPath]).has(server)) return { ok: false, error: `${server} is not in ~/.mcp.json` };
+  if (!discoverServers([configPath]).has(server)) return { ok: false, error: notInMcpJsonText(server) };
   if (remote) return { ok: false, error: remoteRefusal(server) };
   const first = seen === null;
   let bridge;
   try {
     bridge = await createMCPBridge({ configPaths: [configPath], ...mcpStartOpts(), timeout: timeoutMs, callTimeout: timeoutMs, confirmServer: () => true, allow: { [server]: [tool] } });
     const failed = bridge.errors.find((/** @type {any} */ e) => e.server === server);
-    if (failed) return { ok: false, error: `${server} did not start: ${firstLine(failed.error)}` };
-    if (bridge.missing?.[0]) return { ok: false, error: `${server} does not offer ${bridge.missing[0].tool}` };
+    if (failed) return { ok: false, error: didNotStartText(server, firstLine(failed.error)) };
+    if (bridge.missing?.[0]) return { ok: false, error: doesNotOfferText(server, bridge.missing[0].tool) };
     const list = bridge.tools.find((/** @type {any} */ t) => t.name === `${server}_${tool}`);
-    if (!list) return { ok: false, error: `${server} does not offer ${tool}` };
+    if (!list) return { ok: false, error: doesNotOfferText(server, tool) };
 
     /** @param {Record<string, unknown>} args @returns {Promise<{issues: any[], pageInfo?: any}|{error: string}>} one page; a page with no list is asked for once more (F103) */
     const page = async (args) => {
@@ -72,7 +75,7 @@ export async function lookTickets({
       for (let n = 0; n < 2; n++) {
         let text;
         try { text = textOf(await list.execute(args)); } catch (e) { cause = `${server}: ${tool} failed: ${firstLine(e)}`; continue; }
-        if (isDeviceLogin(text)) return { error: 'GitHub token unavailable — is pass locked?' };
+        if (isDeviceLogin(text)) return { error: GITHUB_LOGIN_RED };
         let o;
         try { o = JSON.parse(text); } catch { o = null; }
         if (o && Array.isArray(o.issues)) return o;
@@ -175,7 +178,7 @@ export function recordLook(ledger, sig, look, at) {
   }
   // a look that read, after one that could not: one `looked` row ends the problem even when nothing is new (the only look row that is not found tickets)
   // M13 piece 7 (9.7): ticket numbers over the cap were ignored by the look; ONE reason is recorded on the same row
-  const note = look.ignored?.length ? `ignored ${look.ignored.length} ticket number${look.ignored.length === 1 ? '' : 's'} over ${TICKET_MAX.toLocaleString('en-US')}: ${look.ignored.slice(0, 5).join(', ')}` : null;
+  const note = look.ignored?.length ? `ignored ${plural(look.ignored.length, 'ticket number', 'ticket numbers')} over ${TICKET_MAX.toLocaleString('en-US')}: ${look.ignored.slice(0, 5).join(', ')}` : null;
   if (note !== null || lookProblemOf(readTriggerLedger(ledger, sig))) appendTriggerLedger(ledger, /** @type {any} */ ({ id: `looked:${at}`, kind: 'looked', sha: `looked:${at}`, name: '', size: 0, at, ...(note !== null ? { why: note } : {}) }), sig);
   const arrived = [];
   const watch = (/** @type {{state: string, labels: string[]}} */ w) => ({ state: w.state, labels: w.labels });

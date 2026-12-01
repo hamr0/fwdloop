@@ -118,7 +118,7 @@ test('item 6: a version the run refuses is listed as refused with the parser\'s 
   writeFileSync(path.join(dir, 'signed-values.json'), JSON.stringify({ version: 0, flow: 'f', flowSignatureHash: 'x', hash: 'not-the-hash', values: { capUsd: 1, destination: null, askWaits: {} } }));
   const [e] = listRunValues(dir);
   assert.equal(e.ok, false);
-  assert.match(e.red, /does not match its own hash/);
+  assert.equal(e.red, 'The values signed for this run were changed after you signed them.');
   assert.deepEqual(pickRunValues(dir), { ok: false, red: e.red });
 });
 
@@ -523,7 +523,7 @@ test('am8a item 1 k: only REVISE_PHASES and NOT_GREEN_PHASES (src/panel/author.j
   assert.deepEqual(copies(filesAndPage(), anyOrder('red', 'stopped'), '', [
     { file: 'panel/author.js', snippet: 'const NOT_GREEN_PHASES =', why: 'the one owner' },
     { file: 'panel/data.js', snippet: "'[✗]': endingWord('red') ?? ''", why: 'the run-state glyph table (glyph to ending word): a run ending, not a draft phase' },
-    { file: 'panel/index.html', snippet: 'if(state === "stopped") return "red"', why: 'a run state to a colour class ("red" is the colour), not a draft phase' },
+    { file: 'books.js', snippet: "'[✓]': 'green', '[✗]': 'red', '[▶]': 'amber', '[?]': 'magenta', '[!]': 'expired'", why: 'M21 am9: the one tone table (a run sign to a colour class; "red" and "stopped" are class names there), moved from the page to the server; not a draft phase' },
   ]), []);
 });
 
@@ -547,7 +547,7 @@ test('am8 item 1l: in code, only isFactKind names the row kinds fact and phrase 
 test('am8 item 1m: no reader opens picks-record.json with readFileInside and parses it itself, apart from two named statements', () => {
   assert.deepEqual(copies(filesAndPage(), /readFileInside\([^;\n]*(?<![A-Z_])(RECORD_FILE|basename\(file\))/, '', [
     { file: 'pickrecord.js', snippet: 'const g = readFileInside(dir, `$', why: 'readKept: tells a torn record from a missing one (the sign-time card check skips on a torn one); readJsonFile reads both as null' },
-    { file: 'panel/author.js', snippet: 'readFileInside(join(dir, r), RECORD_FILE).ok', why: 'asks only whether a record is there (which plan folder carries one), reads no field' },
+    { file: 'panel/author.js', snippet: "readFileInside(join(dir, r), RECORD_FILE, 'named').ok", why: 'asks only whether a record is there (which plan folder carries one), reads no field' },
   ]), []);
 });
 

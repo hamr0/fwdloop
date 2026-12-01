@@ -23,7 +23,7 @@ test('there is one rule: provider.js and keysfile.js export the very same functi
 test('a slot like GROQ_TOKEN is refused at preflight and at resolve, with the rule named', () => {
   const pre = checkKeyPreflight('GROQ_TOKEN', { GROQ_TOKEN: 'x' });
   assert.equal(pre.ok, false);
-  assert.match(pre.message, /^key: unknown provider "GROQ_TOKEN"/);
+  assert.match(pre.message, /^The provider "GROQ_TOKEN" is not known: /);
   assert.match(pre.message, RULE);
   assert.throws(() => resolveSlot('GROQ_TOKEN'), (e) => RULE.test(e.message) && /GROQ_TOKEN/.test(e.message));
   assert.throws(() => makeProvider('GROQ_TOKEN', { model: 'm', env: { GROQ_TOKEN: 'x' } }), (e) => RULE.test(e.message));

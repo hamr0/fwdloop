@@ -1,0 +1,14 @@
+bare-agent package version: 0.62.0
+PASS (a) bytes 43616 6e9 0a -> "Café\n"
+PASS (b) 128 high bytes + 3 extra files; 0 differ
+PASS (c) bytes efbbbf436166e90a -> "ï»¿Café\n"; decodeInputBytes "ï»¿Café\n"
+PASS (d) cap 11 inside é: body "aaaaaaaaaa"; note "[truncated: 11 more bytes not shown]" vs default note "[truncated: 11 more bytes not shown]"; U+FFFD false; Ã false
+PASS (e) decode on: {"hits":[{"file":"/tmp/f290-YGRmWn/e.txt","line":1,"text":"Café"}],"truncated":false,"fileCount":1}; default: {"hits":[],"truncated":false,"fileCount":1}
+PASS (f) bytes on disk 4372e86d650a (want 4372e86d650a)
+PASS (g) threw "shell_edit: the file is windows-1252 and cannot hold U+2713 — refusing to edit, the file is unchanged"; sha256 before 852bd196ab733e9d after 852bd196ab733e9d
+PASS (h) branch default "Caf�\n" hex 436166efbfbd0a; 0.59.0 "Caf�\n" hex 436166efbfbd0a
+PASS (i) default read with decode arg "Caf�\n" vs without "Caf�\n"
+PASS (j) 1252 bytes cap 4: body "Café"; note "[truncated: 5 more bytes not shown]" vs default note "[truncated: 5 more bytes not shown]" vs 0.59.0 note "[truncated: 5 more bytes not shown]"; U+FFFD false; Ã false
+(k) writer pid 1354518
+PASS (k) FIFO cap 4, writer open: returned in 1 ms; body "abcd"; note "[truncated at 4 bytes: file size unknown]" (asserted to contain "file size unknown"; not compared with default mode: a second writer on the FIFO is not made safe)
+11/11 cases pass

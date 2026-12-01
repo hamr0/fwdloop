@@ -1,7 +1,8 @@
 // M4d am29 item 2: what one try saves about its checks. The runner runs the checks (done, happened, the close); this module only words them
 // and records the output they judged. Numbers are identities, not run order: #1 the output exists, #2 the model said done, #3 and up the close's
 // checks. A check that did not run (the done check halts before the others) is not listed. A hitl close has no mechanical check, so it adds none.
-import { createHash } from 'node:crypto';
+import { plural } from './plural.js';
+import { sha256Hex } from './sha256.js';
 import { serializeArtifact } from './ask.js';
 import { labelled } from './checkwords.js';
 import { noJudgment } from './closers.js';
@@ -45,7 +46,7 @@ export function happenedRecord(happened, artifact) {
 /** The output a try judged: the file it is saved as when the step closes, with the size and sha256 of those exact bytes. Never its content. @param {{emits?: string}} step @param {unknown} artifact */
 export function outputRecord(step, artifact) {
   const bytes = serializeArtifact(artifact);
-  return { file: `artifacts/${step?.emits ?? 'step'}.json`, bytes: Buffer.byteLength(bytes, 'utf8'), sha256: createHash('sha256').update(Buffer.from(bytes, 'utf8')).digest('hex') };
+  return { file: `artifacts/${step?.emits ?? 'step'}.json`, bytes: Buffer.byteLength(bytes, 'utf8'), sha256: sha256Hex(bytes) };
 }
 
 /**
@@ -92,14 +93,14 @@ function factRecords(step, artifact, closed, partBy = undefined, checkList = und
   if (step?.close?.class === 'green' && step?.close?.cited) {
     const n = Array.isArray(artifact?.results) ? artifact.results.length : 0;
     return [{
-      n: 3, text: labelled('every result is quoted from the saved copy and passes its rules', 'agent'), ok: Array.isArray(/** @type {any} */ (closed).pickChecks) && closed.cited?.check ? closed.cited.check.verdict === 'green' : closed.verdict === 'green', result: `${n} result${n === 1 ? '' : 's'}`, source,
+      n: 3, text: labelled('every result is quoted from the saved copy and passes its rules', 'agent'), ok: Array.isArray(/** @type {any} */ (closed).pickChecks) && closed.cited?.check ? closed.cited.check.verdict === 'green' : closed.verdict === 'green', result: `${plural(n, 'result', 'results')}`, source,
     }];
   }
   if (step?.close?.class === 'green' && step?.close?.itemShape && !step.close.cited && partBy !== undefined) return itemShapeRecords(step, closed, checkList, jobLines, source);
   if (step?.close?.class === 'green') {
     const n = Object.keys(artifact?.fields ?? {}).length;
     return [{
-      n: 3, text: 'every cited field matches its source', ok: closed.verdict === 'green', result: `${n} field${n === 1 ? '' : 's'}`, source,
+      n: 3, text: 'every cited field matches its source', ok: closed.verdict === 'green', result: `${plural(n, 'field', 'fields')}`, source,
     }];
   }
   // M10 am22 (4): a softgreen check is the person's when it is one of their picks, the drafter's otherwise; the one-key row is code's own and carries no label

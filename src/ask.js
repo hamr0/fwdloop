@@ -2,14 +2,19 @@
 // one evidence reader, and the one decision table. (M2 piece 2's in-process file-checkpoint step was removed by M20 am3
 // item 5: the runner parks an ask and the Resume path reads the answer.)
 
+import { isRec } from './isrec.js';
 import {
   existsSync, linkSync, mkdirSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { createHash } from 'node:crypto';
+import { sha256Hex } from './sha256.js';
 
 import { appendAudit, consumedAnswerName, readSavedAnswer } from './books.js';
 import { readFileInside, resolveInside, readdirInside } from './inside.js';
+import {
+  NO_DRAFT_WHY, DRAFT_NOT_KEPT, reopenedGapText, acceptedTwiceText, askNotSavedText,
+} from './refusalwords.js';
+import { shortStamp } from './summary-words.js';
 
 /**
  * M4c amendment 3: the ONE rule for "was this answer saved in time" — the
@@ -82,9 +87,9 @@ export function decisionStatus(decision) {
 // ---------------------------------------------------------------------------
 
 /** @param {unknown} c @returns {c is Record<string, unknown>} a non-empty plain object of cells */
-const isPlainCells = (c) => !!c && typeof c === 'object' && !Array.isArray(c) && Object.keys(c).length > 0;
+const isPlainCells = (c) => isRec(c) && Object.keys(c).length > 0;
 /** @param {unknown} r @returns {boolean} a non-empty list of `{quote: string, values: object}` */
-const isResults = (r) => Array.isArray(r) && r.length > 0 && r.every((x) => x && typeof x.quote === 'string' && x.values && typeof x.values === 'object' && !Array.isArray(x.values));
+const isResults = (r) => Array.isArray(r) && r.length > 0 && r.every((x) => x && typeof x.quote === 'string' && isRec(x.values));
 
 /**
  * @param {any} ask the parsed ask.json object (or its `evidence` field's
@@ -99,7 +104,7 @@ export function readAskEvidence(ask) {
     return {
       draft: null,
       unjudged: [],
-      why: 'this ask was parked before evidence was recorded (pre-F45 finding 2)',
+      why: NO_DRAFT_WHY,
     };
   }
 
@@ -107,7 +112,7 @@ export function readAskEvidence(ask) {
     return {
       draft: null,
       unjudged: [],
-      why: `ask.json "evidence" is neither an object nor absent — unrecognised shape: ${typeof evidence}`,
+      why: NO_DRAFT_WHY,
     };
   }
 
@@ -160,12 +165,12 @@ export function readAskEvidence(ask) {
 
   // M10b am4: a step with sheet checks answers in claim boxes, an object with no text. They are handed on as `claims` (the panel matches them to the step's checks);
   // the `why` stays, for the caller that finds no sheet step for them.
-  if (evidence.artifact && typeof evidence.artifact === 'object' && !Array.isArray(evidence.artifact)) {
+  if (isRec(evidence.artifact)) {
     return {
       draft: null,
       unjudged: readUnjudged(),
       claims: evidence.artifact,
-      why: `ask.json "evidence" has neither ".artifact.text" (M3) nor ".text" (M2) — unrecognised shape: keys ${JSON.stringify(Object.keys(evidence))}`,
+      why: NO_DRAFT_WHY,
     };
   }
 
@@ -174,7 +179,7 @@ export function readAskEvidence(ask) {
   return {
     draft: null,
     unjudged: [],
-    why: `ask.json "evidence" has neither ".artifact.text" (M3) nor ".text" (M2) — unrecognised shape: keys ${JSON.stringify(Object.keys(evidence))}`,
+    why: NO_DRAFT_WHY,
   };
 }
 
@@ -200,15 +205,6 @@ export function serializeArtifact(artifact) {
 }
 
 /**
- * sha256 (hex) of the bytes `serializeArtifact` yields.
- * @param {string} serialised
- * @returns {string}
- */
-export function sha256Hex(serialised) {
-  return createHash('sha256').update(Buffer.from(serialised, 'utf8')).digest('hex');
-}
-
-/**
  * M4c-fix amendment 1 (a): why a saved `answer.json` is not a usable answer for the open ask `openAskId`, or `null`
  * when it is usable. The resume refuses each of these by name before it consumes the file, so without a way aside
  * the file would block every new answer (`answerAsk`'s exclusive create).
@@ -231,7 +227,7 @@ export function brokenAnswerWhy(saved, openAskId) {
  * @returns {{ ok: true, name: string } | { ok: false, red: string }}
  */
 export function setAsideAnswer(runDir, askId, kind) {
-  const resolved = resolveInside(runDir, 'answer.json');
+  const resolved = resolveInside(runDir, 'answer.json', 'run');
   if (!resolved.ok) return { ok: false, red: `answer.json cannot be set aside — ${'red' in resolved ? resolved.red : 'it is missing'}` };
   for (let n = 1; n < 1000; n += 1) {
     const name = `answer.${askId}.${kind}.${n}.json`;
@@ -258,6 +254,21 @@ export function setAsideAnswer(runDir, askId, kind) {
 const REOPEN_RE = /^reopen\.(.+)\.(\d+)\.json$/;
 
 /**
+ * M21 item 13: the ONE "is this ask past its deadline": the deadline (an ISO string) against a clock the CALLER names (a millisecond count or an ISO
+ * string: the caller keeps its own clock). The edge is strict, as `answerTiming` has it: AT the deadline is still open.
+ *   past       - the deadline parses and `now` is after it
+ *   open       - the deadline parses and `now` is not after it
+ *   unreadable - the deadline is not a string that parses, or `now` does not: never `past`, never decided here (each caller keeps its own refusal or "open" for it)
+ * @param {unknown} expiresAt @param {number|string} now @returns {'past'|'open'|'unreadable'}
+ */
+export function askDeadlineState(expiresAt, now) {
+  const e = typeof expiresAt === 'string' ? Date.parse(expiresAt) : NaN;
+  const t = typeof now === 'string' ? Date.parse(now) : Number(now);
+  if (Number.isNaN(e) || Number.isNaN(t)) return 'unreadable';
+  return t > e ? 'past' : 'open';
+}
+
+/**
  * The deadline an ask is judged against: the newest valid reopen record's `expiresAt`, else `original`.
  * A record that is unreadable, names another ask, or holds no parseable `expiresAt` is ignored.
  * @param {string} runDir @param {string} askId @param {string} original the ask's own `expiresAt`
@@ -270,7 +281,7 @@ export function effectiveExpiresAt(runDir, askId, original) {
     if (!m || m[1] !== askId) continue; // eslint-disable-line no-continue
     const n = Number(m[2]);
     if (best && best.n >= n) continue; // eslint-disable-line no-continue
-    const r = readFileInside(runDir, name);
+    const r = readFileInside(runDir, name, 'run');
     if (!r.ok) continue; // eslint-disable-line no-continue
     let rec;
     try { rec = JSON.parse(r.text); } catch { continue; } // eslint-disable-line no-continue
@@ -289,7 +300,7 @@ export function effectiveExpiresAt(runDir, askId, original) {
  * @returns {{ok: false, missing: boolean, red?: string}|{ok: true, value: any, parseError: string|null}}
  */
 export function readAskFile(runDir) {
-  const r = readFileInside(runDir, 'ask.json');
+  const r = readFileInside(runDir, 'ask.json', 'run');
   if (!r.ok) return r;
   try { return { ok: true, value: JSON.parse(r.text), parseError: null }; } catch (err) { return { ok: true, value: undefined, parseError: /** @type {any} */ (err).message }; }
 }
@@ -312,6 +323,15 @@ export function withReopen(runDir, ask) {
 }
 
 /**
+ * M21 am5 item 2: a refusal of the answer, reopen or stop door: a typed `code` and its `facts` (src/refusalwords.js turns them into the sentence),
+ * with `red` the developer detail (askId, run path, system error), which is never shown to a person.
+ * @param {string|undefined} code @param {string} red @param {{ decision?: string }} [facts]
+ */
+const refusal = (code, red, facts) => ({
+  ok: /** @type {false} */ (false), code, red, ...(facts === undefined ? {} : { facts }),
+});
+
+/**
  * Reopen an expired ask: a fresh window of the same signed length, starting now, on the same ask (the same draft;
  * nothing about the run changes). Human only — the caller names who (`by`); no runner, agent or resume path calls this.
  * Refused, by name, when: there is no such open ask, its answer was already taken, it has not expired, or a saved
@@ -319,31 +339,31 @@ export function withReopen(runDir, ask) {
  * as a record (`answer.<askId>.late.<n>.json`, never deleted). Two clicks race on the record's exclusive create:
  * the loser is refused "already reopened", so a double click opens one window, not two.
  * @param {{ runDir: string, askId: string, by: string, clock?: () => string }} opts
- * @returns {{ ok: true, expiresAt: string, n: number, setAside: string|null } | { ok: false, red: string }}
+ * @returns {{ ok: true, expiresAt: string, n: number, setAside: string|null } | ReturnType<typeof refusal>}
  */
 export function reopenAsk({
   runDir, askId, by, clock,
 }) {
   const nowIso = (typeof clock === 'function' ? clock : () => new Date().toISOString())();
-  if (typeof runDir !== 'string' || runDir.length === 0) return { ok: false, red: 'reopenAsk: "runDir" must be a non-empty string' };
-  if (typeof askId !== 'string' || askId.length === 0) return { ok: false, red: 'reopenAsk: "askId" must be a non-empty string' };
-  if (typeof by !== 'string' || by.length === 0) return { ok: false, red: 'reopenAsk: "by" must name who reopened it' };
+  if (typeof runDir !== 'string' || runDir.length === 0) return refusal(undefined, 'reopenAsk: "runDir" must be a non-empty string');
+  if (typeof askId !== 'string' || askId.length === 0) return refusal(undefined, 'reopenAsk: "askId" must be a non-empty string');
+  if (typeof by !== 'string' || by.length === 0) return refusal(undefined, 'reopenAsk: "by" must name who reopened it');
   const askRead = readAskFile(runDir);
-  if (!askRead.ok) return { ok: false, red: `reopenAsk: no open ask for run ${runDir}` };
-  if (askRead.parseError !== null) return { ok: false, red: `reopenAsk: ask.json for run ${runDir} is not valid JSON — ${askRead.parseError}` };
+  if (!askRead.ok) return refusal('missing' in askRead && askRead.missing ? 'ask-closed' : 'ask-unreadable', `reopenAsk: no open ask for run ${runDir}`);
+  if (askRead.parseError !== null) return refusal('ask-unreadable', `reopenAsk: ask.json for run ${runDir} is not valid JSON — ${askRead.parseError}`);
   const raw = askRead.value;
-  if (raw === null || typeof raw !== 'object' || raw.askId !== askId) return { ok: false, red: `reopenAsk: askId "${askId}" is unknown for run ${runDir}` };
+  if (raw === null || typeof raw !== 'object' || raw.askId !== askId) return refusal('ask-closed', `reopenAsk: askId "${askId}" is unknown for run ${runDir}`);
   const ask = withReopen(runDir, raw);
-  if (Number.isNaN(Date.parse(ask.expiresAt))) return { ok: false, red: `reopenAsk: askId "${askId}" has an unparseable expiresAt — refusing` };
-  if (ask.waitMs === null) return { ok: false, red: `reopenAsk: askId "${askId}" carries no readable wait (askedAt/expiresAt) to repeat — refusing` };
-  if (existsSync(join(runDir, consumedAnswerName(askId)))) return { ok: false, red: `reopenAsk: askId "${askId}" already answered for run ${runDir}` };
-  if (Date.parse(nowIso) <= Date.parse(ask.expiresAt)) return { ok: false, red: `reopenAsk: askId "${askId}" has not expired (it runs until ${ask.expiresAt})` };
+  if (Number.isNaN(Date.parse(ask.expiresAt))) return refusal('ask-deadline-unreadable', `reopenAsk: askId "${askId}" has an unparseable expiresAt — refusing`);
+  if (ask.waitMs === null) return refusal('ask-deadline-unreadable', `reopenAsk: askId "${askId}" carries no readable wait (askedAt/expiresAt) to repeat — refusing`);
+  if (existsSync(join(runDir, consumedAnswerName(askId)))) return refusal('ask-answered', `reopenAsk: askId "${askId}" already answered for run ${runDir}`);
+  if (askDeadlineState(ask.expiresAt, nowIso) === 'open') return refusal('reopen-not-expired', `reopenAsk: askId "${askId}" has not expired (it runs until ${ask.expiresAt})`);
   const saved = readSavedAnswer(runDir);
   let timing = null;
   if (saved.ok) {
     // a broken answer, or one for another ask, is set aside below
     timing = !saved.broken && saved.askId === askId ? answerTiming(saved.answeredAt, ask.expiresAt) : 'unreadable';
-    if (timing === 'on-time') return { ok: false, red: `reopenAsk: askId "${askId}" has an answer saved in time — resume it, it is not expired` };
+    if (timing === 'on-time') return refusal('reopen-answer-saved', `reopenAsk: askId "${askId}" has an answer saved in time — resume it, it is not expired`);
   }
   // Amendment 3 (b): the stale answer is moved aside FIRST. If that fails nothing is written (no record, no audit
   // row, the clock stays), so a stale answer can never count as fresh under a new deadline. If the record write then
@@ -351,7 +371,7 @@ export function reopenAsk({
   let setAside = null;
   if (saved.ok) {
     const moved = setAsideAnswer(runDir, askId, timing === 'late' ? 'late' : 'broken');
-    if (!moved.ok) return { ok: false, red: 'Could not clear the late answer; nothing was reopened.' };
+    if (!moved.ok) return refusal('reopen-late-not-cleared', 'Could not clear the late answer; nothing was reopened.');
     setAside = moved.name;
   }
   // The record: write-once, keyed by askId and its number. The exclusive create is the one gate.
@@ -367,14 +387,14 @@ export function reopenAsk({
   try {
     writeFileSync(join(runDir, `reopen.${askId}.${n}.json`), JSON.stringify(record, null, 2), { flag: 'wx' });
   } catch (err) {
-    if (err.code === 'EEXIST') return { ok: false, red: `reopenAsk: askId "${askId}" was already reopened (record ${n} exists)` };
-    return { ok: false, red: `reopenAsk: could not write the reopen record — ${err.message}` };
+    if (err.code === 'EEXIST') return refusal('reopen-already', `reopenAsk: askId "${askId}" was already reopened (record ${n} exists)`);
+    return refusal(undefined, `reopenAsk: could not write the reopen record — ${err.message}`);
   }
   // The run's audit book names the reopen too (amendment 1 (b): "the audit records who reopened it and when"),
   // through the one audit writer; a pure note (cost 0, no model), shaped like the stale-answer row.
   appendAudit(runDir, {
     step: 'ask', attempt: raw.attempt ?? null, class: null, verdict: 'ask-reopened',
-    gap: `reopened by ${by} at ${nowIso} (ask ${askId}); deadline ${ask.expiresAt} -> ${expiresAt}`,
+    gap: reopenedGapText(shortStamp(nowIso), shortStamp(ask.expiresAt), shortStamp(expiresAt)),
     usd: 0, spendComplete: true, wallMs: 0, model: null, modelMatch: null, strike: false, at: nowIso, tokens: null, tools: null, refused: [],
   });
   return {
@@ -384,7 +404,7 @@ export function reopenAsk({
 
 /**
  * @param {{ runDir: string, askId: string, decision: 'accept'|'redo'|'reject'|'rerun', reason?: string, clock?: () => string }} opts
- * @returns {{ ok: true, setAside: string|null } | { ok: false, red: string }}
+ * @returns {{ ok: true, setAside: string|null } | ReturnType<typeof refusal>}
  */
 export function answerAsk({
   runDir, askId, decision: givenDecision, reason, clock,
@@ -393,13 +413,13 @@ export function answerAsk({
   const now = typeof clock === 'function' ? clock : () => new Date().toISOString();
 
   if (typeof runDir !== 'string' || runDir.length === 0) {
-    return { ok: false, red: 'answerAsk: "runDir" must be a non-empty string' };
+    return refusal(undefined, 'answerAsk: "runDir" must be a non-empty string');
   }
   if (typeof askId !== 'string' || askId.length === 0) {
-    return { ok: false, red: 'answerAsk: "askId" must be a non-empty string' };
+    return refusal(undefined, 'answerAsk: "askId" must be a non-empty string');
   }
   if (decision !== 'accept' && decision !== 'redo' && decision !== 'rerun') {
-    return { ok: false, red: `answerAsk: unrecognised decision "${givenDecision}"` };
+    return refusal('ask-decision-unknown', `answerAsk: unrecognised decision "${givenDecision}"`);
   }
 
   // F48 round 3: routed through `readFileInside` — a symlinked `ask.json`
@@ -408,21 +428,21 @@ export function answerAsk({
   const askRead = readAskFile(runDir);
   if (!askRead.ok) {
     if (askRead.missing) {
-      return { ok: false, red: `answerAsk: no open ask for run ${runDir}` };
+      return refusal('ask-closed', `answerAsk: no open ask for run ${runDir}`);
     }
-    return { ok: false, red: `answerAsk: ask.json for run ${runDir} — ${askRead.red}` };
+    return refusal('ask-unreadable', `answerAsk: ask.json for run ${runDir} — ${askRead.red}`);
   }
   if (askRead.parseError !== null) {
-    return { ok: false, red: `answerAsk: ask.json for run ${runDir} is not valid JSON — ${askRead.parseError}` };
+    return refusal('ask-unreadable', `answerAsk: ask.json for run ${runDir} is not valid JSON — ${askRead.parseError}`);
   }
   const ask = askRead.value;
   if (ask.askId !== askId) {
-    return { ok: false, red: `answerAsk: askId "${askId}" is unknown for run ${runDir}` };
+    return refusal('ask-closed', `answerAsk: askId "${askId}" is unknown for run ${runDir}`);
   }
 
   // M13 am11: the stop before the action takes Accept only; "Not now" is the Stop (the run ends stopped, nothing written)
   if (ask.kind === 'action-stop' && decision !== 'accept') {
-    return { ok: false, red: `answerAsk: askId "${askId}" is the stop before the action and takes Accept only (Not now is Stop)` };
+    return refusal('ask-stop-accept-only', `answerAsk: askId "${askId}" is the stop before the action and takes Accept only (Not now is Stop)`);
   }
 
   const nowIso = now();
@@ -431,12 +451,12 @@ export function answerAsk({
   // below would silently treat garbage as "still open forever". Refuse by
   // name instead, naming the askId and the bad value.
   if (Number.isNaN(Date.parse(ask.expiresAt))) {
-    return { ok: false, red: `answerAsk: askId "${askId}" has an unparseable expiresAt "${ask.expiresAt}" for run ${runDir} — refusing rather than treating it as not-expired` };
+    return refusal('ask-deadline-unreadable', `answerAsk: askId "${askId}" has an unparseable expiresAt "${ask.expiresAt}" for run ${runDir} — refusing rather than treating it as not-expired`);
   }
   // The deadline is the reopened one when the ask was reopened (`effectiveExpiresAt`, the one reader).
   const expiresAt = effectiveExpiresAt(runDir, askId, ask.expiresAt);
-  if (Date.parse(nowIso) > Date.parse(expiresAt)) {
-    return { ok: false, red: `answerAsk: askId "${askId}" expired at ${expiresAt} for run ${runDir}` };
+  if (askDeadlineState(expiresAt, nowIso) === 'past') {
+    return refusal('ask-expired', `answerAsk: askId "${askId}" expired at ${expiresAt} for run ${runDir}`);
   }
 
   const answerPath = join(runDir, 'answer.json');
@@ -444,12 +464,12 @@ export function answerAsk({
   // it must still refuse a second answer naming the SAME askId, never only
   // while answer.json happens to still be sitting there.
   if (existsSync(join(runDir, consumedAnswerName(askId)))) {
-    return { ok: false, red: `answerAsk: askId "${askId}" already answered for run ${runDir}` };
+    return refusal('ask-answered', `answerAsk: askId "${askId}" already answered for run ${runDir}`);
   }
 
   const trimmedReason = typeof reason === 'string' ? reason.trim() : '';
   if (needsReason(decision) && trimmedReason.length === 0) {
-    return { ok: false, red: `answerAsk: askId "${askId}" needs a non-blank reason to ${decision}` };
+    return refusal('ask-reason-needed', `answerAsk: askId "${askId}" needs a non-blank reason to ${decision}`, { decision });
   }
 
   const payload = { askId, decision, answeredAt: nowIso };
@@ -462,8 +482,8 @@ export function answerAsk({
   // none (nothing is shipped on them).
   if (decision === 'accept') {
     const artifact = ask.evidence && typeof ask.evidence === 'object' ? ask.evidence.artifact : undefined;
-    if (artifact === null || typeof artifact !== 'object' || Array.isArray(artifact)) {
-      return { ok: false, red: `answerAsk: askId "${askId}" cannot be accepted — ask.json carries no readable artifact (evidence.artifact) to hash for run ${runDir}` };
+    if (!isRec(artifact)) {
+      return refusal('ask-nothing-to-accept', `answerAsk: askId "${askId}" cannot be accepted — ask.json carries no readable artifact (evidence.artifact) to hash for run ${runDir}`);
     }
     payload.artifactSha256 = sha256Hex(serializeArtifact(artifact));
   }
@@ -482,7 +502,7 @@ export function answerAsk({
     const why = brokenAnswerWhy(savedRead, askId);
     if (why !== null) {
       const moved = setAsideAnswer(runDir, askId, 'broken');
-      if (!moved.ok) return { ok: false, red: `answerAsk: askId "${askId}" — a broken saved answer (${why}) is in the way — ${moved.red}` };
+      if (!moved.ok) return refusal('answer-not-saved', `answerAsk: askId "${askId}" — a broken saved answer (${why}) is in the way — ${moved.red}`);
       setAside = moved.name;
     }
   }
@@ -490,9 +510,9 @@ export function answerAsk({
     writeFileSync(answerPath, JSON.stringify(payload, null, 2), { flag: 'wx' });
   } catch (err) {
     if (err.code === 'EEXIST') {
-      return { ok: false, red: `answerAsk: askId "${askId}" already answered for run ${runDir}` };
+      return refusal('ask-answered', `answerAsk: askId "${askId}" already answered for run ${runDir}`);
     }
-    return { ok: false, red: `answerAsk: could not write ${answerPath} — ${err.message}` };
+    return refusal('answer-not-saved', `answerAsk: could not write ${answerPath} — ${err.message}`);
   }
   return { ok: true, setAside };
 }
@@ -561,7 +581,7 @@ export function writeAskArchive({
     if (err.code === 'EEXIST') {
       return { ok: false, red: `writeAskArchive: "${archivePath}" already exists — refusing to overwrite an archived ask` };
     }
-    return { ok: false, red: `writeAskArchive: could not write ${archivePath} — ${err.message}` };
+    return { ok: false, red: askNotSavedText(err.message) };
   }
   return { ok: true };
 }
@@ -573,7 +593,7 @@ export function writeAskArchive({
  * @returns {{ok: true, ask: any}|{ok: false, code: 'unreadable', read: any}|{ok: false, code: 'invalid', message: string}}
  */
 function readArchivedAsk(runDir, entry) {
-  const read = readFileInside(runDir, join('asks', entry));
+  const read = readFileInside(runDir, join('asks', entry), 'run');
   if (!read.ok) return { ok: false, code: 'unreadable', read };
   try { return { ok: true, ask: JSON.parse(read.text) }; } catch (err) { return { ok: false, code: 'invalid', message: err.message }; }
 }
@@ -592,7 +612,7 @@ function readArchivedAsk(runDir, entry) {
  */
 export function readAcceptedHashesByEmits(runDir) {
   const byEmits = new Map();
-  if (!resolveInside(runDir, 'asks').ok) return { ok: true, byEmits };
+  if (!resolveInside(runDir, 'asks', 'run').ok) return { ok: true, byEmits };
   const accepted = new Map(); // emits -> [askId]
   for (const entry of readdirInside(runDir, 'asks').sort()) {
     if (!entry.endsWith('.json')) continue; // eslint-disable-line no-continue
@@ -601,13 +621,13 @@ export function readAcceptedHashesByEmits(runDir) {
     if (!archived.ok) continue; // eslint-disable-line no-continue
     const emits = archived.ask?.emits;
     if (typeof emits !== 'string' || emits.length === 0) continue; // eslint-disable-line no-continue
-    const markerRead = readFileInside(runDir, consumedAnswerName(askId));
+    const markerRead = readFileInside(runDir, consumedAnswerName(askId), 'run');
     if (!markerRead.ok) continue; // eslint-disable-line no-continue
     let marker;
     try { marker = JSON.parse(markerRead.text); } catch { continue; } // eslint-disable-line no-continue
     if (marker?.decision !== 'accept' || typeof marker.artifactSha256 !== 'string' || marker.artifactSha256.length === 0) continue; // eslint-disable-line no-continue
     if (accepted.has(emits)) {
-      return { ok: false, red: `resume: more than one accepted ask (${accepted.get(emits)}, ${askId}) for step output "${emits}" — refusing to guess which hash applies` };
+      return { ok: false, red: acceptedTwiceText(accepted.get(emits), askId, emits) };
     }
     accepted.set(emits, askId);
     byEmits.set(emits, marker.artifactSha256);
@@ -626,23 +646,24 @@ export function readAcceptedHashesByEmits(runDir) {
 
 /**
  * @param {string} runDir
+ * @param {() => number} [now] M21 am11 item 5: the clock the asks' deadlines are judged by (absent = `Date.now`)
  * @returns {{ archived: true, asks: Array<{ askId: string, question?: string, askedAt?: string, expiresAt?: string,
  *   evidence: ReturnType<typeof readAskEvidence>, emits?: string,
  *   answer: { status: string, reason?: string, answeredAt?: string, why?: string } }> } | { archived: false, why: string }}
  */
-export function listArchivedAsks(runDir) {
+export function listArchivedAsks(runDir, now = Date.now) {
   // F48 round 3: the `asks/` directory itself — and every entry inside it —
   // is checked with `resolveInside`/`readFileInside` (`src/flow.js`), so a
   // symlinked `asks/` (the exact shape F48's live plant used one level up,
   // for `runs/`) is refused here rather than followed to list an outside
   // directory, and any individual entry that is itself a symlink is skipped
   // before this loop ever sees its name.
-  const asksDirResolved = resolveInside(runDir, 'asks');
+  const asksDirResolved = resolveInside(runDir, 'asks', 'run');
   if (!asksDirResolved.ok) {
     if (asksDirResolved.missing) {
-      return { archived: false, why: 'draft not kept (before M4a-1)' };
+      return { archived: false, why: DRAFT_NOT_KEPT };
     }
-    return { archived: false, why: `listArchivedAsks: ${asksDirResolved.red}` };
+    return { archived: false, why: NO_DRAFT_WHY };
   }
 
   const entries = readdirInside(runDir, 'asks');
@@ -651,19 +672,15 @@ export function listArchivedAsks(runDir) {
   for (const entry of entries.sort()) {
     if (!entry.endsWith('.json')) continue; // eslint-disable-line no-continue
     const askId = entry.slice(0, -'.json'.length);
-    const archivePath = join(runDir, 'asks', entry);
     const archived = readArchivedAsk(runDir, entry);
     let ask;
     if (!archived.ok && archived.code === 'unreadable') {
-      const archiveRead = archived.read;
       asks.push({
         askId, question: undefined, askedAt: undefined, expiresAt: undefined,
         evidence: {
           draft: null,
           unjudged: [],
-          why: archiveRead.missing
-            ? `${archivePath} is missing`
-            : `${archivePath} — ${archiveRead.red}`,
+          why: NO_DRAFT_WHY,
         },
         answer: { status: 'open' },
       });
@@ -672,7 +689,7 @@ export function listArchivedAsks(runDir) {
     if (!archived.ok) {
       asks.push({
         askId, question: undefined, askedAt: undefined, expiresAt: undefined,
-        evidence: { draft: null, unjudged: [], why: `${archivePath} is not valid JSON — ${archived.message}` },
+        evidence: { draft: null, unjudged: [], why: NO_DRAFT_WHY },
         answer: { status: 'open' },
       });
       continue; // eslint-disable-line no-continue
@@ -680,7 +697,7 @@ export function listArchivedAsks(runDir) {
     ask = archived.ask;
 
     const consumedRelPath = consumedAnswerName(askId);
-    const consumedRead = readFileInside(runDir, consumedRelPath);
+    const consumedRead = readFileInside(runDir, consumedRelPath, 'run');
     let answer = { status: 'open' };
     if (consumedRead.ok) {
       let parsed;
@@ -694,11 +711,11 @@ export function listArchivedAsks(runDir) {
       } catch (err) {
         answer = { status: 'open', why: `${join(runDir, consumedRelPath)} is not valid JSON — ${err.message}` };
       }
-    } else if (readFileInside(runDir, `ask.${askId}.stopped.json`).ok) {
+    } else if (readFileInside(runDir, `ask.${askId}.stopped.json`, 'run').ok) {
       // M4e amendment 13: a human stopped the run at this ask; no wait can expire on it.
       answer = { status: 'stopped' };
     } else if (typeof ask.expiresAt === 'string' && !Number.isNaN(Date.parse(ask.expiresAt))
-      && Date.now() > Date.parse(effectiveExpiresAt(runDir, askId, ask.expiresAt))) {
+      && askDeadlineState(effectiveExpiresAt(runDir, askId, ask.expiresAt), now()) === 'past') {
       answer = { status: 'expired' };
     } else {
       answer = { status: 'unanswered' };

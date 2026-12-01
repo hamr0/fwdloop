@@ -1,5 +1,6 @@
 // M20 am5 item 1: what a typed schedule is and whether its file or folder is there, ONE place for the Run card's door (src/panel/authortrigger.js `inspect`) and the New job card
 // (its card check and its sign). `shapeOf` moved verbatim out of src/panel/authortrigger.js; the file/folder check is `fileTriggerWhy` in src/trigger-files.js. Reads and writes no file.
+import { isRec } from './isrec.js';
 import { isAbsolute } from 'node:path';
 import { validateSchedule } from './trigger-clock.js';
 import { isFileKind } from './trigger-files.js';
@@ -15,7 +16,7 @@ import { WATCHABLE } from './ticket-shape.js';
  */
 export function shapeOf(t, roles) {
   if (t === null) return { ok: true, trigger: null };
-  if (!t || typeof t !== 'object' || Array.isArray(t)) return { ok: false, say: 'Pick when it runs from the choices. A schedule is not typed as text. Nothing was changed.' };
+  if (!isRec(t)) return { ok: false, say: 'Pick when it runs from the choices. A schedule is not typed as text. Nothing was changed.' };
   const o = /** @type {Record<string, unknown>} */ (t);
   if (isFileKind(o.kind)) {
     const where = o.kind === 'new-file' ? 'folder' : 'path';

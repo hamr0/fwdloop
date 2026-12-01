@@ -10,7 +10,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { loadCatalogue } from '../src/catalogue.js';
 import {
-  SIGN_WORDS, signParts, listRuns, getRunDetail, listStops,
+  SIGN_WORDS, signParts, listRuns, getRunDetail, listStops, stepSignWord,
 } from '../src/panel/data.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -36,7 +36,7 @@ test('(g) one table: each of the nine signs maps to its one word, and a plain li
 });
 
 test('(g) the page draws the word on all three surfaces (Runs, Inbox, run header) off the server\'s word, never its own table', () => {
-  assert.match(PAGE, /signHtml\(r\.word, why, r\.label\)/, 'Runs row');
+  assert.match(PAGE, /signHtml\(r\.word, r\.line, r\.label\)/, 'Runs row');
   assert.match(PAGE, /signHtml\(row\.word, stopStatusLine\(row\), stopStatusLine\(row\)\)/, 'Inbox row');
   assert.match(PAGE, /verdict\.innerHTML = signHtml\(detail\.word, detail\.line, detail\.label\)/, 'run header badge');
   assert.match(PAGE, /signHtml\(detail\.word, detail\.line, detail\.label\) \+ ' &middot;/, 'run header summary');
@@ -70,8 +70,9 @@ test('(g) the server stamps the same word on the Runs list, the run header and t
 });
 
 test('(g) a step\'s own word comes from the same table: [✓] passed, [✗] failed, [·] waiting; not started wears none; the map legend is gone', () => {
-  const body = PAGE.slice(PAGE.indexOf('var signWords = {};'), PAGE.indexOf('// fwdloop\'s close-class vocabulary'));
-  const stateWord = new Function(`${body} signWords = ${JSON.stringify(SIGN_WORDS)}; return stateWord;`)();
+  // M21 am9: the server hands each step its sign and word (stepSignWord); the page draws them with signText
+  const signText = new Function(`${PAGE.slice(PAGE.indexOf('  function signText(x)'), PAGE.indexOf('\n', PAGE.indexOf('  function signText(x)')))}\nreturn signText;`)();
+  const stateWord = (st) => signText(stepSignWord(st));
   assert.equal(stateWord('done'), '[✓] passed');
   assert.equal(stateWord('stopped'), '[✗] failed');
   assert.equal(stateWord('waiting'), '[·] waiting');
@@ -81,8 +82,8 @@ test('(g) a step\'s own word comes from the same table: [✓] passed, [✗] fail
 
 test('(g) layout: a Runs row is sign + name, then **word** — why, then the meta line; the header follows (k): sign + name, then word — why', () => {
   // M11: the run card is `[sign] run-N  date · model` then `word — why · $ · wall`; the job card is `[sign] job  k runs` then `word · why`
-  assert.match(PAGE, /rl-l1"><span class="' \+ dotClass\(r\.glyph, r\.pulse\)[\s\S]{0,400}?rl-l2">' \+ signHtml\(r\.word, why, r\.label\)/, 'run card order');
-  assert.match(PAGE, /rl-l1"><span class="' \+ dotClass\(h\.glyph, h\.pulse\)[\s\S]{0,400}?rl-l2">' \+ signHtml\(h\.word, why, h\.label, " &middot; "\)/, 'job card order');
+  assert.match(PAGE, /rl-l1"><span class="' \+ dotClass\(r\.tone, r\.pulse\)[\s\S]{0,400}?rl-l2">' \+ signHtml\(r\.word, r\.line, r\.label\)/, 'run card order');
+  assert.match(PAGE, /rl-l1"><span class="' \+ dotClass\(h\.tone, h\.pulse\)[\s\S]{0,400}?rl-l2">' \+ signHtml\(h\.word, h\.line, h\.label, " &middot; "\)/, 'job card order');
   const hdr = PAGE.indexOf('id="active-wf-verdict"');
   assert.ok(hdr > 0 && hdr > PAGE.indexOf('id="active-wf-name"'), 'name (with its sign) before the verdict, as (k)');
 });
