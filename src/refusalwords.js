@@ -841,3 +841,57 @@ export const EMPTY_LIST_WORDS = 'empty list: nothing to check';
 export const oneOfTheWordsText = (quoted) => `one of the words ${quoted}`;
 /** @param {string} role @param {string} file */
 export const quoteSourceKindText = (role, file) => `input "${role}": a quote can be checked against a web page, a text file or a .docx here, not "${file}"`;
+
+// -- the check card's rows and its answers (src/checkblock.js)
+export const NOT_YET_MATCHED = 'not yet matched';
+/** @param {number} line @param {number} rule */
+export const ruleAlreadySaysNumberText = (line, rule) => `a ~ rule already says it: line ${line} rule ${rule} names the number`;
+export const BOUND_NOT_OWN_WORDS = 'a bound in the rule is not written in your own words';
+export const OTHER_CURRENCY_WHY = 'the amount in your rule is in another currency than the page\'s prices, so it is not checked.';
+/** @param {string|undefined|null} ownWhy */
+export const lookNoLimitText = (ownWhy) => `the look tied a fact to this rule but gave no limit, and ${ownWhy ? `in your words ${ownWhy}` : 'your own words give none code can read'}, so you judge it at Accept.`;
+/** @param {string} quoted the words, each in quotes, comma-joined */
+export const wordsNotInInputText = (quoted) => `the words ${quoted} are not in the input`;
+/** @param {string} rule */
+export const ruleSaysNotNeededText = (rule) => `your rule ${rule} says it is not needed`;
+/** @param {string} detail */
+export const pickNotLegalText = (detail) => `the pick is not a legal check: ${detail}`;
+/** @param {string} why */
+export const noLegalCheckBuiltText = (why) => `code could not build a legal check from it: ${why}`;
+/** @param {string} detail */
+export const noFactPartBuiltText = (detail) => `code could not build the line's fact part: ${detail}`;
+/** @param {string} detail */
+export const noShapePartBuiltText = (detail) => `code could not build the line's shape part: ${detail}`;
+/** @param {number} n */
+export const sheetChecksOfLineText = (n) => `the checks of line ${n} on the sheet`;
+/** @param {number} n */
+export const itemsOfLineText = (n) => `the items of line ${n}`;
+/** @param {string} name */
+export const nameUsedTwiceOnLineText = (name) => `the name "${name}" is used twice on this line`;
+export const NUMBERS_IN_CHECKED_QUOTE = 'every number in the text is in a checked quote';
+/** @param {number} n */
+export const noteAskFailedText = (n) => `could not ask whether line ${n} also wants a note`;
+export const ANSWER_OUT_OF_DATE = 'out of date';
+export const CHOICE_NOT_OFFERED = 'that choice is not offered for this question';
+export const NOT_A_COLUMN_OFFERED = 'that is not one of the columns offered';
+export const ANSWER_NEEDED = 'an answer is needed';
+export const NOT_ONE_OF_CHOICES = 'not one of the choices';
+/** @param {string} message */
+export const editUnreadableText = (message) => `the edit could not be read: ${message}`;
+/** @param {string} word @param {string} rule @param {number} line */
+export const alreadyTiedToRuleText = (word, rule, line) => `already on the list: the look's fact "${word}" is tied to your rule ${rule} on line ${line}`;
+/** @param {number} line @param {number} rule */
+export const alreadySaidByRuleText = (line, rule) => `already on the list: a ~ rule says it (line ${line} rule ${rule})`;
+export const ALREADY_ON_LIST = 'already on the list';
+/** @param {string} kind @param {string} words @param {string} reason */
+export const suggestedNotBuiltText = (kind, words, reason) => `A suggested check was not built (${kind} ${words}): ${reason}`;
+export const NO_SUCH_CHECK = 'there is no such check on the list';
+export const CHECK_ALREADY_ON_CARD = 'that check is already on the card';
+export const CHECK_ALREADY_DROPPED = 'that check is already dropped';
+export const CHECK_FROM_YOUR_RULE = 'that check comes from a rule you wrote; edit the job to change it';
+export const CHECK_IS_CODES_OWN = 'that check is code\'s own and stays';
+export const ONLY_ON_CARD_CAN_DROP = 'only a check that is on the card can be dropped';
+export const ONLY_DROPPED_CAN_ADD_BACK = 'only a dropped check can be added back';
+/** @param {number} line */
+export const dropLeavesNoCheckText = (line) => `Dropping that check would leave line ${line} with no check, so it stays.`;
+export const ONLY_SUGGESTED_CAN_ADD = 'only a suggested check can be added';
