@@ -24,7 +24,7 @@ export function shapeOf(t, roles) {
   if (isFileKind(o.kind)) {
     const where = o.kind === 'new-file' ? 'folder' : 'path';
     const extra = Object.keys(o).filter((k) => !['kind', 'role', where].includes(k));
-    if (extra.length > 0) return { ok: false, say: scheduleTriggerTakesText(o.kind, where, extra[0]) };
+    if (extra.length > 0) return { ok: false, say: scheduleTriggerTakesText(/** @type {string} */ (o.kind), where, extra[0]) };
     if (typeof o.role !== 'string' || !roles.includes(o.role)) return { ok: false, say: scheduleNoInputNamedText(String(o.role), roles) };
     const p = o[where];
     // eslint-disable-next-line no-control-regex

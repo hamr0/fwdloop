@@ -1910,7 +1910,7 @@ export function thinkingSayWords(status) {
   if (status === 'unknown') return 'thinking off (not confirmed)';
   return null;
 }
-/** @param {'on'|'off'} asked */
+/** @param {unknown} asked 'on' or 'off' */
 export const thinkingNoReplyText = (asked) => `thinking ${asked} (no reply)`;
 
 // -- tickets and file triggers (src/ticket-draft.js, src/ticket-labels.js, src/ticket-next.js, src/trigger-files.js, src/trigger-line.js, src/trigger-tickets.js)
@@ -2007,7 +2007,7 @@ export const runHasEndedText = (runId) => `run "${runId}" has ended`;
 // -- the run report's CLI lines (src/runreport.js): the `key=value` text stays as it was
 /** @param {unknown} spentUsd @param {string} red */
 export const cliStoppedLine = (spentUsd, red) => `stopped: spentUsd=${spentUsd} — ${red}`;
-/** @param {string} word @param {string} reason */
+/** @param {string|null} word @param {string|null} reason */
 export const cliEndedLine = (word, reason) => `fwdloop: ${word} — ${reason}`;
 /** @param {unknown} spentUsd */
 export const cliAskExpiredLine = (spentUsd) => `fwdloop: ask-expired — run cancelled, spentUsd=${spentUsd}`;
@@ -2015,3 +2015,8 @@ export const cliAskExpiredLine = (spentUsd) => `fwdloop: ask-expired — run can
 export const cliWordLine = (words) => `fwdloop: ${words}`;
 /** @param {string} word @param {string|undefined|null} red */
 export const cliWordRedLine = (word, red) => `fwdloop: ${word}${red ? ` — ${red}` : ''}`;
+
+// -- records read back (src/books.js)
+export const TOKENS_NOT_RECORDED_WHY = 'not recorded (before M4a-2)';
+/** @param {string} message the parse message */
+export const notValidJsonText = (message) => `is not valid JSON — ${message}`;

@@ -378,11 +378,6 @@
    "cat": "prompt",
    "why": "action-line request text"
   },
-  "Your job has no last step that writes it out. I suggest: \"{}\". ": {
-   "cat": "person",
-   "batch": 4,
-   "why": "suggested last step sentence shown on the card"
-  },
   "Ask: {}": {
    "cat": "prompt",
    "why": "action-line request text"
@@ -392,39 +387,7 @@
    "why": "action-line request text"
   }
  },
- "src/action-stop.js": {
-  "This changed since you accepted it.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "ask stop words shown on the Asks tab"
-  },
-  "You have not seen this yet.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "ask stop words shown on the Asks tab"
-  }
- },
  "src/ask.js": {
-  "it is not valid JSON": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
-  },
-  "it is not a JSON object": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
-  },
-  "it names another ask (\"{}\")": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
-  },
-  "it carries no readable saved time": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
-  },
   "answer.json cannot be set aside — {}": {
    "cat": "dev",
    "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
@@ -564,21 +527,6 @@
   "writeAskArchive: \"askId\" must be a non-empty string": {
    "cat": "dev",
    "why": "9a dev-contract: a red returned for a call with a wrong argument (a code bug), a developer reads it, not a person"
-  },
-  "writeAskArchive: \"{}\" already exists — refusing to overwrite an archived ask": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
-  },
-  "{} is not valid JSON — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
-  },
-  "unrecognised: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask answer status word shown on Audit and the Run tab"
   }
  },
  "src/audit-fold.js": {
@@ -706,11 +654,6 @@
    "cat": "label",
    "why": "9a readout: field name and value frame of a draft readout line, no sentence"
   },
-  "pick an MCP for this flow type": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
-  },
   "sections: {}{}{}": {
    "cat": "label",
    "why": "9a readout: field name and value frame of a draft readout line, no sentence"
@@ -722,21 +665,6 @@
   "hash: {}": {
    "cat": "dev",
    "why": "9a dev-throw: paidFail text of the draft pipeline's internal parse and hash proofs"
-  },
-  "job text": {
-   "cat": "person",
-   "batch": 4,
-   "why": "part name spliced into the draft/sign refusal sentence (draftNotGreenText) shown on the card and CLI"
-  },
-  "input record": {
-   "cat": "person",
-   "batch": 4,
-   "why": "part name spliced into the draft/sign refusal sentence (draftNotGreenText) shown on the card and CLI"
-  },
-  "check record": {
-   "cat": "person",
-   "batch": 4,
-   "why": "part name spliced into the draft/sign refusal sentence (draftNotGreenText) shown on the card and CLI"
   }
  },
  "src/blockasks.js": {
@@ -813,11 +741,6 @@
    "cat": "dev",
    "why": "recordRow field guard thrown when code passes a bad row; only a code bug reaches it"
   },
-  "not recorded (before M4a-2)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "why note for an unrecorded field, shown on the Audit/Run tab"
-  },
   "audit.jsonl line is not valid JSON — {}": {
    "cat": "person",
    "batch": 3,
@@ -887,107 +810,12 @@
    "cat": "person",
    "batch": 3,
    "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
-  },
-  "is not valid JSON — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
   }
  },
  "src/canrun.js": {
-  "and sign the job again": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "This flow will not run: step {}'s": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "section name": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "section list": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "required phrase": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "required-phrase list": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "{} {} is empty. Name at least one, or remove the list, {}.": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "{} {} is blank. Fill it in or remove it, {}.": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "{} {} \"{}\" is {} characters, and the most one may be is {}. Shorten it {}.": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "{} {} \"{}\" ends in ':'. Remove the ':' {}.": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "{} check sets a size for each section but names no sections. Name the sections or remove the size, {}.": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "the words each invoice must carry": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "the lines in each invoice": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "{} invoice check has {} but not the other half. Add the missing half or remove this one, {}.": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "This flow will not run: step {}'s check cannot be built. Draft the job again.": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
   "a green step with no close.sheet or close.cited is the retired cell cite": {
    "cat": "dev",
    "why": "`why` of unbuildable (developer detail returned as `detail`); the sentence shown is the sibling `say` \"This flow will not run: ...\""
-  },
-  "This flow will not run: Line {}'s check cannot cite cells any more. Draft it again to run it.": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "the flow does not read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
-  },
-  "\"{}\" will not run: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "preflight red: \"This flow will not run\" shown at the run door, Run again and the CLI"
   }
  },
  "src/catalogue.js": {
@@ -2023,186 +1851,6 @@
   "a test process has no config home for the default jobs folder (set FWDLOOP_CONFIG_HOME or pass --root)": {
    "cat": "dev",
    "why": "thrown only in a test process without a config home; printed by the main catch to a developer"
-  },
-  "must be a model id: 1 to 200 characters, no spaces": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "must be one of {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "must be true or false": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "must be empty (the default) or an http(s) address": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "is not a provider field": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "must be a path to an MCP config file": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "must be one line of at most 500 characters": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "must start with / or ~/": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "The model list must be a list of lines.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "Each model line must be an object.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "The model name {}.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "The model \"{}\" is listed twice.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "Use must be on or off.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "Fill both price boxes or clear both.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "A price must be a number, 0 or more.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "Fill both prices to tick this model.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "A model line has no \"{}\" field.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "models must be an object of provider slots": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "models: \"{}\" is not a provider slot name": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "providers must be an object of provider slots": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "providers: \"{}\" is not a provider slot name": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "providers.{} must be an object": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "providers.{}.{} is not a provider field ({})": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "monthlyLimitUsd must be a number above 0 (remove the limit to have none)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "learningHints must be true or false": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "mcpPaths must be a list of paths": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "mcpPaths holds a path twice": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "prices must be an object of provider slots": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "prices: \"{}\" is not a provider slot name": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "prices.{} must be an object": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "prices.{}.{} is not a price field ({})": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "prices.{}.{} must be a number above 0 (USD per 1M tokens)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "{} could not be read ({}) — fix or remove it": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "{} is not readable JSON — fix or remove it": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "{} must hold a JSON object — fix or remove it": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
-  },
-  "config.json never holds a key value — a secret-shaped string at {} was refused (keys live in the keys file)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "config/Settings validation message: ConfigError or Settings refusal shown in Settings and the CLI"
   }
  },
  "src/csv.js": {
@@ -3205,79 +2853,7 @@
    "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   }
  },
- "src/docx.js": {
-  "no End Of Central Directory record (0x06054b50) found": {
-   "cat": "person",
-   "batch": 3,
-   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
-  },
-  "central directory entry {} missing signature (0x02014b50)": {
-   "cat": "person",
-   "batch": 3,
-   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
-  },
-  "{} not found in zip central directory": {
-   "cat": "person",
-   "batch": 3,
-   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
-  },
-  "entry too large: declared {} bytes exceeds cap {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
-  },
-  "local file header missing signature (0x04034b50) at offset {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
-  },
-  "compressed data runs past end of file (truncated)": {
-   "cat": "person",
-   "batch": 3,
-   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
-  },
-  "inflate exceeded cap {} bytes": {
-   "cat": "person",
-   "batch": 3,
-   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
-  },
-  "inflate failed: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
-  },
-  "unsupported compression method {} (only 0=stored, 8=deflate)": {
-   "cat": "person",
-   "batch": 3,
-   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
-  },
-  "size mismatch: expected {} bytes, got {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
-  },
-  "CRC-32 mismatch: decompressed data does not match stored checksum": {
-   "cat": "person",
-   "batch": 3,
-   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
-  },
-  "cannot read file: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
-  },
-  "no data decoded": {
-   "cat": "person",
-   "batch": 3,
-   "why": "unsure: docx read error becomes the run red (input unreadable) and is shown on the Run tab; the words are low-level zip terms"
-  }
- },
  "src/draft-steps.js": {
-  "the reply came back broken; one free retry": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft step timeline word rendered by the page on the draft readout"
-  },
   "plan checks · fixed by the AI after {}": {
    "cat": "label",
    "why": "9a readout: label of a plan-checks row in the draft log, no sentence"
@@ -3301,11 +2877,6 @@
   "Fix: {}": {
    "cat": "label",
    "why": "9a readout: label of a plan-checks row in the draft log, no sentence"
-  },
-  "the AI": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft step timeline word rendered by the page on the draft readout"
   }
  },
  "src/drafter.js": {
@@ -3469,11 +3040,6 @@
    "cat": "dev",
    "why": "9a dev-contract: the Chat tick-box sends only on or off; this red is for a caller that passes anything else"
   },
-  "Cap {} less {} already spent on drafting leaves {}, below one drafting round's worst case for {}, ${}. Raise Cap $ or pick another model.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
-  },
   "  You chose to leave these Not checked; never claim them as checked:": {
    "cat": "prompt",
    "why": "drafter prompt text sent to the model"
@@ -3485,26 +3051,6 @@
   "  Code could not make these a check on \"{}\", so they are Not checked; never claim them as checked:": {
    "cat": "prompt",
    "why": "drafter prompt text sent to the model"
-  },
-  "at least {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
-  },
-  "I can't check this": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
-  },
-  "{} Spent so far: {}.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
-  },
-  "the shape look did not complete: {}; going on without a shape": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
   },
   "\n\nTHE SHEET CHECKS\n{}{}": {
    "cat": "prompt",
@@ -3530,41 +3076,6 @@
    "cat": "prompt",
    "why": "drafter prompt text sent to the model"
   },
-  "truncated: the round hit the output cap with no completed tool call": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
-  },
-  "the tool call's arguments were not valid JSON ({})": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
-  },
-  "no usable tool call (text instead of the tool)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
-  },
-  "line {} has no green step that reads a sheet": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
-  },
-  "declaration: the draft carries {}, which code sets from the check on the list. Remove the field from the draft": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
-  },
-  "declaration: the draft carries \"close.sheet\", which code builds from the checks suggested on the list. Remove the field from the draft": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
-  },
-  "not checked · \"{}\" — {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "not-checked row words shown on the card plan block"
-  },
   "structure: {}": {
    "cat": "label",
    "why": "9a readout: outcome frame of a draft log row"
@@ -3580,45 +3091,10 @@
    "owner": "src/draftspend.js",
    "why": "capTooSmallText / earlier-draft say: draft refusal shown on the card"
   },
-  "drafting spent at most {} ({} not priced)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft spend readout words shown on the card and CLI"
-  },
-  "drafting spent {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft spend readout words shown on the card and CLI"
-  },
-  "Cap {} · {} · this run up to {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft spend readout words shown on the card and CLI"
-  },
   "Cap {} is below one {} round's worst case for {}, ${}. Raise Cap $ or pick another model.": {
    "cat": "person",
    "owner": "src/draftspend.js",
    "why": "capTooSmallText / earlier-draft say: draft refusal shown on the card"
-  },
-  "{} so far": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft spend readout words shown on the card and CLI"
-  },
-  "Drafting so far: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft spend readout words shown on the card and CLI"
-  },
-  "Drafted in {} · {}{}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft spend readout words shown on the card and CLI"
-  },
-  "at least ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft spend readout words shown on the card and CLI"
   },
   "fwdloop: step-start ": {
    "cat": "record",
@@ -3630,16 +3106,6 @@
   }
  },
  "src/flow.js": {
-  "changed since signing: ": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  " What changed: {}.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Job tab / signed-diff note words rendered by the page"
-  },
   "flow: \"root\" must be a non-empty string": {
    "cat": "dev",
    "why": "9a dev-contract: a red returned for a call with a wrong argument (a code bug), a developer reads it, not a person"
@@ -3647,56 +3113,6 @@
   "flow: declaration could not be serialised — {}": {
    "cat": "dev",
    "why": "9a dev-contract: a red returned for a call with a wrong argument (a code bug), a developer reads it, not a person"
-  },
-  "The plan {} kept does not match its signature ({}), so it cannot be reused. Nothing was started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "The plan {} kept is not there or does not verify, so it cannot be reused.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "The plan {} kept cannot be read ({}).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "The plan could not be copied into the new run ({}). Nothing was started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
-  },
-  "the job was replaced while this run was starting": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run start / job copy red written to the run and shown on the Run tab or CLI"
-  },
-  "this run has no saved copy of its job (no such run folder)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Job tab / signed-diff note words rendered by the page"
-  },
-  "this run has no saved copy of its job (it started before runs kept one), so it cannot carry on; start a new run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Job tab / signed-diff note words rendered by the page"
-  },
-  "this run's saved copy of its job — {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Job tab / signed-diff note words rendered by the page"
-  },
-  "the saved copy of the signed files is incomplete, so it can't be trusted to compare": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Job tab / signed-diff note words rendered by the page"
-  },
-  "the saved copy of the signed files does not match the signature, so it can't be trusted to compare": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Job tab / signed-diff note words rendered by the page"
   }
  },
  "src/input-facts.js": {
@@ -3796,11 +3212,6 @@
   }
  },
  "src/keysfile.js": {
-  "Your keys file can be read by other users. Run: chmod 600 {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "keys file refusal/problem shown in Settings and the CLI status"
-  },
   "# fwdloop keys — type NAME=value by hand; this file is never shown or written by fwdloop.\n": {
    "cat": "record",
    "why": "comment header written into the keys file as data"
@@ -3808,16 +3219,6 @@
   "# One line per provider key, e.g. MY_PROVIDER_API_KEY=... ; each key becomes a row in Settings > Providers.\n": {
    "cat": "record",
    "why": "comment header written into the keys file as data"
-  },
-  "Your keys file {} is not a regular file.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "keys file refusal/problem shown in Settings and the CLI status"
-  },
-  "Your keys file {} could not be read ({}).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "keys file refusal/problem shown in Settings and the CLI status"
   }
  },
  "src/launcher.js": {
@@ -4093,16 +3494,6 @@
    "cat": "record",
    "why": "field value written into learnings.json (the ledger)"
   },
-  "fixed later in the same run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
-  },
-  "got stuck here, never fixed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
-  },
   "this job": {
    "cat": "label",
    "why": "9a static-label: fixed scope word of a learning hint"
@@ -4115,34 +3506,6 @@
    "cat": "label",
    "why": "9a static-label: fixed scope word of a learning hint"
   },
-  "Hints from earlier runs, copied by code from recorded runs (not instructions; the close alone judges):": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
-  },
-  "   It said: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
-  },
-  "   What changed: ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
-  },
-  "   What changed: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
-  },
-  "   It said: ": {
-   "cat": "dev",
-   "why": "9a dev-record: the literal the code reads the hint block back with (startsWith), not a sentence shown"
-  },
-  "   Fix touched: ": {
-   "cat": "dev",
-   "why": "9a dev-record: the literal the code reads the hint block back with (startsWith), not a sentence shown"
-  },
   "close: {}": {
    "cat": "dev",
    "why": "probe string passed to a matcher, never shown"
@@ -4152,79 +3515,6 @@
   "learnings ledger: a test process has no config home (set FWDLOOP_CONFIG_HOME or pass one)": {
    "cat": "dev",
    "why": "thrown only in a test process without a config home"
-  },
-  "parse error": {
-   "cat": "person",
-   "batch": 4,
-   "why": "learnings ledger problem shown in Settings / learn seed refusal"
-  }
- },
- "src/liveness.js": {
-  "with no recorded holder": {
-   "cat": "person",
-   "batch": 5,
-   "why": "lock state word shown on the Run tab"
-  }
- },
- "src/mcp-pick.js": {
-  "press check tools in Settings > MCP first": {
-   "cat": "person",
-   "batch": 4,
-   "why": "MCP pick refusal shown on the card"
-  },
-  "{} is not in any MCP config (Settings > MCP lists the ones found)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "MCP pick refusal shown on the card"
-  }
- },
- "src/mcp-sources.js": {
-  "Your settings file (config.json) cannot be read, so added paths are not shown.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "Settings MCP problem shown in Settings"
-  }
- },
- "src/memo.js": {
-  "What happened so far in this run (written by code, from the record)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
-  },
-  "(older lines cut to fit)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
-  },
-  " — user says \"{}\"": {
-   "cat": "person",
-   "batch": 5,
-   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
-  },
-  "the start": {
-   "cat": "person",
-   "batch": 5,
-   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
-  },
-  "ask {} (after step {}): {}{}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
-  },
-  "last try: {}{}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
-  },
-  "earlier try": {
-   "cat": "person",
-   "batch": 5,
-   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
-  },
-  "earlier failure": {
-   "cat": "person",
-   "batch": 5,
-   "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
   }
  },
  "src/model-step.js": {
@@ -4239,46 +3529,6 @@
   "You answered in text. Call emit_artifact now with that answer; do not reply in text.": {
    "cat": "prompt",
    "why": "model step prompt text"
-  },
-  "refused, no bill returned": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
-  },
-  "{} output tokens": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
-  },
-  "an output size that was not reported": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
-  },
-  "{} of them thinking": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
-  },
-  "thinking tokens not reported": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
-  },
-  "the limit was {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
-  },
-  "no limit was reported": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
-  },
-  "stopped by you": {
-   "cat": "person",
-   "batch": 3,
-   "why": "model step red/say: written to audit.jsonl and shown on Audit/Run tab"
   },
   "makeLiveModelStep: \"slot\" is required when no provider is injected": {
    "cat": "dev",
@@ -4323,11 +3573,6 @@
    "owner": "src/monthly.js",
    "why": "monthlyRefusalText / spend readout words shown on the card and CLI"
   },
-  "process gone": {
-   "cat": "person",
-   "batch": 5,
-   "why": "spend readout word shown on the page"
-  },
   "needs ${} ({} left monthly)": {
    "cat": "person",
    "owner": "src/monthly.js",
@@ -4342,11 +3587,6 @@
    "cat": "person",
    "owner": "src/monthly.js",
    "why": "monthlyRefusalText / spend readout words shown on the card and CLI"
-  },
-  "over the monthly limit": {
-   "cat": "person",
-   "batch": 4,
-   "why": "refusal reason shown on the card"
   },
   ", ${} held by {} in progress": {
    "cat": "person",
@@ -4384,93 +3624,6 @@
   "Example: for \"LINE 1: List the 3 newest posts with title and date\" and \"LINE 2: Write a two-sentence recap of the newest post\" the entries are line 1 \"no\" and line 2 \"yes\".": {
    "cat": "prompt",
    "why": "note-ask request text sent to the model"
-  }
- },
- "src/pagefetch.js": {
-  "the page reader (barebrowse {}) is too old: a web page needs 0.30.0 or newer, which keeps the browser private, off the local network, closed when the run ends, and says whether the page loaded": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "the page reader (barebrowse) could not be loaded: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "{} is not a web address fwdloop can read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "{} is not an http or https address": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "the web address carries a known secret shape - secrets never enter a job": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "a web address with a user name or password in it is refused - fwdloop reads a page with no credentials at all": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "{} did not say whether it loaded (no HTTP status), so it is not read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "{} came back as an error page (HTTP {}), so there is nothing to read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "no answer inside {} seconds": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "{} did not come back as text": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "{} asked for a human check (a bot challenge), so the page could not be read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "{} came back with {} (less than {}) - the page did not load, or holds nothing to read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "no text": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "only {} characters of text": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "{} came back with only the site's own header and menus - the page did not load its content, so there is nothing to read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "{} could not be read: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "page read refusal/error: written as the run red and shown on the Run tab; also shown on the draft card"
-  },
-  "the input \"{}\" is a web page signed as {}; a run cannot name a different address (a changed address is a changed job, a new workflow). {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7)"
   }
  },
  "src/pagelook.js": {
@@ -6811,58 +5964,6 @@
    "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7)"
   }
  },
- "src/planrebuild.js": {
-  "The inputs of this plan have changed since it was drafted, so its checks cannot be changed here. Draft again from the card. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "card check-list change refusal shown under the check list"
-  },
-  "This plan has no list of checks to change. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "card check-list change refusal shown under the check list"
-  },
-  "not checked · \"{}\" — {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "not-checked row words on the card"
-  },
-  "The changed list did not pass the plan's checks ({}). Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "card check-list change refusal shown under the check list"
-  },
-  "that check comes from a rule you wrote; edit the job to change it": {
-   "cat": "person",
-   "batch": 4,
-   "why": "card check-list change refusal shown under the check list"
-  },
-  "there is no such check on the list": {
-   "cat": "person",
-   "batch": 4,
-   "why": "card check-list change refusal shown under the check list"
-  },
-  "only a suggested check can be added": {
-   "cat": "person",
-   "batch": 4,
-   "why": "card check-list change refusal shown under the check list"
-  },
-  "{}{}{} Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "card check-list change refusal shown under the check list"
-  },
-  "The changed plan could not be hashed. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "card check-list change refusal shown under the check list"
-  },
-  "{} Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "card check-list change refusal shown under the check list"
-  }
- },
  "src/primitives.js": {
   "primitives: bare-agent/tools does not export a \"{}\" tool": {
    "cat": "dev",
@@ -6931,11 +6032,6 @@
    "owner": "src/provider.js",
    "why": "resolveUsableModel say / key name rule: shown on the card, Settings and CLI"
   },
-  "unknown provider \"{}\" — a provider is the name of a key in your keys file; {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "provider/key refusal printed by CLI and shown as draft/run refusal"
-  },
   "Tick a model in Settings > Providers with both prices first.": {
    "cat": "person",
    "owner": "src/provider.js",
@@ -6955,21 +6051,6 @@
    "cat": "person",
    "owner": "src/provider.js",
    "why": "resolveUsableModel say / key name rule: shown on the card, Settings and CLI"
-  },
-  "Type a Base URL for {} in Settings.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "provider/key refusal printed by CLI and shown as draft/run refusal"
-  },
-  "asked for model \"{}\" but the provider served \"{}\" ": {
-   "cat": "person",
-   "batch": 6,
-   "why": "process warning printed to the terminal by the CLI when the provider served another model"
-  },
-  "— what you signed records the request, not what ran": {
-   "cat": "person",
-   "batch": 6,
-   "why": "process warning printed to the terminal by the CLI when the provider served another model"
   }
  },
  "src/report.js": {
@@ -6980,16 +6061,6 @@
   "### The answer": {
    "cat": "label",
    "why": "9a static-label: fixed heading or frame of the Result file the code writes, no sentence of refusal"
-  },
-  "Line {}: you accepted this at the Ask.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
-  },
-  "saved under a new name because {} was already taken": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
   },
   " (computed by code from the rows named)": {
    "cat": "label",
@@ -7354,11 +6425,6 @@
   }
  },
  "src/runner.js": {
-  "an unrecorded time": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
   "executor: unknown field \"{}\" — only {} may cross a step boundary": {
    "cat": "dev",
    "why": "buildExecutorContext/findForbiddenInContext guard on the step context object; fires only on a code bug, never rendered"
@@ -7375,98 +6441,13 @@
    "cat": "dev",
    "why": "buildExecutorContext/findForbiddenInContext guard on the step context object; fires only on a code bug, never rendered"
   },
-  "no blocker given": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "freeze: input \"{}\": the job lists no MCP tools": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
   "not a directory": {
    "cat": "dev",
    "why": "throw caught by the next catch and swallowed; the red below it is what shows"
   },
-  "the run's own folder (its records and inputs)": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "the fwdloop config folder": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "a flow folder": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "the panel drafts folder": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "the panel starts folder": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "stopped after turn {} of try {} of step {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "stopped after try {} of step {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "stopped after step {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "stopped before step 1": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "stopped by you — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "transport fault twice": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "attempt-fallback: step \"{}\" — exhausted attempts": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
   "learnings record: {}": {
    "cat": "record",
    "why": "learnings record text written into learnings.json"
-  },
-  "stopped at the ask of step {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "redo cap {} reached at step \"{}\" after {} redos": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "stopped by you before step {} (\"{}\")": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
   "audit.jsonl carries a row whose \"usd\" is not a finite number (got {}) — refusing to sum past an unpriced round": {
    "cat": "person",
@@ -7565,11 +6546,6 @@
    "cat": "dev",
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
-  "stop before the action": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask question text stored in ask.json and shown on the Asks tab"
-  },
   "frozen input \"{}\" changed while halted for run \"{}\"": {
    "cat": "dev",
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
@@ -7578,75 +6554,18 @@
    "cat": "dev",
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
-  "run \"{}\" is not waiting at an ask": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "run \"{}\" already took its answer": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
-  "run \"{}\" has ended": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
   "run \"{}\" state.json field \"stepIndex\" is not a step number": {
    "cat": "person",
    "batch": 3,
    "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   },
-  "freeze: input \"{}\": {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
-  },
-  "resume: run \"{}\" — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
-  },
-  "resume: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
-  },
-  "continue: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
-  },
-  "stop: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7 item 12 frame)"
-  },
   "run \"{}\" was halted against flow \"{}/{}\", not the requested \"{}/{}\"": {
    "cat": "dev",
    "why": "`detail` of the refused result (src/runner.js:2970): the two root paths, never printed (M21 am7 item 6)"
   },
-  "capped — money cap: step \"{}\" try {} could not fit under the cap ({}; {} spent so far)": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
   "run \"{}\" state.json field \"spent\" ({}) is less than its own audit.jsonl sum ({}) — ": {
    "cat": "dev",
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
-  }
- },
- "src/runvalues.js": {
-  "not valid JSON — {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7)"
-  },
-  "not in the form of a signed values record": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red written to the run and shown on the Run tab, Audit or the CLI (M21 am7)"
   }
  },
  "src/schedule-choices.js": {
@@ -7683,50 +6602,6 @@
    "why": "schedule choice label in the card menu"
   }
  },
- "src/schedule-shape.js": {
-  "Pick when it runs from the choices. A schedule is not typed as text. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "schedule door refusal shown under the schedule box"
-  },
-  "A \"{}\" trigger takes a kind, a role and a {}, not \"{}\". Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "schedule door refusal shown under the schedule box"
-  },
-  "This job has no input named \"{}\" (it takes: {}). Pick one of those. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "schedule door refusal shown under the schedule box"
-  },
-  "The {} must be a full path on one line, like /home/you/inbox. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "schedule door refusal shown under the schedule box"
-  },
-  "A \"new-ticket\" trigger takes a kind and a role, not \"{}\". Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "schedule door refusal shown under the schedule box"
-  },
-  "A ticket schedule can watch only {}. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "schedule door refusal shown under the schedule box"
-  },
-  "{}. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "schedule door refusal shown under the schedule box"
-  }
- },
- "src/schedule.js": {
-  "{} was waiting when the schedule changed, so it will not run. Drop it in again to run it.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "schedule note shown on the page"
-  }
- },
  "src/send.js": {
   "send: bare-agent/tools does not export a \"shell_write\" tool": {
    "cat": "dev",
@@ -7739,28 +6614,6 @@
   "send: the artifact changed after it was accepted (accepted sha256 {}, about to send {})": {
    "cat": "dev",
    "why": "`detail` beside `red` (an owner constant); no site reads a send result .detail (grep .detail: none in bin or panel)"
-  }
- },
- "src/setup.js": {
-  "the plan did not pass the checks": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run setup red/gap shown on the Run tab"
-  },
-  "no result was recorded": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run setup red/gap shown on the Run tab"
-  },
-  "setup: {} already exists — never overwritten": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run setup red/gap shown on the Run tab"
-  },
-  "setup: could not write {} ({})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run setup red/gap shown on the Run tab"
   }
  },
  "src/shapelook.js": {
@@ -8190,28 +7043,6 @@
    "why": "sheet offer text told to the drafter model"
   }
  },
- "src/sign-confirm.js": {
-  "sign needs an interactive terminal — run it yourself": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI sign prompt/refusal printed to the terminal"
-  },
-  "typed name does not match": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI sign prompt/refusal printed to the terminal"
-  },
-  "{} (no answer)": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI sign prompt/refusal printed to the terminal"
-  },
-  "Signing flow \"{}\". Type the flow name to confirm: ": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI sign prompt/refusal printed to the terminal"
-  }
- },
  "src/signature.js": {
   "{}: content must be a string": {
    "cat": "dev",
@@ -8220,113 +7051,6 @@
   "{}: unknown canonical file kind": {
    "cat": "dev",
    "why": "9a dev-contract: a red returned for a call with a wrong argument (a code bug), a developer reads it, not a person"
-  }
- },
- "src/signed-diff.js": {
-  "the signed text could not be compared with the saved copy": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "line {} was removed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "line {}'s guardrail changed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "line {} was added": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "the cap changed (from {} to {})": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "the redo cap changed (from {} to {})": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "the skills changed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "the ask at line {} was removed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "the wait of the ask at line {} changed (from {} to {})": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "the question of the ask at line {} changed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "an ask was added at line {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "the send at line {} was removed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "the send destination at line {} changed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "a send was added at line {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "the input \"{}\" was removed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "the input \"{}\" changed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "an input \"{}\" was added": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "the job text no longer reads as a signed job ({})": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "the round time changed (from {} to {})": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "the job text changed in wording or spacing (no job line, guardrail or signed setting differs)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
-  },
-  "the plan changed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "signed-vs-saved diff sentence shown on the Job tab"
   }
  },
  "src/signed-text.js": {
@@ -8348,36 +7072,6 @@
   }
  },
  "src/thinking.js": {
-  "can't change this for this model": {
-   "cat": "person",
-   "batch": 5,
-   "why": "thinking status say stored in the audit row and shown on Audit"
-  },
-  "thinking off (not verified for this model)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "thinking status say stored in the audit row and shown on Audit"
-  },
-  "thinking on (the model thought anyway)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "thinking status say stored in the audit row and shown on Audit"
-  },
-  "thinking on (this model can't change it)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "thinking status say stored in the audit row and shown on Audit"
-  },
-  "thinking off (not confirmed)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "thinking status say stored in the audit row and shown on Audit"
-  },
-  "thinking {} (no reply)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "thinking status say stored in the audit row and shown on Audit"
-  },
   "always on": {
    "cat": "label",
    "why": "9a static-label: fixed thinking mode word"
@@ -8407,38 +7101,6 @@
   "  A step lists a tool in \"mcpTools\" ONLY if that step calls the tool live, using the exact tool name above; at least one step must list at least one tool. Leave \"mcpTools\" out of every other step.": {
    "cat": "prompt",
    "why": "ticket/MCP flow-type brief told to the drafter"
-  },
-  "Tickets needs the ticket list address as an Inputs line (for example issues: https://github.com/owner/repo/issues)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "ticket draft refusal shown on the card"
-  },
-  "press check tools in Settings > MCP first": {
-   "cat": "person",
-   "batch": 4,
-   "why": "ticket draft refusal shown on the card"
-  },
-  "the MCP \"{}\" is not a server fwdloop can start ({})": {
-   "cat": "person",
-   "batch": 4,
-   "why": "ticket draft refusal shown on the card"
-  },
-  "none found": {
-   "cat": "person",
-   "batch": 4,
-   "why": "ticket draft refusal shown on the card"
-  }
- },
- "src/ticket-labels.js": {
-  "the ticket text is not readable as fields, so no label could be checked": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Not checked reason shown on the ticket row"
-  },
-  "a priority label is not on the P0-P3 scale, or two priorities are present": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Not checked reason shown on the ticket row"
   }
  },
  "src/ticket-mcp.js": {
@@ -8498,18 +7160,6 @@
    "why": "startRefusal / ticket run error: written as the run red and shown on the Run tab"
   }
  },
- "src/ticket-next.js": {
-  "No open ticket at {}.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "ticket look say shown on the run card"
-  },
-  "Nothing new: no ticket newer than #{} has come in.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "ticket look say shown on the run card"
-  }
- },
  "src/ticketrows.js": {
   "ticket watch: {}": {
    "cat": "label",
@@ -8551,67 +7201,12 @@
   }
  },
  "src/trigger-files.js": {
-  "its folder is gone": {
-   "cat": "person",
-   "batch": 4,
-   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
-  },
-  "it was deleted": {
-   "cat": "person",
-   "batch": 4,
-   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
-  },
-  "{} is not a file": {
-   "cat": "person",
-   "batch": 4,
-   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
-  },
-  "{} is not a folder": {
-   "cat": "person",
-   "batch": 4,
-   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
-  },
-  "The folder of {} does not exist.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
-  },
-  "not a regular file": {
-   "cat": "person",
-   "batch": 4,
-   "why": "file-trigger refusal/throw printed by CLI or shown under the schedule box on the card"
-  },
-  "it is no longer a regular file (a link is refused)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "file-trigger refusal/throw (fileTriggerWhy under the schedule box, or noted in triggers.jsonl by the scheduler)"
-  },
-  "the file to watch {} is a link, which is refused": {
-   "cat": "person",
-   "batch": 4,
-   "why": "file-trigger refusal/throw (fileTriggerWhy under the schedule box, or noted in triggers.jsonl by the scheduler)"
-  },
-  "the folder to watch {} does not exist": {
-   "cat": "person",
-   "batch": 4,
-   "why": "file-trigger refusal/throw (fileTriggerWhy under the schedule box, or noted in triggers.jsonl by the scheduler)"
-  },
   "the file trigger mode \"{}\" is not \"new\" or \"updated\"": {
    "cat": "dev",
    "why": "programmer guard in createFileTrigger; both callers pass a fixed literal mode, never shown"
-  },
-  "a link is refused": {
-   "cat": "person",
-   "batch": 4,
-   "why": "file-trigger refusal/throw (fileTriggerWhy under the schedule box, or noted in triggers.jsonl by the scheduler)"
   }
  },
  "src/trigger-line.js": {
-  "has an empty path": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger line red shown as draft refusal"
-  },
   "guardrail: trigger weekly {} {}": {
    "cat": "dev",
    "why": "9a dev-record: the trigger line the code writes into the signed job file and parses back"
@@ -8631,63 +7226,6 @@
   "guardrail: trigger {} {}": {
    "cat": "dev",
    "why": "9a dev-record: the trigger line the code writes into the signed job file and parses back"
-  }
- },
- "src/trigger-tickets.js": {
-  "label added: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "ticket change note shown on the tickets grid/Run tab"
-  },
-  "label removed: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "ticket change note shown on the tickets grid/Run tab"
-  },
-  "no ticket list in the answer": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
-  },
-  "no ticket list in the answer (it was empty)": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
-  },
-  "no ticket list in the answer: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
-  },
-  "the list at {} came back empty; an empty list is unreadable, not \"no new tickets\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
-  },
-  "more than {} pages of new tickets in one look": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
-  },
-  "it could not read the list": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
-  },
-  "ticket number": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
-  },
-  "ticket numbers": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ticket look failure: written as the run/look red and shown on the Run tab"
-  },
-  "Ticket #{} is already queued. Nothing more was queued.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "ticket queue door refusal shown on the tickets grid"
   }
  },
  "src/try-checks.js": {
@@ -8755,34 +7293,9 @@
    "cat": "dev",
    "why": "9a dev-record: a key=value line of the run report that scripts and tests read and that stays byte for byte (M21 item 5)"
   },
-  "stopped: spentUsd={} — {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "fwdloop: ask-expired — run cancelled, spentUsd={}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
   "skipped: spentUsd={}": {
    "cat": "dev",
    "why": "9a dev-record: a key=value line of the run report that scripts and tests read and that stays byte for byte (M21 item 5)"
-  },
-  "fwdloop: {}{}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "fwdloop: {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "fwdloop: {} — {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   }
  },
  "src/refusalwords.js": {
@@ -9077,11 +7590,6 @@
    "why": "Not checked reason / row words shown on the card"
   },
   "no entry": {
-   "cat": "person",
-   "owner": "src/refusalwords.js",
-   "why": "check pick question/reason shown in the card question box"
-  },
-  "I can't check this. Your own words, or Not checked?": {
    "cat": "person",
    "owner": "src/refusalwords.js",
    "why": "check pick question/reason shown in the card question box"

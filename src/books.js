@@ -25,7 +25,7 @@ import { dirname, join } from 'node:path';
 import { readFileInside, readdirInside } from './inside.js';
 import { appendRow, parseJsonl } from './jsonl-append.js';
 import { AUDIT_FILE, STATE_FILE, LOG_FILE, PIDS_FILE, HALT_FILE, ANSWER_FILE, TRIGGER_RECORD_FILE, HALT_CONSUMED_RE, haltConsumedName } from './runnames.js';
-import { NOT_RECORDED } from './refusalwords.js';
+import { NOT_RECORDED, TOKENS_NOT_RECORDED_WHY, notValidJsonText } from './refusalwords.js';
 
 function appendLine(filePath, row) {
   mkdirSync(dirname(filePath), { recursive: true });
@@ -258,7 +258,7 @@ export function appendAudit(runDir, row) {
  */
 export function auditRowTokens(row) {
   if (!row || !Object.prototype.hasOwnProperty.call(row, 'tokens')) {
-    return { tokens: null, why: 'not recorded (before M4a-2)' };
+    return { tokens: null, why: TOKENS_NOT_RECORDED_WHY };
   }
   return { tokens: row.tokens };
 }
@@ -545,7 +545,7 @@ export function readRunState(runDir, { strict = false } = {}) {
   if (strict) {
     // strict mode (M20 am3 item 11, Resume): missing, refused and torn stay three different words
     if (!result.ok) return result.missing ? { ok: false, missing: true } : { ok: false, red: result.red };
-    try { return { ok: true, state: JSON.parse(result.text) }; } catch (err) { return { ok: false, red: `is not valid JSON — ${err.message}` }; }
+    try { return { ok: true, state: JSON.parse(result.text) }; } catch (err) { return { ok: false, red: notValidJsonText(err.message) }; }
   }
   if (!result.ok) return null;
   try { return JSON.parse(result.text); } catch { return null; }
