@@ -31,10 +31,13 @@ import { shapeResultModel } from '../shaperesult.js';
 import { shapeItemOfPlain } from '../shapewords.js';
 import { SHAPE_TRUTH_WORDS } from '../shaperows.js';
 import { lineRulesOf } from '../whole-job.js';
+import {
+  RESULT_FILE_GONE, RESULT_FILE_CHANGED, RESULT_NO_SUCH_FILE, CITED_LINE_NEEDS_FIELDS, citedPassedNotBoolText, citedFactsNotListText, citedFactNeedsNameText, citedFactKindBadText,
+  citedRowsNotListText, citedRowNeedsFieldsText, citedCellsText,
+} from '../refusalwords.js';
 
 /** the two sentences for a saved file that is no longer what the run wrote (code-owned, one spelling) */
-export const RESULT_FILE_GONE = 'the saved file is gone';
-export const RESULT_FILE_CHANGED = 'the saved file changed after the run';
+export { RESULT_FILE_GONE, RESULT_FILE_CHANGED };
 /** the words beside a Result-tab page link: the page is read again from the web, so it can differ from what the run read */
 export const RESULT_PAGE_MAY_CHANGE = 'The page may have changed since this run.';
 /** the words after a fact whose limit the person agreed to */
@@ -108,22 +111,22 @@ export function readCitedChecks(runDir) {
   const red = (why) => ({ present: true, ok: false, red: `${LINE_CHECKS_FILE} (cited): ${why}` });
   const lines = [];
   for (const l of r.lines) {
-    if (!l || !isInt(l.n) || !isStr(l.source)) return red('a line needs an integer "n" and a "source"');
-    if (typeof l.passed !== 'boolean') return red(`line ${l.n}: "passed" is not true or false`);
-    if (!Array.isArray(l.facts)) return red(`line ${l.n}: "facts" is not a list`);
+    if (!l || !isInt(l.n) || !isStr(l.source)) return red(CITED_LINE_NEEDS_FIELDS);
+    if (typeof l.passed !== 'boolean') return red(citedPassedNotBoolText(l.n));
+    if (!Array.isArray(l.facts)) return red(citedFactsNotListText(l.n));
     const facts = [];
     for (const f of l.facts) {
-      if (!f || !isStr(f.name) || !isStr(f.sentence)) return red(`line ${l.n}: a fact needs a "name" and a "sentence"`);
-      if (!FACT_KINDS.has(f.kind)) return red(`line ${l.n}: fact "${f.name}" has a "kind" that is not phrase or value`);
+      if (!f || !isStr(f.name) || !isStr(f.sentence)) return red(citedFactNeedsNameText(l.n));
+      if (!FACT_KINDS.has(f.kind)) return red(citedFactKindBadText(l.n, f.name));
       facts.push({ name: f.name, kind: f.kind, sentence: f.sentence, ...(f.confirmed === true ? { confirmed: true } : {}) });
     }
     let rows = null;
     if (l.rows !== null && l.rows !== undefined) {
-      if (!Array.isArray(l.rows)) return red(`line ${l.n}: "rows" is not a list`);
+      if (!Array.isArray(l.rows)) return red(citedRowsNotListText(l.n));
       rows = [];
       for (const w of l.rows) {
-        if (!w || !isInt(w.n) || !isStr(w.quote)) return red(`line ${l.n}: a row needs an integer "n" and a "quote"`);
-        if (!Array.isArray(w.cells) || w.cells.length !== facts.length || !w.cells.every(isStr)) return red(`line ${l.n}, result ${w.n}: "cells" must be one text per fact (${facts.length})`);
+        if (!w || !isInt(w.n) || !isStr(w.quote)) return red(citedRowNeedsFieldsText(l.n));
+        if (!Array.isArray(w.cells) || w.cells.length !== facts.length || !w.cells.every(isStr)) return red(citedCellsText(l.n, w.n, facts.length));
         const proof = readProof(w.proof);
         rows.push({
           n: w.n, quote: w.quote, ...(proof ? { proof } : {}), cells: [...w.cells],
@@ -345,7 +348,7 @@ const DOWNLOAD_TYPES = { '.json': 'application/json', '.md': 'text/plain', '.txt
 export function downloadOf({ index, ctx }) {
   const list = deliveredOf(ctx);
   const i = typeof index === 'string' && /^\d{1,6}$/.test(index) ? Number(index) : -1;
-  if (i < 0 || i >= list.length) return { ok: false, code: 404, error: 'this run saved no such file' };
+  if (i < 0 || i >= list.length) return { ok: false, code: 404, error: RESULT_NO_SUCH_FILE };
   const got = readDelivered(list[i]);
   if (got.state !== 'ok') return { ok: false, code: 409, error: got.state === 'gone' ? RESULT_FILE_GONE : RESULT_FILE_CHANGED };
   const name = basename(list[i].path);

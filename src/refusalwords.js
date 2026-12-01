@@ -1444,3 +1444,23 @@ export const FILE_CHANGED_BEFORE_TURN_TEXT = 'it changed before its turn; the ne
 export const resumeSlowText = (pid, windowMs, text) => `the resume process (pid ${pid}) had not taken over the answer within ${windowMs} ms${text ? `: ${text}` : ''}`;
 /** @param {number|string|null} code @param {string|null|undefined} sig */
 export const resumeExitedText = (code, sig) => `the resume exited (code ${code}${sig ? `, signal ${sig}` : ''}) without taking over the answer and printed nothing`;
+
+// -- the Result tab's file and cited-record words (src/panel/result.js)
+export const RESULT_FILE_GONE = 'the saved file is gone';
+export const RESULT_FILE_CHANGED = 'the saved file changed after the run';
+export const RESULT_NO_SUCH_FILE = 'this run saved no such file';
+export const CITED_LINE_NEEDS_FIELDS = 'a line needs an integer "n" and a "source"';
+/** @param {number} n */
+export const citedPassedNotBoolText = (n) => `line ${n}: "passed" is not true or false`;
+/** @param {number} n */
+export const citedFactsNotListText = (n) => `line ${n}: "facts" is not a list`;
+/** @param {number} n */
+export const citedFactNeedsNameText = (n) => `line ${n}: a fact needs a "name" and a "sentence"`;
+/** @param {number} n @param {unknown} name */
+export const citedFactKindBadText = (n, name) => `line ${n}: fact "${name}" has a "kind" that is not phrase or value`;
+/** @param {number} n */
+export const citedRowsNotListText = (n) => `line ${n}: "rows" is not a list`;
+/** @param {number} n */
+export const citedRowNeedsFieldsText = (n) => `line ${n}: a row needs an integer "n" and a "quote"`;
+/** @param {number} n @param {number} row @param {number} facts */
+export const citedCellsText = (n, row, facts) => `line ${n}, result ${row}: "cells" must be one text per fact (${facts})`;
