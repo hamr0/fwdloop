@@ -1,0 +1,602 @@
+[
+ {
+  "file": "bin/fwdloop",
+  "line": 98,
+  "text": "NODE_ENV=test is set without FWDLOOP_CONFIG_HOME, so the keys file, prices and monthly limit would be skipped. Nothing spent. Unset NODE_ENV, or set FWDLOOP_CONFIG_HOME."
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 161,
+  "text": "fwdloop: {}\n"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 167,
+  "text": "draft refused at $0 — {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 168,
+  "text": "fwdloop: {}\n"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 185,
+  "text": "the jobs folder \"{}\""
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 186,
+  "text": "{}: {} does not exist"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 187,
+  "text": "{}: {} cannot be resolved: {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 218,
+  "text": "This run started on {}; a resume keeps it. Nothing spent."
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 219,
+  "text": "This run was signed with its model ({} · {}); --model cannot change it."
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 255,
+  "text": "This job has no model recorded. Name one with --model <id>, a model ticked in Settings > Providers with both prices."
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 281,
+  "text": "--source \"{}\" is not \"role=path\""
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 284,
+  "text": "--source \"{}\" has an empty path"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 343,
+  "text": "run: a flow name is required — fwdloop run <flow> [--root <dir>] --source <role>=<path> ..."
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 367,
+  "text": "run: {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 374,
+  "text": "run: {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 380,
+  "text": "run: flow \"{}\" declares source role \"{}\" — pass --source {}=<path>"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 385,
+  "text": "run: --source role \"{}\" is not declared by flow \"{}\" (known roles: {})"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 392,
+  "text": "run: flow \"{}\" has more than one ticket list ({}); a run reads one. Nothing started."
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 393,
+  "text": "run: --anyway belongs with --ticket <number>. Nothing started."
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 394,
+  "text": "run: --ticket {}, but flow \"{}\" has no ticket-list input. Nothing started."
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 398,
+  "text": "run: flow \"{}\" does not list {} among its signed tools, so the newest ticket cannot be found. Nothing started."
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 400,
+  "text": "run: {} Nothing started."
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 403,
+  "text": "run: --ticket \"{}\" is not a ticket number ({}). Nothing started."
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 406,
+  "text": "run: source \"{}\" is unreadable at {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 425,
+  "text": "run: run dir \"{}\" already exists — use a new --run-id"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 429,
+  "text": "run: {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 558,
+  "text": "inbox: no open asks\n"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 567,
+  "text": "flow={} run={} [legacy (not answerable)] — {}\n"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 589,
+  "text": "show: an askId is required — fwdloop show <askId> [--root <dir>]"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 593,
+  "text": "show: no open ask found for askId \"{}\" under {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 600,
+  "text": "show: no ask on file for askId \"{}\""
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 601,
+  "text": "show: the ask for askId \"{}\" — {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 609,
+  "text": "show: the ask for askId \"{}\" is not valid JSON — {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 620,
+  "text": "\n(no evidence recorded on this ask — {})\n"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 646,
+  "text": "answer: an askId is required — fwdloop answer <askId> accept|redo \"<reason>\"|rerun \"<reason>\""
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 647,
+  "text": "answer: a decision (accept|redo|rerun) is required for askId \"{}\""
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 651,
+  "text": "answer: no open ask found for askId \"{}\" under {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 677,
+  "text": "resume: a runId is required — fwdloop resume <runId> --flow <name> [--root <dir>]"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 678,
+  "text": "resume: --flow <name> is required"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 694,
+  "text": "resume: no run dir for runId \"{}\" under flow \"{}\""
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 697,
+  "text": "resume: {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 727,
+  "text": "resume: run \"{}\": {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 775,
+  "text": "continue: a runId is required — fwdloop continue <runId> --flow <name> [--root <dir>]"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 776,
+  "text": "continue: --flow <name> is required"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 792,
+  "text": "continue: no run dir for runId \"{}\" under flow \"{}\""
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 794,
+  "text": "continue: {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 808,
+  "text": "continue: {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 815,
+  "text": "continue: run \"{}\": {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 866,
+  "text": "fwdloop: {}\n"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 904,
+  "text": "draft: --action takes check or known, got \"{}\""
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 906,
+  "text": "draft: --flow-type takes plain, mcp or tickets, got \"{}\""
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 907,
+  "text": "draft: --mcp goes with --flow-type mcp or tickets"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 908,
+  "text": "draft: --flow-type {} needs --mcp <server>"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 912,
+  "text": "draft: a prose file is required — fwdloop draft <prose.txt> --out <draftDir> --root <flowsDir> --name <flow>"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 913,
+  "text": "draft: --{} is required"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 918,
+  "text": "draft: --left takes <line>.<rule> pairs like 1.2,3.1, got \"{}\""
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 927,
+  "text": "draft: --columns takes a JSON list of {line, word, column}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 934,
+  "text": "draft: --picks takes a JSON list of {line, rule, check|null, added?, own?}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1040,
+  "text": "draft dir: {}  cost: {}\n"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1043,
+  "text": "fwdloop: the draft failed — {}\n"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1048,
+  "text": "DRAFTED — NOT SIGNABLE YET: the plan raised a question. Answer it in the panel (fwdloop panel); the panel drafts again with your answers.\n"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1063,
+  "text": "sign: a draft dir is required — fwdloop sign <dir> --approve <hash>"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1066,
+  "text": "sign refused — {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1069,
+  "text": "sign refused — {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1071,
+  "text": "sign refused — the draft's target has no readable name"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1073,
+  "text": "sign refused — {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1079,
+  "text": "sign refused — {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1081,
+  "text": "signed: {} as {} of {} (by {})\nrun it: fwdloop run {} [--root <dir>] --run-id {} --source <role>=<path> ...\n"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1084,
+  "text": "signed: {} (by {})\n"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1090,
+  "text": "learn: expected \"seed\" — fwdloop learn seed --root <flows folder>"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1092,
+  "text": "learn seed"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1094,
+  "text": "learn seed: a test process has no config home (set FWDLOOP_CONFIG_HOME)"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1097,
+  "text": "runs read: {}\nnotes added: {}\nruns skipped: {} (already in: {}, still waiting: {}, no end: {}, unreadable: {}, noise: {})\n"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1098,
+  "text": "learn seed: stopped, the ledger is not usable — {}"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1110,
+  "text": "{}: --root needs a folder"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1130,
+  "text": "unknown verb \"{}\" — expected draft | sign | run | inbox | show | answer | resume | continue | panel | learn | start | stop | restart | status | install | update (or none, for the menu)"
+ },
+ {
+  "file": "bin/fwdloop",
+  "line": 1135,
+  "text": "fwdloop: {}\n"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 53,
+  "text": "Not updated. To update later: npm install -g fwdloop@latest"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 115,
+  "text": "no fwdloop folder yet"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 116,
+  "text": "no settings file yet"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 117,
+  "text": "config.json cannot be read"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 119,
+  "text": "no keys file yet"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 121,
+  "text": "the keys file is readable by other users"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 122,
+  "text": "the keys file cannot be read"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 124,
+  "text": "node {} or newer is needed"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 208,
+  "text": " (version {} — stop and start to use {})"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 217,
+  "text": "{} the run list could not be read"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 269,
+  "text": "fwdloop needs node {} or newer; this is node {}. Nothing was changed."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 275,
+  "text": "{} (only you can open it)"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 277,
+  "text": "{} (the keys file, only you can read it)"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 280,
+  "text": "{} set so only you can read it"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 284,
+  "text": "{} (your settings)"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 286,
+  "text": "{}. Install did not touch it."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 292,
+  "text": "{}. Install did not touch it."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 341,
+  "text": "Could not reach npm to check. Try again later."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 344,
+  "text": "You have the newest fwdloop ({})."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 345,
+  "text": "fwdloop {} is out. You have {}."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 351,
+  "text": "The update did not finish. Run it yourself: npm install -g fwdloop@latest"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 353,
+  "text": "Updated to {}. Then pick 3 restart."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 353,
+  "text": "Updated to {}. Then run fwdloop restart."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 425,
+  "text": "{} — opening the page."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 425,
+  "text": "{} — open it in your browser."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 430,
+  "text": "Panel already running at {}"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 432,
+  "text": "It is version {}; this fwdloop is {}. Run fwdloop stop, then fwdloop start, to use {}."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 446,
+  "text": "Port {} is taken and not answering. To see what holds it: lsof -i :{}. If it is a stuck fwdloop, end it: kill <pid>"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 451,
+  "text": "Every port from {} to {} is taken by something else, so the panel was not started."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 454,
+  "text": "{} is taken, using {}."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 466,
+  "text": "Could not start the panel: {}"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 470,
+  "text": "The panel did not answer within {} seconds. See {}."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 499,
+  "text": "Unknown option {} — fwdloop {} takes only --yes. It stops every panel it finds."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 509,
+  "text": "{} open in the panel and will be lost."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 509,
+  "text": "1 draft is"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 509,
+  "text": "{} drafts are"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 516,
+  "text": "The panel at {} reported no usable pid, so it was not stopped."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 518,
+  "text": "Could not stop the panel at {} (pid {}): {}"
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 536,
+  "text": "The panel at {} (pid {}) stopped."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 538,
+  "text": "The panel at {} (pid {}) did not stop."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 543,
+  "text": "The panel at {} still answers after {} seconds (pid {})."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 547,
+  "text": "{} panels stopped."
+ },
+ {
+  "file": "src/launcher.js",
+  "line": 591,
+  "text": "unknown choice {} — one of: 1, 2, 3, 4, 5, 6, q"
+ }
+]
