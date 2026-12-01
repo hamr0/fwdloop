@@ -6530,9 +6530,8 @@
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "automate a job — it has humans in it": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Toggle light/dark theme": {
    "cat": "label",
@@ -6543,14 +6542,12 @@
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "lines in": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   ", then Reload keys &mdash; each row below says whether its key is set. Only names are listed; keys never reach this page.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Open keys folder": {
    "cat": "label",
@@ -6573,9 +6570,8 @@
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "⟳ refresh models (free) · old max_tokens: tick if the server wants the old field name": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Path and MCP": {
    "cat": "label",
@@ -6586,52 +6582,44 @@
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "Read only. fwdloop never edits these files and never shows keys. A project folder's .mcp.json is never read.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "check tools starts the server once, only when pressed.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "&mdash; = no hint; shown, not blocked. Hints are info only.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "$ month / to date": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Tokens month / to date": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Monthly money limit ($)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "blank = no limit": {
    "cat": "label",
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "Limits are yours. The agent can never change them. A run whose cap is more than what is left this month does not start.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Per-provider breakdown": {
    "cat": "label",
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "minutes month / to date": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Job navigation": {
    "cat": "label",
@@ -6642,9 +6630,8 @@
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "Job card": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "What to do": {
    "cat": "label",
@@ -6671,85 +6658,72 @@
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "lowercase letters, digits, - or _": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "The job": {
    "cat": "label",
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "Read my resume&#10;~keep it under 600 words&#10;Ask: check it with me&#10;Write it out": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "One step per line. A": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "line under a step is its rule; add at least one.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "stops for you (": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "waits 2h). The last line writes the result to the Destination.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "One line per file: a name, a colon, its full path starting with /, or a web address (http:// or https://). The page never reads the file.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Flow type": {
    "cat": "label",
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "Tickets MCP": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "manage in Settings &gt; MCP": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Day of the week": {
    "cat": "label",
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "Which of the job's inputs": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "File or folder": {
    "cat": "label",
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "off until the first green run, then turns on": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "the first run reads the newest ticket at the time it starts; older tickets never run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Where the accepted result is placed, at the last step.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "per run": {
    "cat": "label",
@@ -6764,47 +6738,40 @@
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "step. Number + m or h.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Signed flow": {
    "cat": "label",
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "type part of a flow or run name (run-2)…": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Model to run this job with": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Change anything here. A changed job line, guardrail, ask or step drafts a new workflow; a changed destination, cap, wait or model signs a new run; new files just run.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Name of the new workflow": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "A changed job is a new workflow. This is the next free name; type another if you like.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "When this job runs": {
    "cat": "label",
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "A different destination, cap or ask wait is signed for this run only: two clicks. The flow's own values never change.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Run id": {
    "cat": "label",
@@ -6815,66 +6782,56 @@
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "Choose a column": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Or type a new rule:": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Your answer": {
    "cat": "label",
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "Your answer, on one line": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Start over": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a button-word: a button word the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Only your click signs.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "filters below act on answered and expired only": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "search also finds Scheduled; ◷ shows only Scheduled": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Active workflow": {
    "cat": "label",
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "(none selected)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Workflow views": {
    "cat": "label",
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "select a run from the list": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "select a run first": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Audit filter": {
    "cat": "label",
@@ -6885,9 +6842,8 @@
    "why": "static heading, field label, button or aria-label in the page markup"
   },
   "Job card — signed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "= the approved plan": {
    "cat": "label",
@@ -6928,29 +6884,24 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "ask waits ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "tokens not recorded": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " not green": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " a run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " a run, time not recorded": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " a run, cost not recorded": {
    "cat": "person",
@@ -6963,58 +6914,48 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "calls unknown": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "model call": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "time unknown": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "human check": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "human checks unknown": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "no draft record": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "tokens in ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "tokens out ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "map-chip s-": {
    "cat": "dev",
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   " in Audit\">": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "step map": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Running now": {
    "cat": "label",
@@ -7025,134 +6966,108 @@
    "why": "button, heading or field label rendered by the page"
   },
   " scheduled job": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"rl-hint\">no scheduled job matches</div>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "no runs yet": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " older runs (": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " more matches. Add a date or run number to narrow it.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   " more matches on ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   ". Add a run number to narrow it.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   " more matches, ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   ". Add a date or run number to narrow it.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   " more older runs. Search to find one.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   " more runs on ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   ". Search to find one.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   " more older runs, ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "· run in the last ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word built in index.html (quiet jobs line) and shown in the runs list"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " quiet jobs (": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   ") · no run in ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"hint\">no runs listed yet — no flow under this root has been run</div>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "search job, run, status, question or reason…": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "job, run-23, or date 10/13": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "stopped, can be resumed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "waiting on a human": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "died or unknown": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "all time": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "scheduled jobs only": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Not checked: none": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Not checked:": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Not checked": {
    "cat": "label",
@@ -7163,23 +7078,20 @@
    "why": "button, heading or field label rendered by the page"
   },
   "no saved result to show": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<details data-testid=\"result-proof\"><summary>proof — the page's own words</summary><div class=\"ro-value\" data-testid=\"result-quote\" style=\"overflow-wrap:anywhere\">": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "The checks": {
    "cat": "label",
    "why": "button, heading or field label rendered by the page"
   },
   "<br><span class=\"hint\">✓ = code checked it against the saved page</span>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "What the step checked": {
    "cat": "label",
@@ -7202,44 +7114,36 @@
    "why": "attribute fragment of an anchor tag in a script template; no words"
   },
   "this job has no output checks": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "\" aria-label=\"show the steps of ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "\">Run it anyway</button>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a button-word: a button word the page draws; stays in the page (am12 item 2, 9f)"
   },
   "reason (needed to run it anyway)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   ">Run it anyway</button></div>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a button-word: a button word the page draws; stays in the page (am12 item 2, 9f)"
   },
   "</b> needs you · <b>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"grid-wrap\"><table class=\"grid tg\" data-testid=\"grid-table\"><thead><tr><th class=\"r\">run</th><th class=\"t\">every step<span class=\"hint\">exists, done</span></th><th class=\"t\">output judged</th><th class=\"t\">cost</th><th class=\"t\">time</th></tr></thead><tbody>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"hint\">newest first inside each bucket</div></div>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Please write a reason to run it anyway.": {
    "cat": "person",
@@ -7257,48 +7161,40 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "<div class=\"rs-warn\" data-testid=\"result-gap\">The check said: ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"job-card\"><h4>Not checked</h4>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"job-card\"><h4>How the page was read</h4>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "How the page was read · ": {
    "cat": "label",
    "why": "button, heading or field label rendered by the page"
   },
   "<div class=\"job-card\" id=\"result-door-card\" data-testid=\"result-door\"><h4>Your call</h4><div class=\"field\"><div class=\"ro-value\"><b class=\"st-word\">": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<button class=\"btn\" type=\"button\" data-testid=\"result-rerun-open\">Rerun with my words</button></div>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a button-word: a button word the page draws; stays in the page (am12 item 2, 9f)"
   },
   "your words for the rerun": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "e.g. only morning flights, and show the airline": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Write what you want done differently, then press Rerun.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "no priced spend yet": {
    "cat": "person",
@@ -7306,29 +7202,24 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "no steps recorded": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "no model call recorded yet": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "time not recorded": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "not recorded": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "not attempted yet": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Reuse workflow": {
    "cat": "label",
@@ -7390,48 +7281,40 @@
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   "no rows": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "btn small": {
    "cat": "dev",
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   "load more": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a button-word: a button word the page draws; stays in the page (am12 item 2, 9f)"
   },
   "no verdict": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<tr class=\"hint-row\"><td class=\"q\">told from earlier runs</td>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " · told from earlier runs\">": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<tr class=\"hint-row memo-row\"><td class=\"q\">told in this run</td>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " · told in this run\">": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   ": no verdict\">": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "not run (first-red-wins stopped the close)": {
    "cat": "person",
@@ -7439,151 +7322,124 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "every step": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   ": failed - click to read its errors\">": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "\">every step: exists, done</button></td>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "show first ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " more lines": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " · told from earlier runs · ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " · told in this run · ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"audit-fold-label\">rounds per try</div><div class=\"fold-list\">": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"hint\">no rounds recorded</div>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " &middot; output judged: ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<details class=\"rounds-fold\" style=\"margin-left:0\" data-testid=\"judged-all\"><summary>all tries</summary><div class=\"rf-body\">": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "never fixed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "badge green sign-badge audit-passed-word": {
    "cat": "dev",
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   "What the planner was told from earlier runs · ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Read-only. Given to the planner at the draft (": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " characters). No worker sees it.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "rounds-table learn-hint": {
    "cat": "dev",
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   "It said:": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Fix touched:": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "What changed:": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Done when every check below passes": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Add back": {
    "cat": "label",
    "why": "button, heading or field label rendered by the page"
   },
   " (you dropped it)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "NOT CHECKED": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check group heading words built in index.html and shown on the card and Audit"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"ck-g jp-sug\" data-testid=\"plan-suggested\"><div class=\"ck-h\">SUGGESTED · add if you want it</div>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"jl\" data-testid=\"plan-job-level\"><span class=\"num\"></span><span class=\"lbl\">Every line</span>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "How the page was read": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "not checked": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "no result recorded": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " not checked": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "audit-group audit-fold closed": {
    "cat": "dev",
@@ -7598,160 +7454,132 @@
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   "<div data-testid=\"audit-checks-readnotes\" style=\"margin:6px 0\"><div><b>How the page was read</b></div>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"jl\" data-testid=\"audit-job-level\"><span class=\"lbl\">Every line</span>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "badge sign-badge ": {
    "cat": "dev",
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   " rows in this run's audit trail": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "no audit rows for this run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " · machine check": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "after you accept": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "you check": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " · from line ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "may do: ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "nothing (pure stop)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"jl\" data-testid=\"plan-job-level\"><span class=\"lbl\">Every line</span>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "plan-fold plan-notchecked": {
    "cat": "dev",
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   "the AI listed nothing": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "plan-fold plan-readnotes": {
    "cat": "dev",
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   "job could not be resolved": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "This is the job as this run started it.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "no signed prose lines": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "ro-value sub": {
    "cat": "dev",
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   "~ writes out to ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "flow type · ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "ticket filter · ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "watched field · ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "no signed asks": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "model used: ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " (from this run's rows)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " per run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " · redo up to ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "no signed sources": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "no signed sends": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "fwdloop was updated to v": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   ". Reload this page.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "the run is parked at a new ask — the doors above are for it": {
    "cat": "person",
@@ -7783,48 +7611,40 @@
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   "waiting on you": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "working on your answer": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "answered and expired": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"hint\">nothing waiting on you — no stops recorded under this root</div>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "inbox-h rl-cap rl-cap-": {
    "cat": "dev",
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   "working on your redo… draft ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " is coming": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "shipping draft ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "ending this run, starting a fresh one…": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "no answer doors: this ask expired — reopen it to answer": {
    "cat": "person",
@@ -7866,39 +7686,32 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "continuing the run…": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "asked the run to continue — waiting to see that it picked up your answer": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Only do this if nothing else is working on this run. Remove it?": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "removing the old lock…": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "old lock removed; asked the run to continue — waiting to see that it picked up your answer": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "reopened until ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "; your late answer is kept aside": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Remove from Needs you": {
    "cat": "label",
@@ -7909,14 +7722,12 @@
    "why": "button, heading or field label rendered by the page"
   },
   "reason (needed for redo and rerun)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "accept ships this draft; redo: redo the last step with your reason; rerun: end this run and start a fresh one from the top": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "dot amber pulse": {
    "cat": "dev",
@@ -7940,33 +7751,28 @@
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   "no draft on file": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "no artifact text on file": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "your answers so far": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "step not determinable": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "dot stuck pulse": {
    "cat": "dev",
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   "question not recorded": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "the filter was unsure about this ticket": {
    "cat": "person",
@@ -7974,54 +7780,44 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "this run has never parked on a human — no asks recorded": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " — spends up to $": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Start drafting": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a button-word: a button word the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Cancel schedule": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a button-word: a button word the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Sign schedule": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a button-word: a button word the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Run now": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a button-word: a button word the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Fix and draft again": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a button-word: a button word the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Draft again": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a button-word: a button word the page draws; stays in the page (am12 item 2, 9f)"
   },
   " revise left": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " revises left": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "One of the checks on the plan failed.": {
    "cat": "person",
@@ -8029,73 +7825,60 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   ", run cap $": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "drafting with ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "drafted with ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "drafted again with your answers": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "waiting for your second click": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "waiting for your signature": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "waiting for your answer (": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "plan checks": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "starting the run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "A question the plan raised (": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "), about job line ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "About job line ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Your answers": {
    "cat": "label",
    "why": "button, heading or field label rendered by the page"
   },
   "built by the machine from the plan's checks": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Not started. Fix the marked boxes. Nothing spent.": {
    "cat": "person",
@@ -8108,89 +7891,72 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "A web page: its address is signed with the job and can't be changed here.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "The Inputs line says what to read; it may be empty for a generic MCP job.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "optional for MCP": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "The cap is checked against the model once the job has a step.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "” after a failed run. Draft a new plan, read it, then sign: it becomes the next run of “": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "”, which is not changed.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "” with a changed job. Draft it, read the new plan, then sign: it becomes a new workflow and “": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "” is not touched.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   ". Pick another to run it with that model (signed with the run).": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "No model is recorded for this job. Pick the one to run it with; it is then remembered for this job.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Where the accepted result is placed, at the last step. A different folder is signed for this run only.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "This flow has no send step, so there is no destination to set.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "By hand": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "cancel schedule": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "No signed flow has a passed run yet.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "No flow or run matches \"": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "No signed flow has a passed run yet. Run a job first, or use Reuse workflow on one of its runs.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Could not read your models. Trying again…": {
    "cat": "person",
@@ -8208,14 +7974,12 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "\n\nPlan hash: ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " writes everything before it": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "No revises left: Start over keeps the fields and gives 2 new ones.": {
    "cat": "person",
@@ -8253,29 +8017,24 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "No model is recorded for this job.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "no send step": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "no ask": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Already spent $": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   ". Same run, same steps, nothing is redrawn; a new cap is signed for this run. Other changes are a new run or a new job.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "This run cannot be reused.": {
    "cat": "person",
@@ -8293,84 +8052,68 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "<div class=\"pv-cell\"><span class=\"pv-lbl\">API shape</span><select data-prov=\"shape\" data-testid=\"prov-shape\" aria-label=\"": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " API shape": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"pv-cell pv-c-url\"><span class=\"pv-lbl\">Base URL</span><input type=\"text\" data-prov=\"baseUrl\" data-testid=\"prov-baseurl\" aria-label=\"": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " Base URL": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "type the Base URL": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"type the Base URL\"></div>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"pv-cell\"><span class=\"pv-lbl\">Old max_tokens</span><label class=\"pv-legacy\"><input type=\"checkbox\" data-prov=\"legacyMaxTokens\" data-testid=\"prov-legacy\" aria-label=\"": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " legacy max_tokens": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Refresh models for ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"pv-mhead\" aria-hidden=\"true\"><span class=\"pv-um\"><span class=\"pv-uh\">USE</span><span>MODEL</span></span><span class=\"pv-pair\"><span>IN $/1M</span><span>OUT $/1M</span></span><span class=\"pv-tok\">TOKENS</span></div>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"pv-more\"><button class=\"pv-add\" type=\"button\" data-act=\"typed-open\" data-testid=\"model-typed-open\">+ type a model name</button>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a button-word: a button word the page draws; stays in the page (am12 item 2, 9f)"
   },
   " model name": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "type a model name": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "\" placeholder=\"type a model name\"> ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " price in per 1M tokens": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " price out per 1M tokens": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "failed — type a name": {
    "cat": "person",
@@ -8378,43 +8121,36 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "none ticked": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "hint pv-more": {
    "cat": "dev",
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   " Type the model name below.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "No models yet. Press ⟳ to refresh models, or type a name.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "set in file": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "found in shell": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "not set": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "refused — see above": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Type a Base URL for ": {
    "cat": "person",
@@ -8435,99 +8171,80 @@
    "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   "saved — applies from the next model call": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Runs from before Settings existed are not counted here.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   " older spend row has no date; it counts in to date only.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   " older spend rows have no date; they count in to date only.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<tr><td colspan=\"4\" class=\"hint\">no spend yet</td></tr>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "saved — no monthly limit": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "saved — the limit is now $": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "never used": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " · last used ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<span class=\"hint\">remote server, not supported yet</span>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<span class=\"hint\">same name as above, not used</span>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "never checked": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "\" data-testid=\"mcp-check\">check tools</button>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a button-word: a button word the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"pv-mhead mc-t\" aria-hidden=\"true\"><span>TOOL</span><span>HINT</span><span class=\"n\">USED</span></div>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"pv-more\"><span class=\"hint\">Press check tools to list its tools.</span></div>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"pv-head mc-k\" aria-hidden=\"true\"><span>PATH / MCP</span><span>TOOLS</span><span>CHECKED</span><span></span></div>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "can't be read": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "not found": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "type a path to an MCP config file": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "Type a path first.": {
    "cat": "person",
@@ -8535,14 +8252,12 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "check: ASK · waits ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js or index.html and rendered by the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "asked: unknown": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js or index.html and rendered by the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   " minutes of watching — reload the page to check the run's records": {
    "cat": "person",
@@ -8555,14 +8270,12 @@
    "why": "page word/sentence built or written in index.html and shown on the page"
   },
   "the AI": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "The AI listed nothing.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "page word/sentence built or written in index.html and shown on the page"
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   }
  },
  "src/panel/jobgrid.js": {
