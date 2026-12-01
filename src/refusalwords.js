@@ -994,3 +994,61 @@ export const RECORD_NOT_JSON = 'not valid JSON';
 /** @param {string} file @param {string} section */
 export const sectionNoLinesText = (file, section) => `${file}: "${section}" has no list of "lines"`;
 export const MIN_RULE_REFUSAL = 'Add at least one rule (~) for this job — for example what the result must include, or what must stay true.';
+
+// -- why a word, fact or rule of the page look was left out, and the look calls' stops (src/pagedropwords.js, pagemap.js, pagelook.js, shapelook.js, sheetlook.js)
+// borrowed-from: bareloop src/pagedropwords.js@b56f177, @v0.56.0 (3383cce), @c550dc8
+/** @param {string} word */
+export const dropNotOnPageText = (word) => `"${word}" is not written on the page.`;
+/** @param {string} word */
+export const dropNoValueText = (word) => `The page never shows a number right after or right before "${word}".`;
+/** @param {string} word */
+export const dropReadsNoAmountText = (word) => `The page never shows an amount next to "${word}", so it was not used to write the price.`;
+/** @param {string} word */
+export const dropN2Text = (word) => `"${word}" is written more than once inside one line of the page, so one result cannot show it once.`;
+/** @param {string} word @param {string} other */
+export const dropR1Text = (word, other) => `"${word}" does not show the same values as "${other}", so it was not used as a second way to read it.`;
+/** @param {string} word @param {string} kind */
+export const dropSignTwiceText = (word, kind) => `"${word}" was listed twice, as a unit and as a currency; it is used once, as the ${kind}.`;
+/** @param {string} word */
+export const dropSignTwiceFirstText = (word) => `"${word}" was listed twice, as a unit and as a currency; it is used once, as the first way to write the price.`;
+/** @param {string} word @param {string} other */
+export const dropR1lText = (word, other) => `"${word}" does not show the same amounts as "${other}", so it was not used as a second way to write the price.`;
+export const DROP_S1_NAME = 'One result is one record; ask for N results instead.';
+/** @param {string} fact @param {string} other */
+export const dropS1Text = (fact, other) => `"${fact}" would read the same value as "${other}". The page gives no second label for it.`;
+/** @param {string} fact */
+export const dropNoLabelText = (fact) => `No word on this page reads "${fact}" safely.`;
+/** @param {string} word */
+export const dropLimitCurrencyText = (word) => `Only the first 3 currencies are used; "${word}" was left out.`;
+/** @param {string} word */
+export const dropLimitUnitText = (word) => `Only the first 10 units are used; "${word}" was left out.`;
+/** @param {string} word */
+export const dropUnitTooLongText = (word) => `"${word}" is longer than 100 characters, so it was not used.`;
+export const DROP_READS_NO_RESULT = "the price rule could not read a price in the page's results, so it is not checked.";
+/** @param {string} other */
+export const dropReadsNoTimeText = (other) => `the page never shows a time right after "${other}", so it is not checked.`;
+/** @param {string} lang the language's name */
+export const dropLangNotOnPageText = (lang) => `the page shows no month name in ${lang}, so the date is not checked.`;
+export const DROP_DECIMAL_NOT_ON_PAGE = 'the page shows no amount written with a comma before the decimals, so it is not checked.';
+/** @param {string} other */
+export const dropPhraseNoResultText = (other) => `"${other}" is on the page but in none of its results, so it is not checked.`;
+/** @param {string} fact */
+export const dropNoColumnText = (fact) => `there is no column '${fact}'`;
+/** @param {string} fact */
+export const dropNoFitText = (fact) => `no column fits '${fact}'`;
+/** @param {string} fact */
+export const dropColumnTieText = (fact) => `two columns fit '${fact}' equally`;
+/** @param {string} fact */
+export const dropWordNotYoursText = (fact) => `the sheet look named '${fact}', which is not a word in your job, so it was not used.`;
+export const DROP_COLUMN_DECLINED = "you didn't take the offered column";
+/** @param {string} fact */
+export const dropNoHeadingText = (fact) => `there is no heading '${fact}'`;
+/** @param {string} fact */
+export const dropBadShapeText = (fact) => `The AI named a kind of value for "${fact}" that a check cannot read.`;
+/** @param {string} word */
+export const dropLeftOutText = (word) => `"${word}" was left out.`;
+/** a look's call failed; `what` is `the page`, `the sheet` or `the shape of the answer` @param {string} what @param {string} error */
+export const lookCallFailedText = (what, error) => `the call about ${what} failed: ${error}`;
+/** the plain-word stop when a look's answer was not readable twice (no Resume: a draft is not a run); `what` as above @param {string} what */
+export const lookUnreadableText = (what) => `The AI's answer about ${what} was not readable twice. ${TAIL.signed}`;
+export const SHAPE_LOOK_NO_MONEY = "the AI's look at the shape of the answer was not made: the money for this draft was used up";

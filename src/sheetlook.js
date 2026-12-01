@@ -9,7 +9,7 @@
 import { isRec } from './isrec.js';
 import { readAnswerObject } from './jsonbrace.js';
 import { parseCsv } from './csv.js';
-import { MAP_UNREADABLE } from './pagemap.js';
+import { lookCallFailedText, lookUnreadableText } from './refusalwords.js';
 import { tieOf } from './pagerules.js';
 import { lineRules, countPhrase, wordsSaidOn, wordForms } from './pagebits.js';
 import { findColumn, columnQuestion, columnTieQuestion } from './sheetfind.js';
@@ -172,9 +172,9 @@ export async function lookAtSheet({ label, text, jobLines, callModel, headings }
   for (;;) {
     attempts += 1;
     const r = await callModel(content, attempts);
-    if (r.error !== undefined) return { ok: false, reason: `the call about the sheet failed: ${r.error}`, attempts };
+    if (r.error !== undefined) return { ok: false, reason: lookCallFailedText('the sheet', r.error), attempts };
     const parsed = r.cutOff === true ? { ok: false } : parseSheetAnswer(r.text);
     if (parsed.ok) return { ok: true, attempts, ...(headings === undefined ? applySheetWords(text, /** @type {any} */ (parsed).words, jobLines, label) : applyDocWords(headings, /** @type {any} */ (parsed).words, jobLines, label)) };
-    if (attempts >= 2) return { ok: false, reason: MAP_UNREADABLE.replace('about the page', 'about the sheet'), attempts };
+    if (attempts >= 2) return { ok: false, reason: lookUnreadableText('the sheet'), attempts };
   }
 }

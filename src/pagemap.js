@@ -8,6 +8,7 @@ import { isRec } from './isrec.js';
 import { readAnswerObject } from './jsonbrace.js';
 import { lineRules } from './pagebits.js';
 import { validReading } from './pagerules.js';
+import { lookUnreadableText } from './refusalwords.js';
 export const MAP_SHAPES = Object.freeze(['place', 'money', 'time', 'phrase']);
 
 export const MAP_SYSTEM = 'You map a person\'s job to the exact words of ONE saved web page. You never grade and never invent words: every string you return must be copied from the page text, character for character.';
@@ -63,4 +64,4 @@ export function parseMapAnswer(text) {
 }
 
 /** the plain-word stop when the answer was not readable twice (no Resume: a draft is not a run) */
-export const MAP_UNREADABLE = 'The AI\'s answer about the page was not readable twice. Nothing was signed.';
+export const MAP_UNREADABLE = lookUnreadableText('the page');

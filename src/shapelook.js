@@ -4,7 +4,7 @@
 import { redactSecrets } from './redact.js';
 import { isTransportFailure } from './model-step.js';
 import { isRateLimited, rateLimitWaitMs } from './ratelimit.js';
-import { MAP_UNREADABLE } from './pagemap.js';
+import { SHAPE_LOOK_NO_MONEY, lookCallFailedText, lookUnreadableText } from './refusalwords.js';
 import { lineRules } from './pagebits.js';
 import { SHAPE_KINDS, SHAPE_OPTION_VALUES, NAME_MAX_CHARS } from './shapemenu.js';
 
@@ -75,7 +75,7 @@ export async function lookAtShape({ texts, jobLines, lineNums, left = [], ceilin
   for (;;) {
     attempts += 1;
     const r = await callModel(content, attempts);
-    if (r.budget === true) return { ok: false, reason: "the AI's look at the shape of the answer was not made: the money for this draft was used up", attempts };
+    if (r.budget === true) return { ok: false, reason: SHAPE_LOOK_NO_MONEY, attempts };
     if (r.threw !== undefined) {
       if (isRateLimited(r.threw) && !rateRetried) {
         const wait = rateLimitWaitMs(r.threw);
@@ -83,9 +83,9 @@ export async function lookAtShape({ texts, jobLines, lineNums, left = [], ceilin
       }
       if (isTransportFailure(r.threw) && !transportRetried) { transportRetried = true; continue; }
     }
-    if (r.error !== undefined && r.cutOff !== true) return { ok: false, reason: `the call about the shape of the answer failed: ${redactSecrets(String(r.error))}`, attempts };
+    if (r.error !== undefined && r.cutOff !== true) return { ok: false, reason: lookCallFailedText('the shape of the answer', redactSecrets(String(r.error))), attempts };
     const parsed = r.cutOff === true ? { ok: false } : parseShapeAnswer(r.text);
     if (parsed.ok) return { ok: true, shapes: /** @type {any} */ (parsed).shapes, attempts };
-    if (attempts >= 2) return { ok: false, reason: MAP_UNREADABLE.replace('about the page', 'about the shape of the answer'), attempts };
+    if (attempts >= 2) return { ok: false, reason: lookUnreadableText('the shape of the answer'), attempts };
   }
 }
