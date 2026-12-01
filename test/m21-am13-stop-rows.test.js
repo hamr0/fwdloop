@@ -152,7 +152,12 @@ test('am13d (walk shape): an Ask step stopped at its ask and resumed (the re-ask
 test('am13d: a Stop before any try of its step is a fold of its own with no tries, before the fold of the later tries', async () => {
   const w = await savedRun(null);
   const base = readAudit(w.runDir).find((r) => r.step === 'resume-summary-approved' && r.verdict === 'paused');
-  appendAudit(w.runDir, { ...base, verdict: 'stopped', attempt: null, gap: 'stopped by you before step 4', at: new Date(Date.parse(base.at) - 5000).toISOString() });
+  // the Stop is written before the step's first try, so it sits before it in the book
+  const file = path.join(w.runDir, 'audit.jsonl');
+  const lines = readFileSync(file, 'utf8').split('\n').filter(Boolean);
+  const at = lines.findIndex((l) => { const r = JSON.parse(l); return r.step === 'resume-summary-approved' && r.verdict === 'paused'; });
+  lines.splice(at, 0, JSON.stringify({ ...base, verdict: 'stopped', attempt: null, gap: 'stopped by you before step 4', at: new Date(Date.parse(base.at) - 5000).toISOString() }));
+  writeFileSync(file, `${lines.join('\n')}\n`);
   const { audit } = await door(w);
   const folds = audit.groups.filter((x) => x.step === 'resume-summary-approved');
   assert.equal(folds.length, 2);

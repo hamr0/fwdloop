@@ -808,7 +808,7 @@ export function groupStateText(rows) {
   return auditSignWord(last.verdict, last.class, last.gap, isAskRow(last)).word;
 }
 
-/** A step's own cost words from its rows (the group header's, and a Stop row's up to the Stop): a bare `$X`, `at least $X` when a row is a floor, `costWhy` when no row ever priced. @param {any[]} rows */
+/** A step's own cost words from its rows (the group header's, or one leg's of a step with a Stop): a bare `$X`, `at least $X` when a row is a floor, `costWhy` when no row ever priced. @param {any[]} rows */
 function groupCostOf(rows) {
   const priced = rows.filter((r) => typeof r.usd === 'number' && Number.isFinite(r.usd));
   if (priced.length === 0) return { cost: null, costWhy: COST_UNKNOWN };
@@ -852,49 +852,51 @@ export function deriveAuditGroups(enrichedRows) {
     if (!byStep.has(key)) { byStep.set(key, []); order.push(key); }
     byStep.get(key).push(r);
   }
-  return order.map((key) => {
-    const rows = byStep.get(key);
-    const step = auditStepName(key);
-    const closeClass = rows[0].class ?? null;
-    const timeMs = rows.reduce((acc, r) => acc + (typeof r.wallMs === 'number' ? r.wallMs : 0), 0);
+  return order.map((key) => auditGroupOf(key, byStep.get(key)));
+}
 
-    const { cost, costWhy } = groupCostOf(rows);
+/** M21 am13d: one group (header pieces and rows) of a step's `rows`, or of one leg's slice of them; the ONE builder of a group, `deriveAuditGroups` and the Stop split both call it. @param {string|null} key @param {any[]} rows */
+function auditGroupOf(key, rows) {
+  const step = auditStepName(key);
+  const closeClass = rows[0].class ?? null;
+  const timeMs = rows.reduce((acc, r) => acc + (typeof r.wallMs === 'number' ? r.wallMs : 0), 0);
 
-    let anyNotRecorded = false;
-    let anyTotal = false;
-    let tokensTotal = 0;
-    for (const r of rows) {
-      const td = r.tokensDisplay;
-      if (td && td.kind === 'not-recorded') anyNotRecorded = true;
-      else if (td && td.kind === 'total') { anyTotal = true; tokensTotal += td.total; }
-    }
-    const tokensTotalValue = (anyNotRecorded || !anyTotal) ? null : tokensTotal;
+  const { cost, costWhy } = groupCostOf(rows);
 
-    const tryMarks = deriveStepTryMarks(closeClass, rows.filter(isTryRow));
-    const { toolsTotal, toolsWhy, ungranted } = summarizeStepTools(rows);
-    const state = deriveStepGroupState(rows);
-    const stateText = groupStateText(rows);
-    return {
-      step,
-      state,
-      stateText,
-      ...stepSignWord(state, stateText),
-      closeClass,
-      timeMs,
-      durationText: durationText(timeMs),
-      cost,
-      costWhy,
-      tokensTotal: tokensTotalValue,
-      toolsTotal,
-      toolsWhy,
-      ungranted,
-      tryCount: key === null ? 0 : tryMarks.length,
-      tryMarks: key === null ? [] : tryMarks,
-      tryTones: key === null ? [] : tryMarks.map((m) => toneOf('mark', m)),
-      ...(key === null ? { run: true } : {}),
-      rows,
-    };
-  });
+  let anyNotRecorded = false;
+  let anyTotal = false;
+  let tokensTotal = 0;
+  for (const r of rows) {
+    const td = r.tokensDisplay;
+    if (td && td.kind === 'not-recorded') anyNotRecorded = true;
+    else if (td && td.kind === 'total') { anyTotal = true; tokensTotal += td.total; }
+  }
+  const tokensTotalValue = (anyNotRecorded || !anyTotal) ? null : tokensTotal;
+
+  const tryMarks = deriveStepTryMarks(closeClass, rows.filter(isTryRow));
+  const { toolsTotal, toolsWhy, ungranted } = summarizeStepTools(rows);
+  const state = deriveStepGroupState(rows);
+  const stateText = groupStateText(rows);
+  return {
+    step,
+    state,
+    stateText,
+    ...stepSignWord(state, stateText),
+    closeClass,
+    timeMs,
+    durationText: durationText(timeMs),
+    cost,
+    costWhy,
+    tokensTotal: tokensTotalValue,
+    toolsTotal,
+    toolsWhy,
+    ungranted,
+    tryCount: key === null ? 0 : tryMarks.length,
+    tryMarks: key === null ? [] : tryMarks,
+    tryTones: key === null ? [] : tryMarks.map((m) => toneOf('mark', m)),
+    ...(key === null ? { run: true } : {}),
+    rows,
+  };
 }
 
 /**
@@ -2056,43 +2058,58 @@ export function getDraftBlock(flowDir, runDir) {
 
 // borrowed-from: bareloop src/panel/server.js@v0.65.0 (:407-443, `legDividersFor`; the stopped part's sign and word, src/panel/status.js:52, :112-119)
 /**
- * M21 am13 item 1 (like bareloop v0.65.0's stopped part and leg divider): a Stop is a row of its own in the Grouped Audit. For each `stopped` row of a step the group gets a `stops`
- * entry: the step row's sign, word and colour (the one step table, `stepSignWord('user-stopped')`), its cost and tries up to the Stop, the reason words, and, when the run went on after
- * the Stop, the divider words with the time of the pids.jsonl row that began that leg (the first resume or continue row starting at or after the Stop's own `at`; none readable: "at an
- * unknown time"). A Stop not yet resumed has no divider. The page draws what this hands it; the group header and every stored row are unchanged.
- * @param {any[]} groups @param {any[]} rows `getRunAudit`'s enriched rows, book order @param {string} runDir
+ * M21 am13d (like bareloop v0.65.0, where each leg's part is its own fold): a step whose rows hold a Stop is one fold per leg in the Grouped Audit. A leg ends at a `stopped` row (that
+ * row is its last); the rows after it, when the run went on, are the next leg. Each leg is a group of its own (`auditGroupOf`: its own header state, cost, tries and marks, its own rows),
+ * numbered by `leg`. A leg whose last row is `stopped` carries `stopReason` (the owner's words, shown after its figures); each leg after the first carries `dividerBefore`, the divider
+ * words with the time of the pids.jsonl row that began that leg (the first resume or continue row starting at or after the Stop's own `at`; none readable: "at an unknown time").
+ * A step with no Stop is returned as it is. `windows` maps each leg to its time window, so its fold reads only that leg's diary rows. The page draws what this hands it.
+ * @param {any[]} groups `deriveAuditGroups`' groups @param {string} runDir
+ * @returns {{groups: any[], windows: Map<any, [number, number]>}}
  */
-function attachStops(groups, rows, runDir) {
+function splitAtStops(groups, runDir) {
   const legs = readPidRows(runDir).filter((r) => (r.leg === 'resume' || r.leg === 'continue') && typeof r.startedAt === 'string' && !Number.isNaN(Date.parse(r.startedAt)));
-  rows.forEach((r, i) => {
-    if (r.verdict !== 'stopped') return;
-    const g = groups.find((x) => !x.run && x.step === r.step);
-    if (!g) return;
-    const upTo = g.rows.slice(0, g.rows.indexOf(r) + 1);
-    const marks = deriveStepTryMarks(g.closeClass, upTo.filter(isTryRow));
-    const resumed = rows.slice(i + 1).some((x) => x.verdict !== 'stopped' && !isStopNote(x.verdict));
-    const atMs = Date.parse(r.at);
-    const leg = Number.isNaN(atMs) ? null : legs.find((l) => Date.parse(l.startedAt) >= atMs);
-    (g.stops ??= []).push({
-      ...stepSignWord('user-stopped'),
-      ...groupCostOf(upTo),
-      // where the Stop sits among the step's try lines the page draws, in time: how many of them began at or before the Stop's own `at` (a re-ask after a resume keeps its attempt number, so the number cannot place it)
-      position: Number.isNaN(atMs) || !g.fold ? 0 : g.fold.tries.filter((t) => typeof t.at === 'string' && Date.parse(t.at) <= atMs).length,
-      tryCount: marks.length,
-      tryMarks: marks,
-      tryTones: marks.map((m) => toneOf('mark', m)),
-      reason: STOPPED_BY_YOU_REASON,
-      divider: resumed ? stopDividerText(STOPPED_BY_YOU_REASON, leg ? shortStamp(leg.startedAt) : null) : null,
+  /** @type {Map<any, [number, number]>} */
+  const windows = new Map();
+  const out = [];
+  for (const g of groups) {
+    const rows = g.rows;
+    const cuts = g.run ? [] : rows.map((r, i) => i + 1).filter((end, i) => rows[i].verdict === 'stopped' && rows[end]?.verdict !== 'stopped'
+      && rows.slice(end).some((x) => x.verdict !== 'stopped' && !isStopNote(x.verdict)));
+    const bounds = [0, ...cuts, rows.length];
+    const legGroups = cuts.length === 0 ? [g] : bounds.slice(1).map((end, k) => auditGroupOf(g.step, rows.slice(bounds[k], end)));
+    legGroups.forEach((lg, k) => {
+      const last = lg.rows[lg.rows.length - 1];
+      if (last.verdict === 'stopped') lg.stopReason = STOPPED_BY_YOU_REASON;
+      if (cuts.length === 0) return;
+      lg.leg = k;
+      const prev = k > 0 ? Date.parse(legGroups[k - 1].rows.at(-1).at) : NaN;
+      if (k > 0) {
+        const leg = Number.isNaN(prev) ? null : legs.find((l) => Date.parse(l.startedAt) >= prev);
+        lg.dividerBefore = stopDividerText(STOPPED_BY_YOU_REASON, leg ? shortStamp(leg.startedAt) : null);
+      }
+      const end = Date.parse(last.at);
+      windows.set(lg, [k === 0 || Number.isNaN(prev) ? -Infinity : prev, k === legGroups.length - 1 || Number.isNaN(end) ? Infinity : end]);
     });
-  });
+    out.push(...legGroups);
+  }
+  return { groups: out, windows };
+}
+
+/** One leg's share of the run's diaries: the rows written after the leg's start, up to its end (a row with no readable time belongs to the first leg). @param {ReturnType<typeof loadDiaries>} d @param {[number, number]} w */
+function diariesWithin(d, [from, to]) {
+  const within = (/** @type {{at?: string}} */ x) => {
+    const t = Date.parse(x.at ?? '');
+    return Number.isNaN(t) ? from === -Infinity : t > from && t <= to;
+  };
+  return { ...d, calls: d.calls.filter(within), tools: d.tools.filter(within), checks: d.checks.filter(within) };
 }
 
 /**
  * M4d am29 items 4-6: put each step group's `fold` (src/audit-fold.js) on it, in place. An ask step's fold names the file it asks about
  * (the artifact its first `reads` entry made), read from the run's own saved job when it can be read; otherwise the Path shows `—`.
- * @param {any[]} groups @param {string} runDir @param {string} flowDir @param {{root: string, flow: string, catalogue?: any}} o
+ * @param {any[]} groups @param {string} runDir @param {string} flowDir @param {{root: string, flow: string, catalogue?: any}} o @param {Map<any, [number, number]>} windows a Stop's legs: each leg's fold reads only its own diary rows
  */
-function attachFolds(groups, runDir, flowDir, { root, flow, catalogue }) {
+function attachFolds(groups, runDir, flowDir, { root, flow, catalogue }, windows) {
   const d = loadDiaries(runDir);
   let steps = null;
   if (catalogue) {
@@ -2107,7 +2124,7 @@ function attachFolds(groups, runDir, flowDir, { root, flow, catalogue }) {
     const decl = steps?.find((x) => x.emits === g.step);
     g.goal = typeof decl?.goal === 'string' ? decl.goal : null;   // M21 am13 item 2: the job line's goal, the name the Run tab card shows; the id stays `step`
     const read = Array.isArray(decl?.reads) ? decl.reads[0] : null;
-    const fold = deriveFold(g, d, { about: typeof read === 'string' ? `artifacts/${read}.json` : null, rerun });
+    const fold = deriveFold(g, windows.has(g) ? diariesWithin(d, windows.get(g)) : d, { about: typeof read === 'string' ? `artifacts/${read}.json` : null, rerun });
     rerun = null;
     if (fold) g.fold = fold;
   }
@@ -2137,9 +2154,9 @@ export function getRunAudit({
   // likewise derived here, off this same row, never client-side.
   const rows = enrichAuditRows(rawRows);
   // M4d am29 items 4 and 7: each step's fold is read off the run's files on disk ($0 replay); a step with no record (an older run) has none and draws as before
-  const groups = deriveAuditGroups(rows);
-  attachFolds(groups, run.runDir, run.flowDir, { root, flow, catalogue });
-  attachStops(groups, rows, run.runDir);
+  // M21 am13d: a step with a Stop is one group (fold) per leg
+  const { groups, windows } = splitAtStops(deriveAuditGroups(rows), run.runDir);
+  attachFolds(groups, run.runDir, run.flowDir, { root, flow, catalogue }, windows);
   return {
     flow,
     runId,
