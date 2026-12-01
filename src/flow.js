@@ -895,6 +895,9 @@ function interpretSigned({
 /** M6: the folder inside a run that holds the copy of the job it ran. */
 const RUN_JOB_DIR = 'job';
 
+/** Is this run-folder entry name the run's job copy? M21 am13 item 4: the step's deny list asks this, so the name stays spelled here only. @param {string} name @returns {boolean} */
+export const isRunJobDir = (name) => name === RUN_JOB_DIR;
+
 /**
  * M6 ("Each run saves a copy of the job it ran when it starts"): the ONE writer of `<runDir>/job/`. Reads the flow's three files, proves them against
  * the flow's own signature first (a flow that does not verify is never copied), then writes them write-once (`wx`). `{ok:false, red}` writes nothing

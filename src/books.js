@@ -32,6 +32,12 @@ function appendLine(filePath, row) {
   appendRow(filePath, row);
 }
 
+/** The run folder's own book files, named here once (M21 am13 item 4: the step's deny list imports them). */
+export const AUDIT_FILE = 'audit.jsonl';
+export const STATE_FILE = 'state.json';
+export const LOG_FILE = 'log.json';
+export const PIDS_FILE = 'pids.jsonl';
+
 /**
  * M20 am3 item 5: the ONE place the consumed-answer file name is spelled: `answer.<askId>.consumed.json`, what the resume
  * renames `answer.json` to (F44). `askIdOfConsumedName` is its inverse (null for any other name, `answer.stale.<n>.json` included).
@@ -49,7 +55,7 @@ export const askIdOfConsumedName = (name) => /^answer\.(.+)\.consumed\.json$/.ex
  * @param {{pid: number, startedAt: string, procStart: string|null, leg: 'run'|'resume'|'continue'}} row
  */
 export function appendPidRow(runDir, row) {
-  appendLine(join(runDir, 'pids.jsonl'), row);
+  appendLine(join(runDir, PIDS_FILE), row);
 }
 
 /**
@@ -58,7 +64,7 @@ export function appendPidRow(runDir, row) {
  * @returns {any[]}
  */
 export function readPidRows(runDir) {
-  return readLines(runDir, 'pids.jsonl');
+  return readLines(runDir, PIDS_FILE);
 }
 
 /**
@@ -250,7 +256,7 @@ export function appendAudit(runDir, row) {
   checkTokensField(row, 'appendAudit');
   checkToolsField(row, 'appendAudit');
   checkUngrantedField(row, 'appendAudit');
-  appendLine(join(runDir, 'audit.jsonl'), row);
+  appendLine(join(runDir, AUDIT_FILE), row);
 }
 
 /**
@@ -317,9 +323,9 @@ export function auditRowAt(row) {
  * @returns {any}
  */
 export function readAudit(runDir, { strict = false } = {}) {
-  if (!strict) return readLines(runDir, 'audit.jsonl');
+  if (!strict) return readLines(runDir, AUDIT_FILE);
   // strict mode (M20 am3 item 11): the money sum must balance, so a torn line is a red, never skipped; a missing or refused file is no rows
-  const result = readFileInside(runDir, 'audit.jsonl', 'run');
+  const result = readFileInside(runDir, AUDIT_FILE, 'run');
   if (!result.ok) return { ok: true, rows: [] };
   const rows = [];
   for (const line of result.text.split('\n')) {
@@ -366,6 +372,8 @@ export function readHistory(flowDir) {
 }
 
 export const HALT_FILE = 'halt.json';
+/** Does this run-folder entry name belong to the halt record (`halt.json`, `halt.<n>.consumed.json`)? M21 am13 item 4: the step's deny list asks this. @param {string} name @returns {boolean} */
+export const isHaltEntry = (name) => name.startsWith('halt');
 
 /**
  * M20 am1 item 1: the ONE table of endings. Every history outcome and every audit verdict fwd writes is a key; the flags say what it
@@ -537,7 +545,7 @@ export function readHaltRecord(runDir) {
  * @returns {any|null}
  */
 export function readLog(runDir) {
-  const result = readFileInside(runDir, 'log.json', 'run');
+  const result = readFileInside(runDir, LOG_FILE, 'run');
   if (!result.ok) return null;
   try { return JSON.parse(result.text); } catch { return null; }
 }
@@ -551,7 +559,7 @@ export function readLog(runDir) {
  * @returns {any}
  */
 export function readRunState(runDir, { strict = false } = {}) {
-  const result = readFileInside(runDir, 'state.json', 'run');
+  const result = readFileInside(runDir, STATE_FILE, 'run');
   if (strict) {
     // strict mode (M20 am3 item 11, Resume): missing, refused and torn stay three different words
     if (!result.ok) return result.missing ? { ok: false, missing: true } : { ok: false, red: result.red };

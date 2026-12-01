@@ -77,3 +77,6 @@ export function triggerHash({ flow, flowSignatureHash, trigger, model = null, de
 
 /** M9: the file a triggered start writes (once, before the spawn) into the run's own folder: why this run started. `appendHistory` copies it into the run's history row. */
 export const TRIGGER_RECORD_FILE = 'trigger.json';
+
+/** Is this run-folder entry name the trigger record? M21 am13 item 4: the step's deny list asks this, so the name stays spelled here only. @param {string} name @returns {boolean} */
+export const isTriggerRecord = (name) => name === TRIGGER_RECORD_FILE;
