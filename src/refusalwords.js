@@ -1511,3 +1511,19 @@ export const LATE_ANSWER_WHY = 'Your answer came after the deadline.';
 export const NO_ANSWER_WHY = 'Nobody answered in time.';
 /** @param {unknown} decision */
 export const unrecognisedAnswerText = (decision) => `unrecognised: ${decision}`;
+
+// -- the panel server's words (src/panel/server.js)
+export const OUTSIDE_ROOT_WORDS = '<outside root>';
+/** The two words of a refused Stop (bareloop's texts, M4e amendment 4 item 4). */
+export const STOP_NOT_RUNNING_SAY = 'This run is not running, so there is nothing to stop.';
+export const STOP_STARTING_SAY = 'The run is still starting — it has not written its log yet. Try again in a moment.';
+export const INTERNAL_ERROR_RED = 'internal error';
+export const VERSION_UNKNOWN = 'version unknown';
+/** @param {unknown} value the `--port` value as given */
+export const portBadText = (value) => `--port must be a valid TCP port, got ${JSON.stringify(value)}`;
+/** @param {string} root */
+export const panelStartedText = (root) => `fwdloop panel — (root: ${root}) (Ctrl-C to stop)`;
+/** @param {number|string} port */
+export const portInUseText = (port) => `fwdloop panel: port ${port} is already in use — pass --port to use a different one (never picked automatically)`;
+/** @param {string} why */
+export const panelFailedText = (why) => `fwdloop panel: failed to start — ${why}`;
