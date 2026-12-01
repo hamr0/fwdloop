@@ -30,6 +30,10 @@ import {
   COST_UNKNOWN, costText, NO_ROUND_PRICED, NO_PRICED_SPEND, ANSWER_UNREADABLE, OLD_LOCK_SAY, QUESTION_NOT_KEPT, DRAFT_NOT_KEPT, OLD_ASK_WHY, ASK_STEP_UNKNOWN_WHY, joinReds,
   NOT_RECORDED, TIME_NOT_RECORDED, RUN_PROCESS_GONE, RUN_PARKED_UNKNOWN, RUN_UNKNOWN_OLD, RUN_FRESH_NO_PROCESS, RUN_START_NOT_RECORDED, noEndingYetText, MODEL_NOT_YET, MODEL_NEVER_RECORDED,
   NO_ATTEMPT_YET, SIGNATURE_INCOMPLETE, jobUnreadableText, JOB_PLAN_NO_STEPS,
+  RESUME_REASON_UNKNOWN, WAITING_LABEL, STUCK_LABEL, STUCK_LOCK_LABEL, BROKEN_ANSWER_WHY, CRASHED_LABEL, JOB_EDITED_LINE, RUNNING_WHY, LATE_ANSWER_WHY, NO_ANSWER_WHY, ANSWER_PICKING_UP_LABEL,
+  ANSWER_SAVED_STOPPED_LABEL, RESUME_TOOK_OVER_LABEL, stoppedAtAskResumeText, STOPPED_AFTER_STEP_LABEL, capHaltResumeLabel, RERUN_STOPPED_LABEL, ASK_EXPIRED_LABEL, failedOutcomeLabel,
+  ASK_EXPIRED_NOT_RESUMED_LABEL, ANSWERED_NOT_RESUMED_LABEL, NOT_READ_CANNOT_RESUME, resumeToGoOnText, FLOW_NO_RUNS_WHY, RUNNING_NO_SPEND_WHY, STOP_REASON_CLEAN, STOP_REASON_RERUN,
+  waitingOnYouText, STOP_REASON_NOT_STOPPED, NO_HISTORY_ROW_WHY, copyMismatchText, RESULT_TAB_NOT_FOUND, unrecognisedAnswerText,
 } from '../refusalwords.js';
 import { plainPlanCheck, pickPlanRed } from '../plain-checks.js';
 import { compareNatural } from '../natural.js';
@@ -186,7 +190,7 @@ export function savedAnswerOf(runDir) {
 
 /** What the `resume` field says when the panel has no attempt record for a run
  *  (it restarted since the answer was saved) — said so, never blank. */
-export const RESUME_REASON_UNKNOWN = 'reason unknown: the panel restarted, so it has no record of the resume attempt';
+export { RESUME_REASON_UNKNOWN };
 
 /**
  * M4b amendment 1 scope 2: the ONE derivation of "answer saved, resume not
@@ -219,7 +223,7 @@ export function deriveResumeState({ savedAnswer: savedOnDisk, attempt, ask = nul
     }
     if (attempt && attempt.state === 'in-flight' && attempt.askId === saved.askId) {
       return {
-        state: 'starting', askId: saved.askId, tries, maxTries, reason: null, label: 'your answer is saved; the run is picking it up',
+        state: 'starting', askId: saved.askId, tries, maxTries, reason: null, label: ANSWER_PICKING_UP_LABEL,
       };
     }
     const mine = attempt && attempt.askId === saved.askId;
@@ -229,12 +233,12 @@ export function deriveResumeState({ savedAnswer: savedOnDisk, attempt, ask = nul
       tries: mine ? tries : null,
       maxTries: mine ? maxTries : null,
       reason: mine && typeof attempt.refusal === 'string' && attempt.refusal.length > 0 ? attempt.refusal : RESUME_REASON_UNKNOWN,
-      label: 'your answer is saved; the run stopped before using it',
+      label: ANSWER_SAVED_STOPPED_LABEL,
     };
   }
   if (attempt) {
     return {
-      state: 'took-over', askId: attempt.askId, tries, maxTries, reason: null, label: 'resume took over the answer',
+      state: 'took-over', askId: attempt.askId, tries, maxTries, reason: null, label: RESUME_TOOK_OVER_LABEL,
     };
   }
   return null;
@@ -244,12 +248,8 @@ export function deriveResumeState({ savedAnswer: savedOnDisk, attempt, ask = nul
 export const answerPickedUp = (resume, askId) => resume != null && resume.askId === askId
   && (resume.state === 'starting' || resume.state === 'not-started');
 
-export const WAITING_LABEL = 'waiting on you (parked, unanswered)';
-export const STUCK_LABEL = 'stuck — your answer is saved; the run stopped before using it';
-export const STUCK_LOCK_LABEL = 'stuck — an old resume lock is in the way';
+export { WAITING_LABEL, STUCK_LABEL, STUCK_LOCK_LABEL, BROKEN_ANSWER_WHY, CRASHED_LABEL };
 export const BROKEN_LABEL = ANSWER_UNREADABLE;
-export const BROKEN_ANSWER_WHY = 'Please answer again; the broken one is kept aside.';
-export const CRASHED_LABEL = 'crashed after taking your answer — start a fresh run';
 
 /**
  * M4c-fix amendment 2 (g): the ONE table from a sign to its bold word. Runs, the Inbox and the run header all show
@@ -440,16 +440,16 @@ export function computeGlyph({
     if (jobEdited === true && isResumableEnding(historyRow.outcome)) return { glyph: '[■]', label: JOB_EDITED_LINE };
     // M4e amendment 4 item 4: a run the human stopped, or one that hit its money cap and can be continued, is `[■]` stopped — never "failed".
     if (historyRow.outcome === 'stopped') {
-      return { glyph: '[■]', label: stoppedAtAsk ? `${stoppedAtAsk}${STOPPED_AT_ASK_START_RE.test(stoppedAtAsk) ? ';' : ' —'} Resume to go on` : 'stopped — after the step that was running; Resume to go on' };
+      return { glyph: '[■]', label: stoppedAtAsk ? stoppedAtAskResumeText(stoppedAtAsk, STOPPED_AT_ASK_START_RE.test(stoppedAtAsk)) : STOPPED_AFTER_STEP_LABEL };
     }
     // M20 am9 item 2: every cap reads `[■] capped`; one that can be continued says why and what to do. One that cannot (M20 am1 item 9) is never "failed (cap-halt)"
-    if (historyRow.outcome === 'cap-halt' && resumable) return { glyph: '[■]', label: `${endingWord('cap-halt')} — money cap; raise it and Resume` };
+    if (historyRow.outcome === 'cap-halt' && resumable) return { glyph: '[■]', label: capHaltResumeLabel(endingWord('cap-halt')) };
     if (historyRow.outcome === 'cap-halt') return { glyph: '[■]', label: endingWord('cap-halt') ?? '' };
     // M4b amendment 3: a run the human ended on purpose with rerun is not a failure.
-    if (historyRow.outcome === 'rerun') return { glyph: '[✗]', label: 'stopped by you (rerun), a fresh run was started' };
+    if (historyRow.outcome === 'rerun') return { glyph: '[✗]', label: RERUN_STOPPED_LABEL };
     // M4c-fix amendment 1 (c): a run ended because its ask expired is `[!]` expired, never failed (it spent nothing more).
-    if (historyRow.outcome === 'ask-expired') return { glyph: '[!]', label: 'ask expired — nobody answered in time' };
-    return { glyph: '[✗]', label: `failed (${historyRow.outcome ?? 'unknown outcome'})` };
+    if (historyRow.outcome === 'ask-expired') return { glyph: '[!]', label: ASK_EXPIRED_LABEL };
+    return { glyph: '[✗]', label: failedOutcomeLabel(historyRow.outcome) };
   }
   if (askJson && resume && resume.state === 'starting') {
     return { glyph: '[·]', label: resume.label };
@@ -464,7 +464,7 @@ export function computeGlyph({
   // row" alone never means died.
   if (askJson && !consumedAnswerExists) {
     if (askDeadlineState(askJson.expiresAt, now()) === 'past') {
-      return { glyph: '[!]', label: 'ask expired, not resumed yet' };
+      return { glyph: '[!]', label: ASK_EXPIRED_NOT_RESUMED_LABEL };
     }
     return { glyph: '[·]', label: WAITING_LABEL };
   }
@@ -472,7 +472,7 @@ export function computeGlyph({
     // M4c: the answer was consumed — a resume process took it. Alive = working on it.
     if (liveness === 'running') return { glyph: '[▶]', label: 'working on your answer' };
     if (liveness === 'gone') return { glyph: '[?]', label: CRASHED_LABEL };
-    return { glyph: '[·]', label: 'answered, not resumed yet' };
+    return { glyph: '[·]', label: ANSWERED_NOT_RESUMED_LABEL };
   }
   // M4c: no end row, no open ask — is a process still working? Pid row first
   // (`liveness`, src/liveness.js); with no row or no /proc (`unknown`), the
@@ -958,7 +958,6 @@ function readRunJob(a) {
 /** M6 amendment 4: a stopped / cap-halted run (its halt record agrees with its end row) whose readable job is not the one it halted under. */
 const runJobEdited = (halt, historyRow, flowRead) => halt.ok && flowRead.ok && historyRow !== null && historyRow.outcome === halt.halt.outcome && !haltMatchesJob(halt, flowRead);
 /** The whole line (Runs, Ask and Inbox alike) of a stopped run whose job was edited since: no Resume is offered. */
-const JOB_EDITED_LINE = 'stopped — the job was edited; start a new run';
 
 /**
  * Read every book fwdloop can hold for one run, once. The shared context
@@ -979,7 +978,7 @@ function loadRunContext(root, flowDir, runDir, flowName, runId, catalogue, attem
   if (historyRows === null) { historyRows = readHistory(flowDir); if (opts.history) opts.history.rows = historyRows; }
   const historyRow = endRow(historyRows, runDir, runId);
   const noJob = opts.jobOnlyIfResumable === true && !(historyRow !== null && isResumableEnding(historyRow.outcome));
-  const { read: flowRead, ownCopy } = /** @type {{read: any, ownCopy: boolean}} */ (noJob ? { read: { ok: false, reds: ['not read: this run cannot be resumed'] }, ownCopy: false } : readRunJob({ root, name: flowName, catalogue, runDir }));
+  const { read: flowRead, ownCopy } = /** @type {{read: any, ownCopy: boolean}} */ (noJob ? { read: { ok: false, reds: [NOT_READ_CANNOT_RESUME] }, ownCopy: false } : readRunJob({ root, name: flowName, catalogue, runDir }));
   // M4e amendment 5 item 3 / amendment 4 item 6: the run's own signed values (its newest version) lie over the flow's
   const inForce = flowRead.ok ? applyRunValues(flowRead.arbiter, flowName, flowRead.signature.flow, pickRunValues(runDir)) : null;
   const halt = readHaltRecord(runDir);
@@ -1057,7 +1056,7 @@ function stoppedAskWords(ordered, audit) {
 /** What the Runs label says of a run stopped at an ask whose step the books cannot name; the Ask tab and the Inbox say the same. */
 const STOPPED_STEP_UNKNOWN = 'stopped';
 /** The whole line a stopped run reads when its step cannot be named (Runs, Ask and Inbox alike; am41 item 4). `computeGlyph` builds the same words from STOPPED_STEP_UNKNOWN. */
-const STOPPED_UNKNOWN_LINE = `${STOPPED_STEP_UNKNOWN} — Resume to go on`;
+const STOPPED_UNKNOWN_LINE = resumeToGoOnText(STOPPED_STEP_UNKNOWN);
 
 /**
  * How a stopped run was stopped, for its Runs label: the newest `stopped` audit row, when the runner wrote its `gap` as
@@ -1091,7 +1090,6 @@ function firstPidStartedAt(runDir) {
 
 /** The ONE running rule for wording is the glyph's own (`computeGlyph` -> `[▶]`, which already
  *  folds in `runLiveness`): a run with no end row whose glyph is `[▶]` is running. */
-const RUNNING_WHY = 'still running — not finished yet';
 /** @param {any} ctx @param {string} glyph */
 const isRunningNow = (ctx, glyph) => !ctx.historyRow && glyph === '[▶]';
 
@@ -1183,7 +1181,7 @@ export function listRuns({ root, catalogue, resumeAttempt, startingRun, now = Da
     if (runIds.length === 0) {
       rows.push({
         flow: flowName, runId: null, glyph: null, label: null, spend: null, at: null,
-        why: 'this flow has no runs yet',
+        why: FLOW_NO_RUNS_WHY,
       });
       continue;
     }
@@ -1232,7 +1230,7 @@ export function listRuns({ root, catalogue, resumeAttempt, startingRun, now = Da
         resume: ctx.resume,
         spend,
         spendWhy: (!ctx.historyRow && spend === null)
-          ? (isRunningNow(ctx, glyph) ? 'running — no priced spend yet' : NO_PRICED_SPEND)
+          ? (isRunningNow(ctx, glyph) ? RUNNING_NO_SPEND_WHY : NO_PRICED_SPEND)
           : null,
         waiting: waitingAsk !== null,
         waitingAskId: waitingAsk ? waitingAsk.ask.askId : null,
@@ -1801,26 +1799,26 @@ export function getRunDetail({
   let stopReason = null;
   let stopReasonWhy = null;
   if (ctx.historyRow && ctx.historyRow.outcome === 'complete') {
-    stopReasonWhy = 'run completed clean — there is no stop reason to show';
+    stopReasonWhy = STOP_REASON_CLEAN;
   } else if (ctx.historyRow && ctx.historyRow.outcome === 'rerun') {
     // M4b amendment 3: the human ended this run on purpose; an earlier redo's
     // audit row is not "why it stopped".
-    stopReasonWhy = 'stopped by you (rerun), a fresh run was started — there is no failure to show';
+    stopReasonWhy = STOP_REASON_RERUN;
   } else if (ctx.historyRow && ctx.historyRow.outcome === 'stopped') {
     // M4e amendment 4: the human's Stop is not a failure on any step; no step card carries it.
-    stopReasonWhy = typeof ctx.logJson?.red === 'string' && ctx.logJson.red.length > 0 ? ctx.logJson.red : 'stopped by you';
+    stopReasonWhy = typeof ctx.logJson?.red === 'string' && ctx.logJson.red.length > 0 ? ctx.logJson.red : auditSignWord('stopped').word;
   } else if (ctx.resume && (ctx.resume.state === 'starting' || ctx.resume.state === 'not-started')) {
     // M4b amendment 1: the human already answered — never "waiting on you".
     stopReasonWhy = ctx.resume.reason ? `${ctx.resume.label}: ${ctx.resume.reason}` : ctx.resume.label;
   } else if (!ctx.historyRow && ctx.askJson && !ctx.consumedAnswerExists) {
-    stopReasonWhy = `waiting on you: ${typeof ctx.askJson.question === 'string' && ctx.askJson.question.length > 0 ? ctx.askJson.question : 'no question recorded'}`;
+    stopReasonWhy = waitingOnYouText(typeof ctx.askJson.question === 'string' ? ctx.askJson.question : '');
   } else {
     // the log's red, else the LAST red audit row (`redWhyOf`, the one rule the Result tab asks too)
     const why = redWhyOf(ctx.logJson, ctx.auditRows);
     if (why !== null) {
       stopReason = why;
     } else {
-      stopReasonWhy = 'run has not stopped on a red/not-done step (still parked, waiting, or clean so far)';
+      stopReasonWhy = STOP_REASON_NOT_STOPPED;
     }
   }
 
@@ -1894,7 +1892,7 @@ export function getRunDetail({
     summary: runSummary(ctx, glyph, { root, catalogue, triggerRead, now, home }),
     resume: ctx.resume,
     outcome: ctx.historyRow ? ctx.historyRow.outcome : null,
-    outcomeWhy: ctx.historyRow ? null : (isRunningNow(ctx, glyph) ? RUNNING_WHY : 'no history row (parked or died before completion)'),
+    outcomeWhy: ctx.historyRow ? null : (isRunningNow(ctx, glyph) ? RUNNING_WHY : NO_HISTORY_ROW_WHY),
     capUsd: ctx.historyRow ? ctx.historyRow.capUsd : (ctx.arbiter ? ctx.arbiter.capUsd : null),
     capText: capText(ctx.historyRow ? ctx.historyRow.capUsd : (ctx.arbiter ? ctx.arbiter.capUsd : null)),
     spend,
@@ -2251,7 +2249,7 @@ export function getRunJob({
   const copy = readRunJobCopy(run.runDir, catalogue);
   if (copy.present && !copy.ok) {
     return {
-      flow, runId, resolved: false, why: `This run's saved copy of its job does not match its signature, so it is not shown: ${joinReds(copy.reds)}`,
+      flow, runId, resolved: false, why: copyMismatchText(copy.reds),
     };
   }
   const flowRead = copy.present ? copy : readFlow({ root, name: flow, catalogue });
@@ -2454,7 +2452,7 @@ export function getRunDownload({
   const got = resultContext({
     root, flow, runId, catalogue,
   });
-  if (!got) return { ok: false, code: 404, error: 'no such run, or it has no result tab' };
+  if (!got) return { ok: false, code: 404, error: RESULT_TAB_NOT_FOUND };
   return downloadOf({
     index,
     ctx: {
@@ -2599,9 +2597,7 @@ function normalizeArchivedRow(a) {
 }
 
 /** The line under an ask that ended expired though an answer was saved: the answer came too late. */
-const LATE_ANSWER_WHY = 'Your answer came after the deadline.';
 /** The line under an expired ask nobody answered. */
-const NO_ANSWER_WHY = 'Nobody answered in time.';
 
 /**
  * The pre-M4a-1 fallback reader (M4a-1 scope item 1): for a run with no
@@ -2661,7 +2657,7 @@ function legacyRunAsks(runDir, hasHistoryRow, now = Date.now) {
       questionWhy: QUESTION_NOT_KEPT,
       askedAt: null,
       expiresAt: null,
-      status: decisionStatus(parsed.decision) ?? `unrecognised: ${parsed.decision}`,
+      status: decisionStatus(parsed.decision) ?? unrecognisedAnswerText(parsed.decision),
       reason: typeof parsed.reason === 'string' ? parsed.reason : null,
       answeredAt: typeof parsed.answeredAt === 'string' ? parsed.answeredAt : null,
       archived: false,

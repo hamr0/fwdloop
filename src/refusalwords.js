@@ -1464,3 +1464,50 @@ export const citedRowsNotListText = (n) => `line ${n}: "rows" is not a list`;
 export const citedRowNeedsFieldsText = (n) => `line ${n}: a row needs an integer "n" and a "quote"`;
 /** @param {number} n @param {number} row @param {number} facts */
 export const citedCellsText = (n, row, facts) => `line ${n}, result ${row}: "cells" must be one text per fact (${facts})`;
+
+// -- the data door: the labels and whys of a run, its resume and its ask (src/panel/data.js)
+/** What the `resume` field says when the panel has no attempt record for a run (it restarted since the answer was saved) — said so, never blank. */
+export const RESUME_REASON_UNKNOWN = 'reason unknown: the panel restarted, so it has no record of the resume attempt';
+export const ANSWER_PICKING_UP_LABEL = 'your answer is saved; the run is picking it up';
+export const ANSWER_SAVED_STOPPED_LABEL = 'your answer is saved; the run stopped before using it';
+export const RESUME_TOOK_OVER_LABEL = 'resume took over the answer';
+export const WAITING_LABEL = 'waiting on you (parked, unanswered)';
+export const STUCK_LABEL = `stuck — ${ANSWER_SAVED_STOPPED_LABEL}`;
+export const STUCK_LOCK_LABEL = 'stuck — an old resume lock is in the way';
+export const BROKEN_ANSWER_WHY = 'Please answer again; the broken one is kept aside.';
+export const CRASHED_LABEL = 'crashed after taking your answer — start a fresh run';
+/** a stopped run's line, then what to do; `;` after a stop that names its step, a dash after any other @param {string} stoppedAtAsk @param {boolean} namesStep */
+export const stoppedAtAskResumeText = (stoppedAtAsk, namesStep) => `${stoppedAtAsk}${namesStep ? ';' : ' —'} Resume to go on`;
+export const STOPPED_AFTER_STEP_LABEL = 'stopped — after the step that was running; Resume to go on';
+/** @param {string|null} word the ending word of a cap halt */
+export const capHaltResumeLabel = (word) => `${word} — money cap; raise it and Resume`;
+export const RERUN_STOPPED_LABEL = 'stopped by you (rerun), a fresh run was started';
+export const ASK_EXPIRED_LABEL = 'ask expired — nobody answered in time';
+/** @param {string|null|undefined} outcome */
+export const failedOutcomeLabel = (outcome) => `failed (${outcome ?? 'unknown outcome'})`;
+export const ASK_EXPIRED_NOT_RESUMED_LABEL = 'ask expired, not resumed yet';
+export const ANSWERED_NOT_RESUMED_LABEL = 'answered, not resumed yet';
+/** The whole line (Runs, Ask and Inbox alike) of a stopped run whose job was edited since: no Resume is offered. */
+export const JOB_EDITED_LINE = 'stopped — the job was edited; start a new run';
+export const NOT_READ_CANNOT_RESUME = 'not read: this run cannot be resumed';
+/** @param {string} base */
+export const resumeToGoOnText = (base) => `${base} — Resume to go on`;
+export const RUNNING_WHY = 'still running — not finished yet';
+export const FLOW_NO_RUNS_WHY = 'this flow has no runs yet';
+export const RUNNING_NO_SPEND_WHY = 'running — no priced spend yet';
+export const STOP_REASON_CLEAN = 'run completed clean — there is no stop reason to show';
+export const STOP_REASON_RERUN = 'stopped by you (rerun), a fresh run was started — there is no failure to show';
+/** @param {string} question the ask's question, or empty when none was recorded */
+export const waitingOnYouText = (question) => `waiting on you: ${question.length > 0 ? question : 'no question recorded'}`;
+export const STOP_REASON_NOT_STOPPED = 'run has not stopped on a red/not-done step (still parked, waiting, or clean so far)';
+export const NO_HISTORY_ROW_WHY = 'no history row (parked or died before completion)';
+/** @param {string[]} reds */
+export const copyMismatchText = (reds) => `This run's saved copy of its job does not match its signature, so it is not shown: ${joinReds(reds)}`;
+/** the Result tab's 404 words: the run is not there, or it has no Result tab */
+export const RESULT_TAB_NOT_FOUND = 'no such run, or it has no result tab';
+/** The line under an ask that ended expired though an answer was saved: the answer came too late. */
+export const LATE_ANSWER_WHY = 'Your answer came after the deadline.';
+/** The line under an expired ask nobody answered. */
+export const NO_ANSWER_WHY = 'Nobody answered in time.';
+/** @param {unknown} decision */
+export const unrecognisedAnswerText = (decision) => `unrecognised: ${decision}`;
