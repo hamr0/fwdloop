@@ -127,3 +127,27 @@ test('page: the hint text is escaped (<script> in a hint is text, never markup),
   assert.equal(new Set(ids).size, ids.length, `every id on the page is unique: ${JSON.stringify(ids)}`);
   assert.ok(ids.includes('audit-learnings'));
 });
+
+// the learnings row is one of the Audit rows: the same font size, weight, colour and left edge as a step row's header (and the checks fold's), at every width
+for (const width of [1280, 390, 320]) {
+  test(`page ${width}px: the learnings row looks like the other Audit rows (font, colour, left edge)`, { skip: SKIP && 'no browser' }, async (t) => {
+    const o = await openAudit(width, record(handed()));
+    if (!o) { t.skip('no chromium installed'); return; }
+    assert.ok(await o.chrome.waitFor(`!!document.querySelector("${BOX}")`, 15000));
+    const look = await o.chrome.ev(`(function(){
+      var l = document.querySelector("${BOX} [data-testid=audit-learnings-head]"), s = document.querySelector("[data-testid=audit-groups] .audit-fold h4");
+      var cl = getComputedStyle(l), cs = getComputedStyle(s);
+      var lw = l;
+      return { lSize: cl.fontSize, sSize: cs.fontSize, lColor: getComputedStyle(lw).color, sColor: cs.color, lWeight: getComputedStyle(lw).fontWeight, sWeight: cs.fontWeight,
+        lFrame: document.querySelector("${BOX}").getBoundingClientRect().left, sFrame: s.parentElement.getBoundingClientRect().left,
+        lFrameW: document.querySelector("${BOX}").getBoundingClientRect().width, sFrameW: s.parentElement.getBoundingClientRect().width,
+        lText: l.getBoundingClientRect().left + parseFloat(cl.paddingLeft), sText: s.getBoundingClientRect().left }; })()`);
+    console.log(`# learnings-look ${width}px ${JSON.stringify(look)}`);
+    assert.equal(look.lSize, look.sSize, 'same font size');
+    assert.equal(look.lWeight, look.sWeight, 'same font weight');
+    assert.equal(look.lColor, look.sColor, 'same colour');
+    assert.equal(Math.round(look.lFrame), Math.round(look.sFrame), 'same left edge of the frame');
+    assert.equal(Math.round(look.lFrameW), Math.round(look.sFrameW), 'same frame width');
+    assert.equal(Math.round(look.lText), Math.round(look.sText), 'same left edge of the header text');
+  });
+}

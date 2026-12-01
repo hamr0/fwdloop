@@ -479,7 +479,7 @@
   .audit-group.audit-fold h4.audit-status-header::after{content:none;}
   /* M8 item 6: bareloop's learnings box, copied (borrowed-from: bareloop src/panel/index.html@v0.47.1 417e80c, the learnings arrow only): a framed row, the header a full-width button with the arrow, chip and words inline; the arrow is the same ▶ / ▼ the other Audit folds draw (h4.audit-status-header::before), faint, a smaller gap on a phone */
   .audit-part{border:1px solid var(--border);margin-bottom:6px;background:var(--panel2);}
-  .audit-part-toggle{width:100%;text-align:left;display:block;white-space:normal;min-height:44px;padding:8px 10px;}
+  .audit-part-toggle{width:100%;text-align:left;display:block;white-space:normal;min-height:44px;padding:8px 10px;font-size:13px;}   /* the same size as a step row's header (h4.audit-status-header) */
   .audit-part-toggle::before,.audit-part-toggle::after{content:"";}
   .audit-part-toggle.audit-learn-fold::before{content:"\25B6  ";color:var(--text-faint);}
   .audit-part-toggle.audit-learn-fold[aria-expanded="true"]::before{content:"\25BC  ";}
@@ -491,6 +491,7 @@
     .audit-group.audit-fold h4.audit-status-header > .badge{padding-left:0;padding-right:0;font-size:10px;}
     .audit-group.audit-fold h4.audit-status-header::before{content:"\25B6";}
     .audit-group.audit-fold h4.audit-status-header[aria-expanded="true"]::before{content:"\25BC";}
+    .audit-part-toggle{font-size:12px;padding-left:8px;padding-right:8px;}   /* a step row's header on a phone: 12px, its frame padding 8px */
     .audit-part-toggle.audit-learn-fold::before{content:"\25B6 ";}
     .audit-part-toggle.audit-learn-fold[aria-expanded="true"]::before{content:"\25BC ";}
     .audit-fold-sep{display:none;}
