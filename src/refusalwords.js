@@ -309,7 +309,7 @@ export const checkUnknownText = (kind) => `This step has an unknown kind of chec
 /** @param {string} goal */
 export const stepNotDoneText = (goal) => `Step "${goal}" did not say whether it finished.`;
 /** @param {string} goal @param {string} blocker */
-export const stepSaysNotDoneText = (goal, blocker) => `Step "${goal}" says it did not finish: ${blocker}.`;
+export const stepSaysNotDoneText = (goal, blocker) => `Step "${goal}" says it did not finish: ${blocker}${blocker.endsWith('.') ? '' : '.'}`;
 /** @param {string} goal @param {'nothing'|'string'|'text'|'fields'|'object'} what */
 export const stepProducedText = (goal, what) => `Step "${goal}" produced ${{ nothing: 'nothing', string: 'an empty string', text: 'empty text', fields: 'no fields', object: 'an empty object' }[what]}.`;
 
