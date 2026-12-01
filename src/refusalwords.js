@@ -1591,3 +1591,54 @@ export function unbuildableSay(n, shape) {
   }
   return `This flow will not run: step ${n}'s check cannot be built. Draft the job again.`;
 }
+
+// -- config.json's words (src/config.js)
+export const PROVIDER_FIELD_WHY = Object.freeze({
+  model: 'must be a model id: 1 to 200 characters, no spaces',
+  legacyMaxTokens: 'must be true or false',
+  baseUrl: 'must be empty (the default) or an http(s) address',
+  unknown: 'is not a provider field',
+});
+/** @param {readonly string[]} ids */
+export const providerShapeWhy = (ids) => `must be one of ${ids.join(', ')}`;
+export const MCP_PATH_WHY = Object.freeze({
+  empty: 'must be a path to an MCP config file',
+  long: 'must be one line of at most 500 characters',
+  start: 'must start with / or ~/',
+});
+export const MODELS_WHY = Object.freeze({
+  notList: 'The model list must be a list of lines.',
+  lineNotObject: 'Each model line must be an object.',
+  useNotBool: 'Use must be on or off.',
+  bothPrices: 'Fill both price boxes or clear both.',
+  priceNumber: 'A price must be a number, 0 or more.',
+  tickNeedsPrices: 'Fill both prices to tick this model.',
+});
+/** @param {string} bad the model-name problem */
+export const modelNameBadText = (bad) => `The model name ${bad}.`;
+/** @param {string} model */
+export const modelListedTwiceText = (model) => `The model "${model}" is listed twice.`;
+/** @param {string} key */
+export const modelLineNoFieldText = (key) => `A model line has no "${key}" field.`;
+export const MONTHLY_LIMIT_CONFIG_BAD = 'monthlyLimitUsd must be a number above 0 (remove the limit to have none)';
+export const LEARNING_HINTS_BAD = 'learningHints must be true or false';
+export const MCP_PATHS_NOT_LIST = 'mcpPaths must be a list of paths';
+export const MCP_PATHS_TWICE = 'mcpPaths holds a path twice';
+/** @param {'models'|'providers'|'prices'} group */
+export const configSlotsMustBeObjectText = (group) => `${group} must be an object of provider slots`;
+/** @param {string} group @param {string} slot */
+export const configSlotNameBadText = (group, slot) => `${group}: "${slot}" is not a provider slot name`;
+/** @param {string} group @param {string} slot */
+export const configSlotRowNotObjectText = (group, slot) => `${group}.${slot} must be an object`;
+/** @param {string} group @param {string} slot @param {string} field @param {'provider'|'price'} kind @param {readonly string[]} allowed */
+export const configFieldNotKnownText = (group, slot, field, kind, allowed) => `${group}.${slot}.${field} is not a ${kind} field (${allowed.join(', ')})`;
+/** @param {string} slot @param {string} field */
+export const configPriceBadText = (slot, field) => `prices.${slot}.${field} must be a number above 0 (USD per 1M tokens)`;
+/** @param {string} file @param {string} code */
+export const configFileUnreadableText = (file, code) => `${file} could not be read (${code}) — fix or remove it`;
+/** @param {string} file */
+export const configFileNotJsonText = (file) => `${file} is not readable JSON — fix or remove it`;
+/** @param {string} file */
+export const configFileNotObjectText = (file) => `${file} must hold a JSON object — fix or remove it`;
+/** @param {string[]} paths */
+export const configHoldsKeyText = (paths) => `config.json never holds a key value — a secret-shaped string at ${paths.join(', ')} was refused (keys live in the keys file)`;

@@ -28,6 +28,10 @@ import { join, dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { SHAPE_IDS } from './providershapes.js';
 // fwd: isWholeWebUrl from src/weburl.js, the one reader of a whole web address (M21 item 8)
+import {
+  PROVIDER_FIELD_WHY, providerShapeWhy, MCP_PATH_WHY, MODELS_WHY, modelNameBadText, modelListedTwiceText, modelLineNoFieldText, MONTHLY_LIMIT_CONFIG_BAD, LEARNING_HINTS_BAD, MCP_PATHS_NOT_LIST, MCP_PATHS_TWICE,
+  configSlotsMustBeObjectText, configSlotNameBadText, configSlotRowNotObjectText, configFieldNotKnownText, configPriceBadText, configFileUnreadableText, configFileNotJsonText, configFileNotObjectText, configHoldsKeyText,
+} from './refusalwords.js';
 import { isWholeWebUrl } from './weburl.js';
 
 /** A plain-words config failure (bad value, secret-shaped string, unreadable file). */
@@ -120,14 +124,14 @@ export const PROVIDER_FIELDS = Object.freeze(['model', 'shape', 'baseUrl', 'lega
 /** One provider field's value problem in plain words, or null when fine. Shared by validateDoc and the route. */
 export function providerFieldProblem(field, v) {
   if (field === 'model') {
-    if (typeof v !== 'string' || v.length === 0 || v.length > 200 || /\s/.test(v)) return 'must be a model id: 1 to 200 characters, no spaces';
+    if (typeof v !== 'string' || v.length === 0 || v.length > 200 || /\s/.test(v)) return PROVIDER_FIELD_WHY.model;
   } else if (field === 'shape') {
-    if (!SHAPE_IDS.includes(v)) return `must be one of ${SHAPE_IDS.join(', ')}`;
+    if (!SHAPE_IDS.includes(v)) return providerShapeWhy(SHAPE_IDS);
   } else if (field === 'legacyMaxTokens') {
-    if (typeof v !== 'boolean') return 'must be true or false';
+    if (typeof v !== 'boolean') return PROVIDER_FIELD_WHY.legacyMaxTokens;
   } else if (field === 'baseUrl') {
-    if (typeof v !== 'string' || !(v === '' || isWholeWebUrl(v))) return 'must be empty (the default) or an http(s) address';
-  } else return 'is not a provider field';
+    if (typeof v !== 'string' || !(v === '' || isWholeWebUrl(v))) return PROVIDER_FIELD_WHY.baseUrl;
+  } else return PROVIDER_FIELD_WHY.unknown;
   return null;
 }
 
@@ -141,9 +145,9 @@ export const cleanBaseUrl = (v) => v.replace(/(?<!\/)\/+$/, '');
  * @param {unknown} p
  */
 export function mcpPathProblem(p) {
-  if (typeof p !== 'string' || p.trim() === '') return 'must be a path to an MCP config file';
-  if (p.length > 500 || /[\0\r\n]/.test(p)) return 'must be one line of at most 500 characters';
-  if (!(p.startsWith('/') || p.startsWith('~/'))) return 'must start with / or ~/';
+  if (typeof p !== 'string' || p.trim() === '') return MCP_PATH_WHY.empty;
+  if (p.length > 500 || /[\0\r\n]/.test(p)) return MCP_PATH_WHY.long;
+  if (!(p.startsWith('/') || p.startsWith('~/'))) return MCP_PATH_WHY.start;
   return null;
 }
 
@@ -157,22 +161,22 @@ const isPrice = (v) => typeof v === 'number' && Number.isFinite(v) && v > 0;
  * @returns {string|null}
  */
 export function modelsProblem(list) {
-  if (!Array.isArray(list)) return 'The model list must be a list of lines.';
+  if (!Array.isArray(list)) return MODELS_WHY.notList;
   const seen = new Set();
   for (const line of list) {
-    if (!isRec(line)) return 'Each model line must be an object.';
+    if (!isRec(line)) return MODELS_WHY.lineNotObject;
     const bad = providerFieldProblem('model', line.model);
-    if (bad) return `The model name ${bad}.`;
-    if (seen.has(line.model)) return `The model "${line.model}" is listed twice.`;
+    if (bad) return modelNameBadText(bad);
+    if (seen.has(line.model)) return modelListedTwiceText(line.model);
     seen.add(line.model);
-    if (typeof line.use !== 'boolean') return 'Use must be on or off.';
+    if (typeof line.use !== 'boolean') return MODELS_WHY.useNotBool;
     const has = (f) => line[f] !== undefined && line[f] !== null;
     const isNum = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
-    if (has('inPerM') !== has('outPerM')) return 'Fill both price boxes or clear both.';
-    if (has('inPerM') && !(isNum(line.inPerM) && isNum(line.outPerM))) return 'A price must be a number, 0 or more.';
-    if (line.use && !has('inPerM')) return 'Fill both prices to tick this model.';
+    if (has('inPerM') !== has('outPerM')) return MODELS_WHY.bothPrices;
+    if (has('inPerM') && !(isNum(line.inPerM) && isNum(line.outPerM))) return MODELS_WHY.priceNumber;
+    if (line.use && !has('inPerM')) return MODELS_WHY.tickNeedsPrices;
     // `thinkingOff` is an older file's field (M4d amendment 5): tolerated so the file loads, read by nothing, dropped on the next save of the list (amendment 7).
-    for (const k of Object.keys(line)) if (!['model', 'use', 'inPerM', 'outPerM', 'thinkingOff'].includes(k)) return `A model line has no "${k}" field.`;
+    for (const k of Object.keys(line)) if (!['model', 'use', 'inPerM', 'outPerM', 'thinkingOff'].includes(k)) return modelLineNoFieldText(k);
   }
   return null;
 }
@@ -180,9 +184,9 @@ export function modelsProblem(list) {
 /** @param {any} models */
 function validateModels(models) {
   if (models === undefined) return;
-  if (!isRec(models)) throw new ConfigError('models must be an object of provider slots');
+  if (!isRec(models)) throw new ConfigError(configSlotsMustBeObjectText('models'));
   for (const [slot, list] of Object.entries(models)) {
-    if (!SLOT_RE.test(slot)) throw new ConfigError(`models: "${slot}" is not a provider slot name`);
+    if (!SLOT_RE.test(slot)) throw new ConfigError(configSlotNameBadText('models', slot));
     const problem = modelsProblem(list);
     if (problem) throw new ConfigError(`models.${slot}: ${problem}`);
   }
@@ -192,13 +196,13 @@ function validateModels(models) {
 function validateProviders(providers) {
   if (providers === undefined) return;
   if (!isRec(providers)) {
-    throw new ConfigError('providers must be an object of provider slots');
+    throw new ConfigError(configSlotsMustBeObjectText('providers'));
   }
   for (const [slot, row] of Object.entries(providers)) {
-    if (!SLOT_RE.test(slot)) throw new ConfigError(`providers: "${slot}" is not a provider slot name`);
-    if (!isRec(row)) throw new ConfigError(`providers.${slot} must be an object`);
+    if (!SLOT_RE.test(slot)) throw new ConfigError(configSlotNameBadText('providers', slot));
+    if (!isRec(row)) throw new ConfigError(configSlotRowNotObjectText('providers', slot));
     for (const [field, v] of Object.entries(row)) {
-      if (!PROVIDER_FIELDS.includes(field)) throw new ConfigError(`providers.${slot}.${field} is not a provider field (${PROVIDER_FIELDS.join(', ')})`);
+      if (!PROVIDER_FIELDS.includes(field)) throw new ConfigError(configFieldNotKnownText('providers', slot, field, 'provider', PROVIDER_FIELDS));
       const problem = providerFieldProblem(field, v);
       if (problem) throw new ConfigError(`providers.${slot}.${field} ${problem}`);
     }
@@ -211,28 +215,28 @@ function validateProviders(providers) {
  */
 function validateDoc(doc) {
   if (doc.monthlyLimitUsd !== undefined && !isPrice(doc.monthlyLimitUsd)) {
-    throw new ConfigError('monthlyLimitUsd must be a number above 0 (remove the limit to have none)');
+    throw new ConfigError(MONTHLY_LIMIT_CONFIG_BAD);
   }
   if (doc.learningHints !== undefined && typeof doc.learningHints !== 'boolean') {
-    throw new ConfigError('learningHints must be true or false');
+    throw new ConfigError(LEARNING_HINTS_BAD);
   }
   if (doc.mcpPaths !== undefined) {
-    if (!Array.isArray(doc.mcpPaths)) throw new ConfigError('mcpPaths must be a list of paths');
+    if (!Array.isArray(doc.mcpPaths)) throw new ConfigError(MCP_PATHS_NOT_LIST);
     doc.mcpPaths.forEach((p, i) => { const why = mcpPathProblem(p); if (why) throw new ConfigError(`mcpPaths.${i} ${why}`); });
-    if (new Set(doc.mcpPaths).size !== doc.mcpPaths.length) throw new ConfigError('mcpPaths holds a path twice');
+    if (new Set(doc.mcpPaths).size !== doc.mcpPaths.length) throw new ConfigError(MCP_PATHS_TWICE);
   }
   validateProviders(doc.providers);
   validateModels(doc.models);
   if (doc.prices === undefined) return;
   if (!isRec(doc.prices)) {
-    throw new ConfigError('prices must be an object of provider slots');
+    throw new ConfigError(configSlotsMustBeObjectText('prices'));
   }
   for (const [slot, row] of Object.entries(doc.prices)) {
-    if (!SLOT_RE.test(slot)) throw new ConfigError(`prices: "${slot}" is not a provider slot name`);
-    if (!isRec(row)) throw new ConfigError(`prices.${slot} must be an object`);
+    if (!SLOT_RE.test(slot)) throw new ConfigError(configSlotNameBadText('prices', slot));
+    if (!isRec(row)) throw new ConfigError(configSlotRowNotObjectText('prices', slot));
     for (const [field, v] of Object.entries(row)) {
-      if (!PRICE_FIELDS.includes(field)) throw new ConfigError(`prices.${slot}.${field} is not a price field (${PRICE_FIELDS.join(', ')})`);
-      if (!isPrice(v)) throw new ConfigError(`prices.${slot}.${field} must be a number above 0 (USD per 1M tokens)`);
+      if (!PRICE_FIELDS.includes(field)) throw new ConfigError(configFieldNotKnownText('prices', slot, field, 'price', PRICE_FIELDS));
+      if (!isPrice(v)) throw new ConfigError(configPriceBadText(slot, field));
     }
   }
 }
@@ -250,16 +254,16 @@ export function readConfig(opts = {}) {
     text = readFileSync(file, 'utf8');
   } catch (/** @type {any} */ e) {
     if (e?.code === 'ENOENT') return {};
-    throw new ConfigError(`${file} could not be read (${e?.code ?? 'error'}) — fix or remove it`);
+    throw new ConfigError(configFileUnreadableText(file, e?.code ?? 'error'));
   }
   let parsed;
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new ConfigError(`${file} is not readable JSON — fix or remove it`);
+    throw new ConfigError(configFileNotJsonText(file));
   }
   if (!isRec(parsed)) {
-    throw new ConfigError(`${file} must hold a JSON object — fix or remove it`);
+    throw new ConfigError(configFileNotObjectText(file));
   }
   try {
     validateDoc(parsed);
@@ -292,12 +296,12 @@ export function updateConfig(patch, opts = {}) {
     if (p === null) {
       delete next.prices;
     } else {
-      if (typeof p !== 'object' || Array.isArray(p)) throw new ConfigError('prices must be an object of provider slots');
+      if (typeof p !== 'object' || Array.isArray(p)) throw new ConfigError(configSlotsMustBeObjectText('prices'));
       /** @type {Record<string, any>} */
       const prices = { ...(next.prices ?? {}) };
       for (const [slot, row] of Object.entries(p)) {
         if (row === null) { delete prices[slot]; continue; }
-        if (typeof row !== 'object' || Array.isArray(row)) throw new ConfigError(`prices.${slot} must be an object`);
+        if (typeof row !== 'object' || Array.isArray(row)) throw new ConfigError(configSlotRowNotObjectText('prices', slot));
         const merged = { ...(prices[slot] ?? {}) };
         for (const [field, v] of Object.entries(row)) {
           if (v === null) delete merged[field];
@@ -315,12 +319,12 @@ export function updateConfig(patch, opts = {}) {
     if (p === null) {
       delete next.providers;
     } else {
-      if (typeof p !== 'object' || Array.isArray(p)) throw new ConfigError('providers must be an object of provider slots');
+      if (typeof p !== 'object' || Array.isArray(p)) throw new ConfigError(configSlotsMustBeObjectText('providers'));
       /** @type {Record<string, any>} */
       const providers = { ...(next.providers ?? {}) };
       for (const [slot, row] of Object.entries(p)) {
         if (row === null) { delete providers[slot]; continue; }
-        if (typeof row !== 'object' || Array.isArray(row)) throw new ConfigError(`providers.${slot} must be an object`);
+        if (typeof row !== 'object' || Array.isArray(row)) throw new ConfigError(configSlotRowNotObjectText('providers', slot));
         const merged = { ...(providers[slot] ?? {}) };
         for (const [field, v] of Object.entries(row)) {
           if (v === null) delete merged[field];
@@ -338,7 +342,7 @@ export function updateConfig(patch, opts = {}) {
     if (p === null) {
       delete next.models;
     } else {
-      if (typeof p !== 'object' || Array.isArray(p)) throw new ConfigError('models must be an object of provider slots');
+      if (typeof p !== 'object' || Array.isArray(p)) throw new ConfigError(configSlotsMustBeObjectText('models'));
       // a slot's list is replaced whole (`null` clears the slot); other slots are kept
       const models = { ...(next.models ?? {}) };
       for (const [slot, list] of Object.entries(p)) {
@@ -354,7 +358,7 @@ export function updateConfig(patch, opts = {}) {
   const leaks = [];
   secretPaths(next, '', leaks);
   if (leaks.length) {
-    throw new ConfigError(`config.json never holds a key value — a secret-shaped string at ${leaks.join(', ')} was refused (keys live in the keys file)`);
+    throw new ConfigError(configHoldsKeyText(leaks));
   }
   const file = configPath(opts.home);
   mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
