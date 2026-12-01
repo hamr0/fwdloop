@@ -34,7 +34,7 @@ import {
   ANSWER_SAVED_STOPPED_LABEL, RESUME_TOOK_OVER_LABEL, stoppedAtAskResumeText, STOPPED_AFTER_STEP_LABEL, capHaltResumeLabel, RERUN_STOPPED_LABEL, ASK_EXPIRED_LABEL, failedOutcomeLabel,
   ASK_EXPIRED_NOT_RESUMED_LABEL, ANSWERED_NOT_RESUMED_LABEL, NOT_READ_CANNOT_RESUME, resumeToGoOnText, FLOW_NO_RUNS_WHY, RUNNING_NO_SPEND_WHY, STOP_REASON_CLEAN, STOP_REASON_RERUN,
   waitingOnYouText, STOP_REASON_NOT_STOPPED, NO_HISTORY_ROW_WHY, copyMismatchText, RESULT_TAB_NOT_FOUND, unrecognisedAnswerText,
-  toolsLineText,
+  toolsLineText, STOPPED_BY_YOU_REASON, stopDividerText,
 } from '../refusalwords.js';
 import { plainPlanCheck, pickPlanRed } from '../plain-checks.js';
 import { compareNatural } from '../natural.js';
@@ -59,7 +59,7 @@ import { panelQuestionText, decidedWords } from '../pageask.js';
 import { csvRolesOf, askSheetCard } from '../sheetblock.js';
 import { readSheetChecks } from '../sheet-record.js';
 import {
-  NO_COPY_SAY, catchUpWords, endedLineWords, endedWords, needsLeftWords, nextInWords, nextTimeWords, scheduleAuditWords, scheduleBlockWords, scheduleFieldWords, scheduledNextFor, scheduledWords, startedNothing, startedWords,
+  NO_COPY_SAY, catchUpWords, endedLineWords, endedWords, needsLeftWords, nextInWords, nextTimeWords, scheduleAuditWords, scheduleBlockWords, scheduleFieldWords, scheduledNextFor, scheduledWords, shortStamp, startedNothing, startedWords,
 } from '../summary-words.js';
 import { MAX_STRUCTURE_RETRIES } from '../drafter.js';
 import { hasResultCards, checkTypeOf, buildResult, downloadOf, readCitedChecks } from './result.js';
@@ -808,6 +808,15 @@ export function groupStateText(rows) {
   return auditSignWord(last.verdict, last.class, last.gap, isAskRow(last)).word;
 }
 
+/** A step's own cost words from its rows (the group header's, and a Stop row's up to the Stop): a bare `$X`, `at least $X` when a row is a floor, `costWhy` when no row ever priced. @param {any[]} rows */
+function groupCostOf(rows) {
+  const priced = rows.filter((r) => typeof r.usd === 'number' && Number.isFinite(r.usd));
+  if (priced.length === 0) return { cost: null, costWhy: COST_UNKNOWN };
+  const sum = priced.reduce((acc, r) => acc + r.usd, 0);
+  const cd = costDisplay(sum, !priced.some((r) => r.spendComplete === false));
+  return { cost: cd.ok ? cd.display : null, costWhy: cd.ok ? null : cd.why };
+}
+
 /**
  * hamr's 2026-09-27 exit-check review #1: the Audit tab's grouped-by-step
  * header pieces, computed HERE (server-side) so `src/panel/index.html` only
@@ -849,18 +858,7 @@ export function deriveAuditGroups(enrichedRows) {
     const closeClass = rows[0].class ?? null;
     const timeMs = rows.reduce((acc, r) => acc + (typeof r.wallMs === 'number' ? r.wallMs : 0), 0);
 
-    const priced = rows.filter((r) => typeof r.usd === 'number' && Number.isFinite(r.usd));
-    let cost = null;
-    let costWhy = null;
-    if (priced.length === 0) {
-      costWhy = COST_UNKNOWN;
-    } else {
-      const sum = priced.reduce((acc, r) => acc + r.usd, 0);
-      const partial = priced.some((r) => r.spendComplete === false);
-      const cd = costDisplay(sum, partial ? false : true);
-      cost = cd.ok ? cd.display : null;
-      if (!cd.ok) costWhy = cd.why;
-    }
+    const { cost, costWhy } = groupCostOf(rows);
 
     let anyNotRecorded = false;
     let anyTotal = false;
@@ -2058,6 +2056,36 @@ export function getDraftBlock(flowDir, runDir) {
 }
 
 /**
+ * M21 am13 item 1 (like bareloop v0.65.0's stopped part and leg divider): a Stop is a row of its own in the Grouped Audit. For each `stopped` row of a step the group gets a `stops`
+ * entry: the step row's sign, word and colour (the one step table, `stepSignWord('user-stopped')`), its cost and tries up to the Stop, the reason words, and, when the run went on after
+ * the Stop, the divider words with the time of the pids.jsonl row that began that leg (the first resume or continue row starting at or after the Stop's own `at`; none readable: "at an
+ * unknown time"). A Stop not yet resumed has no divider. The page draws what this hands it; the group header and every stored row are unchanged.
+ * @param {any[]} groups @param {any[]} rows `getRunAudit`'s enriched rows, book order @param {string} runDir
+ */
+function attachStops(groups, rows, runDir) {
+  const legs = readPidRows(runDir).filter((r) => (r.leg === 'resume' || r.leg === 'continue') && typeof r.startedAt === 'string' && !Number.isNaN(Date.parse(r.startedAt)));
+  rows.forEach((r, i) => {
+    if (r.verdict !== 'stopped') return;
+    const g = groups.find((x) => !x.run && x.step === r.step);
+    if (!g) return;
+    const upTo = g.rows.slice(0, g.rows.indexOf(r) + 1);
+    const marks = deriveStepTryMarks(g.closeClass, upTo.filter(isTryRow));
+    const resumed = rows.slice(i + 1).some((x) => x.verdict !== 'stopped' && !isStopNote(x.verdict));
+    const atMs = Date.parse(r.at);
+    const leg = Number.isNaN(atMs) ? null : legs.find((l) => Date.parse(l.startedAt) >= atMs);
+    (g.stops ??= []).push({
+      ...stepSignWord('user-stopped'),
+      ...groupCostOf(upTo),
+      tryCount: marks.length,
+      tryMarks: marks,
+      tryTones: marks.map((m) => toneOf('mark', m)),
+      reason: STOPPED_BY_YOU_REASON,
+      divider: resumed ? stopDividerText(STOPPED_BY_YOU_REASON, leg ? shortStamp(leg.startedAt) : null) : null,
+    });
+  });
+}
+
+/**
  * M4d am29 items 4-6: put each step group's `fold` (src/audit-fold.js) on it, in place. An ask step's fold names the file it asks about
  * (the artifact its first `reads` entry made), read from the run's own saved job when it can be read; otherwise the Path shows `—`.
  * @param {any[]} groups @param {string} runDir @param {string} flowDir @param {{root: string, flow: string, catalogue?: any}} o
@@ -2109,6 +2137,7 @@ export function getRunAudit({
   // M4d am29 items 4 and 7: each step's fold is read off the run's files on disk ($0 replay); a step with no record (an older run) has none and draws as before
   const groups = deriveAuditGroups(rows);
   attachFolds(groups, run.runDir, run.flowDir, { root, flow, catalogue });
+  attachStops(groups, rows, run.runDir);
   return {
     flow,
     runId,

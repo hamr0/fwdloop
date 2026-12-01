@@ -315,6 +315,10 @@ export const toolsLineText = (toolsTotal, toolsWhy) => {
   const pairs = toolsTotal ? Object.keys(toolsTotal).map((name) => `${name} ${toolsTotal[name]}`) : [];
   return pairs.length ? `tools: ${pairs.join(' · ')}` : null;
 };
+/** M21 am13 item 1 (copied from bareloop v0.65.0 src/refusalwords.js `leg-stop/you-stopped`): why a step's try ended when the person pressed Stop; the words of the Grouped Audit's stopped row. */
+export const STOPPED_BY_YOU_REASON = 'you pressed Stop';
+/** M21 am13 item 1 (bareloop v0.65.0 src/panel/server.js `legDividersFor`): the Grouped Audit's divider between a stopped try and the next; `resumedAt` is already written `MM/DD HH:MM`, or null (`resumed at an unknown time`). @param {string} reason @param {string|null} resumedAt */
+export const stopDividerText = (reason, resumedAt) => `stopped: ${reason} · resumed ${resumedAt ? resumedAt : 'at an unknown time'}`;
 export const stepSaysNotDoneText = (goal, blocker) => `Step "${goal}" says it did not finish: ${blocker}${blocker.endsWith('.') ? '' : '.'}`;
 /** @param {string} goal @param {'nothing'|'string'|'text'|'fields'|'object'} what */
 export const stepProducedText = (goal, what) => `Step "${goal}" produced ${{ nothing: 'nothing', string: 'an empty string', text: 'empty text', fields: 'no fields', object: 'an empty object' }[what]}.`;

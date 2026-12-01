@@ -492,6 +492,10 @@
     .audit-group.audit-fold h4.audit-status-header{flex-wrap:wrap;row-gap:2px;}
     .audit-fold-name{flex:0 1 auto;max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;}
   }
+  /* M21 am13 item 1: a Stop's own row and the divider after it (the server's words); no caret, it does not fold */
+  .audit-group.audit-fold.audit-stop h4.audit-status-header::before{content:none;}
+  .audit-stop-reason{flex:none;margin-left:.4em;}
+  .audit-stop-divider{color:var(--text-dim);text-align:center;font-size:12px;margin:4px 0;overflow-wrap:anywhere;}
   .audit-group.audit-fold table{margin-top:8px;}
   .audit-group.audit-fold table[hidden]{display:none !important;}
   /* M4d am29 (design lab C): the step fold's body - tally, a line per try with its checks, then the Round table. The marker ends the header. */
@@ -3542,6 +3546,7 @@
     }
     var parts = {status: signText(g), state: g.state, tone: g.tone, signed: true, dot: AUDIT_DOT, name: g.goal || g.step, id: g.step, cost: g.cost || SAY.costUnknown};
     if(!g.run) parts.tries = {n: g.tryCount, marks: g.tryMarks, tones: g.tryTones};   // the run's own group has no tries
+    if(g.stopReason) parts.reason = g.stopReason;   // a Stop's own row: the server's reason words after its figures
     return parts;
   }
   function auditGroupHeaderText(g){
@@ -3549,6 +3554,7 @@
     if(g.draft) return draftLineText(g.summary);
     var line = [p.status, p.name, p.cost].join(" " + p.dot + " ");
     if(p.tries) line += " \u00b7 try " + p.tries.n + " " + p.tries.marks.join("");
+    if(p.reason) line += " \u00b7 " + p.reason;
     if(g.fold) line += " " + foldWhoWords(g.fold.who);
     return line;
   }
@@ -3623,6 +3629,7 @@
         markSpan.textContent = mark;
         tail.appendChild(markSpan);
       });
+      if(p.reason){ tailPart("audit-fold-sep", " \u00b7 "); tailPart("audit-stop-reason", p.reason); }
     }
     h4.appendChild(tail);
     // M4d am29 item 4: the header ends with who acted on the step; only a step with a fold (a run with records) has it
@@ -3634,6 +3641,23 @@
       h4.appendChild(who);
     }
     return h4;
+  }
+  // M21 am13 item 1: a Stop's own row (the group header's draw, with the Stop's sign, word, figures and reason from the server) and the divider after it (`s.divider`, null when the run did not go on).
+  function buildAuditStopEls(g, s){
+    var wrap = document.createElement("div");
+    ["audit-group", "audit-fold", "audit-stop", "closed"].forEach(function(c){ wrap.classList.add(c); });
+    wrap.setAttribute("data-testid", "audit-stop-row");
+    var h4 = buildAuditGroupHeaderEl({step: g.step, goal: g.goal, state: "user-stopped", sign: s.sign, word: s.word, tone: s.tone, cost: s.cost, tryCount: s.tryCount, tryMarks: s.tryMarks, tryTones: s.tryTones, stopReason: s.reason});
+    wrap.appendChild(h4);
+    var out = [wrap];
+    if(s.divider){
+      var d = document.createElement("div");
+      d.className = "audit-stop-divider";
+      d.setAttribute("data-testid", "audit-stop-divider");
+      d.textContent = "\u2500\u2500 " + s.divider + " \u2500\u2500";
+      out.push(d);
+    }
+    return out;
   }
   // Grouped view: one section per step, server order preserved (first-seen
   // order of `r.step` across this run's own rows — never re-sorted).
@@ -4304,6 +4328,7 @@
       if(rows.length === 0) return; // a group with no matching rows is hidden, never an empty shell
       anyVisible = true;
       var wrap = document.createElement("div");
+      (g.stops || []).forEach(function(s){ buildAuditStopEls(g, s).forEach(function(el){ container.appendChild(el); }); });   // M21 am13 item 1: each Stop is its own row, then its divider, before the step's group
       wrap.className = "audit-group";
       wrap.id = "audit-group-" + g.step;
       wrap.setAttribute("data-testid", "audit-group-" + g.step);

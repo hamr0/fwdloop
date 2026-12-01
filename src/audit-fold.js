@@ -65,7 +65,7 @@ function answerShort(r) {
 
 /**
  * The fold of one step, or `null` for a step with nothing new to show (an old run, or a step that is neither a model step with records nor an ask).
- * @param {{rows:any[], tryMarks:string[], closeClass:string|null}} group `deriveAuditGroups`' group for the step
+ * @param {{rows:any[], tryMarks:string[], closeClass:string|null, toolsText?:string|null}} group `deriveAuditGroups`' group for the step
  * @param {ReturnType<typeof loadDiaries>} d
  * @param {{about?: string|null, rerun?: {words: string}|null}} [info] `about`: the file an ask is about; `rerun`: this run's reason for starting (run.json), given for its first step only
  */

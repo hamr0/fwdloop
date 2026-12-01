@@ -85,7 +85,7 @@ test('am13 item 1: a run that Stopped at try 2 and resumed has a stopped row and
   // the other steps never Stopped
   assert.deepEqual(audit.groups.filter((x) => x.stops && x.stops.length).map((x) => x.step), ['resume-summary']);
   // the Flat rows are the stored rows, unchanged
-  assert.deepEqual(audit.rows.filter((r) => r.verdict === 'stopped').map((r) => r.gap), ['stopped after turn 2 of try 2 of step 3']);
+  assert.deepEqual(audit.rows.filter((r) => r.verdict === 'stopped').map((r) => r.gap), readAudit(w.runDir).filter((r) => r.verdict === 'stopped').map((r) => r.gap));
   assert.equal(JSON.stringify(audit.rows).includes('you pressed Stop'), false);
 });
 
