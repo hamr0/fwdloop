@@ -1772,3 +1772,60 @@ export const cutOffThinkingText = (n) => (Number.isFinite(n) ? `${n} of them thi
 /** @param {unknown} n */
 export const cutOffLimitText = (n) => (Number.isFinite(n) ? `the limit was ${n}` : 'no limit was reported');
 export const STOPPED_BY_YOU = 'stopped by you';
+
+// -- the ledger words the code matches on (src/monthly.js) and the page reader's reds (src/pagefetch.js)
+export const PROCESS_GONE_WHY = 'process gone';
+export const OVER_MONTHLY_LIMIT_WHY = 'over the monthly limit';
+/** @param {string} role @param {string} signed */
+export const pageAddressRefusalText = (role, signed) => `the input "${role}" is a web page signed as ${signed}; a run cannot name a different address (a changed address is a changed job, a new workflow). ${TAIL.started}`;
+/** @param {string} version */
+export const pageReaderTooOldText = (version) => `the page reader (barebrowse ${version}) is too old: a web page needs 0.30.0 or newer, which keeps the browser private, off the local network, closed when the run ends, and says whether the page loaded`;
+/** @param {string} message */
+export const pageReaderNotLoadedText = (message) => `the page reader (barebrowse) could not be loaded: ${message}`;
+/** @param {string} url */
+export const notWebAddressText = (url) => `${url} is not a web address fwdloop can read`;
+/** @param {string} url */
+export const notHttpText = (url) => `${url} is not an http or https address`;
+export const PAGE_ADDRESS_HAS_SECRET = 'the web address carries a known secret shape - secrets never enter a job';
+export const PAGE_ADDRESS_HAS_CREDENTIALS = 'a web address with a user name or password in it is refused - fwdloop reads a page with no credentials at all';
+/** @param {string} href */
+export const pageNoStatusText = (href) => `${href} did not say whether it loaded (no HTTP status), so it is not read`;
+/** @param {string} href @param {number} status */
+export const pageErrorStatusText = (href, status) => `${href} came back as an error page (HTTP ${status}), so there is nothing to read`;
+/** @param {number} seconds */
+export const pageNoAnswerText = (seconds) => `no answer inside ${seconds} seconds`;
+/** @param {string} href */
+export const pageNotTextText = (href) => `${href} did not come back as text`;
+/** @param {string} href */
+export const pageBotBlockedText = (href) => `${href} asked for a human check (a bot challenge), so the page could not be read`;
+/** @param {string} href @param {number} size @param {number} least */
+export const pageTooLittleText = (href, size, least) => `${href} came back with ${size === 0 ? 'no text' : `only ${size} characters of text`} (less than ${least}) - the page did not load, or holds nothing to read`;
+/** @param {string} href */
+export const pageOnlyChromeText = (href) => `${href} came back with only the site's own header and menus - the page did not load its content, so there is nothing to read`;
+/** @param {string} href @param {string} message */
+export const pageCouldNotReadText = (href, message) => `${href} could not be read: ${message}`;
+
+// -- the plan rebuild's, provider's and report's words (src/planrebuild.js, src/provider.js, src/report.js, src/runvalues.js)
+/** what a person is told when the saved inputs no longer give the saved list: nothing is written */
+export const REBUILD_CHANGED_SAY = 'The inputs of this plan have changed since it was drafted, so its checks cannot be changed here. Draft again from the card. Nothing was changed.';
+/** a plan that has no list (drafted before M16) */
+export const NO_LIST_SAY = 'This plan has no list of checks to change. Nothing was changed.';
+/** @param {string} first the first red of the plan's checks */
+export const changedListFailedText = (first) => `The changed list did not pass the plan's checks (${first}). Nothing was changed.`;
+/** A refused row edit: the reason, first letter up, one full stop, then the tail. @param {string} why */
+export const rowRefusalNothingChangedText = (why) => `${why[0].toUpperCase()}${why.slice(1)}${/[.!?]$/.test(why) ? '' : '.'} Nothing was changed.`;
+export const PLAN_NOT_HASHED = 'The changed plan could not be hashed. Nothing was changed.';
+/** @param {string} slot @param {string} rule the key-name rule's sentence */
+export const unknownProviderText = (slot, rule) => `unknown provider "${slot}" — a provider is the name of a key in your keys file; ${rule}`;
+/** @param {string} asked @param {string} served */
+export const modelServedWarning = (asked, served) => `asked for model "${asked}" but the provider served "${served}" `;
+export const MODEL_SERVED_WARNING_TAIL = '— what you signed records the request, not what ran';
+/** @param {string} slot */
+export const typeBaseUrlText = (slot) => `Type a Base URL for ${slot} in Settings.`;
+/** an Ask line, in M13 am9's words @param {number} n */
+export const askLineAcceptedText = (n) => `Line ${n}: you accepted this at the Ask.`;
+/** the Result tab's note for a report saved under a new name (code-owned; the page types no words) @param {string} taken */
+export const reportRenamedText = (taken) => `saved under a new name because ${taken} was already taken`;
+/** @param {string} message */
+export const valuesNotJsonText = (message) => `not valid JSON — ${message}`;
+export const VALUES_NOT_SIGNED_FORM = 'not in the form of a signed values record';

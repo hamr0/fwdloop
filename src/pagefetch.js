@@ -13,7 +13,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { redactSecrets } from './redact.js';
-import { TAIL } from './refusalwords.js';
+import {
+  pageAddressRefusalText, pageReaderTooOldText, pageReaderNotLoadedText, notWebAddressText, notHttpText, PAGE_ADDRESS_HAS_SECRET, PAGE_ADDRESS_HAS_CREDENTIALS, pageNoStatusText, pageErrorStatusText,
+  pageNoAnswerText, pageNotTextText, pageBotBlockedText, pageTooLittleText, pageOnlyChromeText, pageCouldNotReadText,
+} from './refusalwords.js';
 
 /**
  * The page reader's bracketed tag (`[ref=549]`). The lookahead and lookbehind add no match and drop no match: a `[` that sits inside the run of an earlier
@@ -51,7 +54,7 @@ export function pageAddressesOf(arbiter) {
 
 /** M10 am3: why a run may not name another address for a page input (the signed address is the job's; a different one is a changed job). @param {string} role @param {string} signed */
 export function pageAddressRefusal(role, signed) {
-  return `the input "${role}" is a web page signed as ${signed}; a run cannot name a different address (a changed address is a changed job, a new workflow). ${TAIL.started}`;
+  return pageAddressRefusalText(role, signed);
 }
 
 /**
@@ -117,9 +120,9 @@ async function loadConnect() {
   try {
     const mod = /** @type {any} */ (await import('barebrowse'));
     const pkg = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.resolve('barebrowse'))), '..', 'package.json'), 'utf8'));
-    if (!barebrowseNewEnough(pkg.version)) return { ok: /** @type {const} */ (false), error: `the page reader (barebrowse ${pkg.version}) is too old: a web page needs 0.30.0 or newer, which keeps the browser private, off the local network, closed when the run ends, and says whether the page loaded` };
+    if (!barebrowseNewEnough(pkg.version)) return { ok: /** @type {const} */ (false), error: pageReaderTooOldText(pkg.version) };
     return { ok: /** @type {const} */ (true), connect: /** @type {(opts: Record<string, any>) => Promise<FetchPage>} */ (mod.connect) };
-  } catch (e) { return { ok: /** @type {const} */ (false), error: `the page reader (barebrowse) could not be loaded: ${/** @type {Error} */ (e).message}` }; }
+  } catch (e) { return { ok: /** @type {const} */ (false), error: pageReaderNotLoadedText(/** @type {Error} */ (e).message) }; }
 }
 
 /**
@@ -130,10 +133,10 @@ async function loadConnect() {
  */
 export async function fetchPageText(url, { connect, timeoutMs = PAGE_FETCH_TIMEOUT_MS, idleMs = NETWORK_IDLE_MS, idleTimeoutMs = NETWORK_IDLE_TIMEOUT_MS, closeWaitMs = 3000 } = {}) {
   let u;
-  try { u = new URL(url.trim()); } catch { return { ok: false, error: `${url} is not a web address fwdloop can read` }; }
-  if (u.protocol !== 'http:' && u.protocol !== 'https:') return { ok: false, error: `${url} is not an http or https address` };
-  if (redactSecrets(u.href) !== u.href) return { ok: false, error: 'the web address carries a known secret shape - secrets never enter a job' };
-  if (u.username !== '' || u.password !== '') return { ok: false, error: 'a web address with a user name or password in it is refused - fwdloop reads a page with no credentials at all' };
+  try { u = new URL(url.trim()); } catch { return { ok: false, error: notWebAddressText(url) }; }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return { ok: false, error: notHttpText(url) };
+  if (redactSecrets(u.href) !== u.href) return { ok: false, error: PAGE_ADDRESS_HAS_SECRET };
+  if (u.username !== '' || u.password !== '') return { ok: false, error: PAGE_ADDRESS_HAS_CREDENTIALS };
   /** @type {(opts: Record<string, any>) => Promise<FetchPage>} */
   let open;
   if (connect) open = connect;
@@ -157,26 +160,26 @@ export async function fetchPageText(url, { connect, timeoutMs = PAGE_FETCH_TIMEO
         const nav = await p.goto(u.href, GOTO_TIMEOUT_MS);
         // M10 am13: the status is goto's typed result, never read from the page text; decided before any reading
         const st = nav && typeof nav === 'object' ? /** @type {any} */ (nav).status : undefined;
-        if (typeof st !== 'number' || !Number.isFinite(st) || st <= 0) return { refused: `${u.href} did not say whether it loaded (no HTTP status), so it is not read` };
-        if (st < 200 || st > 299) return { refused: `${u.href} came back as an error page (HTTP ${st}), so there is nothing to read` };
+        if (typeof st !== 'number' || !Number.isFinite(st) || st <= 0) return { refused: pageNoStatusText(u.href) };
+        if (st < 200 || st > 299) return { refused: pageErrorStatusText(u.href, st) };
         // bounded: a page that never goes quiet (polling, streaming) is read as it stands (bareloop); the size and chrome floors below then decide
         try { await p.waitForNetworkIdle({ idle: idleMs, timeout: idleTimeoutMs }); } catch { /* read what is there */ }
         const t = await p.snapshot({ ...SNAPSHOT_OPTIONS });
         shot = p;
         return t;
       })(),
-      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`no answer inside ${Math.round(timeoutMs / 1000)} seconds`)), timeoutMs); }),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(pageNoAnswerText(Math.round(timeoutMs / 1000)))), timeoutMs); }),
     ]);
     if (text && typeof text === 'object' && 'refused' in text) return { ok: false, error: String(text.refused) };
-    if (typeof text !== 'string') return { ok: false, error: `${u.href} did not come back as text` };
+    if (typeof text !== 'string') return { ok: false, error: pageNotTextText(u.href) };
     // F222: barebrowse 0.30.0 sets page.botBlocked exactly when it writes its marker; only a strict true counts
-    if (/** @type {FetchPage|undefined} */ (shot)?.botBlocked === true) return { ok: false, error: `${u.href} asked for a human check (a bot challenge), so the page could not be read` };
+    if (/** @type {FetchPage|undefined} */ (shot)?.botBlocked === true) return { ok: false, error: pageBotBlockedText(u.href) };
     const size = text.trim().length;
-    if (size < MIN_PAGE_CHARS) return { ok: false, error: `${u.href} came back with ${size === 0 ? 'no text' : `only ${size} characters of text`} (less than ${MIN_PAGE_CHARS}) - the page did not load, or holds nothing to read` };
-    if (pageContentChars(text) < MIN_CONTENT_CHARS) return { ok: false, error: `${u.href} came back with only the site's own header and menus - the page did not load its content, so there is nothing to read` };
+    if (size < MIN_PAGE_CHARS) return { ok: false, error: pageTooLittleText(u.href, size, MIN_PAGE_CHARS) };
+    if (pageContentChars(text) < MIN_CONTENT_CHARS) return { ok: false, error: pageOnlyChromeText(u.href) };
     return { ok: true, text, url: u.href };
   } catch (e) {
-    return { ok: false, error: `${u.href} could not be read: ${/** @type {Error} */ (e)?.message ?? String(e)}` };
+    return { ok: false, error: pageCouldNotReadText(u.href, /** @type {Error} */ (e)?.message ?? String(e)) };
   } finally {
     if (timer !== undefined) clearTimeout(timer);
     // always close the browser, also when the deadline fired while it was still starting or loading
