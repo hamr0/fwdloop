@@ -33,13 +33,10 @@ export function load() {
 export const strays = (files, re, allow) => Object.keys(files).filter((f) => !Object.hasOwn(allow, f) && re.test(code(files[f])));
 
 // item 11: audit.jsonl and state.json are read by one reader each (readAudit, readRunState, both with a named strict mode); halt.<n>.consumed.json is named in one place
-const AUDIT = { 'books.js': 'readAudit: the one reader and the appender', 'liveness.js': 'BOOK_FILES: a name in a list whose mtime says the run is alive; reads nothing' };
-const STATE = {
-  'books.js': 'readRunState: the one reader',
-  'liveness.js': 'BOOK_FILES: mtime only; reads nothing',
-  'runner.js': 'the parked-state writer (park) and the set-aside rename on stop; neither reads',
-};
-const HALT_CONSUMED = { 'books.js': 'haltConsumedCount / nextHaltConsumedName: the one place the name is spelled' };
+// M21 am13a item 5: the spelling is runnames.js only; the readers keep their reason (they read by constant)
+const AUDIT = { 'runnames.js': 'the one place every run-folder entry name is spelled', 'books.js': 'readAudit: the one reader and the appender (by constant)' };
+const STATE = { 'runnames.js': 'the one place every run-folder entry name is spelled', 'books.js': 'readRunState: the one reader (by constant)' };
+const HALT_CONSUMED = { 'runnames.js': 'the one place every run-folder entry name is spelled' };
 
 test('item 11: only the listed files name audit.jsonl, state.json, halt.<n>.consumed.json in code', () => {
   const files = load();
@@ -50,11 +47,11 @@ test('item 11: only the listed files name audit.jsonl, state.json, halt.<n>.cons
 
 // item 7: a run's trigger.json is read by readTriggerRecord (src/books.js) only
 const TRIGGER = {
-  'trigger-line.js': 'declares the file name',
-  'books.js': 'readTriggerRecord: the one reader',
-  'panel/authorstart.js': 'the one writer (the start claim, flag wx)',
-  'runvalues.js': 'a name in the "folder holds no run yet" list; reads nothing',
-  'bin/fwdloop': 'a name in the "folder holds no run yet" list; reads nothing',
+  'runnames.js': 'the one place every run-folder entry name is spelled',
+  'books.js': 'readTriggerRecord: the one reader (by constant)',
+  'panel/authorstart.js': 'the one writer (the start claim, flag wx; by constant)',
+  'runvalues.js': 'a name (by constant) in the "folder holds no run yet" list; reads nothing',
+  'bin/fwdloop': 'a name (by constant) in the "folder holds no run yet" list; reads nothing',
 };
 test('item 7: only the listed files name trigger.json in code', () => {
   assert.deepEqual(strays(load(), /TRIGGER_RECORD_FILE|['"`]trigger\.json['"`]/, TRIGGER), []);
@@ -62,8 +59,9 @@ test('item 7: only the listed files name trigger.json in code', () => {
 
 // item 9: a run's run.json and diary.jsonl are read through readRunRecord (runfile.js) and the diary readers (diary.js) only
 const RUN_DIARY = {
-  'runfile.js': 'the run.json writer and readRunRecord, its one reader',
-  'diary.js': 'the diary writer and readKind, its one reader',
+  'runnames.js': 'the one place every run-folder entry name is spelled',
+  'runfile.js': 'the run.json writer and readRunRecord, its one reader (by constant)',
+  'diary.js': 'the diary writer and readKind, its one reader (by constant)',
   'panel/authorflows.js': 'the file\'s mtime only (lstat to order runs); content goes through readRunInputs',
   'mcp-use.js': 'the file\'s mtime only (statSync after readRunRecord accepted it); content goes through readRunRecord and readTools',
 };
@@ -72,7 +70,13 @@ test('item 9: only the listed files name run.json or diary.jsonl in code', () =>
 });
 
 // item 2: a run's job/ copy (prose.txt, declaration.json, signature.json) is read only inside src/flow.js, through readRunJobCopy (the copier and planForReuse live there too)
-const JOB_COPY = { 'flow.js': 'readRunJobCopy: the one reader; writeRunJobCopy / copyRunPlan write and copy it; planForReuse is its caller' };
+const JOB_COPY = {
+  'runnames.js': 'the one place every run-folder entry name is spelled',
+  'flow.js': 'readRunJobCopy: the one reader; writeRunJobCopy / copyRunPlan write and copy it; planForReuse is its caller (the folder name by constant)',
+  'panel/authorstart.js': 'the start claim names the folder by constant (a path to hand on); reads none of the copy\'s files',
+  'panel/data.js': 'runFilesSig: the folder by constant in a list of folders whose mtimes sign a run; reads nothing',
+  'bin/fwdloop': 'a name (by constant) in the "folder holds no run yet" list; reads nothing',
+};
 test('item 2: only src/flow.js names a run\'s job/ files in code', () => {
   assert.deepEqual(strays(load(), /job\/(prose\.txt|declaration\.json|signature\.json)|\bRUN_JOB_DIR\b/, JOB_COPY), []);
 });
@@ -92,12 +96,12 @@ test('item 3: each "folder holds ..." list is spelled once, in its owner', () =>
   const files = load();
   const ONLY = (re, owner, why) => assert.deepEqual(strays(files, re, { [owner]: why }), [], why);
   ONLY(/valuesFileName\(0\)[^\n]*TRIGGER_RECORD_FILE|TRIGGER_RECORD_FILE[^\n]*valuesFileName\(0\)/, 'runvalues.js', 'dropUnstartedValues: may these pre-start files be deleted (2 names)');
-  ONLY(/['"]setup\.jsonl['"][\s\S]{0,300}['"]plan\.json['"]|['"]plan\.json['"][\s\S]{0,300}['"]setup\.jsonl['"]/, 'bin/fwdloop', 'the CLI: does this folder hold no run yet (6 names)');
-  ONLY(/['"]ask\.json['"]\s*,\s*['"]answer\.json['"]/, 'runner.js', 'checkFreshRunDir: is a stale ask or answer left here (2 names)');
+  ONLY(/!==\s*\bSETUP_FILE\b[^;]{0,300}!==\s*\bRUN_PLAN_MARKER\b|!==\s*\bRUN_PLAN_MARKER\b[^;]{0,300}!==\s*\bSETUP_FILE\b/, 'bin/fwdloop', 'the CLI: does this folder hold no run yet (6 names)');
+  ONLY(/\bASK_FILE\b\s*,\s*\bANSWER_FILE\b/, 'runner.js', 'checkFreshRunDir: is a stale ask or answer left here (2 names)');
 });
 
 // item 5: the consumed-answer name `answer.<askId>.consumed.json` is spelled in src/books.js only (consumedAnswerName, askIdOfConsumedName); the in-process file ask step and its `answer.stale.<n>.json` are gone
-const CONSUMED = { 'books.js': 'consumedAnswerName / askIdOfConsumedName: the one place the name is spelled' };
+const CONSUMED = { 'runnames.js': 'the one place every run-folder entry name is spelled' };
 test('item 5: only src/books.js spells the consumed-answer name; makeFileAskStep and answer.stale are gone', () => {
   const files = load();
   assert.deepEqual(strays(files, /\.consumed\.json|consumed\\\.json/, CONSUMED), []);
@@ -106,7 +110,8 @@ test('item 5: only src/books.js spells the consumed-answer name; makeFileAskStep
 
 // item 6: signed-values files are read by runvalues.js only (pickRunValues for the version in force, listRunValues for the Audit's list: one parser, readValuesFile)
 const SIGNED_VALUES = {
-  'runvalues.js': 'the writer, readValuesFile (the one parser), listRunValues, pickRunValues',
+  'runnames.js': 'the one place every run-folder entry name is spelled',
+  'runvalues.js': 'the writer, readValuesFile (the one parser), listRunValues, pickRunValues (the file name by valuesFileName / VALUES_FILE_RE)',
   'bin/fwdloop': 'a name in the "folder holds no run yet" list (item 3); reads nothing',
 };
 test('item 6: only runvalues.js names the signed-values files in code', () => {
@@ -166,7 +171,7 @@ test('item 12 (tolerant JSON): only flow.js reads one JSON object file tolerantl
 
 // item 12 (frozen input path): where a run keeps the frozen copy of an input (`inputs/<name>`) is INPUTS_DIR and frozenRel (src/runfile.js); no other file spells the folder
 test('item 12 (frozen input path): only runfile.js spells the run\'s inputs/ folder in a path', () => {
-  assert.deepEqual(strays(load(), /['"`]inputs\/|join\([^)\n]*['"`]inputs['"`]/, { 'runfile.js': 'INPUTS_DIR / frozenRel: the one place the folder is spelled' }), []);
+  assert.deepEqual(strays(load(), /['"`]inputs\/|join\([^)\n]*['"`]inputs['"`]/, { 'runnames.js': 'the one place every run-folder entry name is spelled', 'runfile.js': 'INPUTS_DIR / frozenRel: the one reader of the folder name, through the constant' }), []);
 });
 
 // item 12 (draft log names): CARD_RE, LOG_TAIL_CHARS, the revise/redraft log names (draftLogName, DRAFT_LOG_RE) are declared in src/draft-steps.js only
@@ -611,4 +616,74 @@ test('am8 item 2: only src/blockpick.js defines guardrailWordNumbers, guardrailS
 test('am8 item 3: only src/blockpick.js defines keepOrDrop and countCheck; nothing imports them from src/checkpick.js', () => {
   const defines = /\b(?:function|const|let|var)\s+(?:keepOrDrop|countCheck)\b|\b(?:keepOrDrop|countCheck)\b[^;]*from\s*['"]\.\/checkpick\.js['"]/;
   assert.deepEqual(copies(filesAndPage(), defines, 'blockpick.js', []), []);
+});
+
+// M21 am13a item 5: every run-folder entry name is spelled in src/runnames.js only. The names are read off its exports: a value with a `.` or `*` (a file name or an entry
+// pattern) may not stand between quotes or backticks anywhere else under src/ or bin/; a bare folder word may not be a `join(...)` argument or the second argument of a safe read.
+const RUNNAMES_ALLOW = { 'runnames.js': 'the one place every run-folder entry name is spelled' };
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** the patterns that mean "a run-folder entry name is spelled here" @param {Record<string, any>} names the exports of src/runnames.js @returns {RegExp[]} */
+export function runNamePatterns(names) {
+  const strs = Object.values(names).filter((v) => typeof v === 'string');
+  const out = strs.filter((v) => /[.*]/.test(v)).map((v) => new RegExp(`['"\`/]${reEsc(v)}['"\`]`));
+  out.push(/signed-values/); // the `signed-values-r${n}.json` frame
+  for (const w of strs.filter((v) => !/[.*]/.test(v))) {
+    out.push(new RegExp(`join\\([^)\\n]*['"\`]${reEsc(w)}['"\`]`), new RegExp(`(?:readFileInside|readdirInside|resolveInside)\\(\\s*[^,()\\n]+,\\s*['"\`]${reEsc(w)}['"\`]`));
+  }
+  return out;
+}
+/** files that spell a run-folder entry name and are not on the allow-list @param {Record<string,string>} files @param {Record<string, any>} names @param {Record<string,string>} allow */
+export const runNameStrays = (files, names, allow = RUNNAMES_ALLOW) => {
+  const res = runNamePatterns(names);
+  return Object.keys(files).filter((f) => !Object.hasOwn(allow, f) && res.some((re) => re.test(code(files[f]))));
+};
+
+test('am13a item 5: only src/runnames.js spells a run-folder entry name in code (src/ and bin/)', async () => {
+  const names = await import('../src/runnames.js');
+  assert.deepEqual(runNameStrays(load(), names), []);
+});
+
+test('am13a item 5: a planted copy of a name (a quoted file name, a signed-values frame, a join of a folder word) is reported, and only that file', async () => {
+  const names = await import('../src/runnames.js');
+  for (const text of ["const x = 'plan.json';", 'const x = `signed-values-r${v}.json`;', "const x = join(runDir, 'job');", "const x = readdirInside(runDir, 'asks');"]) {
+    assert.deepEqual(runNameStrays({ 'planted.js': text }, names), ['planted.js'], text);
+    assert.deepEqual(runNameStrays({ ...load(), 'planted.js': text }, names), ['planted.js'], `in the real tree: ${text}`);
+  }
+  assert.deepEqual(runNameStrays({ 'planted.js': "const x = readFileInside(dir, 'signature.json', 'job'); const y = 'out' | 'err'; const z = card.job;" }, names), [], 'a mode word and a plain word are not a folder name');
+});
+
+test('am13a item 5: with its allow-list entry removed, runnames.js itself is reported (the entry is what permits the spelling)', async () => {
+  const names = await import('../src/runnames.js');
+  assert.deepEqual(runNameStrays(load(), names, {}), ['runnames.js']);
+});
+
+// M21 am13a items 1 and 3: runnames.js imports nothing; the step's deny list is built from its imports; the four stop-gap exports are gone
+const readSrc = (f) => readFileSync(path.join(SRC, f), 'utf8');
+
+test('am13a item 1: src/runnames.js imports nothing', () => {
+  assert.doesNotMatch(code(readSrc('runnames.js')), /^\s*import\b|\bimport\s*\(|\brequire\(/m);
+});
+
+test('am13a item 3: DENIED_RUN_ENTRIES is built from imports of runnames.js only (no name spelled in diary.js, no OWNER_PREDICATES)', () => {
+  const diary = code(readSrc('diary.js'));
+  const m = /export const DENIED_RUN_ENTRIES = Object\.freeze\(\[([\s\S]*?)\]\);/.exec(diary);
+  assert.ok(m, 'the list is declared');
+  assert.doesNotMatch(m[1], /['"`]/, 'no string literal in the list');
+  const wanted = ['RUN_JOB_DIR', 'AUDIT_FILE', 'STATE_ENTRIES', 'RUN_FILE', 'LINE_CHECKS_FILE', 'LOG_FILE', 'RUN_PLAN_MARKER', 'VALUES_ENTRIES', 'ASK_ENTRIES', 'ANSWER_ENTRIES',
+    'HALT_ENTRIES', 'REOPEN_ENTRIES', 'TRIGGER_RECORD_FILE', 'PIDS_FILE', 'SPEND_FILE', 'SETUP_FILE', 'LEARNINGS_FILE', 'ASKS_DIR', 'DIARY_FILE'];
+  assert.deepEqual(m[1].split(',').map((s) => s.trim()).filter(Boolean).sort(), [...wanted].sort());
+  const imp = /import \{([^}]*)\} from '\.\/runnames\.js';/.exec(diary);
+  assert.ok(imp, 'diary.js imports from ./runnames.js');
+  for (const n of wanted) assert.ok(imp[1].split(',').map((s) => s.trim()).includes(n), `${n} is imported from runnames.js`);
+  assert.doesNotMatch(diary, /OWNER_PREDICATES/);
+});
+
+test('am13a item 3: the four stop-gap exports (isRunJobDir, isValuesFile, isHaltEntry, isTriggerRecord) are gone', () => {
+  for (const f of ['flow.js', 'runvalues.js', 'books.js', 'trigger-line.js', 'diary.js']) assert.doesNotMatch(code(readSrc(f)), /\b(isRunJobDir|isValuesFile|isHaltEntry|isTriggerRecord)\b/, f);
+});
+
+test('am13a item 3: the deny list holds the same names as before (a pin of its content)', async () => {
+  const { DENIED_RUN_ENTRIES } = await import('../src/diary.js');
+  assert.deepEqual([...DENIED_RUN_ENTRIES].sort(), ['job', 'audit.jsonl', 'state*.json', 'run.json', 'line-checks.json', 'log.json', 'plan.json', 'signed-values*.json', 'ask*', 'answer*', 'reopen*',
+    'halt*', 'trigger.json', 'pids.jsonl', 'spend.jsonl', 'setup.jsonl', 'learnings.json', 'asks', 'diary.jsonl'].sort());
 });

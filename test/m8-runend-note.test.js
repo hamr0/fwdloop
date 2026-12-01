@@ -130,4 +130,7 @@ test('no model: src/learnstore.js import closure (the note code) reaches no prov
   // config.js imports ./providershapes.js: a list of shape ids (no imports of its own, test below), the one name the pattern hits
   assert.deepEqual(bad, ['src/config.js imports ./providershapes.js']);
   assert.doesNotMatch(readFileSync(join(src, 'src', 'providershapes.js'), 'utf8'), /^import\b/m, 'providershapes.js imports nothing');
+  // M21 am13a item 4: the run-folder names file is read by src/diary.js, so it reaches no module either
+  assert.doesNotMatch(readFileSync(join(src, 'src', 'runnames.js'), 'utf8'), /^import\b/m, 'runnames.js imports nothing');
+  assert.ok(seen.has(join(src, 'src', 'runnames.js')), 'the walk reached src/runnames.js (through diary.js)');
 });
