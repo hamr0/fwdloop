@@ -77,6 +77,9 @@ export function runModelOf(picked) {
   return picked.ok && !picked.none && picked.record.values.model ? { slot: picked.record.values.model.slot, model: picked.record.values.model.model } : null;
 }
 
+/** Is this file name one of a run's signed-values files (any version)? M21 am13 item 4: the step's deny list asks this, so the name pattern stays spelled here only. @param {string} name @returns {boolean} */
+export const isValuesFile = (name) => VALUES_FILE_RE.test(name);
+
 /** File name of a version. @param {number} version */
 export const valuesFileName = (version) => (version === 0 ? 'signed-values.json' : `signed-values-r${version}.json`);
 

@@ -13,7 +13,13 @@
 import { join } from 'node:path';
 import { readdirInside } from './inside.js';
 import { appendRow } from './jsonl-append.js';
-import { readLines } from './books.js';
+import { readLines, HALT_FILE } from './books.js';
+import { LEARNINGS_FILE } from './flowmodel.js';
+import { TRIGGER_RECORD_FILE } from './trigger-line.js';
+import { SETUP_FILE } from './setup.js';
+import { LINE_CHECKS_FILE } from './line-checks.js';
+import { RUN_FILE } from './runfile.js';
+import { isValuesFile } from './runvalues.js';
 import { redactSecrets } from './redact.js';
 
 export const DIARY_FILE = 'diary.jsonl';
@@ -21,15 +27,15 @@ export const DIARY_FILE = 'diary.jsonl';
 /** M21 am13 item 4: the run folder's own entries a step's read and grep tools never reach, the one list (copied from bareloop v0.65.0 src/planrun.js:2552-2560, `fs.deny` of its audit, book stores and state file).
  *  Names at the run folder's top level; `*` matches any run of characters (bareguard's `fs.deny` takes whole paths and folders, no globs, so a `*` name is expanded against the folder at gate-build time). */
 export const DENIED_RUN_ENTRIES = Object.freeze([
-  'job', 'audit.jsonl', 'state*.json', 'run.json', 'line-checks.json', 'log.json', 'plan.json', 'signed-values*.json', 'ask*', 'answer*', 'halt*', 'reopen*',
-  'pids.jsonl', 'spend.jsonl', 'setup.jsonl', 'learnings.json', 'trigger.json', 'asks', DIARY_FILE,
+  'job', 'audit.jsonl', 'state*.json', RUN_FILE, LINE_CHECKS_FILE, 'log.json', 'plan.json', 'ask*', 'answer*', 'halt*', 'reopen*',
+  'pids.jsonl', 'spend.jsonl', SETUP_FILE, LEARNINGS_FILE, TRIGGER_RECORD_FILE, 'asks', DIARY_FILE,
 ]);
 
 const entryRegex = (pattern) => new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`, 's');
 const DENIED_RES = DENIED_RUN_ENTRIES.map(entryRegex);
 
 /** Is this top-level run-folder entry name one a step may not reach? @param {string} name @returns {boolean} */
-export const isDeniedRunEntry = (name) => DENIED_RES.some((re) => re.test(name));
+export const isDeniedRunEntry = (name) => isValuesFile(name) || DENIED_RES.some((re) => re.test(name));
 
 /** The absolute paths to hand a step's `fs.deny`: every plain name always (a file made later is still denied), every `*` name as the entries now in the folder. @param {string} runDir @returns {string[]} */
 export function deniedRunPaths(runDir) {

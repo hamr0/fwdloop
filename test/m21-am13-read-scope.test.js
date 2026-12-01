@@ -13,7 +13,7 @@ const CAT = loadCatalogue().primitives;
 const SECRET = 'CLOSE-WORDS-ZQX';
 const DENIED = [
   'job/declaration.json', 'job/prose.txt', 'audit.jsonl', 'state.json', 'state.s1.stopped.json', 'run.json', 'line-checks.json', 'log.json', 'plan.json',
-  'signed-values.json', 'signed-values-2.json', 'ask.json', 'answer.json', 'halt.json', 'reopen.1.json', 'pids.jsonl', 'spend.jsonl', 'setup.jsonl',
+  'signed-values.json', 'signed-values-r2.json', 'ask.json', 'answer.json', 'halt.json', 'reopen.1.json', 'pids.jsonl', 'spend.jsonl', 'setup.jsonl',
   'learnings.json', 'trigger.json', 'asks/a1.json', 'diary.jsonl',
 ];
 
