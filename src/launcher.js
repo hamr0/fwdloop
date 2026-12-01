@@ -19,6 +19,11 @@
 // fwd: plural from src/plural.js (M21 item 13)
 import { plural } from './plural.js';
 import {
+  UPDATE_LATER, installProblemText, panelVersionHintText, runListUnreadableText, nodeTooOldText, installMadeText, installUntouchedText, NPM_UNREACHABLE, haveNewestText, newerOutText, UPDATE_NOT_FINISHED,
+  updatedToText, openingPageText, panelAlreadyRunningText, panelOtherVersionText, portSilentText, portsAllTakenText, portTakenUsingText, panelNotStartedText, panelNoAnswerText, unknownOptionText,
+  draftsLostText, panelNoPidText, panelStopFailedText, panelStoppedText, panelNotStoppedText, panelStillAnswersText, panelsStoppedText, unknownChoiceText,
+} from './refusalwords.js';
+import {
   existsSync, statSync, mkdirSync, chmodSync,
 } from 'node:fs';
 import { createServer } from 'node:net';
@@ -50,7 +55,6 @@ const REGISTRY_TIMEOUT_MS = 5000;
 /** not in the signed text: how long `npm install -g` may run before its own child is killed */
 const NPM_DEADLINE_MS = 300_000;
 const NPM_ARGS = ['install', '-g', 'fwdloop@latest'];
-const UPDATE_LATER = 'Not updated. To update later: npm install -g fwdloop@latest';
 
 /**
  * @typedef {object} Panel one answered probe
@@ -112,16 +116,16 @@ export function countRuns(rows) {
  */
 export function installState(o) {
   const dir = keysHome(o.home);
-  if (!existsSync(dir)) return { ok: false, problem: 'no fwdloop folder yet' };
-  if (!existsSync(configPath(o.home))) return { ok: false, problem: 'no settings file yet' };
-  try { readConfig({ home: o.home }); } catch { return { ok: false, problem: 'config.json cannot be read' }; }
+  if (!existsSync(dir)) return { ok: false, problem: installProblemText('no-folder') };
+  if (!existsSync(configPath(o.home))) return { ok: false, problem: installProblemText('no-settings') };
+  try { readConfig({ home: o.home }); } catch { return { ok: false, problem: installProblemText('settings-unreadable') }; }
   const env = keysFilePath(o.home);
-  if (!existsSync(env)) return { ok: false, problem: 'no keys file yet' };
+  if (!existsSync(env)) return { ok: false, problem: installProblemText('no-keys') };
   try {
-    if ((statSync(env).mode & 0o077) !== 0) return { ok: false, problem: 'the keys file is readable by other users' };
-  } catch { return { ok: false, problem: 'the keys file cannot be read' }; }
+    if ((statSync(env).mode & 0o077) !== 0) return { ok: false, problem: installProblemText('keys-open') };
+  } catch { return { ok: false, problem: installProblemText('keys-unreadable') }; }
   const major = Number((o.nodeVersion ?? process.versions.node).split('.')[0]);
-  if (!(major >= MIN_NODE_MAJOR)) return { ok: false, problem: `node ${MIN_NODE_MAJOR} or newer is needed` };
+  if (!(major >= MIN_NODE_MAJOR)) return { ok: false, problem: installProblemText('node', MIN_NODE_MAJOR) };
   return { ok: true, problem: null };
 }
 
@@ -205,7 +209,7 @@ export async function buildHeader(d) {
   const sep = P.grey(' · ');
   const where = panels.length === 0
     ? `panel ${P.grey('not running')}`
-    : `panel${panels.length > 1 ? 's' : ''} ${P.green('running')} at ${panels.map((p) => P.cyan(p.url) + (p.startedAt ? P.grey(` · started ${shortDate(p.startedAt)}`) : '') + (p.version !== version ? P.yellow(` (version ${p.version} — stop and start to use ${version})`) : '')).join(', ')}`;
+    : `panel${panels.length > 1 ? 's' : ''} ${P.green('running')} at ${panels.map((p) => P.cyan(p.url) + (p.startedAt ? P.grey(` · started ${shortDate(p.startedAt)}`) : '') + (p.version !== version ? P.yellow(panelVersionHintText(p.version, version)) : '')).join(', ')}`;
   const state = inst.ok ? P.green('installed ✓') : `${P.red('not installed')} — ${inst.problem}, pick ${P.boldCyan('5')} install`;
   const first = `${P.boldCyan('fwdloop')} ${P.grey(version)}${sep}${state}${sep}${where}`;
   let second;
@@ -214,7 +218,7 @@ export async function buildHeader(d) {
     second = `${P.grey('runs:')} ${c.running > 0 ? P.green(`${c.running} running`) : P.grey(`${c.running} running`)}${sep}`
       + `${c.needYou > 0 ? P.yellow(`${c.needYou} need you`) : P.grey(`${c.needYou} need you`)}${sep}${c.total} in all`;
   } catch {
-    second = `${P.grey('runs:')} the run list could not be read`;
+    second = runListUnreadableText(P.grey('runs:'));
   }
   // the thin rule frames the header only on a colour terminal (plain output keeps exactly the two lines)
   const rule = P.on ? [P.grey('─'.repeat(RULE_WIDTH))] : [];
@@ -266,30 +270,30 @@ export async function installCmd(io, d, shown) {
   await headerOnce(io, d, shown);
   const major = Number((d.nodeVersion ?? process.versions.node).split('.')[0]);
   if (!(major >= MIN_NODE_MAJOR)) {
-    fail(io, d, `fwdloop needs node ${MIN_NODE_MAJOR} or newer; this is node ${d.nodeVersion ?? process.versions.node}. Nothing was changed.`);
+    fail(io, d, nodeTooOldText(MIN_NODE_MAJOR, d.nodeVersion ?? process.versions.node));
     return 1;
   }
   const dir = keysHome(d.home);
   /** @type {string[]} */
   const made = [];
-  if (!existsSync(dir)) { mkdirSync(dir, { recursive: true, mode: 0o700 }); made.push(`${dir} (only you can open it)`); }
+  if (!existsSync(dir)) { mkdirSync(dir, { recursive: true, mode: 0o700 }); made.push(installMadeText('folder', dir)); }
   const envFile = keysFilePath(d.home);
-  if (createKeysFile(d.home)) made.push(`${envFile} (the keys file, only you can read it)`);
+  if (createKeysFile(d.home)) made.push(installMadeText('keys', envFile));
   else {
     try {
-      if ((statSync(envFile).mode & 0o077) !== 0) { chmodSync(envFile, 0o600); made.push(`${envFile} set so only you can read it`); }
+      if ((statSync(envFile).mode & 0o077) !== 0) { chmodSync(envFile, 0o600); made.push(installMadeText('keys-locked', envFile)); }
     } catch { /* unreadable: the header says so */ }
   }
   if (!existsSync(configPath(d.home))) {
-    try { updateConfig({}, { home: d.home }); made.push(`${configPath(d.home)} (your settings)`); } catch (e) {
+    try { updateConfig({}, { home: d.home }); made.push(installMadeText('settings', configPath(d.home))); } catch (e) {
       if (!(e instanceof ConfigError)) throw e;
-      fail(io, d, `${e.message}. Install did not touch it.`);
+      fail(io, d, installUntouchedText(e.message));
       return 1;
     }
   } else {
     try { readConfig({ home: d.home }); } catch (e) {
       if (!(e instanceof ConfigError)) throw e;
-      fail(io, d, `${e.message}. Install did not touch it.`);
+      fail(io, d, installUntouchedText(e.message));
       return 1;
     }
   }
@@ -338,19 +342,19 @@ export async function updateCmd(io, d, shown) {
     const res = await (d.registryFetch ?? fetch)(REGISTRY_URL, { signal: AbortSignal.timeout(REGISTRY_TIMEOUT_MS) });
     if (res.ok) { const v = /** @type {any} */ (await res.json())?.version; if (typeof v === 'string' && semverOf(v)) latest = v; }
   } catch { /* offline, timeout or bad JSON: the same answer */ }
-  if (latest === null) { fail(io, d, 'Could not reach npm to check. Try again later.'); return 1; }
+  if (latest === null) { fail(io, d, NPM_UNREACHABLE); return 1; }
   const a = /** @type {number[]} */ (semverOf(latest));
   const b = semverOf(mine) ?? [0, 0, 0];
-  if (!isNewer(a, b)) { io.out(`You have the newest fwdloop (${mine}).`); return 0; }
-  io.out(`fwdloop ${latest} is out. You have ${mine}.`);
+  if (!isNewer(a, b)) { io.out(haveNewestText(mine)); return 0; }
+  io.out(newerOutText(latest, mine));
   if (!d.isTTY || !d.ask) { io.out(UPDATE_LATER); return 0; }
   let answer = (await d.ask('Update now? (y/n) ')).trim().toLowerCase();
   if (answer === '') answer = (await d.ask('Update now? (y/n) ')).trim().toLowerCase();
   if (answer !== 'y' && answer !== 'yes') { io.out(UPDATE_LATER); return 0; }
   const code = await (d.spawnNpm ?? runNpm)(NPM_ARGS);
-  if (code !== 0) { fail(io, d, 'The update did not finish. Run it yourself: npm install -g fwdloop@latest'); return 1; }
+  if (code !== 0) { fail(io, d, UPDATE_NOT_FINISHED); return 1; }
   // am9: the menu says pick 3; the typed sub-command has no menu (`shown` is the menu's header, as statusCmd uses it)
-  io.out(shown ? `Updated to ${latest}. Then pick 3 restart.` : `Updated to ${latest}. Then run fwdloop restart.`);
+  io.out(updatedToText(latest, Boolean(shown)));
   return 0;
 }
 
@@ -422,14 +426,14 @@ export async function startCmd(io, d, shown) {
   /** @param {string} url @param {string} said */
   const finish = async (url, said) => {
     const opened = await open(url);
-    io.out(opened ? `${said} — opening the page.` : `${said} — open it in your browser.`);
+    io.out(openingPageText(said, Boolean(opened)));
     return 0;
   };
   /** @param {Panel} found */
   const alreadyRunning = async (found) => {
-    const rc = await finish(found.url, `Panel already running at ${P.cyan(found.url)}`);
+    const rc = await finish(found.url, panelAlreadyRunningText(P.cyan(found.url)));
     const mine = d.version ?? readOwnVersion() ?? 'unknown';
-    if (found.version !== mine) io.out(P.yellow(`It is version ${found.version}; this fwdloop is ${mine}. Run fwdloop stop, then fwdloop start, to use ${mine}.`));
+    if (found.version !== mine) io.out(P.yellow(panelOtherVersionText(found.version, mine)));
     return rc;
   };
   if (h.panels.length > 0) return alreadyRunning(h.panels[0]);
@@ -443,15 +447,15 @@ export async function startCmd(io, d, shown) {
     const verdict = await askTakenPort(d, p);
     if (verdict.state === 'panel') return alreadyRunning(verdict.panel);
     if (verdict.state === 'silent') {
-      fail(io, d, `Port ${p} is taken and not answering. To see what holds it: lsof -i :${p}. If it is a stuck fwdloop, end it: kill <pid>`);
+      fail(io, d, portSilentText(p));
       return 1;
     }
   }
   if (chosen === null) {
-    fail(io, d, `Every port from ${ports[0]} to ${ports[ports.length - 1]} is taken by something else, so the panel was not started.`);
+    fail(io, d, portsAllTakenText(ports[0], ports[ports.length - 1]));
     return 1;
   }
-  if (chosen !== ports[0]) io.out(`${ports[0]} is taken, using ${chosen}.`);
+  if (chosen !== ports[0]) io.out(portTakenUsingText(ports[0], chosen));
   const dir = keysHome(d.home);
   try { mkdirSync(dir, { recursive: true, mode: 0o700 }); } catch { /* the log open below reports it */ }
   const logFile = join(dir, 'panel.log');
@@ -463,11 +467,11 @@ export async function startCmd(io, d, shown) {
     if (child && typeof child.once === 'function') child.once('error', () => { /* seen as "never answered" below */ });
     if (child && typeof child.unref === 'function') child.unref();
   } catch (e) {
-    fail(io, d, `Could not start the panel: ${/** @type {Error} */ (e).message}`);
+    fail(io, d, panelNotStartedText(/** @type {Error} */ (e).message));
     return 1;
   }
   if (!(await waitFor(d, chosen, false))) {
-    fail(io, d, `The panel did not answer within ${(d.deadlineMs ?? WAIT_DEADLINE_MS) / 1000} seconds. See ${logFile}.`);
+    fail(io, d, panelNoAnswerText((d.deadlineMs ?? WAIT_DEADLINE_MS) / 1000, logFile));
     return 1;
   }
   return finish(panelUrl(chosen), `${P.green('Panel started')} at ${P.cyan(panelUrl(chosen))}`);
@@ -496,7 +500,7 @@ async function stopPanels(verb, args, io, d, shown) {
   const done = (rc, stopped = false, panels = /** @type {Panel[]} */ ([]), h = shown ?? { lines: [], panels: [] }) => ({ rc, stopped, panels, shown: h });
   const bad = args.find((a) => a !== '--yes');
   if (bad !== undefined) {
-    fail(io, d, `Unknown option ${JSON.stringify(bad)} — fwdloop ${verb} takes only --yes. It stops every panel it finds.`);
+    fail(io, d, unknownOptionText(JSON.stringify(bad), verb));
     return done(1);
   }
   const h = await headerOnce(io, d, shown);
@@ -506,16 +510,16 @@ async function stopPanels(verb, args, io, d, shown) {
   const ask = d.ask;
   const drafts = panels.reduce((n, p) => n + p.drafts, 0);
   if (drafts > 0 && !yes) {
-    io.out(`${drafts === 1 ? '1 draft is' : `${drafts} drafts are`} open in the panel and will be lost.`);
+    io.out(draftsLostText(drafts));
     io.out('Runs keep going. Scheduled runs wait until the panel is started again.');
     const a = ask ? (await ask('Stop the panel? [y/N] ')).trim().toLowerCase() : '';
     if (a !== 'y' && a !== 'yes') { io.out('Not stopped.'); return done(0, false, [], h); }
   }
   const kill = d.kill ?? ((/** @type {number} */ pid, /** @type {string} */ sig) => process.kill(pid, /** @type {NodeJS.Signals} */ (sig)));
   for (const p of panels) {
-    if (!Number.isInteger(p.pid) || p.pid <= 1) { fail(io, d, `The panel at ${p.url} reported no usable pid, so it was not stopped.`); return done(1, false, [], h); }
+    if (!Number.isInteger(p.pid) || p.pid <= 1) { fail(io, d, panelNoPidText(p.url)); return done(1, false, [], h); }
     try { kill(p.pid, 'SIGTERM'); } catch (e) {
-      fail(io, d, `Could not stop the panel at ${p.url} (pid ${p.pid}): ${/** @type {Error} */ (e).message}`);
+      fail(io, d, panelStopFailedText(p.url, p.pid, /** @type {Error} */ (e).message));
       return done(1, false, [], h);
     }
   }
@@ -533,18 +537,18 @@ async function stopPanels(verb, args, io, d, shown) {
   }
   if (pending.length > 0) {
     for (const p of panels) {
-      if (!pending.includes(p)) io.out(`The panel at ${p.url} (pid ${p.pid}) stopped.`);
+      if (!pending.includes(p)) io.out(panelStoppedText(p.url, p.pid));
     }
-    for (const p of pending) fail(io, d, `The panel at ${p.url} (pid ${p.pid}) did not stop.`);
+    for (const p of pending) fail(io, d, panelNotStoppedText(p.url, p.pid));
     return done(1, false, [], h);
   }
   for (const p of panels) {
     if (!(await waitFor(d, p.port, true))) {
-      fail(io, d, `The panel at ${p.url} still answers after ${(d.deadlineMs ?? WAIT_DEADLINE_MS) / 1000} seconds (pid ${p.pid}).`);
+      fail(io, d, panelStillAnswersText(p.url, (d.deadlineMs ?? WAIT_DEADLINE_MS) / 1000, p.pid));
       return done(1, false, [], h);
     }
   }
-  io.out((d.paint ?? PLAIN).green(panels.length > 1 ? `${panels.length} panels stopped.` : 'Panel stopped.'));
+  io.out((d.paint ?? PLAIN).green(panels.length > 1 ? panelsStoppedText(panels.length) : 'Panel stopped.'));
   return done(0, true, panels, h);
 }
 
@@ -588,7 +592,7 @@ export async function menuCmd(io, d) {
   if (choice === '5' || choice === 'install') return installCmd(io, d, h);
   if (choice === '6' || choice === 'update') return updateCmd(io, d, h);
   if (choice === '' || choice === 'q' || choice === 'quit') return 0;
-  fail(io, d, `unknown choice ${JSON.stringify(choice)} — one of: 1, 2, 3, 4, 5, 6, q`);
+  fail(io, d, unknownChoiceText(JSON.stringify(choice)));
   return 1;
 }
 

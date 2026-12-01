@@ -2011,3 +2011,179 @@ export const cliWordRedLine = (word, red) => `fwdloop: ${word}${red ? ` — ${re
 export const TOKENS_NOT_RECORDED_WHY = 'not recorded (before M4a-2)';
 /** @param {string} message the parse message */
 export const notValidJsonText = (message) => `is not valid JSON — ${message}`;
+
+// -- M21 am12 9e: the CLI (bin/fwdloop, src/launcher.js). Same words as before; a site passes a code and facts. The `key=value` and `key: value` lines the CLI prints for scripts stay at their sites.
+/** One CLI refusal: the verb, then the words (`run: ...`). @param {string} verb @param {string} words */
+export const cliVerbText = (verb, words) => `${verb}: ${words}`;
+/** The line the CLI prints on stderr for a failure. @param {string} message */
+export const cliFailLine = (message) => `fwdloop: ${message}\n`;
+export const NO_CONFIG_HOME_REFUSAL = `NODE_ENV=test is set without FWDLOOP_CONFIG_HOME, so the keys file, prices and monthly limit would be skipped. ${TAIL.spent} Unset NODE_ENV, or set FWDLOOP_CONFIG_HOME.`;
+/** @param {string} words */
+export const draftRefusedAtZeroText = (words) => `draft refused at $0 — ${words}`;
+/** What a root problem names: the jobs folder when no --root was given, else the --root. @param {string|undefined} given @param {string|undefined} errPath */
+export const rootNamedText = (given, errPath) => (given === undefined ? `the jobs folder "${errPath ?? '~/.config/fwdloop/flows'}"` : `--root "${given}"`);
+/** @param {string} cmd @param {string} what @param {string} detail the error code or message, for a root that cannot be resolved; '' when it does not exist */
+export const rootProblemText = (cmd, what, detail) => (detail === '' ? `${cmd}: ${what} does not exist` : `${cmd}: ${what} cannot be resolved: ${detail}`);
+/** @param {string} cmd */
+export const rootNeedsFolderText = (cmd) => `${cmd}: --root needs a folder`;
+/** A resume cannot change the model a run started on, nor --model a signed one. @param {boolean} continuing @param {{model: string, slot: string}} runModel */
+export const runModelKeptText = (continuing, runModel) => (continuing
+  ? `This run started on ${runModel.model}; a resume keeps it. ${TAIL.spent}`
+  : `This run was signed with its model (${runModel.slot} · ${runModel.model}); --model cannot change it.`);
+export const NO_MODEL_RECORDED = 'This job has no model recorded. Name one with --model <id>, a model ticked in Settings > Providers with both prices.';
+/** @param {string} entry */
+export const sourceNotPairText = (entry) => `--source "${entry}" is not "role=path"`;
+/** @param {string} entry */
+export const sourceEmptyPathText = (entry) => `--source "${entry}" has an empty path`;
+// run
+export const RUN_NEEDS_FLOW = 'run: a flow name is required — fwdloop run <flow> [--root <dir>] --source <role>=<path> ...';
+/** @param {string} flow @param {string} role */
+export const runRoleUndeclaredText = (flow, role) => `run: flow "${flow}" declares source role "${role}" — pass --source ${role}=<path>`;
+/** @param {string} role @param {string} flow @param {string[]} known */
+export const runRoleUnknownText = (role, flow, known) => `run: --source role "${role}" is not declared by flow "${flow}" (known roles: ${known.join(', ') || '(none)'})`;
+/** @param {string} flow @param {string[]} roles */
+export const runManyTicketListsText = (flow, roles) => `run: flow "${flow}" has more than one ticket list (${roles.join(', ')}); a run reads one. ${TAIL.started}`;
+export const RUN_ANYWAY_NEEDS_TICKET = `run: --anyway belongs with --ticket <number>. ${TAIL.started}`;
+/** @param {string} ticket @param {string} flow */
+export const runNoTicketListText = (ticket, flow) => `run: --ticket ${ticket}, but flow "${flow}" has no ticket-list input. ${TAIL.started}`;
+/** @param {string} flow @param {string} tool */
+export const runNoLookToolText = (flow, tool) => `run: flow "${flow}" does not list ${tool} among its signed tools, so the newest ticket cannot be found. ${TAIL.started}`;
+/** @param {string} say the look's own sentence */
+export const runNewestTicketRedText = (say) => `run: ${say.replace(/\.?$/, '.')} ${TAIL.started}`;
+/** @param {string} ticket @param {string} numberWords */
+export const runBadTicketText = (ticket, numberWords) => `run: --ticket "${ticket}" is not a ticket number (${numberWords}). ${TAIL.started}`;
+/** @param {string} id @param {string} where */
+export const runSourceUnreadableText = (id, where) => `run: source "${id}" is unreadable at ${where}`;
+/** @param {string} runDir */
+export const runDirExistsText = (runDir) => `run: run dir "${runDir}" already exists — use a new --run-id`;
+// inbox, show, answer
+export const INBOX_EMPTY = 'inbox: no open asks\n';
+export const SHOW_NEEDS_ASKID = 'show: an askId is required — fwdloop show <askId> [--root <dir>]';
+/** @param {string} askId @param {string} root */
+export const showNoOpenAskText = (askId, root) => `show: no open ask found for askId "${askId}" under ${root}`;
+/** @param {string} askId */
+export const showNoAskOnFileText = (askId) => `show: no ask on file for askId "${askId}"`;
+/** @param {string} askId @param {string} red */
+export const showAskRedText = (askId, red) => `show: the ask for askId "${askId}" — ${red}`;
+/** @param {string} askId @param {string} message */
+export const showAskNotJsonText = (askId, message) => `show: the ask for askId "${askId}" is not valid JSON — ${message}`;
+/** @param {string} why */
+export const noEvidenceOnAskText = (why) => `\n(no evidence recorded on this ask — ${why})\n`;
+export const ANSWER_NEEDS_ASKID = 'answer: an askId is required — fwdloop answer <askId> accept|redo "<reason>"|rerun "<reason>"';
+/** @param {string} askId */
+export const answerNeedsDecisionText = (askId) => `answer: a decision (accept|redo|rerun) is required for askId "${askId}"`;
+/** @param {string} askId @param {string} root */
+export const answerNoOpenAskText = (askId, root) => `answer: no open ask found for askId "${askId}" under ${root}`;
+// resume, continue
+/** @param {'resume'|'continue'} verb */
+export const runIdRequiredText = (verb) => `${verb}: a runId is required — fwdloop ${verb} <runId> --flow <name> [--root <dir>]`;
+/** @param {'resume'|'continue'} verb */
+export const flowRequiredText = (verb) => `${verb}: --flow <name> is required`;
+/** @param {'resume'|'continue'} verb @param {string} runId @param {string} flow */
+export const noRunDirText = (verb, runId, flow) => `${verb}: no run dir for runId "${runId}" under flow "${flow}"`;
+/** @param {'resume'|'continue'} verb @param {string} runId @param {string} red */
+export const runInputsRedText = (verb, runId, red) => `${verb}: run "${runId}": ${red}`;
+// draft
+/** @param {string} got */
+export const draftActionText = (got) => `draft: --action takes check or known, got "${got}"`;
+/** @param {string} got */
+export const draftFlowTypeText = (got) => `draft: --flow-type takes plain, mcp or tickets, got "${got}"`;
+export const DRAFT_MCP_WITH_TYPE = 'draft: --mcp goes with --flow-type mcp or tickets';
+/** @param {string} flowType */
+export const draftTypeNeedsMcpText = (flowType) => `draft: --flow-type ${flowType} needs --mcp <server>`;
+export const DRAFT_NEEDS_PROSE = 'draft: a prose file is required — fwdloop draft <prose.txt> --out <draftDir> --root <flowsDir> --name <flow>';
+/** @param {string} option */
+export const draftOptionRequiredText = (option) => `draft: --${option} is required`;
+/** @param {string} got */
+export const draftLeftText = (got) => `draft: --left takes <line>.<rule> pairs like 1.2,3.1, got "${got}"`;
+export const DRAFT_COLUMNS_SHAPE = 'draft: --columns takes a JSON list of {line, word, column}';
+export const DRAFT_PICKS_SHAPE = 'draft: --picks takes a JSON list of {line, rule, check|null, added?, own?}';
+/** @param {string} reds the plain reds, joined */
+export const draftFailedText = (reds) => `the draft failed — ${reds}`;
+export const DRAFTED_WITH_QUESTION = 'DRAFTED — NOT SIGNABLE YET: the plan raised a question. Answer it in the panel (fwdloop panel); the panel drafts again with your answers.\n';
+// sign, learn, verbs
+export const SIGN_NEEDS_DIR = 'sign: a draft dir is required — fwdloop sign <dir> --approve <hash>';
+/** @param {string} why */
+export const signRefusedText = (why) => `sign refused — ${why}`;
+export const DRAFT_TARGET_UNNAMED = "the draft's target has no readable name";
+export const LEARN_EXPECTS_SEED = 'learn: expected "seed" — fwdloop learn seed --root <flows folder>';
+export const LEARN_SEED_VERB = 'learn seed';
+export const LEARN_SEED_NO_HOME = 'learn seed: a test process has no config home (set FWDLOOP_CONFIG_HOME)';
+/** @param {string} problem */
+export const learnSeedStoppedText = (problem) => `learn seed: stopped, the ledger is not usable — ${problem}`;
+/** @param {string} verb */
+export const unknownVerbText = (verb) => `unknown verb "${verb}" — expected draft | sign | run | inbox | show | answer | resume | continue | panel | learn | start | stop | restart | status | install | update (or none, for the menu)`;
+
+// the launcher (src/launcher.js): the menu, start, stop, status, install, update
+export const UPDATE_LATER = 'Not updated. To update later: npm install -g fwdloop@latest';
+/** Why the install check is not satisfied: the one reason per code, as the menu header and `status` print it. @param {'no-folder'|'no-settings'|'settings-unreadable'|'no-keys'|'keys-open'|'keys-unreadable'|'node'} code @param {number} [nodeMajor] */
+export function installProblemText(code, nodeMajor) {
+  return {
+    'no-folder': 'no fwdloop folder yet',
+    'no-settings': 'no settings file yet',
+    'settings-unreadable': 'config.json cannot be read',
+    'no-keys': 'no keys file yet',
+    'keys-open': 'the keys file is readable by other users',
+    'keys-unreadable': 'the keys file cannot be read',
+    node: `node ${nodeMajor} or newer is needed`,
+  }[code];
+}
+/** @param {string} version the panel's @param {string} mine this fwdloop's */
+export const panelVersionHintText = (version, mine) => ` (version ${version} — stop and start to use ${mine})`;
+/** @param {string} prefix the painted label */
+export const runListUnreadableText = (prefix) => `${prefix} the run list could not be read`;
+/** @param {number} major @param {string} have */
+export const nodeTooOldText = (major, have) => `fwdloop needs node ${major} or newer; this is node ${have}. Nothing was changed.`;
+/** What install made, one line each. @param {'folder'|'keys'|'keys-locked'|'settings'} what @param {string} where */
+export function installMadeText(what, where) {
+  return {
+    folder: `${where} (only you can open it)`,
+    keys: `${where} (the keys file, only you can read it)`,
+    'keys-locked': `${where} set so only you can read it`,
+    settings: `${where} (your settings)`,
+  }[what];
+}
+/** @param {string} message the settings error */
+export const installUntouchedText = (message) => `${message}. Install did not touch it.`;
+export const NPM_UNREACHABLE = 'Could not reach npm to check. Try again later.';
+/** @param {string} mine */
+export const haveNewestText = (mine) => `You have the newest fwdloop (${mine}).`;
+/** @param {string} latest @param {string} mine */
+export const newerOutText = (latest, mine) => `fwdloop ${latest} is out. You have ${mine}.`;
+export const UPDATE_NOT_FINISHED = 'The update did not finish. Run it yourself: npm install -g fwdloop@latest';
+/** @param {string} latest @param {boolean} shown the menu's header was shown (pick 3) or the typed sub-command ran */
+export const updatedToText = (latest, shown) => (shown ? `Updated to ${latest}. Then pick 3 restart.` : `Updated to ${latest}. Then run fwdloop restart.`);
+/** @param {string} said @param {boolean} opened */
+export const openingPageText = (said, opened) => (opened ? `${said} — opening the page.` : `${said} — open it in your browser.`);
+/** @param {string} url the (painted) address */
+export const panelAlreadyRunningText = (url) => `Panel already running at ${url}`;
+/** @param {string} theirs @param {string} mine */
+export const panelOtherVersionText = (theirs, mine) => `It is version ${theirs}; this fwdloop is ${mine}. Run fwdloop stop, then fwdloop start, to use ${mine}.`;
+/** @param {number} port */
+export const portSilentText = (port) => `Port ${port} is taken and not answering. To see what holds it: lsof -i :${port}. If it is a stuck fwdloop, end it: kill <pid>`;
+/** @param {number} first @param {number} last */
+export const portsAllTakenText = (first, last) => `Every port from ${first} to ${last} is taken by something else, so the panel was not started.`;
+/** @param {number} first @param {number} chosen */
+export const portTakenUsingText = (first, chosen) => `${first} is taken, using ${chosen}.`;
+/** @param {string} message */
+export const panelNotStartedText = (message) => `Could not start the panel: ${message}`;
+/** @param {number} seconds @param {string} logFile */
+export const panelNoAnswerText = (seconds, logFile) => `The panel did not answer within ${seconds} seconds. See ${logFile}.`;
+/** @param {string} option @param {string} verb */
+export const unknownOptionText = (option, verb) => `Unknown option ${option} — fwdloop ${verb} takes only --yes. It stops every panel it finds.`;
+/** @param {number} drafts */
+export const draftsLostText = (drafts) => `${drafts === 1 ? '1 draft is' : `${drafts} drafts are`} open in the panel and will be lost.`;
+/** @param {string} url */
+export const panelNoPidText = (url) => `The panel at ${url} reported no usable pid, so it was not stopped.`;
+/** @param {string} url @param {number} pid @param {string} message */
+export const panelStopFailedText = (url, pid, message) => `Could not stop the panel at ${url} (pid ${pid}): ${message}`;
+/** @param {string} url @param {number} pid */
+export const panelStoppedText = (url, pid) => `The panel at ${url} (pid ${pid}) stopped.`;
+/** @param {string} url @param {number} pid */
+export const panelNotStoppedText = (url, pid) => `The panel at ${url} (pid ${pid}) did not stop.`;
+/** @param {string} url @param {number} seconds @param {number} pid */
+export const panelStillAnswersText = (url, seconds, pid) => `The panel at ${url} still answers after ${seconds} seconds (pid ${pid}).`;
+/** @param {number} count */
+export const panelsStoppedText = (count) => `${count} panels stopped.`;
+/** @param {string} choice the JSON-quoted choice */
+export const unknownChoiceText = (choice) => `unknown choice ${choice} — one of: 1, 2, 3, 4, 5, 6, q`;
