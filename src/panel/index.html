@@ -2017,7 +2017,7 @@
         // group `tokensTotal` already reads (src/panel/data.js's
         // `summarizeStepTools`), never re-derived; `ungranted` is a real,
         // book-derived list, never guessed from `primitives` by exclusion.
-        toolsTotal: s.toolsTotal || null, toolsWhy: s.toolsWhy || null, ungranted: s.ungranted || [],
+        toolsText: s.toolsText || null, ungranted: s.ungranted || [],
         stoppedReason: s.stoppedReason || null,
         who: s.who || null, newLine: typeof s.newLine === "string" ? s.newLine : "\u2014", lastAnswerAt: s.lastAnswerAt || null,
         stateText: s.groupText || null, state: s.groupState || "pending",   // the server's one decider (deriveStepGroupState); no group = no row yet = not started
@@ -3340,12 +3340,7 @@
   // using the page's own `--red` token, the same one `.mark.red`/
   // `.badge.red` already use elsewhere on this page.
   function buildStepToolsLineEl(box, idx){
-    var toolsBit = null;
-    if(box.toolsWhy) toolsBit = "tools: " + box.toolsWhy;
-    else if(box.toolsTotal){
-      var pairs = Object.keys(box.toolsTotal).map(function(name){ return name + " " + box.toolsTotal[name]; });
-      if(pairs.length) toolsBit = "tools: " + pairs.join(" · ");
-    }
+    var toolsBit = box.toolsText;   // the server's words (`toolsLineText`), the Audit group's tally too
     var allowedBit = box.primitives.length ? "allowed: " + box.primitives.join(", ") : null;
     if(!toolsBit && !allowedBit && !box.ungranted.length) return null;
     var div = document.createElement("div");
@@ -3545,7 +3540,7 @@
       var passed = ds.sign !== null;
       return {status: signText(ds), state: ds.ended, tone: ds.tone, signed: true, name: "drafting", dot: AUDIT_DOT, draftFigs: draftFigures(ds).concat([draftHumanWord(ds)]), passed: passed};
     }
-    var parts = {status: signText(g), state: g.state, tone: g.tone, signed: true, dot: AUDIT_DOT, name: g.step, cost: g.cost || SAY.costUnknown};
+    var parts = {status: signText(g), state: g.state, tone: g.tone, signed: true, dot: AUDIT_DOT, name: g.goal || g.step, id: g.step, cost: g.cost || SAY.costUnknown};
     if(!g.run) parts.tries = {n: g.tryCount, marks: g.tryMarks, tones: g.tryTones};   // the run's own group has no tries
     return parts;
   }
@@ -3607,7 +3602,7 @@
     var nameSpan = document.createElement("span");
     nameSpan.className = "audit-fold-name";
     nameSpan.setAttribute("data-testid", "audit-group-name");
-    nameSpan.title = p.name;
+    nameSpan.title = p.id || p.name;   // M21 am13 item 2: the name is the job line's goal; the id stays in the title
     nameSpan.textContent = p.name;
     h4.appendChild(nameSpan);
     var tail = document.createElement("span");

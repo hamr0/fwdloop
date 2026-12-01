@@ -309,6 +309,12 @@ export const checkUnknownText = (kind) => `This step has an unknown kind of chec
 /** @param {string} goal */
 export const stepNotDoneText = (goal) => `Step "${goal}" did not say whether it finished.`;
 /** @param {string} goal @param {string} blocker */
+/** M21 am13 item 2: the step's tool tally in the Run tab card's words, `tools: read 3 · write 1` (or `tools: <why>` when the book did not record it); `null` with nothing to say. The one owner for the card and the Audit group. @param {Record<string, number>|null} toolsTotal @param {string|null} toolsWhy */
+export const toolsLineText = (toolsTotal, toolsWhy) => {
+  if (toolsWhy) return `tools: ${toolsWhy}`;
+  const pairs = toolsTotal ? Object.keys(toolsTotal).map((name) => `${name} ${toolsTotal[name]}`) : [];
+  return pairs.length ? `tools: ${pairs.join(' · ')}` : null;
+};
 export const stepSaysNotDoneText = (goal, blocker) => `Step "${goal}" says it did not finish: ${blocker}${blocker.endsWith('.') ? '' : '.'}`;
 /** @param {string} goal @param {'nothing'|'string'|'text'|'fields'|'object'} what */
 export const stepProducedText = (goal, what) => `Step "${goal}" produced ${{ nothing: 'nothing', string: 'an empty string', text: 'empty text', fields: 'no fields', object: 'an empty object' }[what]}.`;

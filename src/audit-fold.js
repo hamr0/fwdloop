@@ -144,15 +144,12 @@ export function deriveFold(group, d, info = {}) {
     if (t.mark === '✗' && !(Array.isArray(t.checks) && t.checks.length > 0)) t.verdict = 'none';
   }
 
-  const tally = {};
-  for (const t of tools) tally[t.tool] = (tally[t.tool] ?? 0) + 1;
-  const tallyWords = Object.entries(tally).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, v]) => `${k} ${v}`).join(', ');
   const lastChecks = newestChecksOf(checkRows, step)?.checks ?? null;
   const answered = human ? group.rows.filter((r) => r.verdict !== 'paused' && isTryRow(r) && humanWords(r) !== null) : [];
   const lastAnswerRow = answered.length ? answered[answered.length - 1] : null;
   return {
     who: human ? 'human' : 'model',
-    tally: tallyWords || null,
+    tally: group.toolsText ?? null,   // M21 am13 item 2: the card's own words (`summarizeStepTools` through `toolsLineText`), no second tally
     tries,
     rows,
     counts: {

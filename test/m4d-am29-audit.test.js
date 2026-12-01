@@ -37,7 +37,7 @@ test('D1: model steps are [model], the ask is [human · ask], a step with no rec
 test('D2: the step fold has the tally, a line per try with its checks and output judged, and the Round table rows in the signed words', async () => {
   const w = await buildWorld({ redo: true });
   const f = group(audit(w), 'resume-summary').fold;
-  assert.equal(f.tally, 'read 6');
+  assert.equal(f.tally, 'tools: read 6');
   const t1 = f.tries[0];
   assert.equal(t1.n, 1);
   assert.equal(t1.mark, '✗');
@@ -167,7 +167,7 @@ for (const width of [1280, 390, 320]) {
     assert.match(hdr, /\[model\]$/);
     assert.match(await chrome.ev('document.querySelector("#audit-group-resume-summary-approved h4").textContent'), /\[human · ask\]$/);
     const body = await chrome.ev('document.querySelector("[data-testid=audit-fold-body-resume-summary]").innerText');
-    assert.match(body, /read 31/, 'the tally');
+    assert.match(body, /tools: read 6/, 'the tally is the card\'s words from the audit rows (M21 am13 item 2); the 25 diary rows added above are the Round table\'s, not the tally\'s');
     const G = 'document.querySelector("[data-testid=audit-grid-resume-summary]")';
     // the grid: rows are the step's checks by number, columns the tries, each column head the try, its glyph and its thinking words
     assert.deepEqual(await chrome.ev(`Array.from(${G}.querySelectorAll("thead th")).map(function(e){ return e.textContent.replace(/\\s+/g, " "); })`), ['check', 'try 1 ✗thinking off', 'try 2 ✓thinking on', 'try 3 ✓thinking on']);

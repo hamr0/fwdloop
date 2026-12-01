@@ -34,6 +34,7 @@ import {
   ANSWER_SAVED_STOPPED_LABEL, RESUME_TOOK_OVER_LABEL, stoppedAtAskResumeText, STOPPED_AFTER_STEP_LABEL, capHaltResumeLabel, RERUN_STOPPED_LABEL, ASK_EXPIRED_LABEL, failedOutcomeLabel,
   ASK_EXPIRED_NOT_RESUMED_LABEL, ANSWERED_NOT_RESUMED_LABEL, NOT_READ_CANNOT_RESUME, resumeToGoOnText, FLOW_NO_RUNS_WHY, RUNNING_NO_SPEND_WHY, STOP_REASON_CLEAN, STOP_REASON_RERUN,
   waitingOnYouText, STOP_REASON_NOT_STOPPED, NO_HISTORY_ROW_WHY, copyMismatchText, RESULT_TAB_NOT_FOUND, unrecognisedAnswerText,
+  toolsLineText,
 } from '../refusalwords.js';
 import { plainPlanCheck, pickPlanRed } from '../plain-checks.js';
 import { compareNatural } from '../natural.js';
@@ -888,6 +889,7 @@ export function deriveAuditGroups(enrichedRows) {
       tokensTotal: tokensTotalValue,
       toolsTotal,
       toolsWhy,
+      toolsText: toolsLineText(toolsTotal, toolsWhy),
       ungranted,
       tryCount: key === null ? 0 : tryMarks.length,
       tryMarks: key === null ? [] : tryMarks,
@@ -1752,6 +1754,7 @@ export function getRunDetail({
           tokensTotal: group ? group.tokensTotal : null,
           toolsTotal: group ? group.toolsTotal : null,
           toolsWhy: group ? group.toolsWhy : null,
+          toolsText: group ? group.toolsText : null,
           ungranted: group ? group.ungranted : [],
           tryMarks: group ? group.tryMarks : [],
           tryTones: group ? group.tryTones : [],
@@ -2072,6 +2075,7 @@ function attachFolds(groups, runDir, flowDir, { root, flow, catalogue }) {
   for (const g of groups) {
     if (g.run) continue;
     const decl = steps?.find((x) => x.emits === g.step);
+    g.goal = typeof decl?.goal === 'string' ? decl.goal : null;   // M21 am13 item 2: the job line's goal, the name the Run tab card shows; the id stays `step`
     const read = Array.isArray(decl?.reads) ? decl.reads[0] : null;
     const fold = deriveFold(g, d, { about: typeof read === 'string' ? `artifacts/${read}.json` : null, rerun });
     rerun = null;
