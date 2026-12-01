@@ -26,7 +26,6 @@ import {
   citedLeadText, softUnderWordsText, softSectionsText, softEachSectionText, softBlocksText, softCarriesText, youPickedText,
 } from './refusalwords.js';
 
-/** the quote check's lead sentence (one writer: both the listed and the unlisted line) @param {string} source */
 const list = (xs) => xs.join(', ');
 
 /** The words for a step with no machine check of its content: the ONE owner (the card and the draft readout both call it). @param {boolean} hasAsk the job has a signed ask @param {boolean} afterLastAsk the step comes after the last ask */

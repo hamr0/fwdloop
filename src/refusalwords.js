@@ -926,7 +926,7 @@ export const listBlockLinesText = (size, phrases) => `${size ?? 'its'} lines per
 export const OBJECT_UNREADABLE = '[an object that cannot be read]';
 /** @param {number[]} gone @param {number} line */
 export const numbersNotTiedYetText = (gone, line) => `line ${gone.join(', ')}'s answer is not there yet, so the numbers in line ${line}'s text cannot be tied to it`;
-/** @param {number} line @param {number[]} missing @param {number[]} from */
+/** @param {number} line @param {Array<string|number>} missing @param {number[]} from */
 export const numbersNotInQuotesText = (line, missing, from) => `line ${line}: "text" has number(s) ${missing.join(', ')} that no checked quote of line ${from.join(', ')} holds - use only numbers from those quotes, written as they write them`;
 export const NO_TEXT_TO_CHECK = 'no text: the answer has no "text" for your checks to read';
 
@@ -943,7 +943,7 @@ export const factLabelRarePageText = (who, label, src, seen, n) => `${who}: the 
 export const factLabelOffListText = (who, label, src, shape, some) => `${who}: the label ${JSON.stringify(label)} is not one of the labels the input "${src}" holds before a ${shape === 'text' ? 'text value' : shape}. A label is picked from that list, never typed${some ? `: ${some}` : ' (the list is empty - leave the label out)'}.`;
 /** @param {string} who @param {string} label @param {string} src @param {string} seen @param {number} n */
 export const factLabelRareListText = (who, label, src, seen, n) => `${who}: the label ${JSON.stringify(label)} is in the input "${src}" only ${seen}, but this line asks for ${n} results, so a label that sits in each result must be there at least ${n} times. Pick a label from the list that is counted ${n} or more times.`;
-/** @param {number|string} line @param {string} name @param {string} field @param {string} value */
+/** @param {number|string} line @param {string} name @param {string} field @param {unknown} value */
 export const factFormUnsignedText = (line, name, field, value) => `line ${line}: the fact ${JSON.stringify(name)} must sign ${field} ${JSON.stringify(value)}, as the page look found. ${TAIL.signed}`;
 export const CLOSING_LABEL_WORD = 'closing label';
 /** @param {string} who @param {string} word @param {string} src */
@@ -997,55 +997,55 @@ export const MIN_RULE_REFUSAL = 'Add at least one rule (~) for this job — for 
 
 // -- why a word, fact or rule of the page look was left out, and the look calls' stops (src/pagedropwords.js, pagemap.js, pagelook.js, shapelook.js, sheetlook.js)
 // borrowed-from: bareloop src/pagedropwords.js@b56f177, @v0.56.0 (3383cce), @c550dc8
-/** @param {string} word */
+/** @param {string|undefined} word */
 export const dropNotOnPageText = (word) => `"${word}" is not written on the page.`;
-/** @param {string} word */
+/** @param {string|undefined} word */
 export const dropNoValueText = (word) => `The page never shows a number right after or right before "${word}".`;
-/** @param {string} word */
+/** @param {string|undefined} word */
 export const dropReadsNoAmountText = (word) => `The page never shows an amount next to "${word}", so it was not used to write the price.`;
-/** @param {string} word */
+/** @param {string|undefined} word */
 export const dropN2Text = (word) => `"${word}" is written more than once inside one line of the page, so one result cannot show it once.`;
-/** @param {string} word @param {string} other */
+/** @param {string|undefined} word @param {string|undefined} other */
 export const dropR1Text = (word, other) => `"${word}" does not show the same values as "${other}", so it was not used as a second way to read it.`;
-/** @param {string} word @param {string} kind */
+/** @param {string|undefined} word @param {string} kind */
 export const dropSignTwiceText = (word, kind) => `"${word}" was listed twice, as a unit and as a currency; it is used once, as the ${kind}.`;
-/** @param {string} word */
+/** @param {string|undefined} word */
 export const dropSignTwiceFirstText = (word) => `"${word}" was listed twice, as a unit and as a currency; it is used once, as the first way to write the price.`;
-/** @param {string} word @param {string} other */
+/** @param {string|undefined} word @param {string|undefined} other */
 export const dropR1lText = (word, other) => `"${word}" does not show the same amounts as "${other}", so it was not used as a second way to write the price.`;
 export const DROP_S1_NAME = 'One result is one record; ask for N results instead.';
-/** @param {string} fact @param {string} other */
+/** @param {string|undefined} fact @param {string|undefined} other */
 export const dropS1Text = (fact, other) => `"${fact}" would read the same value as "${other}". The page gives no second label for it.`;
-/** @param {string} fact */
+/** @param {string|undefined} fact */
 export const dropNoLabelText = (fact) => `No word on this page reads "${fact}" safely.`;
-/** @param {string} word */
+/** @param {string|undefined} word */
 export const dropLimitCurrencyText = (word) => `Only the first 3 currencies are used; "${word}" was left out.`;
-/** @param {string} word */
+/** @param {string|undefined} word */
 export const dropLimitUnitText = (word) => `Only the first 10 units are used; "${word}" was left out.`;
-/** @param {string} word */
+/** @param {string|undefined} word */
 export const dropUnitTooLongText = (word) => `"${word}" is longer than 100 characters, so it was not used.`;
 export const DROP_READS_NO_RESULT = "the price rule could not read a price in the page's results, so it is not checked.";
-/** @param {string} other */
+/** @param {string|undefined} other */
 export const dropReadsNoTimeText = (other) => `the page never shows a time right after "${other}", so it is not checked.`;
-/** @param {string} lang the language's name */
+/** @param {string|undefined} lang the language's name */
 export const dropLangNotOnPageText = (lang) => `the page shows no month name in ${lang}, so the date is not checked.`;
 export const DROP_DECIMAL_NOT_ON_PAGE = 'the page shows no amount written with a comma before the decimals, so it is not checked.';
-/** @param {string} other */
+/** @param {string|undefined} other */
 export const dropPhraseNoResultText = (other) => `"${other}" is on the page but in none of its results, so it is not checked.`;
-/** @param {string} fact */
+/** @param {string|undefined} fact */
 export const dropNoColumnText = (fact) => `there is no column '${fact}'`;
-/** @param {string} fact */
+/** @param {string|undefined} fact */
 export const dropNoFitText = (fact) => `no column fits '${fact}'`;
-/** @param {string} fact */
+/** @param {string|undefined} fact */
 export const dropColumnTieText = (fact) => `two columns fit '${fact}' equally`;
-/** @param {string} fact */
+/** @param {string|undefined} fact */
 export const dropWordNotYoursText = (fact) => `the sheet look named '${fact}', which is not a word in your job, so it was not used.`;
 export const DROP_COLUMN_DECLINED = "you didn't take the offered column";
-/** @param {string} fact */
+/** @param {string|undefined} fact */
 export const dropNoHeadingText = (fact) => `there is no heading '${fact}'`;
-/** @param {string} fact */
+/** @param {string|undefined} fact */
 export const dropBadShapeText = (fact) => `The AI named a kind of value for "${fact}" that a check cannot read.`;
-/** @param {string} word */
+/** @param {string|undefined} word */
 export const dropLeftOutText = (word) => `"${word}" was left out.`;
 /** what each look is about, in words: the look kind (`page`, `sheet` or `shape`) is the fact a site passes */
 const LOOK_OF = Object.freeze({ page: 'the page', sheet: 'the sheet', shape: 'the shape of the answer' });
@@ -1061,7 +1061,7 @@ export const NO_FIELD_WHY = 'No field was picked for it, so you judge it at Acce
 /** why a rule whose field carries no limit from its own words stays Not checked: a field with no bound checks nothing the person asked for (hamr 2026-11-19) */
 export const NO_BOUND_WHY = 'The field picked for it has no limit from your words, so it checks nothing; you judge it at Accept.';
 export const SHAPE_ENTRY_IS_LIST = 'a list entry cannot be a list';
-/** @param {string[]} kinds */
+/** @param {readonly string[]} kinds */
 export const shapeEntryKindsText = (kinds) => `a list holds ${kinds.join(', ')} entries`;
 /** @param {string} x */
 export const shapeNotInRuleText = (x) => `"${x}" is not in your rule for this field`;
@@ -1121,7 +1121,7 @@ export const shapeKindOneOfText = (kinds) => `one of ${kinds.join(' | ')}`;
 export const SHAPE_RULE_NUMBER_BAD = 'the number of the ~ rule the field comes from (an integer, 1 or more)';
 export const SHAPE_ROW_BAD = '"agent" (the tag of a field code made its own row) or absent';
 export const SHAPE_ITEMS_WHOLE = 'a whole number of items';
-/** @param {string} at @param {number} n @param {string} unit @param {string} bound */
+/** @param {string} at @param {number|string} n @param {string} unit @param {string} bound */
 export const shapeItemTooLongText = (at, n, unit, bound) => `${at} is too long (${n} ${unit}, ${bound})`;
 /** @param {string} at @param {number|string} n @param {string} unit @param {string} min */
 export const shapeItemTooShortText = (at, n, unit, min) => `${at} is too short (${n} ${unit}, at least ${min})`;
