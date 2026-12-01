@@ -317,7 +317,7 @@ const ACTION_WORDS = Object.freeze({
 /** @param {string} tool */
 export const actionWords = (tool) => (Object.hasOwn(ACTION_WORDS, tool) ? /** @type {Record<string, string>} */ (ACTION_WORDS)[tool] : tool);
 /** M21 am13c item 1: the step's top-bar totals, `2 AI calls · 4 actions` (one form: `1 AI call`, `1 action`). @param {number} calls @param {number} actions */
-export const actionTotalsText = (calls, actions) => `${calls} AI call${calls === 1 ? '' : 's'} · ${actions} action${actions === 1 ? '' : 's'}`;
+export const actionTotalsText = (calls, actions) => `${plural(calls, 'AI call', 'AI calls')} · ${plural(actions, 'action', 'actions')}`;
 // borrowed-from: bareloop src/refusalwords.js@v0.65.0 (:2146, `leg-stop/you-stopped`)
 /** M21 am13 item 1 (copied from bareloop v0.65.0 src/refusalwords.js `leg-stop/you-stopped`): why a step's try ended when the person pressed Stop; the words of the Grouped Audit's stopped row. */
 export const STOPPED_BY_YOU_REASON = 'you pressed Stop';
