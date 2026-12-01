@@ -6,6 +6,7 @@
 import { rubricVocabulary, claimSchema } from 'bareguard';
 import { bareguardChecks } from './sheetchecks.js';
 import { isRec } from './isrec.js';
+import { claimRowsText, countOfText, totalOfText, totalNotComputedText } from './refusalwords.js';
 
 /**
  * The claim box of every `cells` check in the list: `[{claim, example}]`, one per claim name, in order. `example` is the op's worked-example answer (the box's shape
@@ -83,8 +84,8 @@ export function sheetTotalLines(checks, claims, tables) {
     const named = [...new Set(/** @type {number[]} */ (box))].sort((a, b) => a - b);
     const byRow = new Map(table.rows.map((r) => [r.rowNumber, r]));
     const rows = named.filter((n) => byRow.has(n));
-    const list = rows.length > 0 ? `rows ${rows.join(', ')}` : 'no rows';
-    if (c.op === 'countIf') { out.push(`Count of ${list}: ${rows.length} (computed by code from the rows named)`); continue; }
+    const list = claimRowsText(rows);
+    if (c.op === 'countIf') { out.push(countOfText(list, rows.length)); continue; }
     const col = table.header.indexOf(c.column);
     let sum = 0;
     let decimals = 0;
@@ -98,8 +99,8 @@ export function sheetTotalLines(checks, claims, tables) {
       decimals = Math.max(decimals, (cell.split('.')[1] ?? '').length);
     }
     out.push(bad === null
-      ? `Total of ${list}: ${fmt(sum, Math.min(decimals, 6))} (computed by code from the rows named)`
-      : `Total of ${list}: not computed (row ${bad} has no number in the column "${c.column}")`);
+      ? totalOfText(list, fmt(sum, Math.min(decimals, 6)))
+      : totalNotComputedText(list, bad, c.column));
   }
   return out;
 }

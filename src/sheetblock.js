@@ -15,6 +15,7 @@ import { lineRules } from './pagebits.js';
 import { sheetCheckSentence } from './sheetchecks.js';
 import { isColumnChoiceRule } from './sheetoffer.js';
 import { REASON } from './reasons.js';
+import { SHEET_CHECK_NAME_FALLBACK, SHEET_GAP_FALLBACK } from './refusalwords.js';
 import { isRec } from './isrec.js';
 
 /** the short plain name of each bareguard op (the ONE table; a test fails when bareguard gains an op this table does not name). `noDuplicates` and `noEmpty` add the column. */
@@ -34,7 +35,7 @@ export function vocabularyOps() {
 
 /** @param {any} check a bareguard cells / table check @returns {string} the short name: `rows`, `count`, `sum`, `no duplicate Invoice #` ... */
 export function sheetCheckName(check) {
-  if (!isRec(check)) return 'a check';
+  if (!isRec(check)) return SHEET_CHECK_NAME_FALLBACK;
   const base = Object.hasOwn(SHEET_OP_NAMES, check.op) ? /** @type {Record<string, string>} */ (SHEET_OP_NAMES)[check.op] : String(check.op);
   return (check.op === 'noDuplicates' || check.op === 'noEmpty') && typeof check.column === 'string' ? `${base} ${check.column}` : base;
 }
@@ -111,7 +112,7 @@ export function sheetLineBlocks({ declaration, lines, csvRoles = [], record }) {
           e.found = f === null ? `${name} checked` : `${name} checked — ${f}`;
         } else {
           const gap = typeof res.result === 'string' ? res.result.split('\n').map((/** @type {string} */ x) => x.trim().replace(`${e.id}: `, '')).filter(Boolean).join('; ') : '';
-          e.found = `${name} — ${gap || 'did not pass'}`;
+          e.found = `${name} — ${gap || SHEET_GAP_FALLBACK}`;
         }
       }
       return e;

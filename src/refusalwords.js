@@ -912,7 +912,7 @@ export const moreMissingWordsText = (n) => `${n} more missing word(s)`;
 /** @param {string} words @param {unknown} measured */
 export const pickNotMetText = (words, measured) => `not met: ${words}${typeof measured === 'number' ? ` (found ${measured})` : ''}`;
 /** @param {string} check @param {string|undefined} kind */
-export const checkFailedText = (check, kind) => `the ${check} check failed (${kind ?? 'no detail'})`;
+export const checkFailedText = (check, kind) => `the ${check} check failed (${kind ?? NO_DETAIL})`;
 /** @param {number} n */
 export const sectionsOutsideRangeText = (n) => `${n} more section(s) are outside the range`;
 /** @param {number} n */
@@ -1191,3 +1191,31 @@ export const gapCountOverText = (at, f, measured, limit) => `${at}: ${f} lists $
 export const gapMoreProblemsText = (at, more) => `${at}: and ${more} more problem(s) in the items`;
 /** @param {string} at @param {string} kind */
 export const gapCannotCheckText = (at, kind) => `${at}: the items cannot be checked (${kind})`;
+
+// -- the sheet checks' words and the ticket list's (src/sheetblock.js, sheetclaims.js, sheetfind.js, sheetrun.js, ticket-shape.js)
+export const SHEET_CHECK_NAME_FALLBACK = 'a check';
+export const SHEET_GAP_FALLBACK = 'did not pass';
+export const SHEET_STEP_NEEDS_OBJECT = 'a sheet step must answer with an object, one field per check named in its job';
+export const SHEET_CHECK_FAILED = 'a sheet check failed';
+/** @param {number} line @param {string} name @param {string} table @param {string} what */
+export const tableCheckFailsOnInputText = (line, name, table, what) => `line ${line}: the table check "${name}" already fails on the input "${table}" (${what}), so this step could never pass. A table check judges the input sheet itself; to check what the step gives, use a cells check.`;
+/** the rows a claim names, in words @param {number[]} rows */
+export const claimRowsText = (rows) => (rows.length > 0 ? `rows ${rows.join(', ')}` : 'no rows');
+/** @param {string} list @param {number} n */
+export const countOfText = (list, n) => `Count of ${list}: ${n} (computed by code from the rows named)`;
+/** @param {string} list @param {string} sum */
+export const totalOfText = (list, sum) => `Total of ${list}: ${sum} (computed by code from the rows named)`;
+/** @param {string} list @param {number} row @param {string} column */
+export const totalNotComputedText = (list, row, column) => `Total of ${list}: not computed (row ${row} has no number in the column "${column}")`;
+/** the answer words a column question ends with (M10 am29: the panel cuts exactly this); `tied`: the question is about one of the person's `~` rules (M17 ruling 1) @param {number} line @param {boolean} [tied] */
+export const columnTail = (line, tied = false) => (tied ? ` Answer "agree", or type your own words (your answer replaces that ~ rule on line ${line}).` : ` Answer "agree", or type your own words (your answer becomes the agent's check on line ${line}).`);
+/** @param {string} word @param {string} column @param {number} numbers @param {number} rows @param {number} line @param {boolean} [tied] */
+export const columnQuestion = (word, column, numbers, rows, line, tied = false) => `no column '${word}'; '${column}' has numbers in ${numbers} of ${rows} rows. Use it?${columnTail(line, tied)}`;
+// borrowed-from: bareloop src/sheetfind.js@v0.60.0 (columnTieQuestion; the tail is fwd's signed M17 am9 item 1, a closed question: no `Answer "agree"`)
+/** @param {string} word @param {string[]} columns @param {number} line */
+export const columnTieQuestion = (word, columns, line) => `I found ${columns.length} columns matching '${word}': ${columns.join(', ')}. Choose one. (your answer replaces that ~ rule on line ${line}).`;
+/** @param {unknown} listUrl */
+export const ticketListBadText = (listUrl) => `${listUrl} is not a GitHub issues address (the issues page of one repository)`;
+/** @param {number} max */
+export const ticketNumberWordsText = (max) => `a whole number from 1 to ${max.toLocaleString('en-US')}`;
+export const NO_DETAIL = 'no detail';

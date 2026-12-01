@@ -877,7 +877,7 @@ test('item 14: the model step\'s refused-no-bill and stopped-by-you reds, the st
   const src = SRC('model-step.js');
   assert.ok(src.includes('refused, no bill returned'));
   assert.ok(src.includes("'stopped by you'"));
-  assert.ok(SRC('closers.js').includes('check failed ('), 'the closer\'s own words');
+  assert.ok(SRC('refusalwords.js').includes('check failed ('), 'the closer\'s own words');
   assert.ok(SRC('runner.js').includes('redo cap ') && SRC('runner.js').includes('stopped by you before step'));
   assert.ok(SRC('runner.js').includes('stopped at the ask of step'));
 });

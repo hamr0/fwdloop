@@ -8,6 +8,7 @@
 // Throws away: every column but the winner, the cells' values, and everything but the header and the count of number cells.
 import { parseCsv } from './csv.js';
 import { wordForms } from './pagebits.js';
+import { columnTail, columnTieQuestion, columnQuestion as columnQuestionOf } from './refusalwords.js';
 
 /** a column fits when a plain number fills at least this share of the rows (F71 (b)) */
 export const FIT_RATIO = 0.9;
@@ -47,14 +48,9 @@ export function findColumn(csvText, word) {
  * `no column 'Price'; 'Amount' has numbers in 40 of 40 rows. Use it? Answer "agree", or type your own words (your answer becomes the agent's check on line N).`
  * @param {string} word @param {FoundAsk} found @param {number} line @returns {string}
  */
-export const columnQuestion = (word, found, line, tied = false) => `no column '${word}'; '${found.column}' has numbers in ${found.numbers} of ${found.rows} rows. Use it?${columnTail(line, tied)}`;
+export const columnQuestion = (word, found, line, tied = false) => columnQuestionOf(word, found.column, found.numbers, found.rows, line, tied);
 
 // borrowed-from: bareloop src/sheetfind.js@v0.60.0 (columnTieQuestion; the tail is fwd's signed M17 am9 item 1, a closed question: no `Answer "agree"`)
-/**
- * The question for a tie (M17 am9): the real count, the columns in sheet order, then the tail of a `~` rule's closed question.
- * @param {string} word @param {string[]} columns @param {number} line @returns {string}
- */
-export const columnTieQuestion = (word, columns, line) => `I found ${columns.length} columns matching '${word}': ${columns.join(', ')}. Choose one. (your answer replaces that ~ rule on line ${line}).`;
 
 /** @param {number} line @param {boolean} [tied] the question is about one of the person's `~` rules (M17 ruling 1: the answer replaces that rule; the words are the page asks' own) @returns {string} the answer words the column question ends with (M10 am29: the panel cuts exactly this) */
-export const columnTail = (line, tied = false) => (tied ? ` Answer "agree", or type your own words (your answer replaces that ~ rule on line ${line}).` : ` Answer "agree", or type your own words (your answer becomes the agent's check on line ${line}).`);
+export { columnTail, columnTieQuestion };

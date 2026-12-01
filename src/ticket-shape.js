@@ -1,6 +1,8 @@
 // M12 (docs/wiki/the-module-ladder.md, "M12 scope (restart)" items 5, 7): the signed SHAPES of a ticket job, in one file with no imports so the signing, schedule and
 // declaration code can read them without reaching the MCP bridge. The ticket list address (`tickets:<list page URL>`, a GitHub issues page), the watchable fields.
 
+import { ticketListBadText, ticketNumberWordsText } from './refusalwords.js';
+
 /** The fields a signed schedule may watch (item 7): typed values the list already carries. */
 export const WATCHABLE = Object.freeze(['state', 'labels']);
 
@@ -14,7 +16,7 @@ export const LIST_URL = /^https:\/\/github\.com\/([^/\s]+)\/([^/\s]+)\/issues\/?
 export function parseTicketList(listUrl) {
   const text = String(listUrl).trim();
   const m = LIST_URL.exec(text);
-  if (!m) return { ok: false, error: `${listUrl} is not a GitHub issues address (the issues page of one repository)` };
+  if (!m) return { ok: false, error: ticketListBadText(listUrl) };
   return { ok: true, owner: m[1], repo: m[2], ticketUrl: (number) => `${text.replace(/\/$/, '')}/${number}` };
 }
 
@@ -30,4 +32,4 @@ export const TICKET_MAX = 9_999_999_999;
 export const isTicketNumber = (n) => Number.isSafeInteger(n) && /** @type {number} */ (n) >= 1 && /** @type {number} */ (n) <= TICKET_MAX;
 
 /** The words every refusal of a ticket number uses. */
-export const TICKET_NUMBER_WORDS = `a whole number from 1 to ${TICKET_MAX.toLocaleString('en-US')}`;
+export const TICKET_NUMBER_WORDS = ticketNumberWordsText(TICKET_MAX);
