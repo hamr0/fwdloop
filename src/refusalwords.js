@@ -1952,3 +1952,62 @@ export const LOOK_UNREADABLE_WHY = 'it could not read the list';
 export const ignoredTicketsText = (count, max, firstFew) => `ignored ${plural(count, 'ticket number', 'ticket numbers')} over ${max.toLocaleString('en-US')}: ${firstFew.join(', ')}`;
 /** @param {number} number */
 export const ticketAlreadyQueuedText = (number) => `Ticket #${number} is already queued. Nothing more was queued.`;
+
+// -- the run path's reds and stop words (src/runner.js)
+export const NO_RECORDED_TIME = 'an unrecorded time';
+export const NO_BLOCKER_GIVEN = 'no blocker given';
+/** @param {string} id @param {string} why */
+export const freezeInputRedText = (id, why) => `freeze: input "${id}": ${why}`;
+export const FREEZE_NO_MCP_TOOLS = 'the job lists no MCP tools';
+export const DEST_REFUSED_RUN_FOLDER = "the run's own folder (its records and inputs)";
+export const DEST_REFUSED_CONFIG_FOLDER = 'the fwdloop config folder';
+export const DEST_REFUSED_FLOW_FOLDER = 'a flow folder';
+export const DEST_REFUSED_DRAFTS_FOLDER = 'the panel drafts folder';
+export const DEST_REFUSED_STARTS_FOLDER = 'the panel starts folder';
+/** @param {number} turns @param {number} tryNo @param {number} stepNo */
+export const stoppedAfterTurnText = (turns, tryNo, stepNo) => `stopped after turn ${turns} of try ${tryNo} of step ${stepNo}`;
+/** @param {number} tryNo @param {number} stepNo */
+export const stoppedAfterTryText = (tryNo, stepNo) => `stopped after try ${tryNo} of step ${stepNo}`;
+/** @param {number} stepNo */
+export const stoppedAfterStepText = (stepNo) => `stopped after step ${stepNo}`;
+export const STOPPED_BEFORE_STEP_1 = 'stopped before step 1';
+/** @param {string} where */
+export const stoppedByYouWhereText = (where) => `stopped by you — ${where}`;
+/** @param {string} goal @param {number} attempt @param {string} cap @param {string} spent */
+export const cappedStepText = (goal, attempt, cap, spent) => `capped — money cap: step "${goal}" try ${attempt} could not fit under the cap (${cap}; ${spent} spent so far)`;
+export const TRANSPORT_FAULT_TWICE = 'transport fault twice';
+/** @param {string} goal */
+export const attemptFallbackText = (goal) => `attempt-fallback: step "${goal}" — exhausted attempts`;
+/** @param {number} stepNo */
+export const stoppedAtAskWhereText = (stepNo) => `stopped at the ask of step ${stepNo}`;
+/** @param {number} cap @param {string} goal @param {number} redone */
+export const redoCapReachedText = (cap, goal, redone) => `redo cap ${cap} reached at step "${goal}" after ${redone} redos`;
+/** @param {number} stepNo @param {string} goal */
+export const stoppedByYouBeforeStepText = (stepNo, goal) => `stopped by you before step ${stepNo} ("${goal}")`;
+/** @param {string} red */
+export const resumeRedText = (red) => `resume: ${red}`;
+/** @param {string} runId @param {string} red */
+export const resumeRunRedText = (runId, red) => `resume: run "${runId}" — ${red}`;
+export const STOP_BEFORE_ACTION_QUESTION = 'stop before the action';
+/** @param {string} red */
+export const continueRedText = (red) => `continue: ${red}`;
+/** @param {string} red */
+export const stopRedText = (red) => `stop: ${red}`;
+/** @param {string} runId */
+export const runNotWaitingText = (runId) => `run "${runId}" is not waiting at an ask`;
+/** @param {string} runId */
+export const runAlreadyTookAnswerText = (runId) => `run "${runId}" already took its answer`;
+/** @param {string} runId */
+export const runHasEndedText = (runId) => `run "${runId}" has ended`;
+
+// -- the run report's CLI lines (src/runreport.js): the `key=value` text stays as it was
+/** @param {unknown} spentUsd @param {string} red */
+export const cliStoppedLine = (spentUsd, red) => `stopped: spentUsd=${spentUsd} — ${red}`;
+/** @param {string} word @param {string} reason */
+export const cliEndedLine = (word, reason) => `fwdloop: ${word} — ${reason}`;
+/** @param {unknown} spentUsd */
+export const cliAskExpiredLine = (spentUsd) => `fwdloop: ask-expired — run cancelled, spentUsd=${spentUsd}`;
+/** @param {string} words */
+export const cliWordLine = (words) => `fwdloop: ${words}`;
+/** @param {string} word @param {string|undefined|null} red */
+export const cliWordRedLine = (word, red) => `fwdloop: ${word}${red ? ` — ${red}` : ''}`;

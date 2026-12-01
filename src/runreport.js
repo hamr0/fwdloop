@@ -3,7 +3,7 @@
 import { RESUME_LOCKED_EXIT } from './liveness.js';
 import { endingWord } from './books.js';
 import { endedWords } from './summary-words.js';
-import { TAIL } from './refusalwords.js';
+import { TAIL, cliStoppedLine, cliEndedLine, cliAskExpiredLine, cliWordLine, cliWordRedLine } from './refusalwords.js';
 import { WAITING_LABEL, goalMet } from './panel/data.js';
 
 /** the ended-run sentence of the panel's Summary, for an ending that has no line and no destination @param {string} outcome */
@@ -39,12 +39,12 @@ export function runResultReport(result, { rootArg }) {
   }
   if (result.outcome === 'stopped') {
     out(`${endingWord('stopped')} — ${result.red}`);
-    out(`stopped: spentUsd=${result.spentUsd} — ${result.red}`);
+    out(cliStoppedLine(result.spentUsd, result.red));
     return { lines };
   }
   if (result.outcome === 'ask-expired') {
-    err(`fwdloop: ${endingWord('ask-expired')} — ${endedReason('ask-expired')}`);
-    err(`fwdloop: ask-expired — run cancelled, spentUsd=${result.spentUsd}`);
+    err(cliEndedLine(endingWord('ask-expired'), endedReason('ask-expired')));
+    err(cliAskExpiredLine(result.spentUsd));
     return { lines, exitCode: 1 };
   }
   if (result.outcome === 'skipped') { // hamr 2026-10-30: a skip is a normal grey ending, not a failure
@@ -55,7 +55,7 @@ export function runResultReport(result, { rootArg }) {
   // M21 am10 item 2: the panel's word for the code (`refused` is a resume that was refused, not an ending: its words are the Resume box's reason, so it stays; a code the table does not know prints as it is).
   // `cap-halt`'s red already begins with the word `capped`, so it stands alone.
   const word = result.outcome === 'refused' ? 'refused' : endingWord(result.outcome) ?? result.outcome;
-  if (result.outcome === 'cap-halt' && result.red) err(`fwdloop: ${result.red}`);
-  else err(`fwdloop: ${word}${result.red ? ` — ${result.red}` : ''}`);
+  if (result.outcome === 'cap-halt' && result.red) err(cliWordLine(result.red));
+  else err(cliWordRedLine(word, result.red));
   return { lines, exitCode: result.code === 'resume-locked' ? RESUME_LOCKED_EXIT : 1 };
 }

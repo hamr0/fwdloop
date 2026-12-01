@@ -43,6 +43,10 @@ import {
   spendBelowZeroText, deadlineBadText, STATE_UNREADABLE, NOTHING_TO_RESUME, STOP_RECORD_NO_STEP, stopRecordPastText, savedResultText, askResultText, stoppedUnderOtherJobText,
   STOP_JOB_CHANGED, MODEL_NO_ANSWER, destinationNotFileText, destinationNoFullPathText, destinationLinkOutsideText, destinationNotFolderText, destinationFlowRootText, destinationKeptText,
   destinationNotWritableText, usdText, joinReds, rerunExistsText, noDestinationSignedText, noStepToWriteText, writeResultText, resultSavedTwiceText,
+  NO_RECORDED_TIME, NO_BLOCKER_GIVEN, freezeInputRedText, FREEZE_NO_MCP_TOOLS, DEST_REFUSED_RUN_FOLDER, DEST_REFUSED_CONFIG_FOLDER, DEST_REFUSED_FLOW_FOLDER, DEST_REFUSED_DRAFTS_FOLDER,
+  DEST_REFUSED_STARTS_FOLDER, stoppedAfterTurnText, stoppedAfterTryText, stoppedAfterStepText, STOPPED_BEFORE_STEP_1, stoppedByYouWhereText, cappedStepText, TRANSPORT_FAULT_TWICE,
+  attemptFallbackText, stoppedAtAskWhereText, redoCapReachedText, stoppedByYouBeforeStepText, resumeRedText, resumeRunRedText, STOP_BEFORE_ACTION_QUESTION, continueRedText, stopRedText,
+  runNotWaitingText, runAlreadyTookAnswerText, runHasEndedText,
 } from './refusalwords.js';
 import {
   accessSync, closeSync, constants as fsConstants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync,
@@ -202,7 +206,7 @@ function settleStop({
     step, attempt: null, class: null, usd: 0, spendComplete: true, wallMs: 0, model: null, modelMatch: null, strike: false, tokens: null, tools: null, refused: [],
   };
   appendAudit(runDir, {
-    ...note, verdict: 'stop-asked', gap: stopAskedGapText((req?.at ? shortStamp(req.at) : '') || 'an unrecorded time'), at: req?.at ?? now(),
+    ...note, verdict: 'stop-asked', gap: stopAskedGapText((req?.at ? shortStamp(req.at) : '') || NO_RECORDED_TIME), at: req?.at ?? now(),
   });
   appendAudit(runDir, stop
     ? {
@@ -353,7 +357,7 @@ function checkDoneBlocker(step, artifact) {
     return { verdict: 'not-done', red: stepNotDoneText(label) };
   }
   if (obj.done === false) {
-    const blocker = typeof obj.blocker === 'string' && obj.blocker.length > 0 ? obj.blocker : 'no blocker given';
+    const blocker = typeof obj.blocker === 'string' && obj.blocker.length > 0 ? obj.blocker : NO_BLOCKER_GIVEN;
     return { verdict: 'not-done', red: stepSaysNotDoneText(label, blocker) };
   }
   return { verdict: 'done' };
@@ -423,7 +427,7 @@ export function checkFreshRunDir(runDir) {
  *  @returns {Promise<{ok: true, text: string, entry: {id: string, source: string, frozen: string, sha256: string, bytes: number}}|{ok: false, red: string}>} `text` = the frozen text itself, for the caller that reads it (drafting) */
 export async function freezePage(dir, id, url, { fetchPage = fetchPageText } = {}) {
   const got = await fetchPage(url);
-  if (!got.ok) return { ok: false, red: `freeze: input "${id}": ${got.error}` };
+  if (!got.ok) return { ok: false, red: freezeInputRedText(id, got.error) };
   mkdirSync(dir, { recursive: true });
   const frozen = join(dir, `${id}.txt`);
   writeFileSync(frozen, got.text, 'utf8');
@@ -449,9 +453,9 @@ export async function freezeInputs(runDir, sources, { fetchPage, tableRoles = []
   let skip = null;
   for (const { id, path: sourcePath, ticket } of sources ?? []) {
     if (ticket) {
-      if (!mcp) return { ok: false, red: `freeze: input "${id}": the job lists no MCP tools` };
+      if (!mcp) return { ok: false, red: freezeInputRedText(id, FREEZE_NO_MCP_TOOLS) };
       const got = await ticketRead({ listUrl: sourcePath, number: ticket.number, mcp });
-      if (!got.ok) return { ok: false, red: `freeze: input "${id}": ${got.error}` };
+      if (!got.ok) return { ok: false, red: freezeInputRedText(id, got.error) };
       const page = await freezePage(inputsDir, id, got.url, { fetchPage: async () => got });
       if (!page.ok) return page;
       const verdict = decideTicket({ text: got.text, filter: ticketFilter });
@@ -580,8 +584,8 @@ export function checkSendDestination(target, ctx = {}) {
     return { ok: false, red: destinationNotFolderText(target, dir) };
   }
   const refused = [];
-  if (ctx.runDir) refused.push([realpathOfNew(ctx.runDir), "the run's own folder (its records and inputs)"]);
-  refused.push([realpathOfNew(configHome(configDoorHome().home)), 'the fwdloop config folder']);
+  if (ctx.runDir) refused.push([realpathOfNew(ctx.runDir), DEST_REFUSED_RUN_FOLDER]);
+  refused.push([realpathOfNew(configHome(configDoorHome().home)), DEST_REFUSED_CONFIG_FOLDER]);
   if (ctx.root) {
     const realRoot = realpathOfNew(ctx.root);
     if (realDir === realRoot) {
@@ -591,9 +595,9 @@ export function checkSendDestination(target, ctx = {}) {
       const child = realDir.slice(realRoot.length + 1).split(sep)[0];
       const childDir = join(realRoot, child);
       // a flow folder = holds any of the flow's own files (the same FLOW_FILES `src/flow.js` writes)
-      if (FLOW_FILES.some((f) => existsSync(join(childDir, f)))) refused.push([childDir, 'a flow folder']);
-      else if (child === '.drafts') refused.push([childDir, 'the panel drafts folder']);
-      else if (child === PANEL_STARTS_DIR) refused.push([childDir, 'the panel starts folder']);
+      if (FLOW_FILES.some((f) => existsSync(join(childDir, f)))) refused.push([childDir, DEST_REFUSED_FLOW_FOLDER]);
+      else if (child === '.drafts') refused.push([childDir, DEST_REFUSED_DRAFTS_FOLDER]);
+      else if (child === PANEL_STARTS_DIR) refused.push([childDir, DEST_REFUSED_STARTS_FOLDER]);
     }
   }
   for (const [base, what] of refused) {
@@ -968,14 +972,14 @@ async function runStepTries({
   const maxN = MAX_ATTEMPTS - triesDone;
   let lastTurns = null;
   const stopWords = (tryNo, turns) => (turns > 0
-    ? `stopped after turn ${turns} of try ${tryNo} of step ${stepNo}`
-    : (tryNo > 0 ? `stopped after try ${tryNo} of step ${stepNo}` : (stepNo > 1 ? `stopped after step ${stepNo - 1}` : 'stopped before step 1')));
+    ? stoppedAfterTurnText(turns, tryNo, stepNo)
+    : (tryNo > 0 ? stoppedAfterTryText(tryNo, stepNo) : (stepNo > 1 ? stoppedAfterStepText(stepNo - 1) : STOPPED_BEFORE_STEP_1)));
   /** The ralph's return for a Stop: the cut try's own row fields (`book`) ride the one `stopped` row `settleStop` writes.
    *  @param {string} where @param {Record<string, any>} [book] @returns {{ok:false, outcome:string, red:string, stop:{where:string, book:Record<string, any>, step:string|null}}} */
   const stopped = (where, book = {}) => ({
     ok: false,
     outcome: 'stopped',
-    red: `stopped by you — ${where}`,
+    red: stoppedByYouWhereText(where),
     // one value: the words name the step the row is filed under — "after step N-1" (before this step's first call) is N-1's, the rest this step's
     stop: { where, book, step: where === stopWords(0, 0) ? prevStepId : (step?.emits ?? step?.goal ?? null) },
   });
@@ -996,7 +1000,7 @@ async function runStepTries({
       return {
         ok: false,
         outcome: 'cap-halt',
-        red: `capped — money cap: step "${step.goal}" try ${attempt} could not fit under the cap (${usdText(capUsd)}; ${usdText(spent.value)} spent so far)`,
+        red: cappedStepText(step.goal, attempt, usdText(capUsd), usdText(spent.value)),
       };
     }
 
@@ -1112,7 +1116,7 @@ async function runStepTries({
       const usd = sumKnownUsd(attemptFloorUsd, result.costUsd);
       recordAudit(rowOf({
         step, attempt, verdict: 'provider-red', gap, usd, spendComplete: false, wallMs, model: result.model, modelMatch: result.modelMatch, strike: false, at: now(), tokens: result.tokens ?? null, tools: result.tools ?? null, ungranted: result.ungranted, refused: result.refused, thinking: result.thinking,
-      }), result.red ?? 'transport fault twice');
+      }), result.red ?? TRANSPORT_FAULT_TWICE);
       return { ok: false, outcome: 'provider-red', red: stepProviderFailedText(step.goal, attempt, result.red) };
     }
 
@@ -1247,7 +1251,7 @@ async function runStepTries({
     gap = closed.red ?? null;
   }
   // Unreachable — the loop above always returns by n === MAX_ATTEMPTS.
-  return { ok: false, outcome: 'attempt-fallback', red: `attempt-fallback: step "${step.goal}" — exhausted attempts` };
+  return { ok: false, outcome: 'attempt-fallback', red: attemptFallbackText(step.goal) };
 }
 
 /** M13 item 5: the bridge's start deadline per round-trip (bare-agent applies a total ceiling over connect + list) and one tool call's own limit */
@@ -1678,7 +1682,7 @@ async function runAskSlot({
         type: 'halted',
         outcome: 'stopped',
         red: stoppedAtAskText(stepIndex + 1),
-        stop: { where: `stopped at the ask of step ${stepIndex + 1}`, step: step.emits ?? step.goal ?? null },
+        stop: { where: stoppedAtAskWhereText(stepIndex + 1), step: step.emits ?? step.goal ?? null },
         redone,
       };
     }
@@ -1821,7 +1825,7 @@ async function runAskSlot({
         return {
           type: 'halted',
           outcome: 'redo-halt',
-          red: `redo cap ${redoCap} reached at step "${step.goal}" after ${redone} redos`,
+          red: redoCapReachedText(redoCap, step.goal, redone),
         };
       }
       // F48 round 4: every id in `priorStep.reads` names a STILL EARLIER step
@@ -1928,8 +1932,8 @@ async function foldFromStep({
       }
       return haltRun({
         flowDir, runDir, runId, capUsd, startedAt: runStartedAt, now, nowMs, signatureHash, spent, priorSpendComplete: spendComplete.value, attempts: attemptsLog, artifacts,
-        outcome: 'stopped', red: `stopped by you before step ${i + 1} ("${step.goal}")`,
-        stop: { where: i === 0 ? 'stopped before step 1' : `stopped after step ${i}`, step: i === 0 ? null : (steps[i - 1].emits ?? steps[i - 1].goal ?? null) },
+        outcome: 'stopped', red: stoppedByYouBeforeStepText(i + 1, step.goal),
+        stop: { where: i === 0 ? STOPPED_BEFORE_STEP_1 : stoppedAfterStepText(i), step: i === 0 ? null : (steps[i - 1].emits ?? steps[i - 1].goal ?? null) },
         resumeAt: { stepIndex: i, flowRoot, flowName, inputsManifest, unjudged: runUnjudged },
       });
     }
@@ -2455,7 +2459,7 @@ export async function resumeRun({
     const { declaration, signature } = read;
     // M4e amendment 5 item 3 / amendment 4 item 6: the run's own signed values (its highest version) lie over the flow's.
     const applied = applyRunValues(read.arbiter, name, signature.flow, pickRunValues(runDir));
-    if (!applied.ok) return { outcome: 'refused', red: `resume: run "${runId}" — ${applied.red}` };
+    if (!applied.ok) return { outcome: 'refused', red: resumeRunRedText(runId, applied.red) };
     const { arbiter } = applied;
 
     if (signature.flow !== state.signatureHash) {
@@ -2489,7 +2493,7 @@ export async function resumeRun({
       if (!artifactResult.ok) {
         return {
           outcome: 'refused',
-          red: `resume: ${savedResultText(steps[i].emits, 'resumed', artifactResult.missing ? null : artifactResult.red)}`,
+          red: resumeRedText(savedResultText(steps[i].emits, 'resumed', artifactResult.missing ? null : artifactResult.red)),
         };
       }
     }
@@ -2502,7 +2506,7 @@ export async function resumeRun({
     if (typeof state.spent !== 'number' || !Number.isFinite(state.spent)) {
       return {
         outcome: 'refused',
-        red: `resume: ${SPEND_RECORD_UNREADABLE}`,
+        red: resumeRedText(SPEND_RECORD_UNREADABLE),
         detail: `run "${runId}" state.json field "spent" is not a finite number (got ${JSON.stringify(state.spent)}) — unknown cost is never rendered as 0; refusing further spend`,
       };
     }
@@ -2511,7 +2515,7 @@ export async function resumeRun({
     if (state.spent < 0) {
       return {
         outcome: 'refused',
-        red: `resume: ${spendBelowZeroText(state.spent)}`,
+        red: resumeRedText(spendBelowZeroText(state.spent)),
       };
     }
     // Debrief fix: the run's own audit.jsonl is the books' source of truth
@@ -2520,12 +2524,12 @@ export async function resumeRun({
     // never be trusted to gate further spend under the cap.
     const auditSum = auditSpend(runDir);
     if (!auditSum.ok) {
-      return { outcome: 'refused', red: `resume: ${SPEND_RECORD_UNREADABLE}`, detail: `run "${runId}" ${auditSum.red}` };
+      return { outcome: 'refused', red: resumeRedText(SPEND_RECORD_UNREADABLE), detail: `run "${runId}" ${auditSum.red}` };
     }
     if (auditSum.total - state.spent > SPEND_TOLERANCE_USD) {
       return {
         outcome: 'refused',
-        red: `resume: ${SPEND_RECORD_UNREADABLE}`,
+        red: resumeRedText(SPEND_RECORD_UNREADABLE),
         detail: `run "${runId}" state.json field "spent" (${usdText(state.spent)}) is less than its own audit.jsonl sum (${usdText(auditSum.total)}) — `
           + "the books are the source of truth for money already spent; refusing rather than trusting state.json's lower figure",
       };
@@ -2546,7 +2550,7 @@ export async function resumeRun({
     if (Number.isNaN(Date.parse(state.expiresAt))) {
       return {
         outcome: 'refused',
-        red: `resume: ${deadlineBadText(state.expiresAt)}`,
+        red: resumeRedText(deadlineBadText(state.expiresAt)),
       };
     }
 
@@ -2640,7 +2644,7 @@ export async function resumeRun({
         // `answerAsk` already refuses a blank reason at write time — this
         // re-check exists because `resumeRun` never trusts a file it did
         // not itself just validate, same as every other field read above.
-        return { outcome: 'refused', red: `resume: ${askRefusalText('ask-reason-needed', { decision: 'rerun' })}` };
+        return { outcome: 'refused', red: resumeRedText(askRefusalText('ask-reason-needed', { decision: 'rerun' })) };
       }
 
       // Safe to collapse missing/red to `readArtifact`'s `undefined` here:
@@ -2673,7 +2677,7 @@ export async function resumeRun({
       if (existsSync(newRunDir)) {
         return {
           outcome: 'refused',
-          red: `resume: ${rerunExistsText(newRunId)}`,
+          red: resumeRedText(rerunExistsText(newRunId)),
         };
       }
 
@@ -2750,7 +2754,7 @@ export async function resumeRun({
     const step = steps[state.stepIndex];
     // M13 am11: a run parked at the stop before the action (a signed send step): the one thing shown is the output of the step right before it
     const isStop = sendLines.has(step.fromLine);
-    const askSlot = isStop ? { question: 'stop before the action', ttlMs: 0, kind: ACTION_STOP_KIND } : askLines.get(step.fromLine);
+    const askSlot = isStop ? { question: STOP_BEFORE_ACTION_QUESTION, ttlMs: 0, kind: ACTION_STOP_KIND } : askLines.get(step.fromLine);
     const priorId = isStop ? steps[state.stepIndex - 1]?.emits : (step.reads ?? [])[0];
     const priorStepIndex = steps.findIndex((s) => s.emits === priorId);
     // `priorId` names a step strictly earlier than the parked ask
@@ -2938,7 +2942,7 @@ export async function continueRun({
   const getNowMs = typeof nowMs === 'function' ? nowMs : Date.now;
   const flowDir = join(root, name);
   const startedAt = getNowMs();
-  const refused = (red, detail) => ({ outcome: 'refused', red: `continue: ${red}`, ...(detail ? { detail } : {}) });
+  const refused = (red, detail) => ({ outcome: 'refused', red: continueRedText(red), ...(detail ? { detail } : {}) });
 
   const runIdCheck = resolveRunDir(flowDir, runId);
   if (!runIdCheck.ok) return { outcome: 'refused', red: runIdCheck.red };
@@ -3127,7 +3131,7 @@ function stopAtAsk(o) {
   return haltRun({
     flowDir, runDir, runId, capUsd, startedAt, now, nowMs, signatureHash, spent, priorSpendComplete: spendComplete, attempts, artifacts,
     outcome: 'stopped', red,
-    stop: { where: `stopped at the ask of step ${stepIndex + 1}`, step: stepEmits },
+    stop: { where: stoppedAtAskWhereText(stepIndex + 1), step: stepEmits },
     resumeAt: {
       stepIndex, flowRoot, flowName, inputsManifest, unjudged, redone,
     },
@@ -3152,7 +3156,7 @@ export async function stopParkedRun({
 }) {
   const now = typeof clock === 'function' ? clock : () => new Date().toISOString();
   const flowDir = join(root, name);
-  const refused = (red) => ({ outcome: 'refused', red: `stop: ${red}` });
+  const refused = (red) => ({ outcome: 'refused', red: stopRedText(red) });
   const runIdCheck = resolveRunDir(flowDir, runId);
   if (!runIdCheck.ok) return { outcome: 'refused', red: runIdCheck.red };
   const runDir = runIdCheck.runDir;
@@ -3164,9 +3168,9 @@ export async function stopParkedRun({
   try {
     const ask = readAsk(runDir);
     const state = readRunState(runDir);
-    if (!ask || typeof ask.askId !== 'string' || !state || state.askId !== ask.askId) return refused(`run "${runId}" is not waiting at an ask`);
-    if (existsSync(join(runDir, consumedAnswerName(ask.askId)))) return refused(`run "${runId}" already took its answer`);
-    if (endRow(readHistory(flowDir), runDir, runId) !== null) return refused(`run "${runId}" has ended`);
+    if (!ask || typeof ask.askId !== 'string' || !state || state.askId !== ask.askId) return refused(runNotWaitingText(runId));
+    if (existsSync(join(runDir, consumedAnswerName(ask.askId)))) return refused(runAlreadyTookAnswerText(runId));
+    if (endRow(readHistory(flowDir), runDir, runId) !== null) return refused(runHasEndedText(runId));
     if (!Number.isInteger(state.stepIndex) || state.stepIndex < 0) return refused(`run "${runId}" state.json field "stepIndex" is not a step number`);
     const audit = auditSpend(runDir);
     if (!audit.ok) return refused(`run "${runId}" ${audit.red}`);
