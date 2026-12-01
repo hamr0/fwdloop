@@ -5,7 +5,7 @@
 import { discoverServers } from 'bare-agent/mcp';
 import { startableMcpServers } from './mcp-sources.js';
 import { LIST_URL } from './ticket-shape.js';
-import { TICKETS_NEED_LIST_ADDRESS, NEVER_CHECKED_SAY, mcpNotStartableText } from './refusalwords.js';
+import { TICKETS_NEED_LIST_ADDRESS, NEVER_CHECKED_SAY, mcpNotServerWeCanStartText } from './refusalwords.js';
 
 /** the one tool the first slice reads a ticket with */
 export const TICKET_TOOL = 'issue_read';
@@ -64,6 +64,6 @@ export function ticketReds({ flowType, ticketSources, pick, servers }) {
   if (flowType === 'plain') return [];
   if (flowType === 'tickets' && ticketSources.length === 0) return [TICKETS_NEED_LIST_ADDRESS];
   if (!pick || pick.ok !== true) return [String(pick?.say ?? NEVER_CHECKED_SAY)];
-  if (!servers.includes(pick.server)) return [mcpNotStartableText(pick.server, servers)];
+  if (!servers.includes(pick.server)) return [mcpNotServerWeCanStartText(pick.server, servers)];
   return [];
 }

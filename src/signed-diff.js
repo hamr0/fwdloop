@@ -5,7 +5,7 @@
 
 import { parseSignedText } from './signed-text.js';
 import {
-  usdText, CHANGE, jobTextNotSignedJobText, lineRemovedText, lineChangedText, lineGuardrailChangedText, lineAddedText, changedFromToText, askRemovedText, askWaitChangedText, askQuestionChangedText,
+  usdText, CHANGE, jobTextNotSignedJobText, lineRemovedText, lineChangedText, lineGuardrailChangedText, lineAddedText, capChangedText, redoCapChangedText, roundTimeChangedText, askRemovedText, askWaitChangedText, askQuestionChangedText,
   askAddedText, sendRemovedText, sendDestinationChangedText, sendAddedText, inputRemovedText, inputChangedText, inputAddedText,
 } from './refusalwords.js';
 import { waitText } from './waitwords.js';
@@ -35,9 +35,9 @@ export function describeChange({ oldProse, newProse, oldDecl, newDecl }) {
       for (const n of after.keys()) if (!before.has(n)) out.push(lineAddedText(n));
       const x = a.arbiter;
       const y = b.arbiter;
-      if (x.capUsd !== y.capUsd) out.push(changedFromToText('the cap', usdText(x.capUsd), usdText(y.capUsd)));
-      if (x.redoCap !== y.redoCap) out.push(changedFromToText('the redo cap', x.redoCap, y.redoCap));
-      if (x.roundBudgetMs !== y.roundBudgetMs) out.push(changedFromToText('the round time', waitText(x.roundBudgetMs), waitText(y.roundBudgetMs)));
+      if (x.capUsd !== y.capUsd) out.push(capChangedText(usdText(x.capUsd), usdText(y.capUsd)));
+      if (x.redoCap !== y.redoCap) out.push(redoCapChangedText(x.redoCap, y.redoCap));
+      if (x.roundBudgetMs !== y.roundBudgetMs) out.push(roundTimeChangedText(waitText(x.roundBudgetMs), waitText(y.roundBudgetMs)));
       if (!same(x.skills, y.skills)) out.push(CHANGE.skills);
       for (const k of x.asks) {
         const o = y.asks.find((s) => s.line === k.line);

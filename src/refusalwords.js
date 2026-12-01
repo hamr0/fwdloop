@@ -1873,8 +1873,12 @@ export const lineChangedText = (n) => `line ${n} changed`;
 export const lineGuardrailChangedText = (n) => `line ${n}'s guardrail changed`;
 /** @param {number} n */
 export const lineAddedText = (n) => `line ${n} was added`;
-/** @param {string} what @param {unknown} from @param {unknown} to */
-export const changedFromToText = (what, from, to) => `${what} changed (from ${from} to ${to})`;
+/** @param {string} from @param {string} to */
+export const capChangedText = (from, to) => `the cap changed (from ${from} to ${to})`;
+/** @param {number} from @param {number} to */
+export const redoCapChangedText = (from, to) => `the redo cap changed (from ${from} to ${to})`;
+/** @param {string} from @param {string} to */
+export const roundTimeChangedText = (from, to) => `the round time changed (from ${from} to ${to})`;
 /** @param {number} line */
 export const askRemovedText = (line) => `the ask at line ${line} was removed`;
 /** @param {number} line @param {string} from @param {string} to */
@@ -1912,7 +1916,7 @@ export const thinkingNoReplyText = (asked) => `thinking ${asked} (no reply)`;
 // -- tickets and file triggers (src/ticket-draft.js, src/ticket-labels.js, src/ticket-next.js, src/trigger-files.js, src/trigger-line.js, src/trigger-tickets.js)
 export const TICKETS_NEED_LIST_ADDRESS = 'Tickets needs the ticket list address as an Inputs line (for example issues: https://github.com/owner/repo/issues)';
 /** @param {string} server @param {string[]} servers the servers fwdloop can start */
-export const mcpNotStartableText = (server, servers) => `the MCP "${server}" is not a server fwdloop can start (${servers.join(', ') || 'none found'})`;
+export const mcpNotServerWeCanStartText = (server, servers) => `the MCP "${server}" is not a server fwdloop can start (${servers.join(', ') || 'none found'})`;
 export const TICKET_TEXT_UNREADABLE_UNSURE = 'the ticket text is not readable as fields, so no label could be checked';
 export const PRIORITY_OFF_SCALE_UNSURE = 'a priority label is not on the P0-P3 scale, or two priorities are present';
 /** @param {string} listUrl */
