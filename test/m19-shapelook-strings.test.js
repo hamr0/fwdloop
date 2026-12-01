@@ -20,7 +20,7 @@ test('the look\'s failure words are the tag\'s: the cap, the failed call, the un
   // M21 am4 item 2: the cap reason is no longer the tag's words ("ceiling" is a developer word); the tag fixture keeps the tag's text.
   // M21 am12 9b: the sentences now live in src/refusalwords.js (the owner); the same words are asserted through the owner
   assert.equal(SHAPE_LOOK_NO_MONEY, "the AI's look at the shape of the answer was not made: the money for this draft was used up", 'the cap reason');
-  assert.equal(lookCallFailedText('the shape of the answer', 'boom'), fx.failedReason + 'boom', 'the failed-call reason');
+  assert.equal(lookCallFailedText('shape', 'boom'), fx.failedReason + 'boom', 'the failed-call reason');
   const job = [{ n: 1, text: 'x', rules: ['a'] }];
   const bad = await lookAtShape({ texts: { t: 'y' }, jobLines: job, lineNums: [1], callModel: async () => ({ text: 'no' }) });
   assert.deepEqual([bad.ok, bad.reason, bad.attempts], [false, fx.unreadable, 2]);

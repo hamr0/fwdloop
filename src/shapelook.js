@@ -83,9 +83,9 @@ export async function lookAtShape({ texts, jobLines, lineNums, left = [], ceilin
       }
       if (isTransportFailure(r.threw) && !transportRetried) { transportRetried = true; continue; }
     }
-    if (r.error !== undefined && r.cutOff !== true) return { ok: false, reason: lookCallFailedText('the shape of the answer', redactSecrets(String(r.error))), attempts };
+    if (r.error !== undefined && r.cutOff !== true) return { ok: false, reason: lookCallFailedText('shape', redactSecrets(String(r.error))), attempts };
     const parsed = r.cutOff === true ? { ok: false } : parseShapeAnswer(r.text);
     if (parsed.ok) return { ok: true, shapes: /** @type {any} */ (parsed).shapes, attempts };
-    if (attempts >= 2) return { ok: false, reason: lookUnreadableText('the shape of the answer'), attempts };
+    if (attempts >= 2) return { ok: false, reason: lookUnreadableText('shape'), attempts };
   }
 }

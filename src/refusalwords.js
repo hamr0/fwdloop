@@ -1047,10 +1047,12 @@ export const dropNoHeadingText = (fact) => `there is no heading '${fact}'`;
 export const dropBadShapeText = (fact) => `The AI named a kind of value for "${fact}" that a check cannot read.`;
 /** @param {string} word */
 export const dropLeftOutText = (word) => `"${word}" was left out.`;
-/** a look's call failed; `what` is `the page`, `the sheet` or `the shape of the answer` @param {string} what @param {string} error */
-export const lookCallFailedText = (what, error) => `the call about ${what} failed: ${error}`;
-/** the plain-word stop when a look's answer was not readable twice (no Resume: a draft is not a run); `what` as above @param {string} what */
-export const lookUnreadableText = (what) => `The AI's answer about ${what} was not readable twice. ${TAIL.signed}`;
+/** what each look is about, in words: the look kind (`page`, `sheet` or `shape`) is the fact a site passes */
+const LOOK_OF = Object.freeze({ page: 'the page', sheet: 'the sheet', shape: 'the shape of the answer' });
+/** a look's call failed @param {'page'|'sheet'|'shape'} look @param {string} error */
+export const lookCallFailedText = (look, error) => `the call about ${LOOK_OF[look]} failed: ${error}`;
+/** the plain-word stop when a look's answer was not readable twice (no Resume: a draft is not a run); `look` as above @param {'page'|'sheet'|'shape'} look */
+export const lookUnreadableText = (look) => `The AI's answer about ${LOOK_OF[look]} was not readable twice. ${TAIL.signed}`;
 export const SHAPE_LOOK_NO_MONEY = "the AI's look at the shape of the answer was not made: the money for this draft was used up";
 
 // -- a shape line: its builder's reasons, its fields in words, its reds and its Result tab (src/shapebuild.js, shaperows.js, shaperesult.js)

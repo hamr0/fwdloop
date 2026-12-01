@@ -172,9 +172,9 @@ export async function lookAtSheet({ label, text, jobLines, callModel, headings }
   for (;;) {
     attempts += 1;
     const r = await callModel(content, attempts);
-    if (r.error !== undefined) return { ok: false, reason: lookCallFailedText('the sheet', r.error), attempts };
+    if (r.error !== undefined) return { ok: false, reason: lookCallFailedText('sheet', r.error), attempts };
     const parsed = r.cutOff === true ? { ok: false } : parseSheetAnswer(r.text);
     if (parsed.ok) return { ok: true, attempts, ...(headings === undefined ? applySheetWords(text, /** @type {any} */ (parsed).words, jobLines, label) : applyDocWords(headings, /** @type {any} */ (parsed).words, jobLines, label)) };
-    if (attempts >= 2) return { ok: false, reason: lookUnreadableText('the sheet'), attempts };
+    if (attempts >= 2) return { ok: false, reason: lookUnreadableText('sheet'), attempts };
   }
 }

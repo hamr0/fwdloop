@@ -740,31 +740,9 @@
   }
  },
  "src/blockasks.js": {
-  "Line {}, guardrail \"{}\": I propose {}. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question text shown in the card question box"
-  },
   "questionsOfBlock: unexpected ask kind \"{}\" on row {}": {
    "cat": "dev",
    "why": "programmer guard on an unknown ask kind; only a code bug throws it"
-  }
- },
- "src/blockassemble.js": {
-  "you judge it at the Ask": {
-   "cat": "person",
-   "batch": 5,
-   "why": "not-checked row words on the card"
-  },
-  "not checked": {
-   "cat": "person",
-   "batch": 5,
-   "why": "not-checked row words on the card"
-  },
-  "not checked · \"{}\" — {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "not-checked row words on the card"
   }
  },
  "src/blockdraft.js": {
@@ -775,48 +753,6 @@
   "MEASURED EDITS — some of your edits were refused; each refusal is its own and your other edits stand:": {
    "cat": "prompt",
    "why": "row-edit feedback text told to the model"
-  }
- },
- "src/blockpick.js": {
-  "{} does not take {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "dropped-suggestion reason shown on the card"
-  },
-  "{} {} is not a whole number >= {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "dropped-suggestion reason shown on the card"
-  },
-  "{} {} is not a number the guardrail names ({})": {
-   "cat": "person",
-   "batch": 4,
-   "why": "dropped-suggestion reason shown on the card"
-  },
-  "it names none": {
-   "cat": "person",
-   "batch": 4,
-   "why": "dropped-suggestion reason shown on the card"
-  },
-  "{} is not a list of words": {
-   "cat": "person",
-   "batch": 4,
-   "why": "dropped-suggestion reason shown on the card"
-  },
-  "{} \"{}\" is not in the guardrail's words": {
-   "cat": "person",
-   "batch": 4,
-   "why": "dropped-suggestion reason shown on the card"
-  },
-  "{} word \"{}\" is not a word of the guardrail": {
-   "cat": "person",
-   "batch": 4,
-   "why": "dropped-suggestion reason shown on the card"
-  },
-  "the guardrail says {} sections; the check has {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "dropped-suggestion reason shown on the card"
   }
  },
  "src/books.js": {
@@ -1165,108 +1101,13 @@
   }
  },
  "src/checkblock.js": {
-  "not yet matched": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
   "the file exists and its text is not empty (code's own floor)": {
    "cat": "label",
    "why": "9a check-row-word: fixed text of the floor row, no facts in it"
   },
-  "a ~ rule already says it: line {} rule {} names the number": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "a bound in the rule is not written in your own words": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
   "your words": {
    "cat": "label",
    "why": "9a check-row-word: fixed text of a check row, no facts in it"
-  },
-  "the amount in your rule is in another currency than the page's prices, so it is not checked.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "the look tied a fact to this rule but gave no limit, and {}, so you judge it at Accept.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "in your words {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "your own words give none code can read": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "the words {} are not in the input": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "your rule {} says it is not needed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "not checked": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "the pick is not a legal check: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "code could not build a legal check from it: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "code could not build the line's fact part: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "the checks of line {} on the sheet": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "the items of line {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "code could not build the line's shape part: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "the name \"{}\" is used twice on this line": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "every number in the text is in a checked quote": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "could not ask whether line {} also wants a note": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
   },
   "a fence pointer is for a repo job": {
    "cat": "prompt",
@@ -1287,36 +1128,6 @@
   "the rule's own words do not name {}, or it names a place the run may change": {
    "cat": "prompt",
    "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
-  },
-  "out of date": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "that choice is not offered for this question": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "that is not one of the columns offered": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "an answer is needed": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "not one of the choices": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "the edit could not be read: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
   },
   "\"{}\" is not a row edit (the AI never sends a check or a part)": {
    "cat": "prompt",
@@ -1349,21 +1160,6 @@
   "no usable name": {
    "cat": "prompt",
    "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
-  },
-  "already on the list: the look's fact \"{}\" is tied to your rule {} on line {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "already on the list: a ~ rule says it (line {} rule {})": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "already on the list": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
   },
   "no legal number given": {
    "cat": "prompt",
@@ -1404,56 +1200,6 @@
   "no reason given": {
    "cat": "prompt",
    "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
-  },
-  "A suggested check was not built ({} {}): {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
-  },
-  "there is no such check on the list": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "that check is already on the card": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "that check is already dropped": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "that check comes from a rule you wrote; edit the job to change it": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "that check is code's own and stays": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "only a check that is on the card can be dropped": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "only a dropped check can be added back": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "Dropping that check would leave line {} with no check, so it stays.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
-  },
-  "only a suggested check can be added": {
-   "cat": "person",
-   "batch": 4,
-   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
   }
  },
  "src/checked.js": {
@@ -1464,11 +1210,6 @@
   "Not checked": {
    "cat": "label",
    "why": "the Not checked heading word on check rows"
-  },
-  "Each result must be quoted word for word from the saved page \"{}\", and the machine checks every quote, every value and the count against that copy.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
   },
   "No machine check of the content; you check it after you accept.": {
    "cat": "label",
@@ -1493,49 +1234,9 @@
   "The reply is checked as plain text only.": {
    "cat": "label",
    "why": "9a help-text: fixed lead sentence of a check list, no facts in it"
-  },
-  "The whole output is under {} words.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
-  },
-  "These section headings are there, in this order: {}.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
-  },
-  "Each of those sections is about {} words.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
-  },
-  "The output comes in blocks of {} lines.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
-  },
-  "Every block carries: {}.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
-  },
-  "You picked: {}.{}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
   }
  },
  "src/checklist.js": {
-  "It names a version or a date from the input, true only for the input as it is today, so you judge it at Accept.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Not checked reason / row words shown on the card"
-  },
-  "empty list: nothing to check": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Not checked reason / row words shown on the card"
-  },
   "The job:": {
    "cat": "prompt",
    "why": "suggest-ledger-checks request text"
@@ -1624,21 +1325,6 @@
   "The job:": {
    "cat": "prompt",
    "why": "suggest-checks request text"
-  },
-  "no entry": {
-   "cat": "person",
-   "batch": 4,
-   "why": "check pick question/reason shown in the card question box"
-  },
-  "I can't check this. Your own words, or Not checked?": {
-   "cat": "person",
-   "batch": 4,
-   "why": "check pick question/reason shown in the card question box"
-  },
-  "Line {}, guardrail \"{}\": I propose {}. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "check pick question/reason shown in the card question box"
   }
  },
  "src/checkrows.js": {
@@ -1649,11 +1335,6 @@
   "the file exists (code's own floor); this line lists items, so it has no text check": {
    "cat": "label",
    "why": "9a check-row-word: fixed text of the floor row of a list line, no facts in it"
-  },
-  "every number in the text is in a quote checked on line {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row words shown on the card and Audit"
   },
   "every claim quotes its input": {
    "cat": "label",
@@ -1666,90 +1347,12 @@
   "the note": {
    "cat": "label",
    "why": "9a check-row-word: fixed text of a check row, no facts in it"
-  },
-  "The card shows different checks from the plan on line {}. Nothing was signed - draft again.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "card/plan mismatch sign refusal"
   }
  },
  "src/checkwords.js": {
   "[you picked]": {
    "cat": "label",
    "why": "tag word shown beside a check row"
-  },
-  "the answer is not empty": {
-   "cat": "label",
-   "why": "9a check-row-word: fixed check row description, no facts in it"
-  },
-  "at most {} words": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words shown on the card and Audit"
-  },
-  "at least {} words": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words shown on the card and Audit"
-  },
-  "at most {} lines": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words shown on the card and Audit"
-  },
-  "exactly {} list items": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words shown on the card and Audit"
-  },
-  "at most {} list items": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words shown on the card and Audit"
-  },
-  "at least {} list items": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words shown on the card and Audit"
-  },
-  "sections named {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words shown on the card and Audit"
-  },
-  "sections named {}, in that order": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words shown on the card and Audit"
-  },
-  "sections named {}, each about {} words": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words shown on the card and Audit"
-  },
-  "the answer carries {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words shown on the card and Audit"
-  },
-  "blocks of {} lines, each carrying {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words shown on the card and Audit"
-  }
- },
- "src/cited-record.js": {
-  "one of the words {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row words shown on the card"
-  }
- },
- "src/cited-source.js": {
-  "input \"{}\": a quote can be checked against a web page, a text file or a .docx here, not \"{}\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "cited input red: written as the run red/try error shown on Audit"
   }
  },
  "src/citedcheck.js": {
@@ -2407,104 +2010,9 @@
   }
  },
  "src/closers.js": {
-  "extra key(s): {}{}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "no line is exactly the heading \"{}\" (a heading is a line that is only that text, optionally after #)": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "section heading \"{}\" is out of order": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "{} more section(s) are missing or out of order": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "invoice block starting at line {} is missing \"{}\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "{} more missing word(s)": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "not met: {}{}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "the {} check failed ({})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "no detail": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "{} more section(s) are outside the range": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
   "the answer has only a \"text\" field": {
    "cat": "label",
    "why": "9a check-row-word: fixed check row description, no facts in it"
-  },
-  "at most {} words": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words (what a check holds) shown on the card and Audit check rows"
-  },
-  "the sections are there, in order: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words (what a check holds) shown on the card and Audit check rows"
-  },
-  "each section is about {} words": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words (what a check holds) shown on the card and Audit check rows"
-  },
-  "{} lines per block, each carrying: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words (what a check holds) shown on the card and Audit check rows"
-  },
-  "[an object that cannot be read]": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "every number in the text is in a quote checked on line {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "line {}'s answer is not there yet, so the numbers in line {}'s text cannot be tied to it": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "line {}: \"text\" has number(s) {} that no checked quote of line {} holds - use only numbers from those quotes, written as they write them": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
-  },
-  "no text: the answer has no \"text\" for your checks to read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
   },
   "no text": {
    "cat": "label",
@@ -4121,88 +3629,6 @@
    "why": "stderr line prefix matched by code, never shown"
   }
  },
- "src/factwords.js": {
-  "{}: the {} {} cannot be used. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  },
-  "{}: the label {} is not one of the labels the page words for \"{}\" kept. A label is picked from those, never typed{}.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  },
-  " (there are none - leave the label out)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  },
-  "{}: the label {} is not in the input \"{}\".": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  },
-  "{}: the label {} is in the input \"{}\" only {}, but this line asks for {} results, so a label that sits in each result must be there at least {} times. Pick a label that is counted {} or more times.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  },
-  "{}: the label {} is not one of the labels the input \"{}\" holds before a {}. A label is picked from that list, never typed{}.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  },
-  "text value": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  },
-  " (the list is empty - leave the label out)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  },
-  "{}: the label {} is in the input \"{}\" only {}, but this line asks for {} results, so a label that sits in each result must be there at least {} times. Pick a label from the list that is counted {} or more times.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  },
-  "line {}: the fact {} must sign {} {}, as the page look found. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  },
-  "closing label": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  },
-  "{}: {} is not in the input \"{}\". Copy the closing words from the input, or leave them out.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  },
-  "{}: {} is not in the input \"{}\". Copy the words the input really uses, or remove the check.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  },
-  "{}: the words {} are in the input \"{}\" only {}, but this line asks for {} results - each result's own quote must say them. Pick words every result says, or drop this check.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  },
-  "{}: the unit {} is not in the input \"{}\". Copy the words the input really uses.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  },
-  "{}: the currency {} is not in the input \"{}\". Copy the sign the input really uses.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
-  }
- },
  "src/flow.js": {
   "changed since signing: ": {
    "cat": "person",
@@ -4733,23 +4159,6 @@
    "why": "learnings ledger problem shown in Settings / learn seed refusal"
   }
  },
- "src/line-checks.js": {
-  "not a JSON object": {
-   "cat": "person",
-   "batch": 3,
-   "why": "line checks read red shown on Audit"
-  },
-  "not valid JSON": {
-   "cat": "person",
-   "batch": 3,
-   "why": "line checks read red shown on Audit"
-  },
-  "{}: \"{}\" has no list of \"lines\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "line checks read red shown on Audit"
-  }
- },
  "src/liveness.js": {
   "with no recorded holder": {
    "cat": "person",
@@ -4816,13 +4225,6 @@
    "cat": "person",
    "batch": 5,
    "why": "carry memo: told to the model in every try AND shown on Audit (told in this run)"
-  }
- },
- "src/minrule.js": {
-  "Add at least one rule (~) for this job — for example what the result must include, or what must stay true.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal shown under the Job box"
   }
  },
  "src/model-step.js": {
@@ -4984,224 +4386,6 @@
    "why": "note-ask request text sent to the model"
   }
  },
- "src/pageask.js": {
-  "drop it": {
-   "cat": "label",
-   "why": "the Drop it choice button word (read by typed choice code)"
-  },
-  "This question has a list to choose from: pick one of the columns, or Drop it. Nothing was saved.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question text shown in the card question box"
-  },
-  "at most": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question text shown in the card question box"
-  },
-  "at least": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question text shown in the card question box"
-  },
-  " I read it as: ": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question text shown in the card question box"
-  },
-  ", or type your own reading (your answer replaces that ~ rule on line {}).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question text shown in the card question box"
-  },
-  " Answer \"{}\", or type how to check it (your answer replaces that ~ rule on line {}).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question text shown in the card question box"
-  },
-  "Your line {} says \"{}\".{}{}{}{}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question text shown in the card question box"
-  },
-  "I can't check this on the page": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question text shown in the card question box"
-  },
-  "Your job has {} rules I can't check or had to guess. Please rewrite it so each one says what to look for. My readings: {}.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question text shown in the card question box"
-  },
-  "you wrote — {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question text shown in the card question box"
-  },
-  "dropped — Not checked": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question text shown in the card question box"
-  },
-  "{} (your answer replaces that ~ rule on line {}), or answer \"drop it\" to leave it Not checked.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question text shown in the card question box"
-  },
-  "Answer \"agree\" to use it, or type your own words": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question text shown in the card question box"
-  },
-  "Type your own words": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question text shown in the card question box"
-  }
- },
- "src/pagedropwords.js": {
-  "\"{}\" is not written on the page.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "The page never shows a number right after or right before \"{}\".": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "The page never shows an amount next to \"{}\", so it was not used to write the price.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "\"{}\" is written more than once inside one line of the page, so one result cannot show it once.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "\"{}\" does not show the same values as \"{}\", so it was not used as a second way to read it.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "\"{}\" was listed twice, as a unit and as a currency; it is used once, as the {}.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "\"{}\" was listed twice, as a unit and as a currency; it is used once, as the first way to write the price.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "\"{}\" does not show the same amounts as \"{}\", so it was not used as a second way to write the price.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "One result is one record; ask for N results instead.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "\"{}\" would read the same value as \"{}\". The page gives no second label for it.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "No word on this page reads \"{}\" safely.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "Only the first 3 currencies are used; \"{}\" was left out.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "Only the first 10 units are used; \"{}\" was left out.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "\"{}\" is longer than 100 characters, so it was not used.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "the price rule could not read a price in the page's results, so it is not checked.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "the page never shows a time right after \"{}\", so it is not checked.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "the page shows no month name in {}, so the date is not checked.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "the page shows no amount written with a comma before the decimals, so it is not checked.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "\"{}\" is on the page but in none of its results, so it is not checked.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "there is no column '{}'": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "no column fits '{}'": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "two columns fit '{}' equally": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "the sheet look named '{}', which is not a word in your job, so it was not used.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "you didn't take the offered column": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "there is no heading '{}'": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "The AI named a kind of value for \"{}\" that a check cannot read.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  },
-  "not checked · \"{}\" — {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "not-checked row shown on the card"
-  },
-  "\"{}\" was left out.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look drop/refusal reason shown on the card draft readout"
-  }
- },
  "src/pagefetch.js": {
   "the page reader (barebrowse {}) is too old: a web page needs 0.30.0 or newer, which keeps the browser private, off the local network, closed when the run ends, and says whether the page loaded": {
    "cat": "person",
@@ -5290,11 +4474,6 @@
   }
  },
  "src/pagelook.js": {
-  "the call about the page failed: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look failure reason shown on the card"
-  },
   "{}: place phrases (every one must be its own phrase fact) {}": {
    "cat": "prompt",
    "why": "page look lines told to the drafter model"
@@ -5384,11 +4563,6 @@
   "PAGE TEXT (the input \"{}\"):\n{}": {
    "cat": "prompt",
    "why": "page-map request text sent to the model"
-  },
-  "The AI's answer about the page was not readable twice. Nothing was signed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "page look failure refusal shown on the card"
   }
  },
  "src/pageplace.js": {
@@ -9649,93 +8823,6 @@
    "why": "run setup red/gap shown on the Run tab"
   }
  },
- "src/shapebuild.js": {
-  "No field was picked for it, so you judge it at Accept.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Not checked reason shown on the card check row"
-  },
-  "The field picked for it has no limit from your words, so it checks nothing; you judge it at Accept.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Not checked reason shown on the card check row"
-  },
-  "a list entry cannot be a list": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "a list holds {} entries": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "\"{}\" is not in your rule for this field": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "an entry of {} is not an object": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "the name \"{}\" is used twice": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "a nested object field is not offered yet": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "{} is not a field kind on the menu": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "rule {} already has a field": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "{}: no limit from your rule": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "{} is not an input of this job": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "the count is not in your words (say \"per\" or \"each\" and the input, e.g. \"one summary per resume\")": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "no shape was suggested for the line": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "a suggestion is not an object": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "line {} is not a line a shape can be offered for": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "more than one shape was suggested for the line; the first is used": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  }
- },
  "src/shapelook.js": {
   "{} (one of {})": {
    "cat": "prompt",
@@ -9776,91 +8863,9 @@
   "Return ONLY a JSON object, no prose, no code fence, with \"shapes\" empty when no line is a list of items:\n": {
    "cat": "prompt",
    "why": "shape look request text sent to the model"
-  },
-  "the AI's look at the shape of the answer was not made: the money for this draft was used up": {
-   "cat": "person",
-   "batch": 4,
-   "why": "shape look failure reason shown on the card"
-  },
-  "the call about the shape of the answer failed: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "shape look failure reason shown on the card"
-  },
-  "about the page": {
-   "cat": "person",
-   "batch": 4,
-   "why": "shape look failure reason shown on the card"
-  },
-  "about the shape of the answer": {
-   "cat": "person",
-   "batch": 4,
-   "why": "shape look failure reason shown on the card"
-  }
- },
- "src/shaperesult.js": {
-  "{} is empty": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape result gap sentence: try error shown on Audit"
-  },
-  "{} is too long ({} {}, {})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape result gap sentence: try error shown on Audit"
-  },
-  "{} is too short ({} {}, at least {})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape result gap sentence: try error shown on Audit"
-  },
-  "{} is {}, not one of: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape result gap sentence: try error shown on Audit"
-  },
-  "not a word": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape result gap sentence: try error shown on Audit"
-  },
-  "{} is missing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape result gap sentence: try error shown on Audit"
-  },
-  "not what the job asks for": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape result gap sentence: try error shown on Audit"
-  },
-  "Not checked: {} ({})": {
-   "cat": "person",
-   "batch": 5,
-   "why": "not-checked line shown on the Result tab"
   }
  },
  "src/shaperows.js": {
-  "the answer lists exactly {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
-  },
-  "at least {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
-  },
-  "at most {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
-  },
-  "the answer lists {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
-  },
   "whether each one is true": {
    "cat": "label",
    "why": "9a static-label: fixed heading and note of the Shape checks block"
@@ -9877,24 +8882,9 @@
    "cat": "label",
    "why": "9a static-label: fixed heading and note of the Shape checks block"
   },
-  "at most {}{}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
-  },
   "not empty": {
    "cat": "label",
    "why": "9a check-row-word: fixed fragment of a shape check row"
-  },
-  "at least {} characters": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
-  },
-  "at least {} words": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
   },
   "a number": {
    "cat": "label",
@@ -9916,338 +8906,21 @@
    "cat": "label",
    "why": "9a check-row-word: fixed fragment naming a kind of value in a shape check row"
   },
-  "one of: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
-  },
   "yes or no": {
    "cat": "label",
    "why": "9a check-row-word: fixed fragment naming a kind of value in a shape check row"
-  },
-  "at least {} entries": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
   },
   "no repeats": {
    "cat": "label",
    "why": "9a check-row-word: fixed fragment of a shape check row"
   },
-  "a list of {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
-  },
   "a value": {
    "cat": "label",
    "why": "9a check-row-word: fixed fragment naming a kind of value in a shape check row"
   },
-  "a non-empty list of fields: {name, spec, rule?, row?}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
-  },
-  "the field name \"{}\" is used twice": {
-   "cat": "person",
-   "batch": 4,
-   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
-  },
-  "\"{}\" is a key of the fact results on this line, so it cannot name a shape field": {
-   "cat": "person",
-   "batch": 4,
-   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
-  },
-  "one of {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
-  },
-  "the number of the ~ rule the field comes from (an integer, 1 or more)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
-  },
-  "\"agent\" (the tag of a field code made its own row) or absent": {
-   "cat": "person",
-   "batch": 4,
-   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
-  },
-  "a whole number of items": {
-   "cat": "person",
-   "batch": 4,
-   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
-  },
   "Example text": {
    "cat": "dev",
    "why": "dummy sample value used to test a shape at $0; never shown"
-  }
- },
- "src/shapewords.js": {
-  "a number": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "a money amount": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "a date": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "a time": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "a web address": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "plain text": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "true or false": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "an object": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "something else": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{} is not an object with named fields": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{} could not be read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{} has a field \"{}\" that the job does not ask for": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} is too long ({} {}, at most {})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} is too short ({} {}, at least {})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} has {} entries, at most {} are allowed": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} has {} entries, at least {} are required": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} has too many entries to check ({} against a limit of {})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} has a field \"{}\" that the job does not ask for": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} is not {} as written": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} is missing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} is not the kind of value the job asks for": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} is not one of the allowed values": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} does not have the value the job asks for": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} is below the lowest value allowed": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} is above the highest value allowed": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} is not a list": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} could not be read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} repeats an earlier entry": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} has no {} list — give a list of items, one object per item": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} in {} could not be read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} in {} is not a list (it is {}) — give a list of items": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} lists too many items to check ({} against a limit of {})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} lists {} item(s), at least {} are required": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: {} lists {} item(s), at most {} are allowed": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: and {} more problem(s) in the items": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "{}: the items cannot be checked ({})": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "named fields": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "be read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "at most": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "is missing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "is not the kind of value the job asks for": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "is not one of the allowed values": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "does not have the value the job asks for": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "is below the lowest value allowed": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "is above the highest value allowed": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "is not a list": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "could not be read": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "repeats an earlier entry": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "is not a number as written": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "is not a money amount as written": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "is not a date as written": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "is not a time as written": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
-  },
-  "is not a web address as written": {
-   "cat": "person",
-   "batch": 3,
-   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
   }
  },
  "src/sheetblock.js": {
@@ -10302,28 +8975,6 @@
   "row math": {
    "cat": "label",
    "why": "sheet check kind name shown as a row label on the card"
-  },
-  "a check": {
-   "cat": "person",
-   "batch": 5,
-   "why": "sheet check row words shown on the card"
-  },
-  "did not pass": {
-   "cat": "person",
-   "batch": 5,
-   "why": "sheet check row words shown on the card"
-  }
- },
- "src/sheetbuild.js": {
-  "a suggestion is not an object": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "line {} is not a sheet line": {
-   "cat": "person",
-   "batch": 4,
-   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   }
  },
  "src/sheetchecks.js": {
@@ -10477,48 +9128,6 @@
   "Answer with one field for each name in \"fields\", in the shape shown for it. Give the values themselves, worked out from the input - never a cell reference and never a formula. The values shown only illustrate the shape; use the real ones from the input and the job line.": {
    "cat": "prompt",
    "why": "answer instruction in the sheet step request"
-  },
-  "no rows": {
-   "cat": "person",
-   "batch": 5,
-   "why": "computed-count line written into the Result text and shown on the Result tab"
-  },
-  "Count of {}: {} (computed by code from the rows named)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "computed-count line written into the Result text and shown on the Result tab"
-  },
-  "Total of {}: {} (computed by code from the rows named)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "computed-count line written into the Result text and shown on the Result tab"
-  },
-  "Total of {}: not computed (row {} has no number in the column \"{}\")": {
-   "cat": "person",
-   "batch": 5,
-   "why": "computed-count line written into the Result text and shown on the Result tab"
-  }
- },
- "src/sheetfind.js": {
-  "no column '{}'; '{}' has numbers in {} of {} rows. Use it?{}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question / field name refusal shown in the card"
-  },
-  "I found {} columns matching '{}': {}. Choose one. (your answer replaces that ~ rule on line {}).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question / field name refusal shown in the card"
-  },
-  " Answer \"agree\", or type your own words (your answer replaces that ~ rule on line {}).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question / field name refusal shown in the card"
-  },
-  " Answer \"agree\", or type your own words (your answer becomes the agent's check on line {}).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft question / field name refusal shown in the card"
   }
  },
  "src/sheetlook.js": {
@@ -10569,21 +9178,6 @@
   "{\"facts\":[{\"from\":\"<line N | line N rule M>\",\"word\":\"<the column name, or the job's own word>\",\"kind\":\"number|other\"}]}": {
    "cat": "prompt",
    "why": "sheet look request text sent to the model"
-  },
-  "the call about the sheet failed: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "sheet/page look failure reason shown on the card draft readout"
-  },
-  "about the page": {
-   "cat": "person",
-   "batch": 4,
-   "why": "sheet/page look failure reason shown on the card draft readout"
-  },
-  "about the sheet": {
-   "cat": "person",
-   "batch": 4,
-   "why": "sheet/page look failure reason shown on the card draft readout"
   }
  },
  "src/sheetoffer.js": {
@@ -10654,28 +9248,6 @@
   "- The person agreed that on line {} the word '{}' means the column '{}'. If a check on that line needs it, suggest it on that column.": {
    "cat": "prompt",
    "why": "sheet offer text told to the drafter model"
-  }
- },
- "src/sheetrun.js": {
-  "a sheet step must answer with an object, one field per check named in its job": {
-   "cat": "person",
-   "batch": 3,
-   "why": "sheet close red: audit try error shown on Audit and run red"
-  },
-  "no detail": {
-   "cat": "person",
-   "batch": 3,
-   "why": "sheet close red: audit try error shown on Audit and run red"
-  },
-  "a sheet check failed": {
-   "cat": "person",
-   "batch": 3,
-   "why": "sheet close red: audit try error shown on Audit and run red"
-  },
-  "line {}: the table check \"{}\" already fails on the input \"{}\" ({}), so this step could never pass. A table check judges the input sheet itself; to check what the step gives, use a cells check.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "sheet check declaration red shown as draft refusal"
   }
  },
  "src/sign-confirm.js": {
@@ -10998,18 +9570,6 @@
    "why": "ticket look say shown on the run card"
   }
  },
- "src/ticket-shape.js": {
-  "{} is not a GitHub issues address (the issues page of one repository)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "ticket list address refusal shown on the card"
-  },
-  "a whole number from 1 to {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "ticket list address refusal shown on the card"
-  }
- },
  "src/ticketrows.js": {
   "ticket watch: {}": {
    "cat": "label",
@@ -11283,6 +9843,1198 @@
    "cat": "person",
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  }
+ },
+ "src/refusalwords.js": {
+  "Line {}, guardrail \"{}\": I propose {}. {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question text shown in the card question box"
+  },
+  "you judge it at the Ask": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "not-checked row words on the card"
+  },
+  "not checked": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "not-checked row words on the card"
+  },
+  "not checked · \"{}\" — {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "not-checked row words on the card"
+  },
+  "{} does not take {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "{} {} is not a whole number >= {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "{} {} is not a number the guardrail names ({})": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "it names none": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "{} is not a list of words": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "{} \"{}\" is not in the guardrail's words": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "{} word \"{}\" is not a word of the guardrail": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "the guardrail says {} sections; the check has {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "dropped-suggestion reason shown on the card"
+  },
+  "not yet matched": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "a ~ rule already says it: line {} rule {} names the number": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "a bound in the rule is not written in your own words": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "the amount in your rule is in another currency than the page's prices, so it is not checked.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "the look tied a fact to this rule but gave no limit, and {}, so you judge it at Accept.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "in your words {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "your own words give none code can read": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "the words {} are not in the input": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "your rule {} says it is not needed": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "the pick is not a legal check: {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "code could not build a legal check from it: {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "code could not build the line's fact part: {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "the checks of line {} on the sheet": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "the items of line {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "code could not build the line's shape part: {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "the name \"{}\" is used twice on this line": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "every number in the text is in a checked quote": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "could not ask whether line {} also wants a note": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "out of date": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "that choice is not offered for this question": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "that is not one of the columns offered": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "an answer is needed": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "not one of the choices": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "the edit could not be read: {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "already on the list: the look's fact \"{}\" is tied to your rule {} on line {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "already on the list: a ~ rule says it (line {} rule {})": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "already on the list": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "A suggested check was not built ({} {}): {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+  },
+  "there is no such check on the list": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "that check is already on the card": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "that check is already dropped": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "that check comes from a rule you wrote; edit the job to change it": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "that check is code's own and stays": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "only a check that is on the card can be dropped": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "only a dropped check can be added back": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "Dropping that check would leave line {} with no check, so it stays.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "only a suggested check can be added": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "row-edit/choice refusal (refusedBecause/why) returned by the card door and shown under the check row"
+  },
+  "Each result must be quoted word for word from the saved page \"{}\", and the machine checks every quote, every value and the count against that copy.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "The whole output is under {} words.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "These section headings are there, in this order: {}.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "Each of those sections is about {} words.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "The output comes in blocks of {} lines.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "Every block carries: {}.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "You picked: {}.{}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+  },
+  "It names a version or a date from the input, true only for the input as it is today, so you judge it at Accept.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "Not checked reason / row words shown on the card"
+  },
+  "empty list: nothing to check": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "Not checked reason / row words shown on the card"
+  },
+  "no entry": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check pick question/reason shown in the card question box"
+  },
+  "I can't check this. Your own words, or Not checked?": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check pick question/reason shown in the card question box"
+  },
+  "every number in the text is in a quote checked on line {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check row words shown on the card and Audit"
+  },
+  "The card shows different checks from the plan on line {}. Nothing was signed - draft again.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "card/plan mismatch sign refusal"
+  },
+  "at most {} words": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check description words shown on the card and Audit"
+  },
+  "at least {} words": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check description words shown on the card and Audit"
+  },
+  "at most {} lines": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check description words shown on the card and Audit"
+  },
+  "exactly {} list items": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check description words shown on the card and Audit"
+  },
+  "at most {} list items": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check description words shown on the card and Audit"
+  },
+  "at least {} list items": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check description words shown on the card and Audit"
+  },
+  "sections named {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check description words shown on the card and Audit"
+  },
+  "sections named {}, in that order": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check description words shown on the card and Audit"
+  },
+  "sections named {}, each about {} words": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check description words shown on the card and Audit"
+  },
+  "the answer carries {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check description words shown on the card and Audit"
+  },
+  "blocks of {} lines, each carrying {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check description words shown on the card and Audit"
+  },
+  "one of the words {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check row words shown on the card"
+  },
+  "input \"{}\": a quote can be checked against a web page, a text file or a .docx here, not \"{}\"": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "cited input red: written as the run red/try error shown on Audit"
+  },
+  "extra key(s): {}{}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "no line is exactly the heading \"{}\" (a heading is a line that is only that text, optionally after #)": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "section heading \"{}\" is out of order": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "{} more section(s) are missing or out of order": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "invoice block starting at line {} is missing \"{}\"": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "{} more missing word(s)": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "not met: {}{}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "the {} check failed ({})": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "no detail": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "{} more section(s) are outside the range": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "the sections are there, in order: {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check description words (what a check holds) shown on the card and Audit check rows"
+  },
+  "each section is about {} words": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check description words (what a check holds) shown on the card and Audit check rows"
+  },
+  "{} lines per block, each carrying: {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "check description words (what a check holds) shown on the card and Audit check rows"
+  },
+  "[an object that cannot be read]": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "line {}'s answer is not there yet, so the numbers in line {}'s text cannot be tied to it": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "line {}: \"text\" has number(s) {} that no checked quote of line {} holds - use only numbers from those quotes, written as they write them": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "no text: the answer has no \"text\" for your checks to read": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+  },
+  "{}: the {} {} cannot be used. {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the label {} is not one of the labels the page words for \"{}\" kept. A label is picked from those, never typed{}.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  " (there are none - leave the label out)": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the label {} is not in the input \"{}\".": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the label {} is in the input \"{}\" only {}, but this line asks for {} results, so a label that sits in each result must be there at least {} times. Pick a label that is counted {} or more times.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the label {} is not one of the labels the input \"{}\" holds before a {}. A label is picked from that list, never typed{}.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "text value": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  " (the list is empty - leave the label out)": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the label {} is in the input \"{}\" only {}, but this line asks for {} results, so a label that sits in each result must be there at least {} times. Pick a label from the list that is counted {} or more times.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "line {}: the fact {} must sign {} {}, as the page look found. {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "closing label": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: {} is not in the input \"{}\". Copy the closing words from the input, or leave them out.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: {} is not in the input \"{}\". Copy the words the input really uses, or remove the check.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the words {} are in the input \"{}\" only {}, but this line asks for {} results - each result's own quote must say them. Pick words every result says, or drop this check.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the unit {} is not in the input \"{}\". Copy the words the input really uses.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "{}: the currency {} is not in the input \"{}\". Copy the sign the input really uses.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "fact red/detail: fed to the drafter AND shown as draft refusal reds and card detail"
+  },
+  "not a JSON object": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "line checks read red shown on Audit"
+  },
+  "not valid JSON": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "line checks read red shown on Audit"
+  },
+  "{}: \"{}\" has no list of \"lines\"": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "line checks read red shown on Audit"
+  },
+  "Add at least one rule (~) for this job — for example what the result must include, or what must stay true.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft refusal shown under the Job box"
+  },
+  "at most": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question text shown in the card question box"
+  },
+  "at least": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question text shown in the card question box"
+  },
+  " I read it as: ": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question text shown in the card question box"
+  },
+  ", or type your own reading (your answer replaces that ~ rule on line {}).": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question text shown in the card question box"
+  },
+  " Answer \"{}\", or type how to check it (your answer replaces that ~ rule on line {}).": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question text shown in the card question box"
+  },
+  "Your line {} says \"{}\".{}{}{}{}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question text shown in the card question box"
+  },
+  "I can't check this on the page": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question text shown in the card question box"
+  },
+  "Your job has {} rules I can't check or had to guess. Please rewrite it so each one says what to look for. My readings: {}.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question text shown in the card question box"
+  },
+  "you wrote — {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question text shown in the card question box"
+  },
+  "dropped — Not checked": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question text shown in the card question box"
+  },
+  "{} (your answer replaces that ~ rule on line {}), or answer \"drop it\" to leave it Not checked.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question text shown in the card question box"
+  },
+  "Answer \"agree\" to use it, or type your own words": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question text shown in the card question box"
+  },
+  "Type your own words": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question text shown in the card question box"
+  },
+  "\"{}\" is not written on the page.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "The page never shows a number right after or right before \"{}\".": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "The page never shows an amount next to \"{}\", so it was not used to write the price.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" is written more than once inside one line of the page, so one result cannot show it once.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" does not show the same values as \"{}\", so it was not used as a second way to read it.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" was listed twice, as a unit and as a currency; it is used once, as the {}.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" was listed twice, as a unit and as a currency; it is used once, as the first way to write the price.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" does not show the same amounts as \"{}\", so it was not used as a second way to write the price.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "One result is one record; ask for N results instead.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" would read the same value as \"{}\". The page gives no second label for it.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "No word on this page reads \"{}\" safely.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "Only the first 3 currencies are used; \"{}\" was left out.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "Only the first 10 units are used; \"{}\" was left out.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" is longer than 100 characters, so it was not used.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "the price rule could not read a price in the page's results, so it is not checked.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "the page never shows a time right after \"{}\", so it is not checked.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "the page shows no month name in {}, so the date is not checked.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "the page shows no amount written with a comma before the decimals, so it is not checked.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" is on the page but in none of its results, so it is not checked.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "there is no column '{}'": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "no column fits '{}'": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "two columns fit '{}' equally": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "the sheet look named '{}', which is not a word in your job, so it was not used.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "you didn't take the offered column": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "there is no heading '{}'": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "The AI named a kind of value for \"{}\" that a check cannot read.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "\"{}\" was left out.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "page look drop/refusal reason shown on the card draft readout"
+  },
+  "No field was picked for it, so you judge it at Accept.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "Not checked reason shown on the card check row"
+  },
+  "The field picked for it has no limit from your words, so it checks nothing; you judge it at Accept.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "Not checked reason shown on the card check row"
+  },
+  "a list entry cannot be a list": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "a list holds {} entries": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "\"{}\" is not in your rule for this field": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "an entry of {} is not an object": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "the name \"{}\" is used twice": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "a nested object field is not offered yet": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "{} is not a field kind on the menu": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "rule {} already has a field": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "{}: no limit from your rule": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "{} is not an input of this job": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "the count is not in your words (say \"per\" or \"each\" and the input, e.g. \"one summary per resume\")": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "no shape was suggested for the line": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "a suggestion is not an object": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "line {} is not a line a shape can be offered for": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "more than one shape was suggested for the line; the first is used": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "the AI's look at the shape of the answer was not made: the money for this draft was used up": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape look failure reason shown on the card"
+  },
+  "{} is empty": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape result gap sentence: try error shown on Audit"
+  },
+  "{} is too long ({} {}, {})": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape result gap sentence: try error shown on Audit"
+  },
+  "{} is too short ({} {}, at least {})": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape result gap sentence: try error shown on Audit"
+  },
+  "{} is {}, not one of: {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape result gap sentence: try error shown on Audit"
+  },
+  "not a word": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape result gap sentence: try error shown on Audit"
+  },
+  "{} is missing": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape result gap sentence: try error shown on Audit"
+  },
+  "not what the job asks for": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape result gap sentence: try error shown on Audit"
+  },
+  "Not checked: {} ({})": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "not-checked line shown on the Result tab"
+  },
+  "the answer lists exactly {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "at least {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "at most {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "the answer lists {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "at most {}{}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "at least {} characters": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "one of: {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "at least {} entries": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "a list of {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape check row words shown on the card and Audit check rows"
+  },
+  "a non-empty list of fields: {name, spec, rule?, row?}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "the field name \"{}\" is used twice": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "\"{}\" is a key of the fact results on this line, so it cannot name a shape field": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "one of {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "the number of the ~ rule the field comes from (an integer, 1 or more)": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "\"agent\" (the tag of a field code made its own row) or absent": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "a whole number of items": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape part validation red: fed to the drafter AND shown as draft refusal reds"
+  },
+  "a number": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "a money amount": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "a date": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "a time": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "a web address": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "plain text": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "true or false": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "an object": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "something else": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{} is not an object with named fields": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{} has a field \"{}\" that the job does not ask for": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} has too many entries to check ({} against a limit of {})": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} has a field \"{}\" that the job does not ask for": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} has no {} list — give a list of items, one object per item": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} in {} could not be read": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} in {} is not a list (it is {}) — give a list of items": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: {} lists too many items to check ({} against a limit of {})": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: and {} more problem(s) in the items": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "{}: the items cannot be checked ({})": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is missing": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is not the kind of value the job asks for": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is not one of the allowed values": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "does not have the value the job asks for": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is below the lowest value allowed": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is above the highest value allowed": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "is not a list": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "could not be read": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "repeats an earlier entry": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "shape gap sentence (plainShapeGap and its kind/word pieces): try error shown on Audit and told to the step; lines 121-137 are the word lists code matches the same sentences with"
+  },
+  "a check": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "sheet check row words shown on the card"
+  },
+  "did not pass": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "sheet check row words shown on the card"
+  },
+  "line {} is not a sheet line": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "unsure: sheet suggestion refusal shown on the card under the check row; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
+  },
+  "no rows": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "computed-count line written into the Result text and shown on the Result tab"
+  },
+  "Count of {}: {} (computed by code from the rows named)": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "computed-count line written into the Result text and shown on the Result tab"
+  },
+  "Total of {}: {} (computed by code from the rows named)": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "computed-count line written into the Result text and shown on the Result tab"
+  },
+  "Total of {}: not computed (row {} has no number in the column \"{}\")": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "computed-count line written into the Result text and shown on the Result tab"
+  },
+  "no column '{}'; '{}' has numbers in {} of {} rows. Use it?{}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question / field name refusal shown in the card"
+  },
+  "I found {} columns matching '{}': {}. Choose one. (your answer replaces that ~ rule on line {}).": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question / field name refusal shown in the card"
+  },
+  " Answer \"agree\", or type your own words (your answer replaces that ~ rule on line {}).": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question / field name refusal shown in the card"
+  },
+  " Answer \"agree\", or type your own words (your answer becomes the agent's check on line {}).": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "draft question / field name refusal shown in the card"
+  },
+  "a sheet step must answer with an object, one field per check named in its job": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "sheet close red: audit try error shown on Audit and run red"
+  },
+  "a sheet check failed": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "sheet close red: audit try error shown on Audit and run red"
+  },
+  "line {}: the table check \"{}\" already fails on the input \"{}\" ({}), so this step could never pass. A table check judges the input sheet itself; to check what the step gives, use a cells check.": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "sheet check declaration red shown as draft refusal"
+  },
+  "{} is not a GitHub issues address (the issues page of one repository)": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "ticket list address refusal shown on the card"
+  },
+  "a whole number from 1 to {}": {
+   "cat": "person",
+   "owner": "src/refusalwords.js",
+   "why": "ticket list address refusal shown on the card"
   }
  }
 }

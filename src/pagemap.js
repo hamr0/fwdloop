@@ -64,4 +64,4 @@ export function parseMapAnswer(text) {
 }
 
 /** the plain-word stop when the answer was not readable twice (no Resume: a draft is not a run) */
-export const MAP_UNREADABLE = lookUnreadableText('the page');
+export const MAP_UNREADABLE = lookUnreadableText('page');

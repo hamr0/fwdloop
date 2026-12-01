@@ -111,7 +111,7 @@ export async function lookAtPage({
   for (;;) {
     attempts += 1;
     const r = await callModel(content, attempts);
-    if (r.error !== undefined) return { ok: false, reason: lookCallFailedText('the page', r.error), attempts };
+    if (r.error !== undefined) return { ok: false, reason: lookCallFailedText('page', r.error), attempts };
     const parsed = r.cutOff === true ? { ok: false } : parseMapAnswer(r.text);
     if (parsed.ok) {
       const { mapping } = /** @type {any} */ (parsed);
