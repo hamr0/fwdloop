@@ -53,6 +53,8 @@ for (const width of [1280, 390, 320]) {
     const title = await chrome.ev('document.querySelector("#audit-group-resume-summary [data-testid=audit-group-name]").title');
     const tally = await chrome.ev('document.querySelector("#audit-group-resume-summary [data-testid=audit-tally]").textContent');
     assert.match(name, /^Draft the summary resume/);
+    const aria = await chrome.ev('document.querySelector("#audit-group-resume-summary h4").getAttribute("aria-label")');
+    assert.match(aria, /^\[✓\] passed · resume-summary · \$\d/, 'the aria-label keeps the id, as before (M21 am13 item 2a)');
     assert.equal(title, 'resume-summary');
     assert.equal(tally, 'tools: read 6');
     assert.ok((await chrome.ev('document.documentElement.scrollWidth - document.documentElement.clientWidth')) <= 0, 'sideways scroll on the Audit tab');

@@ -78,6 +78,7 @@ test('am13 item 1: a run that Stopped at try 2 and resumed has a stopped row and
   const s = g.stops[0];
   assert.deepEqual([s.sign, s.word, s.reason], ['[■]', 'stopped', 'you pressed Stop']);
   assert.equal(s.tryCount, 2);
+  assert.equal(s.afterTry, 2, 'the stopped try: the row sits after try 2, the divider before try 3');
   assert.deepEqual(s.tryMarks, ['✗', '✗']);
   const resumedAt = readPidRows(w.runDir).find((r) => r.leg === 'continue').startedAt;
   assert.equal(s.divider, `stopped: you pressed Stop · resumed ${shortStamp(resumedAt)}`);
@@ -111,14 +112,17 @@ for (const width of [1280, 390, 320]) {
     await chrome.open(`http://127.0.0.1:${h.port}/`, width);
     assert.ok(await chrome.waitFor('!document.getElementById("run-content").hidden', 20000));
     await chrome.ev('document.getElementById("tab-audit").click()');
-    assert.ok(await chrome.waitFor('document.querySelector("[data-testid=audit-stop-row]")', 20000));
+    assert.ok(await chrome.waitFor('document.querySelector("#audit-group-resume-summary [data-testid=audit-stop-row]")', 20000), 'the stopped row is INSIDE the step group');
     const row = await chrome.ev('document.querySelector("[data-testid=audit-stop-row]").textContent');
     const div = await chrome.ev('document.querySelector("[data-testid=audit-stop-divider]").textContent');
     assert.match(row, /^\[■\] stopped\s*·.*try 2 ✗✗.*·\s*you pressed Stop$/s);
     const resumedAt = readPidRows(w.runDir).find((r) => r.leg === 'continue').startedAt;
     assert.equal(div, `── stopped: you pressed Stop · resumed ${shortStamp(resumedAt)} ──`);
-    // the stopped row and the group header read in time order: stopped row, divider, then the group
-    assert.ok(await chrome.ev('(function(){var r=document.querySelector("[data-testid=audit-stop-row]"),d=document.querySelector("[data-testid=audit-stop-divider]"),g=document.getElementById("audit-group-resume-summary");return !!(r.compareDocumentPosition(d)&4)&&!!(d.compareDocumentPosition(g)&4);})()'));
+    assert.equal(await chrome.ev('document.querySelector("#audit-group-resume-summary [data-testid=audit-divider-inside]") === null && !!document.querySelector("#audit-group-resume-summary [data-testid=audit-stop-divider]")'), true, 'the divider is INSIDE the step group');
+    // between the tries: try 2's line, the stopped row, the divider, then try 3's line
+    const order = await chrome.ev('(function(){var g=document.getElementById("audit-group-resume-summary"),t=Array.prototype.filter.call(g.querySelectorAll(".audit-try"),function(e){return /^try [23] /.test(e.textContent);}),r=g.querySelector("[data-testid=audit-stop-row]"),d=g.querySelector("[data-testid=audit-stop-divider]");function before(a,b){return !!(a.compareDocumentPosition(b)&4);}return t.length===2&&before(t[0],r)&&before(r,d)&&before(d,t[1]);})()');
+    assert.equal(order, true, 'try 2, the stopped row, the divider, try 3');
+    assert.equal(await chrome.ev('document.querySelectorAll("[data-testid=audit-stop-row]").length'), 1);
     const spill = await chrome.ev('document.documentElement.scrollWidth - document.documentElement.clientWidth');
     assert.ok(spill <= 0, `sideways scroll ${spill}`);
     const boxes = await chrome.ev('Array.from(document.querySelectorAll("[data-testid=audit-stop-row],[data-testid=audit-stop-divider]")).map(function(e){return e.scrollWidth-e.clientWidth;})');
