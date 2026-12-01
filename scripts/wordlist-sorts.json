@@ -641,9 +641,8 @@
  },
  "src/auditchecks.js": {
   "no result recorded": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Audit word shown on Audit"
+   "cat": "label",
+   "why": "9a readout: fixed word of an Audit row with no result, a static readout"
   }
  },
  "src/authoring.js": {
@@ -1095,139 +1094,112 @@
  },
  "src/catalogue.js": {
   "catalogue: unknown key \"{}\" at {}.{}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: {} must be an object": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: {}.{} is required": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: {}.verb must be a non-empty string": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: {}.{} must be a non-empty string": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: {}.class must be one of {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: {}.method must be a non-empty string": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: {}.tool must be a non-empty string": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: {} carries both \"method\" and \"tool\" — an entry may name only one": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: input must be a string": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: invalid JSON — {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: must be an object": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: \"version\" is required": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: \"version\" must be exactly 1, got {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: \"primitives\" must be an array": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: \"plumbing\" must be an array": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: verb \"{}\" is duplicated at primitives[{}] and primitives[{}]": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: plumbing name \"{}\" clashes with a primitive verb of the same name": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "catalogue: could not read catalogue.json — {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "entry is missing a package or symbol to resolve": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "own module lands in src at M2": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "could not import \"{}\" — {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "{}#{} is not an exported class (verb/name \"{}\")": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "{}#{} has no method \"{}\" (verb/name \"{}\")": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "{}#{} is not an exported factory (verb/name \"{}\")": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "{}#{}() does not produce a tool named \"{}\" (verb/name \"{}\")": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   },
   "{} has no exported function \"{}\" (verb/name \"{}\")": {
-   "cat": "person",
-   "batch": 4,
-   "why": "catalogue red: returned as draft/CLI reds (fail \"catalogue: ...\") when the shipped catalogue is bad"
+   "cat": "dev",
+   "why": "9a dev-config: reds of catalogue.json, a developer file shipped with the package and read at load (loadCatalogue); never a job's person"
   }
  },
  "src/checkblock.js": {
@@ -1237,9 +1209,8 @@
    "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
   },
   "the file exists and its text is not empty (code's own floor)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of the floor row, no facts in it"
   },
   "a ~ rule already says it: line {} rule {} names the number": {
    "cat": "person",
@@ -1252,9 +1223,8 @@
    "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
   },
   "your words": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check-row words (Not checked reason, row text) built by checkblock and shown on the card/Audit"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a check row, no facts in it"
   },
   "the amount in your rule is in another currency than the page's prices, so it is not checked.": {
    "cat": "person",
@@ -1526,9 +1496,8 @@
  },
  "src/checked.js": {
   "not checked (the AI's own reading)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+   "cat": "label",
+   "why": "9a static-label: fixed label that sits with the Not checked list"
   },
   "Not checked": {
    "cat": "label",
@@ -1540,34 +1509,28 @@
    "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
   },
   "No machine check of the content; you check it after you accept.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+   "cat": "label",
+   "why": "9a help-text: fixed sentence on the check card saying what the machine does not check"
   },
   "No machine check of the content: you check it at the ask.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+   "cat": "label",
+   "why": "9a help-text: fixed sentence on the check card saying what the machine does not check"
   },
   "No machine check of the content; the machine checks only that the step happened.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+   "cat": "label",
+   "why": "9a help-text: fixed sentence on the check card saying what the machine does not check"
   },
   "The machine recomputes each of these from the saved sheet and compares it with what the step gave:": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+   "cat": "label",
+   "why": "9a help-text: fixed lead sentence of a check list, no facts in it"
   },
   "Every figure must cite its source cell, or a formula over cells, and the machine recomputes it and compares it with its source.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+   "cat": "label",
+   "why": "9a help-text: fixed lead sentence of a check list, no facts in it"
   },
   "The reply is checked as plain text only.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row / what-the-machine-checks sentence shown on the card and Audit"
+   "cat": "label",
+   "why": "9a help-text: fixed lead sentence of a check list, no facts in it"
   },
   "The whole output is under {} words.": {
    "cat": "person",
@@ -1691,9 +1654,8 @@
    "why": "heading word of the check look block on the card"
   },
   "you judge it at Accept": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row words shown on the card"
+   "cat": "dev",
+   "why": "9a dev-record: the code compares a stored why against this literal, it is not shown"
   }
  },
  "src/checkpick.js": {
@@ -1719,14 +1681,12 @@
  },
  "src/checkrows.js": {
   "the file exists and its text is not empty (code's own floor)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row words shown on the card and Audit"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of the floor row, no facts in it"
   },
   "the file exists (code's own floor); this line lists items, so it has no text check": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row words shown on the card and Audit"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of the floor row of a list line, no facts in it"
   },
   "every number in the text is in a quote checked on line {}": {
    "cat": "person",
@@ -1734,19 +1694,16 @@
    "why": "check row words shown on the card and Audit"
   },
   "every claim quotes its input": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row words shown on the card and Audit"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a check row, no facts in it"
   },
   "every number matches a quote": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row words shown on the card and Audit"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a check row, no facts in it"
   },
   "the note": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row words shown on the card and Audit"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a check row, no facts in it"
   },
   "The card shows different checks from the plan on line {}. Nothing was signed - draft again.": {
    "cat": "person",
@@ -1760,9 +1717,8 @@
    "why": "tag word shown beside a check row"
   },
   "the answer is not empty": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words shown on the card and Audit"
+   "cat": "label",
+   "why": "9a check-row-word: fixed check row description, no facts in it"
   },
   "at most {} words": {
    "cat": "person",
@@ -2540,9 +2496,8 @@
    "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
   },
   "the answer has only a \"text\" field": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check description words (what a check holds) shown on the card and Audit check rows"
+   "cat": "label",
+   "why": "9a check-row-word: fixed check row description, no facts in it"
   },
   "at most {} words": {
    "cat": "person",
@@ -2590,9 +2545,8 @@
    "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
   },
   "no text": {
-   "cat": "person",
-   "batch": 3,
-   "why": "close red/crash/gap text: written to audit.jsonl as the try error and shown on Audit / run red, also told to the step on retry"
+   "cat": "label",
+   "why": "9a readout: fixed result word of a check row"
   }
  },
  "src/config.js": {
@@ -9051,9 +9005,8 @@
  },
  "src/pickrecord.js": {
   "kept from last draft": {
-   "cat": "person",
-   "batch": 5,
-   "why": "check row word shown on the card"
+   "cat": "label",
+   "why": "9a static-label: fixed tag a kept pick is marked with"
   }
  },
  "src/placerule.js": {
@@ -10330,24 +10283,20 @@
    "why": "shape check row words shown on the card and Audit check rows"
   },
   "whether each one is true": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
+   "cat": "label",
+   "why": "9a static-label: fixed heading and note of the Shape checks block"
   },
   "you judge it at Accept": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
+   "cat": "label",
+   "why": "9a static-label: fixed heading and note of the Shape checks block"
   },
   "Shape checks": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
+   "cat": "label",
+   "why": "9a static-label: fixed heading and note of the Shape checks block"
   },
   "code checks each item's form, not whether it is true": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
+   "cat": "label",
+   "why": "9a static-label: fixed heading and note of the Shape checks block"
   },
   "at most {}{}": {
    "cat": "person",
@@ -10355,9 +10304,8 @@
    "why": "shape check row words shown on the card and Audit check rows"
   },
   "not empty": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
+   "cat": "label",
+   "why": "9a check-row-word: fixed fragment of a shape check row"
   },
   "at least {} characters": {
    "cat": "person",
@@ -10370,29 +10318,24 @@
    "why": "shape check row words shown on the card and Audit check rows"
   },
   "a number": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
+   "cat": "label",
+   "why": "9a check-row-word: fixed fragment naming a kind of value in a shape check row"
   },
   "an amount of money": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
+   "cat": "label",
+   "why": "9a check-row-word: fixed fragment naming a kind of value in a shape check row"
   },
   "a date": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
+   "cat": "label",
+   "why": "9a check-row-word: fixed fragment naming a kind of value in a shape check row"
   },
   "a time": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
+   "cat": "label",
+   "why": "9a check-row-word: fixed fragment naming a kind of value in a shape check row"
   },
   "a web address": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
+   "cat": "label",
+   "why": "9a check-row-word: fixed fragment naming a kind of value in a shape check row"
   },
   "one of: {}": {
    "cat": "person",
@@ -10400,9 +10343,8 @@
    "why": "shape check row words shown on the card and Audit check rows"
   },
   "yes or no": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
+   "cat": "label",
+   "why": "9a check-row-word: fixed fragment naming a kind of value in a shape check row"
   },
   "at least {} entries": {
    "cat": "person",
@@ -10410,9 +10352,8 @@
    "why": "shape check row words shown on the card and Audit check rows"
   },
   "no repeats": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
+   "cat": "label",
+   "why": "9a check-row-word: fixed fragment of a shape check row"
   },
   "a list of {}": {
    "cat": "person",
@@ -10420,9 +10361,8 @@
    "why": "shape check row words shown on the card and Audit check rows"
   },
   "a value": {
-   "cat": "person",
-   "batch": 5,
-   "why": "shape check row words shown on the card and Audit check rows"
+   "cat": "label",
+   "why": "9a check-row-word: fixed fragment naming a kind of value in a shape check row"
   },
   "a non-empty list of fields: {name, spec, rule?, row?}": {
    "cat": "person",
@@ -11685,54 +11625,44 @@
  },
  "src/try-checks.js": {
   "every step": {
-   "cat": "person",
-   "batch": 5,
-   "why": "try check row words shown on the Audit check grid"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
   "the output exists and isn't empty": {
-   "cat": "person",
-   "batch": 5,
-   "why": "try check row words shown on the Audit check grid"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
   "the model said done: true": {
-   "cat": "person",
-   "batch": 5,
-   "why": "try check row words shown on the Audit check grid"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
   "the step's guardrail": {
-   "cat": "person",
-   "batch": 5,
-   "why": "try check row words shown on the Audit check grid"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
   "it said done: false": {
-   "cat": "person",
-   "batch": 5,
-   "why": "try check row words shown on the Audit check grid"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
   "no true/false done": {
-   "cat": "person",
-   "batch": 5,
-   "why": "try check row words shown on the Audit check grid"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
   "the close could run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "try check row words shown on the Audit check grid"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
   "every result is quoted from the saved copy and passes its rules": {
-   "cat": "person",
-   "batch": 5,
-   "why": "try check row words shown on the Audit check grid"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
   "every cited field matches its source": {
-   "cat": "person",
-   "batch": 5,
-   "why": "try check row words shown on the Audit check grid"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
   "no result": {
-   "cat": "person",
-   "batch": 5,
-   "why": "try check row words shown on the Audit check grid"
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   }
  },
  "src/whole-job.js": {
