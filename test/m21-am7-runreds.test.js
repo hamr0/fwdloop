@@ -874,12 +874,13 @@ test('item 14: a ticket red keeps `freeze: input "<id>": `, a page that did not 
 test('item 14: the model step\'s refused-no-bill and stopped-by-you reds, the stop and redo words, and the closer\'s `<check> check failed (<kind>)` stay', async () => {
   const stopped = { ok: false, stopped: true, costUsd: 0, red: 'stopped by you' };
   assert.equal(stopped.red, 'stopped by you');
-  const src = SRC('model-step.js');
+  // M21 am12 9d: these words moved into src/refusalwords.js (same words)
+  const src = SRC('refusalwords.js');
   assert.ok(src.includes('refused, no bill returned'));
   assert.ok(src.includes("'stopped by you'"));
   assert.ok(SRC('refusalwords.js').includes('check failed ('), 'the closer\'s own words');
-  assert.ok(SRC('runner.js').includes('redo cap ') && SRC('runner.js').includes('stopped by you before step'));
-  assert.ok(SRC('runner.js').includes('stopped at the ask of step'));
+  assert.ok(src.includes('redo cap ') && src.includes('stopped by you before step'));
+  assert.ok(src.includes('stopped at the ask of step'));
 });
 
 // ---------------------------------------------------------------------------

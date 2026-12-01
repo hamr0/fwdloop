@@ -166,7 +166,7 @@ rtest('item 3 DW11-DW13: the run plan, the saved copy and the signed-diff words'
   check(ws.includes('the plan changed') && !ws.some((s) => s.includes('declaration.json')), `plan changed: ${ws}`);
   void b;
   inSrc('src/signed-diff.js', 'the job text changed in wording or spacing (no job line, guardrail or signed setting differs)', ['prose.txt changed in wording', 'arbiter value differs']);
-  inSrc('src/signed-diff.js', 'the round time changed (from ${waitText(x.roundBudgetMs)} to ${waitText(y.roundBudgetMs)})', ['the round budget changed']);
+  inSrc('src/signed-diff.js', 'the round time changed (from ${from} to ${to})', ['the round budget changed']);
 });
 
 rtest('item 3 DW14-DW15: `the AI` for the drafter, and the page words without `books`', async () => {

@@ -1041,11 +1041,6 @@
  },
  {
   "file": "src/runner.js",
-  "line": 1250,
-  "text": "attempt-fallback: step \"{}\" — exhausted attempts"
- },
- {
-  "file": "src/runner.js",
   "line": 1681,
   "text": "stopped at the ask of step {}"
  },
@@ -1563,5 +1558,15 @@
   "file": "src/trigger-tickets.js",
   "line": 235,
   "text": "Ticket #{} is already queued. Nothing more was queued."
+ },
+ {
+  "file": "src/books.js",
+  "line": 261,
+  "text": "not recorded (before M4a-2)"
+ },
+ {
+  "file": "src/books.js",
+  "line": 548,
+  "text": "is not valid JSON — {}"
  }
 ]

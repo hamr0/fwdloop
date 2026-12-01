@@ -6566,6 +6566,11 @@
   "run \"{}\" state.json field \"spent\" ({}) is less than its own audit.jsonl sum ({}) — ": {
    "cat": "dev",
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
+  },
+  "attempt-fallback: step \"{}\" — exhausted attempts": {
+   "cat": "person",
+   "batch": 3,
+   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
   }
  },
  "src/schedule-choices.js": {

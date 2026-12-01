@@ -846,7 +846,7 @@ rtest('item 9: the signed tails are TAIL.* in the doors and the plain words stay
       if (text.includes(tail)) MISS.push(`\n  ${f} types the tail "${tail}" by hand (TAIL.* is the owner)`);
     }
   }
-  const words = src('src/panel/authortrigger.js') + src('src/panel/author.js') + src('src/planrebuild.js');
+  const words = src('src/panel/authortrigger.js') + src('src/panel/author.js') + src('src/planrebuild.js') + src('src/refusalwords.js'); // M21 am12: the plain sentences moved into the owner
   if (!words.includes('Nothing was changed.')) MISS.push('\n  "Nothing was changed." is no longer plain words in its sentences');
 });
 

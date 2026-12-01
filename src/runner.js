@@ -45,7 +45,7 @@ import {
   destinationNotWritableText, usdText, joinReds, rerunExistsText, noDestinationSignedText, noStepToWriteText, writeResultText, resultSavedTwiceText,
   NO_RECORDED_TIME, NO_BLOCKER_GIVEN, freezeInputRedText, FREEZE_NO_MCP_TOOLS, DEST_REFUSED_RUN_FOLDER, DEST_REFUSED_CONFIG_FOLDER, DEST_REFUSED_FLOW_FOLDER, DEST_REFUSED_DRAFTS_FOLDER,
   DEST_REFUSED_STARTS_FOLDER, stoppedAfterTurnText, stoppedAfterTryText, stoppedAfterStepText, STOPPED_BEFORE_STEP_1, stoppedByYouWhereText, cappedStepText, TRANSPORT_FAULT_TWICE,
-  attemptFallbackText, stoppedAtAskWhereText, redoCapReachedText, stoppedByYouBeforeStepText, resumeRedText, resumeRunRedText, STOP_BEFORE_ACTION_QUESTION, continueRedText, stopRedText,
+  stoppedAtAskWhereText, redoCapReachedText, stoppedByYouBeforeStepText, resumeRedText, resumeRunRedText, STOP_BEFORE_ACTION_QUESTION, continueRedText, stopRedText,
   runNotWaitingText, runAlreadyTookAnswerText, runHasEndedText,
 } from './refusalwords.js';
 import {
@@ -1251,7 +1251,7 @@ async function runStepTries({
     gap = closed.red ?? null;
   }
   // Unreachable — the loop above always returns by n === MAX_ATTEMPTS.
-  return { ok: false, outcome: 'attempt-fallback', red: attemptFallbackText(step.goal) };
+  return { ok: false, outcome: 'attempt-fallback', red: `attempt-fallback: step "${step.goal}" — exhausted attempts` };
 }
 
 /** M13 item 5: the bridge's start deadline per round-trip (bare-agent applies a total ceiling over connect + list) and one tool call's own limit */

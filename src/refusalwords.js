@@ -776,7 +776,7 @@ export const SIGNATURE_ITSELF_CHANGED = 'the files match the saved copy; the sig
 export const proposeQuestionText = (line, rule, words, how) => `Line ${line}, guardrail "${rule}": I propose ${words}. ${how}`;
 /** the can't-check ask, as the signed words say it */
 export const CANT_CHECK_READING = "I can't check this";
-export const CANT_CHECK_WORDS = `${CANT_CHECK_READING}. Your own words, or Not checked?`;
+export const CANT_CHECK_WORDS = "I can't check this. Your own words, or Not checked?";
 /** @param {number} line @param {string} rule @param {string} how */
 export const cantCheckQuestionText = (line, rule, how) => `Line ${line}, guardrail "${rule}": ${CANT_CHECK_WORDS} ${how}`;
 export const NO_ENTRY_WHY = 'no entry';
@@ -1980,8 +1980,6 @@ export const stoppedByYouWhereText = (where) => `stopped by you — ${where}`;
 /** @param {string} goal @param {number} attempt @param {string} cap @param {string} spent */
 export const cappedStepText = (goal, attempt, cap, spent) => `capped — money cap: step "${goal}" try ${attempt} could not fit under the cap (${cap}; ${spent} spent so far)`;
 export const TRANSPORT_FAULT_TWICE = 'transport fault twice';
-/** @param {string} goal */
-export const attemptFallbackText = (goal) => `attempt-fallback: step "${goal}" — exhausted attempts`;
 /** @param {number} stepNo */
 export const stoppedAtAskWhereText = (stepNo) => `stopped at the ask of step ${stepNo}`;
 /** @param {number} cap @param {string} goal @param {number} redone */

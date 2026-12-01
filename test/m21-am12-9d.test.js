@@ -1,6 +1,6 @@
 // M21 am12 batch 9d (signed 2026-12-01): every person-facing sentence of the run path, records and the smaller src files moves into an owner (src/refusalwords.js) with the SAME words.
-// Red first: test/fixtures/m21-am12-9d-rows.json lists the 313 old file:line literals (HEAD 10248c9f+docs); this file fails while any of them stands in its old file.
-// Left where they are (7 rows): src/books.js (its own owner: the ending words, and the run-file names hamr ruled "2A" stay spelled) and src/runner.js:2252, :3170 (run-file names inside the sentence, "2A").
+// Red first: test/fixtures/m21-am12-9d-rows.json lists the 314 old file:line literals (HEAD 10248c9f+docs); this file fails while any of them stands in its old file.
+// Left where they are: src/books.js:66, :318, :517 (the other two books.js rows moved) and src/runner.js:2252, :3170 (run-file names inside the sentence, hamr's "2A"), and src/runner.js:1250 `attempt-fallback: ...` (am7 item 10 signs it as it is: the one unreachable line; test/m21-am7-runreds.test.js).
 // Must fail when: a listed literal still stands in its file; a moved sentence changes by a byte.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -267,7 +267,6 @@ const PAIRS = [
   [W.stoppedAfterStepText(4), 'stopped after step 4'],
   [W.stoppedByYouWhereText('stopped before step 1'), 'stopped by you — stopped before step 1'],
   [W.cappedStepText('G', 2, '$1.00', '$0.50'), 'capped — money cap: step "G" try 2 could not fit under the cap ($1.00; $0.50 spent so far)'],
-  [W.attemptFallbackText('G'), 'attempt-fallback: step "G" — exhausted attempts'],
   [W.stoppedAtAskWhereText(2), 'stopped at the ask of step 2'],
   [W.redoCapReachedText(3, 'G', 4), 'redo cap 3 reached at step "G" after 4 redos'],
   [W.stoppedByYouBeforeStepText(2, 'G'), 'stopped by you before step 2 ("G")'],
