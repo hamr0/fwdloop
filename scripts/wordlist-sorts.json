@@ -139,9 +139,8 @@
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   },
   "\n--- artifact under review ---\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "label",
+   "why": "9a static-label: fixed separator line of the show output, no sentence"
   },
   "answer: an askId is required — fwdloop answer <askId> accept|redo \"<reason>\"|rerun \"<reason>\"": {
    "cat": "person",
@@ -303,19 +302,16 @@
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   },
   "question: {}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "dev",
+   "why": "9a dev-record: a key: value or key=value line the CLI prints that scripts and tests read and that stays byte for byte (M21 item 5)"
   },
   "expiresAt: {}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "dev",
+   "why": "9a dev-record: a key: value or key=value line the CLI prints that scripts and tests read and that stays byte for byte (M21 item 5)"
   },
   "answered: askId={} decision={}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "dev",
+   "why": "9a dev-record: a key: value or key=value line the CLI prints that scripts and tests read and that stays byte for byte (M21 item 5)"
   },
   "resume: {}": {
    "cat": "person",
@@ -4440,9 +4436,8 @@
    "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
   },
   "not running": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+   "cat": "label",
+   "why": "9a readout: fixed status word or count frame of the CLI menu, no sentence of refusal"
   },
   " (version {} — stop and start to use {})": {
    "cat": "person",
@@ -4450,19 +4445,16 @@
    "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
   },
   "not installed": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+   "cat": "label",
+   "why": "9a readout: fixed status word or count frame of the CLI menu, no sentence of refusal"
   },
   "{}{}{} in all": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+   "cat": "label",
+   "why": "9a readout: fixed status word or count frame of the CLI menu, no sentence of refusal"
   },
   "{} need you": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+   "cat": "label",
+   "why": "9a readout: fixed status word or count frame of the CLI menu, no sentence of refusal"
   },
   "{} the run list could not be read": {
    "cat": "person",
@@ -4500,9 +4492,8 @@
    "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
   },
   "Already set up. This does not update fwdloop. Pick 6 update for that.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+   "cat": "label",
+   "why": "9a help-text: fixed help sentence of the CLI menu, no facts in it"
   },
   "Could not reach npm to check. Try again later.": {
    "cat": "person",
@@ -4520,9 +4511,8 @@
    "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
   },
   "Update now? (y/n) ": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+   "cat": "label",
+   "why": "9a cli-prompt: fixed question the CLI asks, a prompt word like a button"
   },
   "The update did not finish. Run it yourself: npm install -g fwdloop@latest": {
    "cat": "person",
@@ -4540,9 +4530,8 @@
    "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
   },
   "Panel not running.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+   "cat": "label",
+   "why": "9a readout: fixed status line of the CLI, no facts in it"
   },
   "{} — opening the page.": {
    "cat": "person",
@@ -4590,9 +4579,8 @@
    "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
   },
   "Panel started": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+   "cat": "label",
+   "why": "9a readout: fixed status line of the CLI, no facts in it"
   },
   "Unknown option {} — fwdloop {} takes only --yes. It stops every panel it finds.": {
    "cat": "person",
@@ -4615,19 +4603,16 @@
    "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
   },
   "Runs keep going. Scheduled runs wait until the panel is started again.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+   "cat": "label",
+   "why": "9a help-text: fixed help sentence of the CLI menu, no facts in it"
   },
   "Stop the panel? [y/N] ": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+   "cat": "label",
+   "why": "9a cli-prompt: fixed question the CLI asks, a prompt word like a button"
   },
   "Not stopped.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+   "cat": "label",
+   "why": "9a readout: fixed status line of the CLI, no facts in it"
   },
   "The panel at {} reported no usable pid, so it was not stopped.": {
    "cat": "person",
@@ -4660,9 +4645,8 @@
    "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
   },
   "Panel stopped.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
+   "cat": "label",
+   "why": "9a readout: fixed status line of the CLI, no facts in it"
   },
   "unknown choice {} — one of: 1, 2, 3, 4, 5, 6, q": {
    "cat": "person",
