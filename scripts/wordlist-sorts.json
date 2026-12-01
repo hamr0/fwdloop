@@ -5518,19 +5518,16 @@
    "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
   },
   "a check dropped": {
-   "cat": "person",
-   "batch": 5,
-   "why": "timeline name of a draft step, rendered on the draft readout"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the draft log list"
   },
   "a check added": {
-   "cat": "person",
-   "batch": 5,
-   "why": "timeline name of a draft step, rendered on the draft readout"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the draft log list"
   },
   "drafted again with your answers": {
-   "cat": "person",
-   "batch": 5,
-   "why": "timeline name of a draft step, rendered on the draft readout"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the draft log list"
   },
   "This draft is {}, not a finished plan, so it cannot be signed.": {
    "cat": "person",
@@ -5744,9 +5741,8 @@
  },
  "src/panel/authorcard.js": {
   "Arbiter guardrails (belong to no line; human-signed, tighten-only — never authored or claimed by the drafter):": {
-   "cat": "person",
-   "batch": 5,
-   "why": "unsure: text written into the signed job/arbiter block (a record) and also shown on the Job tab / card; leaning person"
+   "cat": "dev",
+   "why": "9a dev-record: a line the card writes into the signed job file and the code parses back (the Arbiter guardrails block), not a sentence shown as a message"
   },
   "starts with ~ but no step is above it. A ~ line belongs to the step above, so put a step first.": {
    "cat": "person",
@@ -5769,14 +5765,12 @@
    "why": "New job card refusal/say returned by the card door and shown under the box"
   },
   "guardrail: cap ${} per run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "unsure: text written into the signed job/arbiter block (a record) and also shown on the Job tab / card; leaning person"
+   "cat": "dev",
+   "why": "9a dev-record: a line the card writes into the signed job file and the code parses back (the Arbiter guardrails block), not a sentence shown as a message"
   },
   "guardrail: send at line {} to file:{}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "unsure: text written into the signed job/arbiter block (a record) and also shown on the Job tab / card; leaning person"
+   "cat": "dev",
+   "why": "9a dev-record: a line the card writes into the signed job file and the code parses back (the Arbiter guardrails block), not a sentence shown as a message"
   },
   "This job has a setting the card has no box for, so it cannot be opened for editing here.": {
    "cat": "person",
@@ -5914,9 +5908,8 @@
    "why": "New job card refusal/say returned by the card door and shown under the box"
   },
   "guardrail: source {} = {}:{}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+   "cat": "dev",
+   "why": "9a dev-record: a line the card writes into the signed job file and the code parses back (the Arbiter guardrails block), not a sentence shown as a message"
   },
   "{} Use lowercase letters, digits, \"-\" or \"_\".": {
    "cat": "person",
@@ -5924,9 +5917,8 @@
    "why": "New job card refusal returned by the card door and shown under the box"
   },
   "Arbiter guardrails": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal returned by the card door and shown under the box"
+   "cat": "dev",
+   "why": "9a dev-record: a line the card writes into the signed job file and the code parses back (the Arbiter guardrails block), not a sentence shown as a message"
   }
  },
  "src/panel/authorflows.js": {
@@ -5941,9 +5933,8 @@
    "why": "status/limit words the page shows on the run card"
   },
   "no monthly limit set": {
-   "cat": "person",
-   "batch": 5,
-   "why": "status/limit words the page shows on the run card"
+   "cat": "label",
+   "why": "9a readout: fixed status word, no facts in it"
   },
   "The Settings file cannot be read.": {
    "cat": "person",
@@ -6147,9 +6138,8 @@
    "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
   },
   "By hand": {
-   "cat": "person",
-   "batch": 5,
-   "why": "trigger word shown on the card/schedule line"
+   "cat": "label",
+   "why": "9a static-label: fixed trigger name"
   },
   "The plan of {} is no longer the one that was signed, so nothing started. Set the schedule again.": {
    "cat": "person",
@@ -6338,9 +6328,8 @@
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   },
   "working on your answer": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a readout: fixed status word, no facts in it"
   },
   "ask expired, not resumed yet": {
    "cat": "person",
@@ -6353,14 +6342,12 @@
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   },
   "model call": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a readout: fixed readout word of a draft or run row"
   },
   "no model call": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a readout: fixed readout word of a draft or run row"
   },
   "no spend.jsonl row recorded input tokens": {
    "cat": "dev",
@@ -6405,9 +6392,8 @@
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   },
   "AI working · {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a readout: field name and value frame, or a fixed readout of a run card"
   },
   "no audit.jsonl rows yet for this step": {
    "cat": "dev",
@@ -6457,124 +6443,100 @@
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   },
   "no draft record": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a help-text: fixed notice or label on the Result or Job tab, no facts in it"
   },
   "This run started before runs kept a copy of their job, so this shows the job as it is now.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a help-text: fixed notice or label on the Result or Job tab, no facts in it"
   },
   "model not recorded": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a readout: fixed readout word of a draft or run row"
   },
   "your card": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "your note": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "draft red": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "change red": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "starting over{}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "start over red": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "revise red": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "redraft red": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "redrafting with your answers{}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "your answer": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "you dropped a check": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "you added a check": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "ask wait {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of an Audit line, no sentence"
   },
   "you were asked: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of an Audit line, no sentence"
   },
   "you said: {}{}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of an Audit line, no sentence"
   },
   "start over": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "answers redraft {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "ask waits {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of an Audit line, no sentence"
   },
   "signed to run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "signed to resume": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a static-label: fixed event name in the Audit list of draft steps, no sentence"
   },
   "not signed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a readout: fixed status word of a run row"
   },
   "This run's saved copy of its job does not match its signature, so it is not shown: {}": {
    "cat": "person",
@@ -6597,14 +6559,12 @@
    "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   },
   "inputs: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js or index.html and rendered by the page"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of an Audit line, no sentence"
   },
   "job: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js or index.html and rendered by the page"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of an Audit line, no sentence"
   },
   "unrecognised: {}": {
    "cat": "person",
@@ -6612,29 +6572,24 @@
    "why": "ask answer status word shown on Audit and the Run tab"
   },
   "not started": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a readout: fixed status word of a run row"
   },
   "goal met": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a readout: fixed status word of a run row"
   },
   "time left: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a readout: field name and value frame, or a fixed readout of a run card"
   },
   "working on your {}…": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a readout: field name and value frame, or a fixed readout of a run card"
   },
   "reason: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
+   "cat": "label",
+   "why": "9a readout: field name and value frame, or a fixed readout of a run card"
   }
  },
  "src/panel/index.html": {
@@ -8685,14 +8640,12 @@
    "why": "job grid word rendered by the page"
   },
   "output judged: {}{}{}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "job grid word rendered by the page"
+   "cat": "label",
+   "why": "9a readout: field name and value frame, or a fixed readout of a run card"
   },
   "cost unknown, not shown as $0": {
-   "cat": "person",
-   "batch": 5,
-   "why": "job grid word rendered by the page"
+   "cat": "label",
+   "why": "9a readout: field name and value frame, or a fixed readout of a run card"
   }
  },
  "src/panel/lock.js": {
@@ -8737,23 +8690,20 @@
    "why": "Result tab word or read refusal rendered on the Run tab"
   },
   "The page may have changed since this run.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result tab word or read refusal rendered on the Run tab"
+   "cat": "label",
+   "why": "9a help-text: fixed notice or label on the Result or Job tab, no facts in it"
   },
   "(you confirmed)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result tab word or read refusal rendered on the Run tab"
+   "cat": "label",
+   "why": "9a help-text: fixed notice or label on the Result or Job tab, no facts in it"
   },
   "waiting for you": {
    "cat": "label",
    "why": "heading word of the result door box on the Run tab"
   },
   "the checks passed; is this what you wanted?": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result tab word or read refusal rendered on the Run tab"
+   "cat": "label",
+   "why": "9a help-text: fixed notice or label on the Result or Job tab, no facts in it"
   },
   "a line needs an integer \"n\" and a \"source\"": {
    "cat": "person",
@@ -8803,9 +8753,8 @@
  },
  "src/panel/resume.js": {
   "resume log dir {} is not a directory owned by this user": {
-   "cat": "person",
-   "batch": 3,
-   "why": "resume failure reason shown on the Run tab"
+   "cat": "dev",
+   "why": "9a dev-throw: a developer-only throw, not a sentence a person is meant to read"
   },
   "the resume process (pid {}) had not taken over the answer within {} ms{}": {
    "cat": "person",
@@ -8883,24 +8832,20 @@
    "why": "detail argument of refuse() / `red` of a refusal body (server.js:116); the page reads `say` from refusedSay(name) (refusalwords.js), never `.red`"
   },
   "internal error": {
-   "cat": "person",
-   "batch": 5,
-   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+   "cat": "dev",
+   "why": "9a dev-http-body: plain-text HTTP reply body the page never draws (index.html reads JSON only; a grep of the page finds none of these words), per the 9c ruling that HTTP reply words move only where the page shows them"
   },
   "method not allowed — GET/HEAD for reads; the only writes are POST /api/answer, POST /api/resume, POST /api/reopen, POST /api/remove-lock, POST /api/stop, POST /api/needs-remove, POST /api/settings/... and POST /api/author/...": {
-   "cat": "person",
-   "batch": 5,
-   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+   "cat": "dev",
+   "why": "9a dev-http-body: plain-text HTTP reply body the page never draws (index.html reads JSON only; a grep of the page finds none of these words), per the 9c ruling that HTTP reply words move only where the page shows them"
   },
   "bad request": {
-   "cat": "person",
-   "batch": 5,
-   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+   "cat": "dev",
+   "why": "9a dev-http-body: plain-text HTTP reply body the page never draws (index.html reads JSON only; a grep of the page finds none of these words), per the 9c ruling that HTTP reply words move only where the page shows them"
   },
   "panel page missing on disk": {
-   "cat": "person",
-   "batch": 5,
-   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+   "cat": "dev",
+   "why": "9a dev-http-body: plain-text HTTP reply body the page never draws (index.html reads JSON only; a grep of the page finds none of these words), per the 9c ruling that HTTP reply words move only where the page shows them"
   },
   "version unknown": {
    "cat": "person",
@@ -8908,14 +8853,12 @@
    "why": "HTTP reply body of the panel server, shown on the page or in the browser"
   },
   "catalogue failed to load: {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "panel start-up line printed by `fwdloop panel` to the terminal"
+   "cat": "dev",
+   "why": "9a dev-http-body: plain-text HTTP reply body the page never draws (index.html reads JSON only; a grep of the page finds none of these words), per the 9c ruling that HTTP reply words move only where the page shows them"
   },
   "no such run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+   "cat": "dev",
+   "why": "9a dev-http-body: plain-text HTTP reply body the page never draws (index.html reads JSON only; a grep of the page finds none of these words), per the 9c ruling that HTTP reply words move only where the page shows them"
   },
   "no such run, or it has no result tab": {
    "cat": "person",
@@ -8923,14 +8866,12 @@
    "why": "HTTP reply body of the panel server, shown on the page or in the browser"
   },
   "no such job": {
-   "cat": "person",
-   "batch": 5,
-   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+   "cat": "dev",
+   "why": "9a dev-http-body: plain-text HTTP reply body the page never draws (index.html reads JSON only; a grep of the page finds none of these words), per the 9c ruling that HTTP reply words move only where the page shows them"
   },
   "not found": {
-   "cat": "person",
-   "batch": 5,
-   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
+   "cat": "dev",
+   "why": "9a dev-http-body: plain-text HTTP reply body the page never draws (index.html reads JSON only; a grep of the page finds none of these words), per the 9c ruling that HTTP reply words move only where the page shows them"
   },
   "createPanelServer: \"root\" is required (the flows directory to serve)": {
    "cat": "dev",
@@ -8963,9 +8904,8 @@
    "why": "group heading on the tickets grid"
   },
   "When a new ticket arrives in {} · looks every {} min": {
-   "cat": "person",
-   "batch": 5,
-   "why": "schedule line words shown on the grid"
+   "cat": "label",
+   "why": "9a readout: fixed card line naming the ticket list and the look interval"
   },
   "Please write a reason to run it anyway.": {
    "cat": "person",
