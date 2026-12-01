@@ -7,15 +7,16 @@
 // neither does a sentence here. The item is shown 1-based ("item 2" for `#1`). A reason this table does not know falls back to its raw text: nothing is dropped.
 // Pure. `plainShapeGap` is called by src/rubricstep.js `plainStepGap`; `plainShapeItem` and `itemFieldOf` by src/rowresults.js.
 
-/** the kinds of value a reader names in a red, in a person's words */
-const READS = Object.freeze({ 'bad-number': 'a number', 'bad-money': 'a money amount', 'bad-date': 'a date', 'bad-time': 'a time', 'bad-url': 'a web address' });
-
-/** the words of a `not-a-list` gap's measured value (bareguard's `type:<kind>`); any other measured value is printed as it came */
-export const MEASURED_WORDS = Object.freeze({ 'type:string': 'plain text', 'type:number': 'a number', 'type:boolean': 'true or false', 'type:object': 'an object', 'type:null': 'empty' });
+import {
+  AT_MOST, MEASURED_WORDS, MEASURED_SOMETHING_ELSE, SHAPE_ITEM_TAILS, itemNotObjectText, itemUnreadableText, itemUnknownFieldText, itemFieldTooLongText, itemFieldTooShortText, itemEntriesAtMostText,
+  itemEntriesAtLeastText, itemTooManyText, itemFieldUnknownText, itemFieldTailText, itemReasonText, itemFieldReasonText, gapMissingText, gapUnreadableText, gapNotAListText, gapTooManyText,
+  gapCountUnderText, gapCountOverText, gapMoreProblemsText, gapCannotCheckText,
+} from './refusalwords.js';
+export { MEASURED_WORDS };
 
 /** the measured value of a `not-a-list` gap in a person's words, or `something else` when none came @param {unknown} measured @returns {string} */
 export function measuredWords(measured) {
-  if (measured === undefined || measured === null) return 'something else';
+  if (measured === undefined || measured === null) return MEASURED_SOMETHING_ELSE;
   return Object.hasOwn(MEASURED_WORDS, String(measured)) ? MEASURED_WORDS[/** @type {keyof typeof MEASURED_WORDS} */ (String(measured))] : String(measured);
 }
 
@@ -52,35 +53,24 @@ export function plainShapeItem(item) {
   const at = `item ${p.i + 1}`;
   const r = p.reason;
   if (p.path === null) {
-    if (r === 'item-not-object') return `${at} is not an object with named fields`;
-    if (r === 'unreadable') return `${at} could not be read`;
-    if (r.startsWith('unknown-field:')) return `${at} has a field "${r.slice('unknown-field:'.length)}" that the job does not ask for`;
-    return `${at}: ${r}`;
+    if (r === 'item-not-object') return itemNotObjectText(at);
+    if (r === 'unreadable') return itemUnreadableText(at);
+    if (r.startsWith('unknown-field:')) return itemUnknownFieldText(at, r.slice('unknown-field:'.length));
+    return itemReasonText(at, r);
   }
   const f = `"${pathWords(p.path)}"`;
   const w = /^(too-short|too-long):(chars|words):(\d+)([<>])(\d+)$/.exec(r);
   if (w) {
     const unit = w[2] === 'chars' ? 'characters' : 'words';
-    return w[1] === 'too-long' ? `${at}: ${f} is too long (${w[3]} ${unit}, at most ${w[5]})` : `${at}: ${f} is too short (${w[3]} ${unit}, at least ${w[5]})`;
+    return w[1] === 'too-long' ? itemFieldTooLongText(at, f, w[3], unit, w[5]) : itemFieldTooShortText(at, f, w[3], unit, w[5]);
   }
   const c = /^(count-under|count-over):(\d+)([<>])(\d+)$/.exec(r);
-  if (c) return c[1] === 'count-over' ? `${at}: ${f} has ${c[2]} entries, at most ${c[4]} are allowed` : `${at}: ${f} has ${c[2]} entries, at least ${c[4]} are required`;
+  if (c) return c[1] === 'count-over' ? itemEntriesAtMostText(at, f, c[2], c[4]) : itemEntriesAtLeastText(at, f, c[2], c[4]);
   const t = /^too-many:(\d+)>(\d+)$/.exec(r);
-  if (t) return `${at}: ${f} has too many entries to check (${t[1]} against a limit of ${t[2]})`;
-  if (r.startsWith('unknown-field:')) return `${at}: ${f} has a field "${r.slice('unknown-field:'.length)}" that the job does not ask for`;
-  if (Object.hasOwn(READS, r)) return `${at}: ${f} is not ${/** @type {Record<string, string>} */ (READS)[r]} as written`;
-  switch (r) {
-    case 'missing': return `${at}: ${f} is missing`;
-    case 'wrong-type': return `${at}: ${f} is not the kind of value the job asks for`;
-    case 'not-one-of': return `${at}: ${f} is not one of the allowed values`;
-    case 'wrong-value': return `${at}: ${f} does not have the value the job asks for`;
-    case 'under': return `${at}: ${f} is below the lowest value allowed`;
-    case 'over': return `${at}: ${f} is above the highest value allowed`;
-    case 'not-a-list': return `${at}: ${f} is not a list`;
-    case 'unreadable': return `${at}: ${f} could not be read`;
-    case 'duplicate': return `${at}: ${f} repeats an earlier entry`;
-    default: return `${at}: ${f} ${r}`;
-  }
+  if (t) return itemTooManyText(at, f, t[1], t[2]);
+  if (r.startsWith('unknown-field:')) return itemFieldUnknownText(at, f, r.slice('unknown-field:'.length));
+  if (Object.hasOwn(SHAPE_ITEM_TAILS, r)) return itemFieldTailText(at, f, SHAPE_ITEM_TAILS[/** @type {keyof typeof SHAPE_ITEM_TAILS} */ (r)]);
+  return itemFieldReasonText(at, f, r);
 }
 
 /**
@@ -91,19 +81,19 @@ export function plainShapeItem(item) {
 export function plainShapeGap({ at, file, field = 'results' }, g) {
   const f = `"${field}"`;
   switch (g.kind) {
-    case 'missing': return `${at}: ${file} has no ${f} list — give a list of items, one object per item`;
-    case 'unreadable': return `${at}: ${f} in ${file} could not be read`;
-    case 'not-a-list': return `${at}: ${f} in ${file} is not a list (it is ${measuredWords(g.measured)}) — give a list of items`;
-    case 'too-many': return `${at}: ${f} lists too many items to check (${g.measured} against a limit of ${g.limit})`;
-    case 'count-under': return `${at}: ${f} lists ${g.measured} item(s), at least ${g.limit} are required`;
-    case 'count-over': return `${at}: ${f} lists ${g.measured} item(s), at most ${g.limit} are allowed`;
+    case 'missing': return gapMissingText(at, file, f);
+    case 'unreadable': return gapUnreadableText(at, f, file);
+    case 'not-a-list': return gapNotAListText(at, f, file, measuredWords(g.measured));
+    case 'too-many': return gapTooManyText(at, f, g.measured, g.limit);
+    case 'count-under': return gapCountUnderText(at, f, g.measured, g.limit);
+    case 'count-over': return gapCountOverText(at, f, g.measured, g.limit);
     case 'item-shape': {
       const items = Array.isArray(g.items) ? g.items : [];
       const lines = items.map((/** @type {unknown} */ it) => `${at}: ${plainShapeItem(it)}`);
       const more = typeof g.itemsTotal === 'number' ? g.itemsTotal - items.length : 0;
-      return [...lines, ...(more > 0 ? [`${at}: and ${more} more problem(s) in the items`] : [])].join('\n');
+      return [...lines, ...(more > 0 ? [gapMoreProblemsText(at, more)] : [])].join('\n');
     }
-    default: return `${at}: the items cannot be checked (${String(g.kind)})`;
+    default: return gapCannotCheckText(at, String(g.kind));
   }
 }
 
@@ -118,7 +108,7 @@ export const shapeGapCount = (g) => (g.kind === 'item-shape' ? (typeof g.itemsTo
 export function shapeItemOfPlain(text) {
   const t = String(text).trim();
   let m = /^item (\d+) (?:is not an object with named fields|could not be read|has a field "(.*)" that the job does not ask for)$/s.exec(t);
-  if (m) { const i = Number(m[1]) - 1; return t.endsWith('named fields') ? `#${i}:item-not-object` : t.endsWith('be read') ? `#${i}:unreadable` : `#${i}:unknown-field:${m[2]}`; }
+  if (m) { const i = Number(m[1]) - 1; return t.endsWith(itemNotObjectText('')) ? `#${i}:item-not-object` : t.endsWith(SHAPE_ITEM_TAILS.unreadable) ? `#${i}:unreadable` : `#${i}:unknown-field:${m[2]}`; }
   m = /^item (\d+): "(.*?)" (.*)$/s.exec(t);
   if (!m) return null;
   const i = Number(m[1]) - 1;
@@ -128,13 +118,9 @@ export function shapeItemOfPlain(text) {
   let w = /^is too (long|short) \((\d+) (characters|words), (?:at most|at least) (\d+)\)$/.exec(r);
   if (w) return at(`too-${w[1]}:${w[3] === 'characters' ? 'chars' : 'words'}:${w[2]}${w[1] === 'long' ? '>' : '<'}${w[4]}`);
   w = /^has (\d+) entries, (at most|at least) (\d+) (?:are allowed|are required)$/.exec(r);
-  if (w) return at(`count-${w[2] === 'at most' ? 'over' : 'under'}:${w[1]}${w[2] === 'at most' ? '>' : '<'}${w[3]}`);
+  if (w) return at(`count-${w[2] === AT_MOST ? 'over' : 'under'}:${w[1]}${w[2] === AT_MOST ? '>' : '<'}${w[3]}`);
   w = /^has too many entries to check \((\d+) against a limit of (\d+)\)$/.exec(r);
   if (w) return at(`too-many:${w[1]}>${w[2]}`);
-  const table = /** @type {Record<string, string>} */ ({
-    'is missing': 'missing', 'is not the kind of value the job asks for': 'wrong-type', 'is not one of the allowed values': 'not-one-of', 'does not have the value the job asks for': 'wrong-value',
-    'is below the lowest value allowed': 'under', 'is above the highest value allowed': 'over', 'is not a list': 'not-a-list', 'could not be read': 'unreadable', 'repeats an earlier entry': 'duplicate',
-    'is not a number as written': 'bad-number', 'is not a money amount as written': 'bad-money', 'is not a date as written': 'bad-date', 'is not a time as written': 'bad-time', 'is not a web address as written': 'bad-url',
-  });
+  const table = /** @type {Record<string, string>} */ (Object.fromEntries(Object.entries(SHAPE_ITEM_TAILS).map(([reason, tail]) => [tail, reason])));
   return Object.hasOwn(table, r) ? at(table[r]) : null;
 }

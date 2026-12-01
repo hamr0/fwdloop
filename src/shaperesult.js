@@ -9,6 +9,7 @@
 import { wordCount } from './wordcount.js';
 import { plural } from './plural.js';
 import { isRec } from './isrec.js';
+import { shapeItemEmptyText, shapeItemTooLongText, shapeItemTooShortText, shapeItemNotOneOfText, shapeItemMissingText, shapeItemWrongValueText, shapeNotCheckedText } from './refusalwords.js';
 import { upper, SHAPE_HEAD_PARTS, SHAPE_TRUTH_PARTS } from './shaperows.js';
 import { parseShapeItem, itemFieldOf, plainShapeItem } from './shapewords.js';
 
@@ -46,12 +47,12 @@ export function shapeViewRed(red, field, value, said) {
   const w = /^(too-short|too-long):(chars|words):(\d+)([<>])(\d+)$/.exec(r);
   if (w) {
     const unit = w[2] === 'chars' ? 'characters' : 'words';
-    if (w[1] === 'too-short' && w[2] === 'chars' && w[5] === '1') return `${at} is empty`;
-    return w[1] === 'too-long' ? `${at} is too long (${w[3]} ${unit}, ${upper(Number(w[5]), '', said)})` : `${at} is too short (${w[3]} ${unit}, at least ${w[5]})`;
+    if (w[1] === 'too-short' && w[2] === 'chars' && w[5] === '1') return shapeItemEmptyText(at);
+    return w[1] === 'too-long' ? shapeItemTooLongText(at, w[3], unit, upper(Number(w[5]), '', said)) : shapeItemTooShortText(at, w[3], unit, w[5]);
   }
-  if (r === 'not-one-of') return `${at} is ${typeof value === 'string' ? `"${clip(value)}"` : 'not a word'}, not one of: ${(Array.isArray(field.spec.values) ? field.spec.values : []).join(', ')}`;
-  if (r === 'missing') return `${at} is missing`;
-  if (r === 'wrong-value') return `${at} is ${typeof value === 'boolean' ? (value ? 'yes' : 'no') : 'not what the job asks for'}, not ${field.spec.equals === true ? 'yes' : 'no'}`;
+  if (r === 'not-one-of') return shapeItemNotOneOfText(at, typeof value === 'string' ? `"${clip(value)}"` : null, Array.isArray(field.spec.values) ? field.spec.values : []);
+  if (r === 'missing') return shapeItemMissingText(at);
+  if (r === 'wrong-value') return shapeItemWrongValueText(at, typeof value === 'boolean' ? value : null, field.spec.equals === true);
   return plainShapeItem(red).replace(/^item (\d+): "([^"]*)"/, (_m, n, f) => `item ${n}: ${f}`);
 }
 
@@ -102,7 +103,7 @@ export function shapeMarkdown(m) {
     `${SHAPE_HEAD_PARTS[0]} (${SHAPE_HEAD_PARTS[1]})`, '',
     `| item | ${cols.join(' | ')} |`, `| --- |${cols.map(() => ' --- |').join('')}`,
     ...m.rows.map((r) => `| ${md(r.name)} | ${r.cells.map((c) => md(`${c.mark === 'g' ? '✓' : '✗'}${c.text ? ` ${c.text}` : ''}`)).join(' | ')} |`),
-    '', `Not checked: ${SHAPE_TRUTH_PARTS[0]} (${SHAPE_TRUTH_PARTS[1]})`,
+    '', shapeNotCheckedText(SHAPE_TRUTH_PARTS[0], SHAPE_TRUTH_PARTS[1]),
     ...(m.errors.length ? ['', '### Failed', '', ...m.errors.map((e) => `- ${e}`)] : []),
   ];
   return lines.join('\n');

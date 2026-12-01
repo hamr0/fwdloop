@@ -1052,3 +1052,142 @@ export const lookCallFailedText = (what, error) => `the call about ${what} faile
 /** the plain-word stop when a look's answer was not readable twice (no Resume: a draft is not a run); `what` as above @param {string} what */
 export const lookUnreadableText = (what) => `The AI's answer about ${what} was not readable twice. ${TAIL.signed}`;
 export const SHAPE_LOOK_NO_MONEY = "the AI's look at the shape of the answer was not made: the money for this draft was used up";
+
+// -- a shape line: its builder's reasons, its fields in words, its reds and its Result tab (src/shapebuild.js, shaperows.js, shaperesult.js)
+/** why a `~` rule no field holds is Not checked, when no field named it (judged at Accept, not at an Ask) */
+export const NO_FIELD_WHY = 'No field was picked for it, so you judge it at Accept.';
+/** why a rule whose field carries no limit from its own words stays Not checked: a field with no bound checks nothing the person asked for (hamr 2026-11-19) */
+export const NO_BOUND_WHY = 'The field picked for it has no limit from your words, so it checks nothing; you judge it at Accept.';
+export const SHAPE_ENTRY_IS_LIST = 'a list entry cannot be a list';
+/** @param {string[]} kinds */
+export const shapeEntryKindsText = (kinds) => `a list holds ${kinds.join(', ')} entries`;
+/** @param {string} x */
+export const shapeNotInRuleText = (x) => `"${x}" is not in your rule for this field`;
+/** @param {string} listName */
+export const shapeEntryNotObjectText = (listName) => `an entry of ${listName} is not an object`;
+/** @param {string} name */
+export const shapeNameUsedTwiceText = (name) => `the name "${name}" is used twice`;
+export const SHAPE_NESTED_NOT_OFFERED = 'a nested object field is not offered yet';
+/** @param {string} kind */
+export const shapeKindNotOnMenuText = (kind) => `${kind} is not a field kind on the menu`;
+/** @param {number} rule */
+export const shapeRuleHasFieldText = (rule) => `rule ${rule} already has a field`;
+/** @param {string} name */
+export const shapeNoLimitText = (name) => `${name}: no limit from your rule`;
+/** @param {string} quoted the labels, each in quotes, comma-joined */
+export const shapeNotInputText = (quoted) => `${quoted} is not an input of this job`;
+export const SHAPE_COUNT_NOT_IN_WORDS = 'the count is not in your words (say "per" or "each" and the input, e.g. "one summary per resume")';
+export const SHAPE_NONE_SUGGESTED = 'no shape was suggested for the line';
+export const SUGGESTION_NOT_OBJECT = 'a suggestion is not an object';
+/** @param {unknown} line */
+export const shapeNotAShapeLineText = (line) => `line ${String(line)} is not a line a shape can be offered for`;
+export const SHAPE_MORE_THAN_ONE = 'more than one shape was suggested for the line; the first is used';
+/** the words of a bound, by its kind: `at least 3`, `at most 10`, `over 3`, `under 10` @param {unknown} x */
+export const atLeastText = (x) => `at least ${x}`;
+/** @param {unknown} x */
+export const atMostText = (x) => `at most ${x}`;
+/** @param {unknown} x */
+export const overText = (x) => `over ${x}`;
+/** @param {unknown} x */
+export const underText = (x) => `under ${x}`;
+/** @param {string} items the count as `N item(s)` */
+export const shapeListsExactlyText = (items) => `the answer lists exactly ${items}`;
+/** @param {string} parts the bound parts, joined */
+export const shapeListsText = (parts) => `the answer lists ${parts}`;
+/** an upper bound `n` as the person's own form: "under N unit" when their words say under (so the signed N is "under N+1"), else "at most N unit" @param {number} n @param {string} unit @param {boolean} under */
+export const upperBoundText = (n, unit, under) => {
+  const u = unit ? ` ${unit}` : '';
+  return under ? `under ${n + 1}${u}` : `at most ${n}${u}`;
+};
+/** @param {number} n */
+export const atLeastCharsText = (n) => `at least ${n} characters`;
+/** @param {number} n */
+export const atLeastWordsText = (n) => `at least ${n} words`;
+/** @param {number} n */
+export const atLeastEntriesText = (n) => `at least ${n} entries`;
+/** @param {string[]} values */
+export const shapeOneOfText = (values) => `one of: ${values.join(', ')}`;
+/** @param {string} inner */
+export const shapeListOfText = (inner) => `a list of ${inner}`;
+export const SHAPE_FIELDS_BAD = 'a non-empty list of fields: {name, spec, rule?, row?}';
+/** @param {string} name */
+export const shapeFieldNameTwiceText = (name) => `the field name "${name}" is used twice`;
+/** @param {string} name */
+export const shapeNameIsFactKeyText = (name) => `"${name}" is a key of the fact results on this line, so it cannot name a shape field`;
+/** @param {string[]} kinds */
+export const shapeKindOneOfText = (kinds) => `one of ${kinds.join(' | ')}`;
+export const SHAPE_RULE_NUMBER_BAD = 'the number of the ~ rule the field comes from (an integer, 1 or more)';
+export const SHAPE_ROW_BAD = '"agent" (the tag of a field code made its own row) or absent';
+export const SHAPE_ITEMS_WHOLE = 'a whole number of items';
+/** @param {string} at @param {number} n @param {string} unit @param {string} bound */
+export const shapeItemTooLongText = (at, n, unit, bound) => `${at} is too long (${n} ${unit}, ${bound})`;
+/** @param {string} at @param {number|string} n @param {string} unit @param {string} min */
+export const shapeItemTooShortText = (at, n, unit, min) => `${at} is too short (${n} ${unit}, at least ${min})`;
+/** @param {string} at */
+export const shapeItemEmptyText = (at) => `${at} is empty`;
+/** @param {string} at @param {string|null} shown the value in quotes, or null when it is not text @param {string[]} values */
+export const shapeItemNotOneOfText = (at, shown, values) => `${at} is ${shown ?? 'not a word'}, not one of: ${values.join(', ')}`;
+/** @param {string} at */
+export const shapeItemMissingText = (at) => `${at} is missing`;
+/** @param {string} at @param {boolean|null} value null when the value is not yes or no @param {boolean} wantYes */
+export const shapeItemWrongValueText = (at, value, wantYes) => `${at} is ${value === null ? 'not what the job asks for' : (value ? 'yes' : 'no')}, not ${wantYes ? 'yes' : 'no'}`;
+/** @param {string} head @param {string} why */
+export const shapeNotCheckedText = (head, why) => `Not checked: ${head} (${why})`;
+/** @param {unknown} line */
+export const notASheetLineText = (line) => `line ${String(line)} is not a sheet line`;
+
+// -- the plain words of a shape gap and its item reds (src/shapewords.js; borrowed-from: bareloop src/shapewords.js@v0.61.0 (fc56e1f3)). `shapeItemOfPlain` reads them back through the same tables.
+export const AT_MOST = 'at most';
+export const AT_LEAST = 'at least';
+/** the kinds of value a reader names in a red, in a person's words */
+export const SHAPE_READS = Object.freeze({ 'bad-number': 'a number', 'bad-money': 'a money amount', 'bad-date': 'a date', 'bad-time': 'a time', 'bad-url': 'a web address' });
+/** the words of a `not-a-list` gap's measured value (bareguard's `type:<kind>`); any other measured value is printed as it came */
+export const MEASURED_WORDS = Object.freeze({ 'type:string': 'plain text', 'type:number': 'a number', 'type:boolean': 'true or false', 'type:object': 'an object', 'type:null': 'empty' });
+export const MEASURED_SOMETHING_ELSE = 'something else';
+/** the words that end an item red about a field, by reason (the reader of a plain sentence inverts this table) */
+export const SHAPE_ITEM_TAILS = Object.freeze({
+  'missing': 'is missing', 'wrong-type': 'is not the kind of value the job asks for', 'not-one-of': 'is not one of the allowed values', 'wrong-value': 'does not have the value the job asks for',
+  'under': 'is below the lowest value allowed', 'over': 'is above the highest value allowed', 'not-a-list': 'is not a list', 'unreadable': 'could not be read', 'duplicate': 'repeats an earlier entry',
+  'bad-number': `is not ${SHAPE_READS['bad-number']} as written`, 'bad-money': `is not ${SHAPE_READS['bad-money']} as written`, 'bad-date': `is not ${SHAPE_READS['bad-date']} as written`,
+  'bad-time': `is not ${SHAPE_READS['bad-time']} as written`, 'bad-url': `is not ${SHAPE_READS['bad-url']} as written`,
+});
+/** @param {string} at */
+export const itemNotObjectText = (at) => `${at} is not an object with named fields`;
+/** @param {string} at */
+export const itemUnreadableText = (at) => `${at} ${SHAPE_ITEM_TAILS.unreadable}`;
+/** @param {string} at @param {string} key */
+export const itemUnknownFieldText = (at, key) => `${at} has a field "${key}" that the job does not ask for`;
+/** @param {string} at @param {string} f @param {string|number} n @param {string} unit @param {string|number} bound */
+export const itemFieldTooLongText = (at, f, n, unit, bound) => `${at}: ${f} is too long (${n} ${unit}, ${AT_MOST} ${bound})`;
+/** @param {string} at @param {string} f @param {string|number} n @param {string} unit @param {string|number} bound */
+export const itemFieldTooShortText = (at, f, n, unit, bound) => `${at}: ${f} is too short (${n} ${unit}, ${AT_LEAST} ${bound})`;
+/** @param {string} at @param {string} f @param {string|number} n @param {string|number} bound */
+export const itemEntriesAtMostText = (at, f, n, bound) => `${at}: ${f} has ${n} entries, ${AT_MOST} ${bound} are allowed`;
+/** @param {string} at @param {string} f @param {string|number} n @param {string|number} bound */
+export const itemEntriesAtLeastText = (at, f, n, bound) => `${at}: ${f} has ${n} entries, ${AT_LEAST} ${bound} are required`;
+/** @param {string} at @param {string} f @param {string|number} n @param {string|number} cap */
+export const itemTooManyText = (at, f, n, cap) => `${at}: ${f} has too many entries to check (${n} against a limit of ${cap})`;
+/** @param {string} at @param {string} f @param {string} key */
+export const itemFieldUnknownText = (at, f, key) => `${at}: ${f} has a field "${key}" that the job does not ask for`;
+/** @param {string} at @param {string} f @param {string} tail one of SHAPE_ITEM_TAILS */
+export const itemFieldTailText = (at, f, tail) => `${at}: ${f} ${tail}`;
+/** @param {string} at @param {string} reason */
+export const itemReasonText = (at, reason) => `${at}: ${reason}`;
+/** @param {string} at @param {string} f @param {string} reason */
+export const itemFieldReasonText = (at, f, reason) => `${at}: ${f} ${reason}`;
+/** @param {string} at @param {string} file @param {string} f */
+export const gapMissingText = (at, file, f) => `${at}: ${file} has no ${f} list — give a list of items, one object per item`;
+/** @param {string} at @param {string} f @param {string} file */
+export const gapUnreadableText = (at, f, file) => `${at}: ${f} in ${file} could not be read`;
+/** @param {string} at @param {string} f @param {string} file @param {string} measured */
+export const gapNotAListText = (at, f, file, measured) => `${at}: ${f} in ${file} is not a list (it is ${measured}) — give a list of items`;
+/** @param {string} at @param {string} f @param {unknown} measured @param {unknown} limit */
+export const gapTooManyText = (at, f, measured, limit) => `${at}: ${f} lists too many items to check (${measured} against a limit of ${limit})`;
+/** @param {string} at @param {string} f @param {unknown} measured @param {unknown} limit */
+export const gapCountUnderText = (at, f, measured, limit) => `${at}: ${f} lists ${measured} item(s), ${AT_LEAST} ${limit} are required`;
+/** @param {string} at @param {string} f @param {unknown} measured @param {unknown} limit */
+export const gapCountOverText = (at, f, measured, limit) => `${at}: ${f} lists ${measured} item(s), ${AT_MOST} ${limit} are allowed`;
+/** @param {string} at @param {number} more */
+export const gapMoreProblemsText = (at, more) => `${at}: and ${more} more problem(s) in the items`;
+/** @param {string} at @param {string} kind */
+export const gapCannotCheckText = (at, kind) => `${at}: the items cannot be checked (${kind})`;
