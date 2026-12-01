@@ -5511,3 +5511,19 @@ Everything else in M21 "Done when" stands as built; this note signs no other cha
 
 **Must fail when (each test fails first):** through the real panel Audit door on a saved run whose step called `addressCells` once and `read` 3 times in 2 model calls: the group row and the Run tab card do not both end `· 2 AI calls · 4 actions`; any Audit or card text still reads `addressCells`, `tools: ` or `model · `; the Rounds table Action cell is not `read as a sheet` / `read a file`, or its header is not `File`; a human step or a step with no rows shows a count; a stored row changes by a byte; the page holds any phrase of item 3 (it must come from the server).
 **Done when:** the fail-first tests (real panel, chromium at 1280, 390 and 320, no spill); the item 1 guard and `node scripts/wordlist.mjs --check` green; the snapshot diff shows only the keys items 1-3 change; a practice walk; hamr's walk; the full suite green. **Cap:** $0.
+
+**M21 amendment 13d — SIGNED by hamr 2026-12-01 ("sign m21 am13d"), the text exactly as shown (.claude/scratch/am13d/sign.md, sha256 02ff8dc6048d4405…).**
+
+**Amendment — number: hamr picks — a Stop splits the step into its own folds in the Grouped Audit, like bareloop (to sign).**
+
+**Why:** hamr's live walk 2026-12-01, walk-m21-real-2 run-2: am13 item 1 was built with the stop row and the divider INSIDE the step's one fold. bareloop v0.65.0 shows each leg as its own fold, with the divider between folds (hamr's screenshot of the bareloop panel, 2026-11-30 15:41: `plan … you pressed Stop`, divider, then `scout`, `plan` again as new folds). hamr: "like loop between folds".
+
+1. In the Grouped view, a step whose rows hold a Stop is shown as one fold per leg: the fold for the tries up to and including the stopped try, then the divider `── stopped: you pressed Stop · resumed <time> ──` at the top level between the two folds, then a new fold for the tries after the resume. Each fold has its own header, its own tries and its own Rounds rows (only that leg's rows).
+2. The stopped fold's header reads `[■] stopped · <step> · <cost of that leg> · try <N> <marks> · you pressed Stop`. The fold after the resume reads its state from its own last row, as today.
+3. A step that never Stopped shows exactly as today: one fold. The Flat view is not changed.
+4. The stop row and the divider inside a fold (am13 item 1 a and b as built) are removed; this replaces them. The words `you pressed Stop` and the divider words, their owner (src/refusalwords.js), the pid-row time, and the stored rows do not change.
+5. Each fold's `try <N> <marks>` counts only that fold's own tries. On walk-m21-real-2 run-2 the Ask step reads `try 1 ·` in the stopped fold and `try 1 ✓` in the fold after the resume, so the header no longer says `try 2` while its lines say `try 1`.
+6. This replaces am13 item 1's "Does not change: deriveStepGroupState" and "the `·` mark and `tryMarks`" for a step with a Stop only: the state and the marks are derived per leg's fold. A step with no Stop keeps them exactly as today.
+
+**Must fail when (test fails first):** through the real panel Audit door on walk-m21-real-2 run-2 (saved as a fixture), the Grouped view shows two `check it with me` folds with the divider between them at the top level, the first `[■] stopped` with `try 1 ·`, the second `[✓] passed` with `try 1 ✓`; red on HEAD (one fold, stop row inside). Also red when: a run with no Stop gains a fold or a divider; the divider is inside a fold; a Flat row changes by a word; the page holds the literal `you pressed Stop`.
+**Cap:** $0.
