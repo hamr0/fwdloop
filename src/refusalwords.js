@@ -239,7 +239,7 @@ export function docxFaultText(role, fault) {
 // item 3: a run's saved records
 /** @param {'invalid-json'|'not-object'|'no-inputs'|'not-list'} defect @param {string} [message] the parse message */
 export function runRecordText(defect, message = '') {
-  const why = { 'invalid-json': `it is not valid JSON — ${message}`, 'not-object': 'it is not a JSON object', 'no-inputs': 'it has no inputs', 'not-list': 'its inputs are not a list' }[defect];
+  const why = { 'invalid-json': `it is not valid JSON — ${message}`, 'not-object': NOT_A_JSON_OBJECT, 'no-inputs': 'it has no inputs', 'not-list': 'its inputs are not a list' }[defect];
   return `This run's record of its inputs cannot be read: ${why}.`;
 }
 /** @param {number} spent */
@@ -1529,3 +1529,65 @@ export const panelStartedText = (root) => `fwdloop panel — (root: ${root}) (Ct
 export const portInUseText = (port) => `fwdloop panel: port ${port} is already in use — pass --port to use a different one (never picked automatically)`;
 /** @param {string} why */
 export const panelFailedText = (why) => `fwdloop panel: failed to start — ${why}`;
+
+// -- M21 am12 9d: the run path, records and the smaller src files (same words as before; a site passes a code and facts)
+/** The asked question's words (signed, M13 am11 rule 2). @param {string} line */
+export const suggestionQuestionText = (line) => `Your job has no last step that writes it out. I suggest: "${line}". `;
+export const STOP_CHANGED = 'This changed since you accepted it.';
+export const STOP_UNSEEN = 'You have not seen this yet.';
+export const NOT_A_JSON_OBJECT = 'it is not a JSON object';
+/**
+ * Why a saved answer file is broken (the ask door's gap, the Needs you card).
+ * @param {'not-json'|'not-object'|'other-ask'|'no-time'} code @param {unknown} [otherAskId] the ask the file names, for 'other-ask'
+ */
+export function answerBrokenWhy(code, otherAskId) {
+  if (code === 'not-json') return 'it is not valid JSON';
+  if (code === 'not-object') return NOT_A_JSON_OBJECT;
+  if (code === 'other-ask') return `it names another ask ("${otherAskId}")`;
+  return 'it carries no readable saved time';
+}
+/** @param {string} archivePath */
+export const askArchiveExistsText = (archivePath) => `writeAskArchive: "${archivePath}" already exists — refusing to overwrite an archived ask`;
+/** @param {string} where the consumed answer file's path @param {string} message the parse message */
+export const consumedAnswerNotJsonText = (where, message) => `${where} is not valid JSON — ${message}`;
+export const PICK_MCP_FOR_TYPE_SAY = 'pick an MCP for this flow type';
+/** The part names a draft refusal says (the second word of "the draft's <part> ..."). */
+export const DRAFT_PART = Object.freeze({ job: 'job text', plan: 'plan', inputs: 'input record', readout: 'readout', check: 'check record', target: 'target' });
+export const FLOW_DOES_NOT_READ_WHY = 'the flow does not read';
+/** @param {string} flow @param {string} red */
+export const willNotRunText = (flow, red) => `"${flow}" will not run: ${red}`;
+/** @param {number} line */
+export const retiredCellCiteSay = (line) => `This flow will not run: Line ${line}'s check cannot cite cells any more. Draft it again to run it.`;
+/**
+ * M4e amendment 23: the ONE function that turns "this step's check cannot be built" into a plain sentence (re-exported by src/canrun.js). It reads the shape, never
+ * bareguard's wording, so no `spec.` path or `checks[` index can reach a human. The steps are numbered by the job line they came from.
+ * @param {number|undefined} n the step's job line
+ * @param {Record<string, any>} shape
+ * @returns {string}
+ */
+export function unbuildableSay(n, shape) {
+  /** bareguard refuses a signed name or phrase past this many characters (rubric MAX_SIGNED_LEN). */
+  const MAX_ENTRY_CHARS = 1000;
+  const SIGN_AGAIN = 'and sign the job again';
+  const clipText = (/** @type {string} */ t, n = 40) => (t.length > n ? `${t.slice(0, n)}...` : t);
+  const head = `This flow will not run: step ${n}'s`;
+  const lists = [['sections', 'section name', 'section list'], ['mustCarry', 'required phrase', 'required-phrase list']];
+  for (const [key, one, whole] of lists) {
+    const list = shape[key];
+    if (!Array.isArray(list)) continue;
+    if (list.length === 0) return `${head} ${whole} is empty. Name at least one, or remove the list, ${SIGN_AGAIN}.`;
+    for (const entry of list) {
+      if (typeof entry !== 'string') continue;
+      if (entry.trim() === '') return `${head} ${one} is blank. Fill it in or remove it, ${SIGN_AGAIN}.`;
+      if (entry.length > MAX_ENTRY_CHARS) return `${head} ${one} "${clipText(entry)}" is ${entry.length} characters, and the most one may be is ${MAX_ENTRY_CHARS}. Shorten it ${SIGN_AGAIN}.`;
+      if (key === 'sections' && entry.trim().endsWith(':')) return `${head} ${one} "${entry}" ends in ':'. Remove the ':' ${SIGN_AGAIN}.`;
+    }
+  }
+  const noSections = !Array.isArray(shape.sections) || shape.sections.length === 0;
+  if (shape.wordsPerSection !== undefined && noSections) return `${head} check sets a size for each section but names no sections. Name the sections or remove the size, ${SIGN_AGAIN}.`;
+  if ((shape.linesPerInvoice === undefined) !== (shape.mustCarry === undefined)) {
+    const have = shape.linesPerInvoice === undefined ? 'the words each invoice must carry' : 'the lines in each invoice';
+    return `${head} invoice check has ${have} but not the other half. Add the missing half or remove this one, ${SIGN_AGAIN}.`;
+  }
+  return `This flow will not run: step ${n}'s check cannot be built. Draft the job again.`;
+}

@@ -13,6 +13,7 @@ import { appendAudit, readSavedAnswer } from './books.js';
 import { readFileInside, resolveInside, readdirInside } from './inside.js';
 import {
   NO_DRAFT_WHY, DRAFT_NOT_KEPT, reopenedGapText, acceptedTwiceText, askNotSavedText,
+  answerBrokenWhy, askArchiveExistsText, unrecognisedAnswerText, consumedAnswerNotJsonText,
 } from './refusalwords.js';
 import { shortStamp } from './summary-words.js';
 import { consumedAnswerName, ANSWER_FILE, ASKS_DIR, ASK_FILE } from './runnames.js';
@@ -213,10 +214,10 @@ export function serializeArtifact(artifact) {
  * @returns {string|null}
  */
 export function brokenAnswerWhy(saved, openAskId) {
-  if (saved.parseError !== null) return 'it is not valid JSON';
-  if (!saved.isObject) return 'it is not a JSON object';
-  if (saved.value.askId !== openAskId) return `it names another ask ("${saved.value.askId}")`;
-  if (saved.broken) return 'it carries no readable saved time';
+  if (saved.parseError !== null) return answerBrokenWhy('not-json');
+  if (!saved.isObject) return answerBrokenWhy('not-object');
+  if (saved.value.askId !== openAskId) return answerBrokenWhy('other-ask', saved.value.askId);
+  if (saved.broken) return answerBrokenWhy('no-time');
   return null;
 }
 
@@ -580,7 +581,7 @@ export function writeAskArchive({
     writeFileSync(archivePath, JSON.stringify(payload, null, 2), { flag: 'wx' });
   } catch (err) {
     if (err.code === 'EEXIST') {
-      return { ok: false, red: `writeAskArchive: "${archivePath}" already exists — refusing to overwrite an archived ask` };
+      return { ok: false, red: askArchiveExistsText(archivePath) };
     }
     return { ok: false, red: askNotSavedText(err.message) };
   }
@@ -705,12 +706,12 @@ export function listArchivedAsks(runDir, now = Date.now) {
       try {
         parsed = JSON.parse(consumedRead.text);
         answer = {
-          status: decisionStatus(parsed.decision) ?? `unrecognised: ${parsed.decision}`,
+          status: decisionStatus(parsed.decision) ?? unrecognisedAnswerText(parsed.decision),
           answeredAt: parsed.answeredAt,
         };
         if (typeof parsed.reason === 'string') answer.reason = parsed.reason;
       } catch (err) {
-        answer = { status: 'open', why: `${join(runDir, consumedRelPath)} is not valid JSON — ${err.message}` };
+        answer = { status: 'open', why: consumedAnswerNotJsonText(join(runDir, consumedRelPath), err.message) };
       }
     } else if (readFileInside(runDir, `ask.${askId}.stopped.json`, 'run').ok) {
       // M4e amendment 13: a human stopped the run at this ask; no wait can expire on it.

@@ -19,7 +19,7 @@ import {
   COST_UNKNOWN, costText, OPEN_QUESTION_CLI, OPEN_QUESTION_PANEL, ANSWERED_QUESTION, DRAFT_INPUTS_NOT_JSON, DRAFT_TARGET_NOT_JSON, jobTextUnreadableText, jobTextEmptyText, DRAFT_ROOT_REQUIRED,
   draftInsideFlowsText, JOB_TEXT_HAS_KEY, draftFolderTakenText, draftFolderNotCreatedText, spendNotBookedText, draftKeyLeakText, draftNotWrittenText, draftHoldsKeyText, draftContainsKeyText,
   APPROVE_REQUIRED, draftNotGreenText, APPROVE_MISMATCH, DRAFT_CHECK_RECORD_BAD, draftFileNotJsonText, toolsListUnreadableSignText, inputMissingAtText, draftNamedOtherText,
-  workflowNotReadableText, jobNotJobOfText,
+  workflowNotReadableText, jobNotJobOfText, PICK_MCP_FOR_TYPE_SAY, DRAFT_PART,
 } from './refusalwords.js';
 import { waitText } from './waitwords.js';
 import { usdText } from './draftspend.js';
@@ -407,7 +407,7 @@ export async function draftToDir({
     }
   }
   // M13 piece 4 (R1): the job's MCP is every tool of that server's newest OK check, read here by code (the server is never started); never checked = a $0 refusal in the drafter's pre-flight
-  const mcp = flowType === 'plain' ? null : (mcpPick ?? (typeof mcpServer === 'string' ? mcpPickHere(mcpServer) : { ok: false, say: 'pick an MCP for this flow type' }));
+  const mcp = flowType === 'plain' ? null : (mcpPick ?? (typeof mcpServer === 'string' ? mcpPickHere(mcpServer) : { ok: false, say: PICK_MCP_FOR_TYPE_SAY }));
   /** @type {{picks: object[], kept: object[]}|null} */
   /** @type {any[]|null} */
   let rowChoices = null; // a Revise's carried Drop/Add choices, handed back by draft() and kept in the same record
@@ -556,7 +556,7 @@ export function signDraft({
   const read = (f) => readFileInside(dir, f, 'named');
   const parts = {};
   // the second word is the part's name in a refusal sentence
-  for (const [f, part] of [['prose.txt', 'job text'], ['declaration.json', 'plan'], ['input-facts.json', 'input record'], ['readout.txt', 'readout'], [SPEC_HASH_FILE, 'check record'], ['target.json', 'target']]) {
+  for (const [f, part] of [['prose.txt', DRAFT_PART.job], ['declaration.json', DRAFT_PART.plan], ['input-facts.json', DRAFT_PART.inputs], ['readout.txt', DRAFT_PART.readout], [SPEC_HASH_FILE, DRAFT_PART.check], ['target.json', DRAFT_PART.target]]) {
     const r = f === SPEC_HASH_FILE ? dv.hashFile : read(f);
     if (!r.ok) return refuse(draftNotGreenText(dir, part, r.missing ? null : r.red));
     parts[f] = r.text;

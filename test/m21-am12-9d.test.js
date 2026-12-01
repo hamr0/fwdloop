@@ -24,3 +24,42 @@ test('9d: no old literal stands in its file (every sentence lives in an owner)',
     assert.deepEqual(standing, [], `${standing.length} old literals stand`);
   } finally { process.chdir(cwd); }
 });
+
+// every old text that is an owner row word for word is found there by the word list; each pair below: what the owner says now, and the old sentence as the site built it (copied from HEAD with sample facts)
+import * as W from '../src/refusalwords.js';
+import { suggestionQuestion } from '../src/action-line.js';
+import { STOP_CHANGED, STOP_UNSEEN } from '../src/action-stop.js';
+import { brokenAnswerWhy } from '../src/ask.js';
+import { unbuildableSay, willNotRunSay, canFlowRun } from '../src/canrun.js';
+
+const PAIRS = [
+  // PAIRS-START
+  [suggestionQuestion('L'), 'Your job has no last step that writes it out. I suggest: "L". '],
+  [STOP_CHANGED, 'This changed since you accepted it.'],
+  [STOP_UNSEEN, 'You have not seen this yet.'],
+  [brokenAnswerWhy({ parseError: 'x' }, 'a1'), 'it is not valid JSON'],
+  [brokenAnswerWhy({ parseError: null, isObject: false }, 'a1'), 'it is not a JSON object'],
+  [brokenAnswerWhy({ parseError: null, isObject: true, value: { askId: 'a2' } }, 'a1'), 'it names another ask ("a2")'],
+  [brokenAnswerWhy({ parseError: null, isObject: true, value: { askId: 'a1' }, broken: true }, 'a1'), 'it carries no readable saved time'],
+  [W.askArchiveExistsText('/p'), 'writeAskArchive: "/p" already exists — refusing to overwrite an archived ask'],
+  [W.consumedAnswerNotJsonText('/p', 'bad'), '/p is not valid JSON — bad'],
+  [W.PICK_MCP_FOR_TYPE_SAY, 'pick an MCP for this flow type'],
+  [Object.values(W.DRAFT_PART).join('|'), 'job text|plan|input record|readout|check record|target'],
+  [unbuildableSay(3, { sections: [] }), "This flow will not run: step 3's section list is empty. Name at least one, or remove the list, and sign the job again."],
+  [unbuildableSay(3, { mustCarry: [' '] }), "This flow will not run: step 3's required phrase is blank. Fill it in or remove it, and sign the job again."],
+  [unbuildableSay(3, { sections: ['x'.repeat(1001)] }), `This flow will not run: step 3's section name "${'x'.repeat(40)}..." is 1001 characters, and the most one may be is 1000. Shorten it and sign the job again.`],
+  [unbuildableSay(3, { sections: ['A:'] }), "This flow will not run: step 3's section name \"A:\" ends in ':'. Remove the ':' and sign the job again."],
+  [unbuildableSay(3, { sections: [], wordsPerSection: 5 }), "This flow will not run: step 3's section list is empty. Name at least one, or remove the list, and sign the job again."],
+  [unbuildableSay(3, { wordsPerSection: 5 }), "This flow will not run: step 3's check sets a size for each section but names no sections. Name the sections or remove the size, and sign the job again."],
+  [unbuildableSay(3, { linesPerInvoice: 2 }), "This flow will not run: step 3's invoice check has the lines in each invoice but not the other half. Add the missing half or remove this one, and sign the job again."],
+  [unbuildableSay(3, { mustCarry: ['a'] }), "This flow will not run: step 3's invoice check has the words each invoice must carry but not the other half. Add the missing half or remove this one, and sign the job again."],
+  [unbuildableSay(3, {}), "This flow will not run: step 3's check cannot be built. Draft the job again."],
+  [W.retiredCellCiteSay(4), "This flow will not run: Line 4's check cannot cite cells any more. Draft it again to run it."],
+  [canFlowRun(null).red, 'the flow does not read'],
+  [willNotRunSay('f', 'r'), '"f" will not run: r'],
+  // PAIRS-END
+];
+
+test('9d: the composed and fact-carrying sentences read byte for byte as before', () => {
+  for (const [now, old] of PAIRS) assert.equal(now, old);
+});

@@ -5,6 +5,8 @@
 // Throws away: whatever else the answer carried (only `action.line` / `text` are read). Third outcomes: a line that is not the last, an Ask, a non-integer, text with a
 // newline or empty -> "no action" / "no suggestion" (never a guess).
 
+import { suggestionQuestionText } from './refusalwords.js';
+
 export const RECOGNISE_TOOL = 'record_action';
 export const SUGGEST_TOOL = 'suggest_action';
 export const MAX_SUGGESTION_CHARS = 300;
@@ -89,7 +91,7 @@ export function cleanSuggestion(args) {
 }
 
 /** The asked question's words (signed, M13 am11 rule 2). @param {string} line */
-export const suggestionQuestion = (line) => `Your job has no last step that writes it out. I suggest: "${line}". `;
+export const suggestionQuestion = suggestionQuestionText;
 
 /**
  * The prose file without its (tentative) send line: the one writer of "this job has no write". Only the arbiter's `send at line <n> to ...` line is removed.
