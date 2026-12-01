@@ -28,11 +28,24 @@ export const DENIED_RUN_ENTRIES = Object.freeze([
   TRIGGER_RECORD_FILE, PIDS_FILE, SPEND_FILE, SETUP_FILE, LEARNINGS_FILE, ASKS_DIR, DIARY_FILE,
 ]);
 
-const entryRegex = (pattern) => new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`, 's');
-const DENIED_RES = DENIED_RUN_ENTRIES.map(entryRegex);
+/** Does `name` match `pattern`, where each `*` stands for any run of characters (nothing else is special)? @param {string} pattern @param {string} name @returns {boolean} */
+const matchesEntry = (pattern, name) => {
+  const [first, ...rest] = pattern.split('*');
+  if (!rest.length) return name === pattern;
+  const last = /** @type {string} */ (rest.pop());
+  if (name.length < first.length + last.length || !name.startsWith(first) || !name.endsWith(last)) return false;
+  let at = first.length;
+  const end = name.length - last.length;
+  for (const mid of rest) {
+    const i = name.indexOf(mid, at);
+    if (i < 0 || i + mid.length > end) return false;
+    at = i + mid.length;
+  }
+  return true;
+};
 
 /** Is this top-level run-folder entry name one a step may not reach? @param {string} name @returns {boolean} */
-export const isDeniedRunEntry = (name) => DENIED_RES.some((re) => re.test(name));
+export const isDeniedRunEntry = (name) => DENIED_RUN_ENTRIES.some((p) => matchesEntry(p, name));
 
 /** The absolute paths to hand a step's `fs.deny`: every plain name always (a file made later is still denied), every `*` name as the entries now in the folder. @param {string} runDir @returns {string[]} */
 export function deniedRunPaths(runDir) {
