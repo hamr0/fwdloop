@@ -380,6 +380,15 @@ rtest('item 4: a step that did not say whether it finished, or says it did not, 
   exactly(b.result.red, `Step "${b.goal}" says it did not finish: the JD is empty.`);
 });
 
+// M21 am13 item 3 (F301): the blocker the model wrote ends in a full stop already; the owner adds none. A blocker without one reads as before; the stored blocker is never trimmed.
+rtest('am13 item 3: `says it did not finish: <blocker>.` ends in one full stop, through the owner and through the run', async () => {
+  const { stepSaysNotDoneText } = await import('../src/refusalwords.js');
+  exactly(stepSaysNotDoneText('G', 'Bad.'), 'Step "G" says it did not finish: Bad.');
+  exactly(stepSaysNotDoneText('G', 'Bad'), 'Step "G" says it did not finish: Bad.');
+  const r = await runStep3('nd3', () => ({ ok: true, costUsd: 0.001, artifact: { text: GOOD3, done: false, blocker: 'the JD is empty.' } }));
+  exactly(r.result.red, `Step "${r.goal}" says it did not finish: the JD is empty.`);
+});
+
 rtest('item 4: a step that produced nothing says so by its goal, the step is told the same words on its next try, and a second time ends it (same problem again)', async () => {
   const cases = [
     [null, 'produced nothing'], ['', 'produced an empty string'], [{ text: '', done: true }, 'produced empty text'],
