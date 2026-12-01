@@ -275,8 +275,6 @@ function removeLockRoute(res, body, root, resumer) {
   });
 }
 
-/** The two words of a refused Stop (bareloop's texts, M4e amendment 4 item 4). */
-
 /**
  * `POST /api/stop` — runs after the same gates as the answer (own Host, own Origin). The human's Stop (M4e amendment 4
  * item 4): writes the run's stop file; the runner reads it at the seam after the current step closes. Only a run that is
