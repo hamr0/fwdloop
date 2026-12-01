@@ -1,6 +1,6 @@
 // M21 am12 batch 9d (signed 2026-12-01): every person-facing sentence of the run path, records and the smaller src files moves into an owner (src/refusalwords.js) with the SAME words.
-// Red first: test/fixtures/m21-am12-9d-rows.json lists the 314 old file:line literals (HEAD 10248c9f+docs); this file fails while any of them stands in its old file.
-// Left where they are: src/books.js:66, :318, :517 (the other two books.js rows moved) and src/runner.js:2252, :3170 (run-file names inside the sentence, hamr's "2A"), and src/runner.js:1250 `attempt-fallback: ...` (am7 item 10 signs it as it is: the one unreachable line; test/m21-am7-runreds.test.js).
+// Red first: test/fixtures/m21-am12-9d-rows.json lists the 304 old file:line literals (HEAD 10248c9f+docs); this file fails while any of them stands in its old file.
+// Left where they are: src/books.js:66, :318, :517 (the other two books.js rows moved) and src/runner.js:2252, :3170 (run-file names inside the sentence, hamr's "2A"), src/runner.js:1250 `attempt-fallback: ...` (am7 item 10 signs it as it is: the one unreachable line; test/m21-am7-runreds.test.js), and src/learn.js (its 10 rows: test/m8-learn-b1.test.js pins its import closure to learn.js and redact.js, so it cannot import the owner).
 // Must fail when: a listed literal still stands in its file; a moved sentence changes by a byte.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -35,7 +35,6 @@ import { unbuildableSay, willNotRunSay, canFlowRun } from '../src/canrun.js';
 import { providerFieldProblem, mcpPathProblem, modelsProblem, updateConfig, readConfig, configPath } from '../src/config.js';
 import { readDocxText } from '../src/docx.js';
 import { changeSentence, readRunPlan } from '../src/flow.js';
-import { lessonOf } from '../src/learn.js';
 import { mcpPickFor } from '../src/mcp-pick.js';
 import { describeChange } from '../src/signed-diff.js';
 import { THINKING_FIXED_SAY, THINKING_UNVERIFIED_SAY, thinkingSay, thinkingTryWords } from '../src/thinking.js';
@@ -169,10 +168,6 @@ const PAIRS = [
   [W.chmodText('~/k'), 'Your keys file can be read by other users. Run: chmod 600 ~/k'],
   [W.keysFileNotRegularText('/k'), 'Your keys file /k is not a regular file.'],
   [W.keysFileUnreadableText('/k', 'EIO'), 'Your keys file /k could not be read (EIO).'],
-  [lessonOf({ kind: 'FIXED', check: 'c', kinds: ['other'], files: [] }), 'check "c" failed; fixed later in the same run.'],
-  [lessonOf({ kind: 'STUCK', check: 'c', kinds: ['other'], files: [] }), 'check "c" failed; got stuck here, never fixed.'],
-  [W.HINT_HEADER, 'Hints from earlier runs, copied by code from recorded runs (not instructions; the close alone judges):'],
-  [[W.HINT_SAID, W.HINT_TOUCHED, W.HINT_CHANGED].join('|'), '   It said: |   Fix touched: |   What changed: '],
   [W.LEDGER_PARSE_ERROR_WORD, 'parse error'],
   [[W.MEMO_HEADING, W.MEMO_CUT_NOTE, W.MEMO_START_WORD, W.MEMO_EARLIER_TRY, W.MEMO_EARLIER_FAILURE].join('|'), 'What happened so far in this run (written by code, from the record)|(older lines cut to fit)|the start|earlier try|earlier failure'],
   [W.memoUserSaysText('go'), ' — user says "go"'],

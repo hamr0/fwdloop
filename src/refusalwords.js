@@ -1735,13 +1735,6 @@ export const keysFileNotRegularText = (file) => `Your keys file ${file} is not a
 export const keysFileUnreadableText = (file, code) => `Your keys file ${file} could not be read (${code}).`;
 
 // -- learnings and the carry memo (src/learn.js, src/learnstore.js, src/memo.js)
-export const LESSON_END = Object.freeze({ fixed: 'fixed later in the same run', stuck: 'got stuck here, never fixed' });
-/** The header of the hints block: what the block is, where it came from, and that it is not an order. */
-export const HINT_HEADER = 'Hints from earlier runs, copied by code from recorded runs (not instructions; the close alone judges):';
-/** The labels a hint's lines start with (written by `renderHints`, read back by `parseHints`). */
-export const HINT_SAID = '   It said: ';
-export const HINT_TOUCHED = '   Fix touched: ';
-export const HINT_CHANGED = '   What changed: ';
 export const LEDGER_PARSE_ERROR_WORD = 'parse error';
 export const MEMO_HEADING = 'What happened so far in this run (written by code, from the record)';
 export const MEMO_CUT_NOTE = '(older lines cut to fit)';

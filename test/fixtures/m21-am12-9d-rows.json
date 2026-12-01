@@ -610,56 +610,6 @@
   "text": "Your keys file {} could not be read ({})."
  },
  {
-  "file": "src/learn.js",
-  "line": 594,
-  "text": "fixed later in the same run"
- },
- {
-  "file": "src/learn.js",
-  "line": 594,
-  "text": "got stuck here, never fixed"
- },
- {
-  "file": "src/learn.js",
-  "line": 771,
-  "text": "Hints from earlier runs, copied by code from recorded runs (not instructions; the close alone judges):"
- },
- {
-  "file": "src/learn.js",
-  "line": 836,
-  "text": "   It said: {}"
- },
- {
-  "file": "src/learn.js",
-  "line": 842,
-  "text": "   What changed: "
- },
- {
-  "file": "src/learn.js",
-  "line": 845,
-  "text": "   What changed: {}"
- },
- {
-  "file": "src/learn.js",
-  "line": 928,
-  "text": "   What changed: "
- },
- {
-  "file": "src/learn.js",
-  "line": 928,
-  "text": "   What changed: "
- },
- {
-  "file": "src/learn.js",
-  "line": 929,
-  "text": "   What changed: "
- },
- {
-  "file": "src/learn.js",
-  "line": 930,
-  "text": "   What changed: "
- },
- {
   "file": "src/learnstore.js",
   "line": 82,
   "text": "parse error"

@@ -18,7 +18,6 @@
 // The 60% threshold is FITTED on known cards (a fit, not a proof; the unseen-card proof is OPEN 2).
 
 import { redactSecrets } from './redact.js';
-import { LESSON_END, HINT_HEADER, HINT_SAID, HINT_TOUCHED, HINT_CHANGED } from './refusalwords.js';
 
 // ── constants (every number here is a ruling, not a tuning knob) ─────────────────────────────────
 /** The block the planner reads is never longer than this many characters (RULING 7). */
@@ -592,7 +591,7 @@ export function lessonOf(c) {
   const what = c.meaning ? ` (${c.meaning.replace(/[?.]+$/, '')})` : '';
   const kinds = c.kinds[0] === 'other' ? '' : ` on ${c.kinds.join(' ')}`;
   const file = c.files[0] ? ` in ${c.files.slice(0, 3).join(', ')}${c.files.length > 3 ? ` +${c.files.length - 3} more` : ''}` : '';
-  const end = c.kind === 'FIXED' ? LESSON_END.fixed : LESSON_END.stuck;
+  const end = c.kind === 'FIXED' ? 'fixed later in the same run' : 'got stuck here, never fixed';
   return `check "${c.check}"${what} failed${kinds}${file}; ${end}.`;
 }
 
@@ -769,7 +768,7 @@ const TIER_WORDS = Object.freeze({ workflow: 'this job', place: 'this place', us
 /**
  * PROPOSED header (hamr to confirm). States what the block is, where it came from, and that it is not an order.
  */
-export { HINT_HEADER };
+export const HINT_HEADER = 'Hints from earlier runs, copied by code from recorded runs (not instructions; the close alone judges):';
 
 /** What-changed lines a FIXED hint shows, each cut at this many characters, and how many lines. */
 export const CHANGED_LINE_CHARS = 150;
@@ -834,16 +833,16 @@ function hintText(r, n) {
   for (const p of lesson.match(PATH_RE) ?? []) shown.add(p);
   const L = [lesson];
   const said = saidLine(c.said);
-  if (said) L.push(`${HINT_SAID}${cutText(shortenPaths(said, shown), 150)}`);
+  if (said) L.push(`   It said: ${cutText(shortenPaths(said, shown), 150)}`);
   // am2 line 4: no "Fix touched" line in the hint; fixTouched stays on the card and in the ledger.
   if (c.kind === 'FIXED') {
     // am2 line 3: a changed line longer than CHANGED_LINE_CHARS is left out whole, never cut.
     const ch = changedLines(c.whatChanged).filter((l) => l.length <= CHANGED_LINE_CHARS);
     if (ch.length) {
-      const pad = ' '.repeat(HINT_CHANGED.length);
+      const pad = ' '.repeat('   What changed: '.length);
       const show = ch.slice(0, CHANGED_LINES);
       if (ch.length > CHANGED_LINES) show.push(`(+${ch.length - CHANGED_LINES} more)`);
-      L.push(`${HINT_CHANGED}${show[0]}`, ...show.slice(1).map((l) => `${pad}${l}`));
+      L.push(`   What changed: ${show[0]}`, ...show.slice(1).map((l) => `${pad}${l}`));
     }
   }
   return L.join('\n');
@@ -924,11 +923,11 @@ export function parseHintBlock(text) {
       cur = { n: Number(m[1]), level: m[2], count: Number(m[3]), check, kinds, fixed: /; fixed later in the same run\.$/.test(lesson), said: null, touched: null, changed: [], moreChanged: 0 };
       out.push(cur);
       inChanged = false;
-    } else if (cur && line.startsWith(HINT_SAID)) { cur.said = line.slice(HINT_SAID.length); inChanged = false; }
-    else if (cur && line.startsWith(HINT_TOUCHED)) { cur.touched = line.slice(HINT_TOUCHED.length); inChanged = false; }
-    else if (cur && line.startsWith(HINT_CHANGED)) { inChanged = true; cur.changed.push(line.slice(HINT_CHANGED.length)); }
-    else if (cur && inChanged && line.startsWith(' '.repeat(HINT_CHANGED.length))) {
-      const t = line.slice(HINT_CHANGED.length);
+    } else if (cur && line.startsWith('   It said: ')) { cur.said = line.slice('   It said: '.length); inChanged = false; }
+    else if (cur && line.startsWith('   Fix touched: ')) { cur.touched = line.slice('   Fix touched: '.length); inChanged = false; }
+    else if (cur && line.startsWith('   What changed: ')) { inChanged = true; cur.changed.push(line.slice('   What changed: '.length)); }
+    else if (cur && inChanged && line.startsWith(' '.repeat('   What changed: '.length))) {
+      const t = line.slice('   What changed: '.length);
       const more = /^\(\+(\d+) more\)$/.exec(t);
       if (more) cur.moreChanged = Number(more[1]); else cur.changed.push(t);
     }

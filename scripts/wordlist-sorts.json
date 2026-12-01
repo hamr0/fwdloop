@@ -3494,6 +3494,16 @@
    "cat": "record",
    "why": "field value written into learnings.json (the ledger)"
   },
+  "fixed later in the same run": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "got stuck here, never fixed": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
   "this job": {
    "cat": "label",
    "why": "9a static-label: fixed scope word of a learning hint"
@@ -3505,6 +3515,34 @@
   "all jobs": {
    "cat": "label",
    "why": "9a static-label: fixed scope word of a learning hint"
+  },
+  "Hints from earlier runs, copied by code from recorded runs (not instructions; the close alone judges):": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "   It said: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "   What changed: ": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "   What changed: {}": {
+   "cat": "person",
+   "batch": 5,
+   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+  },
+  "   It said: ": {
+   "cat": "dev",
+   "why": "9a dev-record: the literal the code reads the hint block back with (startsWith), not a sentence shown"
+  },
+  "   Fix touched: ": {
+   "cat": "dev",
+   "why": "9a dev-record: the literal the code reads the hint block back with (startsWith), not a sentence shown"
   },
   "close: {}": {
    "cat": "dev",
