@@ -84,11 +84,6 @@ const ALLOWED = [
     why: 'the example form in the Tickets refusal sentence (M12/M13): a placeholder address shown to the person, never requested.',
   },
   {
-    file: 'src/ticket-draft.js',
-    re: /https:\/\/github\.com\/owner\/repo\/issues/g,
-    why: 'the example form in the Tickets refusal sentence (M12/M13): a placeholder address shown to the person, never requested.',
-  },
-  {
     file: 'src/config.js',
     re: /http\(s\):\/\/…?|http\(s\) address/g,
     why: 'the same hint in config validation (the shape of an address, not an address)',
