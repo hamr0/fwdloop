@@ -20,7 +20,9 @@ export const OWNER_FILES = [
 ];
 
 // Mixed owner files: a row there is still hand-sorted, and may carry owner = the file.
+// bin/fwdloop: the CLI sentences am10 items 8-9 sign to stay there; a row names it as owner one by one.
 export const MIXED_OWNER_FILES = [
+  'bin/fwdloop',
   'src/books.js', 'src/monthly.js', 'src/draftspend.js', 'src/provider.js', 'src/ticket-mcp.js',
 ];
 
