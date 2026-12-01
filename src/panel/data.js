@@ -2055,6 +2055,7 @@ export function getDraftBlock(flowDir, runDir) {
   };
 }
 
+// borrowed-from: bareloop src/panel/server.js@v0.65.0 (:407-443, `legDividersFor`; the stopped part's sign and word, src/panel/status.js:52, :112-119)
 /**
  * M21 am13 item 1 (like bareloop v0.65.0's stopped part and leg divider): a Stop is a row of its own in the Grouped Audit. For each `stopped` row of a step the group gets a `stops`
  * entry: the step row's sign, word and colour (the one step table, `stepSignWord('user-stopped')`), its cost and tries up to the Stop, the reason words, and, when the run went on after
