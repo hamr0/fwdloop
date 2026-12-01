@@ -32,7 +32,7 @@ import { primitiveFor, loadCatalogue } from './catalogue.js';
 import { readDocxText } from './docx.js';
 import { parseCsv } from './csv.js';
 import { makeCtxTools } from './ctx-tools.js';
-import { diaryPaths } from './diary.js';
+import { deniedRunPaths, isDeniedRunEntry } from './diary.js';
 import { decodeInputBytes, readdirInside } from './inside.js';
 import { fileScopeBadText, verbUnknownText, verbCannotRunText, toolsListUnreadableText } from './refusalwords.js';
 
@@ -183,6 +183,12 @@ function sandboxedReadTool(gate, runDir, inputsByRole) {
 /** bare-agent's shell_grep default cap (DEFAULT_GREP_MAX_MATCHES, not exported) — mirrored for the entry-by-entry grep. */
 const GREP_DEFAULT_MAX_MATCHES = 200;
 
+/** Does this path sit in a denied top-level entry of the run folder? (lexical; the gate's realpath check already refused links) */
+function inDeniedRunEntry(runDir, file) {
+  const rel = path.relative(path.resolve(runDir), path.resolve(file));
+  return !rel.startsWith('..') && isDeniedRunEntry(rel.split(path.sep)[0]);
+}
+
 function sandboxedGrepTool(gate, runDir, inputsByRole) {
   const real = shellTool('shell_grep');
   const textRoles = Object.keys(inputsByRole).filter((r) => rolePrimitiveFor(inputsByRole[r]) === 'read');
@@ -192,9 +198,8 @@ function sandboxedGrepTool(gate, runDir, inputsByRole) {
     parameters: roleParameters(real, textRoles),
     execute: async (args) => {
       const resolvedPath = await resolveRoleOrPath(gate, 'grep', 'grep', runDir, args, inputsByRole, textRoles);
-      // M4d am29 item 3: the gate only denies the diaries by name, and bare-agent's grep stops at its cap with no exclude option. A folder that holds a diary
-      // (the run folder itself) is therefore grepped entry by entry, diaries left out BEFORE the cap, each entry through the same gate.
-      const diaries = new Set(diaryPaths(runDir).map((p) => path.resolve(p)));
+      // M4d am29 item 3 / M21 am13 item 4: bare-agent's grep stops at its cap with no exclude option. A folder that holds a denied entry (the run folder itself)
+      // is therefore grepped entry by entry, the denied ones (src/diary.js, the one list) left out BEFORE the cap, each entry through the same gate.
       const dir = path.resolve(resolvedPath);
       let found;
       if (dir === path.resolve(runDir)) {
@@ -203,7 +208,7 @@ function sandboxedGrepTool(gate, runDir, inputsByRole) {
         let fileCount = 0;
         for (const name of readdirInside(runDir, '').sort()) {
           const entry = path.join(dir, name);
-          if (diaries.has(entry) || hits.length >= cap) continue;
+          if (isDeniedRunEntry(name) || hits.length >= cap) continue;
           // not recursive: top-level files only; readdirInside lists a directory's entries and nothing for a file
           if (args.recursive === false && readdirInside(runDir, name).length) continue;
           const gated = await resolveAndGate(gate, 'grep', 'grep', runDir, entry);
@@ -215,8 +220,8 @@ function sandboxedGrepTool(gate, runDir, inputsByRole) {
       } else {
         found = await real.execute({ ...args, path: resolvedPath });
       }
-      // safety net for any other path shape: a diary hit never reaches the model
-      return found && Array.isArray(found.hits) ? { ...found, hits: found.hits.filter((h) => !diaries.has(path.resolve(String(h?.file)))) } : found;
+      // safety net for any other path shape: a hit in a denied run-folder entry never reaches the model
+      return found && Array.isArray(found.hits) ? { ...found, hits: found.hits.filter((h) => !inDeniedRunEntry(runDir, String(h?.file))) } : found;
     },
   };
 }
@@ -364,10 +369,10 @@ export function resolvePrimitives(catalogue, grantedVerbs, ctx) {
   // and a red naming bareguard's own message, so the caller refuses the run.
   let gate;
   try {
-    // M4d am29 item 3: the diaries are denied to the model by name (bareloop's `fs.deny` of its audit sidecar path)
+    // M4d am29 item 3 / M21 am13 item 4: the job's own files and the diaries are denied to the model (bareloop's `fs.deny`; the one list is src/diary.js)
     // M13 item 5: an allowlist is exclusive for EVERY action (F116 measured it denying fs too), so with signed MCP tools it lists the step's verbs as well as their names
     gate = new Gate({
-      fs: { readScope, writeScope: [outDir], deny: diaryPaths(runDir) },
+      fs: { readScope, writeScope: [outDir], deny: deniedRunPaths(runDir) },
       ...(mcp ? { tools: { allowlist: [...(grantedVerbs ?? []), ...mcp.tools.map((t) => mcpToolName(mcp.server, t))] } } : {}),
     });
   } catch (err) {

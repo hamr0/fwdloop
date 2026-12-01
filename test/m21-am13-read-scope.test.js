@@ -45,8 +45,8 @@ test('am13 item 4: grep over the run folder returns no line from the job\'s own 
     for (const f of files) assert.ok(!DENIED.some((d) => f.startsWith(d.split('/')[0] + '/') && d.includes('/')), `grep leaked ${f}`);
     assert.ok(files.includes('artifacts/earlier.md') && files.includes('out/mine.md') && files.includes('inputs/note.md'), `grep still reaches the allowed files: ${files}`);
   }
-  await assert.rejects(() => tools.grep.execute({ path: 'job', pattern: SECRET }), /fs\.deny|symlink/);
-  await assert.rejects(() => tools.grep.execute({ path: 'state.json', pattern: SECRET }), /fs\.deny|symlink/);
+  await assert.rejects(() => tools.grep.execute({ path: 'job', pattern: SECRET }), /fs\.deny/);
+  await assert.rejects(() => tools.grep.execute({ path: 'state.json', pattern: SECRET }), /fs\.deny/);
 });
 
 test('am13 item 4: a frozen input, an artifact, the step\'s own out file and the folder listing still work', async () => {

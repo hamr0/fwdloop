@@ -8,7 +8,7 @@ import path from 'node:path';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 
 import {
-  DIARY_FILE, diaryPaths, appendCall, appendTool, appendChecks, readCalls, readTools, readChecks, nextRound,
+  DIARY_FILE, deniedRunPaths, appendCall, appendTool, appendChecks, readCalls, readTools, readChecks, nextRound,
 } from '../src/diary.js';
 
 const dirs = [];
@@ -56,7 +56,7 @@ test('torn-line rule: a torn last line is skipped on read, and the next row star
 
 test('the model is denied the one file; secrets in a row are masked', () => {
   const dir = tmp();
-  assert.deepEqual(diaryPaths(dir), [path.join(dir, 'diary.jsonl')]);
+  assert.ok(deniedRunPaths(dir).includes(path.join(dir, 'diary.jsonl')));
   appendTool(dir, { ...TOOL, path: 'no/sk-abcdefghijklmnopqrstuvwxyz012345.md' });
   assert.ok(!readFileSync(path.join(dir, 'diary.jsonl'), 'utf8').includes('abcdefghijklmnop'));
 });

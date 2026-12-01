@@ -11,7 +11,7 @@ import { Gate } from 'bareguard';
 import { createMCPBridge, listServerTools } from 'bare-agent/mcp';
 import { makeLiveModelStep } from '../../../src/model-step.js';
 import { GateRefusal } from '../../../src/primitives.js';
-import { readTools, readCalls, diaryPaths } from '../../../src/diary.js';
+import { readTools, readCalls, deniedRunPaths } from '../../../src/diary.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const runN = Number(process.argv[2] ?? 1);
@@ -31,7 +31,7 @@ const descendants = () => {
 };
 
 // the gate: only litectx_recall is on bareguard's tools allow list. remember is NOT.
-const gate = new Gate({ fs: { readScope: [runDir], writeScope: [join(runDir, 'out')], deny: diaryPaths(runDir) }, tools: { allowlist: ['litectx_recall'] } });
+const gate = new Gate({ fs: { readScope: [runDir], writeScope: [join(runDir, 'out')], deny: deniedRunPaths(runDir) }, tools: { allowlist: ['litectx_recall'] } });
 const gateSeen = { n: 0 };
 const askGate = gate.check.bind(gate);
 gate.check = async (a) => { const d = await askGate(a); gateSeen.n += 1; return d; };
