@@ -8,10 +8,9 @@
 // Third outcomes: no log -> null (nothing to list); a cost that is null reads "cost unknown", an incomplete sum reads "at least $X", never 0.
 
 import { plural } from './plural.js';
-import { costText } from './refusalwords.js';
+import { costText, NO_MODEL_ID_WORD, REPLY_BROKEN_RETRY_OUTCOME } from './refusalwords.js';
 
-// M21 am9 item 3: what the draft line names when no model id was recorded (one word for the draft and the revise lists)
-const NO_MODEL_ID_WORD = 'the AI';
+// M21 am9 item 3: what the draft line names when no model id was recorded (one word for the draft and the revise lists): NO_MODEL_ID_WORD, src/refusalwords.js
 import { plainPlanCheck, pickPlanRed } from './plain-checks.js';
 import { isThinkingMode } from './thinking.js';
 
@@ -46,7 +45,7 @@ export function triesOf(rounds) {
       label: again ? `try ${no} again` : `try ${no}`,
       passed,
       reds: Array.isArray(e?.reds) ? e.reds.map(String) : [],
-      outcome: brokenThenRetried ? 'the reply came back broken; one free retry' : outcome,
+      outcome: brokenThenRetried ? REPLY_BROKEN_RETRY_OUTCOME : outcome,
       rawOutcome: outcome,
       again,
     };

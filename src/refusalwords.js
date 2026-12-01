@@ -1,6 +1,7 @@
 // M21 am2 item 2 / am4: one owner for the signed "Nothing ..." tails and for the money refusals that were typed at several sites.
 // A site passes facts, never a sentence. Tails are exactly as signed.
 import { ASK_FILE } from './runnames.js';
+import { plural } from './plural.js';
 
 export const TAIL = Object.freeze({
   spent: 'Nothing spent.',
@@ -774,7 +775,8 @@ export const SIGNATURE_ITSELF_CHANGED = 'the files match the saved copy; the sig
 /** @param {number} line @param {string} rule @param {string} words @param {string} how */
 export const proposeQuestionText = (line, rule, words, how) => `Line ${line}, guardrail "${rule}": I propose ${words}. ${how}`;
 /** the can't-check ask, as the signed words say it */
-export const CANT_CHECK_WORDS = "I can't check this. Your own words, or Not checked?";
+export const CANT_CHECK_READING = "I can't check this";
+export const CANT_CHECK_WORDS = `${CANT_CHECK_READING}. Your own words, or Not checked?`;
 /** @param {number} line @param {string} rule @param {string} how */
 export const cantCheckQuestionText = (line, rule, how) => `Line ${line}, guardrail "${rule}": ${CANT_CHECK_WORDS} ${how}`;
 export const NO_ENTRY_WHY = 'no entry';
@@ -1642,3 +1644,64 @@ export const configFileNotJsonText = (file) => `${file} is not readable JSON —
 export const configFileNotObjectText = (file) => `${file} must hold a JSON object — fix or remove it`;
 /** @param {string[]} paths */
 export const configHoldsKeyText = (paths) => `config.json never holds a key value — a secret-shaped string at ${paths.join(', ')} was refused (keys live in the keys file)`;
+
+// -- the Word reader's reds (src/docx.js)
+export const DOCX_RED = Object.freeze({
+  noEocd: 'no End Of Central Directory record (0x06054b50) found',
+  truncated: 'compressed data runs past end of file (truncated)',
+  crc: 'CRC-32 mismatch: decompressed data does not match stored checksum',
+  noData: 'no data decoded',
+});
+/** @param {number} i */
+export const docxCentralEntryText = (i) => `central directory entry ${i} missing signature (0x02014b50)`;
+/** @param {string} part */
+export const docxNotFoundText = (part) => `${part} not found in zip central directory`;
+/** @param {number} declared @param {number} cap */
+export const docxTooLargeText = (declared, cap) => `entry too large: declared ${declared} bytes exceeds cap ${cap}`;
+/** @param {number} offset */
+export const docxLocalHeaderText = (offset) => `local file header missing signature (0x04034b50) at offset ${offset}`;
+/** @param {number} cap */
+export const docxInflateCapText = (cap) => `inflate exceeded cap ${cap} bytes`;
+/** @param {string} message */
+export const docxInflateFailedText = (message) => `inflate failed: ${message}`;
+/** @param {number} method */
+export const docxMethodText = (method) => `unsupported compression method ${method} (only 0=stored, 8=deflate)`;
+/** @param {number} expected @param {number} got */
+export const docxSizeMismatchText = (expected, got) => `size mismatch: expected ${expected} bytes, got ${got}`;
+/** @param {string} message */
+export const docxCannotReadText = (message) => `cannot read file: ${message}`;
+
+// -- the draft's own words (src/draft-steps.js, src/drafter.js, src/draftspend.js)
+/** What the draft line names when no model id was recorded (one word for the draft and the revise lists). */
+export const NO_MODEL_ID_WORD = 'the AI';
+export const REPLY_BROKEN_RETRY_OUTCOME = 'the reply came back broken; one free retry';
+/** @param {number} capUsd @param {number} priorUsd @param {number} leftUsd @param {string} modelId @param {number} ceiling */
+export const capLeftTooSmallText = (capUsd, priorUsd, leftUsd, modelId, ceiling) => `Cap ${usdText(capUsd)} less ${usdText(priorUsd)} already spent on drafting leaves ${usdText(leftUsd)}, below one drafting round's worst case for ${modelId}, $${ceiling.toFixed(4)}. Raise Cap $ or pick another model.`;
+/** @param {string} first the too-many-asks sentence @param {string} spent */
+export const tooManyAsksSpentText = (first, spent) => `${first} Spent so far: ${spent}.`;
+/** @param {string} reason */
+export const shapeLookSkippedLine = (reason) => `the shape look did not complete: ${reason}; going on without a shape`;
+/** Why a drafting round gave no usable answer (the draft log). @param {'cut'|'json'|'text'} code @param {string} [error] the parse error, for 'json' */
+export function draftRoundWhy(code, error) {
+  if (code === 'cut') return 'truncated: the round hit the output cap with no completed tool call';
+  if (code === 'json') return `the tool call's arguments were not valid JSON (${error})`;
+  return 'no usable tool call (text instead of the tool)';
+}
+/** @param {string} line */
+export const sheetLineUnplacedWhy = (line) => `line ${line} has no green step that reads a sheet`;
+/** @param {string[]} fields the ticket fields the draft carried */
+export const carriedFieldsRed = (fields) => `declaration: the draft carries ${fields.map((f) => `"${f}"`).join(' and ')}, which code sets from the check on the list. Remove the field from the draft`;
+export const CARRIED_SHEET_RED = 'declaration: the draft carries "close.sheet", which code builds from the checks suggested on the list. Remove the field from the draft';
+/** The card's Cap line at Sign & run. @param {number} capUsd @param {{usd: number, notPriced: number}} spent @param {number} leftUsd */
+export const potSplitLine = (capUsd, spent, leftUsd) => {
+  const drafting = spent.notPriced > 0
+    ? `drafting spent at most ${usdText(spent.usd)} (${plural(spent.notPriced, 'round', 'rounds')} not priced)`
+    : `drafting spent ${usdText(spent.usd)}`;
+  return `Cap ${usdText(capUsd)} · ${drafting} · this run up to ${usdText(leftUsd)}`;
+};
+/** @param {string} time */
+export const soFarText = (time) => `${time} so far`;
+/** @param {string} time */
+export const draftingSoFarText = (time) => `Drafting so far: ${time}`;
+/** @param {string} time @param {boolean} complete @param {string} usd */
+export const draftedInText = (time, complete, usd) => `Drafted in ${time} · ${complete ? '' : 'at least '}${usd}`;

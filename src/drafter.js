@@ -18,6 +18,8 @@
 // fwd: isRec from src/isrec.js (M21 item 13)
 import {
   NO_PRICE_TO_HOLD, actionFlagBadText, PAGE_NEEDS_FOLDER, DRAFT_MONEY_USED_UP, DRAFT_ANSWER_CUT_OFF, DRAFT_ANSWER_IN_TEXT, draftAnswerNotJsonText, providerFailedText, toolsListUnreadableText,
+  capLeftTooSmallText, atLeastText, CANT_CHECK_READING, tooManyAsksSpentText, shapeLookSkippedLine, draftRoundWhy, sheetLineUnplacedWhy,
+  carriedFieldsRed, CARRIED_SHEET_RED, notCheckedLineText,
 } from './refusalwords.js';
 import { isRec } from './isrec.js';
 import { Loop, HaltError } from 'bare-agent';
@@ -449,7 +451,7 @@ export async function draft({
   const budgetUsd = arbiter.capUsd - priorUsd;
   /** the refusal when one round held at `ceiling` does not fit what is left of the cap (the drafter's own words, one place) */
   const tooSmall = (ceiling) => (priorUsd > 0
-    ? `Cap ${usdText(arbiter.capUsd)} less ${usdText(priorUsd)} already spent on drafting leaves ${usdText(Math.max(0, budgetUsd))}, below one drafting round's worst case for ${modelId}, $${ceiling.toFixed(4)}. Raise Cap $ or pick another model.`
+    ? capLeftTooSmallText(arbiter.capUsd, priorUsd, Math.max(0, budgetUsd), modelId, ceiling)
     : capTooSmallText('drafting', arbiter.capUsd, ceiling, modelId));
   if (roundCeiling > budgetUsd) return fail([tooSmall(roundCeiling)], { box: 'capUsd' });
 
@@ -798,12 +800,12 @@ export async function draft({
     const asks = [...lookAsks, ...blockShape, ...(actionAsk === null ? [] : [actionAsk])];
     if (asks.length > 0) {
       const m = sumMeterings(meterings);
-      const spent = m.costUsd === null || unmetered > 0 ? (m.costUsd === null ? 'unknown' : `at least ${usdText(m.costUsd)}`) : usdText(m.costUsd);
-      const counted = [...lookAsks, ...blockShape.filter((a) => a.counted).map((a) => ({ ...a, reading: "I can't check this" }))];
+      const spent = m.costUsd === null || unmetered > 0 ? (m.costUsd === null ? 'unknown' : atLeastText(usdText(m.costUsd))) : usdText(m.costUsd);
+      const counted = [...lookAsks, ...blockShape.filter((a) => a.counted).map((a) => ({ ...a, reading: CANT_CHECK_READING }))];
       const tooMany = counted.length > MAX_LOOK_ASKS;
       if (tooMany && pageSources.length) removeFrozenPages(/** @type {string} */ (draftDir), Object.values(pages).map((q) => q.entry.frozen)); // a refused draft keeps no page copy
       return withAction({
-        ok: false, declaration: null, reds: tooMany ? [`${tooManyAsksText(counted)} Spent so far: ${spent}.`] : [], rounds: m.rounds, calls, spendComplete: unmetered === 0 && m.costUsd !== null, costUsd: m.costUsd, modelReturned: m.model, modelId, price: priceRecord(prices, rates), tokens: m.tokens, structureRetries: 0, revisions: 0, stop: tooMany ? 'look-asks-too-many' : 'look-asks', log, thinking: thinkingOf(), inputs: facts.list,
+        ok: false, declaration: null, reds: tooMany ? [tooManyAsksSpentText(tooManyAsksText(counted), spent)] : [], rounds: m.rounds, calls, spendComplete: unmetered === 0 && m.costUsd !== null, costUsd: m.costUsd, modelReturned: m.model, modelId, price: priceRecord(prices, rates), tokens: m.tokens, structureRetries: 0, revisions: 0, stop: tooMany ? 'look-asks-too-many' : 'look-asks', log, thinking: thinkingOf(), inputs: facts.list,
         questions: tooMany ? [] : asks.map((a) => ({
           line: a.line, question: a.question, source: a.source, ask: a.ask, ruleNo: 'rule' in a ? a.rule : undefined, ruleText: a.ruleText, proposal: a.reading ?? null, ...('check' in a && a.check ? { check: a.check } : {}), ...('columns' in a && Array.isArray(a.columns) ? { columns: a.columns, readings: /** @type {any} */ (a).readings } : {}),
         })),
@@ -824,7 +826,7 @@ export async function draft({
         texts: block.texts, jobLines: blockPlan.jobLines, lineNums, left: lineNums.map((n) => ({ line: n, rules: left.filter((x) => x.line === n).map((x) => x.rule) })), ceilingUsd: arbiter.capUsd,
         callModel: makeCallModel(SHAPE_CALL_LABEL, SHAPE_SYSTEM),
       });
-      if (!got.ok) log.push({ round: log.length + 1, kind: 'shape-skipped', reason: got.reason, line: `the shape look did not complete: ${got.reason}; going on without a shape` });
+      if (!got.ok) log.push({ round: log.length + 1, kind: 'shape-skipped', reason: got.reason, line: shapeLookSkippedLine(got.reason) });
       else if (got.shapes.length > 0) {
         block.setShape(buildShapes({ lines: blockPlan.jobLines.filter((l) => lineRules(l).length > 0 && !block.isSheetLine(l.n)), labels: block.labels, suggestions: got.shapes }));
         block.carryShapeDropped(carriedShapeDropped);
@@ -1003,9 +1005,9 @@ export async function draft({
     let braceWhy = null;
     if (!isRec(captured)) {
       const malformed = provider?.lastMalformedToolCall ?? null;
-      const why = result?.stopReason === 'max_tokens' ? 'truncated: the round hit the output cap with no completed tool call'
-        : malformed ? `the tool call's arguments were not valid JSON (${malformed.error})`
-          : 'no usable tool call (text instead of the tool)';
+      const why = result?.stopReason === 'max_tokens' ? draftRoundWhy('cut')
+        : malformed ? draftRoundWhy('json', malformed.error)
+          : draftRoundWhy('text');
       const say = result?.stopReason === 'max_tokens' ? DRAFT_ANSWER_CUT_OFF : malformed ? draftAnswerNotJsonText(malformed.error) : DRAFT_ANSWER_IN_TEXT;
       // the raw answer is kept (log.json): the unparseable arguments as sent, else the model's text
       if (typeof malformed?.rawArguments === 'string') entry.rawArguments = malformed.rawArguments;
@@ -1080,7 +1082,7 @@ export async function draft({
     if (sheetTables) {
       // a suggestion for a line with no green step that reads a sheet has nowhere to go (recorded, as before)
       const placedLines = new Set((Array.isArray(declaration.steps) ? declaration.steps : []).filter((/** @type {any} */ st) => isRec(st) && isRec(st.close) && st.close.class === 'green' && Array.isArray(st.reads) && st.reads.some((/** @type {string} */ r) => sheetRoleList.includes(r))).map((/** @type {any} */ st) => st.fromLine));
-      const unplaced = sheetSuggested.filter((x) => !placedLines.has(x.line)).map((x) => ({ line: x.line, helper: 'line', why: `line ${String(x.line)} has no green step that reads a sheet` }));
+      const unplaced = sheetSuggested.filter((x) => !placedLines.has(x.line)).map((x) => ({ line: x.line, helper: 'line', why: sheetLineUnplacedWhy(String(x.line)) }));
       // M17 am5 / P5: a sheet step the builder built no check for is closed here (its class is the assembly's decision), its rules Not checked below
       const closed = closeUnbuiltSheetSteps(declaration, unbuiltSheetLines({ declaration, lines, roles: sheetRoleList, notChecked: sheetBuilt?.notChecked ?? {} }));
       Object.assign(declaration, closed.declaration);
@@ -1116,7 +1118,7 @@ export async function draft({
       continue;
     }
     const planRed = verdict1.ok ? findMcpPlanRed(declaration) : null;
-    const carriedRed = carriedTicketFields.length ? `declaration: the draft carries ${carriedTicketFields.map((f) => `"${f}"`).join(' and ')}, which code sets from the check on the list. Remove the field from the draft` : carriedSheet ? 'declaration: the draft carries "close.sheet", which code builds from the checks suggested on the list. Remove the field from the draft' : null;
+    const carriedRed = carriedTicketFields.length ? carriedFieldsRed(carriedTicketFields) : carriedSheet ? CARRIED_SHEET_RED : null;
     const verdict = carriedRed ? { ok: false, reds: [carriedRed] } : planRed ? { ok: false, reds: [planRed] } : verdict1;
     lastDecl = declaration;
     const asked = askOpen ? normalizeQuestions(rawQuestions, failedLines) : { kept: [], dropped: [] };
@@ -1131,7 +1133,7 @@ export async function draft({
     const lookNotChecked = pageNotChecked.filter((t) => !sheetRuleKeys.has(ruleKey(t)) && (!assembled || onSheetLine(t)));
     /** @type {Record<string, 'you'|'agent'|'default'>} */
     const noteBy = Object.fromEntries([...lookNotChecked, ...uncovered].map((t) => [t, 'default']));
-    const ticketNotChecked = (ticketOnList?.notChecked ?? []).map((t) => `not checked · "${t.rule}" — ${t.reason}`);
+    const ticketNotChecked = (ticketOnList?.notChecked ?? []).map((t) => notCheckedLineText(t.rule, t.reason));
     for (const t of ticketNotChecked) noteBy[t] = 'you';
     extras = { questions: asked.kept, droppedQuestions: asked.dropped, notChecked: [...new Set([...lookNotChecked, ...(assembled ? assembled.notChecked : []), ...ticketNotChecked, ...uncovered])], ...(assembled ? { notCheckedBy: { ...noteBy, ...assembled.notCheckedBy } } : {}) };
     if (asked.dropped.length) entry.droppedQuestions = asked.dropped;

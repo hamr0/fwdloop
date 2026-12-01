@@ -33,6 +33,8 @@ import { STOP_CHANGED, STOP_UNSEEN } from '../src/action-stop.js';
 import { brokenAnswerWhy } from '../src/ask.js';
 import { unbuildableSay, willNotRunSay, canFlowRun } from '../src/canrun.js';
 import { providerFieldProblem, mcpPathProblem, modelsProblem, updateConfig, readConfig, configPath } from '../src/config.js';
+import { readDocxText } from '../src/docx.js';
+import { potSplit } from '../src/draftspend.js';
 import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
@@ -102,6 +104,41 @@ const PAIRS = [
   [cfgPatch({ mcpPaths: ['/a', '/a'] }), 'mcpPaths holds a path twice'],
   [cfgPatch({ mcpPaths: ['a'] }), 'mcpPaths.0 must start with / or ~/'],
   [cfgPatch({ providers: { p: { baseUrl: 'sk-' + 'a'.repeat(40) } } }), 'providers.p.baseUrl must be empty (the default) or an http(s) address'],
+  // docx, drafter, draft spend
+  [readDocxText(path.join(cfgDir, 'nope.docx')).red, `cannot read file: ENOENT: no such file or directory, open '${path.join(cfgDir, 'nope.docx')}'`],
+  [(() => { writeFileSync(path.join(cfgDir, 'a.docx'), 'not a zip at all, not a zip at all'); return readDocxText(path.join(cfgDir, 'a.docx')).red; })(), 'no End Of Central Directory record (0x06054b50) found'],
+  [W.docxCentralEntryText(2), 'central directory entry 2 missing signature (0x02014b50)'],
+  [W.docxNotFoundText('word/document.xml'), 'word/document.xml not found in zip central directory'],
+  [W.docxTooLargeText(9, 5), 'entry too large: declared 9 bytes exceeds cap 5'],
+  [W.docxLocalHeaderText(7), 'local file header missing signature (0x04034b50) at offset 7'],
+  [W.DOCX_RED.truncated, 'compressed data runs past end of file (truncated)'],
+  [W.docxInflateCapText(5), 'inflate exceeded cap 5 bytes'],
+  [W.docxInflateFailedText('bad'), 'inflate failed: bad'],
+  [W.docxMethodText(3), 'unsupported compression method 3 (only 0=stored, 8=deflate)'],
+  [W.docxSizeMismatchText(5, 4), 'size mismatch: expected 5 bytes, got 4'],
+  [W.DOCX_RED.crc, 'CRC-32 mismatch: decompressed data does not match stored checksum'],
+  [W.DOCX_RED.noData, 'no data decoded'],
+  [W.NO_MODEL_ID_WORD, 'the AI'],
+  [W.REPLY_BROKEN_RETRY_OUTCOME, 'the reply came back broken; one free retry'],
+  [W.capLeftTooSmallText(0.5, 0.2, 0.3, 'm1', 0.4), "Cap $0.50 less $0.20 already spent on drafting leaves $0.30, below one drafting round's worst case for m1, $0.4000. Raise Cap $ or pick another model."],
+  [W.CANT_CHECK_READING, "I can't check this"],
+  [W.CANT_CHECK_WORDS, "I can't check this. Your own words, or Not checked?"],
+  [W.tooManyAsksSpentText('S.', '$0.01'), 'S. Spent so far: $0.01.'],
+  [W.shapeLookSkippedLine('x'), 'the shape look did not complete: x; going on without a shape'],
+  [W.draftRoundWhy('cut'), 'truncated: the round hit the output cap with no completed tool call'],
+  [W.draftRoundWhy('json', 'E'), "the tool call's arguments were not valid JSON (E)"],
+  [W.draftRoundWhy('text'), 'no usable tool call (text instead of the tool)'],
+  [W.sheetLineUnplacedWhy('3'), 'line 3 has no green step that reads a sheet'],
+  [W.carriedFieldsRed(['a', 'b']), 'declaration: the draft carries "a" and "b", which code sets from the check on the list. Remove the field from the draft'],
+  [W.CARRIED_SHEET_RED, 'declaration: the draft carries "close.sheet", which code builds from the checks suggested on the list. Remove the field from the draft'],
+  [W.notCheckedLineText('R', 'why'), 'not checked · "R" — why'],
+  [potSplit(1, { usd: 0.25, notPriced: 0 }).line, 'Cap $1.00 · drafting spent $0.25 · this run up to $0.75'],
+  [potSplit(1, { usd: 0.25, notPriced: 1 }).line, 'Cap $1.00 · drafting spent at most $0.25 (1 round not priced) · this run up to $0.75'],
+  [potSplit(1, { usd: 0.25, notPriced: 2 }).line, 'Cap $1.00 · drafting spent at most $0.25 (2 rounds not priced) · this run up to $0.75'],
+  [W.soFarText('0:05'), '0:05 so far'],
+  [W.draftingSoFarText('0:05'), 'Drafting so far: 0:05'],
+  [W.draftedInText('0:05', true, '$0.01'), 'Drafted in 0:05 \u00B7 $0.01'],
+  [W.draftedInText('0:05', false, '$0.01'), 'Drafted in 0:05 \u00B7 at least $0.01'],
   // PAIRS-END
 ];
 
