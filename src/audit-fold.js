@@ -87,13 +87,13 @@ export function deriveFold(group, d, info = {}) {
     for (const r of tryRows) {
       if (r.verdict === 'paused') {
         open = {
-          n: r.attempt, mark: '·', thinking: null, gap: null, answer: null, about: info.about ?? null, checks: [], output: null,
+          n: r.attempt, at: r.at ?? null, mark: '·', thinking: null, gap: null, answer: null, about: info.about ?? null, checks: [], output: null,
         };
         tries.push(open);
       } else if (r.verdict !== 'refused' && humanWords(r) !== null) {
         if (open === null || open.answer !== null) {
           open = {
-            n: r.attempt, mark: '·', thinking: null, gap: null, answer: null, about: info.about ?? null, checks: [], output: null,
+            n: r.attempt, at: r.at ?? null, mark: '·', thinking: null, gap: null, answer: null, about: info.about ?? null, checks: [], output: null,
           };
           tries.push(open);
         }
@@ -119,7 +119,7 @@ export function deriveFold(group, d, info = {}) {
       const alike = tryRows.filter((t) => t.attempt === r.attempt).length;
       const rec = saved.length === alike ? saved[k] : null;
       tries.push({
-        n: r.attempt, mark: group.tryMarks[i] ?? '·', thinking: r.thinkingPhrase ?? null, gap: r.gap || null, answer: null, about: null, checks: rec?.checks ?? [], output: rec?.output ?? null,
+        n: r.attempt, at: r.at ?? null, mark: group.tryMarks[i] ?? '·', thinking: r.thinkingPhrase ?? null, gap: r.gap || null, answer: null, about: null, checks: rec?.checks ?? [], output: rec?.output ?? null,
         // M8 am7 item 4: the exact text this try was handed, from its own audit row (`hints` count + `hintsText`); null (no line) when nothing was handed
         hints: typeof r.hintsText === 'string' && r.hintsText !== '' && Number.isInteger(r.hints) ? { n: r.hints, text: r.hintsText } : null,
         // M14 item 7: the exact memo text (what happened so far in this run) this try was handed, from its own audit row (`memoText`); null (no button) when none was

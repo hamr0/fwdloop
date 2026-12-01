@@ -136,6 +136,22 @@ test('am13 item 1 (walk): an Ask step stopped at its ask and resumed (the re-ask
   }
 });
 
+test('am13 item 1: a Stop before any try of its step sits before the first try line (position 0)', async () => {
+  const w = await savedRun(null);
+  const base = readAudit(w.runDir).find((r) => r.step === 'resume-summary-approved' && r.verdict === 'paused');
+  appendAudit(w.runDir, { ...base, verdict: 'stopped', attempt: null, gap: 'stopped by you before step 4', at: new Date(Date.parse(base.at) - 5000).toISOString() });
+  const { h, audit } = await door(w);
+  assert.equal(audit.groups.find((x) => x.step === 'resume-summary-approved').stops[0].position, 0);
+  const chrome = await launchChrome();
+  if (!chrome) return;
+  CLOSERS.push(async () => chrome.close());
+  await chrome.open(`http://127.0.0.1:${h.port}/`, 390);
+  assert.ok(await chrome.waitFor('!document.getElementById("run-content").hidden', 20000));
+  await chrome.ev('document.getElementById("tab-audit").click()');
+  assert.ok(await chrome.waitFor('document.querySelector("#audit-group-resume-summary-approved [data-testid=audit-stop-row]")', 20000));
+  assert.equal(await chrome.ev('(function(){var g=document.getElementById("audit-group-resume-summary-approved");return !!(g.querySelector("[data-testid=audit-stop-row]").compareDocumentPosition(g.querySelector("[data-testid=audit-try-line]"))&4);})()'), true);
+});
+
 const SKIP = process.env.FWDLOOP_NO_BROWSER === '1';
 for (const width of [1280, 390, 320]) {
   test(`am13 item 1 at ${width}: the real Grouped Audit draws the stopped row and the divider; nothing spills sideways`, { skip: SKIP && 'no browser' }, async (t) => {

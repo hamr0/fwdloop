@@ -2069,15 +2069,15 @@ function attachStops(groups, rows, runDir) {
     const g = groups.find((x) => !x.run && x.step === r.step);
     if (!g) return;
     const upTo = g.rows.slice(0, g.rows.indexOf(r) + 1);
-    const tryRows = upTo.filter(isTryRow);
-    const marks = deriveStepTryMarks(g.closeClass, tryRows);
+    const marks = deriveStepTryMarks(g.closeClass, upTo.filter(isTryRow));
     const resumed = rows.slice(i + 1).some((x) => x.verdict !== 'stopped' && !isStopNote(x.verdict));
     const atMs = Date.parse(r.at);
     const leg = Number.isNaN(atMs) ? null : legs.find((l) => Date.parse(l.startedAt) >= atMs);
     (g.stops ??= []).push({
       ...stepSignWord('user-stopped'),
       ...groupCostOf(upTo),
-      afterTry: tryRows.length ? tryRows[tryRows.length - 1].attempt : null,   // the stopped try's number: the page draws this row after that try's line, the divider before the next
+      // where the Stop sits among the step's try lines the page draws, in time: how many of them began at or before the Stop's own `at` (a re-ask after a resume keeps its attempt number, so the number cannot place it)
+      position: Number.isNaN(atMs) || !g.fold ? 0 : g.fold.tries.filter((t) => typeof t.at === 'string' && Date.parse(t.at) <= atMs).length,
       tryCount: marks.length,
       tryMarks: marks,
       tryTones: marks.map((m) => toneOf('mark', m)),

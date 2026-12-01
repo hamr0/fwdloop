@@ -3653,17 +3653,16 @@
     return out;
   }
   // M21 am13 item 1: put a group's Stop rows (and each one's divider) between the stopped try and the next try. A try's block starts at its `data-fxtry` element and runs to the next one;
-  // `afterTry` null (a Stop before any try) goes before the first. A group with no per-try list has none to sit between: the rows go above its table.
+  // `position` 0 (a Stop before any try) goes before the first. A group with no per-try list has none to sit between: the rows go above its table.
   function placeStops(g, scope, fallbackBefore){
     var tries = scope ? Array.prototype.slice.call(scope.querySelectorAll("[data-fxtry]")) : [];
     (g.stops || []).forEach(function(s){
       var els = buildAuditStopEls(g, s);
       var host = null, ref = null;
       if(tries.length){
-        var idx = s.afterTry === null || s.afterTry === undefined ? -1 : tries.map(function(t){ return t.getAttribute("data-fxtry"); }).lastIndexOf(String(s.afterTry));
-        if(idx < 0 && s.afterTry !== null && s.afterTry !== undefined) idx = tries.length - 1;
-        ref = tries[idx + 1] || null;
-        host = (ref || tries[0]).parentNode;
+        // `s.position`: how many of the step's try blocks began at or before the Stop, in time (the server's count; the try number cannot place a re-ask that kept its number)
+        ref = tries[s.position] || tries[tries.length - 1].nextSibling;
+        host = tries[0].parentNode;
       } else if(fallbackBefore){ host = fallbackBefore.parentNode; ref = fallbackBefore; }
       if(host) els.forEach(function(el){ host.insertBefore(el, ref); });
     });
@@ -3904,10 +3903,11 @@
   // the rounds, folded per try: each fold builds its own try's rows (20 a page) the first time it opens
   function gridRoundsHtml(model){
     return '<div class="audit-fold-label">rounds per try</div><div class="fold-list">' + model.tries.map(function(t){
-      var line = '<div class="audit-try" data-fxtry="' + t.n + '">try ' + t.n + " " + gridGlyph(t.glyph) + "</div>";
-      if(t.rows.length === 0) return line + '<div class="hint">no rounds recorded</div>';
-      return line + '<details class="rounds-fold" data-fxrounds="' + t.n + '"><summary>try ' + t.n + " rounds (" + gridPlural(t.calls, "call") + ")" +
-        '</summary><div class="rf-body"></div></details>';
+      var line = '<div class="audit-try">try ' + t.n + " " + gridGlyph(t.glyph) + "</div>";
+      // each try is one block (`data-fxtry`), so a Stop's row can sit between two of them (M21 am13 item 1)
+      if(t.rows.length === 0) return '<div data-fxtry="' + t.n + '">' + line + '<div class="hint">no rounds recorded</div>' + "</div>";
+      return '<div data-fxtry="' + t.n + '">' + line + '<details class="rounds-fold" data-fxrounds="' + t.n + '"><summary>try ' + t.n + " rounds (" + gridPlural(t.calls, "call") + ")" +
+        '</summary><div class="rf-body"></div></details></div>';
     }).join("") + "</div>";
   }
   // the file a try's checks read (its own `output judged` words): shown once, for the last try that has one; an `all tries` fold lists every try's
