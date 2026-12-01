@@ -895,3 +895,37 @@ export const ONLY_DROPPED_CAN_ADD_BACK = 'only a dropped check can be added back
 /** @param {number} line */
 export const dropLeavesNoCheckText = (line) => `Dropping that check would leave line ${line} with no check, so it stays.`;
 export const ONLY_SUGGESTED_CAN_ADD = 'only a suggested check can be added';
+
+// -- the closers' check reds and list words (src/closers.js)
+/** @param {string[]} keys @param {number} more */
+export const extraKeysRedText = (keys, more) => `extra key(s): ${keys.join(', ')}${more > 0 ? ` and ${more} more` : ''}`;
+/** @param {string} name */
+export const headingMissingText = (name) => `no line is exactly the heading "${name}" (a heading is a line that is only that text, optionally after #)`;
+/** @param {string} name */
+export const headingOutOfOrderText = (name) => `section heading "${name}" is out of order`;
+/** @param {number} n */
+export const sectionsMoreMissingText = (n) => `${n} more section(s) are missing or out of order`;
+/** @param {number} line @param {string} word */
+export const invoiceBlockMissingText = (line, word) => `invoice block starting at line ${line} is missing "${word}"`;
+/** @param {number} n */
+export const moreMissingWordsText = (n) => `${n} more missing word(s)`;
+/** @param {string} words @param {unknown} measured */
+export const pickNotMetText = (words, measured) => `not met: ${words}${typeof measured === 'number' ? ` (found ${measured})` : ''}`;
+/** @param {string} check @param {string|undefined} kind */
+export const checkFailedText = (check, kind) => `the ${check} check failed (${kind ?? 'no detail'})`;
+/** @param {number} n */
+export const sectionsOutsideRangeText = (n) => `${n} more section(s) are outside the range`;
+/** @param {number} n */
+export const listWordsAtMostText = (n) => `at most ${n} words`;
+/** @param {string[]} names */
+export const listSectionsThereText = (names) => `the sections are there, in order: ${names.join(', ')}`;
+/** @param {number} n */
+export const listEachSectionText = (n) => `each section is about ${n} words`;
+/** @param {number|undefined} size @param {string[]} phrases */
+export const listBlockLinesText = (size, phrases) => `${size ?? 'its'} lines per block, each carrying: ${phrases.join(', ')}`;
+export const OBJECT_UNREADABLE = '[an object that cannot be read]';
+/** @param {number[]} gone @param {number} line */
+export const numbersNotTiedYetText = (gone, line) => `line ${gone.join(', ')}'s answer is not there yet, so the numbers in line ${line}'s text cannot be tied to it`;
+/** @param {number} line @param {number[]} missing @param {number[]} from */
+export const numbersNotInQuotesText = (line, missing, from) => `line ${line}: "text" has number(s) ${missing.join(', ')} that no checked quote of line ${from.join(', ')} holds - use only numbers from those quotes, written as they write them`;
+export const NO_TEXT_TO_CHECK = 'no text: the answer has no "text" for your checks to read';
