@@ -10,12 +10,14 @@ import { loadCatalogue } from './catalogue.js';
 import { listArchivedAsks, DECISION_STATUS } from './ask.js';
 import { readRerunWords } from './runfile.js';
 import {
+  MEMO_HEADING, MEMO_CUT_NOTE, memoUserSaysText, MEMO_START_WORD, memoAskLineText, memoLastTryText, MEMO_EARLIER_TRY, MEMO_EARLIER_FAILURE,
+} from './refusalwords.js';
+import {
   foldCards, nameOf, errorKinds, flaggedTokens, quoteLines,
 } from './learn.js';
 
 /** M14 am1 item 2: the memo's fixed words */
-export const MEMO_HEADING = 'What happened so far in this run (written by code, from the record)';
-export const MEMO_CUT_NOTE = '(older lines cut to fit)';
+export { MEMO_HEADING, MEMO_CUT_NOTE };
 /** M14 item 5 */
 export const MEMO_CAP = 4000;
 /** one gap text is cut here (with an ellipsis), so a single long red cannot eat the whole cap */
@@ -25,7 +27,7 @@ const DECISION_OF = Object.fromEntries(Object.entries(DECISION_STATUS).map(([k, 
 
 const oneLine = (/** @type {unknown} */ t) => (typeof t === 'string' ? t.replace(/\s+/g, ' ').trim() : '');
 const cutGap = (/** @type {string} */ g) => (g.length > GAP_CHARS ? `${g.slice(0, GAP_CHARS)}…` : g);
-const says = (/** @type {string} */ words) => (words === '' ? '' : ` — user says "${words}"`);
+const says = (/** @type {string} */ words) => (words === '' ? '' : memoUserSaysText(words));
 
 /** step names in the job's own order, from the run's copy of the job (`[]` when it cannot be read) @param {string} runDir @returns {string[]} */
 function stepOrder(runDir) {
@@ -48,8 +50,8 @@ function humanLines(runDir, order) {
     const decision = DECISION_OF[ask.answer.status];
     if (!decision) return;
     const at = order.indexOf(ask.emits ?? '');
-    const after = at > 0 ? order[at - 1] : 'the start';
-    lines.push(`ask ${i + 1} (after step ${after}): ${decision}${says(oneLine(ask.answer.reason))}`);
+    const after = at > 0 ? order[at - 1] : MEMO_START_WORD;
+    lines.push(memoAskLineText(i + 1, after, decision, says(oneLine(ask.answer.reason))));
   });
   return lines;
 }
@@ -100,15 +102,15 @@ export function buildMemo(runDir, { step, cap = MEMO_CAP }) {
   const gapOf = (/** @type {{gap: string}} */ t) => (t.gap === '' ? '' : ` — ${cutGap(t.gap)}`);
   const foldLine = (/** @type {string} */ kind, /** @type {any[]} */ g) => ({ kind, text: `${kind}: ${label(g[0])}${gapOf(g[0])}${g.length > 1 ? ` (x${g.length})` : ''}` });
 
-  const lastLine = last === null ? [] : [{ kind: 'last', text: `last try: ${label(last)}${retryGetsGap ? '' : gapOf(last)}` }];
-  const tryLines = foldRepeats(sameStep).map((g) => foldLine('earlier try', g));
-  const failLines = foldRepeats(failures).map((g) => foldLine('earlier failure', g));
+  const lastLine = last === null ? [] : [{ kind: 'last', text: memoLastTryText(label(last), retryGetsGap ? '' : gapOf(last)) }];
+  const tryLines = foldRepeats(sameStep).map((g) => foldLine(MEMO_EARLIER_TRY, g));
+  const failLines = foldRepeats(failures).map((g) => foldLine(MEMO_EARLIER_FAILURE, g));
   let work = [...lastLine, ...tryLines, ...failLines];
   let cut = false;
   const text = () => [MEMO_HEADING, ...human, ...work.map((w) => w.text), ...(cut ? [MEMO_CUT_NOTE] : [])].join('\n');
   // item 5: oldest tries first, then oldest failures; the heading, the human lines and the last-try line stay
   while (text().length > cap) {
-    const drop = work.find((w) => w.kind === 'earlier try') ?? work.find((w) => w.kind === 'earlier failure');
+    const drop = work.find((w) => w.kind === MEMO_EARLIER_TRY) ?? work.find((w) => w.kind === MEMO_EARLIER_FAILURE);
     if (!drop) break;
     work = work.filter((w) => w !== drop);
     cut = true;

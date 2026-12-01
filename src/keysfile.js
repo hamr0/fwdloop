@@ -26,6 +26,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { configHome, configDoorHome, readConfig } from './config.js';
+import { chmodText, keysFileNotRegularText, keysFileUnreadableText } from './refusalwords.js';
 
 const NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const KEY_NAME_RE = /^[A-Z][A-Z0-9_]*_KEY$/;
@@ -64,7 +65,7 @@ const shownPath = (home) => (home === undefined ? DEFAULT_SHOWN : keysFilePath(h
 
 /** The one wording of the 1A refusal (ruling 1A, hamr 2026-10-05). @param {string} [home] */
 export function chmodSentence(home) {
-  return `Your keys file can be read by other users. Run: chmod 600 ${shownPath(home)}`;
+  return chmodText(shownPath(home));
 }
 
 /**
@@ -165,7 +166,7 @@ export function loadKeysEnv(opts = {}) {
       fd = openSync(file, 'r');
     }
     const st = fstatSync(fd);
-    if (!st.isFile()) return refused(`Your keys file ${path} is not a regular file.`, true);
+    if (!st.isFile()) return refused(keysFileNotRegularText(path), true);
     if ((st.mode & 0o077) !== 0) return refused(chmodSentence(opts.home), true);
     const parsed = parseKeysText(readFileSync(fd, 'utf8'));
     /** @type {Record<string,string|undefined>} */
@@ -179,7 +180,7 @@ export function loadKeysEnv(opts = {}) {
       ok: true, path, exists: true, names: Object.entries(parsed).filter(([n, v]) => v !== '' && isKeyName(n)).map(([n]) => n).sort(), shellOnly: knownShell(parsed), keyNames: [...new Set(configured)].filter((n) => env[n]).sort(), refusal: null, env,
     };
   } catch (/** @type {any} */ e) {
-    return refused(`Your keys file ${path} could not be read (${e?.code ?? 'error'}).`, created || e?.code !== 'ENOENT');
+    return refused(keysFileUnreadableText(path, e?.code ?? 'error'), created || e?.code !== 'ENOENT');
   } finally {
     if (fd !== undefined) closeSync(fd);
   }

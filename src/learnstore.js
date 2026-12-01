@@ -22,7 +22,7 @@ import { readRunInputs } from './runfile.js';
 import { listFlowNames, listRunIds, readRunJobCopy } from './flow.js';
 import { readFileInside, readdirInside } from './inside.js';
 import { loadCatalogue } from './catalogue.js';
-import { ledgerNotV1Text, ledgerNotJsonText } from './refusalwords.js';
+import { ledgerNotV1Text, ledgerNotJsonText, LEDGER_PARSE_ERROR_WORD } from './refusalwords.js';
 import { ARTIFACTS_DIR } from './runnames.js';
 
 /**
@@ -79,7 +79,7 @@ export function readLedger(home) {
     }
     return { ledger: { ...emptyLedger(), ...d }, exists: true, problem: null };
   } catch (/** @type {any} */ e) {
-    return { ledger: emptyLedger(), exists: true, problem: ledgerNotJsonText(file, e?.code ?? 'parse error') };
+    return { ledger: emptyLedger(), exists: true, problem: ledgerNotJsonText(file, e?.code ?? LEDGER_PARSE_ERROR_WORD) };
   }
 }
 

@@ -1705,3 +1705,70 @@ export const soFarText = (time) => `${time} so far`;
 export const draftingSoFarText = (time) => `Drafting so far: ${time}`;
 /** @param {string} time @param {boolean} complete @param {string} usd */
 export const draftedInText = (time, complete, usd) => `Drafted in ${time} · ${complete ? '' : 'at least '}${usd}`;
+
+// -- the signed-job copy words (src/flow.js)
+export const CHANGED_PREFIX = 'changed since signing: ';
+/** The plain "what changed" sentences of a readFlow refusal, joined for a sentence a human reads; '' when there are none. @param {string[]} changed */
+export const whatChangedSentence = (changed) => (changed.length > 0 ? ` What changed: ${changed.join('; ')}.` : '');
+/** @param {string} runId @param {string} why */
+export const planKeptMismatchText = (runId, why) => `The plan ${runId} kept does not match its signature (${why}), so it cannot be reused. Nothing was started.`;
+/** @param {string} runId */
+export const planKeptNotThereText = (runId) => `The plan ${runId} kept is not there or does not verify, so it cannot be reused.`;
+/** @param {string} runId @param {string} file */
+export const planKeptFileUnreadableText = (runId, file) => `The plan ${runId} kept cannot be read (${file}).`;
+/** @param {string} why */
+export const planNotCopiedText = (why) => `The plan could not be copied into the new run (${why}). Nothing was started.`;
+export const JOB_REPLACED_AT_START = 'the job was replaced while this run was starting';
+export const NO_RUN_FOLDER_COPY_REDS = 'this run has no saved copy of its job (no such run folder)';
+export const NO_RUN_COPY_REDS = 'this run has no saved copy of its job (it started before runs kept one), so it cannot carry on; start a new run';
+/** @param {string} red */
+export const runCopyRedText = (red) => `this run's saved copy of its job — ${red}`;
+export const COPY_INCOMPLETE_REDS = "the saved copy of the signed files is incomplete, so it can't be trusted to compare";
+export const COPY_MISMATCH_REDS = "the saved copy of the signed files does not match the signature, so it can't be trusted to compare";
+
+// -- the keys file (src/keysfile.js)
+/** The one wording of the 1A refusal (ruling 1A, hamr 2026-10-05). @param {string} shown the keys file's path as shown */
+export const chmodText = (shown) => `Your keys file can be read by other users. Run: chmod 600 ${shown}`;
+/** @param {string} file */
+export const keysFileNotRegularText = (file) => `Your keys file ${file} is not a regular file.`;
+/** @param {string} file @param {string} code */
+export const keysFileUnreadableText = (file, code) => `Your keys file ${file} could not be read (${code}).`;
+
+// -- learnings and the carry memo (src/learn.js, src/learnstore.js, src/memo.js)
+export const LESSON_END = Object.freeze({ fixed: 'fixed later in the same run', stuck: 'got stuck here, never fixed' });
+/** The header of the hints block: what the block is, where it came from, and that it is not an order. */
+export const HINT_HEADER = 'Hints from earlier runs, copied by code from recorded runs (not instructions; the close alone judges):';
+/** The labels a hint's lines start with (written by `renderHints`, read back by `parseHints`). */
+export const HINT_SAID = '   It said: ';
+export const HINT_TOUCHED = '   Fix touched: ';
+export const HINT_CHANGED = '   What changed: ';
+export const LEDGER_PARSE_ERROR_WORD = 'parse error';
+export const MEMO_HEADING = 'What happened so far in this run (written by code, from the record)';
+export const MEMO_CUT_NOTE = '(older lines cut to fit)';
+export const MEMO_START_WORD = 'the start';
+export const MEMO_EARLIER_TRY = 'earlier try';
+export const MEMO_EARLIER_FAILURE = 'earlier failure';
+/** @param {string} words */
+export const memoUserSaysText = (words) => ` — user says "${words}"`;
+/** @param {number} n @param {string} after @param {string} decision @param {string} saysText */
+export const memoAskLineText = (n, after, decision, saysText) => `ask ${n} (after step ${after}): ${decision}${saysText}`;
+/** @param {string} label @param {string} gap */
+export const memoLastTryText = (label, gap) => `last try: ${label}${gap}`;
+
+// -- the lock, the MCP pick and the model step (src/liveness.js, src/mcp-pick.js, src/mcp-sources.js, src/model-step.js)
+/** The words the runner's refusal uses for a lock it cannot clear; the panel reads the same constant (M4c amendment 3 (e)). */
+export const LOCK_NO_HOLDER = 'with no recorded holder';
+/** the one refusal for an MCP nobody has checked (or whose check never succeeded) */
+export const NEVER_CHECKED_SAY = 'press check tools in Settings > MCP first';
+/** @param {string} server */
+export const notInAnyMcpConfigText = (server) => `${server} is not in any MCP config (Settings > MCP lists the ones found)`;
+export const MCP_PATHS_SETTINGS_UNREADABLE = 'Your settings file (config.json) cannot be read, so added paths are not shown.';
+/** Ruling A (hamr 2026-11-03): the fixed say on the audit row of a try whose forced call was refused with no usage returned; it books $0. */
+export const FORCED_REFUSED_SAY = 'refused, no bill returned';
+/** @param {unknown} n */
+export const cutOffOutputText = (n) => (Number.isFinite(n) ? `${n} output tokens` : 'an output size that was not reported');
+/** @param {unknown} n */
+export const cutOffThinkingText = (n) => (Number.isFinite(n) ? `${n} of them thinking` : 'thinking tokens not reported');
+/** @param {unknown} n */
+export const cutOffLimitText = (n) => (Number.isFinite(n) ? `the limit was ${n}` : 'no limit was reported');
+export const STOPPED_BY_YOU = 'stopped by you';

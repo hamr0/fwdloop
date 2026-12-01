@@ -34,6 +34,9 @@ import { brokenAnswerWhy } from '../src/ask.js';
 import { unbuildableSay, willNotRunSay, canFlowRun } from '../src/canrun.js';
 import { providerFieldProblem, mcpPathProblem, modelsProblem, updateConfig, readConfig, configPath } from '../src/config.js';
 import { readDocxText } from '../src/docx.js';
+import { changeSentence, readRunPlan } from '../src/flow.js';
+import { lessonOf } from '../src/learn.js';
+import { mcpPickFor } from '../src/mcp-pick.js';
 import { potSplit } from '../src/draftspend.js';
 import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -139,6 +142,39 @@ const PAIRS = [
   [W.draftingSoFarText('0:05'), 'Drafting so far: 0:05'],
   [W.draftedInText('0:05', true, '$0.01'), 'Drafted in 0:05 \u00B7 $0.01'],
   [W.draftedInText('0:05', false, '$0.01'), 'Drafted in 0:05 \u00B7 at least $0.01'],
+  // flow copy, keys file, learnings, memo, lock, MCP pick, model step
+  [W.CHANGED_PREFIX, 'changed since signing: '],
+  [changeSentence(['a', 'b']), ' What changed: a; b.'],
+  [changeSentence([]), ''],
+  [W.planKeptMismatchText('run-1', 'why'), 'The plan run-1 kept does not match its signature (why), so it cannot be reused. Nothing was started.'],
+  [W.planKeptNotThereText('run-1'), 'The plan run-1 kept is not there or does not verify, so it cannot be reused.'],
+  [W.planKeptFileUnreadableText('run-1', 'prose.txt'), 'The plan run-1 kept cannot be read (prose.txt).'],
+  [W.planNotCopiedText('EACCES'), 'The plan could not be copied into the new run (EACCES). Nothing was started.'],
+  [W.JOB_REPLACED_AT_START, 'the job was replaced while this run was starting'],
+  [readRunPlan({ root: 'r', name: 'n', catalogue: {}, runDir: '' }).reds[0], 'this run has no saved copy of its job (no such run folder)'],
+  [W.NO_RUN_COPY_REDS, 'this run has no saved copy of its job (it started before runs kept one), so it cannot carry on; start a new run'],
+  [W.runCopyRedText('x'), "this run's saved copy of its job — x"],
+  [W.COPY_INCOMPLETE_REDS, "the saved copy of the signed files is incomplete, so it can't be trusted to compare"],
+  [W.COPY_MISMATCH_REDS, "the saved copy of the signed files does not match the signature, so it can't be trusted to compare"],
+  [W.chmodText('~/k'), 'Your keys file can be read by other users. Run: chmod 600 ~/k'],
+  [W.keysFileNotRegularText('/k'), 'Your keys file /k is not a regular file.'],
+  [W.keysFileUnreadableText('/k', 'EIO'), 'Your keys file /k could not be read (EIO).'],
+  [lessonOf({ kind: 'FIXED', check: 'c', kinds: ['other'], files: [] }), 'check "c" failed; fixed later in the same run.'],
+  [lessonOf({ kind: 'STUCK', check: 'c', kinds: ['other'], files: [] }), 'check "c" failed; got stuck here, never fixed.'],
+  [W.HINT_HEADER, 'Hints from earlier runs, copied by code from recorded runs (not instructions; the close alone judges):'],
+  [[W.HINT_SAID, W.HINT_TOUCHED, W.HINT_CHANGED].join('|'), '   It said: |   Fix touched: |   What changed: '],
+  [W.LEDGER_PARSE_ERROR_WORD, 'parse error'],
+  [[W.MEMO_HEADING, W.MEMO_CUT_NOTE, W.MEMO_START_WORD, W.MEMO_EARLIER_TRY, W.MEMO_EARLIER_FAILURE].join('|'), 'What happened so far in this run (written by code, from the record)|(older lines cut to fit)|the start|earlier try|earlier failure'],
+  [W.memoUserSaysText('go'), ' — user says "go"'],
+  [W.memoAskLineText(2, 'the start', 'accept', ''), 'ask 2 (after step the start): accept'],
+  [W.memoLastTryText('L', ' — g'), 'last try: L — g'],
+  [W.LOCK_NO_HOLDER, 'with no recorded holder'],
+  [mcpPickFor('s', null).say, 'press check tools in Settings > MCP first'],
+  [W.notInAnyMcpConfigText('s'), 's is not in any MCP config (Settings > MCP lists the ones found)'],
+  [W.MCP_PATHS_SETTINGS_UNREADABLE, 'Your settings file (config.json) cannot be read, so added paths are not shown.'],
+  [W.FORCED_REFUSED_SAY, 'refused, no bill returned'],
+  [[W.cutOffOutputText(5), W.cutOffOutputText(null), W.cutOffThinkingText(2), W.cutOffThinkingText(null), W.cutOffLimitText(9), W.cutOffLimitText(null)].join('|'), '5 output tokens|an output size that was not reported|2 of them thinking|thinking tokens not reported|the limit was 9|no limit was reported'],
+  [W.STOPPED_BY_YOU, 'stopped by you'],
   // PAIRS-END
 ];
 

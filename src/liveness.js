@@ -12,6 +12,7 @@ import { lstatSync, readFileSync, writeSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 import { appendPidRow, readPidRows } from './books.js';
+import { LOCK_NO_HOLDER } from './refusalwords.js';
 import { AUDIT_FILE, LOG_FILE, PIDS_FILE, SPEND_FILE, STATE_FILE } from './runnames.js';
 
 const NAME = 'fwdloop';
@@ -132,7 +133,7 @@ export function writeLockHolder(fd) {
 }
 
 /** The words the runner's refusal uses for a lock it cannot clear; the panel reads the same constant (M4c amendment 3 (e)). */
-export const LOCK_NO_HOLDER = 'with no recorded holder';
+export { LOCK_NO_HOLDER };
 
 /** M21 am5 item 3: the exit code a resume process ends with when another process holds the run's resume lock. The panel's resumer retries on this code, never on the refusal's words. */
 export const RESUME_LOCKED_EXIT = 75;

@@ -45,6 +45,8 @@ import {
   noWorkflowForPlanText, planNotWrittenOutText, runPlanNotWrittenText, runPlanNotVerifyText, folderMissingText, folderLinkText, notFolderText, folderNotReadableText,
   RUN_ID_NOT_TEXT, RUN_ID_EMPTY, runIdLengthText, runIdStartText, runIdCharText, runIdDotsText, runIdOutsideText, folderNotFoundText, runsFolderLinkText, runIdLinkText,
   runNameTriesText, runNameNotReservedText, joinReds, jobCopyUnreadText, SIGNATURE_NOT_JSON, jobNotSignedText, JOB_COPY_EXISTS, jobCopyUnwrittenText,
+  CHANGED_PREFIX, whatChangedSentence, planKeptMismatchText, planKeptNotThereText, planKeptFileUnreadableText, planNotCopiedText, JOB_REPLACED_AT_START, NO_RUN_FOLDER_COPY_REDS, NO_RUN_COPY_REDS,
+  runCopyRedText, COPY_INCOMPLETE_REDS, COPY_MISMATCH_REDS,
 } from './refusalwords.js';
 import { RUN_JOB_DIR, RUN_PLAN_MARKER, LOG_FILE, SETUP_FILE } from './runnames.js';
 
@@ -61,12 +63,12 @@ export const PANEL_STARTS_DIR = '.starts';
 const RUNS_DIR = 'runs';
 /** Amendment 43: the write-once copy of the two signed files, made at sign by `writeFlow` (the ONE writer). Outside FLOW_FILES: it never enters the signature or `readFlow`'s success path. */
 const SIGNED_COPY_DIR = 'signed';
-const CHANGED_PREFIX = 'changed since signing: ';
+
 
 /** The plain "what changed" sentences of a readFlow refusal (am43: its typed `changed` field), joined for a sentence a human reads; '' when there are none. @param {string[]|undefined} changed */
 export function changeSentence(changed) {
   const xs = Array.isArray(changed) ? changed : [];
-  return xs.length > 0 ? ` What changed: ${xs.join('; ')}.` : '';
+  return whatChangedSentence(xs);
 }
 
 /**
@@ -664,7 +666,7 @@ export function planForReuse({
   const job = sameJob({ flowDir: path.join(root, name), runDir, catalogue });
   if (!job.present) return { ok: true, same: true };
   const runId = path.basename(runDir);
-  if (!job.ok) return { ok: false, red: `The plan ${runId} kept does not match its signature (${job.reds[0]}), so it cannot be reused. Nothing was started.` };
+  if (!job.ok) return { ok: false, red: planKeptMismatchText(runId, job.reds[0]) };
   if (job.same) return { ok: true, same: true };
   const { present, same, ...rest } = job;
   void present; void same;
@@ -696,11 +698,11 @@ export function sameJob({ flowDir, runDir, catalogue }) {
  */
 export function copyRunPlan({ fromRunDir, runDir, catalogue }) {
   const kept = readRunJobCopy(fromRunDir, catalogue);
-  if (!kept.present || !kept.ok) return { ok: false, red: `The plan ${path.basename(fromRunDir)} kept is not there or does not verify, so it cannot be reused.` };
+  if (!kept.present || !kept.ok) return { ok: false, red: planKeptNotThereText(path.basename(fromRunDir)) };
   const texts = {};
   for (const f of FLOW_FILES) {
     const r = readFileInside(fromRunDir, `${RUN_JOB_DIR}/${f}`, 'job');
-    if (!r.ok) return { ok: false, red: `The plan ${path.basename(fromRunDir)} kept cannot be read (${f}).` };
+    if (!r.ok) return { ok: false, red: planKeptFileUnreadableText(path.basename(fromRunDir), f) };
     texts[f] = r.text;
   }
   const jobDir = path.join(runDir, RUN_JOB_DIR);
@@ -710,7 +712,7 @@ export function copyRunPlan({ fromRunDir, runDir, catalogue }) {
     writeFileSync(path.join(runDir, RUN_PLAN_MARKER), `${JSON.stringify({ planOf: path.basename(fromRunDir) })}\n`, { encoding: 'utf8', flag: 'wx' });
   } catch (err) {
     try { rmSync(jobDir, { recursive: true, force: true }); rmSync(path.join(runDir, RUN_PLAN_MARKER), { force: true }); } catch { /* best-effort */ }
-    return { ok: false, red: `The plan could not be copied into the new run (${err.code ?? err.message}). Nothing was started.` };
+    return { ok: false, red: planNotCopiedText(err.code ?? err.message) };
   }
   return { ok: true };
 }
@@ -912,7 +914,7 @@ export function writeRunJobCopy(flowDir, runDir, expectedFlowHash) {
   const verified = verifyFlow({ proseText: texts['prose.txt'], declarationText: texts['declaration.json'], signature });
   if (!verified.ok) return { ok: false, red: jobNotSignedText(verified.reds[0]) };
   // M6 F3: the copy must be the job the run verified at its start; a job replaced since is never copied (nothing is written)
-  if (typeof expectedFlowHash === 'string' && signature.flow !== expectedFlowHash) return { ok: false, red: 'the job was replaced while this run was starting' };
+  if (typeof expectedFlowHash === 'string' && signature.flow !== expectedFlowHash) return { ok: false, red: JOB_REPLACED_AT_START };
   const dir = path.join(runDir, RUN_JOB_DIR);
   try {
     mkdirSync(dir);
@@ -969,11 +971,11 @@ export function readPlan({ root, name, catalogue, runDir }) {
  * @returns {ReadFlowResult | {ok: false, reds: string[], noCopy: true}}
  */
 export function readRunPlan({ root, name, catalogue, runDir }) {
-  if (typeof runDir !== 'string' || runDir === '') return { ok: false, noCopy: true, reds: ['this run has no saved copy of its job (no such run folder)'] };
+  if (typeof runDir !== 'string' || runDir === '') return { ok: false, noCopy: true, reds: [NO_RUN_FOLDER_COPY_REDS] };
   if (runOwnsPlan(runDir)) return readPlan({ root, name, catalogue, runDir });
   const c = readRunJobCopy(runDir, catalogue);
-  if (!c.present) return { ok: false, noCopy: true, reds: ['this run has no saved copy of its job (it started before runs kept one), so it cannot carry on; start a new run'] };
-  if (!c.ok) return { ok: false, reds: c.reds.map((r) => `this run's saved copy of its job — ${r}`) };
+  if (!c.present) return { ok: false, noCopy: true, reds: [NO_RUN_COPY_REDS] };
+  if (!c.ok) return { ok: false, reds: c.reds.map((r) => runCopyRedText(r)) };
   const { present, ...rest } = c;
   void present;
   return /** @type {ReadFlowResult} */ (rest);
@@ -1023,9 +1025,9 @@ function explainEdit(dir, signature, proseText, declarationText) {
   if (!oldProse.ok && oldProse.missing && !oldDecl.ok && oldDecl.missing) {
     return [SIGNED_BEFORE_COPIES];
   }
-  if (!oldProse.ok || !oldDecl.ok) return ["the saved copy of the signed files is incomplete, so it can't be trusted to compare"];
+  if (!oldProse.ok || !oldDecl.ok) return [COPY_INCOMPLETE_REDS];
   if (!verifyFlow({ proseText: oldProse.text, declarationText: oldDecl.text, signature }).ok) {
-    return ["the saved copy of the signed files does not match the signature, so it can't be trusted to compare"];
+    return [COPY_MISMATCH_REDS];
   }
   const changes = describeChange({ oldProse: oldProse.text, newProse: proseText, oldDecl: oldDecl.text, newDecl: declarationText });
   if (changes.length === 0) return [SIGNATURE_ITSELF_CHANGED];
