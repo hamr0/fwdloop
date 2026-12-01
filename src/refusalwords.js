@@ -1996,6 +1996,10 @@ export const runNotWaitingText = (runId) => `run "${runId}" is not waiting at an
 export const runAlreadyTookAnswerText = (runId) => `run "${runId}" already took its answer`;
 /** @param {string} runId */
 export const runHasEndedText = (runId) => `run "${runId}" has ended`;
+/** @param {unknown} usd the row's `usd` as read */
+export const auditUsdNotNumberText = (usd) => `audit.jsonl carries a row whose "usd" is not a finite number (got ${JSON.stringify(usd)}) — refusing to sum past an unpriced round`;
+/** @param {string} runId */
+export const stepIndexNotStepText = (runId) => `run "${runId}" state.json field "stepIndex" is not a step number`;
 
 // -- the run report's CLI lines (src/runreport.js): the `key=value` text stays as it was
 /** @param {unknown} spentUsd @param {string} red */

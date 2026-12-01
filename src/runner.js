@@ -47,6 +47,7 @@ import {
   DEST_REFUSED_STARTS_FOLDER, stoppedAfterTurnText, stoppedAfterTryText, stoppedAfterStepText, STOPPED_BEFORE_STEP_1, stoppedByYouWhereText, cappedStepText, TRANSPORT_FAULT_TWICE,
   stoppedAtAskWhereText, redoCapReachedText, stoppedByYouBeforeStepText, resumeRedText, resumeRunRedText, STOP_BEFORE_ACTION_QUESTION, continueRedText, stopRedText,
   runNotWaitingText, runAlreadyTookAnswerText, runHasEndedText,
+  auditUsdNotNumberText, stepIndexNotStepText,
 } from './refusalwords.js';
 import {
   accessSync, closeSync, constants as fsConstants, copyFileSync, existsSync, mkdirSync, openSync, readFileSync,
@@ -2253,7 +2254,7 @@ function sumAuditUsd(runDir, { skipVerdicts = /** @type {string[]} */ ([]) } = {
     if (skipVerdicts.includes(row.verdict)) continue;
     if (row.spendComplete === false) complete = false;
     if (typeof row.usd !== 'number' || !Number.isFinite(row.usd)) {
-      return { ok: false, red: `audit.jsonl carries a row whose "usd" is not a finite number (got ${JSON.stringify(row.usd)}) — refusing to sum past an unpriced round` };
+      return { ok: false, red: auditUsdNotNumberText(row.usd) };
     }
     total += row.usd;
   }
@@ -3171,7 +3172,7 @@ export async function stopParkedRun({
     if (!ask || typeof ask.askId !== 'string' || !state || state.askId !== ask.askId) return refused(runNotWaitingText(runId));
     if (existsSync(join(runDir, consumedAnswerName(ask.askId)))) return refused(runAlreadyTookAnswerText(runId));
     if (endRow(readHistory(flowDir), runDir, runId) !== null) return refused(runHasEndedText(runId));
-    if (!Number.isInteger(state.stepIndex) || state.stepIndex < 0) return refused(`run "${runId}" state.json field "stepIndex" is not a step number`);
+    if (!Number.isInteger(state.stepIndex) || state.stepIndex < 0) return refused(stepIndexNotStepText(runId));
     const audit = auditSpend(runDir);
     if (!audit.ok) return refused(`run "${runId}" ${audit.red}`);
     requestStop(runDir); // 'exists' when the door (or a race) wrote it already
