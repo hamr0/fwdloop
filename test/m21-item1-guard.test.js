@@ -13,7 +13,14 @@ const SORTS = JSON.parse(readFileSync(new URL('../scripts/wordlist-sorts.json', 
 // am12 item 5: the raw checker text stays (am8 item 8 option A): "that red's raw text stays in
 // the `> ` line and the CLI print as today"; the drafter's retry text is unchanged. One entry per file.
 const RAW_CHECKER = 'am8 item 8 option A: a red no plain rule matches keeps its raw text in the `> ` line and the CLI print as today';
-export const ALLOW = {};
+// One entry per file (am12 item 5: the 7 files of item 2 batch 9b, 405 rows). M21 am9 item 5's entries
+// (Plan hash:, (hash <12>...), plan <8>/<12>, ARBITER_HEADING, duration()) hold no `person` row after
+// the 9a re-sort (label / dev, each with its reason in scripts/wordlist-sorts.json), so an entry for
+// them would be an entry with no matching row, which this guard refuses.
+export const ALLOW = Object.fromEntries([
+  'src/declaration.js', 'src/citedcheck.js', 'src/rubricstep.js', 'src/sheetchecks.js',
+  'src/placerule.js', 'src/citedwords.js', 'src/checklistsign.js',
+].map((f) => [f, { reason: RAW_CHECKER }]));
 
 // Returns the list of failures (strings); empty = pass.
 export function guard(rows, sorts, allow) {
