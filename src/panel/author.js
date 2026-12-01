@@ -215,7 +215,7 @@ export function createAuthor(opts) {
     if (first) return { ...base, ...first };
     // no result yet: the child is the only thing that can still produce one
     if (running) return { ...base, phase: 'drafting' };
-    return { ...base, phase: 'stopped', say: logTail(dir, 'child.log', keys) || STOPPED_SAY, refusal: refusalOf(dir, 'child.log', keys) };
+    return { ...base, phase: 'stopped', say: logTail(dir, 'child.log', keys) || DRAFT_STOPPED_SAY, refusal: refusalOf(dir, 'child.log', keys) };
   }
 
   /** The tail of a child's log, scrubbed and without its `fwdloop: ` prefix; '' when there is none. */
@@ -326,7 +326,7 @@ export function createAuthor(opts) {
       if (res) return { n, kind, phase: 'red', reds: res.reds, say: kind === 'answers' ? REDRAFT_RED_SAY : REVISE_RED_SAY, name, lines: scrubbed };
       if (running) return { n, kind, phase: 'running', name };
       const logRel = draftLogName(kind, n);
-      return { n, kind, name, phase: 'stopped', say: logTail(dir, logRel, keys) || STOPPED_SAY, refusal: refusalOf(dir, logRel, keys) };
+      return { n, kind, name, phase: 'stopped', say: logTail(dir, logRel, keys) || DRAFT_STOPPED_SAY, refusal: refusalOf(dir, logRel, keys) };
     });
     const cur = /** @type {{ phase: string, kind: string, say?: string, refusal?: {box: string|null, words: string} | null }} */ (newest > 0 ? revises[revises.length - 1] : { phase: first.phase, kind: 'first' });
     // a first plan that asked questions did not end red, it ended by asking (open or answered): its plan-checks line is never the red one (am15 item 3)
