@@ -4,14 +4,14 @@
 // The words of the asks and of the answers to them. M17 am4 (A1): the asks themselves come from the list (src/blockasks.js); the page-look ask path that sat here is gone.
 import { redactSecrets } from './redact.js';
 import { columnTail } from './sheetfind.js';
+import {
+  DROP_IT, TIE_PICK_SAY, readingQuestion, HOW_TO_ANSWER, READING_HEAD, READING_ANSWER, READING_TAIL, readingRest, cantCheckTail, BOUND_OP_WORDS, CANT_CHECK_ON_PAGE, manyAsksText,
+  agreedDecidedText, youWroteDecidedText, DROPPED_DECIDED,
+} from './refusalwords.js';
 
 /** the most asks before drafting; more than this is a job to rewrite, not a questionnaire (am1) */
 export const MAX_LOOK_ASKS = 3;
-/** the answer that drops a `~` rule the page cannot check: the person types it (any case, a closing full stop allowed) */
-export const DROP_IT = 'drop it';
-// borrowed-from: bareloop src/questionbox.js@v0.60.0 (CHOICE_SAYS.pickColumn)
-/** M17 am9 item 3: the door's refusal of a wrong answer to a column tie (signed words) */
-export const TIE_PICK_SAY = 'This question has a list to choose from: pick one of the columns, or Drop it. Nothing was saved.';
+export { DROP_IT, TIE_PICK_SAY, readingQuestion, HOW_TO_ANSWER };
 /** @param {unknown} text @returns {boolean} */
 export const isDropIt = (text) => String(text ?? '').trim().replace(/\.$/, '').toLowerCase() === DROP_IT;
 /** the answers that accept the code's reading of a rule; anything else the person types is their own reading */
@@ -53,21 +53,9 @@ export function moneyAs(f, n, symbolFirst) {
 export function ruleWords(f) {
   const r = f.rule;
   return r.op === 'between' ? `between ${sayBound(r.lo, f.shape, f)} and ${sayBound(r.hi, f.shape, f)}`
-    : `${{ lt: 'under', lte: 'at most', gt: 'over', gte: 'at least' }[/** @type {'lt'|'lte'|'gt'|'gte'} */ (r.op)]} ${sayBound(r.value, f.shape, f)}`;
+    : `${BOUND_OP_WORDS[/** @type {'lt'|'lte'|'gt'|'gte'} */ (r.op)]} ${sayBound(r.value, f.shape, f)}`;
 }
 
-/** the words of a reading ask: the ONE spelling, and {@link readingOfQuestion} reads it back (the Result tab's "(you confirmed)") */
-const READING_HEAD = ' I read it as: ';
-const READING_ASKED = '. Agree?';
-/** the part of a reading ask that tells the CLI's typed words (M10 am29: the panel shows the question without it) */
-const READING_ANSWER = ' Answer "agree"';
-const READING_TAIL = `${READING_ASKED}${READING_ANSWER}`;
-/** @param {number} n @returns {string} the rest of a reading ask after its answer words */
-const readingRest = (n) => `, or type your own reading (your answer replaces that ~ rule on line ${n}).`;
-/** @param {number} n @returns {string} the answer words a can't-check ask ends with (said once, here, and cut in the panel) */
-const cantCheckTail = (n) => ` Answer "${DROP_IT}", or type how to check it (your answer replaces that ~ rule on line ${n}).`;
-/** @param {number} n @param {string} rule @param {string} reading @returns {string} */
-export const readingQuestion = (n, rule, reading) => `Your line ${n} says "${rule}".${READING_HEAD}${reading}${READING_TAIL}${readingRest(n)}`;
 /** @param {unknown} q a recorded question @returns {string|null} the reading a reading ask proposed, or null when it was another kind of question */
 export function readingOfQuestion(q) {
   const s = String(q ?? '');
@@ -95,8 +83,8 @@ export function panelQuestionText(q) {
  * @param {{line: number, ruleText: string, reading?: string}[]} asks @returns {string}
  */
 export function tooManyAsksText(asks) {
-  const list = asks.map((a) => `line ${a.line} "${a.ruleText}" → ${a.reading ?? "I can't check this on the page"}`).join('; ');
-  return redactSecrets(`Your job has ${asks.length} rules I can't check or had to guess. Please rewrite it so each one says what to look for. My readings: ${list}.`);
+  const list = asks.map((a) => `line ${a.line} "${a.ruleText}" → ${a.reading ?? CANT_CHECK_ON_PAGE}`).join('; ');
+  return redactSecrets(manyAsksText(asks.length, list));
 }
 
 // borrowed-from: bareloop src/draftspend.js@v0.58.0 (decidedWords)
@@ -106,9 +94,9 @@ export function tooManyAsksText(asks) {
  * @returns {string|null}
  */
 export function decidedWords(h) {
-  if (h.choice === 'agree' && typeof h.words === 'string') return `agreed \u2014 ${h.words}`;
-  if (h.choice === 'rule' && typeof h.words === 'string') return `you wrote \u2014 ${h.words}`;
-  if (h.choice === 'drop') return 'dropped \u2014 Not checked';
+  if (h.choice === 'agree' && typeof h.words === 'string') return agreedDecidedText(h.words);
+  if (h.choice === 'rule' && typeof h.words === 'string') return youWroteDecidedText(h.words);
+  if (h.choice === 'drop') return DROPPED_DECIDED;
   return null;
 }
 
@@ -146,6 +134,3 @@ export function ruleOfAnswer(q, typed, choice) {
 
 /** M20 am8: the one question "is this a shape guardrail's ask" (`check` proposes a check, `no-check` found none) @param {unknown} ask @returns {boolean} */
 export const isShapeAsk = (ask) => ask === 'check' || ask === 'no-check';
-
-/** how every answer is told, once (am2 item 2's words) */
-export const HOW_TO_ANSWER = (/** @type {number} */ line, /** @type {boolean} */ agree) => `${agree ? 'Answer "agree" to use it, or type your own words' : 'Type your own words'} (your answer replaces that ~ rule on line ${line}), or answer "drop it" to leave it Not checked.`;

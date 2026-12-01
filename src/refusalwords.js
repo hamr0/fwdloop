@@ -929,3 +929,68 @@ export const numbersNotTiedYetText = (gone, line) => `line ${gone.join(', ')}'s 
 /** @param {number} line @param {number[]} missing @param {number[]} from */
 export const numbersNotInQuotesText = (line, missing, from) => `line ${line}: "text" has number(s) ${missing.join(', ')} that no checked quote of line ${from.join(', ')} holds - use only numbers from those quotes, written as they write them`;
 export const NO_TEXT_TO_CHECK = 'no text: the answer has no "text" for your checks to read';
+
+// -- a fact's words against the input (src/factwords.js); `who` is `fact "<name>"`, `src` the input's name, `seen` the count as "N time(s)" text
+/** @param {string} who @param {string} what @param {string} word @param {string} why */
+export const factWordDroppedText = (who, what, word, why) => `${who}: the ${what} ${JSON.stringify(word)} cannot be used. ${why}`;
+/** @param {string} who @param {string} label @param {string} src @param {string} some */
+export const factLabelOffMapText = (who, label, src, some) => `${who}: the label ${JSON.stringify(label)} is not one of the labels the page words for "${src}" kept. A label is picked from those, never typed${some ? `: ${some}` : ' (there are none - leave the label out)'}.`;
+/** @param {string} who @param {string} label @param {string} src */
+export const factLabelMissingText = (who, label, src) => `${who}: the label ${JSON.stringify(label)} is not in the input "${src}".`;
+/** @param {string} who @param {string} label @param {string} src @param {string} seen @param {number} n */
+export const factLabelRarePageText = (who, label, src, seen, n) => `${who}: the label ${JSON.stringify(label)} is in the input "${src}" only ${seen}, but this line asks for ${n} results, so a label that sits in each result must be there at least ${n} times. Pick a label that is counted ${n} or more times.`;
+/** @param {string} who @param {string} label @param {string} src @param {string} shape @param {string} some */
+export const factLabelOffListText = (who, label, src, shape, some) => `${who}: the label ${JSON.stringify(label)} is not one of the labels the input "${src}" holds before a ${shape === 'text' ? 'text value' : shape}. A label is picked from that list, never typed${some ? `: ${some}` : ' (the list is empty - leave the label out)'}.`;
+/** @param {string} who @param {string} label @param {string} src @param {string} seen @param {number} n */
+export const factLabelRareListText = (who, label, src, seen, n) => `${who}: the label ${JSON.stringify(label)} is in the input "${src}" only ${seen}, but this line asks for ${n} results, so a label that sits in each result must be there at least ${n} times. Pick a label from the list that is counted ${n} or more times.`;
+/** @param {number|string} line @param {string} name @param {string} field @param {string} value */
+export const factFormUnsignedText = (line, name, field, value) => `line ${line}: the fact ${JSON.stringify(name)} must sign ${field} ${JSON.stringify(value)}, as the page look found. ${TAIL.signed}`;
+export const CLOSING_LABEL_WORD = 'closing label';
+/** @param {string} who @param {string} word @param {string} src */
+export const factClosingMissingText = (who, word, src) => `${who}: ${JSON.stringify(word)} is not in the input "${src}". Copy the closing words from the input, or leave them out.`;
+/** @param {string} who @param {string} shown the words, in quotes @param {string} src */
+export const factPhraseMissingText = (who, shown, src) => `${who}: ${shown} is not in the input "${src}". Copy the words the input really uses, or remove the check.`;
+/** @param {string} who @param {string} shown @param {string} src @param {string} seen @param {number} n */
+export const factPhraseRareText = (who, shown, src, seen, n) => `${who}: the words ${shown} are in the input "${src}" only ${seen}, but this line asks for ${n} results - each result's own quote must say them. Pick words every result says, or drop this check.`;
+/** @param {string} who @param {string} unit @param {string} src */
+export const factUnitMissingText = (who, unit, src) => `${who}: the unit ${JSON.stringify(unit)} is not in the input "${src}". Copy the words the input really uses.`;
+/** @param {string} who @param {string} sign @param {string} src */
+export const factCurrencyMissingText = (who, sign, src) => `${who}: the currency ${JSON.stringify(sign)} is not in the input "${src}". Copy the sign the input really uses.`;
+
+// -- the Ask and its answers (src/pageask.js); borrowed-from: bareloop src/pagemap.js@0a34846 (readingQuestion words), src/draftspend.js@v0.58.0 (decidedWords)
+/** the answer that drops a `~` rule the page cannot check: the person types it (any case, a closing full stop allowed) */
+export const DROP_IT = 'drop it';
+// borrowed-from: bareloop src/questionbox.js@v0.60.0 (CHOICE_SAYS.pickColumn)
+/** M17 am9 item 3: the door's refusal of a wrong answer to a column tie (signed words) */
+export const TIE_PICK_SAY = `This question has a list to choose from: pick one of the columns, or Drop it. ${TAIL.saved}`;
+/** the words of a reading ask: the ONE spelling, and pageask `readingOfQuestion` reads it back (the Result tab's "(you confirmed)") */
+export const READING_HEAD = ' I read it as: ';
+const READING_ASKED = '. Agree?';
+/** the part of a reading ask that tells the CLI's typed words (M10 am29: the panel shows the question without it) */
+export const READING_ANSWER = ' Answer "agree"';
+export const READING_TAIL = `${READING_ASKED}${READING_ANSWER}`;
+/** @param {number} n @returns {string} the rest of a reading ask after its answer words */
+export const readingRest = (n) => `, or type your own reading (your answer replaces that ~ rule on line ${n}).`;
+/** @param {number} n @returns {string} the answer words a can't-check ask ends with (said once, here, and cut in the panel) */
+export const cantCheckTail = (n) => ` Answer "${DROP_IT}", or type how to check it (your answer replaces that ~ rule on line ${n}).`;
+/** @param {number} n @param {string} rule @param {string} reading @returns {string} */
+export const readingQuestion = (n, rule, reading) => `Your line ${n} says "${rule}".${READING_HEAD}${reading}${READING_TAIL}${readingRest(n)}`;
+/** the words of a rule's bound, by operator (src/pageask.js `ruleWords`) */
+export const BOUND_OP_WORDS = Object.freeze({ lt: 'under', lte: 'at most', gt: 'over', gte: 'at least' });
+export const CANT_CHECK_ON_PAGE = "I can't check this on the page";
+/** @param {number} n @param {string} list @returns {string} the stop words when a job has more asks than the cap (the caller masks a secret) */
+export const manyAsksText = (n, list) => `Your job has ${n} rules I can't check or had to guess. Please rewrite it so each one says what to look for. My readings: ${list}.`;
+/** @param {string} words */
+export const agreedDecidedText = (words) => `agreed — ${words}`;
+/** @param {string} words */
+export const youWroteDecidedText = (words) => `you wrote — ${words}`;
+export const DROPPED_DECIDED = 'dropped — Not checked';
+/** how every answer is told, once (am2 item 2's words) @param {number} line @param {boolean} agree */
+export const HOW_TO_ANSWER = (line, agree) => `${agree ? 'Answer "agree" to use it, or type your own words' : 'Type your own words'} (your answer replaces that ~ rule on line ${line}), or answer "drop it" to leave it Not checked.`;
+
+// -- the line-checks record and the minimum-rule gate (src/line-checks.js, minrule.js)
+export const RECORD_NOT_OBJECT = 'not a JSON object';
+export const RECORD_NOT_JSON = 'not valid JSON';
+/** @param {string} file @param {string} section */
+export const sectionNoLinesText = (file, section) => `${file}: "${section}" has no list of "lines"`;
+export const MIN_RULE_REFUSAL = 'Add at least one rule (~) for this job — for example what the result must include, or what must stay true.';
