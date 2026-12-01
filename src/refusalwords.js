@@ -1829,3 +1829,29 @@ export const reportRenamedText = (taken) => `saved under a new name because ${ta
 /** @param {string} message */
 export const valuesNotJsonText = (message) => `not valid JSON — ${message}`;
 export const VALUES_NOT_SIGNED_FORM = 'not in the form of a signed values record';
+
+// -- the schedule shape, the setup record and the typed sign confirm (src/schedule-shape.js, src/schedule.js, src/setup.js, src/sign-confirm.js)
+export const PICK_WHEN_TYPED_TEXT_SAY = `${PICK_WHEN_IT_RUNS} A schedule is not typed as text. Nothing was changed.`;
+/** @param {string} kind @param {string} where 'folder' or 'path' @param {string} extra the field that is not allowed */
+export const scheduleTriggerTakesText = (kind, where, extra) => `A "${kind}" trigger takes a kind, a role and a ${where}, not "${extra}". Nothing was changed.`;
+/** @param {string} role @param {string[]} roles the inputs the job takes */
+export const scheduleNoInputNamedText = (role, roles) => `This job has no input named "${role}" (it takes: ${roles.join(', ') || 'none'}). Pick one of those. Nothing was changed.`;
+/** @param {string} where 'folder' or 'path' */
+export const scheduleFullPathText = (where) => `The ${where} must be a full path on one line, like /home/you/inbox. Nothing was changed.`;
+/** @param {string} extra */
+export const newTicketTriggerTakesText = (extra) => `A "new-ticket" trigger takes a kind and a role, not "${extra}". Nothing was changed.`;
+/** @param {readonly string[]} watchable */
+export const ticketWatchOnlyText = (watchable) => `A ticket schedule can watch only ${watchable.join(' and ')}. Nothing was changed.`;
+/** The words of the am16 row (also for a Cancel): signed text, M9 am16. @param {string} name */
+export const droppedWaitingText = (name) => `${name} was waiting when the schedule changed, so it will not run. Drop it in again to run it.`;
+export const PLAN_NO_PASS_GAP = 'the plan did not pass the checks';
+export const NO_RESULT_GAP = 'no result was recorded';
+/** @param {string} file the setup record's file name */
+export const setupExistsText = (file) => `setup: ${file} already exists — never overwritten`;
+/** @param {string} file @param {string} why */
+export const setupNotWrittenText = (file, why) => `setup: could not write ${file} (${why})`;
+export const NEEDS_TTY = 'sign needs an interactive terminal — run it yourself';
+export const NAME_MISMATCH = 'typed name does not match';
+export const nameMismatchNoAnswerText = () => `${NAME_MISMATCH} (no answer)`;
+/** @param {string} name */
+export const signingFlowPromptText = (name) => `Signing flow "${name}". Type the flow name to confirm: `;
