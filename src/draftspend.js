@@ -28,6 +28,7 @@ import { readdirInside, readFileInside } from './inside.js';
 import { draftStepList, DRAFT_LOG_RE } from './draft-steps.js';
 import { readSpendRows, rowCeilingUsd, spendRowCost, unmeteredCalls } from './provider.js';
 import { parseSignedText } from './signed-text.js';
+import { SPEND_FILE } from './runnames.js';
 
 export const DRAFT_SPEND_FILE = 'draft-spend.json';
 
@@ -68,7 +69,7 @@ const unknownRow = () => ({
  * @returns {Record<string, any>[]}
  */
 export function readDirSpendRows(dir) {
-  const rows = readSpendRows(join(dir, 'spend.jsonl'));
+  const rows = readSpendRows(join(dir, SPEND_FILE));
   if (rows.length > 0) return rows;
   const live = readDraftSpend(dir);
   return live ? [live] : [];

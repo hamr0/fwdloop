@@ -65,7 +65,7 @@ import { flowTypeOf, isFlowType } from '../src/declaration.js';
 import { LOOK_TOOL } from '../src/ticket-draft.js';
 import { newestUnrunTicket } from '../src/ticket-next.js';
 import { plainReds } from '../src/plain-checks.js';
-import { consumedAnswerName, TRIGGER_RECORD_FILE, LEARNINGS_FILE, INPUTS_DIR } from '../src/runnames.js';
+import { consumedAnswerName, TRIGGER_RECORD_FILE, LEARNINGS_FILE, INPUTS_DIR, RUN_JOB_DIR, RUN_PLAN_MARKER, SETUP_FILE, SPEND_FILE, valuesFileName } from '../src/runnames.js';
 
 // This CLI drives no fixed provider (M4d amendment 6). A job runs with the model recorded beside it as its DEFAULT (M4d am33: `run --model` picks any other ticked model for that run) (`model.json`, written when it was drafted:
 // the provider is the name of a key, its key is read from the env under that name and never printed); `draft` takes `--model` (+ `--provider`).
@@ -422,7 +422,7 @@ async function cmdRun(rest) {
     if (!runIdCheck.ok) fail(runIdCheck.red);
     runDir = runIdCheck.runDir;
     // M4e amendment 5: the panel's Sign & run puts the run's signed values in the folder BEFORE the start; that one file is not "a run".
-    if (existsSync(runDir) && readdirSync(runDir).filter((n) => n !== 'signed-values.json' && n !== TRIGGER_RECORD_FILE && n !== 'job' && n !== 'plan.json' && n !== 'setup.jsonl' && n !== LEARNINGS_FILE).length > 0) fail(`run: run dir "${runDir}" already exists — use a new --run-id`);
+    if (existsSync(runDir) && readdirSync(runDir).filter((n) => n !== valuesFileName(0) && n !== TRIGGER_RECORD_FILE && n !== RUN_JOB_DIR && n !== RUN_PLAN_MARKER && n !== SETUP_FILE && n !== LEARNINGS_FILE).length > 0) fail(`run: run dir "${runDir}" already exists — use a new --run-id`);
   }
   // M4e amendment 5 item 3: the cap this run was signed with (its own values file, else the flow's) is what the monthly hold is for.
   const applied = applyRunValues(read.arbiter, flowName, read.signature.flow, pickRunValues(runDir));
@@ -431,7 +431,7 @@ async function cmdRun(rest) {
 
   // The key preflight (item A: "refuses at $0 BEFORE any book write") runs
   // here — before ANY directory for this run is created.
-  const spendPath = join(runDir, 'spend.jsonl');
+  const spendPath = join(runDir, SPEND_FILE);
   let modelStep;
   let ceilingUsd;
   let startedModel;
@@ -697,7 +697,7 @@ async function cmdResume(rest) {
   if (!applied.ok) fail(`resume: ${applied.red}`);
   const { arbiter } = applied;
 
-  const spendPath = join(runDir, 'spend.jsonl');
+  const spendPath = join(runDir, SPEND_FILE);
   let modelStep;
   let ceilingUsd;
   try {
@@ -793,7 +793,7 @@ async function cmdContinue(rest) {
   const applied = applyRunValues(read.arbiter, flowName, read.signature.flow, pickRunValues(runDir));
   if (!applied.ok) fail(`continue: ${applied.red}`);
 
-  const spendPath = join(runDir, 'spend.jsonl');
+  const spendPath = join(runDir, SPEND_FILE);
   let modelStep;
   let ceilingUsd;
   try {

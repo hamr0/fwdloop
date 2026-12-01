@@ -102,7 +102,7 @@ import { decideTicket, readTicketFields } from './ticket-labels.js';
 import {
   readResumeLock, lockMayBeHeld, recordPid, writeLockHolder, procStartOf, LOCK_NO_HOLDER,
 } from './liveness.js';
-import { consumedAnswerName, HALT_FILE, INPUTS_DIR } from './runnames.js';
+import { consumedAnswerName, HALT_FILE, INPUTS_DIR, ANSWER_FILE, ARTIFACTS_DIR, ASK_FILE, LOG_FILE, STATE_FILE } from './runnames.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '..');
@@ -407,7 +407,7 @@ function hashFile(path) {
 /** A run dir that already holds `ask.json`/`answer.json` from an earlier run
  *  is a stale-answer hazard — refuse, never silently proceed or delete. */
 export function checkFreshRunDir(runDir) {
-  for (const file of ['ask.json', 'answer.json']) {
+  for (const file of [ASK_FILE, ANSWER_FILE]) {
     if (existsSync(join(runDir, file))) {
       return { ok: false, red: runIdUsedText(basename(runDir), file) };
     }
@@ -618,7 +618,7 @@ export function checkSendDestination(target, ctx = {}) {
 // ---------------------------------------------------------------------------
 
 function artifactPath(runDir, id) {
-  return join(runDir, 'artifacts', `${id}.json`);
+  return join(runDir, ARTIFACTS_DIR, `${id}.json`);
 }
 
 /** The one writer for a run's artifact files. Refuses (throws) to overwrite
@@ -627,7 +627,7 @@ function artifactPath(runDir, id) {
  *  replacement of a step it is re-running; every other call site accepts
  *  the default and gets the safety refusal). */
 export function writeArtifact(runDir, id, artifact, { overwrite = false } = {}) {
-  const dir = join(runDir, 'artifacts');
+  const dir = join(runDir, ARTIFACTS_DIR);
   mkdirSync(dir, { recursive: true });
   const target = artifactPath(runDir, id);
   if (existsSync(target) && !overwrite) {
@@ -733,7 +733,7 @@ function readInputCells(runDir, id) {
 // ---------------------------------------------------------------------------
 
 function recordLateAnswerIfAny(runDir, now = () => new Date().toISOString()) {
-  const file = join(runDir, 'answer.json');
+  const file = join(runDir, ANSWER_FILE);
   if (!existsSync(file)) return;
   appendAudit(runDir, {
     step: null,
@@ -1696,7 +1696,7 @@ async function runAskSlot({
       // loop iteration (including a re-park after a redo, where
       // `currentPrior` is the just-redrafted artifact), so this write always
       // carries the CURRENT evidence, not a stale first-park copy.
-      writeFileSync(join(runDir, 'ask.json'), JSON.stringify({
+      writeFileSync(join(runDir, ASK_FILE), JSON.stringify({
         askId, question: askSlot?.question ?? step.goal, askedAt, expiresAt, evidence, ...(askSlot?.kind ? { kind: askSlot.kind } : {}),
       }, null, 2));
       // Amendment M4a-1 — SIGNED by hamr 2026-09-27 ("sign m4a1"): a
@@ -1748,7 +1748,7 @@ async function runAskSlot({
         // instead of timing only the process that happens to resume it.
         startedAt: runStartedAt,
       };
-      writeFileSync(join(runDir, 'state.json'), JSON.stringify(state, null, 2));
+      writeFileSync(join(runDir, STATE_FILE), JSON.stringify(state, null, 2));
       recordAudit(makeAuditRow({
         step, attempt: redone + 1, verdict: 'paused', gap: null, usd: 0, spendComplete: true, wallMs: 0, strike: false, at: now(),
       }), undefined, unjudgedCount);
@@ -2415,7 +2415,7 @@ export async function resumeRun({
   const { lockFd } = took;
 
   try {
-    const statePath = join(runDir, 'state.json');
+    const statePath = join(runDir, STATE_FILE);
     // F48 round 3 follow-up: goes through `readFileInside` (`src/flow.js`)
     // rather than a raw `readFileSync` — a symlinked state.json (or a
     // symlinked run dir ancestor) is refused by name here, never read
@@ -2607,7 +2607,7 @@ export async function resumeRun({
     // Consume-once, BEFORE acting on the decision (F44) — the rename is
     // itself a one-winner gate, on top of the lock above.
     const consumedPath = join(runDir, consumedAnswerName(answer.askId));
-    renameSync(join(runDir, 'answer.json'), consumedPath);
+    renameSync(join(runDir, ANSWER_FILE), consumedPath);
     // M4c: the answer is ours and every guard has passed — record this resume process before its first step.
     recordPid(runDir, 'resume', now());
 
@@ -3113,7 +3113,7 @@ function stopAtAsk(o) {
   } = o;
   const red = stoppedAtAskText(stepIndex + 1);
   if (parkedAskId !== null) {
-    try { renameSync(join(runDir, 'ask.json'), join(runDir, `ask.${parkedAskId}.stopped.json`)); } catch (err) {
+    try { renameSync(join(runDir, ASK_FILE), join(runDir, `ask.${parkedAskId}.stopped.json`)); } catch (err) {
       // Amendment 16 C8: only "file not found" means another stopper won the rename (it writes the rows). Any other error is a failed
       // stop: said plainly with the error named, nothing written, the run left as it was.
       if (err?.code === 'ENOENT') return { outcome: 'stopped', red, spentUsd: spent.value };
@@ -3121,8 +3121,8 @@ function stopAtAsk(o) {
         outcome: 'stop-failed', code: 'stop-failed', red: askRefusalText('stop-failed'), detail: `could not set the ask aside (${err?.code ?? 'error'}: ${err?.message ?? err})`, spentUsd: spent.value,
       };
     }
-    try { renameSync(join(runDir, 'state.json'), join(runDir, `state.${parkedAskId}.stopped.json`)); } catch { /* no state: nothing to set aside */ }
-    if (existsSync(join(runDir, 'answer.json'))) setAsideAnswer(runDir, parkedAskId, 'late');
+    try { renameSync(join(runDir, STATE_FILE), join(runDir, `state.${parkedAskId}.stopped.json`)); } catch { /* no state: nothing to set aside */ }
+    if (existsSync(join(runDir, ANSWER_FILE))) setAsideAnswer(runDir, parkedAskId, 'late');
   }
   return haltRun({
     flowDir, runDir, runId, capUsd, startedAt, now, nowMs, signatureHash, spent, priorSpendComplete: spendComplete, attempts, artifacts,
@@ -3234,7 +3234,7 @@ function attemptEntry(row, modelOutput) {
  *  halt) — M2 scope item 9 / the M0 ruling: what the model wrote, every
  *  attempt, red runs included, never just the final artifacts. */
 function writeLog(runDir, payload) {
-  writeFileSync(join(runDir, 'log.json'), JSON.stringify(payload, null, 2));
+  writeFileSync(join(runDir, LOG_FILE), JSON.stringify(payload, null, 2));
 }
 
 /**

@@ -38,6 +38,7 @@ import { NOT_CHECKED_FILE, SPEC_HASH_FILE, readNotCheckedFile, readPlanTexts } f
 import {
   TOOLS_UNREADABLE, PLAN_UNREADABLE,
 } from './refusalwords.js';
+import { LEARNINGS_FILE, LOG_FILE } from './runnames.js';
 
 /** what a person is told when the saved inputs no longer give the saved list: nothing is written */
 export const REBUILD_CHANGED_SAY = 'The inputs of this plan have changed since it was drafted, so its checks cannot be changed here. Draft again from the card. Nothing was changed.';
@@ -228,7 +229,7 @@ export function rowEditPlan({ planDir, op, key, asks = true }) {
   // the files the new plan keeps as they were (read through the gateway), then the ones it changes; `spec.hash` last, so a folder with one is whole
   /** @type {Record<string, string>} */
   const kept = {};
-  for (const f of ['prose.txt', 'target.json', 'input-facts.json', 'page-look.json', 'model.json', 'learnings.json']) {
+  for (const f of ['prose.txt', 'target.json', 'input-facts.json', 'page-look.json', 'model.json', LEARNINGS_FILE]) {
     const r = readFileInside(planDir, f, 'named');
     if (r.ok) kept[f] = r.text;
   }
@@ -249,7 +250,7 @@ export function rowEditPlan({ planDir, op, key, asks = true }) {
       'readout.txt': readoutText,
       [NOT_CHECKED_FILE]: dj({ notChecked, ...(Object.keys(by).length ? { by } : {}) }),
       [RECORD_FILE]: dj({ ...record, rowChoices: b.block.choicesRecord(), ...(droppedNow.length ? { sheetDropped: droppedNow } : {}), ...(shapeDroppedNow.length ? { shapeDropped: shapeDroppedNow } : {}) }),
-      'log.json': dj({ ...(isRec(b.log) ? b.log : {}), log: [...(Array.isArray(b.log?.log) ? b.log.log : []), logRow, ...ledger], checkCard: card }),
+      [LOG_FILE]: dj({ ...(isRec(b.log) ? b.log : {}), log: [...(Array.isArray(b.log?.log) ? b.log.log : []), logRow, ...ledger], checkCard: card }),
       [SPEC_HASH_FILE]: `${h.hash}\n`,
     },
   };

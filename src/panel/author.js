@@ -86,6 +86,7 @@ import {
   childAlive, childRunning as childRunningNow, childState, providerKeys, spawnDetached, writePidFile,
 } from './spawn.js';
 import { plainReds } from '../plain-checks.js';
+import { SPEND_FILE } from '../runnames.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BIN = join(HERE, '..', '..', 'bin', 'fwdloop');
@@ -967,7 +968,7 @@ export function createAuthor(opts) {
         writePlanFiles(newDir, scrubbed(made.files, keys));
         writePlanFiles(newDir, scrubbed(made.pages, keys));
         // the $0 book of this plan: no call was made, so no round and no cost (a known $0, not an unknown one)
-        appendSpendRow(join(newDir, 'spend.jsonl'), {
+        appendSpendRow(join(newDir, SPEND_FILE), {
           kind: 'draft', provider: null, price: null, model: readModelRecord(planDir)?.model ?? null, modelReturned: null, tokens: null, costUsd: 0, rounds: 0, calls: 0, spendComplete: true, stop: null, budgetUsd: null, startedAt: at, wallMs: 0,
         });
         writePlanFiles(dir, {

@@ -49,6 +49,7 @@ test('item 11: only the listed files name audit.jsonl, state.json, halt.<n>.cons
 const TRIGGER = {
   'runnames.js': 'the one place every run-folder entry name is spelled',
   'books.js': 'readTriggerRecord: the one reader (by constant)',
+  'diary.js': 'DENIED_RUN_ENTRIES: the step\'s deny list names it by constant (a different question, M21 am13 item 4)',
   'panel/authorstart.js': 'the one writer (the start claim, flag wx; by constant)',
   'runvalues.js': 'a name (by constant) in the "folder holds no run yet" list; reads nothing',
   'bin/fwdloop': 'a name (by constant) in the "folder holds no run yet" list; reads nothing',
@@ -72,6 +73,7 @@ test('item 9: only the listed files name run.json or diary.jsonl in code', () =>
 // item 2: a run's job/ copy (prose.txt, declaration.json, signature.json) is read only inside src/flow.js, through readRunJobCopy (the copier and planForReuse live there too)
 const JOB_COPY = {
   'runnames.js': 'the one place every run-folder entry name is spelled',
+  'diary.js': 'DENIED_RUN_ENTRIES: the step\'s deny list names the folder by constant (a different question, M21 am13 item 4)',
   'flow.js': 'readRunJobCopy: the one reader; writeRunJobCopy / copyRunPlan write and copy it; planForReuse is its caller (the folder name by constant)',
   'panel/authorstart.js': 'the start claim names the folder by constant (a path to hand on); reads none of the copy\'s files',
   'panel/data.js': 'runFilesSig: the folder by constant in a list of folders whose mtimes sign a run; reads nothing',
@@ -95,7 +97,7 @@ test('item 1: only sameJob compares a run\'s prose with the flow\'s (stripTrigge
 test('item 3: each "folder holds ..." list is spelled once, in its owner', () => {
   const files = load();
   const ONLY = (re, owner, why) => assert.deepEqual(strays(files, re, { [owner]: why }), [], why);
-  ONLY(/valuesFileName\(0\)[^\n]*TRIGGER_RECORD_FILE|TRIGGER_RECORD_FILE[^\n]*valuesFileName\(0\)/, 'runvalues.js', 'dropUnstartedValues: may these pre-start files be deleted (2 names)');
+  ONLY(/\[\s*valuesFileName\(0\)\s*,\s*TRIGGER_RECORD_FILE\s*\]|\[\s*TRIGGER_RECORD_FILE\s*,\s*valuesFileName\(0\)\s*\]/, 'runvalues.js', 'dropUnstartedValues: may these pre-start files be deleted (2 names)');
   ONLY(/!==\s*\bSETUP_FILE\b[^;]{0,300}!==\s*\bRUN_PLAN_MARKER\b|!==\s*\bRUN_PLAN_MARKER\b[^;]{0,300}!==\s*\bSETUP_FILE\b/, 'bin/fwdloop', 'the CLI: does this folder hold no run yet (6 names)');
   ONLY(/\bASK_FILE\b\s*,\s*\bANSWER_FILE\b/, 'runner.js', 'checkFreshRunDir: is a stale ask or answer left here (2 names)');
 });
@@ -189,8 +191,8 @@ test('item 12 (process started): only books.js tests whether a run has a pid row
 // item 12 (asks/<id>.json): an archived ask is parsed by readArchivedAsk (src/ask.js) only; no file reads `asks/<entry>` itself, and src/ask.js does it once
 test('item 12 (archived ask): only readArchivedAsk reads asks/<entry>', () => {
   const files = load();
-  assert.deepEqual(strays(files, /readFileInside\([^)\n]*join\('asks'/, { 'ask.js': 'readArchivedAsk: the one parse' }), []);
-  assert.equal((code(files['ask.js']).match(/readFileInside\([^)\n]*join\('asks'/g) ?? []).length, 1, 'one read of asks/<entry> in src/ask.js');
+  assert.deepEqual(strays(files, /readFileInside\([^)\n]*join\((?:'asks'|ASKS_DIR)/, { 'ask.js': 'readArchivedAsk: the one parse' }), []);
+  assert.equal((code(files['ask.js']).match(/readFileInside\([^)\n]*join\((?:'asks'|ASKS_DIR)/g) ?? []).length, 1, 'one read of asks/<entry> in src/ask.js');
 });
 
 // item 12 (start.json): a start folder's start.json is written by writeStartRecord (src/panel/authorstart.js) only: one writeFileSync of it in the file
@@ -686,4 +688,10 @@ test('am13a item 3: the deny list holds the same names as before (a pin of its c
   const { DENIED_RUN_ENTRIES } = await import('../src/diary.js');
   assert.deepEqual([...DENIED_RUN_ENTRIES].sort(), ['job', 'audit.jsonl', 'state*.json', 'run.json', 'line-checks.json', 'log.json', 'plan.json', 'signed-values*.json', 'ask*', 'answer*', 'reopen*',
     'halt*', 'trigger.json', 'pids.jsonl', 'spend.jsonl', 'setup.jsonl', 'learnings.json', 'asks', 'diary.jsonl'].sort());
+});
+
+test('am13a item 5: item 3 and item 6 stay strict: a second "no run yet" chain or a signed-values spelling planted in src/diary.js is reported', () => {
+  const six = "readdirSync(d).filter((n) => n !== valuesFileName(0) && n !== RUN_PLAN_MARKER && n !== SETUP_FILE);";
+  assert.deepEqual(strays({ ...load(), 'diary.js': `${load()['diary.js']}\n${six}\n` }, /!==\s*\bSETUP_FILE\b[^;]{0,300}!==\s*\bRUN_PLAN_MARKER\b|!==\s*\bRUN_PLAN_MARKER\b[^;]{0,300}!==\s*\bSETUP_FILE\b/, { 'bin/fwdloop': 'the one owner' }), ['diary.js']);
+  assert.deepEqual(strays({ ...load(), 'diary.js': `${load()['diary.js']}\nconst x = valuesFileName(2);\n` }, /signed-values|VALUES_FILE_RE|\bvaluesFileName\b/, { 'runnames.js': 'x', 'runvalues.js': 'x', 'bin/fwdloop': 'x' }), ['diary.js']);
 });

@@ -60,6 +60,7 @@ import { hitlWords, notCheckedView } from './checked.js';
 import {
   SPEC_HASH_FILE, LEAK_MARKER_FILE, draftVerdict, QUESTIONS_FILE, ANSWER_FILE, NOT_CHECKED_FILE, readNotCheckedFile, readQuestions, scrub, readCard, cardFileName, readRedraftMarker, redraftFileName, readPlanTexts,
 } from './draftfiles.js';
+import { LOG_FILE, SPEND_FILE } from './runnames.js';
 
 /** The one folder under the flows root where the panel keeps its draft folders (M4e). Starts with a dot, so it is never a flow name. */
 export const PANEL_DRAFTS_DIR = '.drafts';
@@ -455,7 +456,7 @@ export async function draftToDir({
   if (pickRecord !== null) files[RECORD_FILE] = scrub(dj({ ...pickRecord, ...(rowChoices === null ? {} : { rowChoices }), ...(sheetDropped.length ? { sheetDropped } : {}), ...(shapeDropped.length ? { shapeDropped } : {}), ...(columnRecord.length ? { columns: columnRecord } : {}) }), secrets); // M10 am17: the picks carried to the next plan (this drafting folder only, never a run folder)
   files[NOT_CHECKED_FILE] = scrub(dj({ notChecked: result.notChecked ?? [], ...(result.notCheckedBy && Object.keys(result.notCheckedBy).length ? { by: result.notCheckedBy } : {}) }), secrets); // M16 item 5: the tag of each line that tells a row
   if (result.pageLooks || result.sheetLooks) files[PAGE_LOOK_FILE] = scrub(dj({ pages: result.pageLooks ?? [], ...(result.sheetLooks ? { sheets: result.sheetLooks } : {}), look: result.look ?? { facts: [], dropped: [] } }), secrets);
-  files['log.json'] = scrub(dj({
+  files[LOG_FILE] = scrub(dj({
     ok: result.ok, stop: result.stop, reds: result.reds, rounds: result.rounds, calls: result.calls, costUsd: result.costUsd, spendComplete: result.spendComplete,
     modelId: result.modelId, modelReturned: result.modelReturned, structureRetries: result.structureRetries,
     revisions: result.revisions, thinking: result.thinking, inputs: result.inputs, log: result.log,
@@ -468,7 +469,7 @@ export async function draftToDir({
   }), secrets);
   // M20 am1 item 5: the last step lines (every step ended, final labels) are written before the result files, so a draft the panel sees finished already has them
   if (stepWriter !== null) {
-    try { stepWriter(JSON.parse(files['log.json']), result.declaration ?? null, true); } catch { /* progress only */ }
+    try { stepWriter(JSON.parse(files[LOG_FILE]), result.declaration ?? null, true); } catch { /* progress only */ }
   }
   let hash = null;
   if (result.ok) {
@@ -493,7 +494,7 @@ export async function draftToDir({
   // The spend is booked FIRST, so a later write failure cannot leave a paid round unbooked.
   let leaks;
   try {
-    appendSpendRow(path.join(dir, 'spend.jsonl'), {
+    appendSpendRow(path.join(dir, SPEND_FILE), {
       kind: 'draft',
       provider: slot,
       price: result.price ?? null,

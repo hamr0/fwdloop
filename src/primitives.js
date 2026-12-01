@@ -35,6 +35,7 @@ import { makeCtxTools } from './ctx-tools.js';
 import { deniedRunPaths, isDeniedRunEntry } from './diary.js';
 import { decodeInputBytes, readdirInside } from './inside.js';
 import { fileScopeBadText, verbUnknownText, verbCannotRunText, toolsListUnreadableText } from './refusalwords.js';
+import { OUT_DIR } from './runnames.js';
 
 // bare-agent >=0.47.0: `noFollowSymlinks: true` makes shell_read/write/edit/
 // grep throw `err.code === 'ELOOP'` when the path's FINAL component is a
@@ -352,7 +353,7 @@ export function stepMcp(declaration) {
 export function resolvePrimitives(catalogue, grantedVerbs, ctx) {
   const { runDir, inputs = [], mcp } = ctx;
   const inputsByRole = Object.fromEntries(inputs.map((entry) => [entry.id, entry.frozen]));
-  const outDir = path.join(runDir, 'out');
+  const outDir = path.join(runDir, OUT_DIR);
 
   // One bareguard Gate per step: read reaches the run dir and every frozen
   // input's own directory (deduped — several inputs can share a dir); write

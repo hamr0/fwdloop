@@ -12,6 +12,7 @@ import { lstatSync, readFileSync, writeSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 import { appendPidRow, readPidRows } from './books.js';
+import { AUDIT_FILE, LOG_FILE, PIDS_FILE, SPEND_FILE, STATE_FILE } from './runnames.js';
 
 const NAME = 'fwdloop';
 
@@ -167,7 +168,7 @@ export function readResumeLock(runDir) {
 export const lockMayBeHeld = (state) => state === 'live' || state === 'unknown';
 
 /** The run's books, for the 10-minute fallback: state, audit, model log, spend ledger, and the pid file itself. */
-const BOOK_FILES = ['state.json', 'audit.jsonl', 'log.json', 'spend.jsonl', 'pids.jsonl'];
+const BOOK_FILES = [STATE_FILE, AUDIT_FILE, LOG_FILE, SPEND_FILE, PIDS_FILE];
 const FRESH_MS = 10 * 60 * 1000;
 
 /**

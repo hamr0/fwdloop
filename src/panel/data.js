@@ -82,7 +82,7 @@ import {
 import {
   readAskEvidence, listArchivedAsks, normalizeDecision, DECISION_STATUS, decisionStatus, answerTiming, askDeadlineState,
 } from '../ask.js';
-import { consumedAnswerName, askIdOfConsumedName } from '../runnames.js';
+import { consumedAnswerName, askIdOfConsumedName, SPEND_FILE, ASKS_DIR, RUN_JOB_DIR } from '../runnames.js';
 
 /** `{ ok:false, red }` result shape every exported function here can return
  *  instead of throwing — the server maps this to a 4xx, never a crash.
@@ -981,7 +981,7 @@ function loadRunContext(root, flowDir, runDir, flowName, runId, catalogue, attem
   const inForce = flowRead.ok ? applyRunValues(flowRead.arbiter, flowName, flowRead.signature.flow, pickRunValues(runDir)) : null;
   const halt = readHaltRecord(runDir);
   const auditRows = readAudit(runDir);
-  const spendRows = readSpendRows(join(runDir, 'spend.jsonl'));
+  const spendRows = readSpendRows(join(runDir, SPEND_FILE));
   const logJson = readLog(runDir);
   const askJson = readAsk(runDir);
   const stateJson = readRunState(runDir);
@@ -3077,7 +3077,7 @@ export function statusLineOf(row, inbox) {
 /** M20 am9f: root -> the last `listStops` call's per-run rows (see there) @type {Map<string, {catalogue: any, runs: Map<string, any>}>} */
 const stopsCache = new Map();
 /** the stamp of every file in a run's folder and its asks/ and job/ folders: any file written, replaced, renamed or removed changes it @param {string} runDir */
-const runFilesSig = (runDir) => stampsInside(runDir, ['.', 'asks', 'job']);
+const runFilesSig = (runDir) => stampsInside(runDir, ['.', ASKS_DIR, RUN_JOB_DIR]);
 
 /** ask status -> the answer's own word, for "working on your <word>…". */
 const WORKING_WORD = { accepted: 'accept', redo: 'redo', reran: 'rerun' };

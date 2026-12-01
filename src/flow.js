@@ -46,7 +46,7 @@ import {
   RUN_ID_NOT_TEXT, RUN_ID_EMPTY, runIdLengthText, runIdStartText, runIdCharText, runIdDotsText, runIdOutsideText, folderNotFoundText, runsFolderLinkText, runIdLinkText,
   runNameTriesText, runNameNotReservedText, joinReds, jobCopyUnreadText, SIGNATURE_NOT_JSON, jobNotSignedText, JOB_COPY_EXISTS, jobCopyUnwrittenText,
 } from './refusalwords.js';
-import { RUN_JOB_DIR, RUN_PLAN_MARKER } from './runnames.js';
+import { RUN_JOB_DIR, RUN_PLAN_MARKER, LOG_FILE, SETUP_FILE } from './runnames.js';
 
 /** @typedef {import('./types.js').WriteFlowResult} WriteFlowResult */
 /** @typedef {import('./types.js').ReadFlowResult} ReadFlowResult */
@@ -336,7 +336,7 @@ export function claimRunId(flowDir) {
  * @returns {any|null}
  */
 export function readDraftLog(dir, rel = '') {
-  return readJsonFile(dir, rel === '' ? 'log.json' : `${rel}/log.json`);
+  return readJsonFile(dir, rel === '' ? LOG_FILE : `${rel}/${LOG_FILE}`);
 }
 
 /**
@@ -528,7 +528,7 @@ export function signedHashOf(flowDir) {
 }
 
 /** M6: the names `replaceSigned` swaps, signature last (the file that makes the folder a signed flow). `setup.jsonl` is only moved away: the caller writes the new one. */
-const SWAP_NAMES = ['prose.txt', 'declaration.json', SIGNED_COPY_DIR, 'setup.jsonl', 'signature.json'];
+const SWAP_NAMES = ['prose.txt', 'declaration.json', SIGNED_COPY_DIR, SETUP_FILE, 'signature.json'];
 
 /** The names `replaceSigned` stages (signature last); `setup.jsonl` is only ever moved away, never staged. */
 const STAGE_NAMES = ['prose.txt', 'declaration.json', SIGNED_COPY_DIR, 'signature.json'];

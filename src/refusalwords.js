@@ -1,5 +1,7 @@
 // M21 am2 item 2 / am4: one owner for the signed "Nothing ..." tails and for the money refusals that were typed at several sites.
 // A site passes facts, never a sentence. Tails are exactly as signed.
+import { ASK_FILE } from './runnames.js';
+
 export const TAIL = Object.freeze({
   spent: 'Nothing spent.',
   signed: 'Nothing was signed.',
@@ -191,7 +193,7 @@ export const toolNotListedText = (line, tool, server) => `Line ${line} uses the 
 /** @param {string} server */
 export const noToolUsedText = (server) => `No line of this job uses a tool of "${server}".`;
 /** A run id used before. @param {string} runId @param {string} file `ask.json` is a question, anything else an answer */
-export const runIdUsedText = (runId, file) => `The run "${runId}" already holds ${file === 'ask.json' ? 'a question' : 'an answer'} from an earlier run. Use a new run id.`;
+export const runIdUsedText = (runId, file) => `The run "${runId}" already holds ${file === ASK_FILE ? 'a question' : 'an answer'} from an earlier run. Use a new run id.`;
 /** @param {string} tool @param {string} server */
 export const toolNotSetUpText = (tool, server) => `The tool "${tool}" of "${server}" could not be set up for this run.`;
 

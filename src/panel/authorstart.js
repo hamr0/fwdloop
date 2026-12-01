@@ -42,7 +42,7 @@ import { dropUnstartedValues, writeRunValues } from '../runvalues.js';
 import {
   childRunning, providerKeys, spawnDetached, writePidFile,
 } from './spawn.js';
-import { RUN_PLAN_MARKER, TRIGGER_RECORD_FILE } from '../runnames.js';
+import { RUN_JOB_DIR, RUN_PLAN_MARKER, TRIGGER_RECORD_FILE, ASK_FILE } from '../runnames.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BIN = join(HERE, '..', '..', 'bin', 'fwdloop');
@@ -91,7 +91,7 @@ export function createStarter(opts) {
     const carriedOn = () => {
       const live = runLiveness(resolved.runDir);
       if (live === 'running') return 'working';
-      if (readFileInside(resolved.runDir, 'ask.json', 'run').ok) return 'parked';
+      if (readFileInside(resolved.runDir, ASK_FILE, 'run').ok) return 'parked';
       if (live === 'unknown' && booksFresh(resolved.runDir)) return 'working';
       return 'ended';
     };
@@ -208,7 +208,7 @@ export function createStarter(opts) {
       const unclaim = () => {
         if (planRun) return; // a signed plan's run folder is never removed here
         if (claimedDir === null && values === null && trigger === null && planOf === null) return;
-        if (planOf !== null) { try { rmSync(join(runDirOf(), 'job'), { recursive: true, force: true }); rmSync(join(runDirOf(), RUN_PLAN_MARKER), { force: true }); } catch { /* best-effort */ } }
+        if (planOf !== null) { try { rmSync(join(runDirOf(), RUN_JOB_DIR), { recursive: true, force: true }); rmSync(join(runDirOf(), RUN_PLAN_MARKER), { force: true }); } catch { /* best-effort */ } }
         dropUnstartedValues(runDirOf());
         try { rmdirSync(runDirOf()); } catch { /* not empty / gone */ }
       };

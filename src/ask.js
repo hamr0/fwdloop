@@ -15,7 +15,7 @@ import {
   NO_DRAFT_WHY, DRAFT_NOT_KEPT, reopenedGapText, acceptedTwiceText, askNotSavedText,
 } from './refusalwords.js';
 import { shortStamp } from './summary-words.js';
-import { consumedAnswerName } from './runnames.js';
+import { consumedAnswerName, ANSWER_FILE, ASKS_DIR, ASK_FILE } from './runnames.js';
 
 /**
  * M4c amendment 3: the ONE rule for "was this answer saved in time" — the
@@ -228,7 +228,7 @@ export function brokenAnswerWhy(saved, openAskId) {
  * @returns {{ ok: true, name: string } | { ok: false, red: string }}
  */
 export function setAsideAnswer(runDir, askId, kind) {
-  const resolved = resolveInside(runDir, 'answer.json', 'run');
+  const resolved = resolveInside(runDir, ANSWER_FILE, 'run');
   if (!resolved.ok) return { ok: false, red: `answer.json cannot be set aside — ${'red' in resolved ? resolved.red : 'it is missing'}` };
   for (let n = 1; n < 1000; n += 1) {
     const name = `answer.${askId}.${kind}.${n}.json`;
@@ -301,7 +301,7 @@ export function effectiveExpiresAt(runDir, askId, original) {
  * @returns {{ok: false, missing: boolean, red?: string}|{ok: true, value: any, parseError: string|null}}
  */
 export function readAskFile(runDir) {
-  const r = readFileInside(runDir, 'ask.json', 'run');
+  const r = readFileInside(runDir, ASK_FILE, 'run');
   if (!r.ok) return r;
   try { return { ok: true, value: JSON.parse(r.text), parseError: null }; } catch (err) { return { ok: true, value: undefined, parseError: /** @type {any} */ (err).message }; }
 }
@@ -460,7 +460,7 @@ export function answerAsk({
     return refusal('ask-expired', `answerAsk: askId "${askId}" expired at ${expiresAt} for run ${runDir}`);
   }
 
-  const answerPath = join(runDir, 'answer.json');
+  const answerPath = join(runDir, ANSWER_FILE);
   // A consumed marker survives long after the run has moved on (or ended) —
   // it must still refuse a second answer naming the SAME askId, never only
   // while answer.json happens to still be sitting there.
@@ -568,7 +568,7 @@ export function writeAskArchive({
   if (typeof askId !== 'string' || askId.length === 0) {
     return { ok: false, red: 'writeAskArchive: "askId" must be a non-empty string' };
   }
-  const asksDir = join(runDir, 'asks');
+  const asksDir = join(runDir, ASKS_DIR);
   mkdirSync(asksDir, { recursive: true });
   const archivePath = join(asksDir, `${askId}.json`);
   const payload = {
@@ -594,7 +594,7 @@ export function writeAskArchive({
  * @returns {{ok: true, ask: any}|{ok: false, code: 'unreadable', read: any}|{ok: false, code: 'invalid', message: string}}
  */
 function readArchivedAsk(runDir, entry) {
-  const read = readFileInside(runDir, join('asks', entry), 'run');
+  const read = readFileInside(runDir, join(ASKS_DIR, entry), 'run');
   if (!read.ok) return { ok: false, code: 'unreadable', read };
   try { return { ok: true, ask: JSON.parse(read.text) }; } catch (err) { return { ok: false, code: 'invalid', message: err.message }; }
 }
@@ -613,9 +613,9 @@ function readArchivedAsk(runDir, entry) {
  */
 export function readAcceptedHashesByEmits(runDir) {
   const byEmits = new Map();
-  if (!resolveInside(runDir, 'asks', 'run').ok) return { ok: true, byEmits };
+  if (!resolveInside(runDir, ASKS_DIR, 'run').ok) return { ok: true, byEmits };
   const accepted = new Map(); // emits -> [askId]
-  for (const entry of readdirInside(runDir, 'asks').sort()) {
+  for (const entry of readdirInside(runDir, ASKS_DIR).sort()) {
     if (!entry.endsWith('.json')) continue; // eslint-disable-line no-continue
     const askId = entry.slice(0, -'.json'.length);
     const archived = readArchivedAsk(runDir, entry);
@@ -659,7 +659,7 @@ export function listArchivedAsks(runDir, now = Date.now) {
   // for `runs/`) is refused here rather than followed to list an outside
   // directory, and any individual entry that is itself a symlink is skipped
   // before this loop ever sees its name.
-  const asksDirResolved = resolveInside(runDir, 'asks', 'run');
+  const asksDirResolved = resolveInside(runDir, ASKS_DIR, 'run');
   if (!asksDirResolved.ok) {
     if (asksDirResolved.missing) {
       return { archived: false, why: DRAFT_NOT_KEPT };
@@ -667,7 +667,7 @@ export function listArchivedAsks(runDir, now = Date.now) {
     return { archived: false, why: NO_DRAFT_WHY };
   }
 
-  const entries = readdirInside(runDir, 'asks');
+  const entries = readdirInside(runDir, ASKS_DIR);
 
   const asks = [];
   for (const entry of entries.sort()) {
