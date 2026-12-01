@@ -1374,3 +1374,44 @@ export const runNotStartedText = (code) => `The run could not be started (${code
 export const resumeSpawnFailText = (code) => `The resume could not be started (${code}). ${TAIL.spent}`;
 export const ONLY_REFUSED_CLEARABLE = 'Only a refused start can be cleared.';
 export const REFUSAL_NOT_CLEARED = 'The refusal could not be cleared.';
+
+// -- the trigger door (src/panel/authortrigger.js)
+export const NO_GREEN_SAY = 'This job has not had a good run yet. Run it once by hand and get it right first; then you can set when it runs. Nothing was changed.';
+/** a refusal of the trigger door, then the tail that says nothing was written @param {string} say */
+export const nothingChangedText = (say) => `${say} Nothing was changed.`;
+/** @param {string} role */
+export const ticketInputNotListText = (role) => `The input "${role}" is not a ticket list (a GitHub issues list address), so no new ticket can start a run from it. Nothing was changed.`;
+export const NO_MCP_SERVER_SAY = 'This job names no MCP server, so the ticket list cannot be looked at. Nothing was changed.';
+export const NEW_TICKET_ONLY_TICKETS_UNCHANGED = nothingChangedText(NEW_TICKET_ONLY_TICKETS);
+/** @param {string} tool */
+export const ticketLookToolMissingText = (tool) => `This job's signed tools do not include ${tool}, the tool that looks for new tickets, so a new ticket cannot start a run. Draft the job again as a Tickets MCP job. Nothing was changed.`;
+/** @param {string} role */
+const fileTriggerPageText = (role) => `The input "${role}" is a web page, not a file, so no file arrival can start a run from it.`;
+/** @param {string} role */
+export const fileTriggerPageChangedText = (role) => nothingChangedText(fileTriggerPageText(role));
+/** @param {string} role */
+export const fileTriggerPageSignedText = (role) => `${fileTriggerPageText(role)} ${TAIL.signed}`;
+export const NO_SEND_STEP_SAY = 'This flow has no send step, so there is no destination to schedule. Nothing was changed.';
+/** @param {string} run */
+export const notARunNameChangedText = (run) => `"${run}" is not a run name. Nothing was changed.`;
+/** a plan-reuse red, said as a trigger refusal: nothing was changed, not nothing started @param {string} red */
+export const redNothingChangedText = (red) => red.replace('Nothing was started.', 'Nothing was changed.');
+/** @param {string} run */
+export const planKeptUnreadableText = (run) => `The plan ${run} kept cannot be read. Nothing was changed.`;
+/** @param {string} run */
+export const planNoLongerSignedText = (run) => `The plan of ${run} is no longer the one that was signed, so nothing started. Set the schedule again.`;
+/** @param {string} role */
+export const noEarlierRunInputText = (role) => `There is no earlier run of this job to take the input "${role}" from. Run it by hand once with that input. ${TAIL.started}`;
+/** @param {string} role @param {string} path */
+export const inputNotThereText = (role, path) => `The input "${role}" is not there (${path}). ${TAIL.started}`;
+export const NO_MODEL_RECORDED_SAY = `This job has no model recorded, so it cannot start by itself. Run it by hand once from the Chat card and pick a model. ${TAIL.started}`;
+/** @param {string} why */
+export const scheduleNotSignedText = (why) => `The schedule was not signed: ${why}. Nothing was changed.`;
+export const MONTH_NO_ROOM_SAY = `This month's limit has no room for this job's cap. ${TAIL.started}`;
+export const RUN_DID_NOT_START_SAY = `${RUN_DID_NOT_START} ${TAIL.started}`;
+/** @param {number|string} number */
+export const ticketStartedNowText = (number) => `Ticket #${number} started now; the schedule is still off until a green run.`;
+export const ONE_TICKET_LIST_SAY = `When a new ticket arrives needs exactly one ticket list in Inputs. ${TAIL.signed}`;
+export const PICK_WHEN_IT_RUNS_SIGNED = `${PICK_WHEN_IT_RUNS} ${TAIL.signed}`;
+/** the reason a trigger's run records @param {string} desc the trigger in words @param {boolean} catchUp */
+export const startedByTriggerText = (desc, catchUp) => `Started by the trigger: ${desc}${catchUp ? ' (catch-up)' : ''}`;
