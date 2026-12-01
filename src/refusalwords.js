@@ -872,7 +872,7 @@ export const NUMBERS_IN_CHECKED_QUOTE = 'every number in the text is in a checke
 /** @param {number} n */
 export const noteAskFailedText = (n) => `could not ask whether line ${n} also wants a note`;
 export const ANSWER_OUT_OF_DATE = 'out of date';
-export const CHOICE_NOT_OFFERED = 'that choice is not offered for this question';
+export const CARD_CHOICE_NOT_OFFERED = 'that choice is not offered for this question';
 export const NOT_A_COLUMN_OFFERED = 'that is not one of the columns offered';
 export const ANSWER_NEEDED = 'an answer is needed';
 export const NOT_ONE_OF_CHOICES = 'not one of the choices';

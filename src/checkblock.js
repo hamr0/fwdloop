@@ -40,7 +40,7 @@ import { REASON } from './reasons.js';
 import {
   NOT_YET_MATCHED, ruleAlreadySaysNumberText, BOUND_NOT_OWN_WORDS, OTHER_CURRENCY_WHY, lookNoLimitText, wordsNotInInputText, ruleSaysNotNeededText, NOT_CHECKED_WORDS, pickNotLegalText,
   noLegalCheckBuiltText, noFactPartBuiltText, noShapePartBuiltText, sheetChecksOfLineText, itemsOfLineText, nameUsedTwiceOnLineText, NUMBERS_IN_CHECKED_QUOTE, noteAskFailedText,
-  ANSWER_OUT_OF_DATE, CHOICE_NOT_OFFERED, NOT_A_COLUMN_OFFERED, ANSWER_NEEDED, NOT_ONE_OF_CHOICES, editUnreadableText, alreadyTiedToRuleText, alreadySaidByRuleText, ALREADY_ON_LIST,
+  ANSWER_OUT_OF_DATE, CARD_CHOICE_NOT_OFFERED, NOT_A_COLUMN_OFFERED, ANSWER_NEEDED, NOT_ONE_OF_CHOICES, editUnreadableText, alreadyTiedToRuleText, alreadySaidByRuleText, ALREADY_ON_LIST,
   suggestedNotBuiltText, NO_SUCH_CHECK, CHECK_ALREADY_ON_CARD, CHECK_ALREADY_DROPPED, CHECK_FROM_YOUR_RULE, CHECK_IS_CODES_OWN, ONLY_ON_CARD_CAN_DROP, ONLY_DROPPED_CAN_ADD_BACK,
   dropLeavesNoCheckText, ONLY_SUGGESTED_CAN_ADD,
 } from './refusalwords.js';
@@ -1032,7 +1032,7 @@ export class CheckBlock {
     const r = q ? this.rows.find((x) => x.key === q.rowKey) : undefined;
     if (!q || !r) return { ok: false, why: ANSWER_OUT_OF_DATE };
     if (choice === 'agree') {
-      if (!q.offers.agree) return { ok: false, why: CHOICE_NOT_OFFERED };
+      if (!q.offers.agree) return { ok: false, why: CARD_CHOICE_NOT_OFFERED };
       let said = String(q.proposal);
       if (q.ask === 'check') {
         const res = keepOrDrop(r.text, /** @type {any} */ ({ ...q.proposal }));
@@ -1045,7 +1045,7 @@ export class CheckBlock {
     }
     // S1 tie: the person picked one of the tied columns (`text` = its name); the rule is the rule's own words with that column in place, one rule in, one rule out
     if (choice === 'column') {
-      if (!Array.isArray(q.columns)) return { ok: false, why: CHOICE_NOT_OFFERED };
+      if (!Array.isArray(q.columns)) return { ok: false, why: CARD_CHOICE_NOT_OFFERED };
       const col = String(text ?? '');
       if (!q.columns.includes(col)) return { ok: false, why: NOT_A_COLUMN_OFFERED };
       r.text = String(q.readings?.[col]); r.agreed = true;
