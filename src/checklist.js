@@ -7,16 +7,14 @@
 //             the mechanical floor (file exists, text not empty) is shown as a `$` row but is never counted as a check.
 // Nothing here decides a verdict; the list says what the drafter may build, and code builds the rest.
 import { lineRules } from './pagebits.js';
+import { WEEK_ONLY_WORDS, EMPTY_LIST_WORDS } from './refusalwords.js';
 
 /** at most this many `!` checks come from the call */
 export const MAX_BANG = 3;
-/** the reason a check on a version or a date goes under Not checked: it is true only for the input as it is today */
-export const WEEK_ONLY_WORDS = 'It names a version or a date from the input, true only for the input as it is today, so you judge it at Accept.';
+export { WEEK_ONLY_WORDS, EMPTY_LIST_WORDS };
 export const LEDGER_TOOL = 'suggest_extra_checks';
 /** how much of each input the call is shown */
 const SHOWN_CHARS = 8000;
-/** the reason the empty list is logged with */
-export const EMPTY_LIST_WORDS = 'empty list: nothing to check';
 
 /**
  * A check that needs exact words from the input is true only while the input stays as it is when those words hold a VERSION-like token (1.2 or 1.2.3, not after a currency sign or before

@@ -14,6 +14,7 @@ import { plainWords, OFFERED } from './checkwords.js';
 export { plainWords, OFFERED };
 import { isCountable, keepOrDrop, countCheck } from './blockpick.js';
 import { HOW_TO_ANSWER } from './pageask.js';
+import { CANT_CHECK_WORDS, NO_ENTRY_WHY, cantCheckQuestionText, proposeQuestionText } from './refusalwords.js';
 
 /** the one tool the suggestion call is forced to use */
 export const SUGGEST_TOOL = 'suggest_checks';
@@ -126,7 +127,7 @@ export function rowsFromAnswer(scoped, args) {
   const entries = Array.isArray(args?.checks) ? args.checks : [];
   return scoped.map((s) => {
     const e = entries.find((/** @type {any} */ x) => x?.line === s.line && x?.guardrail === s.rule);
-    const res = e === undefined ? /** @type {ReturnType<typeof keepOrDrop>} */ ({ kept: false, why: 'no entry' }) : keepOrDrop(s.text, e);
+    const res = e === undefined ? /** @type {ReturnType<typeof keepOrDrop>} */ ({ kept: false, why: NO_ENTRY_WHY }) : keepOrDrop(s.text, e);
     if (res.kept) return { ...s, check: res.check, why: null };
     // M10 am27 (3): a count rule is never "I can't check this"; with nothing kept from the call, CODE proposes the check its own readers name
     const own = countCheck(s.text);
@@ -135,8 +136,7 @@ export function rowsFromAnswer(scoped, args) {
 }
 
 // ---- the asks (words are item 4's) -----------------------------------------------------------------------------------------------------
-/** the can't-check ask, as the signed words say it */
-export const CANT_CHECK_WORDS = "I can't check this. Your own words, or Not checked?";
+export { CANT_CHECK_WORDS };
 
 /**
  * The asks for the rows: `Line n, guardrail "<…>": I propose <check in plain words>.` for a kept check, `Line n, guardrail "<…>": I can't check this. Your own words, or
@@ -147,10 +147,10 @@ export const CANT_CHECK_WORDS = "I can't check this. Your own words, or Not chec
 export function checkAsks(rows) {
   return rows.map((r) => {
     if (r.check === null) {
-      return { line: r.line, rule: r.rule, source: 'look', ask: 'no-check', ruleText: r.text, counted: true, question: `Line ${r.line}, guardrail "${r.text}": ${CANT_CHECK_WORDS} ${HOW_TO_ANSWER(r.line, false)}` };
+      return { line: r.line, rule: r.rule, source: 'look', ask: 'no-check', ruleText: r.text, counted: true, question: cantCheckQuestionText(r.line, r.text, HOW_TO_ANSWER(r.line, false)) };
     }
     const words = plainWords(/** @type {any} */ (r.check));
-    return { line: r.line, rule: r.rule, source: 'look', ask: 'check', ruleText: r.text, counted: false, reading: words, check: r.check, question: `Line ${r.line}, guardrail "${r.text}": I propose ${words}. ${HOW_TO_ANSWER(r.line, true)}` };
+    return { line: r.line, rule: r.rule, source: 'look', ask: 'check', ruleText: r.text, counted: false, reading: words, check: r.check, question: proposeQuestionText(r.line, r.text, words, HOW_TO_ANSWER(r.line, true)) };
   });
 }
 

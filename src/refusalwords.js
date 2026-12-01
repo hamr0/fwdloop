@@ -761,3 +761,83 @@ export const runPlanNoCopyText = (runDir) => `${runDir} is marked as running its
 export const runPlanKeptRedText = (red) => `this run's kept plan — ${red}`;
 export const SIGNED_BEFORE_COPIES = '(signed before copies were kept: no copy to compare)';
 export const SIGNATURE_ITSELF_CHANGED = 'the files match the saved copy; the signature itself was changed';
+
+// ---- M21 am12 batch 9b (signed 2026-12-01): the sentences of the check-building files, moved here with the SAME words. A site passes facts, never a sentence.
+
+// -- the check pick and its Ask (src/checkpick.js, blockasks.js, blockpick.js, blockassemble.js)
+/** @param {number} line @param {string} rule @param {string} words @param {string} how */
+export const proposeQuestionText = (line, rule, words, how) => `Line ${line}, guardrail "${rule}": I propose ${words}. ${how}`;
+/** the can't-check ask, as the signed words say it */
+export const CANT_CHECK_WORDS = "I can't check this. Your own words, or Not checked?";
+/** @param {number} line @param {string} rule @param {string} how */
+export const cantCheckQuestionText = (line, rule, how) => `Line ${line}, guardrail "${rule}": ${CANT_CHECK_WORDS} ${how}`;
+export const NO_ENTRY_WHY = 'no entry';
+/** M17 am5 item 2 (D3): the reason a `~` rule on a signed Ask line is Not checked, the signed words */
+export const ASK_LINE_REASON = 'you judge it at the Ask';
+export const NOT_CHECKED_WORDS = 'not checked';
+/** the Not checked list line of a `~` rule @param {string} rule @param {string} reason */
+export const notCheckedLineText = (rule, reason) => `not checked · "${rule}" — ${reason}`;
+/** @param {string} rule @param {string} k */
+export const pickNotTakenText = (rule, k) => `${rule} does not take ${k}`;
+/** @param {string} k @param {unknown} v @param {number} floor */
+export const pickNotWholeText = (k, v, floor) => `${k} ${JSON.stringify(v)} is not a whole number >= ${floor}`;
+/** @param {string} k @param {unknown} v @param {number[]} named */
+export const pickNumberNotNamedText = (k, v, named) => `${k} ${v} is not a number the guardrail names (${named.join(', ') || 'it names none'})`;
+/** @param {string} k */
+export const pickNotWordsText = (k) => `${k} is not a list of words`;
+/** @param {string} k @param {string} s */
+export const pickWordsNotInText = (k, s) => `${k} "${s}" is not in the guardrail's words`;
+/** @param {string} k @param {string} t */
+export const pickTokenNotInText = (k, t) => `${k} word "${t}" is not a word of the guardrail`;
+/** @param {number} want @param {number} have */
+export const pickSectionCountText = (want, have) => `the guardrail says ${want} sections; the check has ${have}`;
+
+// -- a check in plain words, and the rows of the plan card (src/checkwords.js, checkrows.js, checked.js, checklist.js)
+/**
+ * The check in plain words, one fixed phrase per rule: the ask, the `~` line an agree writes, the plan card and the Audit all read this one function.
+ * @param {{rule: string, value?: number, size?: number, wordsPerSection?: number, names?: string[], phrases?: string[]}} c @returns {string}
+ */
+export function plainCheckText(c) {
+  const listOf = (/** @type {string[]} */ xs) => xs.join(', ');
+  switch (c.rule) {
+    case 'nonEmpty': return 'the answer is not empty';
+    case 'maxWords': return `at most ${c.value} words`;
+    case 'minWords': return `at least ${c.value} words`;
+    case 'maxLines': return `at most ${c.value} lines`;
+    case 'listItems': return `exactly ${c.value} list items`;
+    case 'maxListItems': return `at most ${c.value} list items`;
+    case 'minListItems': return `at least ${c.value} list items`;
+    case 'sections': return `sections named ${listOf(c.names ?? [])}`;
+    case 'sectionOrder': return `sections named ${listOf(c.names ?? [])}, in that order`;
+    case 'sectionWords': return `sections named ${listOf(c.names ?? [])}, each about ${c.wordsPerSection} words`;
+    case 'mustCarry': return `the answer carries ${listOf(c.phrases ?? [])}`;
+    case 'blockLines': return `blocks of ${c.size} lines, each carrying ${listOf(c.phrases ?? [])}`;
+    default: return `a ${c.rule} check`;
+  }
+}
+/** am7 item 3: the numbers tie's words, `on line 1, 2` for several @param {number[]} from */
+export const numbersTieWords = (from) => `every number in the text is in a quote checked on line ${from.join(', ')}`;
+/** @param {number} n */
+export const cardDiffersText = (n) => `The card shows different checks from the plan on line ${n}. Nothing was signed - draft again.`;
+/** the quote check's lead sentence (one writer: both the listed and the unlisted line) @param {string} source */
+export const citedLeadText = (source) => `Each result must be quoted word for word from the saved page "${source}", and the machine checks every quote, every value and the count against that copy.`;
+/** @param {number} n */
+export const softUnderWordsText = (n) => `The whole output is under ${n} words.`;
+/** @param {string} list */
+export const softSectionsText = (list) => `These section headings are there, in this order: ${list}.`;
+/** @param {number} n */
+export const softEachSectionText = (n) => `Each of those sections is about ${n} words.`;
+/** @param {number} n */
+export const softBlocksText = (n) => `The output comes in blocks of ${n} lines.`;
+/** @param {string} list */
+export const softCarriesText = (list) => `Every block carries: ${list}.`;
+/** @param {string} words @param {string} kept */
+export const youPickedText = (words, kept) => `You picked: ${words}.${kept}`;
+/** the reason a check on a version or a date goes under Not checked: it is true only for the input as it is today */
+export const WEEK_ONLY_WORDS = 'It names a version or a date from the input, true only for the input as it is today, so you judge it at Accept.';
+/** the reason the empty list is logged with */
+export const EMPTY_LIST_WORDS = 'empty list: nothing to check';
+/** @param {string} quoted the words, each in quotes */
+export const oneOfTheWordsText = (quoted) => `one of the words ${quoted}`;
+/** @param {string} role @param {string} file */
+export const quoteSourceKindText = (role, file) => `input "${role}": a quote can be checked against a web page, a text file or a .docx here, not "${file}"`;

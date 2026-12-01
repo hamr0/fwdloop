@@ -14,13 +14,14 @@ import { shapeRowsOf, shapeCountWords } from './shaperows.js';
 import { kindOfCheck } from './checklook.js';
 import { rulesOfLine } from './sheetblock.js';
 import { KEPT_WORDS } from './pickrecord.js';
+import { numbersTieWords, cardDiffersText } from './refusalwords.js';
 
 
 /** the words of a line's floor row (src/cardlist.js drew them first; the reader is their one owner now) */
 export const FLOOR_WORDS = "the file exists and its text is not empty (code's own floor)";
 export const FLOOR_LIST_WORDS = "the file exists (code's own floor); this line lists items, so it has no text check";
 /** am7 item 3: the numbers tie's words, `on line 1, 2` for several */
-export const numbersWords = (/** @type {number[]} */ from) => `every number in the text is in a quote checked on line ${from.join(', ')}`;
+export const numbersWords = numbersTieWords;
 /** am9 item 3 (bareloop `DEFAULT_ROW_WORDS`) */
 export const DEFAULT_ROW_WORDS = Object.freeze({ cited: 'every claim quotes its input', numbers: 'every number matches a quote', note: 'the note' });
 const FACT_KINDS = new Set(['fact', 'phrase', 'count']);
@@ -186,7 +187,7 @@ export function planMatchesCard(plan, card) {
   const want = cardOfPlan(plan).rows;
   const shown = (/** @type {any[]} */ rows, /** @type {number} */ n) => rows.filter((r) => r.line === n && r.state === 'built').map((r) => `${r.key}|${r.by}|${r.text}`);
   const lines = [...new Set([...want.map((r) => r.line), ...card.rows.filter((r) => isRec(r) && Number.isInteger(r.line)).map((r) => r.line)])].sort((a, b) => a - b);
-  return lines.filter((n) => shown(want, n).join('\n') !== shown(card.rows, n).join('\n')).map((n) => `The card shows different checks from the plan on line ${n}. Nothing was signed - draft again.`);
+  return lines.filter((n) => shown(want, n).join('\n') !== shown(card.rows, n).join('\n')).map((n) => cardDiffersText(n));
 }
 
 /**
