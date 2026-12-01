@@ -56,6 +56,51 @@
    "cat": "person",
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "draft refused at $0 — {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "run: run dir \"{}\" already exists — use a new --run-id": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "inbox: no open asks\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "show: no ask on file for askId \"{}\"": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "show: the ask for askId \"{}\" — {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "show: the ask for askId \"{}\" is not valid JSON — {}": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "fwdloop: the draft failed — {}\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "DRAFTED — NOT SIGNABLE YET: the plan raised a question. Answer it in the panel (fwdloop panel); the panel drafts again with your answers.\n": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+  },
+  "sign refused — the draft's target has no readable name": {
+   "cat": "person",
+   "batch": 6,
+   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   }
  },
  "src/action-line.js": {

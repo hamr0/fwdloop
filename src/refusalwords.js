@@ -2018,8 +2018,6 @@ export const cliVerbText = (verb, words) => `${verb}: ${words}`;
 /** The line the CLI prints on stderr for a failure. @param {string} message */
 export const cliFailLine = (message) => `fwdloop: ${message}\n`;
 export const NO_CONFIG_HOME_REFUSAL = `NODE_ENV=test is set without FWDLOOP_CONFIG_HOME, so the keys file, prices and monthly limit would be skipped. ${TAIL.spent} Unset NODE_ENV, or set FWDLOOP_CONFIG_HOME.`;
-/** @param {string} words */
-export const draftRefusedAtZeroText = (words) => `draft refused at $0 — ${words}`;
 /** What a root problem names: the jobs folder when no --root was given, else the --root. @param {string|undefined} given @param {string|undefined} errPath */
 export const rootNamedText = (given, errPath) => (given === undefined ? `the jobs folder "${errPath ?? '~/.config/fwdloop/flows'}"` : `--root "${given}"`);
 /** @param {string} cmd @param {string} what @param {string} detail the error code or message, for a root that cannot be resolved; '' when it does not exist */
@@ -2054,19 +2052,10 @@ export const runNewestTicketRedText = (say) => `run: ${say.replace(/\.?$/, '.')}
 export const runBadTicketText = (ticket, numberWords) => `run: --ticket "${ticket}" is not a ticket number (${numberWords}). ${TAIL.started}`;
 /** @param {string} id @param {string} where */
 export const runSourceUnreadableText = (id, where) => `run: source "${id}" is unreadable at ${where}`;
-/** @param {string} runDir */
-export const runDirExistsText = (runDir) => `run: run dir "${runDir}" already exists — use a new --run-id`;
 // inbox, show, answer
-export const INBOX_EMPTY = 'inbox: no open asks\n';
 export const SHOW_NEEDS_ASKID = 'show: an askId is required — fwdloop show <askId> [--root <dir>]';
 /** @param {string} askId @param {string} root */
 export const showNoOpenAskText = (askId, root) => `show: no open ask found for askId "${askId}" under ${root}`;
-/** @param {string} askId */
-export const showNoAskOnFileText = (askId) => `show: no ask on file for askId "${askId}"`;
-/** @param {string} askId @param {string} red */
-export const showAskRedText = (askId, red) => `show: the ask for askId "${askId}" — ${red}`;
-/** @param {string} askId @param {string} message */
-export const showAskNotJsonText = (askId, message) => `show: the ask for askId "${askId}" is not valid JSON — ${message}`;
 /** @param {string} why */
 export const noEvidenceOnAskText = (why) => `\n(no evidence recorded on this ask — ${why})\n`;
 export const ANSWER_NEEDS_ASKID = 'answer: an askId is required — fwdloop answer <askId> accept|redo "<reason>"|rerun "<reason>"';
@@ -2098,14 +2087,10 @@ export const draftOptionRequiredText = (option) => `draft: --${option} is requir
 export const draftLeftText = (got) => `draft: --left takes <line>.<rule> pairs like 1.2,3.1, got "${got}"`;
 export const DRAFT_COLUMNS_SHAPE = 'draft: --columns takes a JSON list of {line, word, column}';
 export const DRAFT_PICKS_SHAPE = 'draft: --picks takes a JSON list of {line, rule, check|null, added?, own?}';
-/** @param {string} reds the plain reds, joined */
-export const draftFailedText = (reds) => `the draft failed — ${reds}`;
-export const DRAFTED_WITH_QUESTION = 'DRAFTED — NOT SIGNABLE YET: the plan raised a question. Answer it in the panel (fwdloop panel); the panel drafts again with your answers.\n';
 // sign, learn, verbs
 export const SIGN_NEEDS_DIR = 'sign: a draft dir is required — fwdloop sign <dir> --approve <hash>';
 /** @param {string} why */
 export const signRefusedText = (why) => `sign refused — ${why}`;
-export const DRAFT_TARGET_UNNAMED = "the draft's target has no readable name";
 export const LEARN_EXPECTS_SEED = 'learn: expected "seed" — fwdloop learn seed --root <flows folder>';
 export const LEARN_SEED_VERB = 'learn seed';
 export const LEARN_SEED_NO_HOME = 'learn seed: a test process has no config home (set FWDLOOP_CONFIG_HOME)';

@@ -21,11 +21,11 @@ import {
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import {
   monthlyUnreadableText, priceUnreadableText,
-  cliVerbText, cliFailLine, NO_CONFIG_HOME_REFUSAL, draftRefusedAtZeroText, rootNamedText, rootProblemText, rootNeedsFolderText, runModelKeptText, NO_MODEL_RECORDED, sourceNotPairText, sourceEmptyPathText,
-  RUN_NEEDS_FLOW, runRoleUndeclaredText, runRoleUnknownText, runManyTicketListsText, RUN_ANYWAY_NEEDS_TICKET, runNoTicketListText, runNoLookToolText, runNewestTicketRedText, runBadTicketText, runSourceUnreadableText, runDirExistsText,
-  INBOX_EMPTY, SHOW_NEEDS_ASKID, showNoOpenAskText, showNoAskOnFileText, showAskRedText, showAskNotJsonText, noEvidenceOnAskText, ANSWER_NEEDS_ASKID, answerNeedsDecisionText, answerNoOpenAskText,
+  cliVerbText, cliFailLine, NO_CONFIG_HOME_REFUSAL, rootNamedText, rootProblemText, rootNeedsFolderText, runModelKeptText, NO_MODEL_RECORDED, sourceNotPairText, sourceEmptyPathText,
+  RUN_NEEDS_FLOW, runRoleUndeclaredText, runRoleUnknownText, runManyTicketListsText, RUN_ANYWAY_NEEDS_TICKET, runNoTicketListText, runNoLookToolText, runNewestTicketRedText, runBadTicketText, runSourceUnreadableText,
+  SHOW_NEEDS_ASKID, showNoOpenAskText, noEvidenceOnAskText, ANSWER_NEEDS_ASKID, answerNeedsDecisionText, answerNoOpenAskText,
   runIdRequiredText, flowRequiredText, noRunDirText, runInputsRedText, draftActionText, draftFlowTypeText, DRAFT_MCP_WITH_TYPE, draftTypeNeedsMcpText, DRAFT_NEEDS_PROSE, draftOptionRequiredText, draftLeftText,
-  DRAFT_COLUMNS_SHAPE, DRAFT_PICKS_SHAPE, draftFailedText, DRAFTED_WITH_QUESTION, SIGN_NEEDS_DIR, signRefusedText, DRAFT_TARGET_UNNAMED, LEARN_EXPECTS_SEED, LEARN_SEED_VERB, LEARN_SEED_NO_HOME, learnSeedStoppedText, unknownVerbText, toolsListUnreadableText, SPEND_RECORD_UNREADABLE, askRefusalText, joinReds, jobTextEmptyText, jobTextUnreadableText, costText,
+  DRAFT_COLUMNS_SHAPE, DRAFT_PICKS_SHAPE, SIGN_NEEDS_DIR, signRefusedText, LEARN_EXPECTS_SEED, LEARN_SEED_VERB, LEARN_SEED_NO_HOME, learnSeedStoppedText, unknownVerbText, toolsListUnreadableText, SPEND_RECORD_UNREADABLE, askRefusalText, joinReds, jobTextEmptyText, jobTextUnreadableText, costText,
 } from '../src/refusalwords.js';
 import { durationText } from '../src/timewords.js';
 import { runResultReport } from '../src/runreport.js';
@@ -167,7 +167,7 @@ function fail(message) {
 
 // F262: the ONE writer of a draft refusal's typed record. `box` is named by the refusing check's own call site (job | capUsd | model | inputs | null), never read from words.
 // The human line is printed first, unchanged; the record is the last line of the log, one JSON line (so words with a newline stay one line).
-function refuseDraft(box, words, printed = draftRefusedAtZeroText(words)) {
+function refuseDraft(box, words, printed = `draft refused at $0 — ${words}`) {
   process.stderr.write(cliFailLine(printed));
   process.stderr.write(`fwdloop: refusal-record ${JSON.stringify({ box, words })}\n`);
   process.exit(1);
@@ -423,7 +423,7 @@ async function cmdRun(rest) {
     if (!runIdCheck.ok) fail(runIdCheck.red);
     runDir = runIdCheck.runDir;
     // M4e amendment 5: the panel's Sign & run puts the run's signed values in the folder BEFORE the start; that one file is not "a run".
-    if (existsSync(runDir) && readdirSync(runDir).filter((n) => n !== valuesFileName(0) && n !== TRIGGER_RECORD_FILE && n !== RUN_JOB_DIR && n !== RUN_PLAN_MARKER && n !== SETUP_FILE && n !== LEARNINGS_FILE).length > 0) fail(runDirExistsText(runDir));
+    if (existsSync(runDir) && readdirSync(runDir).filter((n) => n !== valuesFileName(0) && n !== TRIGGER_RECORD_FILE && n !== RUN_JOB_DIR && n !== RUN_PLAN_MARKER && n !== SETUP_FILE && n !== LEARNINGS_FILE).length > 0) fail(`run: run dir "${runDir}" already exists — use a new --run-id`);
   }
   // M4e amendment 5 item 3: the cap this run was signed with (its own values file, else the flow's) is what the monthly hold is for.
   const applied = applyRunValues(read.arbiter, flowName, read.signature.flow, pickRunValues(runDir));
@@ -556,7 +556,7 @@ function cmdInbox(rest) {
   }
 
   if (rows.length === 0) {
-    process.stdout.write(INBOX_EMPTY);
+    process.stdout.write('inbox: no open asks\n');
     return;
   }
   for (const row of rows) {
@@ -598,8 +598,8 @@ function cmdShow(rest) {
   const askRead = readAskFile(runDir);
   if (!askRead.ok) {
     fail(askRead.missing
-      ? showNoAskOnFileText(askId)
-      : showAskRedText(askId, askRead.red));
+      ? `show: no ask on file for askId "${askId}"`
+      : `show: the ask for askId "${askId}" — ${askRead.red}`);
     return;
   }
   let ask;
@@ -607,7 +607,7 @@ function cmdShow(rest) {
     if (askRead.parseError !== null) throw new Error(askRead.parseError);
     ask = withReopen(runDir, askRead.value); // the effective deadline (a reopened ask's new one)
   } catch (err) {
-    fail(showAskNotJsonText(askId, err.message));
+    fail(`show: the ask for askId "${askId}" is not valid JSON — ${err.message}`);
     return;
   }
 
@@ -1041,12 +1041,12 @@ async function cmdDraft(rest) {
   process.stdout.write(`draft dir: ${resolve(values.out)}  cost: ${cost}\n`);
   // M10 piece 3: a draft that stopped to ask what the page look raised is not red: it waits for the person's answers (the panel takes them)
   if (!result.ok && result.stop !== 'look-asks') {
-    process.stderr.write(cliFailLine(draftFailedText(joinReds(plainReds(result.reds)))));
+    process.stderr.write(`fwdloop: the draft failed — ${joinReds(plainReds(result.reds))}\n`);
     process.exitCode = 1;
     return;
   }
   if (result.questions > 0) {
-    process.stdout.write(DRAFTED_WITH_QUESTION);
+    process.stdout.write('DRAFTED — NOT SIGNABLE YET: the plan raised a question. Answer it in the panel (fwdloop panel); the panel drafts again with your answers.\n');
     return;
   }
   process.stdout.write(`${SIGN_LINE(resolve(values.out), result.hash)}\n`);
@@ -1069,7 +1069,7 @@ async function cmdSign(rest) {
   // signDraft's own $0 checks (hash, wired, goals, TTL, sources, send, leak). signDraft writes only on success.
   if (!isInteractive()) fail(signRefusedText(NEEDS_TTY));
   const flowName = readTargetName(resolve(dir));
-  if (flowName === null) fail(signRefusedText(DRAFT_TARGET_UNNAMED));
+  if (flowName === null) fail("sign refused — the draft's target has no readable name");
   const typed = await confirmTypedName({ name: flowName });
   if (!typed.ok) fail(signRefusedText(typed.red));
   const result = signDraft({

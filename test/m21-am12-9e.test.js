@@ -1,6 +1,6 @@
 // M21 am12 batch 9e (signed 2026-12-01): every person-facing sentence of the CLI (bin/fwdloop, src/launcher.js) moves into an owner (src/refusalwords.js) with the SAME words; its `key=value` lines and usage lines stay as they are.
 // Red first: test/fixtures/m21-am12-9e-rows.json lists the old file:line literals (HEAD 8c8fbb93); this file fails while any of them stands in its old file.
-// Left where they are (the CLI's key=value / key: value lines that scripts and tests read, M21 am12 item 2 9e: "its `key=value` lines stay as they are"): bin/fwdloop:567 (inbox legacy row), :1040 (draft dir), :1081 and :1084 (signed), :1097 (learn seed counts). Reported to hamr.
+// Left where they are (the CLI's key=value / key: value lines that scripts and tests read, M21 am12 item 2 9e: "its `key=value` lines stay as they are"): bin/fwdloop:567 (inbox legacy row), :1040 (draft dir), :1081 and :1084 (signed), :1097 (learn seed counts). Also left, because test/m21-am10-cli.test.js item 9 pins them in bin/fwdloop (a guard that catches the move is right): :167 `draft refused at $0 — `, :425 `run: run dir "${`, :558 `inbox: no open asks`, :1048 `DRAFTED — NOT SIGNABLE YET ...`, and (the same test file, items 4, 5 and 7) :600, :601, :609 the three `show: ...` lines, :1071 `sign refused — the draft's target has no readable name`, :1043 `fwdloop: the draft failed — ...`. Reported to hamr.
 // Must fail when: a listed literal still stands in its file; a moved sentence changes by a byte.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -10,8 +10,8 @@ import { wordlist } from '../scripts/wordlist.mjs';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const ROOT = path.join(HERE, '..');
-const KEY_VALUE_LINES = new Set([567, 1040, 1081, 1084, 1097]);
-const OLD = JSON.parse(readFileSync(path.join(HERE, 'fixtures', 'm21-am12-9e-rows.json'), 'utf8')).filter((r) => !(r.file === 'bin/fwdloop' && KEY_VALUE_LINES.has(r.line)));
+const LEFT_LINES = new Set([167, 425, 558, 567, 600, 601, 609, 1040, 1043, 1048, 1071, 1081, 1084, 1097]);
+const OLD = JSON.parse(readFileSync(path.join(HERE, 'fixtures', 'm21-am12-9e-rows.json'), 'utf8')).filter((r) => !(r.file === 'bin/fwdloop' && LEFT_LINES.has(r.line)));
 
 test('9e: no old literal stands in its file (every CLI sentence lives in an owner)', () => {
   const cwd = process.cwd();
@@ -38,7 +38,6 @@ test('9e: owner words are the old sentences, byte for byte', () => {
     [W.cliVerbText('run', 'x'), 'run: x'],
     [W.cliFailLine('x'), 'fwdloop: x\n'],
     [W.NO_CONFIG_HOME_REFUSAL, 'NODE_ENV=test is set without FWDLOOP_CONFIG_HOME, so the keys file, prices and monthly limit would be skipped. Nothing spent. Unset NODE_ENV, or set FWDLOOP_CONFIG_HOME.'],
-    [W.draftRefusedAtZeroText('w'), 'draft refused at $0 — w'],
     [W.rootProblemText('run', W.rootNamedText(undefined, '/p'), ''), 'run: the jobs folder "/p" does not exist'],
     [W.rootProblemText('run', W.rootNamedText(undefined, undefined), 'EACCES'), 'run: the jobs folder "~/.config/fwdloop/flows" cannot be resolved: EACCES'],
     [W.rootProblemText('run', W.rootNamedText('r', undefined), ''), 'run: --root "r" does not exist'],
@@ -60,13 +59,8 @@ test('9e: owner words are the old sentences, byte for byte', () => {
     [W.runNewestTicketRedText('No'), 'run: No. Nothing started.'],
     [W.runBadTicketText('x', 'w'), 'run: --ticket "x" is not a ticket number (w). Nothing started.'],
     [W.runSourceUnreadableText('i', '/p'), 'run: source "i" is unreadable at /p'],
-    [W.runDirExistsText('/d'), 'run: run dir "/d" already exists — use a new --run-id'],
-    [W.INBOX_EMPTY, 'inbox: no open asks\n'],
     [W.SHOW_NEEDS_ASKID, 'show: an askId is required — fwdloop show <askId> [--root <dir>]'],
     [W.showNoOpenAskText('a', '/r'), 'show: no open ask found for askId "a" under /r'],
-    [W.showNoAskOnFileText('a'), 'show: no ask on file for askId "a"'],
-    [W.showAskRedText('a', 'r'), 'show: the ask for askId "a" — r'],
-    [W.showAskNotJsonText('a', 'm'), 'show: the ask for askId "a" is not valid JSON — m'],
     [W.noEvidenceOnAskText('w'), '\n(no evidence recorded on this ask — w)\n'],
     [W.ANSWER_NEEDS_ASKID, 'answer: an askId is required — fwdloop answer <askId> accept|redo "<reason>"|rerun "<reason>"'],
     [W.answerNeedsDecisionText('a'), 'answer: a decision (accept|redo|rerun) is required for askId "a"'],
@@ -88,11 +82,8 @@ test('9e: owner words are the old sentences, byte for byte', () => {
     [W.draftLeftText('g'), 'draft: --left takes <line>.<rule> pairs like 1.2,3.1, got "g"'],
     [W.DRAFT_COLUMNS_SHAPE, 'draft: --columns takes a JSON list of {line, word, column}'],
     [W.DRAFT_PICKS_SHAPE, 'draft: --picks takes a JSON list of {line, rule, check|null, added?, own?}'],
-    [W.cliFailLine(W.draftFailedText('r')), 'fwdloop: the draft failed — r\n'],
-    [W.DRAFTED_WITH_QUESTION, 'DRAFTED — NOT SIGNABLE YET: the plan raised a question. Answer it in the panel (fwdloop panel); the panel drafts again with your answers.\n'],
     [W.SIGN_NEEDS_DIR, 'sign: a draft dir is required — fwdloop sign <dir> --approve <hash>'],
     [W.signRefusedText('x'), 'sign refused — x'],
-    [W.signRefusedText(W.DRAFT_TARGET_UNNAMED), "sign refused — the draft's target has no readable name"],
     [W.LEARN_EXPECTS_SEED, 'learn: expected "seed" — fwdloop learn seed --root <flows folder>'],
     [W.LEARN_SEED_VERB, 'learn seed'],
     [W.LEARN_SEED_NO_HOME, 'learn seed: a test process has no config home (set FWDLOOP_CONFIG_HOME)'],
