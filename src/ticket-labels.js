@@ -6,6 +6,7 @@
 
 /** `P0`..`P3`, optionally after `priority`, `priority:`, `priority /` or `priority -`; no letter or digit may follow the digit (`P12`, `p2p` are no priority; `P1-urgent` is P1) */
 import { isRec } from './isrec.js';
+import { TICKET_TEXT_UNREADABLE_UNSURE, PRIORITY_OFF_SCALE_UNSURE } from './refusalwords.js';
 const PRIORITY_LABEL = /^(?:priority\s*[:/-]?\s*)?p([0-3])(?![a-z0-9])/;
 
 /**
@@ -56,7 +57,7 @@ export function filterUnsure(entry) {
  */
 export function decideTicket({ text, filter }) {
   const t = readTicketFields(text);
-  if (!t.ok) return { outcome: 'run', unsure: 'the ticket text is not readable as fields, so no label could be checked' };
+  if (!t.ok) return { outcome: 'run', unsure: TICKET_TEXT_UNREADABLE_UNSURE };
   if (t.state === 'closed') return { outcome: 'skip', reason: 'closed' };
   if (!filter) return { outcome: 'run' };
   /** @type {string|undefined} */
@@ -65,7 +66,7 @@ export function decideTicket({ text, filter }) {
     const want = filter.priority.join(' or ');
     const p = priorityOf(t.labels);
     if (p === 'none') return { outcome: 'skip', reason: `no ${want} label` };
-    if (p === 'unsure') unsure = 'a priority label is not on the P0-P3 scale, or two priorities are present';
+    if (p === 'unsure') unsure = PRIORITY_OFF_SCALE_UNSURE;
     else if (!filter.priority.includes(p)) return { outcome: 'skip', reason: `priority ${p}, not ${want}` };
   }
   if (filter.labels?.length) {

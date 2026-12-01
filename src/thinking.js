@@ -6,9 +6,10 @@
 // The row's Base URL is the 3rd argument: bareagent picks the specific kind from the model id / Base URL host exactly as its request path does (0.52).
 // A call whose model can't switch no longer throws: bareagent runs it and reports `thinkingStatus`; the sentences for that are `thinkingSay` below.
 import * as providers from 'bare-agent/providers';
+import { THINKING_FIXED_SAY, THINKING_UNVERIFIED_SAY, thinkingSayWords, thinkingNoReplyText } from './refusalwords.js';
 
-/** The sentence under a greyed "Thinking on" box (amendment 7 item 2). */
-export const THINKING_FIXED_SAY = "can't change this for this model";
+// THINKING_FIXED_SAY (the sentence under a greyed "Thinking on" box, amendment 7 item 2) and THINKING_UNVERIFIED_SAY (the note beside the Chat "Thinking on" box, before any draft, for a model bareagent has not checked, M4d am11 item 2) live in src/refusalwords.js
+export { THINKING_FIXED_SAY, THINKING_UNVERIFIED_SAY };
 
 /** Our API shape id -> bareagent's provider kind. */
 const KIND_OF_SHAPE = Object.freeze({ 'anthropic-api': 'anthropic', 'openai-api': 'openai', 'gemini-api': 'gemini' });
@@ -41,8 +42,6 @@ export function worstThinkingStatus(statuses) {
 /** M20 am8: the one question "is this a thinking mode" (on or off) @param {unknown} mode @returns {boolean} */
 export const isThinkingMode = (mode) => mode === 'on' || mode === 'off';
 
-/** The note beside the Chat "Thinking on" box, before any draft, for a model bareagent has not checked (M4d am11 item 2). */
-export const THINKING_UNVERIFIED_SAY = 'thinking off (not verified for this model)';
 
 /**
  * The ONE place the thinking words live (M4d am11: bareloop's words). The ✗ line shown in the Chat list when thinking did not go as asked.
@@ -51,10 +50,7 @@ export const THINKING_UNVERIFIED_SAY = 'thinking off (not verified for this mode
  * @param {string|null} status @returns {string|null}
  */
 export function thinkingSay(status) {
-  if (status === 'ignored') return 'thinking on (the model thought anyway)';
-  if (status === 'unsupported') return "thinking on (this model can't change it)";
-  if (status === 'unknown') return 'thinking off (not confirmed)';
-  return null;
+  return thinkingSayWords(status);
 }
 
 /**
@@ -68,7 +64,7 @@ export function thinkingSay(status) {
 export function thinkingTryWords(thinking) {
   if (thinking === null || typeof thinking !== 'object') return null;
   const status = typeof thinking.status === 'string' ? thinking.status : null;
-  if (status === null) return isThinkingMode(thinking.asked) ? `thinking ${thinking.asked} (no reply)` : null;
+  if (status === null) return isThinkingMode(thinking.asked) ? thinkingNoReplyText(thinking.asked) : null;
   if (status === 'applied') return isThinkingMode(thinking.asked) ? `thinking ${thinking.asked}` : null;
   return thinkingSay(status);
 }

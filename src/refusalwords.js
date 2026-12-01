@@ -1855,3 +1855,100 @@ export const NAME_MISMATCH = 'typed name does not match';
 export const nameMismatchNoAnswerText = () => `${NAME_MISMATCH} (no answer)`;
 /** @param {string} name */
 export const signingFlowPromptText = (name) => `Signing flow "${name}". Type the flow name to confirm: `;
+
+// -- what changed since signing (src/signed-diff.js): plain sentences, each says one difference
+export const CHANGE = Object.freeze({
+  cannotCompare: 'the signed text could not be compared with the saved copy',
+  skills: 'the skills changed',
+  wordingOnly: 'the job text changed in wording or spacing (no job line, guardrail or signed setting differs)',
+  plan: 'the plan changed',
+});
+/** @param {string} why */
+export const jobTextNotSignedJobText = (why) => `the job text no longer reads as a signed job (${why})`;
+/** @param {number} n */
+export const lineRemovedText = (n) => `line ${n} was removed`;
+/** @param {number} n */
+export const lineChangedText = (n) => `line ${n} changed`;
+/** @param {number} n */
+export const lineGuardrailChangedText = (n) => `line ${n}'s guardrail changed`;
+/** @param {number} n */
+export const lineAddedText = (n) => `line ${n} was added`;
+/** @param {string} what @param {unknown} from @param {unknown} to */
+export const changedFromToText = (what, from, to) => `${what} changed (from ${from} to ${to})`;
+/** @param {number} line */
+export const askRemovedText = (line) => `the ask at line ${line} was removed`;
+/** @param {number} line @param {string} from @param {string} to */
+export const askWaitChangedText = (line, from, to) => `the wait of the ask at line ${line} changed (from ${from} to ${to})`;
+/** @param {number} line */
+export const askQuestionChangedText = (line) => `the question of the ask at line ${line} changed`;
+/** @param {number} line */
+export const askAddedText = (line) => `an ask was added at line ${line}`;
+/** @param {number} line */
+export const sendRemovedText = (line) => `the send at line ${line} was removed`;
+/** @param {number} line */
+export const sendDestinationChangedText = (line) => `the send destination at line ${line} changed`;
+/** @param {number} line */
+export const sendAddedText = (line) => `a send was added at line ${line}`;
+/** @param {string} role */
+export const inputRemovedText = (role) => `the input "${role}" was removed`;
+/** @param {string} role */
+export const inputChangedText = (role) => `the input "${role}" changed`;
+/** @param {string} role */
+export const inputAddedText = (role) => `an input "${role}" was added`;
+
+// -- the thinking words (src/thinking.js)
+export const THINKING_FIXED_SAY = "can't change this for this model";
+export const THINKING_UNVERIFIED_SAY = 'thinking off (not verified for this model)';
+/** The ✗ line for a thinking status that did not go as asked; null for any other status. @param {string|null} status @returns {string|null} */
+export function thinkingSayWords(status) {
+  if (status === 'ignored') return 'thinking on (the model thought anyway)';
+  if (status === 'unsupported') return "thinking on (this model can't change it)";
+  if (status === 'unknown') return 'thinking off (not confirmed)';
+  return null;
+}
+/** @param {'on'|'off'} asked */
+export const thinkingNoReplyText = (asked) => `thinking ${asked} (no reply)`;
+
+// -- tickets and file triggers (src/ticket-draft.js, src/ticket-labels.js, src/ticket-next.js, src/trigger-files.js, src/trigger-line.js, src/trigger-tickets.js)
+export const TICKETS_NEED_LIST_ADDRESS = 'Tickets needs the ticket list address as an Inputs line (for example issues: https://github.com/owner/repo/issues)';
+/** @param {string} server @param {string[]} servers the servers fwdloop can start */
+export const mcpNotStartableText = (server, servers) => `the MCP "${server}" is not a server fwdloop can start (${servers.join(', ') || 'none found'})`;
+export const TICKET_TEXT_UNREADABLE_UNSURE = 'the ticket text is not readable as fields, so no label could be checked';
+export const PRIORITY_OFF_SCALE_UNSURE = 'a priority label is not on the P0-P3 scale, or two priorities are present';
+/** @param {string} listUrl */
+export const noOpenTicketText = (listUrl) => `No open ticket at ${listUrl}.`;
+/** @param {number} newest */
+export const nothingNewTicketText = (newest) => `Nothing new: no ticket newer than #${newest} has come in.`;
+export const WATCH_FOLDER_GONE = 'its folder is gone';
+export const WATCH_DELETED = 'it was deleted';
+export const WATCH_NOT_REGULAR = 'it is no longer a regular file (a link is refused)';
+export const REFUSED_LINK = 'a link is refused';
+export const REFUSED_NOT_REGULAR = 'not a regular file';
+/** @param {string} target */
+export const watchFileIsLinkText = (target) => `the file to watch ${target} is a link, which is refused`;
+/** @param {string} target */
+export const watchNotFileText = (target) => `${target} is not a file`;
+/** @param {string} target */
+export const watchFolderMissingText = (target) => `the folder to watch ${target} does not exist`;
+/** @param {string} target */
+export const watchNotFolderText = (target) => `${target} is not a folder`;
+/** @param {string} path */
+export const triggerFolderMissingText = (path) => `The folder of ${path} does not exist.`;
+export const TRIGGER_EMPTY_PATH = 'has an empty path';
+/** @param {string} label */
+export const labelAddedText = (label) => `label added: ${label}`;
+/** @param {string} label */
+export const labelRemovedText = (label) => `label removed: ${label}`;
+export const NO_TICKET_LIST_CAUSE = 'no ticket list in the answer';
+export const NO_TICKET_LIST_EMPTY_CAUSE = 'no ticket list in the answer (it was empty)';
+/** @param {string} firstLine */
+export const noTicketListCauseText = (firstLine) => `no ticket list in the answer: ${firstLine}`;
+/** @param {string} listUrl */
+export const ticketListEmptyText = (listUrl) => `the list at ${listUrl} came back empty; an empty list is unreadable, not "no new tickets"`;
+/** @param {number} max */
+export const tooManyPagesText = (max) => `more than ${max} pages of new tickets in one look`;
+export const LOOK_UNREADABLE_WHY = 'it could not read the list';
+/** @param {number} count @param {number} max @param {unknown[]} firstFew */
+export const ignoredTicketsText = (count, max, firstFew) => `ignored ${plural(count, 'ticket number', 'ticket numbers')} over ${max.toLocaleString('en-US')}: ${firstFew.join(', ')}`;
+/** @param {number} number */
+export const ticketAlreadyQueuedText = (number) => `Ticket #${number} is already queued. Nothing more was queued.`;
