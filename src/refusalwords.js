@@ -133,6 +133,8 @@ export function askRefusalText(code, facts = {}) {
   return (typeof code === 'string' && Object.prototype.hasOwnProperty.call(ASK_SAY, code) ? ASK_SAY[/** @type {keyof typeof ASK_SAY} */ (code)] : undefined) ?? ASK_REFUSAL_DEFAULT;
 }
 
+/** the page's own load failure for a 403 the server did not name, and the server's origin and host refusals */
+export const PANEL_NOT_RECOGNISED = 'The panel does not recognise this page. Reload it.';
 // The refusals the panel server names (`refused`), as the page used to spell them. The server sends the sentence; the page prints it.
 /** a run that a resume has already taken over: the server's refusal word and the Resume door's own */
 export const ALREADY_RESUMING_SAY = 'This run is already carrying on. Wait a moment, then look again.';
@@ -149,8 +151,8 @@ const REFUSED_SAY = Object.freeze({
   'askid-required': 'That click was not understood. Reload the page and try again.',
   'body-not-json': 'That click was not understood. Reload the page and try again.',
   'body-too-large': 'That is too long to send. Please shorten your reason.',
-  'origin-not-own': 'The panel does not recognise this page. Reload it.',
-  'host-not-own-address': 'The panel does not recognise this page. Reload it.',
+  'origin-not-own': PANEL_NOT_RECOGNISED,
+  'host-not-own-address': PANEL_NOT_RECOGNISED,
   internal: 'Something went wrong inside the panel. Nothing was changed.',
 });
 /** The sentence of a refusal the panel server names, or undefined when it names none of these. @param {string} name */
@@ -2172,3 +2174,47 @@ export const panelStillAnswersText = (url, seconds, pid) => `The panel at ${url}
 export const panelsStoppedText = (count) => `${count} panels stopped.`;
 /** @param {string} choice the JSON-quoted choice */
 export const unknownChoiceText = (choice) => `unknown choice ${choice} — one of: 1, 2, 3, 4, 5, 6, q`;
+
+// M21 am12 batch 9f: the page's refusal-like sentences. src/page-words.js hands them to the page (`say`); the page draws them and types none. A `{}` in a template is where the page puts the one fact it holds.
+export const LOAD_OUTSIDE_ROOT = 'This flow is outside the panel\'s folder.';
+export const LOAD_RUN_GONE = 'This run is no longer there.';
+export const LOAD_FAILED = 'Could not load this; reload the page.';
+export const AT_LEAST_LEAD = `${AT_LEAST} `;
+export const RUN_COST_NOT_RECORDED = ' a run, cost not recorded';
+export const COST_AND_TIME_NOT_RECORDED = ' · cost and time not recorded';
+export const TICKET_NOT_QUEUED = 'Not queued. Nothing started.';
+export const PANEL_UNREACHABLE_NOT_STARTED = 'Could not reach the panel. Nothing started.';
+export const RUN_NOT_STOPPED = 'The run could not be stopped.';
+export const NOT_ALLOWED_LEAD = 'not allowed: ';
+export const NOT_GRANTED_CALLED = 'not granted, called anyway';
+export const CLOSE_NOT_RUN = 'not run (first-red-wins stopped the close)';
+export const LIVE_PARKED_AT_NEW_ASK = 'the run is parked at a new ask — the doors above are for it';
+export const LIVE_RUN_FINISHED = 'run finished [✓] — the sent artifact is in the Run tab';
+export const LIVE_RERUN_STARTED = 'rerun: this run ended and a fresh run was started — find it in Runs';
+export const ANSWER_APPLIED = 'answer applied';
+/** @param {number|string} minutes */
+export const noOutcomeText = (minutes) => `no outcome after ${minutes} minutes of watching — reload the page to check the run's records`;
+export const ASK_EXPIRED_NO_DOORS = 'no answer doors: this ask expired — reopen it to answer';
+/** @param {string} status */
+export const askNothingLeftText = (status) => `This ask is ${status}. There is nothing left to answer.`;
+export const ANSWER_SAVED_STARTING = 'Your answer is saved; the run is starting up.';
+export const PANEL_UNREACHABLE_NOT_CONFIRMED = 'Could not reach the panel, so nothing is confirmed. Check it is still running; the header above shows what its records say.';
+export const ANSWER_BROKEN_SET_ASIDE = 'your earlier saved answer was broken; it is kept aside. This answer is saved.';
+export const ANSWER_SAVED_RUN_STOPPED = 'Your answer is saved; the run stopped before using it.';
+export const FILTER_UNSURE_HINT = 'the filter was unsure about this ticket';
+export const FIX_MARKED_BOXES = 'Not started. Fix the marked boxes. Nothing spent.';
+export const REQUEST_FAILED_NOT_SENT = 'The request failed. Nothing was sent.';
+export const MODELS_UNREADABLE_RETRY = 'Could not read your models. Trying again\u2026';
+export const MODELS_UNREADABLE_RELOAD = 'Could not read your models. Reload the page.';
+export const NO_REVISES_LEFT = 'No revises left: Start over keeps the fields and gives 2 new ones.';
+export const NOT_DRAFTED_POINTER = 'Not drafted: fix the red line above.';
+export const PANEL_UNREACHABLE_NOT_SENT = 'Could not reach the panel. Nothing was sent.';
+export const START_NOT_FOUND = 'The panel could not find this start. Look in the Runs tab to see whether the run began.';
+export const CANNOT_RESUME = 'This run cannot be resumed.';
+export const FINISH_CARD_THEN_RESUME = 'Finish or clear what is on the card first, then Resume.';
+export const CANNOT_REUSE = 'This run cannot be reused.';
+export const FINISH_CARD_THEN_REUSE = 'Finish or clear what is on the card first, then Reuse workflow.';
+/** @param {string} path */
+export const keysFolderNotOpenedText = (path) => `Could not open it here. Your keys folder: ${path}`;
+export const MODELS_FAILED_TYPE_A_NAME = 'failed — type a name';
+export const TYPE_A_PATH_FIRST = 'Type a path first.';

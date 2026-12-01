@@ -1670,6 +1670,9 @@
   var SCHEDULE_CHOICES = __FWDLOOP_SCHEDULE_CHOICES__;
   // M20 am8a item 1: the origin tag words, the decisions that need a reason and the draft phases (a revise or redraft running; red or stopped) come from their owners (src/page-words.js); the page asks this list, never spells them
   var PAGE_WORDS = __FWDLOOP_PAGE_WORDS__;
+  // M21 am12 9f: the page's own sentences come from the server (PAGE_WORDS.say, src/refusalwords.js); the page types none. A `{}` in one is where the page puts the one fact it holds.
+  var SAY = PAGE_WORDS.say;
+  function fillSay(template, fact){ return template.replace("{}", function(){ return String(fact); }); }
   function inWords(list, word){ return list.indexOf(word) >= 0; }
   // M20 am6: "is this a clock kind" is answered by the server (isClockKind in src/trigger-clock.js), carried on every choice as `clock`
   function isClockKind(kind){
@@ -1729,10 +1732,10 @@
   // message (it carries the path and the HTTP code), never a status number.
   function loadFailureText(e){
     var status = e && e.status;
-    if(status === 403 && e.refused === "flow-outside-root") return "This flow is outside the panel's folder.";
-    if(status === 403) return "The panel does not recognise this page. Reload it.";
-    if(status === 404) return "This run is no longer there.";
-    return "Could not load this; reload the page.";
+    if(status === 403 && e.refused === "flow-outside-root") return SAY.loadOutsideRoot;
+    if(status === 403) return SAY.loadNotRecognised;
+    if(status === 404) return SAY.loadRunGone;
+    return SAY.loadFailed;
   }
   // Resolves { status, body } for ANY HTTP status (a refusal is data to show by
   // name, never an exception); rejects only on a network failure.
@@ -1761,9 +1764,9 @@
   // formatter) because this is browser script, which cannot import a
   // node:fs-using ESM module. ----
   function money(n, spendComplete){
-    if(typeof n !== "number") return "cost unknown";
+    if(typeof n !== "number") return SAY.costUnknown;
     var text = "$" + n.toFixed(4);
-    return spendComplete === false ? "at least " + text : text;
+    return spendComplete === false ? SAY.atLeast + text : text;
   }
   // hamr's 2026-09-27 review item (c): the Audit tab's Cost cell reads
   // "$0.0086 &middot; 2448 tokens &middot; 1.6s" — cost (money), a token
@@ -1835,8 +1838,8 @@
     var time = typeof s.durationText === "string" ? s.durationText : null;
     if(cost !== null && time !== null) return head + " · about " + cost + " and " + time + " a run";
     if(cost !== null) return head + " · about " + cost + " a run, time not recorded";
-    if(time !== null) return head + " · about " + time + " a run, cost not recorded";
-    return head + " · cost and time not recorded";
+    if(time !== null) return head + " · about " + time + SAY.runCostNotRecorded;
+    return head + SAY.costAndTimeNotRecorded;
   }
   // The rows the Signed flow search shows for what is typed: a flow whose name has the text; and, for any text, each passed run whose
   // name has it (`run-2` lists every flow's run-2 as "<flow> (run-2)"; typing the whole "<flow> (run-2)" finds it too). Empty text = every flow.
@@ -1860,14 +1863,14 @@
   // when a draft/change row recorded no `calls` (it counts 1), `calls unknown` with no model row.
   function draftCallsWord(d){
     if(typeof d.calls !== "number") return "calls unknown";
-    return (d.callsAtLeast ? "at least " : "") + countWord(d.calls, "model call");
+    return (d.callsAtLeast ? SAY.atLeast : "") + countWord(d.calls, "model call");
   }
   // M4e amendment 7 item 2 / 9: the Draft's one line in the Audit group's header: `drafting · <time> · $<cost> · <n> model calls · ✓`.
   // `d` is the server's one Draft summary (src/panel/data.js `draftTotals`): a figure not recorded reads "unknown", never 0; a flow signed before
   // amendment 6 reads "no draft record" and no cost.
   // The Draft's three figures, ONE function for the card's line 2, the Audit header and its aria: `<time> · $<cost> · <n> model calls`.
   function draftFigures(d){
-    return [typeof d.durationText === "string" ? d.durationText : "time unknown", d.cost || "cost unknown", draftCallsWord(d)];
+    return [typeof d.durationText === "string" ? d.durationText : "time unknown", d.cost || SAY.costUnknown, draftCallsWord(d)];
   }
   // M4e amendment 11: the human-checks words, ONE function for the drafting card's line 2 and the Audit Draft header (`1 human check`, `2 human checks`).
   function draftHumanWord(d){
@@ -2139,7 +2142,7 @@
   // The words for a run card's spend and time — every card of the runs list says the same
   // thing, from the same server fields.
   function runSpendText(r){
-    return r.spend || r.spendWhy || "cost unknown";
+    return r.spend || r.spendWhy || SAY.costUnknown;
   }
   // M4e amendment 7 item 5: a run's wall time in plain units ("6m23s"), the ONE formatter (`duration`); unrecorded = no part, never a made-up one.
   function runWallText(r){
@@ -2251,7 +2254,7 @@
   }
   // line 1 and 2 of a Running now / Needs you card; both jump to the run (rlJump). The tag is a label (a span), never a button.
   function rlJumpCardHtml(r, need){
-    var cost = r.spend || "cost unknown";
+    var cost = r.spend || SAY.costUnknown;
     var faint = r.startedAt ? '<span data-rl-since="' + escapeXml(r.startedAt) + '"></span>' : 'time unknown';
     return '<button class="rl-card ' + (need ? 'rl-need' : 'rl-live') + '" type="button" data-rl-jump="' + escapeXml(r.flow + "|" + r.runId) + '"' + (need ? ' data-rl-need="1"' : '') + ' data-testid="rl-' + (need ? 'need' : 'live') + '-' + escapeXml(r.flow) + '-' + escapeXml(r.runId) + '">' +
       '<span class="rl-l1"><span class="' + dotClass(r.tone, r.pulse) + '"></span><span class="rl-nm" title="' + escapeXml(r.flow) + '">' + escapeXml(r.flow) + '</span> <span class="rl-rest">&middot;</span> <span class="rl-rn">' + escapeXml(r.runId) + '</span>' +   // M11 am12: job, a middle dot, run-N (Running now and Needs you only)
@@ -2882,7 +2885,7 @@
   }
   function tgStatsHTML(st){
     var c = st.counts;
-    return '<p class="tg-stats" data-testid="grid-stats"><b>' + c.wait + '</b> needs you · <b>' + c.stop + '</b> stopped · <b>' + c.done + '</b> passed · <b>' + c.skip + '</b> skipped · spent <b>' + escapeXml(st.spent === null ? "cost unknown" : st.spent) + '</b></p>';
+    return '<p class="tg-stats" data-testid="grid-stats"><b>' + c.wait + '</b> needs you · <b>' + c.stop + '</b> stopped · <b>' + c.done + '</b> passed · <b>' + c.skip + '</b> skipped · spent <b>' + escapeXml(st.spent === null ? SAY.costUnknown : st.spent) + '</b></p>';
   }
   function tgTableHTML(g){
     var h = '<div class="grid-wrap"><table class="grid tg" data-testid="grid-table"><thead><tr><th class="r">run</th><th class="t">every step<span class="hint">exists, done</span></th><th class="t">output judged</th><th class="t">cost</th><th class="t">time</th></tr></thead><tbody>';
@@ -2927,14 +2930,14 @@
       } else if(tid === "ticket-anyway-go"){
         var a = gridUi.anyway;
         var msg = document.getElementById("ticket-msg");
-        if(!a || a.text.trim() === ""){ gridUi.msg = "Please write a reason to run it anyway."; msg.textContent = gridUi.msg; return; }
+        if(!a || a.text.trim() === ""){ gridUi.msg = SAY.reasonToRunAnyway; msg.textContent = gridUi.msg; return; }
         t.disabled = true;
         postJSON("/api/author/ticket-anyway", { flow: g.flow, runId: g.anywayRunId, number: a.number, reason: a.text.trim() }).then(function(r){
           var ok = r.status >= 200 && r.status < 300 && r.body && r.body.ok === true;
-          gridUi.msg = (r.body && r.body.say) || (ok ? "Queued." : "Not queued. Nothing started.");
+          gridUi.msg = (r.body && r.body.say) || (ok ? "Queued." : SAY.notQueued);
           if(ok) gridUi.anyway = null;
           repaint(); document.getElementById("ticket-msg").textContent = gridUi.msg;
-        }).catch(function(){ gridUi.msg = "Could not reach the panel. Nothing started."; document.getElementById("ticket-msg").textContent = gridUi.msg; t.disabled = false; });
+        }).catch(function(){ gridUi.msg = SAY.unreachableNotStarted; document.getElementById("ticket-msg").textContent = gridUi.msg; t.disabled = false; });
       }
     });
     host.addEventListener("input", function(ev){
@@ -3100,7 +3103,7 @@
     // wallMs (never derived/guessed) — a died/parked run or one whose
     // history row predates the field both say why instead (fix #5).
     var capText = detail.capText;
-    var spendText = detail.spend || (detail.glyph === "[▶]" ? "no priced spend yet" : "cost unknown");
+    var spendText = detail.spend || (detail.glyph === "[▶]" ? SAY.noPricedSpend : SAY.costUnknown);
     var wallText = typeof detail.durationText === "string" ? ("took " + detail.durationText) : (detail.wallMsWhy || "time not recorded");
     document.getElementById("run-counters").innerHTML =
       escapeXml(spendText) + " of " + escapeXml(capText) + " cap &middot; " + escapeXml(wallText);
@@ -3204,7 +3207,7 @@
         stopBtn.disabled = true;
         postJSON("/api/stop", { flow: detail.flow, runId: detail.runId }).then(function(r){
           if(r.status === 202 && r.body && r.body.ok){ stopSay = null; }
-          else { stopSay = { key: detail.flow + "/" + detail.runId, text: (r.body && r.body.say) || "The run could not be stopped." }; }
+          else { stopSay = { key: detail.flow + "/" + detail.runId, text: (r.body && r.body.say) || SAY.runNotStopped }; }
           return reloadRun(detail.flow, detail.runId);
         }).catch(function(){
           stopSay = { key: detail.flow + "/" + detail.runId, text: networkText() };
@@ -3312,7 +3315,7 @@
     var div = document.createElement("div");
     div.className = "step-line";
     div.setAttribute("data-testid", "step-card-actions-" + idx);
-    var bits = [box.durationText, (box.cost || box.costWhy || "cost unknown")];
+    var bits = [box.durationText, (box.cost || box.costWhy || SAY.costUnknown)];
     if(typeof box.tokensTotal === "number") bits.push(box.tokensTotal + " tokens");
     div.appendChild(document.createTextNode(bits.join(" · ") + " · try " + (box.tryCount || 0) + " "));
     (box.tryMarks || []).forEach(function(mark, i){
@@ -3354,7 +3357,7 @@
       var ungrantedSpan = document.createElement("span");
       ungrantedSpan.style.color = "var(--red)";
       ungrantedSpan.setAttribute("data-testid", "step-card-ungranted-" + idx);
-      ungrantedSpan.textContent = (bits.length ? " · " : "") + "not allowed: " + box.ungranted.join(", ");
+      ungrantedSpan.textContent = (bits.length ? " · " : "") + SAY.notAllowed + box.ungranted.join(", ");
       div.appendChild(ungrantedSpan);
     }
     return div;
@@ -3411,7 +3414,7 @@
     if(Array.isArray(r.refused) && r.refused.length > 0){
       lines.push(["refused", r.refused.map(function(x){ return x.verb + " " + x.path + " (" + x.rule + ")"; }).join("; ")]);
     }
-    if(Array.isArray(r.ungranted) && r.ungranted.length > 0) lines.push(["not granted, called anyway", r.ungranted.join(", ")]);
+    if(Array.isArray(r.ungranted) && r.ungranted.length > 0) lines.push([SAY.notGrantedCalled, r.ungranted.join(", ")]);
     lines.push(["close", auditCloseText(r)], ["cost", auditCostCellText(r)]);
     var when = readableDateTime(r.at);
     lines.push(["time", (typeof r.atWhy === "string" && r.atWhy.length > 0) ? r.atWhy : (when || "unknown")]);
@@ -3542,7 +3545,7 @@
       var passed = ds.sign !== null;
       return {status: signText(ds), state: ds.ended, tone: ds.tone, signed: true, name: "drafting", dot: AUDIT_DOT, draftFigs: draftFigures(ds).concat([draftHumanWord(ds)]), passed: passed};
     }
-    var parts = {status: signText(g), state: g.state, tone: g.tone, signed: true, dot: AUDIT_DOT, name: g.step, cost: g.cost || "cost unknown"};
+    var parts = {status: signText(g), state: g.state, tone: g.tone, signed: true, dot: AUDIT_DOT, name: g.step, cost: g.cost || SAY.costUnknown};
     if(!g.run) parts.tries = {n: g.tryCount, marks: g.tryMarks, tones: g.tryTones};   // the run's own group has no tries
     return parts;
   }
@@ -3811,7 +3814,7 @@
       var tds = model.tries.map(function(t){
         var c = gridCellOf(t, r);
         if(c.s === "unk") return '<td class="c"><span class="cell unk" title="try ' + t.n + ': no verdict">' + gridGlyph("?") + "</span></td>";
-        if(c.s === "notrun") return '<td class="c"><span class="cell notrun" title="not run (first-red-wins stopped the close)">' + gridGlyph("·") + "</span></td>";
+        if(c.s === "notrun") return '<td class="c"><span class="cell notrun" title="' + SAY.closeNotRun + '">' + gridGlyph("·") + "</span></td>";
         if(c.s === "pass") return '<td class="c"><span class="cell pass" title="passed' + (c.number ? ": " + escapeXml(c.number) : "") + '">' + gridGlyph("✓") + "</span></td>";
         return '<td class="c"><button type="button" class="cell fail" aria-expanded="false" aria-controls="fxerr-' + pid + '" data-fx="' + t.n + ":" + r.n + '" title="try ' + t.n + ", " + (r.every ? "every step" : "check #" + r.n) + ': failed - click to read its errors">' + gridGlyph("✗") + "</button></td>";
       }).join("");
@@ -4869,13 +4872,13 @@
     if(asks && asks.resume && asks.resume.state === "not-started") return { done: true, cls: null, text: null };
     var list = (asks && asks.asks) || [];
     var fresh = list.find(function(a){ return a.waiting && a.askId !== askId; });
-    if(fresh) return { done: true, cls: "info", text: "the run is parked at a new ask — the doors above are for it" };
-    if(detail && detail.glyph === "[✓]") return { done: true, cls: "info", text: "run finished [✓] — the sent artifact is in the Run tab" };
-    if(detail && detail.outcome === "rerun") return { done: true, cls: "info", text: "rerun: this run ended and a fresh run was started — find it in Runs" };
+    if(fresh) return { done: true, cls: "info", text: SAY.liveParked };
+    if(detail && detail.glyph === "[✓]") return { done: true, cls: "info", text: SAY.liveFinished };
+    if(detail && detail.outcome === "rerun") return { done: true, cls: "info", text: SAY.liveRerun };
     // M21 am5 item 3: an ended run reads the server's own word and line (a capped run is "capped", not "stopped"); the page picks no word
     if(detail && (detail.glyph === "[✗]" || detail.glyph === "[■]")) return { done: true, cls: "info", text: (detail.word ? detail.word + " — " : "") + (detail.line || "") };
     var st = asks && asks.resume ? asks.resume.label : null;
-    return { done: false, cls: "info", text: (st || "answer applied") + " — run: " + ((detail && detail.label) || "not recorded") };
+    return { done: false, cls: "info", text: (st || SAY.answerApplied) + " — run: " + ((detail && detail.label) || "not recorded") };
   }
   // A watch outcome never overwrites a refusal the human has not yet clicked past (M4c item 7).
   function sayLive(flow, runId, o){
@@ -4899,7 +4902,7 @@
     sayLive(mine.flow, mine.runId, o);
     if(o.done){ endPending(mine.flow, mine.runId, res[1]); stopLive(); return; }
     if(Date.now() > mine.until){
-      say(mine.flow, mine.runId, "info", "no outcome after " + Math.round(LIVE_MAX_MS / 60000) + " minutes of watching — reload the page to check the run's records");
+      say(mine.flow, mine.runId, "info", fillSay(SAY.noOutcome, Math.round(LIVE_MAX_MS / 60000)));
       endPending(mine.flow, mine.runId, res[1]);
       stopLive();
     }
@@ -5125,10 +5128,10 @@
     }
     // amendment 1 (b): an expired ask offers one human action, the reopen (never an answer word)
     if(ask && !ask.open && ask.reopen){
-      return { kind: "expired", waitMs: ask.reopen.waitMs, waitText: ask.reopen.waitText, late: !!ask.reopen.late, line: ask.reopen.why, why: "no answer doors: this ask expired — reopen it to answer" };
+      return { kind: "expired", waitMs: ask.reopen.waitMs, waitText: ask.reopen.waitText, late: !!ask.reopen.late, line: ask.reopen.why, why: SAY.askExpiredNoDoors };
     }
     if(!ask || !ask.open){
-      return { kind: "none", why: "This ask is " + ((ask && ask.status) || "closed") + ". There is nothing left to answer." };
+      return { kind: "none", why: fillSay(SAY.askNothingLeft, (ask && ask.status) || "closed") };
     }
     if(resume && resume.askId === ask.askId){
       // amendment 1 (a): a saved answer with no readable time gives the doors back, with a note saying why
@@ -5136,7 +5139,7 @@
         return { kind: "doors", note: resume.label + (resume.reason ? " " + resume.reason : "") };
       }
       if(resume.state === "starting"){
-        return { kind: "starting", text: "Your answer is saved; the run is starting up." };
+        return { kind: "starting", text: SAY.answerStarting };
       }
       if(resume.state === "not-started"){
         return { kind: "stuck", lockPath: resume.lockPath || null, lockWhy: resume.lockWhy || "" };
@@ -5182,14 +5185,14 @@
   // Every refusal the page shows is a plain sentence — never an HTTP status, a refusal code, an askId or a path.
   // `r` is { status, body, text } from postJSON; `decision` is the answer word of an answer click (else null).
   // M21 am5 item 2: the server sends the sentence (`say`); the page matches no words and keeps no sentence table.
-  function networkText(){ return "Could not reach the panel, so nothing is confirmed. Check it is still running; the header above shows what its records say."; }
+  function networkText(){ return SAY.unreachableNotConfirmed; }
   // A redo or rerun needs a reason. The page only saves the round trip: the library still judges every answer.
   function reasonMissing(decision, value){ return inWords(PAGE_WORDS.reasonDecisions, decision) && String(value).trim() === ""; }
-  function blankReasonText(decision){ return "Please write a reason for the " + (decision === "rerun" ? "rerun" : "redo") + "."; }
+  function blankReasonText(decision){ return decision === "rerun" ? SAY.reasonRerun : SAY.reasonRedo; }
   function refusalText(r, decision){
     var b = r && r.body;
     if(b && typeof b.say === "string" && b.say !== "") return b.say;
-    return "That did not go through. Reload the page to see where this run stands.";
+    return SAY.askDefault;
   }
   // While a POST is out the buttons are disabled (stops a double click) — nothing else is ever disabled.
   function setBusy(root, busy){
@@ -5214,7 +5217,7 @@
         pendingAnswer = { flow: ctx.flow, runId: ctx.runId, askId: ask.askId, decision: decision, draftNo: ctx.draftNo };
         answerMsg = null; paintAnswerMsg();
         // a broken earlier answer was moved aside to make room: say so, once
-        if(r.body.setAside) say(ctx.flow, ctx.runId, "info", "your earlier saved answer was broken; it is kept aside. This answer is saved.");
+        if(r.body.setAside) say(ctx.flow, ctx.runId, "info", SAY.answerBrokenAside);
         startLive(ctx.flow, ctx.runId, ask.askId);
       } else {
         say(ctx.flow, ctx.runId, "refused", refusalText(r, decision));
@@ -5378,7 +5381,7 @@
       root.appendChild(bar2);
       root.appendChild(textDiv("hint", model.lockPath
         ? model.lockWhy
-        : "Your answer is saved; the run stopped before using it."));
+        : SAY.answerSavedStopped));
     } else {
       root.appendChild(textDiv("hint", model.why));
     }
@@ -5567,7 +5570,7 @@
     body.hidden = !expanded;
     var statusBlock = askStatusBlock(ask);
     if(statusBlock) body.appendChild(statusBlock);
-    if(ask.filterUnsure){ var fu = textDiv("hint", "the filter was unsure about this ticket"); fu.setAttribute("data-testid", "ask-filter-unsure"); body.appendChild(fu); }
+    if(ask.filterUnsure){ var fu = textDiv("hint", SAY.filterUnsure); fu.setAttribute("data-testid", "ask-filter-unsure"); body.appendChild(fu); }
     body.appendChild(renderAskEvidenceBlock(ask, ctx));
     body.appendChild(renderAnswersSoFar(block));
     // M4b piece 4: the answer doors (or the reason there are none) — for the CURRENT draft.
@@ -5876,7 +5879,7 @@
       for(var i = 0; i < PLAN_CHECK_RULES.length; i++){
         if(new RegExp(PLAN_CHECK_RULES[i].re).test(text)) return {say: PLAN_CHECK_RULES[i].say === null ? text.replace(/^declaration: /, "") : PLAN_CHECK_RULES[i].say, raw: text};
       }
-      return {say: "One of the checks on the plan failed.", raw: text};
+      return {say: SAY.planCheckGeneric, raw: text};
     }
     // a failed step's details: the plain sentences, with the raw checker texts beside them in `raw`
     function failedDetails(reds){
@@ -6026,7 +6029,7 @@
       var ok = !!(r && r.status >= 200 && r.status < 300 && r.body && r.body.ok === true);
       return {ok: ok, error: ok ? "" : refusalText(r)};
     }
-    var FIX_BOXES_SAY = "Not started. Fix the marked boxes. Nothing spent.";
+    var FIX_BOXES_SAY = SAY.fixMarkedBoxes;
     // the banner that only points at marked boxes goes when the last marked box clears; any other sentence (a refusal with no box) stays
     function dropFixBoxesBanner(){
       if(actionErrEl.textContent !== FIX_BOXES_SAY) return;
@@ -6039,7 +6042,7 @@
       var b = r && r.body;
       if(b && typeof b.say === "string" && b.say !== "") return b.say;
       if(b && Array.isArray(b.refusals) && b.refusals.length) return FIX_BOXES_SAY;
-      return "The request failed. Nothing was sent.";
+      return SAY.requestFailedNotSent;
     }
 
     // grow a text box with its text (a few rows, then it scrolls inside); ONE function for the card boxes.
@@ -6776,7 +6779,7 @@
         if(modelLines.length > 0) return;   // a menu that was filled keeps what it had
         modelEl.innerHTML = ""; modelNone = true; paintModelLock();
         var o = document.createElement("option"); o.value = "";
-        o.textContent = failed < 5 ? "Could not read your models. Trying again\u2026" : "Could not read your models. Reload the page.";
+        o.textContent = failed < 5 ? SAY.modelsRetry : SAY.modelsReload;
         modelEl.appendChild(o);
         syncRunPick();
         if(failed < 5) setTimeout(function(){ loadModel(failed + 1); }, 1500);
@@ -6787,7 +6790,7 @@
         modelLines = j.lines || [];
         modelEl.innerHTML = "";
         if(modelLines.length === 0){
-          var none = document.createElement("option"); none.value = ""; none.textContent = j.say || "Tick a model in Settings > Providers."; modelEl.appendChild(none);
+          var none = document.createElement("option"); none.value = ""; none.textContent = j.say || SAY.tickModel; modelEl.appendChild(none);
           modelNone = true;
         } else {
           modelNone = false;
@@ -6956,7 +6959,7 @@
       mainBtn.disabled = b.disabled;
       mainAction = b.action; mainStartOver = !!b.startOver;
       // amendment 14 item 3: the count shows while a draft has revises to count; at 0 the way on is Start over
-      mainHint.textContent = (mode === "new" && sessionLive && st.revisable && st.phase !== "signed" && st.phase !== "questions-open") ? (st.left > 0 ? revisesLeftText(st.left) : "No revises left: Start over keeps the fields and gives 2 new ones.") : "";
+      mainHint.textContent = (mode === "new" && sessionLive && st.revisable && st.phase !== "signed" && st.phase !== "questions-open") ? (st.left > 0 ? revisesLeftText(st.left) : SAY.noRevisesLeft) : "";
       // M4d am16 item 3: the first Sign click shows how the card's Cap $ is split between drafting and this run, before the second click starts it
       if(mode === "new" && sessionLive && signInfo && signInfo.split && signClickedOnce) mainHint.textContent = signInfo.split.line;
       reviseBtn.hidden = !reviseShownFor(st);
@@ -6975,7 +6978,7 @@
       setVal("jf-job", jt); fitCardBoxes();
     }
     // M19 am14b: the ONE writer of a draft refusal's lines. The box error is painted once per refusal (so a poll never brings back a line the person cleared by pressing Draft).
-    var REFUSAL_POINTER = "Not drafted: fix the red line above.";
+    var REFUSAL_POINTER = SAY.notDraftedPointer;
     var refusalKey = "";      // which refusal is painted
     var refusalBoxEl = null;  // the box error line it was painted into (null: none)
     function clearRefusal(){
@@ -7061,7 +7064,7 @@
       fitCardBoxes();
     }
     function chatActionFailed(message){
-      actionErrEl.textContent = message || "The request failed. Nothing was sent.";
+      actionErrEl.textContent = message || SAY.requestFailedNotSent;
     }
     function chatActionOk(){
       actionErrEl.textContent = "";
@@ -7075,7 +7078,7 @@
       if(b && Array.isArray(b.reds) && b.reds.length) text += "\n" + b.reds.map(function(x){ return "> " + x; }).join("\n");
       chatActionFailed(text);
     }
-    var NETWORK_SAY = "Could not reach the panel. Nothing was sent.";
+    var NETWORK_SAY = SAY.unreachableNotSent;
 
     function poll(){
       if(!sessionId) return;
@@ -7125,13 +7128,13 @@
           stopStart();
           window.fwdloopResuming = null; // a refused start leaves the run stopped: Resume is offered again
           refusedStartId = j.startId;
-          chatActionFailed(signed ? j.say + " The flow is signed; start it from \"Run a signed flow\"." : j.say);
+          chatActionFailed(signed ? fillSay(SAY.signedNotStarted, j.say) : j.say);
           if(signed){ leaveReuse(); endSession(); loadFlows(true); } else { progressRow.hidden = true; progressRow.innerHTML = ""; progressHtml = ""; refreshStartEnabled(); }
           return;
         }
         if(j.ok === false && j.refused === "no-such-start"){
           stopStart();
-          chatActionFailed("The panel could not find this start. Look in the Runs tab to see whether the run began.");
+          chatActionFailed(SAY.startNotFound);
           refreshStartEnabled();
         }
       }).catch(function(){ /* transient — next tick tries again */ });
@@ -7266,8 +7269,8 @@
     function openResume(detail){
       authorGet("/api/author/resume-form?flow=" + encodeURIComponent(detail.flow) + "&runId=" + encodeURIComponent(detail.runId)).then(function(j){
         document.getElementById("tab-chat").click();
-        if(!j || j.ok !== true){ chatActionFailed((j && j.say) || "This run cannot be resumed."); return; }
-        if(startId !== null || sessionLive){ chatActionFailed("Finish or clear what is on the card first, then Resume."); return; }
+        if(!j || j.ok !== true){ chatActionFailed((j && j.say) || SAY.cannotResume); return; }
+        if(startId !== null || sessionLive){ chatActionFailed(SAY.finishCardResume); return; }
         if(mode !== "resume") modeBeforeResume = mode;
         resumeCtx = {flow: detail.flow, runId: detail.runId, form: j};
         chatActionOk();
@@ -7289,8 +7292,8 @@
     function openRunAgain(detail){
       authorGet("/api/author/run-again?flow=" + encodeURIComponent(detail.flow) + "&runId=" + encodeURIComponent(detail.runId)).then(function(j){
         document.getElementById("tab-chat").click();
-        if(!j || j.ok !== true){ chatActionFailed((j && j.say) || "This run cannot be reused."); return; }
-        if(startId !== null || sessionLive || mode === "resume"){ chatActionFailed("Finish or clear what is on the card first, then Reuse workflow."); return; }
+        if(!j || j.ok !== true){ chatActionFailed((j && j.say) || SAY.cannotReuse); return; }
+        if(startId !== null || sessionLive || mode === "resume"){ chatActionFailed(SAY.finishCardReuse); return; }
         chatActionOk();
         againEntry = j.flow; pickedFlow = j.flow.flow; pickedRun = j.pick; pickedLabel = j.flow.flow + " (" + j.pick.runId + ")";
         runFlowSel.value = pickedLabel;
@@ -7399,7 +7402,7 @@
         if(st.phase === "starting"){ beginStart(st.startId); return; }
         if(st.phase === "refused"){
           refusedStartId = st.startId;
-          chatActionFailed(st.kind === "sign" ? st.say + " The flow is signed; start it from \"Run a signed flow\"." : st.say);
+          chatActionFailed(st.kind === "sign" ? fillSay(SAY.signedNotStarted, st.say) : st.say);
           if(st.kind === "sign") loadFlows(true);
         }
       }).catch(function(){ /* nothing to attach to — the empty card stays */ });
@@ -7478,12 +7481,12 @@
   // painted only when it is opened, a tab is chosen, or a button here is pressed — and a price/limit box the
   // person has typed in ("dirty") is never overwritten by a repaint. No key value ever reaches this page. ----
   function fmtUsd(n, atLeast){
-    if(typeof n !== "number" || !isFinite(n)) return "cost unknown";
-    return (atLeast ? "at least " : "") + "$" + n.toFixed(4);
+    if(typeof n !== "number" || !isFinite(n)) return SAY.costUnknown;
+    return (atLeast ? SAY.atLeast : "") + "$" + n.toFixed(4);
   }
   function fmtMinutes(m, atLeast){
     if(typeof m !== "number" || !isFinite(m)) return "not recorded";
-    return (atLeast ? "at least " : "") + (m < 10 ? m.toFixed(1) : String(Math.round(m))) + " min";
+    return (atLeast ? SAY.atLeast : "") + (m < 10 ? m.toFixed(1) : String(Math.round(m))) + " min";
   }
   // borrowed-from: bareloop src/panel/index.html@5a5a811 (tokensText)
   function tokensText(n){
@@ -7531,7 +7534,7 @@
     out.textContent = "";
     postJSON("/api/settings/open-keys-folder", {}).then(function(r){
       var b = r.body || {};
-      if(b.ok === true) out.textContent = b.opened ? "" : "Could not open it here. Your keys folder: " + (b.path || "(unknown)");
+      if(b.ok === true) out.textContent = b.opened ? "" : fillSay(SAY.keysFolderNotOpened, b.path || "(unknown)");
       else out.textContent = settingsRefusal(r);
     }, function(){ out.textContent = networkText(); });
   });
@@ -7608,7 +7611,7 @@
   function sumText(row){
     var l = listed[row.slot];
     var lines = linesFor(row);
-    if(l && l.why && lines.length === 0) return "failed — type a name";
+    if(l && l.why && lines.length === 0) return SAY.modelsFailedTypeName;
     var ticked = lines.filter(function(m){ return m.use === true; }).length;
     return lines.length + (lines.length === 1 ? " model" : " models") + " · " + (ticked === 0 ? "none ticked" : ticked + " ticked");
   }
@@ -7654,7 +7657,7 @@
     var msg = key.querySelector("[data-f=msg-test]");
     var row = lastData && lastData.rows.filter(function(r){ return r.slot === slot; })[0];
     if(row && row.baseUrl === ""){
-      setNote(msg, true, "Type a Base URL for " + row.envVar + " in Settings.");
+      setNote(msg, true, fillSay(SAY.typeBaseUrl, row.envVar));
       return;
     }
     b.disabled = true;
@@ -7723,7 +7726,7 @@
     });
     if(list) data.rows.forEach(function(row){
       var key = pvRows.querySelector('.pv-key[data-slot="' + row.slot + '"]');
-      if(row.baseUrl === ""){ listed[row.slot] = { why: "Type a Base URL for " + row.slot + " in Settings." }; paintProviders(lastData, false); }
+      if(row.baseUrl === ""){ listed[row.slot] = { why: fillSay(SAY.typeBaseUrl, row.slot) }; paintProviders(lastData, false); }
       else refreshModels(row.slot, key);
     });
   }
@@ -7981,7 +7984,7 @@
     var inp = document.getElementById("mcp-add-in"), msg = document.getElementById("mcp-add-msg");
     var v = inp.value.trim();
     var say = function(bad, text){ setNote(msg, bad, text); msg.className += " pv-msg"; };
-    if(!v){ say(true, "Type a path first."); return; }
+    if(!v){ say(true, SAY.typePathFirst); return; }
     postJSON("/api/settings/mcp-path", { path: v }).then(function(res){
       if(res.body && res.body.ok){ inp.value = ""; say(false, "added"); loadMcp(); }
       else say(true, settingsRefusal(res));

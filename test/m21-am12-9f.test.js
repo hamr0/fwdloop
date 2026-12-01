@@ -21,3 +21,98 @@ test('9f: no old literal stands in the page (the server hands every refusal-like
     assert.deepEqual(standing, [], `${standing.length} old literals stand`);
   } finally { process.chdir(cwd); }
 });
+
+// ---- byte for byte: what the server hands (src/page-words.js `say`) against the sentence the page used to type, copied from HEAD 73241fec with a sample fact ----
+import { pageWords } from '../src/page-words.js';
+import * as W from '../src/refusalwords.js';
+import { signedNotStartedText } from '../src/refusalwords.js';
+
+const SAY = pageWords().say;
+const fill = (t, v) => t.replace('{}', () => String(v));
+const PAGE = readFileSync(path.join(ROOT, 'src', 'panel', 'index.html'), 'utf8');
+
+const PAIRS = [
+  // PAIRS-START
+  ['loadOutsideRoot', "This flow is outside the panel's folder."],
+  ['loadNotRecognised', 'The panel does not recognise this page. Reload it.'],
+  ['loadRunGone', 'This run is no longer there.'],
+  ['loadFailed', 'Could not load this; reload the page.'],
+  ['costUnknown', 'cost unknown'],
+  ['atLeast', 'at least '],
+  ['runCostNotRecorded', ' a run, cost not recorded'],
+  ['costAndTimeNotRecorded', ' · cost and time not recorded'],
+  ['noPricedSpend', 'no priced spend yet'],
+  ['reasonToRunAnyway', 'Please write a reason to run it anyway.'],
+  ['notQueued', 'Not queued. Nothing started.'],
+  ['unreachableNotStarted', 'Could not reach the panel. Nothing started.'],
+  ['runNotStopped', 'The run could not be stopped.'],
+  ['notAllowed', 'not allowed: '],
+  ['notGrantedCalled', 'not granted, called anyway'],
+  ['closeNotRun', 'not run (first-red-wins stopped the close)'],
+  ['liveParked', 'the run is parked at a new ask — the doors above are for it'],
+  ['liveFinished', 'run finished [✓] — the sent artifact is in the Run tab'],
+  ['liveRerun', 'rerun: this run ended and a fresh run was started — find it in Runs'],
+  ['answerApplied', 'answer applied'],
+  ['askExpiredNoDoors', 'no answer doors: this ask expired — reopen it to answer'],
+  ['answerStarting', 'Your answer is saved; the run is starting up.'],
+  ['unreachableNotConfirmed', 'Could not reach the panel, so nothing is confirmed. Check it is still running; the header above shows what its records say.'],
+  ['reasonRedo', 'Please write a reason for the redo.'],
+  ['reasonRerun', 'Please write a reason for the rerun.'],
+  ['askDefault', 'That did not go through. Reload the page to see where this run stands.'],
+  ['answerBrokenAside', 'your earlier saved answer was broken; it is kept aside. This answer is saved.'],
+  ['answerSavedStopped', 'Your answer is saved; the run stopped before using it.'],
+  ['filterUnsure', 'the filter was unsure about this ticket'],
+  ['planCheckGeneric', 'One of the checks on the plan failed.'],
+  ['fixMarkedBoxes', 'Not started. Fix the marked boxes. Nothing spent.'],
+  ['requestFailedNotSent', 'The request failed. Nothing was sent.'],
+  ['modelsRetry', 'Could not read your models. Trying again…'],
+  ['modelsReload', 'Could not read your models. Reload the page.'],
+  ['tickModel', 'Tick a model in Settings > Providers.'],
+  ['noRevisesLeft', 'No revises left: Start over keeps the fields and gives 2 new ones.'],
+  ['notDraftedPointer', 'Not drafted: fix the red line above.'],
+  ['unreachableNotSent', 'Could not reach the panel. Nothing was sent.'],
+  ['startNotFound', 'The panel could not find this start. Look in the Runs tab to see whether the run began.'],
+  ['cannotResume', 'This run cannot be resumed.'],
+  ['finishCardResume', 'Finish or clear what is on the card first, then Resume.'],
+  ['cannotReuse', 'This run cannot be reused.'],
+  ['finishCardReuse', 'Finish or clear what is on the card first, then Reuse workflow.'],
+  ['modelsFailedTypeName', 'failed — type a name'],
+  ['typePathFirst', 'Type a path first.'],
+  // PAIRS-END
+];
+
+test('9f: every moved sentence the server hands is the old sentence, byte for byte', () => {
+  for (const [key, old] of PAIRS) assert.equal(SAY[key], old, key);
+});
+
+// a sentence with a fact: the page fills the one `{}`; the result is the old string the page built (a sample fact each)
+const FILLED = [
+  ['noOutcome', 5, 'no outcome after 5 minutes of watching — reload the page to check the run\'s records'],
+  ['askNothingLeft', 'closed', 'This ask is closed. There is nothing left to answer.'],
+  ['askNothingLeft', 'answered', 'This ask is answered. There is nothing left to answer.'],
+  ['signedNotStarted', 'The run did not start.', 'The run did not start. The flow is signed; start it from "Run a signed flow".'],
+  ['signedNotStarted', undefined, 'undefined The flow is signed; start it from "Run a signed flow".'],
+  ['keysFolderNotOpened', '/home/x/.config/fwdloop', 'Could not open it here. Your keys folder: /home/x/.config/fwdloop'],
+  ['keysFolderNotOpened', '(unknown)', 'Could not open it here. Your keys folder: (unknown)'],
+  ['typeBaseUrl', 'DEEPSEEK_API_KEY', 'Type a Base URL for DEEPSEEK_API_KEY in Settings.'],
+  ['typeBaseUrl', 'deepseek', 'Type a Base URL for deepseek in Settings.'],
+];
+test('9f: a sentence with one fact reads the old string once the page puts its fact in', () => {
+  for (const [key, fact, old] of FILLED) assert.equal(fill(SAY[key], fact), old, `${key} ${fact}`);
+  assert.equal(fill(SAY.signedNotStarted, 'a $& b'), 'a $& b The flow is signed; start it from "Run a signed flow".', 'a `$` in the fact is kept as typed');
+});
+
+test('9f: the owner functions are the one body (the server and the page say the same)', () => {
+  assert.equal(SAY.signedNotStarted, signedNotStartedText('{}'));
+  assert.equal(SAY.typeBaseUrl, W.typeBaseUrlText('{}'));
+  assert.equal(W.refusedSay('origin-not-own'), SAY.loadNotRecognised);
+  assert.equal(W.askRefusalText('ask-reason-needed', { decision: 'rerun' }), SAY.reasonRerun);
+});
+
+test('9f: the page spells none of them and reads each key it uses from the list', () => {
+  const used = [...PAGE.matchAll(/\bSAY\.(\w+)/g)].map((m) => m[1]);
+  assert.ok(used.length >= 60, `the page reads ${used.length} words`);
+  for (const k of used) assert.ok(Object.prototype.hasOwnProperty.call(SAY, k), `SAY.${k} is not handed`);
+  for (const k of Object.keys(SAY)) assert.ok(used.includes(k), `SAY.${k} is handed but the page never reads it`);
+  for (const [, old] of PAIRS) assert.ok(!PAGE.includes(`"${old}"`), `the page types ${JSON.stringify(old)}`);
+});
