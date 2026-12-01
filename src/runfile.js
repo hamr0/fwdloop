@@ -7,11 +7,8 @@ import { writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { readFileInside, resolveInside } from './inside.js';
 import { runRecordText } from './refusalwords.js';
+import { INPUTS_DIR, RUN_FILE } from './runnames.js';
 
-/** the file's name in the run's folder */
-export const RUN_FILE = 'run.json';
-/** the folder inside a run that holds the frozen copy of each input */
-export const INPUTS_DIR = 'inputs';
 /** where the frozen copy named `name` lives, relative to the run folder (a name only; any folder part is dropped) @param {string} name */
 export const frozenRel = (name) => `${INPUTS_DIR}/${basename(name)}`;
 

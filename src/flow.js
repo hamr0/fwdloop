@@ -46,6 +46,7 @@ import {
   RUN_ID_NOT_TEXT, RUN_ID_EMPTY, runIdLengthText, runIdStartText, runIdCharText, runIdDotsText, runIdOutsideText, folderNotFoundText, runsFolderLinkText, runIdLinkText,
   runNameTriesText, runNameNotReservedText, joinReds, jobCopyUnreadText, SIGNATURE_NOT_JSON, jobNotSignedText, JOB_COPY_EXISTS, jobCopyUnwrittenText,
 } from './refusalwords.js';
+import { RUN_JOB_DIR, RUN_PLAN_MARKER } from './runnames.js';
 
 /** @typedef {import('./types.js').WriteFlowResult} WriteFlowResult */
 /** @typedef {import('./types.js').ReadFlowResult} ReadFlowResult */
@@ -892,12 +893,6 @@ function interpretSigned({
   };
 }
 
-/** M6: the folder inside a run that holds the copy of the job it ran. */
-const RUN_JOB_DIR = 'job';
-
-/** Is this run-folder entry name the run's job copy? M21 am13 item 4: the step's deny list asks this, so the name stays spelled here only. @param {string} name @returns {boolean} */
-export const isRunJobDir = (name) => name === RUN_JOB_DIR;
-
 /**
  * M6 ("Each run saves a copy of the job it ran when it starts"): the ONE writer of `<runDir>/job/`. Reads the flow's three files, proves them against
  * the flow's own signature first (a flow that does not verify is never copied), then writes them write-once (`wx`). `{ok:false, red}` writes nothing
@@ -928,9 +923,6 @@ export function writeRunJobCopy(flowDir, runDir, expectedFlowHash) {
   }
   return { ok: true };
 }
-
-/** M6 am9: a run's folder holds this file when the run executes the plan it keeps (`<run>/job/`), not the flow folder's. Written once, by the run's plan writer. */
-export const RUN_PLAN_MARKER = 'plan.json';
 
 /** M6 am9: does this run execute its own kept plan? The ONE test (no marker = the flow folder's plan, as every run before am9). @param {string} runDir */
 export function runOwnsPlan(runDir) {

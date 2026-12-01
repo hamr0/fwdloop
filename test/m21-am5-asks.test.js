@@ -29,7 +29,6 @@ import { sendViaPrimitive } from '../src/send.js';
 import { valuesHash, writeRunValues } from '../src/runvalues.js';
 import { buildReadout } from '../src/authoring.js';
 import { humanWords } from '../src/audit-fold.js';
-import { consumedAnswerName } from '../src/books.js';
 import { removeOldLock } from '../src/panel/lock.js';
 import { createPanelServer } from '../src/panel/server.js';
 import { isAskWait, parseJobBox, cardFromSigned } from '../src/panel/authorcard.js';
@@ -41,6 +40,7 @@ import { spawnHolder } from './fixtures/lock-holder.mjs';
 import {
   world, rq, killChildrenAfter, FAKE_STEP,
 } from './m4e-world.mjs';
+import { consumedAnswerName } from '../src/runnames.js';
 
 killChildrenAfter();
 

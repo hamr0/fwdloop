@@ -24,28 +24,13 @@ import { dirname, join } from 'node:path';
 
 import { readFileInside, readdirInside } from './inside.js';
 import { appendRow, parseJsonl } from './jsonl-append.js';
-import { TRIGGER_RECORD_FILE } from './trigger-line.js';
+import { AUDIT_FILE, STATE_FILE, LOG_FILE, PIDS_FILE, HALT_FILE, ANSWER_FILE, TRIGGER_RECORD_FILE, HALT_CONSUMED_RE, haltConsumedName } from './runnames.js';
 import { NOT_RECORDED } from './refusalwords.js';
 
 function appendLine(filePath, row) {
   mkdirSync(dirname(filePath), { recursive: true });
   appendRow(filePath, row);
 }
-
-/** The run folder's own book files, named here once (M21 am13 item 4: the step's deny list imports them). */
-export const AUDIT_FILE = 'audit.jsonl';
-export const STATE_FILE = 'state.json';
-export const LOG_FILE = 'log.json';
-export const PIDS_FILE = 'pids.jsonl';
-
-/**
- * M20 am3 item 5: the ONE place the consumed-answer file name is spelled: `answer.<askId>.consumed.json`, what the resume
- * renames `answer.json` to (F44). `askIdOfConsumedName` is its inverse (null for any other name, `answer.stale.<n>.json` included).
- * @param {string} askId
- */
-export const consumedAnswerName = (askId) => `answer.${askId}.consumed.json`;
-/** @param {string} name @returns {string|null} */
-export const askIdOfConsumedName = (name) => /^answer\.(.+)\.consumed\.json$/.exec(name)?.[1] ?? null;
 
 /**
  * M4c piece 1: the ONE writer of a run dir's `pids.jsonl` — append-only, never
@@ -77,8 +62,8 @@ export function readPidRows(runDir) {
  *   | {ok: true, value: any, parseError: string|null, isObject: boolean, askId: string|null, decision: string|null, answeredAt: string|null, broken: boolean}}
  */
 export function readSavedAnswer(runDir) {
-  const r = readFileInside(runDir, 'answer.json', 'run');
-  if (!r.ok) return r.missing ? { ok: false, missing: true, red: 'answer.json is missing' } : { ok: false, missing: false, red: r.red };
+  const r = readFileInside(runDir, ANSWER_FILE, 'run');
+  if (!r.ok) return r.missing ? { ok: false, missing: true, red: `${ANSWER_FILE} is missing` } : { ok: false, missing: false, red: r.red };
   const text = r.text;
   let value;
   try { value = JSON.parse(text); } catch (err) {
@@ -330,7 +315,7 @@ export function readAudit(runDir, { strict = false } = {}) {
   const rows = [];
   for (const line of result.text.split('\n')) {
     if (line.trim().length === 0) continue;
-    try { rows.push(JSON.parse(line)); } catch (err) { return { ok: false, red: `audit.jsonl line is not valid JSON — ${err.message}` }; }
+    try { rows.push(JSON.parse(line)); } catch (err) { return { ok: false, red: `${AUDIT_FILE} line is not valid JSON — ${err.message}` }; }
   }
   return { ok: true, rows };
 }
@@ -371,9 +356,6 @@ export function readHistory(flowDir) {
   return readLines(flowDir, 'history.jsonl');
 }
 
-export const HALT_FILE = 'halt.json';
-/** Does this run-folder entry name belong to the halt record (`halt.json`, `halt.<n>.consumed.json`)? M21 am13 item 4: the step's deny list asks this. @param {string} name @returns {boolean} */
-export const isHaltEntry = (name) => name.startsWith('halt');
 
 /**
  * M20 am1 item 1: the ONE table of endings. Every history outcome and every audit verdict fwd writes is a key; the flags say what it
@@ -515,24 +497,24 @@ export function endRow(historyRows, runDir, runId) {
   for (const r of historyRows) if (r && r.runId === runId) last = r;
   if (last === null || !isResumableEnding(last.outcome)) return last;
   const names = readdirInside(runDir, '.');
-  const continuing = !names.includes('halt.json') && haltConsumedCount(runDir) > 0;
+  const continuing = !names.includes(HALT_FILE) && haltConsumedCount(runDir) > 0;
   return continuing ? null : last;
 }
 
 /** The one place `halt.<n>.consumed.json` is named: how many a run holds, and the name the next continue renames halt.json to. @param {string} runDir */
 export function haltConsumedCount(runDir) {
-  return readdirInside(runDir, '.').filter((n) => /^halt\.\d+\.consumed\.json$/.test(n)).length;
+  return readdirInside(runDir, '.').filter((n) => HALT_CONSUMED_RE.test(n)).length;
 }
 /** @param {string} runDir */
 export function nextHaltConsumedName(runDir) {
-  return `halt.${haltConsumedCount(runDir) + 1}.consumed.json`;
+  return haltConsumedName(haltConsumedCount(runDir) + 1);
 }
 
 /** The one reader of halt.json (the run is waiting = the file EXISTS, parse or not: see {@link haltFileExists}): `{ok:true, halt}`, `{ok:false, missing:true}` (not resumable), or `{ok:false, red}`. @param {string} runDir */
 export function readHaltRecord(runDir) {
   const r = readFileInside(runDir, HALT_FILE, 'run');
-  if (!r.ok) return r.missing ? { ok: false, missing: true } : { ok: false, red: `halt.json — ${r.red}` };
-  try { return { ok: true, halt: JSON.parse(r.text) }; } catch (err) { return { ok: false, red: `halt.json is not valid JSON — ${err.message}` }; }
+  if (!r.ok) return r.missing ? { ok: false, missing: true } : { ok: false, red: `${HALT_FILE} — ${r.red}` };
+  try { return { ok: true, halt: JSON.parse(r.text) }; } catch (err) { return { ok: false, red: `${HALT_FILE} is not valid JSON — ${err.message}` }; }
 }
 
 /**

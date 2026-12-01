@@ -12,10 +12,10 @@ import path from 'node:path';
 
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { writeFlow } from '../src/flow.js';
-import { LEARNINGS_FILE } from '../src/flowmodel.js';
 import { loadCatalogue } from '../src/catalogue.js';
 import { sandboxSend } from './send-sandbox.js';
 import { killChildrenAfter } from './m4e-world.mjs';
+import { LEARNINGS_FILE } from '../src/runnames.js';
 
 killChildrenAfter();
 const HERE = path.dirname(fileURLToPath(import.meta.url));

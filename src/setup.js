@@ -18,8 +18,7 @@ import { readDraftLog, readJsonFile } from './flow.js';
 import { readFileInside, readdirInside } from './inside.js';
 import { checkAsks } from './checkpick.js';
 import { readKept, KEPT_WORDS } from './pickrecord.js';
-
-export const SETUP_FILE = 'setup.jsonl';
+import { SETUP_FILE } from './runnames.js';
 
 const mtimeIso = (dir, rel) => {
   try { return lstatSync(join(dir, rel)).mtime.toISOString(); } catch { return null; }

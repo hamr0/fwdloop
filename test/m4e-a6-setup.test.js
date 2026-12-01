@@ -12,12 +12,13 @@ import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { draftToDir, signDraft, PANEL_DRAFTS_DIR } from '../src/authoring.js';
 import { readFlow, writeFlow } from '../src/flow.js';
 import { loadCatalogue } from '../src/catalogue.js';
-import { readSetup, writeSetup, SETUP_FILE } from '../src/setup.js';
+import { readSetup, writeSetup } from '../src/setup.js';
 import { getRunAudit, NO_DRAFT_WORDS } from '../src/panel/data.js';
 import { writeRunValues, valuesHash } from '../src/runvalues.js';
 import {
   RATES, MODEL, job2Fixture, validArgs, fakeProvider, toolReply,
 } from './drafter-fixture.mjs';
+import { SETUP_FILE } from '../src/runnames.js';
 
 const CAT = loadCatalogue().primitives;
 const KEY = 'sk-canary-A6-setup-5d2c7e19b4a8f3066d21';

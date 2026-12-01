@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { readFileInside } from './inside.js';
 import { readRunRecord, readRunThinking } from './runfile.js';
 import { isKeyName } from './provider.js';
+import { LEARNINGS_FILE } from './runnames.js';
 
 export const MODEL_FILE = 'model.json';
 
@@ -61,7 +62,6 @@ export function readRunModel(runDir) {
  * `learnings` spine record shape, `{phase, text, ids, chars}`. Write-once (never over an existing record); written with something handed, or by `writeLearningsError` with an empty `text`
  * (a failed ask: nothing handed, why in `error`); a reader treats empty text as no record, so no file or empty text = nothing handed = no box. Borrowed-from: bareloop src/planrun.js@v0.46.0:3092 (emit('learnings', ...)).
  */
-export const LEARNINGS_FILE = 'learnings.json';
 
 /** @param {string} dir @param {{text: string, ids: string[]}} hints */
 export function writeLearningsRecord(dir, { text, ids }) {

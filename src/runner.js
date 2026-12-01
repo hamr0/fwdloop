@@ -74,10 +74,7 @@ import { readRunSource } from './cited-source.js';
 import { citedLineOf, writeCitedLine, quotesOfLines } from './cited-record.js';
 import { sheetRolesOf, tableShaOfFrozen, readRunSheets } from './sheetrun.js';
 import { writeSheetLine } from './sheet-record.js';
-import {
-  appendAudit, appendHistory, readAudit, readHistory, endRow,
-  readHaltRecord, readLog, readRunState, readSavedAnswer, consumedAnswerName, nextHaltConsumedName, HALT_FILE, isNotRunEnd, isSpendFloorEnding, isResumableEnding, isGoodEnding, isStopNote,
-} from './books.js';
+import { appendAudit, appendHistory, readAudit, readHistory, endRow, readHaltRecord, readLog, readRunState, readSavedAnswer, nextHaltConsumedName, isNotRunEnd, isSpendFloorEnding, isResumableEnding, isGoodEnding, isStopNote } from './books.js';
 import { learnAtRunEnd, hintsForRun, placeSpecOf } from './learnstore.js';
 import { redactSecrets } from './redact.js';
 import { appendRow } from './jsonl-append.js';
@@ -88,7 +85,7 @@ import {
   doneRecord, happenedRecord, outputRecord, closeRecords,
 } from './try-checks.js';
 import { readJobThinking, readModelRecord, takeLearningsRecord } from './flowmodel.js';
-import { readRunInputs, readPlaceRows, writeRunStart, INPUTS_DIR, frozenRel } from './runfile.js';
+import { readRunInputs, readPlaceRows, writeRunStart, frozenRel } from './runfile.js';
 // borrowed-from: bareloop src/userrun.js@v0.56.0 (3383cce) (the place-rule read at run start and its stop words; fwd keeps the read value in run.json, not a spine)
 import { citedPlaceFactsOf, bindCitedPlaceValues, readPlaceRules, valueInWords, stopWords, placeValuesOfEvents, lastRunPlaceRead, PLACE_EVENT, NO_PLACE_RECORD_WORDS } from './placerule.js';
 import { buildMemo } from './memo.js';
@@ -105,6 +102,7 @@ import { decideTicket, readTicketFields } from './ticket-labels.js';
 import {
   readResumeLock, lockMayBeHeld, recordPid, writeLockHolder, procStartOf, LOCK_NO_HOLDER,
 } from './liveness.js';
+import { consumedAnswerName, HALT_FILE, INPUTS_DIR } from './runnames.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '..');
@@ -145,7 +143,6 @@ export const SPEND_TOLERANCE_USD = 1e-9;
 // ---------------------------------------------------------------------------
 
 export const STOP_FILE = 'stop.request';
-export { HALT_FILE };
 
 /** The panel's one write of a stop request. `'exists'` = already asked, nothing more to do. @param {string} runDir */
 export function requestStop(runDir) {

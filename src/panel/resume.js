@@ -45,9 +45,9 @@ import { fileURLToPath } from 'node:url';
 import { scrub } from '../draftfiles.js';
 import { keyValues } from '../keysfile.js';
 import { spawnDetached } from './spawn.js';
-import { consumedAnswerName } from '../books.js';
 import { RESUME_LOCKED_EXIT } from '../liveness.js';
 import { resumeNotStartedText, resumeSlowText, resumeExitedText } from '../refusalwords.js';
+import { consumedAnswerName } from '../runnames.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BIN = join(HERE, '..', '..', 'bin', 'fwdloop');

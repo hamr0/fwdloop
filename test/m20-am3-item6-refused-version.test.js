@@ -6,7 +6,8 @@ import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { getDraftBlock } from '../src/panel/data.js';
-import { listRunValues, valuesFileName, valuesHash, writeRunValues } from '../src/runvalues.js';
+import { listRunValues, valuesHash, writeRunValues } from '../src/runvalues.js';
+import { valuesFileName } from '../src/runnames.js';
 
 test('item 6: a version the parser refuses shows as its refusal, not as a signed row; the good one still shows signed', () => {
   const dir = mkdtempSync('m20-am3-item6-');

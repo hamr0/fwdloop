@@ -35,14 +35,14 @@ import { loadCatalogue } from '../catalogue.js';
 import { scrub } from '../draftfiles.js';
 import { LOG_TAIL_CHARS } from '../draft-steps.js';
 import { endRow, haltFileExists, readHistory, processStarted } from '../books.js';
-import { PANEL_STARTS_DIR, checkRunId, claimRunId, freeRunId, readJsonFile, resolveRunDir, runOwnsPlan, copyRunPlan, RUN_PLAN_MARKER } from '../flow.js';
+import { PANEL_STARTS_DIR, checkRunId, claimRunId, freeRunId, readJsonFile, resolveRunDir, runOwnsPlan, copyRunPlan } from '../flow.js';
 import { readFileInside, readdirInside } from '../inside.js';
 import { booksFresh, runLiveness } from '../liveness.js';
 import { dropUnstartedValues, writeRunValues } from '../runvalues.js';
-import { TRIGGER_RECORD_FILE } from '../trigger-line.js';
 import {
   childRunning, providerKeys, spawnDetached, writePidFile,
 } from './spawn.js';
+import { RUN_PLAN_MARKER, TRIGGER_RECORD_FILE } from '../runnames.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BIN = join(HERE, '..', '..', 'bin', 'fwdloop');

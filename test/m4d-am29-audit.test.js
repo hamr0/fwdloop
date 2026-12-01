@@ -9,10 +9,11 @@ import path from 'node:path';
 
 import { buildWorld, CAT } from './m4d-am29-world.mjs';
 import { getRunAudit, getRunDetail } from '../src/panel/data.js';
-import { DIARY_FILE, appendTool } from '../src/diary.js';
+import { appendTool } from '../src/diary.js';
 import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { createPanelServer } from '../src/panel/server.js';
 import { remember } from '../scripts/panel-fixtures/panel-auth.mjs';
+import { DIARY_FILE } from '../src/runnames.js';
 
 const HANDLES = [];
 const CLOSERS = [];

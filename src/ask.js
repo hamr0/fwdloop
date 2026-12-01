@@ -9,12 +9,13 @@ import {
 import { join } from 'node:path';
 import { sha256Hex } from './sha256.js';
 
-import { appendAudit, consumedAnswerName, readSavedAnswer } from './books.js';
+import { appendAudit, readSavedAnswer } from './books.js';
 import { readFileInside, resolveInside, readdirInside } from './inside.js';
 import {
   NO_DRAFT_WHY, DRAFT_NOT_KEPT, reopenedGapText, acceptedTwiceText, askNotSavedText,
 } from './refusalwords.js';
 import { shortStamp } from './summary-words.js';
+import { consumedAnswerName } from './runnames.js';
 
 /**
  * M4c amendment 3: the ONE rule for "was this answer saved in time" — the

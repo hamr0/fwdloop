@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
-import { buildSetupRows, readSetup, SETUP_FILE } from '../src/setup.js';
+import { buildSetupRows, readSetup } from '../src/setup.js';
 import { getDraftBlock } from '../src/panel/data.js';
 
 const SECTION_RED = 'declaration: steps[2].close.shape.sections names "How I match" which is not in the job line\'s words';
@@ -72,6 +72,7 @@ test('a single try that passed adds no try rows; a flow signed before am15 (no t
 
 import { readFileSync } from 'node:fs';
 import { HERE } from './m4e-world.mjs';
+import { SETUP_FILE } from '../src/runnames.js';
 const PAGE = readFileSync(path.join(HERE, '..', 'src', 'panel', 'index.html'), 'utf8');
 const fnOf = (name) => { const a = PAGE.indexOf(`  function ${name}(`); assert.ok(a !== -1, name); return PAGE.slice(a, PAGE.indexOf('\n  }\n', a) + 5); };
 

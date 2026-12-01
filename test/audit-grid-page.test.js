@@ -16,10 +16,10 @@ import { emptyLedger, countLedger } from '../src/learn.js';
 import { cardsOf } from './m8-learn-fixtures.js';
 import { readAudit } from '../src/books.js';
 import { buildWorld } from './m4d-am29-world.mjs';
-import { DIARY_FILE } from '../src/diary.js';
 import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { createPanelServer } from '../src/panel/server.js';
 import { remember } from '../scripts/panel-fixtures/panel-auth.mjs';
+import { DIARY_FILE } from '../src/runnames.js';
 
 const HANDLES = [];
 const CLOSERS = [];

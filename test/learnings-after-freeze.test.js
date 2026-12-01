@@ -9,10 +9,10 @@ import { fileURLToPath } from 'node:url';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { runFlow } from '../src/runner.js';
 import { writeFlow } from '../src/flow.js';
-import { LEARNINGS_FILE } from '../src/flowmodel.js';
 import { loadCatalogue } from '../src/catalogue.js';
 import { sandboxSend } from './send-sandbox.js';
 import makeFake from './fixtures/cli-fake-model-step.mjs';
+import { LEARNINGS_FILE } from '../src/runnames.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const fx = (n) => readFileSync(path.join(HERE, 'fixtures', n), 'utf8');

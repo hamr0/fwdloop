@@ -13,8 +13,9 @@ import { fileURLToPath } from 'node:url';
 import { writeFlow } from '../src/flow.js';
 import { loadCatalogue } from '../src/catalogue.js';
 import { readHistory } from '../src/books.js';
-import { runFlow, makeParkingAskStep, requestStop, HALT_FILE } from '../src/runner.js';
+import { runFlow, makeParkingAskStep, requestStop } from '../src/runner.js';
 import { sendViaPrimitive } from '../src/send.js';
+import { HALT_FILE } from '../src/runnames.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const fixture = (n) => readFileSync(path.join(HERE, 'fixtures', n), 'utf8');

@@ -22,7 +22,7 @@ import { checkSendDestination, readArtifactResult } from '../runner.js';
 import { flowTypeOf } from '../declaration.js';
 import { isAgree, readingOfQuestion } from '../pageask.js';
 import { lineRules } from '../pagebits.js';
-import { readLineSection, LINE_CHECKS_FILE } from '../line-checks.js';
+import { readLineSection } from '../line-checks.js';
 import { readChecks, newestChecksOf } from '../diary.js';
 import { sheetLineBlocks, csvRolesOf } from '../sheetblock.js';
 import { readSheetChecks } from '../sheet-record.js';
@@ -35,6 +35,7 @@ import {
   RESULT_FILE_GONE, RESULT_FILE_CHANGED, RESULT_NO_SUCH_FILE, CITED_LINE_NEEDS_FIELDS, citedPassedNotBoolText, citedFactsNotListText, citedFactNeedsNameText, citedFactKindBadText,
   citedRowsNotListText, citedRowNeedsFieldsText, citedCellsText,
 } from '../refusalwords.js';
+import { LINE_CHECKS_FILE } from '../runnames.js';
 
 /** the two sentences for a saved file that is no longer what the run wrote (code-owned, one spelling) */
 export { RESULT_FILE_GONE, RESULT_FILE_CHANGED };

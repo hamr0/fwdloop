@@ -44,8 +44,9 @@ import { SCHEDULE_BUSY_SAY } from '../summary-words.js';
 import { providerKeys } from './spawn.js';
 import { pageAddressesOf, pageAddressRefusals } from '../pagefetch.js';
 import { readModelRecord, writeModelRecord } from '../flowmodel.js';
-import { readRunInputs, RUN_FILE } from '../runfile.js';
+import { readRunInputs } from '../runfile.js';
 import { plainReds } from '../plain-checks.js';
+import { RUN_FILE } from '../runnames.js';
 
 const NO_LIMIT = 'no monthly limit set';
 /** The body keys a run start takes (amendment 5 item 2): the open boxes plus the hash of the second click. Any other key is refused by name. */

@@ -9,12 +9,12 @@ import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { draftToDir } from '../src/authoring.js';
 import { hintsForRun, writeLedger } from '../src/learnstore.js';
 import { emptyLedger, countLedger, renderHints, HINT_HEADER, HINT_CHARS_MAX } from '../src/learn.js';
-import { LEARNINGS_FILE } from '../src/flowmodel.js';
 import { makeLiveModelStep } from '../src/model-step.js';
 import { cardsOf } from './m8-learn-fixtures.js';
 import {
   RATES, MODEL, job2Fixture, validArgs, fakeProvider, toolReply, textReply,
 } from './drafter-fixture.mjs';
+import { LEARNINGS_FILE } from '../src/runnames.js';
 
 const DAY = 86_400_000;
 const NOW = new Date();

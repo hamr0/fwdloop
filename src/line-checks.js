@@ -8,9 +8,6 @@ import { readFileInside } from './inside.js';
 import { isRec } from './isrec.js';
 import { RECORD_NOT_OBJECT, RECORD_NOT_JSON, sectionNoLinesText } from './refusalwords.js';
 
-/** the record's name in the run's own folder */
-export const LINE_CHECKS_FILE = 'line-checks.json';
-
 /** @typedef {'cited'|'sheet'} LineSection */
 
 /** The whole file as parsed, or why not. @param {string} runDir @returns {{ok: true, rec: Record<string, any>}|{ok: false, missing: boolean, red: string}} */

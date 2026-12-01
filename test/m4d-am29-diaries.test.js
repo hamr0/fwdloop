@@ -13,9 +13,8 @@ import path from 'node:path';
 import { makeLiveModelStep } from '../src/model-step.js';
 import { resolvePrimitives } from '../src/primitives.js';
 import { loadCatalogue } from '../src/catalogue.js';
-import {
-  DIARY_FILE, deniedRunPaths, readCalls, readTools, nextRound,
-} from '../src/diary.js';
+import { deniedRunPaths, readCalls, readTools, nextRound } from '../src/diary.js';
+import { DIARY_FILE } from '../src/runnames.js';
 
 const CAT = (() => { const c = loadCatalogue(); assert.equal(c.ok, true); return c.primitives; })();
 const tmp = (p) => mkdtempSync(path.join(tmpdir(), `fwdloop-am29-${p}-`));

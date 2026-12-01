@@ -13,28 +13,26 @@
 import { join } from 'node:path';
 import { readdirInside } from './inside.js';
 import { appendRow } from './jsonl-append.js';
-import { readLines, AUDIT_FILE, STATE_FILE, LOG_FILE, PIDS_FILE, isHaltEntry } from './books.js';
-import { isTriggerRecord } from './trigger-line.js';
-import { LINE_CHECKS_FILE } from './line-checks.js';
-import { RUN_FILE } from './runfile.js';
+import { readLines } from './books.js';
 import { redactSecrets } from './redact.js';
-
-export const DIARY_FILE = 'diary.jsonl';
+import {
+  RUN_JOB_DIR, AUDIT_FILE, STATE_ENTRIES, RUN_FILE, LINE_CHECKS_FILE, LOG_FILE, RUN_PLAN_MARKER, VALUES_ENTRIES, ASK_ENTRIES, ANSWER_ENTRIES, HALT_ENTRIES, REOPEN_ENTRIES,
+  TRIGGER_RECORD_FILE, PIDS_FILE, SPEND_FILE, SETUP_FILE, LEARNINGS_FILE, ASKS_DIR, DIARY_FILE,
+} from './runnames.js';
 
 /** M21 am13 item 4: the run folder's own entries a step's read and grep tools never reach, the one list (copied from bareloop v0.65.0 src/planrun.js:2552-2560, `fs.deny` of its audit, book stores and state file).
+ *  M21 am13a item 3: every name is an import of src/runnames.js (the one file that spells them), none is spelled here.
  *  Names at the run folder's top level; `*` matches any run of characters (bareguard's `fs.deny` takes whole paths and folders, no globs, so a `*` name is expanded against the folder at gate-build time). */
 export const DENIED_RUN_ENTRIES = Object.freeze([
-  'job', AUDIT_FILE, 'state*.json', RUN_FILE, LINE_CHECKS_FILE, LOG_FILE, 'plan.json', 'signed-values*.json', 'ask*', 'answer*', 'reopen*',
-  PIDS_FILE, 'spend.jsonl', 'setup.jsonl', 'learnings.json', 'asks', DIARY_FILE,
+  RUN_JOB_DIR, AUDIT_FILE, STATE_ENTRIES, RUN_FILE, LINE_CHECKS_FILE, LOG_FILE, RUN_PLAN_MARKER, VALUES_ENTRIES, ASK_ENTRIES, ANSWER_ENTRIES, HALT_ENTRIES, REOPEN_ENTRIES,
+  TRIGGER_RECORD_FILE, PIDS_FILE, SPEND_FILE, SETUP_FILE, LEARNINGS_FILE, ASKS_DIR, DIARY_FILE,
 ]);
-// names whose owner answers "is this one of yours" (halt*, trigger.json): no name spelled here, so they are expanded from the folder only
-const OWNER_PREDICATES = [isHaltEntry, isTriggerRecord];
 
 const entryRegex = (pattern) => new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`, 's');
 const DENIED_RES = DENIED_RUN_ENTRIES.map(entryRegex);
 
 /** Is this top-level run-folder entry name one a step may not reach? @param {string} name @returns {boolean} */
-export const isDeniedRunEntry = (name) => OWNER_PREDICATES.some((is) => is(name)) || DENIED_RES.some((re) => re.test(name));
+export const isDeniedRunEntry = (name) => DENIED_RES.some((re) => re.test(name));
 
 /** The absolute paths to hand a step's `fs.deny`: every plain name always (a file made later is still denied), every `*` name as the entries now in the folder. @param {string} runDir @returns {string[]} */
 export function deniedRunPaths(runDir) {

@@ -7,9 +7,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 
-import {
-  DIARY_FILE, deniedRunPaths, appendCall, appendTool, appendChecks, readCalls, readTools, readChecks, nextRound,
-} from '../src/diary.js';
+import { deniedRunPaths, appendCall, appendTool, appendChecks, readCalls, readTools, readChecks, nextRound } from '../src/diary.js';
+import { DIARY_FILE } from '../src/runnames.js';
 
 const dirs = [];
 const tmp = () => { const d = mkdtempSync(path.join(tmpdir(), 'fwdloop-m8b-diary-')); dirs.push(d); return d; };

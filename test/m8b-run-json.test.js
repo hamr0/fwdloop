@@ -9,13 +9,12 @@ import { fileURLToPath } from 'node:url';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 
 import { readRunModel } from '../src/flowmodel.js';
-import {
-  RUN_FILE, writeRunStart, readRunThinking, readRunInputs,
-} from '../src/runfile.js';
+import { writeRunStart, readRunThinking, readRunInputs } from '../src/runfile.js';
 import { writeFlow } from '../src/flow.js';
 import { loadCatalogue } from '../src/catalogue.js';
 import { runFlow, makeParkingAskStep } from '../src/runner.js';
 import { sandboxSend } from './send-sandbox.js';
+import { RUN_FILE } from '../src/runnames.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const dirs = [];
