@@ -6,5 +6,5 @@
 
 Arbiter guardrails (belong to no line; human-signed, tighten-only — never authored or claimed by the drafter):
 guardrail: cap $0.5 per run
-guardrail: send at line 4 to file:/home/hamr/fwdloop-out
-guardrail: source expenses = file:/home/hamr/fwdloop-walks/m21-p1/expenses-utf8.csv
+guardrail: send at line 4 to file:/fixture-home/fwdloop-out
+guardrail: source expenses = file:/fixture-home/fwdloop-walks/m21-p1/expenses-utf8.csv

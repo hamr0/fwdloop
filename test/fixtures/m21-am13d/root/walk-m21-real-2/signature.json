@@ -2,10 +2,10 @@
   "version": 2,
   "algorithm": "sha256",
   "files": {
-    "prose.txt": "6bd52f92e21090b062e84bc25448442bc3c845b81a4c249690e3ea8603835ce9",
+    "prose.txt": "57dc9a036bed18d06ec5679a491e8715894f9ed22f21c98b46772c3faba1d7f2",
     "declaration.json": "257c62b95ea0bbda6fef193a8fd37446b86857bd618c380169efbd9eb60db2c4"
   },
-  "flow": "aa71e54bfa8a8dbb77969b9703fb64b1723211fd785363c4cb10b6967af9454b",
-  "signedBy": "hamr",
+  "flow": "6f9852b1107ae3bb53c9109294adcba66555e77e10ca9ea06719c9d5c05d43c8",
+  "signedBy": "fixture",
   "signedAt": "2026-12-01T07:28:31.738Z"
 }

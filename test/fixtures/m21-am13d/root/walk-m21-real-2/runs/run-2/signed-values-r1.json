@@ -1,16 +1,16 @@
 {
   "flow": "walk-m21-real-2",
-  "flowSignatureHash": "aa71e54bfa8a8dbb77969b9703fb64b1723211fd785363c4cb10b6967af9454b",
+  "flowSignatureHash": "6f9852b1107ae3bb53c9109294adcba66555e77e10ca9ea06719c9d5c05d43c8",
   "runId": "run-2",
   "version": 1,
   "values": {
     "capUsd": 0.5,
-    "destination": "/home/hamr/fwdloop-out",
+    "destination": "/fixture-home/fwdloop-out",
     "askWaits": {
       "3": "1h"
     }
   },
   "hash": "aa2b72646dee8977e5729fc23d076f37738b5516fbe7eaba2fb8c343911e91cb",
-  "signedBy": "hamr",
+  "signedBy": "fixture",
   "at": "2026-12-01T21:19:42.393Z"
 }

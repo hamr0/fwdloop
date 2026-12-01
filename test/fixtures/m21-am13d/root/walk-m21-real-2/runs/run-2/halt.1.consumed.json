@@ -3,15 +3,15 @@
   "outcome": "stopped",
   "at": "2026-12-01T21:19:22.013Z",
   "flow": {
-    "root": "/home/hamr/.config/fwdloop/flows",
+    "root": "/fixture-home/.config/fwdloop/flows",
     "name": "walk-m21-real-2"
   },
-  "signatureHash": "aa71e54bfa8a8dbb77969b9703fb64b1723211fd785363c4cb10b6967af9454b",
+  "signatureHash": "6f9852b1107ae3bb53c9109294adcba66555e77e10ca9ea06719c9d5c05d43c8",
   "inputsManifest": [
     {
       "id": "expenses",
-      "source": "/home/hamr/fwdloop-walks/m21-p1/expenses-utf8.csv",
-      "frozen": "/home/hamr/.config/fwdloop/flows/walk-m21-real-2/runs/run-2/inputs/expenses.csv",
+      "source": "/fixture-home/fwdloop-walks/m21-p1/expenses-utf8.csv",
+      "frozen": "/fixture-home/.config/fwdloop/flows/walk-m21-real-2/runs/run-2/inputs/expenses.csv",
       "sha256": "c580a6f5e898e2e725dcdc0eefa9463c0015acba765fd9486612278eed0967ec",
       "bytes": 1523,
       "tableSha": "a2937db1b595fe170f2f03f7daee63d0d4a6b04d082dca06b5c3e734b30e5641"
