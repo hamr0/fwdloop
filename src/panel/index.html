@@ -1670,8 +1670,8 @@
   var SCHEDULE_CHOICES = __FWDLOOP_SCHEDULE_CHOICES__;
   // M20 am8a item 1: the origin tag words, the decisions that need a reason and the draft phases (a revise or redraft running; red or stopped) come from their owners (src/page-words.js); the page asks this list, never spells them
   var PAGE_WORDS = __FWDLOOP_PAGE_WORDS__;
-  // M21 am12 9f: the page's own sentences come from the server (PAGE_WORDS.say, src/refusalwords.js); the page types none. A `{}` in one is where the page puts the one fact it holds.
-  var SAY = PAGE_WORDS.say;
+  // M21 am12 9f: the page's own sentences come from the server (src/page-words.js pageSay, from src/refusalwords.js); the page types none. A `{}` in one is where the page puts the one fact it holds.
+  var SAY = __FWDLOOP_PAGE_SAY__;
   function fillSay(template, fact){ return template.replace("{}", function(){ return String(fact); }); }
   function inWords(list, word){ return list.indexOf(word) >= 0; }
   // M20 am6: "is this a clock kind" is answered by the server (isClockKind in src/trigger-clock.js), carried on every choice as `clock`
@@ -5188,7 +5188,7 @@
   function networkText(){ return SAY.unreachableNotConfirmed; }
   // A redo or rerun needs a reason. The page only saves the round trip: the library still judges every answer.
   function reasonMissing(decision, value){ return inWords(PAGE_WORDS.reasonDecisions, decision) && String(value).trim() === ""; }
-  function blankReasonText(decision){ return decision === "rerun" ? SAY.reasonRerun : SAY.reasonRedo; }
+  function blankReasonText(decision){ return SAY.reasons[decision === "rerun" ? "rerun" : "redo"]; }
   function refusalText(r, decision){
     var b = r && r.body;
     if(b && typeof b.say === "string" && b.say !== "") return b.say;

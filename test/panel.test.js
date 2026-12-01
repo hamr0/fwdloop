@@ -17,6 +17,7 @@ import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { SAY_SRC } from './page-words.mjs';
 
 import { writeFlow, appendAudit, appendHistory } from '../src/index.js';
 import { loadCatalogue } from '../src/catalogue.js';
@@ -2062,7 +2063,7 @@ describe('index.html — page source', () => {
   });
 
   test('cost display never renders a bare "$0" for an unknown spend, and honors "at least" for a floor', () => {
-    assert.match(source, /"at least "/);
+    assert.match(source, /SAY\.atLeast/);
     assert.doesNotMatch(source, /"\$0"/);
   });
 
@@ -2449,7 +2450,7 @@ describe('index.html — page source', () => {
     // test/panel.test.js's own deriveAuditGroups unit tests; the page only
     // ever renders `g.cost`, never recomputes a sum or a spendComplete flag.
     assert.doesNotMatch(source, /money\(sum,/);
-    assert.match(source, /g\.cost \|\| "cost unknown"/);
+    assert.match(source, /g\.cost \|\| SAY\.costUnknown/);
   });
 
   // hamr's 2026-09-27 retry-loop review: a step map box with a server-derived
@@ -2462,7 +2463,7 @@ describe('index.html — page source', () => {
     const end = source.indexOf('function wireMapClicks');
     const body = source.slice(start, end);
     // eslint-disable-next-line no-new-func
-    const factory = new Function(`${body}
+    const factory = new Function(`${SAY_SRC}${body}
       return { buildStepBoxes, buildStepMapHTML, boxRetryTry, stepTitleText };
     `);
     return factory();
@@ -2734,7 +2735,7 @@ describe('index.html — page source', () => {
     assert.match(body, /"tools: " \+ box\.toolsWhy/);
     assert.match(body, /"tools: " \+ pairs\.join\(" · "\)/);
     assert.match(body, /"allowed: " \+ box\.primitives\.join\(", "\)/);
-    assert.match(body, /"not allowed: " \+ box\.ungranted\.join\(", "\)/);
+    assert.match(body, /SAY\.notAllowed \+ box\.ungranted\.join\(", "\)/);
     // the ungranted half uses the page's own red token, not a hardcoded hex
     // or a second color scheme — the SAME `--red` `.mark.red`/`.badge.red`
     // already read elsewhere on this page.

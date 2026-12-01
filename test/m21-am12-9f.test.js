@@ -1,4 +1,4 @@
-// M21 am12 batch 9f (signed 2026-12-01): the page's refusal-like sentences leave src/panel/index.html. The server hands the word (src/page-words.js `say`, built from src/refusalwords.js) and the page draws it, the words the same (M21 item 4).
+// M21 am12 batch 9f (signed 2026-12-01): the page's refusal-like sentences leave src/panel/index.html. The server hands the word (src/page-words.js `pageSay`, built from src/refusalwords.js) and the page draws it, the words the same (M21 item 4).
 // Red first: test/fixtures/m21-am12-9f-rows.json lists the 67 old file:line literals (HEAD 73241fec); the first test fails while any of them stands in the page.
 // Left in the page (static labels, help text and button words, re-sorted `label` in 9a) are not in the fixture.
 // Must fail when: a listed literal still stands in the page; a moved sentence changes by a byte.
@@ -22,12 +22,15 @@ test('9f: no old literal stands in the page (the server hands every refusal-like
   } finally { process.chdir(cwd); }
 });
 
-// ---- byte for byte: what the server hands (src/page-words.js `say`) against the sentence the page used to type, copied from HEAD 73241fec with a sample fact ----
-import { pageWords } from '../src/page-words.js';
+// ---- byte for byte: what the server hands (src/page-words.js `pageSay`) against the sentence the page used to type, copied from HEAD 73241fec with a sample fact ----
+import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
+import { killChildrenAfter, world } from './m4e-world.mjs';
+import { after } from 'node:test';
+import { pageSay } from '../src/page-words.js';
 import * as W from '../src/refusalwords.js';
 import { signedNotStartedText } from '../src/refusalwords.js';
 
-const SAY = pageWords().say;
+const SAY = pageSay();
 const fill = (t, v) => t.replace('{}', () => String(v));
 const PAGE = readFileSync(path.join(ROOT, 'src', 'panel', 'index.html'), 'utf8');
 
@@ -56,8 +59,6 @@ const PAIRS = [
   ['askExpiredNoDoors', 'no answer doors: this ask expired — reopen it to answer'],
   ['answerStarting', 'Your answer is saved; the run is starting up.'],
   ['unreachableNotConfirmed', 'Could not reach the panel, so nothing is confirmed. Check it is still running; the header above shows what its records say.'],
-  ['reasonRedo', 'Please write a reason for the redo.'],
-  ['reasonRerun', 'Please write a reason for the rerun.'],
   ['askDefault', 'That did not go through. Reload the page to see where this run stands.'],
   ['answerBrokenAside', 'your earlier saved answer was broken; it is kept aside. This answer is saved.'],
   ['answerSavedStopped', 'Your answer is saved; the run stopped before using it.'],
@@ -83,6 +84,7 @@ const PAIRS = [
 
 test('9f: every moved sentence the server hands is the old sentence, byte for byte', () => {
   for (const [key, old] of PAIRS) assert.equal(SAY[key], old, key);
+  assert.deepEqual(SAY.reasons, { redo: 'Please write a reason for the redo.', rerun: 'Please write a reason for the rerun.' });
 });
 
 // a sentence with a fact: the page fills the one `{}`; the result is the old string the page built (a sample fact each)
@@ -106,7 +108,7 @@ test('9f: the owner functions are the one body (the server and the page say the 
   assert.equal(SAY.signedNotStarted, signedNotStartedText('{}'));
   assert.equal(SAY.typeBaseUrl, W.typeBaseUrlText('{}'));
   assert.equal(W.refusedSay('origin-not-own'), SAY.loadNotRecognised);
-  assert.equal(W.askRefusalText('ask-reason-needed', { decision: 'rerun' }), SAY.reasonRerun);
+  assert.equal(W.askRefusalText('ask-reason-needed', { decision: 'rerun' }), SAY.reasons.rerun);
 });
 
 test('9f: the page spells none of them and reads each key it uses from the list', () => {
@@ -116,3 +118,30 @@ test('9f: the page spells none of them and reads each key it uses from the list'
   for (const k of Object.keys(SAY)) assert.ok(used.includes(k), `SAY.${k} is handed but the page never reads it`);
   for (const [, old] of PAIRS) assert.ok(!PAGE.includes(`"${old}"`), `the page types ${JSON.stringify(old)}`);
 });
+
+// ---- the real page, in a real browser: it draws the sentences the server handed, the same text as before (the ones the click reaches) ----
+killChildrenAfter();
+const CLOSERS = [];
+after(() => Promise.all(CLOSERS.map((c) => c())));
+const SKIP = process.env.FWDLOOP_NO_BROWSER === '1';
+
+for (const width of [1280, 390]) {
+  test(`browser at ${width}: the page draws the handed words (empty path, unreachable panel, keys folder not opened)`, { skip: SKIP && 'no browser' }, async (t) => {
+    const chrome = await launchChrome();
+    if (!chrome) { t.skip('no chromium installed'); return; }
+    CLOSERS.push(async () => chrome.close());
+    const w = await world();
+    await chrome.open(`http://127.0.0.1:${w.h.port}/`, width);
+    const text = (id) => chrome.ev(`document.getElementById(${JSON.stringify(id)}).textContent`);
+    assert.equal(await chrome.ev('(document.getElementById("mcp-add-open").click(), document.getElementById("mcp-add-go").click(), true)'), true);
+    assert.equal(await text('mcp-add-msg'), 'Type a path first.');
+    await chrome.ev('(window.fetch = function(){ return Promise.reject(new Error("down")); }, document.getElementById("open-keys-folder").click(), true)');
+    assert.ok(await chrome.waitFor('document.getElementById("keys-open-note").textContent !== ""'), 'the note shows');
+    assert.equal(await text('keys-open-note'), 'Could not reach the panel, so nothing is confirmed. Check it is still running; the header above shows what its records say.');
+    await chrome.ev('(window.fetch = function(){ return Promise.resolve({ status: 200, text: function(){ return Promise.resolve(JSON.stringify({ ok: true, opened: false, path: "/home/x/keys" })); } }); }, document.getElementById("open-keys-folder").click(), true)');
+    assert.ok(await chrome.waitFor('document.getElementById("keys-open-note").textContent.indexOf("keys folder") !== -1'), 'the folder note shows');
+    assert.equal(await text('keys-open-note'), 'Could not open it here. Your keys folder: /home/x/keys');
+    const spill = await chrome.ev('document.documentElement.scrollWidth - document.documentElement.clientWidth');
+    assert.ok(spill <= 0, 'no horizontal page scroll');
+  });
+}

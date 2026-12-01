@@ -15,7 +15,7 @@ import { loadCatalogue } from '../src/catalogue.js';
 import { getRunAsks, listStops } from '../src/panel/data.js';
 import { sandboxSend } from './send-sandbox.js';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
-import { PAGE_WORDS_PRELUDE } from './page-words.mjs';
+import { PAGE_WORDS_PRELUDE, SAY_SRC } from './page-words.mjs';
 import { askRefusalText, refusedSay } from '../src/refusalwords.js';
 import { plainWaitText, reopenWaitText as waitWords, capText } from '../src/timewords.js';
 
@@ -99,7 +99,7 @@ test('issue 1: every Ask block names its flow and run; an ended ask gets no answ
     stepName: 'resume-summary-approved', stepLine: 4, draftNo: 1, current: { askedAt: null, waiting: false, open: false, status: 'expired' },
   }, { flow: 'job2', runId: 'run-ended-expired' });
   assert.match(text, /^job2 \(run-ended-expired\) · /);
-  const controls = new Function('pending', `${fnSrc('answerControls')} return answerControls;`)()(
+  const controls = new Function('pending', `${SAY_SRC}${fnSrc('answerControls')} return answerControls;`)()(
     { askId: 'a1', open: false, reopen: null, status: 'expired' }, null, null);
   assert.equal(controls.kind, 'none');
 });
@@ -118,6 +118,7 @@ function fakeDoc() {
 const flat = (e) => [e, ...(e.children ?? []).flatMap(flat)];
 function renderBlock(ask, resume, extra = '') {
   const scope = new Function('document', 'setTimeout', `
+    ${SAY_SRC}
     var pendingAnswer = null, reasonDrafts = {}; function paintAnswerMsg(){} function sendAnswer(){} function sendResumeAgain(){} function sendReopen(){}
     function duration(ms){ return ms + "ms"; }
     ${['textDiv', 'pendingText', 'answerControls', 'makeButton', 'renderAnswerBlock'].map(fnSrc).join('\n')}
@@ -220,7 +221,7 @@ test('issue 3: no refusal the page can show contains an HTTP status, a refusal c
   ];
   const named = ['already-resuming', 'no-saved-answer', 'run-ended', 'flow-outside-root', 'bad-flow', 'bad-runId', 'askid-required', 'body-not-json', 'body-too-large',
     'origin-not-own', 'host-not-own-address', 'internal'];
-  const refusalText = new Function(`${['refusalText', 'blankReasonText'].map(fnSrc).join('\n')} return refusalText;`)();
+  const refusalText = new Function(`${SAY_SRC}${['refusalText', 'blankReasonText'].map(fnSrc).join('\n')} return refusalText;`)();
   const bodies = [
     ...library.map(([code, facts]) => ({ status: 409, body: { ok: false, refused: 'library', code, say: askRefusalText(code, facts), red: `answerAsk: askId "${id}" for run ${run}` } })),
     ...named.map((refused) => ({ status: 409, body: { ok: false, refused, say: refusedSay(refused), red: `${refused}: ${id} at ${run}` } })),

@@ -17,6 +17,7 @@ import { remember, cookieHeader } from '../scripts/panel-fixtures/panel-auth.mjs
 import { keysFilePath } from '../src/keysfile.js';
 import { configPath } from '../src/config.js';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
+import { SAY_SRC } from './page-words.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PAGE = readFileSync(path.join(HERE, '..', 'src', 'panel', 'index.html'), 'utf8');
@@ -246,11 +247,11 @@ test('(xiii) money route: an unknown-cost spend row gives atLeast true (never 0)
   assert.ok(m.month.usd > 0, 'priced at its ceiling, never 0');
   assert.equal(m.byProvider.deepseek.month.atLeast, true);
   assert.equal(m.preM4dRunsNotCounted, true);
-  const fmt = new Function(`${fnSrc('fmtUsd')}\nreturn fmtUsd;`)();
+  const fmt = new Function(`${SAY_SRC}${fnSrc('fmtUsd')}\nreturn fmtUsd;`)();
   assert.equal(fmt(m.month.usd, m.month.atLeast), `at least $${m.month.usd.toFixed(4)}`);
   assert.equal(fmt(0.5, false), '$0.5000');
   assert.equal(fmt(undefined, true), 'cost unknown', 'a missing figure is never rendered as $0');
-  const mins = new Function(`${fnSrc('fmtMinutes')}\nreturn fmtMinutes;`)();
+  const mins = new Function(`${SAY_SRC}${fnSrc('fmtMinutes')}\nreturn fmtMinutes;`)();
   assert.equal(mins(2, true), 'at least 2.0 min');
   assert.equal(mins(null, true), 'not recorded');
   // the page paints every money figure and the breakdown through fmtUsd/fmtMinutes with the server's atLeast flags
@@ -375,7 +376,7 @@ function runPaintMoney(d, { activeIsLimit = false } = {}) {
   const mlLimit = el();
   const document = { getElementById: (id) => els[id], activeElement: activeIsLimit ? mlLimit : null };
   const src = ['escapeXml', 'fmtUsd', 'fmtMinutes', 'tokensText', 'setNote', 'breakMinutes', 'paintMoney'].map(fnSrc).join('\n');
-  new Function('document', 'mlLimit', `${src}\npaintMoney(${JSON.stringify(d)});`)(document, mlLimit);
+  new Function('document', 'mlLimit', `${SAY_SRC}${src}\npaintMoney(${JSON.stringify(d)});`)(document, mlLimit);
   return { els, mlLimit };
 }
 const bucket = (usd, tokens, minutes = null, atLeast = false) => ({ usd, atLeast, tokens, modelMinutes: minutes, modelMinutesAtLeast: minutes === null || atLeast });

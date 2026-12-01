@@ -49,7 +49,7 @@
 import { createServer } from 'node:http';
 import { readFileSync, realpathSync } from 'node:fs';
 import { scheduleChoices } from '../schedule-choices.js';
-import { pageWords } from '../page-words.js';
+import { pageSay, pageWords } from '../page-words.js';
 import {
   askRefusalText, refusedSay, OUTSIDE_ROOT_WORDS, STOP_NOT_RUNNING_SAY, STOP_STARTING_SAY, INTERNAL_ERROR_RED, VERSION_UNKNOWN, RESULT_TAB_NOT_FOUND, portBadText, panelStartedText, portInUseText, panelFailedText,
 } from '../refusalwords.js';
@@ -546,6 +546,7 @@ export function handleRequest(req, res, opts) {
     html = html.replace(/__FWDLOOP_PLAN_CHECK_RULES__/g, () => JSON.stringify(pageRules())); // M4d am15: the one copy of the plain words
     html = html.replace(/__FWDLOOP_SCHEDULE_CHOICES__/g, () => JSON.stringify(scheduleChoices())); // M20 am5 item 1: the one list of schedule choices per flow type
     html = html.replace(/__FWDLOOP_PAGE_WORDS__/g, () => JSON.stringify(pageWords())); // M20 am8a item 1: the origin tags, the decisions that need a reason and the draft phases, from their owners
+    html = html.replace(/__FWDLOOP_PAGE_SAY__/g, () => JSON.stringify(pageSay())); // M21 am12 9f: the page's own sentences, from src/refusalwords.js
     if (method === 'HEAD') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-length': Buffer.byteLength(html) });
       res.end();

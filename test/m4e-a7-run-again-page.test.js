@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { durationText } from '../src/timewords.js';
+import { SAY_SRC } from './page-words.mjs';
 
 const PAGE = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'panel', 'index.html'), 'utf8');
 const cut = (indent, name) => {
@@ -15,7 +16,7 @@ const cut = (indent, name) => {
   assert.ok(start > 0, `function ${name} not found`);
   return PAGE.slice(start, PAGE.indexOf(`\n${indent}}\n`, start) + indent.length + 3);
 };
-const load = (...names) => new Function(`${names.map((n) => cut('  ', n)).join('\n')}\nreturn { ${names.join(', ')} };`)();
+const load = (...names) => new Function(`${SAY_SRC}${names.map((n) => cut('  ', n)).join('\n')}\nreturn { ${names.join(', ')} };`)();
 
 const flow = (name, stats, runs = []) => ({ flow: name, stats, runs: runs.map((runId) => ({ runId })) });
 const STATS_RAW = {
