@@ -1,139 +1,14 @@
 {
  "bin/fwdloop": {
-  "NODE_ENV=test is set without FWDLOOP_CONFIG_HOME, so the keys file, prices and monthly limit would be skipped. Nothing spent. Unset NODE_ENV, or set FWDLOOP_CONFIG_HOME.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
   "ended or parked": {
    "cat": "record",
    "why": "hold-settle reason written to the monthly spend ledger, never shown"
-  },
-  "draft refused at $0 — {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "the jobs folder \"{}\"": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "{}: {} does not exist": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "{}: {} cannot be resolved: {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "This run started on {}; a resume keeps it. Nothing spent.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "This run was signed with its model ({} · {}); --model cannot change it.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   },
   "FWDLOOP_TEST_MODEL_STEP module \"{}\" has no default export function": {
    "cat": "dev",
    "why": "thrown only under the test-only module hook, printed by the main catch to a developer"
   },
-  "This job has no model recorded. Name one with --model <id>, a model ticked in Settings > Providers with both prices.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "--source \"{}\" is not \"role=path\"": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "--source \"{}\" has an empty path": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "run: a flow name is required — fwdloop run <flow> [--root <dir>] --source <role>=<path> ...": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "run: flow \"{}\" declares source role \"{}\" — pass --source {}=<path>": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "run: --source role \"{}\" is not declared by flow \"{}\" (known roles: {})": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "run: flow \"{}\" has more than one ticket list ({}); a run reads one. Nothing started.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "run: --anyway belongs with --ticket <number>. Nothing started.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "run: --ticket {}, but flow \"{}\" has no ticket-list input. Nothing started.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "run: flow \"{}\" does not list {} among its signed tools, so the newest ticket cannot be found. Nothing started.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "run: {} Nothing started.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "run: --ticket \"{}\" is not a ticket number ({}). Nothing started.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "run: source \"{}\" is unreadable at {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "run: run dir \"{}\" already exists — use a new --run-id": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "inbox: no open asks\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
   "flow={} run={} [legacy (not answerable)] — {}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "show: an askId is required — fwdloop show <askId> [--root <dir>]": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "show: no open ask found for askId \"{}\" under {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "\n(no evidence recorded on this ask — {})\n": {
    "cat": "person",
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
@@ -142,107 +17,7 @@
    "cat": "label",
    "why": "9a static-label: fixed separator line of the show output, no sentence"
   },
-  "answer: an askId is required — fwdloop answer <askId> accept|redo \"<reason>\"|rerun \"<reason>\"": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "answer: a decision (accept|redo|rerun) is required for askId \"{}\"": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "answer: no open ask found for askId \"{}\" under {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "resume: a runId is required — fwdloop resume <runId> --flow <name> [--root <dir>]": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "resume: --flow <name> is required": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "resume: no run dir for runId \"{}\" under flow \"{}\"": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "continue: a runId is required — fwdloop continue <runId> --flow <name> [--root <dir>]": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "continue: --flow <name> is required": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "continue: no run dir for runId \"{}\" under flow \"{}\"": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "draft: --action takes check or known, got \"{}\"": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "draft: --flow-type takes plain, mcp or tickets, got \"{}\"": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "draft: --mcp goes with --flow-type mcp or tickets": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "draft: a prose file is required — fwdloop draft <prose.txt> --out <draftDir> --root <flowsDir> --name <flow>": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "draft: --{} is required": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "draft: --left takes <line>.<rule> pairs like 1.2,3.1, got \"{}\"": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "draft: --columns takes a JSON list of {line, word, column}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "draft: --picks takes a JSON list of {line, rule, check|null, added?, own?}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
   "draft dir: {}  cost: {}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "DRAFTED — NOT SIGNABLE YET: the plan raised a question. Answer it in the panel (fwdloop panel); the panel drafts again with your answers.\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "sign: a draft dir is required — fwdloop sign <dir> --approve <hash>": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "sign refused — {}": {
    "cat": "person",
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
@@ -252,42 +27,7 @@
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   },
-  "learn: expected \"seed\" — fwdloop learn seed --root <flows folder>": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "learn seed": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "learn seed: a test process has no config home (set FWDLOOP_CONFIG_HOME)": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
   "runs read: {}\nnotes added: {}\nruns skipped: {} (already in: {}, still waiting: {}, no end: {}, unreadable: {}, noise: {})\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "learn seed: stopped, the ledger is not usable — {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "{}: --root needs a folder": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "unknown verb \"{}\" — expected draft | sign | run | inbox | show | answer | resume | continue | panel | learn | start | stop | restart | status | install | update (or none, for the menu)": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "fwdloop: {}\n": {
    "cat": "person",
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
@@ -295,11 +35,6 @@
   "fwdloop: refusal-record {}\n": {
    "cat": "record",
    "why": "developer line on stderr that the panel reads back, never shown as words"
-  },
-  "run: {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   },
   "question: {}\n": {
    "cat": "dev",
@@ -313,61 +48,11 @@
    "cat": "dev",
    "why": "9a dev-record: a key: value or key=value line the CLI prints that scripts and tests read and that stays byte for byte (M21 item 5)"
   },
-  "resume: {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "resume: run \"{}\": {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "continue: {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "continue: run \"{}\": {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "draft: --flow-type {} needs --mcp <server>": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
   "fwdloop: {} {}\n": {
    "cat": "record",
    "why": "developer line on stderr that the panel reads back, never shown as words"
   },
   "signed: {} (by {})\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "show: no ask on file for askId \"{}\"": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "show: the ask for askId \"{}\" — {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "show: the ask for askId \"{}\" is not valid JSON — {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "fwdloop: the draft failed — {}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
-  },
-  "sign refused — the draft's target has no readable name": {
    "cat": "person",
    "batch": 6,
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
@@ -3222,54 +2907,9 @@
   }
  },
  "src/launcher.js": {
-  "Not updated. To update later: npm install -g fwdloop@latest": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "no fwdloop folder yet": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "no settings file yet": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "config.json cannot be read": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "no keys file yet": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "the keys file is readable by other users": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "the keys file cannot be read": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "node {} or newer is needed": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
   "not running": {
    "cat": "label",
    "why": "9a readout: fixed status word or count frame of the CLI menu, no sentence of refusal"
-  },
-  " (version {} — stop and start to use {})": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
   },
   "not installed": {
    "cat": "label",
@@ -3283,151 +2923,21 @@
    "cat": "label",
    "why": "9a readout: fixed status word or count frame of the CLI menu, no sentence of refusal"
   },
-  "{} the run list could not be read": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "fwdloop needs node {} or newer; this is node {}. Nothing was changed.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "{} (only you can open it)": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "{} (the keys file, only you can read it)": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "{} set so only you can read it": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "{} (your settings)": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "{}. Install did not touch it.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
   "Already set up. This does not update fwdloop. Pick 6 update for that.": {
    "cat": "label",
    "why": "9a help-text: fixed help sentence of the CLI menu, no facts in it"
-  },
-  "Could not reach npm to check. Try again later.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "You have the newest fwdloop ({}).": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "fwdloop {} is out. You have {}.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
   },
   "Update now? (y/n) ": {
    "cat": "label",
    "why": "9a cli-prompt: fixed question the CLI asks, a prompt word like a button"
   },
-  "The update did not finish. Run it yourself: npm install -g fwdloop@latest": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "Updated to {}. Then pick 3 restart.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "Updated to {}. Then run fwdloop restart.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
   "Panel not running.": {
    "cat": "label",
    "why": "9a readout: fixed status line of the CLI, no facts in it"
   },
-  "{} — opening the page.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "{} — open it in your browser.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "Panel already running at {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "It is version {}; this fwdloop is {}. Run fwdloop stop, then fwdloop start, to use {}.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "Port {} is taken and not answering. To see what holds it: lsof -i :{}. If it is a stuck fwdloop, end it: kill <pid>": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "Every port from {} to {} is taken by something else, so the panel was not started.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "{} is taken, using {}.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "Could not start the panel: {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "The panel did not answer within {} seconds. See {}.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
   "Panel started": {
    "cat": "label",
    "why": "9a readout: fixed status line of the CLI, no facts in it"
-  },
-  "Unknown option {} — fwdloop {} takes only --yes. It stops every panel it finds.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "{} open in the panel and will be lost.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "1 draft is": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "{} drafts are": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
   },
   "Runs keep going. Scheduled runs wait until the panel is started again.": {
    "cat": "label",
@@ -3441,44 +2951,9 @@
    "cat": "label",
    "why": "9a readout: fixed status line of the CLI, no facts in it"
   },
-  "The panel at {} reported no usable pid, so it was not stopped.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "Could not stop the panel at {} (pid {}): {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "The panel at {} (pid {}) stopped.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "The panel at {} (pid {}) did not stop.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "The panel at {} still answers after {} seconds (pid {}).": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
-  "{} panels stopped.": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
-  },
   "Panel stopped.": {
    "cat": "label",
    "why": "9a readout: fixed status line of the CLI, no facts in it"
-  },
-  "unknown choice {} — one of: 1, 2, 3, 4, 5, 6, q": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI launcher/menu line printed to the terminal (out/fail/ask/colour helpers) or a check problem word it prints"
   }
  },
  "src/learn.js": {
