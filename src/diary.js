@@ -14,13 +14,9 @@ import { join } from 'node:path';
 import { readdirInside } from './inside.js';
 import { appendRow } from './jsonl-append.js';
 import { readLines, AUDIT_FILE, STATE_FILE, LOG_FILE, PIDS_FILE, isHaltEntry } from './books.js';
-import { LEARNINGS_FILE } from './flowmodel.js';
 import { isTriggerRecord } from './trigger-line.js';
-import { SETUP_FILE } from './setup.js';
 import { LINE_CHECKS_FILE } from './line-checks.js';
 import { RUN_FILE } from './runfile.js';
-import { isValuesFile } from './runvalues.js';
-import { isRunJobDir, RUN_PLAN_MARKER } from './flow.js';
 import { redactSecrets } from './redact.js';
 
 export const DIARY_FILE = 'diary.jsonl';
@@ -28,11 +24,11 @@ export const DIARY_FILE = 'diary.jsonl';
 /** M21 am13 item 4: the run folder's own entries a step's read and grep tools never reach, the one list (copied from bareloop v0.65.0 src/planrun.js:2552-2560, `fs.deny` of its audit, book stores and state file).
  *  Names at the run folder's top level; `*` matches any run of characters (bareguard's `fs.deny` takes whole paths and folders, no globs, so a `*` name is expanded against the folder at gate-build time). */
 export const DENIED_RUN_ENTRIES = Object.freeze([
-  AUDIT_FILE, 'state*.json', RUN_FILE, LINE_CHECKS_FILE, LOG_FILE, RUN_PLAN_MARKER, 'ask*', 'answer*', 'reopen*',
-  PIDS_FILE, 'spend.jsonl', SETUP_FILE, LEARNINGS_FILE, 'asks', DIARY_FILE,
+  'job', AUDIT_FILE, 'state*.json', RUN_FILE, LINE_CHECKS_FILE, LOG_FILE, 'plan.json', 'signed-values*.json', 'ask*', 'answer*', 'reopen*',
+  PIDS_FILE, 'spend.jsonl', 'setup.jsonl', 'learnings.json', 'asks', DIARY_FILE,
 ]);
-// names whose owner answers "is this one of yours" (job/, signed-values*, halt*, trigger.json): no name spelled here, so they are expanded from the folder only
-const OWNER_PREDICATES = [isRunJobDir, isValuesFile, isHaltEntry, isTriggerRecord];
+// names whose owner answers "is this one of yours" (halt*, trigger.json): no name spelled here, so they are expanded from the folder only
+const OWNER_PREDICATES = [isHaltEntry, isTriggerRecord];
 
 const entryRegex = (pattern) => new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`, 's');
 const DENIED_RES = DENIED_RUN_ENTRIES.map(entryRegex);
