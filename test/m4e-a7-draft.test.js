@@ -119,7 +119,7 @@ test('(b) the page: renderRun puts the Draft box first on the Map and its card f
   assert.match(run, /listEl\.appendChild\(buildDraftCardEl\(detail\.draft\)\);\n\s+stepBoxes\.forEach/, 'the Draft card is appended before the step cards');
   assert.match(cut('buildDraftCardEl'), /openAuditGroup\("drafting"\)/);
   const groups = cut('renderAuditGroups');
-  assert.match(groups, /if\(g\.draft && !Object\.prototype\.hasOwnProperty\.call\(auditExpanded, g\.step\)\) isOpen = false;/, 'the Draft never starts open');
+  assert.match(groups, /if\(g\.draft && !Object\.prototype\.hasOwnProperty\.call\(auditExpanded, foldKey\)\) isOpen = false;/, 'the Draft never starts open');
   assert.match(groups, /\(draftG \? \[draftG\] : \[\]\)\.concat\(/);
   assert.ok(PAGE.indexOf('data-testid="audit-content"') < PAGE.indexOf('id="audit-groups"'), 'the filters and the groups sit in the same content block');
   assert.doesNotMatch(PAGE.replace(/^\s*\/\/.*$/gm, ''), /Setup/, 'no "Setup" word left on the page');
