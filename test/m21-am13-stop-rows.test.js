@@ -1,7 +1,8 @@
-// M21 am13 item 1 (signed 2026-12-01): a Stop is a row of its own in the Grouped Audit, like bareloop v0.65.0: `[■] stopped · <step> · <cost> · try <N> <marks> · you pressed Stop`,
-// then one divider per resume `stopped: you pressed Stop · resumed <time>` (the time from the pids.jsonl row that began that leg). The server decides every word, sign and colour;
-// the page draws them. $0: a fake modelStep, the run goes through the real runner (Stop at try 2, Resume), then the real panel Audit door and the real page.
-// Must fail when: the Grouped view of the saved run lacks the stopped row or the divider (red on HEAD); a run that never Stopped gains either; a divider has no stopped row before it;
+// M21 am13 item 1 (signed 2026-12-01) as REPLACED by am13d (signed 2026-12-01; the saved-run fixture is test/m21-am13d-stop-folds.test.js): a Stop splits the step into one fold per leg.
+// The stopped fold's header reads `[■] stopped · <step> · <cost of that leg> · try <N> <marks> · you pressed Stop`; the divider `stopped: you pressed Stop · resumed <time>` (the time
+// from the pids.jsonl row that began that leg) sits at the top level before the next fold. The server decides every word, sign and colour; the page draws them.
+// $0: a fake modelStep, the run goes through the real runner (Stop at try 2, Resume), then the real panel Audit door and the real page.
+// Must fail when: the Grouped view of the saved run is not two folds with the divider before the second; a run that never Stopped gains either; a divider has no stopped fold before it;
 // a Flat row changes; the page source holds the literal `you pressed Stop`; the time is read from anywhere but the pid row.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
@@ -70,34 +71,42 @@ async function door(w) {
   return { h, audit: await (await fetch(`http://127.0.0.1:${h.port}/api/runs/job2/run-1/audit`)).json() };
 }
 
-test('am13 item 1: a run that Stopped at try 2 and resumed has a stopped row and a divider in the Grouped view, from the server, with the pid row\'s time', async () => {
+test('am13d: a model step Stopped at try 2 and resumed is two folds in the Grouped view, from the server: the stopped fold, then the divider with the pid row\'s time, then the later tries', async () => {
   const w = await savedRun(2);
   const { audit } = await door(w);
-  const g = audit.groups.find((x) => x.step === 'resume-summary');
-  assert.equal(g.stops.length, 1);
-  const s = g.stops[0];
-  assert.deepEqual([s.sign, s.word, s.reason], ['[■]', 'stopped', 'you pressed Stop']);
-  assert.equal(s.tryCount, 2);
-  assert.equal(s.position, 2, 'two try blocks come before the Stop: the row sits after them, the divider before the next');
-  assert.deepEqual(s.tryMarks, ['✗', '✗']);
+  const [a, b, ...more] = audit.groups.filter((x) => x.step === 'resume-summary');
+  assert.equal(more.length, 0);
+  assert.equal(audit.groups.filter((x) => x.step === 'resume-summary').length, 2);
+  assert.deepEqual([a.sign, a.word, a.stopReason], ['[■]', 'stopped', 'you pressed Stop']);
+  assert.equal(a.state, 'user-stopped');
+  assert.equal(a.tryCount, 2);
+  assert.deepEqual(a.tryMarks, ['✗', '✗']);
+  assert.equal(a.rows.at(-1).verdict, 'stopped', 'the first fold ends with the stopped row');
+  assert.equal(a.dividerBefore ?? null, null);
   const resumedAt = readPidRows(w.runDir).find((r) => r.leg === 'continue').startedAt;
-  assert.equal(s.divider, `stopped: you pressed Stop · resumed ${shortStamp(resumedAt)}`);
-  assert.equal(g.state, 'done', 'the group header keeps its state: the last own row passed');
+  assert.equal(b.dividerBefore, `stopped: you pressed Stop · resumed ${shortStamp(resumedAt)}`);
+  assert.equal(b.state, 'done', 'the fold after the resume reads its state from its own last row: it passed');
+  assert.equal(b.stopReason ?? null, null);
+  assert.equal(b.tryCount, 1, 'only its own tries');
+  assert.deepEqual(b.tryMarks, ['✓']);
+  assert.equal(a.rows.length + b.rows.length, readAudit(w.runDir).filter((r) => r.step === 'resume-summary').length, 'every row is in exactly one fold');
+  if (a.fold && b.fold) assert.equal(a.fold.tries.length + b.fold.tries.length, a.tryCount + b.tryCount, 'each fold lists only its own tries');
   // the other steps never Stopped
-  assert.deepEqual(audit.groups.filter((x) => x.stops && x.stops.length).map((x) => x.step), ['resume-summary']);
+  assert.deepEqual(audit.groups.filter((x) => x.dividerBefore || x.stopReason || x.stops).map((x) => x.step), ['resume-summary', 'resume-summary'], 'its two folds, no other step');
   // the Flat rows are the stored rows, unchanged
   assert.deepEqual(audit.rows.filter((r) => r.verdict === 'stopped').map((r) => r.gap), readAudit(w.runDir).filter((r) => r.verdict === 'stopped').map((r) => r.gap));
   assert.equal(JSON.stringify(audit.rows).includes('you pressed Stop'), false);
 });
 
-test('am13 item 1: a run that never Stopped gains neither the row nor the divider', async () => {
+test('am13d: a run that never Stopped gains no fold, no reason and no divider', async () => {
   const w = await savedRun(null);
   const { audit } = await door(w);
-  assert.deepEqual(audit.groups.filter((x) => x.stops && x.stops.length).map((x) => x.step), []);
+  assert.deepEqual(audit.groups.filter((x) => x.dividerBefore || x.stopReason || x.stops).map((x) => x.step), []);
+  assert.equal(new Set(audit.groups.map((x) => x.step)).size, audit.groups.length, 'one fold per step');
   assert.equal(readAudit(w.runDir).some((r) => r.verdict === 'stopped'), false);
 });
 
-test('am13 item 1: the page source holds no `you pressed Stop` (the server owns the words)', () => {
+test('am13d: the page source holds no `you pressed Stop` (the server owns the words)', () => {
   assert.equal(readFileSync(path.join(HERE, '..', 'src', 'panel', 'index.html'), 'utf8').includes('you pressed Stop'), false);
 });
 
@@ -114,12 +123,16 @@ async function askStopRun() {
   return w;
 }
 
-test('am13 item 1 (walk): an Ask step stopped at its ask and resumed (the re-ask keeps try 1) has the stop row and divider BETWEEN its two try lines, the rounds table after', async () => {
+test('am13d (walk shape): an Ask step stopped at its ask and resumed (the re-ask keeps try 1) is two folds, each counting only its own try', async () => {
   const w = await askStopRun();
   const { audit } = await door(w);
-  const g = audit.groups.find((x) => x.step === 'resume-summary-approved');
-  assert.equal(g.stops.length, 1);
-  assert.equal(g.stops[0].position, 1, 'one try line (the first pause) comes before the Stop');
+  const [a, b, ...more] = audit.groups.filter((x) => x.step === 'resume-summary-approved');
+  assert.equal(more.length, 0);
+  assert.deepEqual(a.rows.map((r) => r.verdict), ['paused', 'stop-asked', 'stopped']);
+  assert.deepEqual(b.rows.map((r) => r.verdict), ['paused', 'green']);
+  assert.deepEqual([a.sign, a.word, a.tryCount, a.tryMarks, a.stopReason], ['[■]', 'stopped', 1, ['·'], 'you pressed Stop']);
+  assert.deepEqual([b.sign, b.word, b.tryCount, b.tryMarks], ['[✓]', 'passed', 1, ['✓']]);
+  assert.ok(b.dividerBefore.startsWith('stopped: you pressed Stop · resumed '));
   const chrome = await launchChrome();
   if (!chrome) return;
   CLOSERS.push(async () => chrome.close());
@@ -128,33 +141,30 @@ test('am13 item 1 (walk): an Ask step stopped at its ask and resumed (the re-ask
     await chrome.open(`http://127.0.0.1:${h.port}/`, width);
     assert.ok(await chrome.waitFor('!document.getElementById("run-content").hidden', 20000));
     await chrome.ev('document.getElementById("tab-audit").click()');
-    assert.ok(await chrome.waitFor('document.querySelector("#audit-group-resume-summary-approved [data-testid=audit-stop-row]")', 20000));
-    const order = await chrome.ev('(function(){var g=document.getElementById("audit-group-resume-summary-approved"),t=Array.prototype.slice.call(g.querySelectorAll("[data-testid=audit-try-line]")),r=g.querySelector("[data-testid=audit-stop-row]"),d=g.querySelector("[data-testid=audit-stop-divider]"),rt=g.querySelector(".rounds-table");function b(a,c){return !!(a.compareDocumentPosition(c)&4);}return t.length===2&&b(t[0],r)&&b(r,d)&&b(d,t[1])&&(!rt||b(t[1],rt));})()');
-    assert.equal(order, true, `at ${width}: try line 1, the stopped row, the divider, try line 2, then the rounds table`);
+    assert.ok(await chrome.waitFor('document.querySelectorAll("[data-testid=audit-group-resume-summary-approved]").length === 2', 20000));
+    const order = await chrome.ev('(function(){var f=document.querySelectorAll("[data-testid=audit-group-resume-summary-approved]"),d=document.querySelector("[data-testid=audit-stop-divider]");return !!d&&d.closest(".audit-group")===null&&f[0].nextElementSibling===d&&d.nextElementSibling===f[1]&&!document.querySelector("[data-testid=audit-stop-row]");})()');
+    assert.equal(order, true, `at ${width}: fold, divider at the top level, fold; no stop row inside a fold`);
     const spill = await chrome.ev('document.documentElement.scrollWidth - document.documentElement.clientWidth');
     assert.ok(spill <= 0, `sideways scroll ${spill} at ${width}`);
   }
 });
 
-test('am13 item 1: a Stop before any try of its step sits before the first try line (position 0)', async () => {
+test('am13d: a Stop before any try of its step is a fold of its own with no tries, before the fold of the later tries', async () => {
   const w = await savedRun(null);
   const base = readAudit(w.runDir).find((r) => r.step === 'resume-summary-approved' && r.verdict === 'paused');
   appendAudit(w.runDir, { ...base, verdict: 'stopped', attempt: null, gap: 'stopped by you before step 4', at: new Date(Date.parse(base.at) - 5000).toISOString() });
-  const { h, audit } = await door(w);
-  assert.equal(audit.groups.find((x) => x.step === 'resume-summary-approved').stops[0].position, 0);
-  const chrome = await launchChrome();
-  if (!chrome) return;
-  CLOSERS.push(async () => chrome.close());
-  await chrome.open(`http://127.0.0.1:${h.port}/`, 390);
-  assert.ok(await chrome.waitFor('!document.getElementById("run-content").hidden', 20000));
-  await chrome.ev('document.getElementById("tab-audit").click()');
-  assert.ok(await chrome.waitFor('document.querySelector("#audit-group-resume-summary-approved [data-testid=audit-stop-row]")', 20000));
-  assert.equal(await chrome.ev('(function(){var g=document.getElementById("audit-group-resume-summary-approved");return !!(g.querySelector("[data-testid=audit-stop-row]").compareDocumentPosition(g.querySelector("[data-testid=audit-try-line]"))&4);})()'), true);
+  const { audit } = await door(w);
+  const folds = audit.groups.filter((x) => x.step === 'resume-summary-approved');
+  assert.equal(folds.length, 2);
+  assert.deepEqual(folds[0].rows.map((r) => r.verdict), ['stopped']);
+  assert.deepEqual([folds[0].sign, folds[0].word, folds[0].tryCount], ['[■]', 'stopped', 0]);
+  assert.deepEqual(folds[1].rows.map((r) => r.verdict), ['paused']);
+  assert.ok(folds[1].dividerBefore.startsWith('stopped: you pressed Stop · resumed '));
 });
 
 const SKIP = process.env.FWDLOOP_NO_BROWSER === '1';
 for (const width of [1280, 390, 320]) {
-  test(`am13 item 1 at ${width}: the real Grouped Audit draws the stopped row and the divider; nothing spills sideways`, { skip: SKIP && 'no browser' }, async (t) => {
+  test(`am13d at ${width}: the real Grouped Audit draws the stopped fold, the top-level divider and the fold after it; nothing spills sideways`, { skip: SKIP && 'no browser' }, async (t) => {
     const chrome = await launchChrome();
     if (!chrome) { t.skip('no chromium installed'); return; }
     CLOSERS.push(async () => chrome.close());
@@ -163,20 +173,20 @@ for (const width of [1280, 390, 320]) {
     await chrome.open(`http://127.0.0.1:${h.port}/`, width);
     assert.ok(await chrome.waitFor('!document.getElementById("run-content").hidden', 20000));
     await chrome.ev('document.getElementById("tab-audit").click()');
-    assert.ok(await chrome.waitFor('document.querySelector("#audit-group-resume-summary [data-testid=audit-stop-row]")', 20000), 'the stopped row is INSIDE the step group');
-    const row = await chrome.ev('document.querySelector("[data-testid=audit-stop-row]").textContent');
+    assert.ok(await chrome.waitFor('document.querySelectorAll("[data-testid=audit-group-resume-summary]").length === 2', 20000), 'two folds for the step');
+    const head = (i) => chrome.ev(`document.querySelectorAll("[data-testid=audit-group-resume-summary]")[${i}].querySelector("h4").textContent`);
+    assert.match(await head(0), /^\[■\] stopped\s*·.*try 2 ✗✗.*·\s*you pressed Stop/s);
+    assert.match(await head(1), /^\[✓\] passed\s*·.*try 1 ✓/s);
     const div = await chrome.ev('document.querySelector("[data-testid=audit-stop-divider]").textContent');
-    assert.match(row, /^\[■\] stopped\s*·.*try 2 ✗✗.*·\s*you pressed Stop$/s);
     const resumedAt = readPidRows(w.runDir).find((r) => r.leg === 'continue').startedAt;
     assert.equal(div, `── stopped: you pressed Stop · resumed ${shortStamp(resumedAt)} ──`);
-    assert.equal(await chrome.ev('document.querySelector("#audit-group-resume-summary [data-testid=audit-divider-inside]") === null && !!document.querySelector("#audit-group-resume-summary [data-testid=audit-stop-divider]")'), true, 'the divider is INSIDE the step group');
-    // between the tries: try 2's line, the stopped row, the divider, then try 3's line
-    const order = await chrome.ev('(function(){var g=document.getElementById("audit-group-resume-summary"),t=Array.prototype.filter.call(g.querySelectorAll(".audit-try"),function(e){return /^try [23] /.test(e.textContent);}),r=g.querySelector("[data-testid=audit-stop-row]"),d=g.querySelector("[data-testid=audit-stop-divider]");function before(a,b){return !!(a.compareDocumentPosition(b)&4);}return t.length===2&&before(t[0],r)&&before(r,d)&&before(d,t[1]);})()');
-    assert.equal(order, true, 'try 2, the stopped row, the divider, try 3');
-    assert.equal(await chrome.ev('document.querySelectorAll("[data-testid=audit-stop-row]").length'), 1);
+    const order = await chrome.ev('(function(){var f=document.querySelectorAll("[data-testid=audit-group-resume-summary]"),d=document.querySelector("[data-testid=audit-stop-divider]");return d.closest(".audit-group")===null&&f[0].nextElementSibling===d&&d.nextElementSibling===f[1];})()');
+    assert.equal(order, true, 'the divider is at the top level between the two folds');
+    assert.equal(await chrome.ev('document.querySelectorAll("[data-testid=audit-stop-divider]").length'), 1);
+    assert.equal(await chrome.ev('document.querySelectorAll("[data-testid=audit-stop-row]").length'), 0, 'no stop row inside a fold');
     const spill = await chrome.ev('document.documentElement.scrollWidth - document.documentElement.clientWidth');
     assert.ok(spill <= 0, `sideways scroll ${spill}`);
-    const boxes = await chrome.ev('Array.from(document.querySelectorAll("[data-testid=audit-stop-row],[data-testid=audit-stop-divider]")).map(function(e){return e.scrollWidth-e.clientWidth;})');
-    assert.ok(boxes.every((x) => x <= 0), `a stop box spills: ${boxes}`);
+    const boxes = await chrome.ev('Array.from(document.querySelectorAll("[data-testid=audit-stop-divider],[data-testid=audit-group-resume-summary] h4")).map(function(e){return e.scrollWidth-e.clientWidth;})');
+    assert.ok(boxes.every((x) => x <= 0), `a box spills: ${boxes}`);
   });
 }

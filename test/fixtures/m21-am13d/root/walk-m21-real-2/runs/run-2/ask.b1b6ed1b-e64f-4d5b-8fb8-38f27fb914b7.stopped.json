@@ -1,0 +1,33 @@
+{
+  "askId": "b1b6ed1b-e64f-4d5b-8fb8-38f27fb914b7",
+  "question": "check it with me",
+  "askedAt": "2026-12-01T21:15:51.180Z",
+  "expiresAt": "2026-12-01T22:15:51.180Z",
+  "evidence": {
+    "artifact": {
+      "text": "## 1. Read the expenses sheet\n\n### The AI's answer (not checked — you judge it at Accept)\nRead the expenses sheet via the expenses cell tool. Header: Date, Description, Amount, Tax. Data spans rows 2–41: 40 expense entries, dates 2026-09-01 through 2026-09-28 (the date sequence restarts at 2026-09-01 on row 30 for entries 29–40). Amounts are given as 2-decimal strings; Tax is populated on odd-numbered entries and blank on every even-numbered entry (2,4,6,…,40). Notable value: row 3 Description contains a non-ASCII character (\"Café beans 2\").\n\n## 2. List every expense over 500, with how many there are and their total\nRule: Amount over 600\n\n### Checked by code\n- Rows where Amount > 600: 3, 6, 9, 12, 13, 14, 15, 17, 20, 22, 27, 29, 32\n- Count: 13\n- Total: 10,518.32"
+    },
+    "unjudged": [
+      {
+        "step": "Read the expenses sheet",
+        "emits": "expenses_sheet",
+        "artifact": {
+          "text": "Read the expenses sheet via the expenses cell tool. Header: Date, Description, Amount, Tax. Data spans rows 2–41: 40 expense entries, dates 2026-09-01 through 2026-09-28 (the date sequence restarts at 2026-09-01 on row 30 for entries 29–40). Amounts are given as 2-decimal strings; Tax is populated on odd-numbered entries and blank on every even-numbered entry (2,4,6,…,40). Notable value: row 3 Description contains a non-ASCII character (\"Café beans 2\").",
+          "cells": {
+            "kind": "cells",
+            "header": [
+              "Date",
+              "Description",
+              "Amount",
+              "Tax"
+            ],
+            "rowCount": 40,
+            "firstRow": 2,
+            "lastRow": 41,
+            "columnCount": 4
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "text": "Read the expenses sheet via the expenses cell tool. Header: Date, Description, Amount, Tax. Data spans rows 2–41: 40 expense entries, dates 2026-09-01 through 2026-09-28 (the date sequence restarts at 2026-09-01 on row 30 for entries 29–40). Amounts are given as 2-decimal strings; Tax is populated on odd-numbered entries and blank on every even-numbered entry (2,4,6,…,40). Notable value: row 3 Description contains a non-ASCII character (\"Café beans 2\").",
+  "cells": {
+    "kind": "cells",
+    "header": [
+      "Date",
+      "Description",
+      "Amount",
+      "Tax"
+    ],
+    "rowCount": 40,
+    "firstRow": 2,
+    "lastRow": 41,
+    "columnCount": 4
+  }
+}

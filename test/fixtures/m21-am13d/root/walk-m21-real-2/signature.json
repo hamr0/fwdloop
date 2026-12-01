@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "algorithm": "sha256",
+  "files": {
+    "prose.txt": "6bd52f92e21090b062e84bc25448442bc3c845b81a4c249690e3ea8603835ce9",
+    "declaration.json": "257c62b95ea0bbda6fef193a8fd37446b86857bd618c380169efbd9eb60db2c4"
+  },
+  "flow": "aa71e54bfa8a8dbb77969b9703fb64b1723211fd785363c4cb10b6967af9454b",
+  "signedBy": "hamr",
+  "signedAt": "2026-12-01T07:28:31.738Z"
+}

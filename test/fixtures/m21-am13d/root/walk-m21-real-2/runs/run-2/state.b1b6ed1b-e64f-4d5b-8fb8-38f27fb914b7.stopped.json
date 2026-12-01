@@ -1,0 +1,48 @@
+{
+  "runId": "run-2",
+  "flow": {
+    "root": "/home/hamr/.config/fwdloop/flows",
+    "name": "walk-m21-real-2"
+  },
+  "signatureHash": "aa71e54bfa8a8dbb77969b9703fb64b1723211fd785363c4cb10b6967af9454b",
+  "inputsManifest": [
+    {
+      "id": "expenses",
+      "source": "/home/hamr/fwdloop-walks/m21-p1/expenses-utf8.csv",
+      "frozen": "/home/hamr/.config/fwdloop/flows/walk-m21-real-2/runs/run-2/inputs/expenses.csv",
+      "sha256": "c580a6f5e898e2e725dcdc0eefa9463c0015acba765fd9486612278eed0967ec",
+      "bytes": 1523,
+      "tableSha": "a2937db1b595fe170f2f03f7daee63d0d4a6b04d082dca06b5c3e734b30e5641"
+    }
+  ],
+  "stepIndex": 2,
+  "askId": "b1b6ed1b-e64f-4d5b-8fb8-38f27fb914b7",
+  "expiresAt": "2026-12-01T22:15:51.180Z",
+  "spent": 0.05016179999999999,
+  "spendComplete": true,
+  "redone": 0,
+  "evidenceUnjudged": [
+    {
+      "step": "Read the expenses sheet",
+      "emits": "expenses_sheet",
+      "artifact": {
+        "text": "Read the expenses sheet via the expenses cell tool. Header: Date, Description, Amount, Tax. Data spans rows 2–41: 40 expense entries, dates 2026-09-01 through 2026-09-28 (the date sequence restarts at 2026-09-01 on row 30 for entries 29–40). Amounts are given as 2-decimal strings; Tax is populated on odd-numbered entries and blank on every even-numbered entry (2,4,6,…,40). Notable value: row 3 Description contains a non-ASCII character (\"Café beans 2\").",
+        "cells": {
+          "kind": "cells",
+          "header": [
+            "Date",
+            "Description",
+            "Amount",
+            "Tax"
+          ],
+          "rowCount": 40,
+          "firstRow": 2,
+          "lastRow": 41,
+          "columnCount": 4
+        }
+      }
+    }
+  ],
+  "unjudgedCount": 1,
+  "startedAt": 1796159721979
+}
