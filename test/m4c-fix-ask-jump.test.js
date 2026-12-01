@@ -86,7 +86,7 @@ test('(j) a one-try group opens that try\'s detail with the group and closes it 
   assert.match(auditFn, /only\.classList\.toggle\("open", open\)/);
   assert.match(auditFn, /only\.setAttribute\("aria-expanded", open \? "true" : "false"\)/);
   // called on a toggle (with the new state) and once at paint (a step that starts open)
-  assert.match(auditFn, /auditExpanded\[g\.step\] = next;[\s\S]*?syncSingleRow\(next\);/);
+  assert.match(auditFn, /auditExpanded\[foldKey\] = next;[\s\S]*?syncSingleRow\(next\);/);
   assert.match(auditFn, /syncSingleRow\(isOpen\);/);
 });
 
