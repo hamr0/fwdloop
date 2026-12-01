@@ -131,8 +131,10 @@ export function askRefusalText(code, facts = {}) {
 }
 
 // The refusals the panel server names (`refused`), as the page used to spell them. The server sends the sentence; the page prints it.
+/** a run that a resume has already taken over: the server's refusal word and the Resume door's own */
+export const ALREADY_RESUMING_SAY = 'This run is already carrying on. Wait a moment, then look again.';
 const REFUSED_SAY = Object.freeze({
-  'already-resuming': 'This run is already carrying on. Wait a moment, then look again.',
+  'already-resuming': ALREADY_RESUMING_SAY,
   'no-saved-answer': 'There is no saved answer to continue from.',
   'run-ended': 'This run has already ended.',
   'lock-has-holder': 'Something is working on this run now, so the old lock was left alone. Look again in a moment.',
@@ -1350,3 +1352,25 @@ export const SAY_WHICH_RUN = 'Say which run to run again.';
 /** @param {string} flow @param {string} run */
 export const flowHasNoRunText = (flow, run) => `"${flow}" has no run "${run}".`;
 export const NEEDS_SIGN_SAY = 'This run changes the destination, the cap or an ask wait, so it has to be signed: use Sign & run (two clicks). Nothing was started.';
+
+// -- the Resume door and the start door (src/panel/authorresume.js, authorstart.js)
+export const NO_SUCH_RUN_SAY = 'There is no such run.';
+export const RUN_STILL_RUNNING_SAY = 'This run is still running. Stop it first, or wait for it to end; a Resume is for a run that stopped.';
+export const NOT_RESUMABLE_SAY = 'This run did not stop at its cap or by Stop, so there is nothing to resume. Start a new run instead.';
+export const NOT_RESUMED_FIX_BOX = 'Not resumed. Fix the marked box.';
+/** @param {string} red the refusal's own sentence, already scrubbed */
+export const redNotStartedText = (red) => `${red}. Nothing was started.`;
+export const RESUME_DID_NOT_START = 'The resume did not start.';
+/** a resume that did not start right after its new cap was signed @param {unknown} say the start's own sentence, if it gave one */
+export const signedResumeNotStartedText = (say) => `${say ?? RESUME_DID_NOT_START} The new cap is signed; try Resume again.`;
+export const RUN_PROCESS_ENDED_SAY = `The run process ended before it started. ${TAIL.spent}`;
+/** @param {string} run */
+export const runNotOwnPlanText = (run) => `"${run}" is not a run that holds its own plan. ${TAIL.spent}`;
+export const PLAN_TO_REUSE_UNREADABLE = 'The plan to reuse cannot be read.';
+export const TRIGGER_NOT_SAVED_SAY = `The reason this run started could not be saved. ${TAIL.spent}`;
+/** @param {string} code */
+export const runNotStartedText = (code) => `The run could not be started (${code}). ${TAIL.spent}`;
+/** @param {string} code */
+export const resumeSpawnFailText = (code) => `The resume could not be started (${code}). ${TAIL.spent}`;
+export const ONLY_REFUSED_CLEARABLE = 'Only a refused start can be cleared.';
+export const REFUSAL_NOT_CLEARED = 'The refusal could not be cleared.';

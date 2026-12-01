@@ -27,6 +27,7 @@ import {
 import { dirname, join } from 'node:path';
 import {
   TAIL, valuesNotSavedSay, FLOWS_FOLDER_MISSING, runExistsText, RUN_ALREADY_STARTING,
+  RUN_PROCESS_ENDED_SAY, runNotOwnPlanText, PLAN_TO_REUSE_UNREADABLE, TRIGGER_NOT_SAVED_SAY, runNotStartedText, resumeSpawnFailText, ONLY_REFUSED_CLEARABLE, REFUSAL_NOT_CLEARED,
 } from '../refusalwords.js';
 import { fileURLToPath } from 'node:url';
 
@@ -52,7 +53,6 @@ function writeStartRecord(dir, rec) {
   writeFileSync(join(dir, 'start.json'), `${JSON.stringify({ ...rec, startedAt: new Date().toISOString() }, null, 2)}\n`, { mode: 0o600 });
 }
 const NOTHING_SPENT = TAIL.spent;
-const ENDED_SAY = `The run process ended before it started. ${NOTHING_SPENT}`;
 
 /**
  * @param {{ root: string, bin?: string }} opts
@@ -108,7 +108,7 @@ export function createStarter(opts) {
     if (endRow(readHistory(flowDir), resolved.runDir, st.runId)?.outcome === 'skipped') return { ...base, phase: 'started', state: 'ended' };
     const log = readFileInside(dir, 'child.log', 'named');
     const tail = log.ok ? scrub(log.text, keys).trim().slice(-LOG_TAIL_CHARS).replace(/^fwdloop: /, '') : '';
-    const say = tail === '' ? ENDED_SAY : (tail.includes(NOTHING_SPENT) ? tail : `${tail}\n${NOTHING_SPENT}`);
+    const say = tail === '' ? RUN_PROCESS_ENDED_SAY : (tail.includes(NOTHING_SPENT) ? tail : `${tail}\n${NOTHING_SPENT}`);
     return { ...base, phase: 'refused', say };
   }
 
@@ -201,7 +201,7 @@ export function createStarter(opts) {
       } else if (planRun) {
         // M6 am9: the run's folder already exists (signing claimed it and put its plan there); it is a run that keeps its plan, or nothing starts
         const r = resolveRunDir(join(realpathSync(root), flow), runId);
-        if (!r.ok || !runOwnsPlan(r.runDir)) return { status: 400, body: { ok: false, refused: 'run-id', say: `"${runId}" is not a run that holds its own plan. ${NOTHING_SPENT}` } };
+        if (!r.ok || !runOwnsPlan(r.runDir)) return { status: 400, body: { ok: false, refused: 'run-id', say: runNotOwnPlanText(runId) } };
         claimedDir = r.runDir;
       }
       const runDirOf = () => claimedDir ?? join(realpathSync(root), flow, 'runs', runId);
@@ -221,7 +221,7 @@ export function createStarter(opts) {
         // M6 am9: this run executes the plan another run kept: a verified copy goes into its folder BEFORE the spawn (the source is read through the same safe door)
         const src = resolveRunDir(join(realpathSync(root), flow), planOf);
         const cat = loadCatalogue();
-        const c = src.ok && cat.ok ? copyRunPlan({ fromRunDir: src.runDir, runDir: runDirOf(), catalogue: cat.primitives }) : { ok: false, red: 'The plan to reuse cannot be read.' };
+        const c = src.ok && cat.ok ? copyRunPlan({ fromRunDir: src.runDir, runDir: runDirOf(), catalogue: cat.primitives }) : { ok: false, red: PLAN_TO_REUSE_UNREADABLE };
         if (!c.ok) { unclaim(); return { status: 409, body: { ok: false, refused: 'plan', say: `${c.red} ${NOTHING_SPENT}` } }; }
       }
       if (values !== null) {
@@ -229,7 +229,7 @@ export function createStarter(opts) {
         if (!w.ok) { unclaim(); return { status: 500, body: { ok: false, refused: 'values', say: valuesNotSavedSay(NOTHING_SPENT) } }; }
       }
       if (trigger !== null) {
-        try { writeFileSync(join(runDirOf(), TRIGGER_RECORD_FILE), `${JSON.stringify(trigger)}\n`, { flag: 'wx', mode: 0o600 }); } catch { unclaim(); return { status: 500, body: { ok: false, refused: 'trigger', say: `The reason this run started could not be saved. ${NOTHING_SPENT}` } }; }
+        try { writeFileSync(join(runDirOf(), TRIGGER_RECORD_FILE), `${JSON.stringify(trigger)}\n`, { flag: 'wx', mode: 0o600 }); } catch { unclaim(); return { status: 500, body: { ok: false, refused: 'trigger', say: TRIGGER_NOT_SAVED_SAY } }; }
       }
       // one start at a time while one is still spawning for this flow (a double click, two tabs): `canStart` above decided it, and nothing between it and the spawn awaits or starts anything
       const id = newId();
@@ -246,7 +246,7 @@ export function createStarter(opts) {
         });
       } catch (e) {
         unclaim();
-        return { status: 500, body: { ok: false, refused: 'spawn', say: `The run could not be started (${/** @type {any} */ (e)?.code ?? 'error'}). ${NOTHING_SPENT}`, startId: id } };
+        return { status: 500, body: { ok: false, refused: 'spawn', say: runNotStartedText(/** @type {any} */ (e)?.code ?? 'error'), startId: id } };
       }
       child.on('error', () => {}); // a later spawn failure leaves no pid-backed child: the start then reads as refused
       writePidFile(dir, child);
@@ -278,7 +278,7 @@ export function createStarter(opts) {
           bin, argv: ['continue', runId, '--flow', flow, '--root', realpathSync(root)], env, logPath: join(dir, 'child.log'),
         });
       } catch (e) {
-        return { status: 500, body: { ok: false, refused: 'spawn', say: `The resume could not be started (${/** @type {any} */ (e)?.code ?? 'error'}). ${NOTHING_SPENT}`, startId: id } };
+        return { status: 500, body: { ok: false, refused: 'spawn', say: resumeSpawnFailText(/** @type {any} */ (e)?.code ?? 'error'), startId: id } };
       }
       child.on('error', () => {});
       writePidFile(dir, child);
@@ -309,11 +309,11 @@ export function createStarter(opts) {
     clear(id, keys) {
       const v = ID_RE.test(id) ? view(id, keys) : null;
       if (v === null) return { status: 404, body: { ok: false, refused: 'no-such-start' } };
-      if (v.phase !== 'refused') return { status: 409, body: { ok: false, refused: 'not-clearable', say: 'Only a refused start can be cleared.' } };
+      if (v.phase !== 'refused') return { status: 409, body: { ok: false, refused: 'not-clearable', say: ONLY_REFUSED_CLEARABLE } };
       try {
         writeFileSync(join(/** @type {string} */ (startsDir()), id, 'cleared.json'), `${JSON.stringify({ at: new Date().toISOString() })}\n`, { mode: 0o600, flag: 'wx' });
       } catch (e) {
-        if (/** @type {any} */ (e)?.code !== 'EEXIST') return { status: 500, body: { ok: false, refused: 'clear', say: 'The refusal could not be cleared.' } };
+        if (/** @type {any} */ (e)?.code !== 'EEXIST') return { status: 500, body: { ok: false, refused: 'clear', say: REFUSAL_NOT_CLEARED } };
       }
       return { status: 200, body: { ok: true, startId: id } };
     },
