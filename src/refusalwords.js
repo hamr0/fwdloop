@@ -1286,3 +1286,49 @@ export const changedPlanNotSavedText = (code) => `The changed plan could not be 
 export const draftAlreadyText = (phase) => `This draft is already ${phase}.`;
 export const CANNOT_TELL_RUNNING = 'The panel cannot tell whether the draft process is still running, so it did not stop anything.';
 export const DRAFT_DID_NOT_STOP = 'The draft process did not stop. Nothing was marked abandoned.';
+
+// -- the New job card's checks (src/panel/authorcard.js)
+export const TILDE_NO_STEP_ABOVE = 'starts with ~ but no step is above it. A ~ line belongs to the step above, so put a step first.';
+export const TILDE_ALONE = 'is only a ~. Write the guardrail after it.';
+export const ASK_WAIT_ZERO = 'has an ask wait of 0. The wait must be above 0.';
+export const ASK_NO_QUESTION = 'is an ask with no question after the colon.';
+export const CARD_HAS_NO_BOX = 'This job has a setting the card has no box for, so it cannot be opened for editing here.';
+/** what is wrong with an input file's path: `gone` (no file or a dead link), `looked` (the look failed, with its code), `not-file`, `no-read` @param {string} role @param {'gone'|'looked'|'not-file'|'no-read'} kind @param {string} [code] */
+export function inputPathProblemText(role, kind, code) {
+  const tail = kind === 'gone' ? 'is not there (no file at that path, or a link that points at nothing).'
+    : kind === 'looked' ? `cannot be looked at (${code}).`
+      : kind === 'not-file' ? 'is a folder or something that is not a plain file — type the path of one file.'
+        : 'is a file this panel is not allowed to read.';
+  return `The path for "${role}" ${tail}`;
+}
+export const INPUT_NO_COLON = 'write it as name: path (for example resume: /home/me/resume.md).';
+export const INPUT_ROW_EMPTY = 'This input row is empty. Fill it in or remove it.';
+export const INPUT_NO_ROLE = 'This input has a path but no role. Give it a name such as "resume".';
+/** @param {string} role */
+export const inputRoleFormText = (role) => `The role "${role}" must be lowercase letters, digits, "-" or "_", starting with a letter.`;
+/** @param {string} role */
+export const inputRoleTwiceText = (role) => `The role "${role}" is used twice. Each input needs its own role.`;
+/** @param {string} role */
+export const inputNoPathText = (role) => `The input "${role}" has a role but no path.`;
+/** @param {string} role */
+export const inputPathControlText = (role) => `The path for "${role}" has a character that cannot be in a path.`;
+/** @param {string} role */
+export const inputAddressFormText = (role) => `The address for "${role}" must be a full http:// or https:// address with no spaces.`;
+/** @param {string} role */
+export const inputPathNotFullText = (role) => `The path for "${role}" must be a full path starting with "/".`;
+export const DESTINATION_CONTROL_CHAR = 'The destination folder has a character that cannot be in a path.';
+/** @param {string} red the name check's own red */
+export const flowNameFormText = (red) => `${red} Use lowercase letters, digits, "-" or "_".`;
+/** @param {string} name */
+export const flowNameTakenText = (name) => `There is already a flow named "${name}" here. Pick a name that is not used yet.`;
+export const JOB_EMPTY = 'The job is empty. Write one step per line.';
+export const DESTINATION_EMPTY = 'Destination is empty. Name the folder the accepted result is sent to, at the last step.';
+export const FLOW_TYPE_BAD = 'Flow type must be plain, MCP or Tickets MCP.';
+export const PICK_AN_MCP = 'Pick an MCP.';
+/** @param {string} server */
+export const mcpNotStartableText = (server) => `${server} is not an MCP fwdloop can start (Settings > MCP lists the ones found).`;
+export const TICKETS_NEED_LIST = 'Tickets needs the ticket list address as an Inputs line (for example issues: https://github.com/owner/repo/issues).';
+export const NEW_TICKET_ONLY_TICKETS = 'Only a Tickets MCP job can start on a new ticket.';
+export const PICK_WHEN_IT_RUNS = 'Pick when it runs from the choices.';
+export const TIME_BAD = 'The time must be an hour 0-23 and a minute 0-59, like 09:00.';
+export const BOX_HAS_KEY = 'This box contains an API key. Keys go in Settings only. Nothing was saved.';
