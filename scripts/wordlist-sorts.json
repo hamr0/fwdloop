@@ -8832,8 +8832,9 @@
    "why": "detail argument of refuse() / `red` of a refusal body (server.js:116); the page reads `say` from refusedSay(name) (refusalwords.js), never `.red`"
   },
   "internal error": {
-   "cat": "dev",
-   "why": "9a dev-http-body: plain-text HTTP reply body the page never draws (index.html reads JSON only; a grep of the page finds none of these words), per the 9c ruling that HTTP reply words move only where the page shows them"
+   "cat": "person",
+   "batch": 5,
+   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
   },
   "method not allowed — GET/HEAD for reads; the only writes are POST /api/answer, POST /api/resume, POST /api/reopen, POST /api/remove-lock, POST /api/stop, POST /api/needs-remove, POST /api/settings/... and POST /api/author/...": {
    "cat": "dev",
