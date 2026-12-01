@@ -562,14 +562,12 @@
    "why": "`red` of refusal(code, red, facts) (ask.js:330), a developer field; bin/fwdloop:672 prints askRefusalText(code, facts) and panel/server.js:133 sends say: askRefusalText(...), the page reads say"
   },
   "writeAskArchive: \"runDir\" must be a non-empty string": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "9a dev-contract: a red returned for a call with a wrong argument (a code bug), a developer reads it, not a person"
   },
   "writeAskArchive: \"askId\" must be a non-empty string": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask-door refusal/red (answerAsk, reopenAsk, archive, resume pick) returned to the panel Asks tab and CLI; may belong to the earlier asks family"
+   "cat": "dev",
+   "why": "9a dev-contract: a red returned for a call with a wrong argument (a code bug), a developer reads it, not a person"
   },
   "writeAskArchive: \"{}\" already exists — refusing to overwrite an archived ask": {
    "cat": "person",
@@ -589,54 +587,44 @@
  },
  "src/audit-fold.js": {
   "no rule recorded": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Audit row word rendered by the page"
+   "cat": "label",
+   "why": "9a readout: fixed event word or name-and-value frame of an Audit row"
   },
   "the ask expired": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Audit row word rendered by the page"
+   "cat": "label",
+   "why": "9a readout: fixed event word or name-and-value frame of an Audit row"
   },
   "paused for you": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Audit row word rendered by the page"
+   "cat": "label",
+   "why": "9a readout: fixed event word or name-and-value frame of an Audit row"
   },
   "you accepted": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Audit row word rendered by the page"
+   "cat": "label",
+   "why": "9a readout: fixed event word or name-and-value frame of an Audit row"
   },
   "you said redo: \"{}\"": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Audit row word rendered by the page"
+   "cat": "label",
+   "why": "9a readout: fixed event word or name-and-value frame of an Audit row"
   },
   "you cancelled": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Audit row word rendered by the page"
+   "cat": "label",
+   "why": "9a readout: fixed event word or name-and-value frame of an Audit row"
   },
   "you said rerun: \"{}\"": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Audit row word rendered by the page"
+   "cat": "label",
+   "why": "9a readout: fixed event word or name-and-value frame of an Audit row"
   },
   "model call": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Audit row word rendered by the page"
+   "cat": "label",
+   "why": "9a readout: fixed event word or name-and-value frame of an Audit row"
   },
   "last answer: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Audit row word rendered by the page"
+   "cat": "label",
+   "why": "9a readout: fixed event word or name-and-value frame of an Audit row"
   },
   "{} · checks on the last try {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Audit row word rendered by the page"
+   "cat": "label",
+   "why": "9a readout: fixed event word or name-and-value frame of an Audit row"
   }
  },
  "src/auditchecks.js": {
@@ -647,99 +635,80 @@
  },
  "src/authoring.js": {
   "DRAFTED — NOT SIGNED. To sign: fwdloop sign {} --approve {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a cli-usage: the sign instruction line of a draft readout"
   },
   "ASKS (human stops)": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a static-label: fixed heading of the draft readout"
   },
   "SEND TARGET (nothing leaves before an accepted ask)": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a static-label: fixed heading of the draft readout"
   },
   "REFUSED LINES": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a static-label: fixed heading of the draft readout"
   },
   "JOB LINES": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a static-label: fixed heading of the draft readout"
   },
   "DRAFT READOUT — NOT SIGNED — flow ": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a static-label: fixed heading of the draft readout"
   },
   " (you dropped it)": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of a draft readout line, no sentence"
   },
   "Drafted by: {} in {} round(s), {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of a draft readout line, no sentence"
   },
   "Flows root: {}  (the flow is written to <flows root>/{} when you sign)": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of a draft readout line, no sentence"
   },
   "Cap per run (signed by you in the prose): {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of a draft readout line, no sentence"
   },
   "  flow type: {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of a draft readout line, no sentence"
   },
   "Tickets MCP": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of a draft readout line, no sentence"
   },
   "  ticket filter: {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of a draft readout line, no sentence"
   },
   "  ticket watch: {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of a draft readout line, no sentence"
   },
   "none (pure stop)": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of a draft readout line, no sentence"
   },
   "     sheet check: {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of a draft readout line, no sentence"
   },
   "     cells only from column '{}' of {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of a draft readout line, no sentence"
   },
   "you picked: {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of a draft readout line, no sentence"
   },
   " · about {} words each": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of a draft readout line, no sentence"
   },
   "pick an MCP for this flow type": {
    "cat": "person",
@@ -747,19 +716,16 @@
    "why": "draft/sign refusal or red returned by authoring to the CLI and the card"
   },
   "sections: {}{}{}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "draft readout text printed by `fwdloop draft` (CLI) and kept as readout.txt"
+   "cat": "label",
+   "why": "9a readout: field name and value frame of a draft readout line, no sentence"
   },
   "parse: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+   "cat": "dev",
+   "why": "9a dev-throw: paidFail text of the draft pipeline's internal parse and hash proofs"
   },
   "hash: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+   "cat": "dev",
+   "why": "9a dev-throw: paidFail text of the draft pipeline's internal parse and hash proofs"
   },
   "job text": {
    "cat": "person",
@@ -2737,9 +2703,8 @@
  },
  "src/csv.js": {
   "bad cell ref \"{}\"": {
-   "cat": "person",
-   "batch": 3,
-   "why": "unsure: cell-ref throw is caught by closers and printed as \"crashed: <message>\" in the try error"
+   "cat": "dev",
+   "why": "9a dev-throw: a developer-only throw on a cell reference the code itself built"
   }
  },
  "src/ctx-tools.js": {
@@ -3810,34 +3775,28 @@
    "why": "draft step timeline word rendered by the page on the draft readout"
   },
   "plan checks · fixed by the AI after {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft step timeline word rendered by the page on the draft readout"
+   "cat": "label",
+   "why": "9a readout: label of a plan-checks row in the draft log, no sentence"
   },
   "plan checks": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft step timeline word rendered by the page on the draft readout"
+   "cat": "label",
+   "why": "9a readout: label of a plan-checks row in the draft log, no sentence"
   },
   "plan checks · a question for you": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft step timeline word rendered by the page on the draft readout"
+   "cat": "label",
+   "why": "9a readout: label of a plan-checks row in the draft log, no sentence"
   },
   "plan checks · {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft step timeline word rendered by the page on the draft readout"
+   "cat": "label",
+   "why": "9a readout: label of a plan-checks row in the draft log, no sentence"
   },
   "fixed by the AI after {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft step timeline word rendered by the page on the draft readout"
+   "cat": "label",
+   "why": "9a readout: label of a plan-checks row in the draft log, no sentence"
   },
   "Fix: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "draft step timeline word rendered by the page on the draft readout"
+   "cat": "label",
+   "why": "9a readout: label of a plan-checks row in the draft log, no sentence"
   },
   "the AI": {
    "cat": "person",
@@ -4003,9 +3962,8 @@
    "why": "drafter prompt text sent to the model"
   },
   "config: draftThinking must be on | off, got {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft refusal/red/cost words: returned as draft reds (author.js, CLI draft RED) and shown on the card"
+   "cat": "dev",
+   "why": "9a dev-contract: the Chat tick-box sends only on or off; this red is for a caller that passes anything else"
   },
   "Cap {} less {} already spent on drafting leaves {}, below one drafting round's worst case for {}, ${}. Raise Cap $ or pick another model.": {
    "cat": "person",
@@ -4104,14 +4062,12 @@
    "why": "not-checked row words shown on the card plan block"
   },
   "structure: {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+   "cat": "label",
+   "why": "9a readout: outcome frame of a draft log row"
   },
   "validator: {} red(s)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+   "cat": "label",
+   "why": "9a readout: outcome frame of a draft log row"
   }
  },
  "src/draftspend.js": {
@@ -4263,14 +4219,12 @@
    "why": "Job tab / signed-diff note words rendered by the page"
   },
   "flow: \"root\" must be a non-empty string": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+   "cat": "dev",
+   "why": "9a dev-contract: a red returned for a call with a wrong argument (a code bug), a developer reads it, not a person"
   },
   "flow: declaration could not be serialised — {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "flow/sign/replace red returned to the card or CLI sign refusal"
+   "cat": "dev",
+   "why": "9a dev-contract: a red returned for a call with a wrong argument (a code bug), a developer reads it, not a person"
   },
   "The plan {} kept does not match its signature ({}), so it cannot be reused. Nothing was started.": {
    "cat": "person",
@@ -4325,9 +4279,8 @@
  },
  "src/input-facts.js": {
   "a web page, {} characters": {
-   "cat": "person",
-   "batch": 5,
-   "why": "input detail words shown on the card"
+   "cat": "label",
+   "why": "9a readout: field and value frame of an input row"
   },
   "- {}: a web page ({}), saved at drafting, {} characters": {
    "cat": "prompt",
@@ -4741,19 +4694,16 @@
    "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
   },
   "this job": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+   "cat": "label",
+   "why": "9a static-label: fixed scope word of a learning hint"
   },
   "this place": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+   "cat": "label",
+   "why": "9a static-label: fixed scope word of a learning hint"
   },
   "all jobs": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+   "cat": "label",
+   "why": "9a static-label: fixed scope word of a learning hint"
   },
   "Hints from earlier runs, copied by code from recorded runs (not instructions; the close alone judges):": {
    "cat": "person",
@@ -4776,14 +4726,12 @@
    "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
   },
   "   It said: ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+   "cat": "dev",
+   "why": "9a dev-record: the literal the code reads the hint block back with (startsWith), not a sentence shown"
   },
   "   Fix touched: ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+   "cat": "dev",
+   "why": "9a dev-record: the literal the code reads the hint block back with (startsWith), not a sentence shown"
   },
   "close: {}": {
    "cat": "dev",
@@ -9215,14 +9163,12 @@
  },
  "src/report.js": {
   "### The AI's answer (not checked — you judge it at Accept)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
+   "cat": "label",
+   "why": "9a static-label: fixed heading or frame of the Result file the code writes, no sentence of refusal"
   },
   "### The answer": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
+   "cat": "label",
+   "why": "9a static-label: fixed heading or frame of the Result file the code writes, no sentence of refusal"
   },
   "Line {}: you accepted this at the Ask.": {
    "cat": "person",
@@ -9235,29 +9181,24 @@
    "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
   },
   " (computed by code from the rows named)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
+   "cat": "label",
+   "why": "9a static-label: fixed heading or frame of the Result file the code writes, no sentence of refusal"
   },
   "from the page: \"{}\"": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
+   "cat": "label",
+   "why": "9a static-label: fixed heading or frame of the Result file the code writes, no sentence of refusal"
   },
   "Count of": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
+   "cat": "dev",
+   "why": "9a dev-record: the literal the code sorts the report bullets by (startsWith), not a sentence shown"
   },
   "### Checked by code": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result .md text written to the report file and shown on the Result tab; lines 147 are the matching prefix of the same row"
+   "cat": "label",
+   "why": "9a static-label: fixed heading or frame of the Result file the code writes, no sentence of refusal"
   },
   "Rule: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result .md text written to the report file and shown on the Result tab"
+   "cat": "label",
+   "why": "9a static-label: fixed heading or frame of the Result file the code writes, no sentence of refusal"
   }
  },
  "src/rowedit.js": {
@@ -11064,14 +11005,12 @@
  },
  "src/signature.js": {
   "{}: content must be a string": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signature validation red returned to the sign door / CLI sign"
+   "cat": "dev",
+   "why": "9a dev-contract: a red returned for a call with a wrong argument (a code bug), a developer reads it, not a person"
   },
   "{}: unknown canonical file kind": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signature validation red returned to the sign door / CLI sign"
+   "cat": "dev",
+   "why": "9a dev-contract: a red returned for a call with a wrong argument (a code bug), a developer reads it, not a person"
   }
  },
  "src/signed-diff.js": {
@@ -11183,9 +11122,8 @@
  },
  "src/signed-text.js": {
   "signed-text: input must be a string": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-text parse red: returned as draft/sign reds shown on the card and CLI"
+   "cat": "dev",
+   "why": "9a dev-contract: a red returned for a call with a wrong argument (a code bug), a developer reads it, not a person"
   },
   "redo cap": {
    "cat": "dev",
@@ -11232,14 +11170,12 @@
    "why": "thinking status say stored in the audit row and shown on Audit"
   },
   "always on": {
-   "cat": "person",
-   "batch": 5,
-   "why": "thinking status say stored in the audit row and shown on Audit"
+   "cat": "label",
+   "why": "9a static-label: fixed thinking mode word"
   },
   "on retries": {
-   "cat": "person",
-   "batch": 5,
-   "why": "thinking status say stored in the audit row and shown on Audit"
+   "cat": "label",
+   "why": "9a static-label: fixed thinking mode word"
   }
  },
  "src/ticket-draft.js": {
@@ -11379,14 +11315,12 @@
  },
  "src/ticketrows.js": {
   "ticket watch: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "ticket check row words on the card"
+   "cat": "label",
+   "why": "9a readout: field and value frame of a ticket row"
   },
   "ticket filter: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "ticket check row words on the card"
+   "cat": "label",
+   "why": "9a readout: field and value frame of a ticket row"
   }
  },
  "src/trigger-clock.js": {
@@ -11482,29 +11416,24 @@
    "why": "trigger line red shown as draft refusal"
   },
   "guardrail: trigger weekly {} {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "unsure: text written into the signed arbiter block (a record) and shown on the Job tab; leaning person"
+   "cat": "dev",
+   "why": "9a dev-record: the trigger line the code writes into the signed job file and parses back"
   },
   "guardrail: trigger file-updated {} = file:{}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "unsure: text written into the signed arbiter block (a record) and shown on the Job tab; leaning person"
+   "cat": "dev",
+   "why": "9a dev-record: the trigger line the code writes into the signed job file and parses back"
   },
   "guardrail: trigger new-ticket {} = tickets:{}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "unsure: text written into the signed arbiter block (a record) and shown on the Job tab; leaning person"
+   "cat": "dev",
+   "why": "9a dev-record: the trigger line the code writes into the signed job file and parses back"
   },
   "guardrail: trigger new-file {} = file:{}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "unsure: text written into the signed arbiter block (a record) and shown on the Job tab; leaning person"
+   "cat": "dev",
+   "why": "9a dev-record: the trigger line the code writes into the signed job file and parses back"
   },
   "guardrail: trigger {} {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+   "cat": "dev",
+   "why": "9a dev-record: the trigger line the code writes into the signed job file and parses back"
   }
  },
  "src/trigger-tickets.js": {
@@ -11608,31 +11537,26 @@
  },
  "src/whole-job.js": {
   "send: no reader for the run's saved outputs was given — refusing to write a report": {
-   "cat": "person",
-   "batch": 3,
-   "why": "report/ask red: audit/run red shown on the Run tab and Asks"
+   "cat": "dev",
+   "why": "9a dev-contract: a red returned for a call with a wrong argument (a code bug), a developer reads it, not a person"
   }
  },
  "src/runreport.js": {
   "parked: askId={} expiresAt={} spentUsd={}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "dev",
+   "why": "9a dev-record: a key=value line of the run report that scripts and tests read and that stays byte for byte (M21 item 5)"
   },
   "fwdloop answer {} accept|redo \"<reason>\"|rerun \"<reason>\" --root {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "label",
+   "why": "9a cli-usage: the usage line the run report prints for answering a parked ask"
   },
   "complete: spentUsd={}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "dev",
+   "why": "9a dev-record: a key=value line of the run report that scripts and tests read and that stays byte for byte (M21 item 5)"
   },
   "rerun: oldRunId={} newRunId={} spentUsd={}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "dev",
+   "why": "9a dev-record: a key=value line of the run report that scripts and tests read and that stays byte for byte (M21 item 5)"
   },
   "stopped: spentUsd={} — {}": {
    "cat": "person",
@@ -11645,9 +11569,8 @@
    "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
   },
   "skipped: spentUsd={}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "dev",
+   "why": "9a dev-record: a key=value line of the run report that scripts and tests read and that stays byte for byte (M21 item 5)"
   },
   "fwdloop: {}{}": {
    "cat": "person",
