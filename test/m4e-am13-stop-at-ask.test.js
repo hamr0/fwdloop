@@ -18,6 +18,7 @@ import { loadCatalogue } from '../src/catalogue.js';
 import { readHistory, readAudit, readHaltRecord } from '../src/books.js';
 import { answerAsk } from '../src/ask.js';
 import * as R from '../src/runner.js';
+import { HALT_FILE } from '../src/runnames.js';
 import { sendViaPrimitive } from '../src/send.js';
 import {
   getRunControls, getRunDetail, getRunAsks, listStops,
@@ -29,7 +30,7 @@ import {
 killChildrenAfter();
 
 const {
-  runFlow, resumeRun, continueRun, makeParkingAskStep, STOP_FILE, HALT_FILE, requestStop,
+  runFlow, resumeRun, continueRun, makeParkingAskStep, STOP_FILE, requestStop,
 } = R;
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
