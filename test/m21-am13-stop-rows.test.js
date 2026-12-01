@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 import { writeFlow } from '../src/flow.js';
 import { loadCatalogue } from '../src/catalogue.js';
-import { readAudit, readPidRows } from '../src/books.js';
+import { appendAudit, readAudit, readPidRows } from '../src/books.js';
 import {
   runFlow, continueRun, makeParkingAskStep, requestStop,
 } from '../src/runner.js';
@@ -78,7 +78,7 @@ test('am13 item 1: a run that Stopped at try 2 and resumed has a stopped row and
   const s = g.stops[0];
   assert.deepEqual([s.sign, s.word, s.reason], ['[■]', 'stopped', 'you pressed Stop']);
   assert.equal(s.tryCount, 2);
-  assert.equal(s.afterTry, 2, 'the stopped try: the row sits after try 2, the divider before try 3');
+  assert.equal(s.position, 2, 'two try blocks come before the Stop: the row sits after them, the divider before the next');
   assert.deepEqual(s.tryMarks, ['✗', '✗']);
   const resumedAt = readPidRows(w.runDir).find((r) => r.leg === 'continue').startedAt;
   assert.equal(s.divider, `stopped: you pressed Stop · resumed ${shortStamp(resumedAt)}`);
@@ -99,6 +99,41 @@ test('am13 item 1: a run that never Stopped gains neither the row nor the divide
 
 test('am13 item 1: the page source holds no `you pressed Stop` (the server owns the words)', () => {
   assert.equal(readFileSync(path.join(HERE, '..', 'src', 'panel', 'index.html'), 'utf8').includes('you pressed Stop'), false);
+});
+
+/** The walk's shape (walk-m21-exp2 run-2): an Ask step Stopped at its ask, resumed, asked again and accepted. The re-ask keeps attempt 1 (a stored row is never reworded). */
+async function askStopRun() {
+  const w = await savedRun(null);
+  const base = readAudit(w.runDir).find((r) => r.step === 'resume-summary-approved' && r.verdict === 'paused');
+  const t = (ms) => new Date(Date.parse(base.at) + ms).toISOString();
+  const row = (verdict, ms, extra = {}) => appendAudit(w.runDir, { ...base, verdict, at: t(ms), gap: null, ...extra });
+  row('stop-asked', 10, { attempt: null, gap: 'stop asked by you at 12/01 20:35' });
+  row('stopped', 20, { attempt: null, gap: 'stopped by you at the ask of step 4' });
+  row('paused', 30);
+  row('green', 40);
+  return w;
+}
+
+test('am13 item 1 (walk): an Ask step stopped at its ask and resumed (the re-ask keeps try 1) has the stop row and divider BETWEEN its two try lines, the rounds table after', async () => {
+  const w = await askStopRun();
+  const { audit } = await door(w);
+  const g = audit.groups.find((x) => x.step === 'resume-summary-approved');
+  assert.equal(g.stops.length, 1);
+  assert.equal(g.stops[0].position, 1, 'one try line (the first pause) comes before the Stop');
+  const chrome = await launchChrome();
+  if (!chrome) return;
+  CLOSERS.push(async () => chrome.close());
+  const { h } = await door(w);
+  for (const width of [1280, 390, 320]) {
+    await chrome.open(`http://127.0.0.1:${h.port}/`, width);
+    assert.ok(await chrome.waitFor('!document.getElementById("run-content").hidden', 20000));
+    await chrome.ev('document.getElementById("tab-audit").click()');
+    assert.ok(await chrome.waitFor('document.querySelector("#audit-group-resume-summary-approved [data-testid=audit-stop-row]")', 20000));
+    const order = await chrome.ev('(function(){var g=document.getElementById("audit-group-resume-summary-approved"),t=Array.prototype.slice.call(g.querySelectorAll("[data-testid=audit-try-line]")),r=g.querySelector("[data-testid=audit-stop-row]"),d=g.querySelector("[data-testid=audit-stop-divider]"),rt=g.querySelector(".rounds-table");function b(a,c){return !!(a.compareDocumentPosition(c)&4);}return t.length===2&&b(t[0],r)&&b(r,d)&&b(d,t[1])&&(!rt||b(t[1],rt));})()');
+    assert.equal(order, true, `at ${width}: try line 1, the stopped row, the divider, try line 2, then the rounds table`);
+    const spill = await chrome.ev('document.documentElement.scrollWidth - document.documentElement.clientWidth');
+    assert.ok(spill <= 0, `sideways scroll ${spill} at ${width}`);
+  }
 });
 
 const SKIP = process.env.FWDLOOP_NO_BROWSER === '1';
