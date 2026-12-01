@@ -63,7 +63,7 @@ export function readPidRows(runDir) {
  */
 export function readSavedAnswer(runDir) {
   const r = readFileInside(runDir, ANSWER_FILE, 'run');
-  if (!r.ok) return r.missing ? { ok: false, missing: true, red: `${ANSWER_FILE} is missing` } : { ok: false, missing: false, red: r.red };
+  if (!r.ok) return r.missing ? { ok: false, missing: true, red: 'answer.json is missing' } : { ok: false, missing: false, red: r.red };
   const text = r.text;
   let value;
   try { value = JSON.parse(text); } catch (err) {
@@ -315,7 +315,7 @@ export function readAudit(runDir, { strict = false } = {}) {
   const rows = [];
   for (const line of result.text.split('\n')) {
     if (line.trim().length === 0) continue;
-    try { rows.push(JSON.parse(line)); } catch (err) { return { ok: false, red: `${AUDIT_FILE} line is not valid JSON — ${err.message}` }; }
+    try { rows.push(JSON.parse(line)); } catch (err) { return { ok: false, red: `audit.jsonl line is not valid JSON — ${err.message}` }; }
   }
   return { ok: true, rows };
 }
@@ -513,8 +513,8 @@ export function nextHaltConsumedName(runDir) {
 /** The one reader of halt.json (the run is waiting = the file EXISTS, parse or not: see {@link haltFileExists}): `{ok:true, halt}`, `{ok:false, missing:true}` (not resumable), or `{ok:false, red}`. @param {string} runDir */
 export function readHaltRecord(runDir) {
   const r = readFileInside(runDir, HALT_FILE, 'run');
-  if (!r.ok) return r.missing ? { ok: false, missing: true } : { ok: false, red: `${HALT_FILE} — ${r.red}` };
-  try { return { ok: true, halt: JSON.parse(r.text) }; } catch (err) { return { ok: false, red: `${HALT_FILE} is not valid JSON — ${err.message}` }; }
+  if (!r.ok) return r.missing ? { ok: false, missing: true } : { ok: false, red: `halt.json — ${r.red}` };
+  try { return { ok: true, halt: JSON.parse(r.text) }; } catch (err) { return { ok: false, red: `halt.json is not valid JSON — ${err.message}` }; }
 }
 
 /**
