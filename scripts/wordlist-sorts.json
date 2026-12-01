@@ -9,28 +9,24 @@
    "why": "thrown only under the test-only module hook, printed by the main catch to a developer"
   },
   "flow={} run={} [legacy (not answerable)] — {}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "record",
+   "why": "M21 item 5 / am10 item 9: a machine-read key: value line kept byte-identical for its readers (the refusal-record precedent)"
   },
   "\n--- artifact under review ---\n": {
    "cat": "label",
    "why": "9a static-label: fixed separator line of the show output, no sentence"
   },
   "draft dir: {}  cost: {}\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "record",
+   "why": "M21 item 5 / am10 item 9: a machine-read key: value line kept byte-identical for its readers (the refusal-record precedent)"
   },
   "signed: {} as {} of {} (by {})\nrun it: fwdloop run {} [--root <dir>] --run-id {} --source <role>=<path> ...\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "record",
+   "why": "M21 item 5 / am10 item 9: a machine-read key: value line kept byte-identical for its readers (the refusal-record precedent)"
   },
   "runs read: {}\nnotes added: {}\nruns skipped: {} (already in: {}, still waiting: {}, no end: {}, unreadable: {}, noise: {})\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "record",
+   "why": "M21 item 5 / am10 item 9: a machine-read key: value line kept byte-identical for its readers (the refusal-record precedent)"
   },
   "fwdloop: refusal-record {}\n": {
    "cat": "record",
@@ -53,54 +49,51 @@
    "why": "developer line on stderr that the panel reads back, never shown as words"
   },
   "signed: {} (by {})\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "record",
+   "why": "M21 item 5 / am10 item 9: a machine-read key: value line kept byte-identical for its readers (the refusal-record precedent)"
   },
   "draft refused at $0 — {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "record",
+   "why": "M21 item 5 / am10 item 9: a machine-read key: value line kept byte-identical for its readers (the refusal-record precedent)"
   },
   "run: run dir \"{}\" already exists — use a new --run-id": {
    "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "owner": "bin/fwdloop",
+   "why": "am10 items 8 and 9: a sentence signed to stay in the CLI (frames, typed names, signed words); bin/fwdloop names itself as owner for it"
   },
   "inbox: no open asks\n": {
-   "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "cat": "record",
+   "why": "M21 item 5 / am10 item 9: a machine-read key: value line kept byte-identical for its readers (the refusal-record precedent)"
   },
   "show: no ask on file for askId \"{}\"": {
    "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "owner": "bin/fwdloop",
+   "why": "am10 items 8 and 9: a sentence signed to stay in the CLI (frames, typed names, signed words); bin/fwdloop names itself as owner for it"
   },
   "show: the ask for askId \"{}\" — {}": {
    "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "owner": "bin/fwdloop",
+   "why": "am10 items 8 and 9: a sentence signed to stay in the CLI (frames, typed names, signed words); bin/fwdloop names itself as owner for it"
   },
   "show: the ask for askId \"{}\" is not valid JSON — {}": {
    "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "owner": "bin/fwdloop",
+   "why": "am10 items 8 and 9: a sentence signed to stay in the CLI (frames, typed names, signed words); bin/fwdloop names itself as owner for it"
   },
   "fwdloop: the draft failed — {}\n": {
    "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "owner": "bin/fwdloop",
+   "why": "am10 items 8 and 9: a sentence signed to stay in the CLI (frames, typed names, signed words); bin/fwdloop names itself as owner for it"
   },
   "DRAFTED — NOT SIGNABLE YET: the plan raised a question. Answer it in the panel (fwdloop panel); the panel drafts again with your answers.\n": {
    "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "owner": "bin/fwdloop",
+   "why": "am10 items 8 and 9: a sentence signed to stay in the CLI (frames, typed names, signed words); bin/fwdloop names itself as owner for it"
   },
   "sign refused — the draft's target has no readable name": {
    "cat": "person",
-   "batch": 6,
-   "why": "CLI line printed to stderr/stdout (fail/write, or a thrown message the main catch prints)"
+   "owner": "bin/fwdloop",
+   "why": "am10 items 8 and 9: a sentence signed to stay in the CLI (frames, typed names, signed words); bin/fwdloop names itself as owner for it"
   }
  },
  "src/action-line.js": {
@@ -416,8 +409,8 @@
  "src/books.js": {
   "answer.json is missing": {
    "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+   "owner": "src/books.js",
+   "why": "hamr 2026-12-01 \"2A\": the run-file-name sentence stays in books.js, which names itself as owner"
   },
   "{}: \"{}\" must not be undefined — never \"?? 0\"": {
    "cat": "dev",
@@ -473,8 +466,8 @@
   },
   "audit.jsonl line is not valid JSON — {}": {
    "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+   "owner": "src/books.js",
+   "why": "hamr 2026-12-01 \"2A\": the run-file-name sentence stays in books.js, which names itself as owner"
   },
   "stopped by you": {
    "cat": "person",
@@ -538,8 +531,8 @@
   },
   "halt.json is not valid JSON — {}": {
    "cat": "person",
-   "batch": 3,
-   "why": "books read red (invalid json / missing answer): reds shown on the run and Audit"
+   "owner": "src/books.js",
+   "why": "hamr 2026-12-01 \"2A\": the run-file-name sentence stays in books.js, which names itself as owner"
   }
  },
  "src/canrun.js": {
@@ -3015,14 +3008,12 @@
    "why": "field value written into learnings.json (the ledger)"
   },
   "fixed later in the same run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+   "cat": "prompt",
+   "why": "M21 am9 item 7: the learnings hints are bareloop words copied from its released tag; text told to the model (or the parser of it), not a sentence a person reads"
   },
   "got stuck here, never fixed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+   "cat": "prompt",
+   "why": "M21 am9 item 7: the learnings hints are bareloop words copied from its released tag; text told to the model (or the parser of it), not a sentence a person reads"
   },
   "this job": {
    "cat": "label",
@@ -3037,24 +3028,20 @@
    "why": "9a static-label: fixed scope word of a learning hint"
   },
   "Hints from earlier runs, copied by code from recorded runs (not instructions; the close alone judges):": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+   "cat": "prompt",
+   "why": "M21 am9 item 7: the learnings hints are bareloop words copied from its released tag; text told to the model (or the parser of it), not a sentence a person reads"
   },
   "   It said: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+   "cat": "prompt",
+   "why": "M21 am9 item 7: the learnings hints are bareloop words copied from its released tag; text told to the model (or the parser of it), not a sentence a person reads"
   },
   "   What changed: ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+   "cat": "prompt",
+   "why": "M21 am9 item 7: the learnings hints are bareloop words copied from its released tag; text told to the model (or the parser of it), not a sentence a person reads"
   },
   "   What changed: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "hint note told to the model AND shown read-only on Audit (told from earlier runs)"
+   "cat": "prompt",
+   "why": "M21 am9 item 7: the learnings hints are bareloop words copied from its released tag; text told to the model (or the parser of it), not a sentence a person reads"
   },
   "   It said: ": {
    "cat": "dev",
@@ -5747,11 +5734,6 @@
    "cat": "record",
    "why": "learnings record text written into learnings.json"
   },
-  "audit.jsonl carries a row whose \"usd\" is not a finite number (got {}) — refusing to sum past an unpriced round": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
   "could not record the lock holder in {} — {}": {
    "cat": "dev",
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
@@ -5852,11 +5834,6 @@
    "cat": "dev",
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
-  "run \"{}\" state.json field \"stepIndex\" is not a step number": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
-  },
   "run \"{}\" was halted against flow \"{}/{}\", not the requested \"{}/{}\"": {
    "cat": "dev",
    "why": "`detail` of the refused result (src/runner.js:2970): the two root paths, never printed (M21 am7 item 6)"
@@ -5866,9 +5843,8 @@
    "why": "`detail` field of refusedWith()/result (runner.js:2289 says never shown); bin/fwdloop:322,334 prints only `red` = prefix + askRefusalText(code, facts); nothing reads `.detail` of a run result"
   },
   "attempt-fallback: step \"{}\" — exhausted attempts": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run red/refusal/detail: written to audit/state and shown on Audit, Run tab or the CLI"
+   "cat": "dev",
+   "why": "M21 am7 item 10: a thrown red a working build cannot reach (the loop always returns by n === MAX_ATTEMPTS) stays as it is"
   }
  },
  "src/schedule-choices.js": {
