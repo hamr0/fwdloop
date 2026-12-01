@@ -4588,41 +4588,6 @@
   }
  },
  "src/panel/author.js": {
-  "The draft process ended before it finished (it was stopped from outside). Nothing was signed and nothing was sent. Draft again.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "The plan drafted with your answers did not pass the checks. Nothing can be signed until a plan is green. Your answers are kept in the card: change it and draft again.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "Write an answer. A question can't be skipped; the plan waits for it.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "An answer is needed here — there is no skip. Type it in the box below and press Send.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "Write the answer on one line. It is added to your job as one guardrail line.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "The revised plan did not pass the checks. Nothing can be signed until a plan is green. Your edits are kept: change the card and draft again.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "{}: not enough for one run round at its worst case, {}. Raise Cap $.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
   "a check dropped": {
    "cat": "label",
    "why": "9a static-label: fixed event name in the draft log list"
@@ -4635,240 +4600,15 @@
    "cat": "label",
    "why": "9a static-label: fixed event name in the draft log list"
   },
-  "This draft is {}, not a finished plan, so it cannot be signed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "Your settings file (config.json) cannot be read. Fix or remove it, then look again. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "Tick a model in Settings > Providers. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "Pick a model. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "{} is not set up: put its key in your keys file and type its Base URL in Settings > Providers. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "Your settings file (config.json) cannot be read. Fix or remove it, then look again.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "Tick a model in Settings > Providers.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "\"{}\" is not a signed flow that reads, so it cannot be reused. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "No job field changed, so nothing needs drafting. Use Run or Sign & run. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "startedOverFrom must be the id of an earlier draft (a string).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "The draft could not be started ({}). {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "{} The flow is signed; start it from \"Run a signed flow\".": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "The run did not start.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "A revise takes the card only; a note is not accepted. Edit the card fields and draft again. Nothing was sent.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "A plan is already being drafted. Wait for it.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "A question the plan raised is still open. Answer it first; it is not a revise.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "This draft is {}, so it cannot be revised. Draft again from the card.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "This draft has used its {} revises. Start over: it keeps the fields and gives {} new revises.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "The revise could not be started ({}). {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "This draft has no question waiting for an answer.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "That question already has an answer.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "The answer could not be saved. Nothing was sent.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "The plan could not be drafted again ({}). Your answer was not kept; answer again. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "This draft is {}, not a finished plan, so its checks cannot be changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "That is not one of the choices. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "That check is not on the list. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "The changed plan could not be saved ({}). Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "This draft is already {}.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "The panel cannot tell whether the draft process is still running, so it did not stop anything.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
-  "The draft process did not stop. Nothing was marked abandoned.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "panel author door say/SAY/refusal sentence returned in the JSON and shown on the New job card"
-  },
   "fwdloop: refusal-record ": {
    "cat": "record",
    "why": "stderr line prefix matched by code, never shown"
-  },
-  "Your answers are saved, but the plan was not drafted again with them (the process did not start). {} Draft again from the card.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "author door say returned in the JSON and shown on the New job card"
-  },
-  "The draft has no readable flow name. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "author door say returned in the JSON and shown on the New job card"
-  },
-  "starting another": {
-   "cat": "person",
-   "batch": 4,
-   "why": "author door say returned in the JSON and shown on the New job card"
-  },
-  "This plan becomes the next run of its workflow by itself; a run name cannot be typed. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "author door say returned in the JSON and shown on the New job card"
-  },
-  "The plan could not be read to check its schedule. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "author door say returned in the JSON and shown on the New job card"
-  },
-  "The draft did not pass the signing checks. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "author door say returned in the JSON and shown on the New job card"
-  },
-  "This page is out of date. Reload it and answer again. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "author door say returned in the JSON and shown on the New job card"
-  },
-  "That answer is not one of the choices. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "author door say returned in the JSON and shown on the New job card"
-  },
-  "This answer contains an API key. Keys go in Settings only. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "author door say returned in the JSON and shown on the New job card"
-  },
-  "That question is about the job line, not one of your ~ rules, so there is nothing to drop. Agree, or type your own words. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "author door say returned in the JSON and shown on the New job card"
-  },
-  "An answer is about a job line the card no longer has. Draft again from the card. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "author door say returned in the JSON and shown on the New job card"
   }
  },
  "src/panel/authorcard.js": {
   "Arbiter guardrails (belong to no line; human-signed, tighten-only — never authored or claimed by the drafter):": {
    "cat": "dev",
    "why": "9a dev-record: a line the card writes into the signed job file and the code parses back (the Arbiter guardrails block), not a sentence shown as a message"
-  },
-  "starts with ~ but no step is above it. A ~ line belongs to the step above, so put a step first.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "is only a ~. Write the guardrail after it.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "has an ask wait of 0. The wait must be above 0.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "is an ask with no question after the colon.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
   },
   "guardrail: cap ${} per run": {
    "cat": "dev",
@@ -4878,149 +4618,9 @@
    "cat": "dev",
    "why": "9a dev-record: a line the card writes into the signed job file and the code parses back (the Arbiter guardrails block), not a sentence shown as a message"
   },
-  "This job has a setting the card has no box for, so it cannot be opened for editing here.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "is not there (no file at that path, or a link that points at nothing).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "cannot be looked at ({}).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "is a folder or something that is not a plain file — type the path of one file.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "is a file this panel is not allowed to read.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "write it as name: path (for example resume: /home/me/resume.md).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "This input row is empty. Fill it in or remove it.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "This input has a path but no role. Give it a name such as \"resume\".": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "The role \"{}\" must be lowercase letters, digits, \"-\" or \"_\", starting with a letter.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "The role \"{}\" is used twice. Each input needs its own role.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "The input \"{}\" has a role but no path.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "The path for \"{}\" has a character that cannot be in a path.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "The address for \"{}\" must be a full http:// or https:// address with no spaces.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "The path for \"{}\" must be a full path starting with \"/\".": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "The path for \"{}\" {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "The destination folder has a character that cannot be in a path.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "There is already a flow named \"{}\" here. Pick a name that is not used yet.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "The job is empty. Write one step per line.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "Destination is empty. Name the folder the accepted result is sent to, at the last step.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "Flow type must be plain, MCP or Tickets MCP.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "Pick an MCP.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "{} is not an MCP fwdloop can start (Settings > MCP lists the ones found).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "Tickets needs the ticket list address as an Inputs line (for example issues: https://github.com/owner/repo/issues).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "Only a Tickets MCP job can start on a new ticket.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "Pick when it runs from the choices.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "The time must be an hour 0-23 and a minute 0-59, like 09:00.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
-  "This box contains an API key. Keys go in Settings only. Nothing was saved.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal/say returned by the card door and shown under the box"
-  },
   "guardrail: source {} = {}:{}": {
    "cat": "dev",
    "why": "9a dev-record: a line the card writes into the signed job file and the code parses back (the Arbiter guardrails block), not a sentence shown as a message"
-  },
-  "{} Use lowercase letters, digits, \"-\" or \"_\".": {
-   "cat": "person",
-   "batch": 4,
-   "why": "New job card refusal returned by the card door and shown under the box"
   },
   "Arbiter guardrails": {
    "cat": "dev",
@@ -5028,325 +4628,19 @@
   }
  },
  "src/panel/authorflows.js": {
-  "finish or stop {} first": {
-   "cat": "person",
-   "batch": 5,
-   "why": "status/limit words the page shows on the run card"
-  },
-  "a run is starting": {
-   "cat": "person",
-   "batch": 5,
-   "why": "status/limit words the page shows on the run card"
-  },
   "no monthly limit set": {
    "cat": "label",
    "why": "9a readout: fixed status word, no facts in it"
-  },
-  "The Settings file cannot be read.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "status/limit words the page shows on the run card"
-  },
-  "The monthly limit cannot be read.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "status/limit words the page shows on the run card"
-  },
-  "{}${} left this month": {
-   "cat": "person",
-   "batch": 5,
-   "why": "status/limit words the page shows on the run card"
-  },
-  "at most ": {
-   "cat": "person",
-   "batch": 5,
-   "why": "status/limit words the page shows on the run card"
-  },
-  "\"{}\" is not a run name. Nothing was started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door / re-run refusal say returned in the JSON and shown on the card"
-  },
-  "Say which flow to run again.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door / re-run refusal say returned in the JSON and shown on the card"
-  },
-  "Say which run to run again.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door / re-run refusal say returned in the JSON and shown on the card"
-  },
-  "\"{}\" has no run \"{}\".": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door / re-run refusal say returned in the JSON and shown on the card"
-  },
-  "This run changes the destination, the cap or an ask wait, so it has to be signed: use Sign & run (two clicks). Nothing was started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door / re-run refusal say returned in the JSON and shown on the card"
-  },
-  "it will not run": {
-   "cat": "person",
-   "batch": 4,
-   "why": "reason words spliced into notSignedFlowText, a run door refusal shown on the card"
-  }
- },
- "src/panel/authorresume.js": {
-  "There is no such run.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
-  },
-  "This run is still running. Stop it first, or wait for it to end; a Resume is for a run that stopped.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
-  },
-  "This run did not stop at its cap or by Stop, so there is nothing to resume. Start a new run instead.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
-  },
-  "This run is already carrying on. Wait a moment, then look again.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
-  },
-  "Not resumed. Fix the marked box.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
-  },
-  "{}. Nothing was started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
-  },
-  "{} The new cap is signed; try Resume again.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
-  },
-  "The resume did not start.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "resume door refusal say returned in the JSON and shown on the Run tab"
-  },
-  "a run of it will not resume": {
-   "cat": "person",
-   "batch": 4,
-   "why": "reason words spliced into notSignedFlowText, a resume door refusal shown on the Run tab"
-  }
- },
- "src/panel/authorstart.js": {
-  "The run process ended before it started. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
-  },
-  "\"{}\" is not a run that holds its own plan. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
-  },
-  "The plan to reuse cannot be read.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
-  },
-  "The reason this run started could not be saved. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
-  },
-  "The run could not be started ({}). {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
-  },
-  "The resume could not be started ({}). {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
-  },
-  "Only a refused start can be cleared.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
-  },
-  "The refusal could not be cleared.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "run door refusal say returned in the JSON and shown on the New job/Run card"
   }
  },
  "src/panel/authortrigger.js": {
-  "This job has not had a good run yet. Run it once by hand and get it right first; then you can set when it runs. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "The input \"{}\" is not a ticket list (a GitHub issues list address), so no new ticket can start a run from it. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "This job names no MCP server, so the ticket list cannot be looked at. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "Only a Tickets MCP job can start on a new ticket. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "This job's signed tools do not include {}, the tool that looks for new tickets, so a new ticket cannot start a run. Draft the job again as a Tickets MCP job. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "The input \"{}\" is a web page, not a file, so no file arrival can start a run from it. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "{} Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "This flow has no send step, so there is no destination to schedule. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "\"{}\" is not a run name. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "Nothing was started.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "The plan {} kept cannot be read. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
   "By hand": {
    "cat": "label",
    "why": "9a static-label: fixed trigger name"
   },
-  "The plan of {} is no longer the one that was signed, so nothing started. Set the schedule again.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "The schedule was not signed: {}. Nothing was changed.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "Ticket #{} started now; the schedule is still off until a green run.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "Started by the trigger: {}{}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "run reason written to the run and shown on the Run tab (Started by the trigger)"
-  },
-  "The run did not start.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
   "guardrail: trigger ": {
    "cat": "dev",
    "why": "prefix stripped from a signed line, never shown"
-  },
-  "its trigger cannot be set": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "There is no earlier run of this job to take the input \"{}\" from. Run it by hand once with that input. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "The input \"{}\" is not there ({}). {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "This job has no model recorded, so it cannot start by itself. Run it by hand once from the Chat card and pick a model. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "This month's limit has no room for this job's cap. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "The run did not start. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "When a new ticket arrives needs exactly one ticket list in Inputs. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "The input \"{}\" is a web page, not a file, so no file arrival can start a run from it. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  },
-  "Pick when it runs from the choices. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "trigger/schedule door say/why returned to the card and shown under the schedule box"
-  }
- },
- "src/panel/authorvalues.js": {
-  "Only the files, the destination, the money cap and an ask's wait can change from one run to the next. A change to a job line, an ask's words or the steps is a new flow: use New job.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-values door refusal shown on the card"
-  },
-  "A resume changes only the cap. New files or a new destination or ask wait is a new run of this flow (Run a signed flow); a change to a job line or an ask is a new flow (New job).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-values door refusal shown on the card"
-  },
-  "The destination must be the full path of a folder.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-values door refusal shown on the card"
-  },
-  "This flow has no send step, so it has no destination to change. A destination needs a new flow (New job).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-values door refusal shown on the card"
-  },
-  "This flow has no ask on line {}.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "signed-values door refusal shown on the card"
   }
  },
  "src/panel/data.js": {
@@ -5358,94 +4652,9 @@
    "cat": "dev",
    "why": "121/124: `red` of resolveFlowDir used only as refuse() detail (server.js:161-162, 613), the page reads refusedSay; others: data.js field (tokensInWhy, tokensOutWhy, cacheReadTokensWhy, attemptsWhy, modelWroteWhy) that index.html never reads (grep: 0 hits)"
   },
-  "reason unknown: the panel restarted, so it has no record of the resume attempt": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "your answer is saved; the run is picking it up": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "your answer is saved; the run stopped before using it": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "resume took over the answer": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "waiting on you (parked, unanswered)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "stuck — your answer is saved; the run stopped before using it": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "stuck — an old resume lock is in the way": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "Please answer again; the broken one is kept aside.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "crashed after taking your answer — start a fresh run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "{}{} Resume to go on": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "stopped — after the step that was running; Resume to go on": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "{} — money cap; raise it and Resume": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "stopped by you (rerun), a fresh run was started": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "ask expired — nobody answered in time": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "unknown outcome": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
   "working on your answer": {
    "cat": "label",
    "why": "9a readout: fixed status word, no facts in it"
-  },
-  "ask expired, not resumed yet": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "answered, not resumed yet": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   },
   "model call": {
    "cat": "label",
@@ -5467,36 +4676,6 @@
    "cat": "dev",
    "why": "121/124: `red` of resolveFlowDir used only as refuse() detail (server.js:161-162, 613), the page reads refusedSay; others: data.js field (tokensInWhy, tokensOutWhy, cacheReadTokensWhy, attemptsWhy, modelWroteWhy) that index.html never reads (grep: 0 hits)"
   },
-  "stopped — the job was edited; start a new run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "not read: this run cannot be resumed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "{} — Resume to go on": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "still running — not finished yet": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "this flow has no runs yet": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "running — no priced spend yet": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
   "AI working · {}": {
    "cat": "label",
    "why": "9a readout: field name and value frame, or a fixed readout of a run card"
@@ -5512,41 +4691,6 @@
   "log.json has not been written yet (parked before any close, or still running)": {
    "cat": "dev",
    "why": "121/124: `red` of resolveFlowDir used only as refuse() detail (server.js:161-162, 613), the page reads refusedSay; others: data.js field (tokensInWhy, tokensOutWhy, cacheReadTokensWhy, attemptsWhy, modelWroteWhy) that index.html never reads (grep: 0 hits)"
-  },
-  "run completed clean — there is no stop reason to show": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "stopped by you (rerun), a fresh run was started — there is no failure to show": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "stopped by you": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "waiting on you: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "no question recorded": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "run has not stopped on a red/not-done step (still parked, waiting, or clean so far)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "no history row (parked or died before completion)": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
   },
   "no draft record": {
    "cat": "label",
@@ -5644,26 +4788,6 @@
    "cat": "label",
    "why": "9a readout: fixed status word of a run row"
   },
-  "This run's saved copy of its job does not match its signature, so it is not shown: {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "no such run, or it has no result tab": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "Your answer came after the deadline.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
-  "Nobody answered in time.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "word/why/label built in panel/data.js and rendered by the page (Runs, Run tab, Audit, timeline)"
-  },
   "inputs: {}": {
    "cat": "label",
    "why": "9a readout: field name and value frame of an Audit line, no sentence"
@@ -5671,11 +4795,6 @@
   "job: {}": {
    "cat": "label",
    "why": "9a readout: field name and value frame of an Audit line, no sentence"
-  },
-  "unrecognised: {}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "ask answer status word shown on Audit and the Run tab"
   },
   "not started": {
    "cat": "label",
@@ -7453,11 +6572,6 @@
   }
  },
  "src/panel/jobgrid.js": {
-  "at least {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "job grid word rendered by the page"
-  },
   "output judged: {}{}{}": {
    "cat": "label",
    "why": "9a readout: field name and value frame, or a fixed readout of a run card"
@@ -7485,29 +6599,7 @@
    "why": "`red` of removeOldLock, passed as the detail of refuse() (server.js:267); the page reads say from refusedSay(refused name), never .red"
   }
  },
- "src/panel/needsyou.js": {
-  "there is no such run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Needs you card refusal shown on the page"
-  },
-  "this run is not in Needs you with a card that can be removed": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Needs you card refusal shown on the page"
-  }
- },
  "src/panel/result.js": {
-  "the saved file is gone": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result tab word or read refusal rendered on the Run tab"
-  },
-  "the saved file changed after the run": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result tab word or read refusal rendered on the Run tab"
-  },
   "The page may have changed since this run.": {
    "cat": "label",
    "why": "9a help-text: fixed notice or label on the Result or Job tab, no facts in it"
@@ -7523,87 +6615,15 @@
   "the checks passed; is this what you wanted?": {
    "cat": "label",
    "why": "9a help-text: fixed notice or label on the Result or Job tab, no facts in it"
-  },
-  "a line needs an integer \"n\" and a \"source\"": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result tab word or read refusal rendered on the Run tab"
-  },
-  "line {}: \"passed\" is not true or false": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result tab word or read refusal rendered on the Run tab"
-  },
-  "line {}: \"facts\" is not a list": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result tab word or read refusal rendered on the Run tab"
-  },
-  "line {}: a fact needs a \"name\" and a \"sentence\"": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result tab word or read refusal rendered on the Run tab"
-  },
-  "line {}: fact \"{}\" has a \"kind\" that is not phrase or value": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result tab word or read refusal rendered on the Run tab"
-  },
-  "line {}: \"rows\" is not a list": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result tab word or read refusal rendered on the Run tab"
-  },
-  "line {}: a row needs an integer \"n\" and a \"quote\"": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result tab word or read refusal rendered on the Run tab"
-  },
-  "line {}, result {}: \"cells\" must be one text per fact ({})": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result tab word or read refusal rendered on the Run tab"
-  },
-  "this run saved no such file": {
-   "cat": "person",
-   "batch": 5,
-   "why": "Result tab word or read refusal rendered on the Run tab"
   }
  },
  "src/panel/resume.js": {
   "resume log dir {} is not a directory owned by this user": {
    "cat": "dev",
    "why": "9a dev-throw: a developer-only throw, not a sentence a person is meant to read"
-  },
-  "the resume process (pid {}) had not taken over the answer within {} ms{}": {
-   "cat": "person",
-   "batch": 3,
-   "why": "resume failure reason shown on the Run tab"
-  },
-  "the resume exited (code {}{}) without taking over the answer and printed nothing": {
-   "cat": "person",
-   "batch": 3,
-   "why": "resume failure reason shown on the Run tab"
-  }
- },
- "src/panel/scheduler.js": {
-  "{} did not run: {}.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "schedule status say shown on the page"
-  },
-  "{} did not run: it changed before its turn; the new version arrives again.": {
-   "cat": "person",
-   "batch": 5,
-   "why": "schedule status say shown on the page"
   }
  },
  "src/panel/server.js": {
-  "<outside root>": {
-   "cat": "person",
-   "batch": 5,
-   "why": "unsure: placeholder path word the panel returns for a path outside the root and the page shows; leaning person"
-  },
   "already resuming — this run has a resume in progress; wait for it to end": {
    "cat": "dev",
    "why": "detail argument of refuse() / `red` of a refusal body (server.js:116); the page reads `say` from refusedSay(name) (refusalwords.js), never `.red`"
@@ -7632,16 +6652,6 @@
    "cat": "dev",
    "why": "detail argument of refuse() / `red` of a refusal body (server.js:116); the page reads `say` from refusedSay(name) (refusalwords.js), never `.red`"
   },
-  "This run is not running, so there is nothing to stop.": {
-   "cat": "person",
-   "batch": 3,
-   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
-  },
-  "The run is still starting — it has not written its log yet. Try again in a moment.": {
-   "cat": "person",
-   "batch": 3,
-   "why": "panel run/ask door refusal or note returned in the JSON and shown on the Run tab / Asks"
-  },
   "the catalogue failed to load": {
    "cat": "dev",
    "why": "detail argument of refuse() / `red` of a refusal body (server.js:116); the page reads `say` from refusedSay(name) (refusalwords.js), never `.red`"
@@ -7649,11 +6659,6 @@
   "there is no such run": {
    "cat": "dev",
    "why": "detail argument of refuse() / `red` of a refusal body (server.js:116); the page reads `say` from refusedSay(name) (refusalwords.js), never `.red`"
-  },
-  "internal error": {
-   "cat": "person",
-   "batch": 5,
-   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
   },
   "method not allowed — GET/HEAD for reads; the only writes are POST /api/answer, POST /api/resume, POST /api/reopen, POST /api/remove-lock, POST /api/stop, POST /api/needs-remove, POST /api/settings/... and POST /api/author/...": {
    "cat": "dev",
@@ -7667,11 +6672,6 @@
    "cat": "dev",
    "why": "9a dev-http-body: plain-text HTTP reply body the page never draws (index.html reads JSON only; a grep of the page finds none of these words), per the 9c ruling that HTTP reply words move only where the page shows them"
   },
-  "version unknown": {
-   "cat": "person",
-   "batch": 5,
-   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
-  },
   "catalogue failed to load: {}": {
    "cat": "dev",
    "why": "9a dev-http-body: plain-text HTTP reply body the page never draws (index.html reads JSON only; a grep of the page finds none of these words), per the 9c ruling that HTTP reply words move only where the page shows them"
@@ -7679,11 +6679,6 @@
   "no such run": {
    "cat": "dev",
    "why": "9a dev-http-body: plain-text HTTP reply body the page never draws (index.html reads JSON only; a grep of the page finds none of these words), per the 9c ruling that HTTP reply words move only where the page shows them"
-  },
-  "no such run, or it has no result tab": {
-   "cat": "person",
-   "batch": 5,
-   "why": "HTTP reply body of the panel server, shown on the page or in the browser"
   },
   "no such job": {
    "cat": "dev",
@@ -7696,26 +6691,6 @@
   "createPanelServer: \"root\" is required (the flows directory to serve)": {
    "cat": "dev",
    "why": "programmer guard thrown by createPanelServer at start-up; never shown by the page"
-  },
-  "--port must be a valid TCP port, got {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "panel start-up line printed by `fwdloop panel` to the terminal"
-  },
-  "fwdloop panel — (root: {}) (Ctrl-C to stop)": {
-   "cat": "person",
-   "batch": 6,
-   "why": "panel start-up line printed by `fwdloop panel` to the terminal"
-  },
-  "fwdloop panel: port {} is already in use — pass --port to use a different one (never picked automatically)": {
-   "cat": "person",
-   "batch": 6,
-   "why": "panel start-up line printed by `fwdloop panel` to the terminal"
-  },
-  "fwdloop panel: failed to start — {}": {
-   "cat": "person",
-   "batch": 6,
-   "why": "panel start-up line printed by `fwdloop panel` to the terminal"
   }
  },
  "src/panel/tickets.js": {
@@ -7726,41 +6701,6 @@
   "When a new ticket arrives in {} · looks every {} min": {
    "cat": "label",
    "why": "9a readout: fixed card line naming the ticket list and the look interval"
-  },
-  "Please write a reason to run it anyway.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "Run-it-anyway door refusal shown on the tickets grid"
-  },
-  "Ticket #{} is queued; it runs when its turn comes.": {
-   "cat": "person",
-   "batch": 4,
-   "why": "Run-it-anyway door refusal shown on the tickets grid"
-  },
-  "Keep the reason under {} characters. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "Run-it-anyway door refusal shown on the tickets grid"
-  },
-  "Name the job, the run and the ticket number ({}). {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "Run-it-anyway door refusal shown on the tickets grid"
-  },
-  "Ticket #{} is not a skipped ticket of this list. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "Run-it-anyway door refusal shown on the tickets grid"
-  },
-  "The ticket was not queued. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "Run-it-anyway door refusal shown on the tickets grid"
-  },
-  "Job \"{}\" has no live ticket schedule, so Run it anyway has no queue to join. {}": {
-   "cat": "person",
-   "batch": 4,
-   "why": "Run-it-anyway door refusal shown on the tickets grid"
   }
  },
  "src/pickrecord.js": {
