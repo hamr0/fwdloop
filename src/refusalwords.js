@@ -1415,3 +1415,32 @@ export const ONE_TICKET_LIST_SAY = `When a new ticket arrives needs exactly one 
 export const PICK_WHEN_IT_RUNS_SIGNED = `${PICK_WHEN_IT_RUNS} ${TAIL.signed}`;
 /** the reason a trigger's run records @param {string} desc the trigger in words @param {boolean} catchUp */
 export const startedByTriggerText = (desc, catchUp) => `Started by the trigger: ${desc}${catchUp ? ' (catch-up)' : ''}`;
+
+// -- the per-run values door, ticket queue, Needs you, schedule file and resume spawn (src/panel/authorvalues.js, tickets.js, needsyou.js, jobgrid.js, scheduler.js, resume.js)
+export const NEW_FLOW_SAY = 'Only the files, the destination, the money cap and an ask\'s wait can change from one run to the next. A change to a job line, an ask\'s words or the steps is a new flow: use New job.';
+export const RESUME_ONLY_CAP_SAY = 'A resume changes only the cap. New files or a new destination or ask wait is a new run of this flow (Run a signed flow); a change to a job line or an ask is a new flow (New job).';
+export const DESTINATION_FULL_PATH_SAY = 'The destination must be the full path of a folder.';
+export const NO_SEND_NO_DESTINATION_SAY = 'This flow has no send step, so it has no destination to change. A destination needs a new flow (New job).';
+/** @param {number|string} line */
+export const noAskOnLineText = (line) => `This flow has no ask on line ${line}.`;
+export const REASON_REQUIRED_SAY = 'Please write a reason to run it anyway.';
+/** @param {number} max */
+export const reasonTooLongText = (max) => `Keep the reason under ${max} characters. ${TAIL.started}`;
+/** @param {string} words the ticket number, in words */
+export const ticketRunRowsNameText = (words) => `Name the job, the run and the ticket number (${words}). ${TAIL.started}`;
+/** @param {number|string} number */
+export const ticketNotSkippedText = (number) => `Ticket #${number} is not a skipped ticket of this list. ${TAIL.started}`;
+export const TICKET_NOT_QUEUED_SAY = `The ticket was not queued. ${TAIL.started}`;
+/** @param {number|string} number */
+export const ticketQueuedText = (number) => `Ticket #${number} is queued; it runs when its turn comes.`;
+/** @param {string} flow */
+export const noLiveTicketScheduleText = (flow) => `Job "${flow}" has no live ticket schedule, so Run it anyway has no queue to join. ${TAIL.started}`;
+export const NEEDS_NO_SUCH_RUN = 'there is no such run';
+export const NEEDS_NOT_REMOVABLE = 'this run is not in Needs you with a card that can be removed';
+/** @param {string} name @param {string} why */
+export const fileDidNotRunText = (name, why) => `${name} did not run: ${why}.`;
+export const FILE_CHANGED_BEFORE_TURN_TEXT = 'it changed before its turn; the new version arrives again';
+/** the resume process was still not past the answer when the window ended @param {number|string} pid @param {number} windowMs @param {string} text the process's own words, cut, or empty */
+export const resumeSlowText = (pid, windowMs, text) => `the resume process (pid ${pid}) had not taken over the answer within ${windowMs} ms${text ? `: ${text}` : ''}`;
+/** @param {number|string|null} code @param {string|null|undefined} sig */
+export const resumeExitedText = (code, sig) => `the resume exited (code ${code}${sig ? `, signal ${sig}` : ''}) without taking over the answer and printed nothing`;

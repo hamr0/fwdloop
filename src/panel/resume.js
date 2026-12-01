@@ -47,7 +47,7 @@ import { keyValues } from '../keysfile.js';
 import { spawnDetached } from './spawn.js';
 import { consumedAnswerName } from '../books.js';
 import { RESUME_LOCKED_EXIT } from '../liveness.js';
-import { resumeNotStartedText } from '../refusalwords.js';
+import { resumeNotStartedText, resumeSlowText, resumeExitedText } from '../refusalwords.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BIN = join(HERE, '..', '..', 'bin', 'fwdloop');
@@ -176,13 +176,13 @@ export function createResumer(opts) {
       if (rec.superseded) return;
       if (r.kind === 'took-over' || consumed()) { finish(rec, 'took-over', null); return; }
       if (r.kind === 'slow') {
-        finish(rec, 'stuck', `the resume process (pid ${r.pid}) had not taken over the answer within ${windowMs} ms${r.text ? `: ${r.text.slice(0, MAX_REFUSAL_CHARS)}` : ''}`);
+        finish(rec, 'stuck', resumeSlowText(r.pid, windowMs, r.text ? r.text.slice(0, MAX_REFUSAL_CHARS) : ''));
         return;
       }
       const text = r.text.slice(0, MAX_REFUSAL_CHARS);
       // the runner's lock refusal (`src/runner.js` code `resume-locked`) is the ONLY one retried; the child says so by its exit code
       if (r.code !== RESUME_LOCKED_EXIT || n === maxTries) {
-        finish(rec, 'stuck', text.length > 0 ? text : `the resume exited (code ${r.code}${r.sig ? `, signal ${r.sig}` : ''}) without taking over the answer and printed nothing`);
+        finish(rec, 'stuck', text.length > 0 ? text : resumeExitedText(r.code, r.sig));
         return;
       }
       // Locked: the next try starts at its slot, so the last one still lands inside the window.

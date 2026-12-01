@@ -10,7 +10,9 @@ import { readRunInputs } from '../runfile.js';
 import { recordAnyway, TICKET_LOOK_MS } from '../trigger-tickets.js';
 import { isTicketNumber, TICKET_NUMBER_WORDS } from '../ticket-shape.js';
 import { readTriggerLedger } from '../jsonl-append.js';
-import { TAIL } from '../refusalwords.js';
+import {
+  TAIL, REASON_REQUIRED_SAY, reasonTooLongText, ticketRunRowsNameText, ticketNotSkippedText, TICKET_NOT_QUEUED_SAY, ticketQueuedText, noLiveTicketScheduleText,
+} from '../refusalwords.js';
 
 /** the four groups, in the mockup's order: key, label, open at first. The page draws them; it types none of these words. */
 export const TICKET_GROUPS = Object.freeze([
@@ -88,16 +90,16 @@ export const ANYWAY_REASON_MAX = 500;
 export function ticketAnyway({ body, listOf, queue }) {
   const b = body !== null && typeof body === 'object' ? body : {};
   const reason = typeof b.reason === 'string' ? b.reason.trim() : '';
-  if (reason === '') return { status: 400, body: { ok: false, refused: 'reason-required', say: 'Please write a reason to run it anyway.' } };
-  if (reason.length > ANYWAY_REASON_MAX) return { status: 400, body: { ok: false, refused: 'reason-too-long', say: `Keep the reason under ${ANYWAY_REASON_MAX} characters. ${TAIL.started}` } };
-  if (typeof b.flow !== 'string' || typeof b.runId !== 'string' || !isTicketNumber(b.number)) return { status: 400, body: { ok: false, refused: 'bad-request', say: `Name the job, the run and the ticket number (${TICKET_NUMBER_WORDS}). ${TAIL.started}` } };
+  if (reason === '') return { status: 400, body: { ok: false, refused: 'reason-required', say: REASON_REQUIRED_SAY } };
+  if (reason.length > ANYWAY_REASON_MAX) return { status: 400, body: { ok: false, refused: 'reason-too-long', say: reasonTooLongText(ANYWAY_REASON_MAX) } };
+  if (typeof b.flow !== 'string' || typeof b.runId !== 'string' || !isTicketNumber(b.number)) return { status: 400, body: { ok: false, refused: 'bad-request', say: ticketRunRowsNameText(TICKET_NUMBER_WORDS) } };
   const list = listOf(b.flow, b.runId);
   const row = list?.groups.find((g) => g.key === 'skip')?.rows.find((r) => r.number === b.number);
-  if (!row) return { status: 409, body: { ok: false, refused: 'not-skipped', say: `Ticket #${b.number} is not a skipped ticket of this list. ${TAIL.started}` } };
+  if (!row) return { status: 409, body: { ok: false, refused: 'not-skipped', say: ticketNotSkippedText(b.number) } };
   const r = queue.arriveAnyway({ flow: b.flow, runId: b.runId, number: b.number, reason });
-  if (!r.ok) return { status: 409, body: { ok: false, refused: 'queue', say: r.say ?? `The ticket was not queued. ${TAIL.started}` } };
+  if (!r.ok) return { status: 409, body: { ok: false, refused: 'queue', say: r.say ?? TICKET_NOT_QUEUED_SAY } };
   if (r.started === true) return { status: 202, body: { ok: true, started: true, number: b.number, say: r.say } };   // M13 am3: the schedule is off, so the run started at once
-  return { status: 202, body: { ok: true, queued: true, number: b.number, say: `Ticket #${b.number} is queued; it runs when its turn comes.` } };
+  return { status: 202, body: { ok: true, queued: true, number: b.number, say: ticketQueuedText(b.number) } };
 }
 
 /**
@@ -112,7 +114,7 @@ export function arriveAnywayOf({ scan, now, startAnyway }) {
     arriveAnyway({ flow, number, reason }) {
       const job = scan().find((j) => j.flow === flow && j.trigger?.kind === 'new-ticket');
       if (!job && startAnyway) { const r = startAnyway({ flow, number }); if (r !== null) return { ok: r.ok, say: r.say, started: r.ok }; }
-      if (!job) return { ok: false, say: `Job "${flow}" has no live ticket schedule, so Run it anyway has no queue to join. ${TAIL.started}` };
+      if (!job) return { ok: false, say: noLiveTicketScheduleText(flow) };
       return recordAnyway(ledgerOf(job.flowDir), job.sig, { number, reason }, now());
     },
   };

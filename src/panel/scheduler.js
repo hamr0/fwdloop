@@ -22,7 +22,7 @@ import {
 } from '../trigger-tickets.js';
 import { readOutcomes } from './authortrigger.js';
 import { readTriggerLedger } from '../jsonl-append.js';
-import { lookNotSavedText } from '../refusalwords.js';
+import { lookNotSavedText, fileDidNotRunText, FILE_CHANGED_BEFORE_TURN_TEXT } from '../refusalwords.js';
 
 /**
  * @param {{ door: ReturnType<typeof import('./authortrigger.js').createTriggerDoor>, now?: () => number, intervalMs?: number, look?: typeof lookTickets, mcpConfig?: string }} opts
@@ -67,7 +67,7 @@ export function createScheduler(opts) {
         const why = seen.state === 'deleted' ? 'deleted' : 'changed';
         recordDropped(ledger, q, why, nowMs, sig);
         door.note(job, {
-          outcome: why, file: q.path, sha: q.sha, say: seen.state === 'deleted' ? `${q.name} did not run: ${seen.say}.` : `${q.name} did not run: it changed before its turn; the new version arrives again.`,
+          outcome: why, file: q.path, sha: q.sha, say: seen.state === 'deleted' ? fileDidNotRunText(q.name, seen.say) : fileDidNotRunText(q.name, FILE_CHANGED_BEFORE_TURN_TEXT),
         });
         queue = queue.slice(1);
         continue;
