@@ -195,7 +195,7 @@ export function createTriggerDoor(opts) {
     const named = checkFlowName(flow);
     if (!named.ok) return reply(400, { refused: 'flow', say: named.red });
     const read = readSignedFlow(realRoot, flow);
-    if (!read.ok) return reply(400, { refused: 'flow', say: `${notSignedFlowText(flow, 'its trigger cannot be set')} Nothing was changed.` });
+    if (!read.ok) return reply(400, { refused: 'flow', say: `${notSignedFlowText(flow, 'trigger')} Nothing was changed.` });
     const roles = (read.arbiter.sources ?? []).map((s) => s.role);
     const shaped = shapeOf(body?.trigger === undefined ? 'missing' : body.trigger, roles);
     if (!shaped.ok) return reply(400, { refused: 'bad-trigger', say: shaped.say });

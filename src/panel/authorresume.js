@@ -63,7 +63,7 @@ export function createResumeDoor(opts) {
     // am12: the run's own saved copy. A run with none (before M6, or not there yet) reads the flow here only for the refusal words or the 404 below; its controls say canResume false
     const own = readRunPlan({ root: realRoot, name: flow, catalogue: cat.primitives, runDir: rd.runDir });
     const read = !own.ok && 'noCopy' in own ? readPlan({ root: realRoot, name: flow, catalogue: cat.primitives, runDir: rd.runDir }) : own;
-    if (!read.ok) return no(400, { refused: 'flow', say: `${notSignedFlowText(flow, 'a run of it will not resume')}${changeSentence('changed' in read ? read.changed : undefined)}` });
+    if (!read.ok) return no(400, { refused: 'flow', say: `${notSignedFlowText(flow, 'resume')}${changeSentence('changed' in read ? read.changed : undefined)}` });
     const controls = getRunControls({
       root: realRoot, flow, runId, catalogue: cat.primitives,
     });

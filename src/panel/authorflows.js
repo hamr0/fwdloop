@@ -22,6 +22,7 @@ import { canFlowRun, willNotRunSay } from '../canrun.js';
 import { loadCatalogue } from '../catalogue.js';
 import {
   TAIL, TOOLS_UNREADABLE, SHOWN_CARD_CHANGED, FLOWS_FOLDER_MISSING, notSignedFlowText, inputNeededText, inputNotTakenText,
+  editBlockedSay, EDIT_STARTING_SAY, SETTINGS_FILE_UNREADABLE_SAY, MONTHLY_LIMIT_UNREADABLE_SAY, leftThisMonthText, notARunNameStartedText, SAY_WHICH_FLOW, SAY_WHICH_RUN, flowHasNoRunText, NEEDS_SIGN_SAY,
 } from '../refusalwords.js';
 import { ConfigError, readConfig } from '../config.js';
 import {
@@ -46,10 +47,6 @@ import { readModelRecord, writeModelRecord } from '../flowmodel.js';
 import { readRunInputs, RUN_FILE } from '../runfile.js';
 import { plainReds } from '../plain-checks.js';
 
-/** M6 amendment 1: the sentence the page shows and the sign route refuses with, for a job with a run running or waiting at its ask. @param {string} runId */
-export const editBlockedSay = (runId) => `finish or stop ${runId} first`;
-/** M6 amendment 3: the sentence for a job with a start still alive (its start folder in phase `starting`). */
-export const EDIT_STARTING_SAY = 'a run is starting';
 const NO_LIMIT = 'no monthly limit set';
 /** The body keys a run start takes (amendment 5 item 2): the open boxes plus the hash of the second click. Any other key is refused by name. */
 const RUN_KEYS = ['flow', 'inputs', 'runId', 'destination', 'capUsd', 'askWaits', 'hash', 'provider', 'model', 'planOf'];
@@ -89,13 +86,13 @@ export function createFlowsDoor(opts) {
     if (skipMonthly) return { limitUsd: null, leftUsd: null, atLeast: false, say: NO_LIMIT };
     let limit;
     try { limit = readConfig({ home }).monthlyLimitUsd ?? null; } catch (e) {
-    return { limitUsd: null, leftUsd: null, atLeast: false, say: e instanceof ConfigError ? 'The Settings file cannot be read.' : 'The monthly limit cannot be read.' };
+    return { limitUsd: null, leftUsd: null, atLeast: false, say: e instanceof ConfigError ? SETTINGS_FILE_UNREADABLE_SAY : MONTHLY_LIMIT_UNREADABLE_SAY };
     }
     if (limit === null) return { limitUsd: null, leftUsd: null, atLeast: false, say: NO_LIMIT };
     const month = spendSummary({ home }).month;
     const left = Math.max(0, Math.floor((limit - month.usd) * 100 + 1e-6) / 100);
     return {
-    limitUsd: limit, leftUsd: left, atLeast: month.atLeast, say: `${month.atLeast ? 'at most ' : ''}$${left.toFixed(2)} left this month`,
+    limitUsd: limit, leftUsd: left, atLeast: month.atLeast, say: leftThisMonthText(month.atLeast, left),
     };
   }
 
@@ -179,7 +176,7 @@ export function createFlowsDoor(opts) {
     if (!named.ok) return reply(400, { refused: 'flow', refusals: [{ field: 'flow', say: named.red }] });
     const read0 = readSignedFlow(realRoot, flow);
     if (!read0.ok) {
-    return reply(400, { refused: 'flow', refusals: [{ field: 'flow', say: `${notSignedFlowText(flow, 'it will not run')}${changeSentence((read0.changed ?? []).map((r) => scrub(String(r), keys)))}` }], reds: plainReds(read0.reds).map((r) => scrub(String(r), keys)) });
+    return reply(400, { refused: 'flow', refusals: [{ field: 'flow', say: `${notSignedFlowText(flow, 'run')}${changeSentence((read0.changed ?? []).map((r) => scrub(String(r), keys)))}` }], reds: plainReds(read0.reds).map((r) => scrub(String(r), keys)) });
     }
     // M6 am9: a reuse of a run runs THAT run's plan. A plan that is the workflow's own changes nothing; a different kept plan is read (verified) and everything below
     // (the roles, the values, the hash the second click carries) is that plan's; the start then gives the new run a verified copy of it. One that does not verify refuses.
@@ -188,7 +185,7 @@ export function createFlowsDoor(opts) {
     const planOf = typeof body?.planOf === 'string' ? body.planOf.trim() : '';
     if (planOf !== '') {
       const rr = resolveRunDir(join(realRoot, flow), planOf);
-      if (!rr.ok) return reply(400, { refused: 'plan', say: `"${planOf}" is not a run name. Nothing was started.` });
+      if (!rr.ok) return reply(400, { refused: 'plan', say: notARunNameStartedText(planOf) });
       const cat = loadCatalogue();
       if (!cat.ok) return reply(500, { refused: 'catalogue', say: `${TOOLS_UNREADABLE} ${TAIL.started}` });
       const pf = planForReuse({ root: realRoot, name: flow, runDir: rr.runDir, catalogue: cat.primitives });
@@ -401,13 +398,13 @@ export function createFlowsDoor(opts) {
       const realRoot = realRootOrNull(root);
       if (realRoot === null) return no(400, FLOWS_FOLDER_MISSING);
       // a missing query value is refused by name, never passed on as null
-      if (typeof flow !== 'string' || flow === '') return no(400, 'Say which flow to run again.');
-      if (typeof runId !== 'string' || runId === '') return no(400, 'Say which run to run again.');
+      if (typeof flow !== 'string' || flow === '') return no(400, SAY_WHICH_FLOW);
+      if (typeof runId !== 'string' || runId === '') return no(400, SAY_WHICH_RUN);
       const named = checkFlowName(flow);
       if (!named.ok) return no(400, named.red);
       const rr = resolveRunDir(join(realRoot, flow), runId);
       if (!rr.ok) return no(400, `${rr.red}.`);
-      if (!listRunIds(join(realRoot, flow)).includes(runId)) return no(404, `"${flow}" has no run "${runId}".`);
+      if (!listRunIds(join(realRoot, flow)).includes(runId)) return no(404, flowHasNoRunText(flow, runId));
       const readRaw = readSignedFlow(realRoot, flow);
       const can = canFlowRun(readRaw);
       if (!can.ok) {
@@ -454,7 +451,7 @@ export function createFlowsDoor(opts) {
       let values = null;
       if (s.differs) {
         if (typeof body.hash !== 'string' || body.hash === '') {
-          return { status: 409, body: { ok: false, refused: 'needs-sign', say: 'This run changes the destination, the cap or an ask wait, so it has to be signed: use Sign & run (two clicks). Nothing was started.' } };
+          return { status: 409, body: { ok: false, refused: 'needs-sign', say: NEEDS_SIGN_SAY } };
         }
         if (body.hash !== s.hash) {
           return { status: 409, body: { ok: false, refused: 'stale-hash', say: SHOWN_CARD_CHANGED } };

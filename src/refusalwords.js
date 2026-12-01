@@ -730,8 +730,9 @@ export const RUN_ALREADY_STARTING = 'A run of this flow is already starting. Wai
 export const inputNeededText = (role) => `This flow needs an input named "${role}". Add it.`;
 /** @param {string} role @param {string} takes the input names the flow takes, joined */
 export const inputNotTakenText = (role, takes) => `This flow has no input named "${role}" (it takes: ${takes}).`;
-/** @param {string} flow @param {'it will not run'|'a run of it will not resume'|'its trigger cannot be set'} what */
-export const notSignedFlowText = (flow, what) => `"${flow}" is not a signed flow that passes its checks, so ${what}.`;
+/** @param {string} flow @param {'run'|'resume'|'trigger'} what the door that was refused */
+export const notSignedFlowText = (flow, what) => `"${flow}" is not a signed flow that passes its checks, so ${NOT_SIGNED_SO[what]}.`;
+const NOT_SIGNED_SO = Object.freeze({ run: 'it will not run', resume: 'a run of it will not resume', trigger: 'its trigger cannot be set' });
 export const CAP_NOT_ABOVE_ZERO = 'The cap must be a number above 0 (dollars per run).';
 export const STALE_QUESTION = 'That is not the question now open. Reload and answer the one shown.';
 export const CHOICE_NOT_OFFERED = `That choice is not offered for this question. ${TAIL.saved}`;
@@ -1332,3 +1333,20 @@ export const NEW_TICKET_ONLY_TICKETS = 'Only a Tickets MCP job can start on a ne
 export const PICK_WHEN_IT_RUNS = 'Pick when it runs from the choices.';
 export const TIME_BAD = 'The time must be an hour 0-23 and a minute 0-59, like 09:00.';
 export const BOX_HAS_KEY = 'This box contains an API key. Keys go in Settings only. Nothing was saved.';
+
+// -- the flows door (src/panel/authorflows.js)
+/** M6 amendment 1: the sentence the page shows and the sign route refuses with, for a job with a run running or waiting at its ask. @param {string} runId */
+export const editBlockedSay = (runId) => `finish or stop ${runId} first`;
+/** M6 amendment 3: the sentence for a job with a start still alive (its start folder in phase `starting`). */
+export const EDIT_STARTING_SAY = 'a run is starting';
+export const SETTINGS_FILE_UNREADABLE_SAY = 'The Settings file cannot be read.';
+export const MONTHLY_LIMIT_UNREADABLE_SAY = 'The monthly limit cannot be read.';
+/** what is left of the monthly limit, as a courtesy line @param {boolean} atLeast the spend is only a lower bound, so the left is an upper bound @param {number} left */
+export const leftThisMonthText = (atLeast, left) => `${atLeast ? `${AT_MOST} ` : ''}$${left.toFixed(2)} left this month`;
+/** @param {string} run */
+export const notARunNameStartedText = (run) => `"${run}" is not a run name. Nothing was started.`;
+export const SAY_WHICH_FLOW = 'Say which flow to run again.';
+export const SAY_WHICH_RUN = 'Say which run to run again.';
+/** @param {string} flow @param {string} run */
+export const flowHasNoRunText = (flow, run) => `"${flow}" has no run "${run}".`;
+export const NEEDS_SIGN_SAY = 'This run changes the destination, the cap or an ask wait, so it has to be signed: use Sign & run (two clicks). Nothing was started.';
