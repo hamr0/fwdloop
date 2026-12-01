@@ -2124,7 +2124,8 @@ function attachFolds(groups, runDir, flowDir, { root, flow, catalogue }, windows
     const decl = steps?.find((x) => x.emits === g.step);
     g.goal = typeof decl?.goal === 'string' ? decl.goal : null;   // M21 am13 item 2: the job line's goal, the name the Run tab card shows; the id stays `step`
     const read = Array.isArray(decl?.reads) ? decl.reads[0] : null;
-    const fold = deriveFold(g, windows.has(g) ? diariesWithin(d, windows.get(g)) : d, { about: typeof read === 'string' ? `artifacts/${read}.json` : null, rerun });
+    const w = windows.get(g);
+    const fold = deriveFold(g, (w ? diariesWithin(d, w) : d), { about: typeof read === 'string' ? `artifacts/${read}.json` : null, rerun });
     rerun = null;
     if (fold) g.fold = fold;
   }
