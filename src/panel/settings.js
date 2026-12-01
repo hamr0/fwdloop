@@ -12,7 +12,7 @@
 //   - no route reads or writes a flow or its cap. The only files touched are config.json (via
 //     `updateConfig`) and the keys file (read through `keysForDoor`), both under the one config home.
 // Every refusal is a plain sentence in `say`; nothing here puts an HTTP code, an id or a path on the page.
-import { MONTHLY_LIMIT_BAD } from '../refusalwords.js';
+import { MONTHLY_LIMIT_BAD, SETTINGS_UNREADABLE } from '../refusalwords.js';
 import {
   effectiveModels, resolveSlot, checkKeyPreflight,
 } from '../provider.js';
@@ -35,7 +35,7 @@ import { mcpStartOpts } from '../ticket-mcp.js';
 const TIMEOUT_MS = 4000;
 const MCP_CHECK_MS = 15000;
 
-const BROKEN_CONFIG = 'Your settings file (config.json) cannot be read. Fix or remove it, then look again.';
+const BROKEN_CONFIG = SETTINGS_UNREADABLE;
 
 const isNumberAbove0 = (v) => typeof v === 'number' && Number.isFinite(v) && v > 0;
 

@@ -722,8 +722,9 @@ export const keySpacesText = (name) => `${name} contains spaces or control chara
 export const FLOWS_FOLDER_MISSING = 'The flows folder this panel serves does not exist.';
 /** @param {unknown} id */
 export const runExistsText = (id) => `There is already a run "${id}" of this flow. Use a new run id.`;
-/** @param {'starting another'|'revising'|'answering'} before */
-export const draftAlreadyRunningText = (before) => `A draft is already running. Wait for it, or abandon it, before ${before}.`;
+/** @param {'start'|'revise'|'answer'} before the kind of request that was refused */
+export const draftAlreadyRunningText = (before) => `A draft is already running. Wait for it, or abandon it, before ${DRAFT_BEFORE[before]}.`;
+const DRAFT_BEFORE = Object.freeze({ start: 'starting another', revise: 'revising', answer: 'answering' });
 export const RUN_ALREADY_STARTING = 'A run of this flow is already starting. Wait for it.';
 /** @param {string} role */
 export const inputNeededText = (role) => `This flow needs an input named "${role}". Add it.`;
@@ -1221,3 +1222,67 @@ export const ticketListBadText = (listUrl) => `${listUrl} is not a GitHub issues
 /** @param {number} max */
 export const ticketNumberWordsText = (max) => `a whole number from 1 to ${max.toLocaleString('en-US')}`;
 export const NO_DETAIL = 'no detail';
+
+// ---- M21 am12 batch 9c (signed 2026-12-01): the sentences of the panel doors and data files, moved here with the SAME words. A site passes facts, never a sentence.
+
+// -- the draft door (src/panel/author.js)
+export const DRAFT_STOPPED_SAY = 'The draft process ended before it finished (it was stopped from outside). Nothing was signed and nothing was sent. Draft again.';
+export const ANSWERS_NOT_DRAFTED_SAY = `Your answers are saved, but the plan was not drafted again with them (the process did not start). ${TAIL.signed} Draft again from the card.`;
+export const REDRAFT_RED_SAY = 'The plan drafted with your answers did not pass the checks. Nothing can be signed until a plan is green. Your answers are kept in the card: change it and draft again.';
+export const BLANK_ANSWER_SAY = 'Write an answer. A question can\'t be skipped; the plan waits for it.';
+export const LOOK_BLANK_ANSWER_SAY = 'An answer is needed here — there is no skip. Type it in the box below and press Send.';
+export const ONE_LINE_ANSWER_SAY = 'Write the answer on one line. It is added to your job as one guardrail line.';
+export const REVISE_RED_SAY = 'The revised plan did not pass the checks. Nothing can be signed until a plan is green. Your edits are kept: change the card and draft again.';
+/** @param {string} line @param {string} floor */
+export const capBelowOneRoundText = (line, floor) => `${line}: not enough for one run round at its worst case, ${floor}. Raise Cap $.`;
+/** @param {string} phase */
+export const draftNotGreenSignText = (phase) => `This draft is ${phase}, not a finished plan, so it cannot be signed.`;
+export const NO_FLOW_NAME_SAY = `The draft has no readable flow name. ${TAIL.signed}`;
+export const SETTINGS_UNREADABLE = 'Your settings file (config.json) cannot be read. Fix or remove it, then look again.';
+export const SETTINGS_UNREADABLE_SPENT = `${SETTINGS_UNREADABLE} ${TAIL.spent}`;
+export const TICK_A_MODEL = 'Tick a model in Settings > Providers.';
+export const TICK_A_MODEL_SPENT = `${TICK_A_MODEL} ${TAIL.spent}`;
+export const PICK_A_MODEL_SPENT = `Pick a model. ${TAIL.spent}`;
+/** @param {string} provider */
+export const providerNotSetUpText = (provider) => `${provider} is not set up: put its key in your keys file and type its Base URL in Settings > Providers. ${TAIL.spent}`;
+/** @param {string} flow */
+export const reuseNotSignedText = (flow) => `"${flow}" is not a signed flow that reads, so it cannot be reused. ${TAIL.spent}`;
+export const NO_JOB_FIELD_CHANGED = `No job field changed, so nothing needs drafting. Use Run or Sign & run. ${TAIL.spent}`;
+export const STARTED_OVER_FROM_BAD = 'startedOverFrom must be the id of an earlier draft (a string).';
+/** @param {string} code */
+export const draftNotStartedText = (code) => `The draft could not be started (${code}). ${TAIL.spent}`;
+export const RUN_NAME_NOT_TYPED = `This plan becomes the next run of its workflow by itself; a run name cannot be typed. ${TAIL.signed}`;
+export const SCHEDULE_PLAN_UNREADABLE = `The plan could not be read to check its schedule. ${TAIL.signed}`;
+export const SIGN_CHECKS_FAILED = `The draft did not pass the signing checks. ${TAIL.signed}`;
+export const RUN_DID_NOT_START = 'The run did not start.';
+/** a run that did not start right after its flow was signed @param {unknown} say the start's own sentence, if it gave one */
+export const signedNotStartedText = (say) => `${say ?? RUN_DID_NOT_START} The flow is signed; start it from "Run a signed flow".`;
+export const REVISE_NOTE_REFUSED = 'A revise takes the card only; a note is not accepted. Edit the card fields and draft again. Nothing was sent.';
+export const PLAN_BEING_DRAFTED = 'A plan is already being drafted. Wait for it.';
+export const QUESTION_STILL_OPEN = 'A question the plan raised is still open. Answer it first; it is not a revise.';
+/** @param {string} phase */
+export const notRevisableText = (phase) => `This draft is ${phase}, so it cannot be revised. Draft again from the card.`;
+/** @param {number} max */
+export const noRevisesLeftText = (max) => `This draft has used its ${max} revises. Start over: it keeps the fields and gives ${max} new revises.`;
+/** @param {string} code */
+export const reviseNotStartedText = (code) => `The revise could not be started (${code}). ${TAIL.spent}`;
+export const NO_QUESTION_WAITING = 'This draft has no question waiting for an answer.';
+export const PAGE_OUT_OF_DATE = `This page is out of date. Reload it and answer again. ${TAIL.saved}`;
+export const ANSWER_NOT_A_CHOICE = `That answer is not one of the choices. ${TAIL.saved}`;
+export const ANSWER_HAS_KEY = `This answer contains an API key. Keys go in Settings only. ${TAIL.saved}`;
+export const QUESTION_NOT_A_RULE = `That question is about the job line, not one of your ~ rules, so there is nothing to drop. Agree, or type your own words. ${TAIL.saved}`;
+export const ANSWER_LINE_GONE = `An answer is about a job line the card no longer has. Draft again from the card. ${TAIL.signed}`;
+export const ANSWER_EXISTS = 'That question already has an answer.';
+export const ANSWER_NOT_SAVED = 'The answer could not be saved. Nothing was sent.';
+/** @param {string} code */
+export const redraftFailText = (code) => `The plan could not be drafted again (${code}). Your answer was not kept; answer again. ${TAIL.spent}`;
+/** @param {string} phase */
+export const checksNotChangeableText = (phase) => `This draft is ${phase}, not a finished plan, so its checks cannot be changed.`;
+export const NOT_A_CHOICE_NOTHING_CHANGED = 'That is not one of the choices. Nothing was changed.';
+export const CHECK_NOT_ON_LIST = 'That check is not on the list. Nothing was changed.';
+/** @param {string} code */
+export const changedPlanNotSavedText = (code) => `The changed plan could not be saved (${code}). Nothing was changed.`;
+/** @param {string} phase */
+export const draftAlreadyText = (phase) => `This draft is already ${phase}.`;
+export const CANNOT_TELL_RUNNING = 'The panel cannot tell whether the draft process is still running, so it did not stop anything.';
+export const DRAFT_DID_NOT_STOP = 'The draft process did not stop. Nothing was marked abandoned.';
