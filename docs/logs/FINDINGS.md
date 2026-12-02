@@ -10944,3 +10944,15 @@ Harness `.claude/scratch/am13/replay.harness.mjs` (gitignored scratch), the REAL
 **Measure.** old = `wallMs` of the run's LAST history.jsonl row with that `runId` (a run ended once has one row; a run with no history row has no old figure and is "not ended"). new = item 1 exactly: leg start = a `pids.jsonl` row's `startedAt`; a leg's rows = audit rows whose `at` falls from that start up to the next leg's start; leg end = the `at` of its first `paused` row, else of its last row that is a try's result (verdict with `tryVerdict` in src/books.js ENDINGS: green, hitl, red, not-done, softgreen) or `stopped`; the note rows (`stop-asked`, `stop-not-honoured`, `ask-reopened`, `lock-removed`, `stale-answer-ignored`, `answer-after-run`) never end a leg; new = sum of (end - start). No pids.jsonl, or a leg with no row of its own = unknown, with the reason named.
 
 **Bar (quoted from the signed text).** "list every run whose new figure is larger than the old (must be none) or unknown". PASS = no ended run has new > old, allowing 1000 ms for clock rounding only (stated here before the run); unknown runs are listed with the reason. Any case the signed text does not settle is recorded, not decided.
+
+## F304 RESULT — M21 am13e item 1: working time over every saved run: PASS on the letter of the bar
+
+Harness `poc/m21-am13e-worktime.harness.mjs` (read-only, $0, exit 0). 213 run folders (205 with a history row, 8 without = not ended). 184 ended runs got a new figure; 184 of 184 have new <= old; **new > old: 0** (the 1000 ms allowance was not needed to pass). Unknown: 25 runs (21 of them ended): 14 no `pids.jsonl`; 11 a leg with no row of its own (6 leg 1, 3 leg 2, 2 leg 3).
+
+Named runs: aging-live-4 run-23: 168.0 h (604860714 ms) -> 15.8 s (15803 ms), 2 legs. walk-m21-real-2 run-2: 4.6 min (276635 ms) -> 29.4 s (29435 ms), 3 legs. Biggest drops: aging-live-4 run-23 168.0 h -> 15.8 s; am11-c4 run-1 153.3 h -> 3.0 s; am29-walk-2 run-3 139.6 h -> 1.2 min; m7-walk-2 run-2 138.8 h -> 1.5 min; walk-am9 run-3 89.7 h -> 15.3 s.
+
+**Not settled by the signed text (recorded, not decided):**
+1. "a try's result": the text lists no verdicts. I used the `tryVerdict` set (green, hitl, red, not-done, softgreen) plus `stopped`. Counting every other non-note, non-paused row (cap-halt, provider-red, complete, ask-timeout ...) as a leg end changes 5 runs, by 1 to 4 ms each (aging-live-1 run-1/run-2, m10-walk-flights run-1, walk-am9 run-3 twice): no effect on the bar, but the builder needs one stated set.
+2. A leg's rows are matched to it by the audit row's `at` between its `startedAt` and the next leg's `startedAt`; the text does not say how a row maps to a leg.
+3. 11 runs have a leg with no row of its own; the text says "time not recorded" for the whole run, which I followed (a run with one such leg is wholly unknown, not a floor as in bareloop's `complete: false`).
+4. A run with a pids.jsonl but a leg whose only rows are notes (e.g. a Stop with no try) falls under item 3 above.
