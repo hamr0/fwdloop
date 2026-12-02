@@ -10992,3 +10992,13 @@ Harness `poc/m21-am13f-capfolds.harness.mjs` (read-only, $0, exit 0). 215 run fo
 
 **F305 built reading (coordinator's ruling 2026-12-02, from the signed am13f text).** walk-am9 run-3: its `cap-halt` is the step's last row, so the signed text says it "shows as today" (no fold, no divider); the pre-registered expectation of 2 folds was wrong, not the rule. Dead scripts: "expected 26" was an expectation, not a bar; the 19 meet "imports an export that no longer exists" (a missing module means the name exists nowhere) and are deleted, the 3 partial ones (card-model/reader.mjs, reader2.mjs, m0/job2.mjs) stay. Build note: 4 of the 19 stayed after all (poc/f191-replace/vendor/pickrecord.js is imported by path from poc/f191-replace/run.mjs; poc/f262-refusal-box/f262.harness.mjs, poc/m20-p2/p2.harness.mjs and poc/m20-p2b/p2.harness.mjs are copied by their make-proto.sh), so 15 were deleted.
 **F305 built reading, hamr's ruling A (2026-12-02):** the signed bar "`grep -r` finds no reference to a deleted file" counts only code that reaches a deleted file (none does); history mentions in docs (FINDINGS, the signed ladder, CHANGELOG, bareloop-exchange) and the 3 provenance comments (bin/fwdloop:6 and :9, src/pickrecord.js:4, test/m20-import-loops.test.js:2) stay.
+
+## F307 — Audit fold headers spill out of their box at widths 900-1000 (pre-existing)
+
+Measured live 2026-12-02 on fixture test/fixtures/m21-am13f/root (aging-live-1 run-1), Grouped Audit, `h4.audit-status-header` scrollWidth / clientWidth. At width 900 the page is two columns and the right pane is ~209px; at 1000 ~309px.
+- HEAD at 900: drafting fold 581/209, "Read the aging report" 315/209, capped fold 209/209, failed fold 338/209. At 1000: 581/309, 315/309, 309/309, 338/309. At 1100: all fit (409). At 1280, 390, 320: all fit.
+- main at 900: 581/209, 315/209, 372/209 (the capped fold has no `.wrap` tail there). So it is pre-existing, not caused by this branch.
+
+Cause: `.audit-fold-tail{flex:none;white-space:nowrap;}` cannot shrink, and the phone rules that let the tail wrap, the header wrap and the name take its own line sit in `@media (max-width: 640px)`, a viewport rule: a narrow pane on a wide window never gets them. The am13f `.wrap` tail class (set only when the tail has a reason) is why the capped fold fits on HEAD at some widths.
+
+hamr asked to fix it on this branch (B, 2026-12-02). No screen word changes; CSS only.
