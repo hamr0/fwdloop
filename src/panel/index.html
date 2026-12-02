@@ -487,10 +487,11 @@
     .audit-fold-sep{display:none;}
     .audit-fold-try{margin-left:.4em;}   /* the cost and the try count never touch: "$0.0010" + "1" must not read $0.00101 */
   }
-  /* F307: the wrapping rules apply wherever the Audit pane is narrow: a phone, and the two-column band of the page (900-1279px, where the
-     pane is only ~209-600px). A wide pane (1280 and up, or a one-column window of 641-899) fits the header on one line. The am37 guard bans
-     container queries, so this uses the page's own breakpoints. */
-  @media (max-width: 640px), (min-width: 900px) and (max-width: 1279px){
+  /* F307: ONE switch point for the Audit's phone layout, headers and try table alike (the try-table block near the Audit CSS carries the identical
+     list). It is where the full try table (~723px at its narrowest) stops fitting the Audit side: measured with the phone rules off, the
+     one-column page fits it from 770px and the two-column page from 1400px; plus 40px margin = 810px and 1440px. A run with much longer words
+     can still need a wider table. The am37 guard bans container queries, so this uses media queries. */
+  @media (max-width: 810px), (min-width: 900px) and (max-width: 1440px){
     /* the tail wraps inside the header (never spills or is cut): it may break at its spaces and shrink */
     .audit-fold-tail{flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
     /* a narrow header WRAPS (amendment 7 walk): the name keeps a readable line of its own and the tail drops under it, never a one-letter name */
@@ -898,9 +899,10 @@
      than the viewport: the step cell shrinks and ellipsizes, the rest are nowrap and short. The line never wraps
      (flex-wrap:nowrap, overflow hidden), so a larger system font or a long verdict word shrinks the step and
      ellipsizes rather than pushing cost and time onto a second line. It applies up to 640px — the whole
-     phone/narrow-window range, not only 480 (a 500 px window showed the wide table, rows 49-607 px tall) — and in the 900-1279px
-     two-column band, where the Audit pane is only ~209-600px wide (F307: the wide try table scrolled the pane sideways there). */
-  @media (max-width: 640px), (min-width: 900px) and (max-width: 1279px){
+     phone/narrow-window range, not only 480 (a 500 px window showed the wide table, rows 49-607 px tall) — and wherever the Audit
+     side is too narrow for the full table (F307: up to 810px, and 900-1440px, the same list as the Audit header block, measured from the table
+     width plus 40px margin). */
+  @media (max-width: 810px), (min-width: 900px) and (max-width: 1440px){
     /* display:block: a table would size itself to its nowrap cells' content and run wider than the screen */
     [data-testid="audit-table"], .audit-group table{display:block;width:100%;max-width:100%;}
     [data-testid="audit-table"] thead, .audit-group table thead{

@@ -24,7 +24,8 @@ const SKIP = process.env.FWDLOOP_NO_BROWSER === '1';
 
 // per width: [header height, tail on its own line (true) or beside the name (false)] for the 4 folds of aging-live-1 run-1, recorded before the fix
 const SAME = {
-  1280: [[20, false], [20, false], [78, false], [19.5, false]],
+  // 1280 now takes the phone layout too (the full try table does not fit the 635px pane): was [[20,false],[20,false],[78,false],[19.5,false]] before the F307 redesign
+  1280: [[41.5, true], [20, false], [82, true], [82, true]],
   390: [[58, true], [40, true], [112, true], [94, true]],
   320: [[58, true], [60, true], [112, true], [94, true]],
 };
