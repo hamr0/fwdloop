@@ -10958,3 +10958,17 @@ Named runs: aging-live-4 run-23: 168.0 h (604860714 ms) -> 15.8 s (15803 ms), 2 
 4. A run with a pids.jsonl but a leg whose only rows are notes (e.g. a Stop with no try) falls under item 3 above.
 
 **F304 built reading (coordinator's ruling 2026-12-02, from the signed text).** A leg's end = its first `paused` row, else its last row that is NOT one of the six listed click notes (so `stopped`, cap-halt, provider-red and the like end a leg); a row belongs to the leg whose `startedAt` is the latest at or before the row's `at`; a leg with no row of its own makes the whole run "time not recorded". The POC's narrower try-verdict set differed from this reading on 5 runs by 1 to 4 ms each.
+
+## F305 PRE-REGISTRATION — M21 am13f: cap-halt folds and dead POC scripts ($0)
+
+**Question.** Does splitting a step at a `cap-halt` row (signed M21 am13f item 1) give the folds the signed text expects on the saved runs, and which `poc/` files are dead (item 2)?
+
+**Inputs (read-only, nothing written).** Item 1: every run folder under `~/.config/fwdloop/flows/*/runs/run-*` and `/home/hamr/PycharmProjects/fwdloop/.claude/scratch/*/flows/*/runs/run-*`: `audit.jsonl`, `spend.jsonl`, and the flow's `history.jsonl`. Item 2: every `.mjs`/`.js` file under `poc/` and the repo's other source trees.
+
+**Item 1 measure.** A split point is a `cap-halt` row that has a later row of the same step (a later row that is not a Stop note). A step is cut after each such row; the folds are the row slices. Try counts per fold use the same pairing as `deriveStepTryMarks` (an Ask's paused row plus its resolving row is one try; every other step's try-row is one). Spend at the halt = fwd's money owner `runMoney` (src/panel/jobgrid.js) applied to the history row of that run whose `outcome` is `cap-halt` (its `at` nearest the halt row's), with `costDisplay` (src/panel/data.js) for the words (`at least` when not complete).
+
+**Item 1 bar (quoted from the task).** On aging-live-1 run-1, m10-walk-flights run-1 and walk-am9 run-3, splitting gives exactly 2 folds for the capped step, with the try count per fold matching the rows, and a computable spend at the halt; every other saved run gains no fold (no `cap-halt` with later same-step rows).
+
+**Item 2 measure.** A file under `poc/` is dead when ALL THREE hold: (1) it imports a named export (or a default) from a relative module that exists but no longer exports it, or imports a relative module that no longer exists; (2) no file in the repo (poc/, test/, src/, scripts/, bin/) imports it; (3) `node --test` with no arguments does not run it (Node 22 default patterns: `*.test.{js,mjs,cjs}`, `*-test.*`, `*_test.*`, `test-*.*`, `test.*`, anything under a directory named `test`; `node_modules` skipped). Expected count: 26. A file that fails only one or two of the three is not dead and is listed with the test it fails.
+
+**Pass rule.** PASS = both bars met exactly as written; any other count or fold number is FAIL on the letter, recorded as found.
