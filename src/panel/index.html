@@ -898,8 +898,9 @@
      than the viewport: the step cell shrinks and ellipsizes, the rest are nowrap and short. The line never wraps
      (flex-wrap:nowrap, overflow hidden), so a larger system font or a long verdict word shrinks the step and
      ellipsizes rather than pushing cost and time onto a second line. It applies up to 640px — the whole
-     phone/narrow-window range, not only 480 (a 500 px window showed the wide table, rows 49-607 px tall). */
-  @media (max-width: 640px){
+     phone/narrow-window range, not only 480 (a 500 px window showed the wide table, rows 49-607 px tall) — and in the 900-1279px
+     two-column band, where the Audit pane is only ~209-600px wide (F307: the wide try table scrolled the pane sideways there). */
+  @media (max-width: 640px), (min-width: 900px) and (max-width: 1279px){
     /* display:block: a table would size itself to its nowrap cells' content and run wider than the screen */
     [data-testid="audit-table"], .audit-group table{display:block;width:100%;max-width:100%;}
     [data-testid="audit-table"] thead, .audit-group table thead{
