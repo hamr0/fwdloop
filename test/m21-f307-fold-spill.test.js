@@ -39,7 +39,7 @@ async function door() {
   return h;
 }
 
-for (const width of [900, 1000, 1100, 1280, 390, 320]) {
+for (const width of [900, 1000, 1100, 1279, 1280, 641, 700, 800, 899, 390, 320]) {
   test(`F307 at ${width}: no Audit fold header spills, the page does not scroll sideways${SAME[width] ? ', the headers look as they did' : ''}`, { skip: SKIP && 'no browser' }, async (t) => {
     const chrome = await launchChrome();
     if (!chrome) { t.skip('no chromium installed'); return; }
