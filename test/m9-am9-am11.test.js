@@ -143,7 +143,8 @@ async function openAudit(width) {
   return { chrome, f };
 }
 
-for (const width of [1280, 390, 320]) {
+// M21 am13g: 1280 takes the one-line layout like the phone widths; 1600 (above the signed 1440) is the desktop look.
+for (const width of [1600, 1280, 390, 320]) {
   test(`am9 page ${width}px: the schedule section is first, folded on open, opens on a click; the sign is red; no sideways scroll`, { skip: SKIP && 'no browser' }, async (t) => {
     const o = await openAudit(width);
     if (!o) { t.skip('no chromium installed'); return; }
@@ -182,8 +183,8 @@ for (const width of [1280, 390, 320]) {
     assert.doesNotMatch(txt, /this run\d|tries\d|\d\d:\d\d[A-Za-z]/, `no run-together words: ${JSON.stringify(txt)}`);
     const raw = await q('document.querySelector("[data-testid=audit-group-schedule]").textContent');
     assert.doesNotMatch(raw, /this run\d|tries\d/, 'a gap in the markup text too');
-    // M21 am13g: 1280 takes the one-line layout too. One line: the step rows' one line (label, words, time), the stamp's HH:MM at the end, as a step row
-    assert.match(txt, /tries\s+refused[\s\S]*10\/14 09:00/, 'label, then the words, the stamp last (the one-line layout at every width, M21 am13g)');
+    // desktop (1600): label, stamp, words. One line (1280 and the phones): the step rows' one line (label, words, time), the stamp's HH:MM at the end, as a step row
+    assert.match(txt, width === 1600 ? /tries\s+10\/14 09:00\s+refused/ : /tries\s+refused[\s\S]*10\/14 09:00/, width === 1600 ? 'label, then the stamp, then the words' : 'one line: label, then the words, the stamp last');
     const cut = await q('(function(){ var n = document.querySelector("[data-testid=audit-group-schedule] .audit-fold-name"); return {text: n.textContent, over: n.scrollWidth - n.clientWidth}; })()');
     assert.deepEqual(cut, { text: 'schedule', over: 0 }, `the title word is shown in full at ${width}`);
     const stamps = await q('Array.from(document.querySelectorAll("[data-testid=audit-table-schedule] td.am-time")).map(function(n){ return n.textContent; })');
@@ -192,6 +193,7 @@ for (const width of [1280, 390, 320]) {
     assert.ok(spill <= 0, `sideways scroll ${spill}px at ${width}`);
     const rows = await q(`Array.from(document.querySelectorAll("${sel}")).map(function(r){ return r.scrollWidth - r.clientWidth; })`);
     assert.ok(rows.every((n) => n <= 1), `a row spills: ${JSON.stringify(rows)}`);
-    // M21 am13g: 1280 takes the one-line layout (cells have no border; the row carries the line), so the dotted cell separator is a desktop-only (1441+) look no longer reached at these widths
+    const dotted = await q(`getComputedStyle(document.querySelector("${sel.split(',')[0]} td")||document.body).borderBottomStyle`);
+    if (width === 1600) assert.equal(dotted, 'dotted', 'the dotted separator between rows');
   });
 }
