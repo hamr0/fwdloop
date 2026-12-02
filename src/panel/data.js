@@ -2079,7 +2079,7 @@ function splitAtStops(groups, runDir, history, runId) {
   const out = [];
   for (const g of groups) {
     const rows = g.rows;
-    const cuts = g.run ? [] : rows.map((r, i) => i + 1).filter((end, i) => ((rows[i].verdict === 'stopped' && rows[end]?.verdict !== 'stopped') || rows[i].verdict === 'cap-halt')
+    const cuts = g.run ? [] : rows.map((r, i) => i + 1).filter((end, i) => (isResumableEnding(rows[i].verdict) && !(rows[i].verdict === 'stopped' && rows[end]?.verdict === 'stopped'))
       && rows.slice(end).some((x) => x.verdict !== 'stopped' && !isStopNote(x.verdict)));
     const bounds = [0, ...cuts, rows.length];
     const legGroups = cuts.length === 0 ? [g] : bounds.slice(1).map((end, k) => auditGroupOf(g.step, rows.slice(bounds[k], end)));
