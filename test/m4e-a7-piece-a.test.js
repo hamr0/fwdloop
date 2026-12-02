@@ -65,6 +65,6 @@ test('(c) a run card\'s spend, time in plain units and date are real separator t
   assert.doesNotMatch(PAGE, /\.wf-meta \+ \.wf-meta::before/, 'no CSS-only separator');
 });
 
-test('(c) data.js hands the page the history row\'s wallMs (null when unrecorded)', () => {
-  assert.match(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'panel', 'data.js'), 'utf8'), /wallMs: ctx\.historyRow && typeof ctx\.historyRow\.wallMs === 'number'/);
+test('(c) data.js hands the page the run\'s working time (M21 am13e: the owner\'s figure, null when unrecorded)', () => {
+  assert.match(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'panel', 'data.js'), 'utf8'), /wallMs: ctx\.workMs,/);
 });

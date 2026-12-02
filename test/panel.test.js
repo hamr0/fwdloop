@@ -6,7 +6,7 @@
 // 127.0.0.1 on an OS-assigned port (`port: 0`). Every value in every fixture
 // is scrubbed/fake — no real names, emails, or phone numbers.
 
-import { auditSignWord, toneOf } from '../src/books.js';
+import { auditSignWord, toneOf, appendPidRow } from '../src/books.js';
 import assert from 'node:assert/strict';
 import { test, describe, after } from 'node:test';
 import http from 'node:http';
@@ -103,6 +103,8 @@ const FLOW_DIR = writeTestFlow(ROOT, FLOW);
       step: 'resume-summary-output', attempt: 1, class: 'hitl', verdict: 'hitl', gap: null, usd: 0, spendComplete: true, wallMs: 10, model: null, modelMatch: null, strike: false, at: '2026-09-24T13:52:07.000Z', tokens: null, tools: null,
     },
   ]) appendAudit(runDir, row);
+  // M21 am13e: a run's time is its working time, read off its books: one leg from 13:52:06.280 to its last row (13:52:07.000) = 720 ms
+  appendPidRow(runDir, { pid: 1, startedAt: '2026-09-24T13:52:06.280Z', procStart: null, leg: 'run' });
   writeJson(runDir, 'log.json', {
     runId: 'run-done', outcome: 'complete', artifacts: { 'resume-summary-output': { path: 'poc/m0/out' } }, attempts: [{ step: 'resume-summary', modelOutput: 'a fake drafted summary, scrubbed' }],
   });
@@ -857,7 +859,7 @@ describe('getRunDetail', () => {
     assert.doesNotMatch(detail.stopReason, /EARLIER/);
   });
 
-  test('M4a piece 3 fix #5: wallMs comes straight from the history row, never invented', () => {
+  test('M4a piece 3 fix #5: wallMs is the run\'s working time off its books (M21 am13e), never invented', () => {
     const done = getRunDetail({
       root: ROOT, flow: FLOW, runId: 'run-done', catalogue: CATALOGUE,
     });

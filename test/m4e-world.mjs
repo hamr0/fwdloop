@@ -198,9 +198,16 @@ export async function world({
     /** Give a flow one PASSED run (a run folder plus a `complete` history row) so the Signed flow list offers it (amendment 7 item 7). The id is not `run-<n>`: run naming is unchanged. */
     seedPassed(flow, runId = 'seed-pass', row = {}) {
       mkdirSync(path.join(root, flow, 'runs', runId), { recursive: true });
-      appendFileSync(path.join(root, flow, 'history.jsonl'), `${JSON.stringify({
+      const hist = {
         runId, at: '2026-10-06T10:00:00.000Z', outcome: 'complete', spentUsd: 0.02, spendComplete: true, capUsd: 0.25, wallMs: 90_000, signatureHash: 'x', ...row,
-      })}\n`);
+      };
+      appendFileSync(path.join(root, flow, 'history.jsonl'), `${JSON.stringify(hist)}\n`);
+      // M21 am13e: a run's time is read off its books (src/worktime.js), so a seeded run with a time gets one leg of exactly that length (none = time not recorded)
+      if (typeof hist.wallMs === 'number') {
+        const end = Date.parse(hist.at);
+        appendFileSync(path.join(root, flow, 'runs', runId, 'pids.jsonl'), `${JSON.stringify({ pid: 1, startedAt: new Date(end - hist.wallMs).toISOString(), procStart: '1', leg: 'run' })}\n`);
+        appendFileSync(path.join(root, flow, 'runs', runId, 'audit.jsonl'), `${JSON.stringify({ step: 's', attempt: 1, verdict: 'green', gap: null, usd: 0, spendComplete: true, wallMs: 0, at: hist.at })}\n`);
+      }
     },
     /** Draft through the panel's own door, wait green, sign in-process with the CLI's own `signDraft` (what `fwdloop sign` calls). */
     async signedFlow(over = {}) {

@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import {
   readFileSync, writeFileSync, existsSync, symlinkSync, rmSync, readdirSync,
 } from 'node:fs';
+import { runWorkMs } from '../src/worktime.js';
 import { createHash } from 'node:crypto';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { tmpdir } from 'node:os';
@@ -858,19 +859,17 @@ test('F45 fix 2: ask.json.evidence.artifact equals the prior step\'s artifact on
 });
 
 // ---------------------------------------------------------------------------
-// F45 finding 3: the run's history row wallMs times the WHOLE run — from its
-// first process's start, through the pause, to completion — never just the
-// last process. Driven by the additive `nowMs` epoch-ms clock (mirrors the
-// existing ISO `clock` hook), so no real wait is needed.
+// M21 am13e (replaces F45 finding 3, "a pause counts as elapsed wall time"): the run's history row wallMs is its WORKING time (src/worktime.js): the wait
+// for a person's answer is in no leg. The `nowMs` clock hook still simulates a 5-minute pause, and the row must NOT carry it.
 // ---------------------------------------------------------------------------
 
-test('F45 fix 3: history wallMs times the whole run (through the pause), not just the resuming process', async () => {
+test('M21 am13e: history wallMs is the working time (the 5-minute pause is not in it), the one owner\'s figure', async () => {
   const root = tmpRoot('wallms');
   writeJob2Flow(root);
   const srcDir = tmpRoot('wallms-src');
   const { fn: modelStep } = makeJob2ModelStep();
 
-  const T0 = 1_000_000; // arbitrary epoch ms — the run's true start
+  const T0 = 1_000_000; // arbitrary epoch ms
   const PAUSE_MS = 5 * 60 * 1000; // 5 simulated minutes parked
   const T1 = T0 + PAUSE_MS; // when resume runs
 
@@ -891,14 +890,8 @@ test('F45 fix 3: history wallMs times the whole run (through the pause), not jus
   const history = readFileSync(path.join(root, 'job2', 'history.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
   const row = history[history.length - 1];
   assert.equal(row.outcome, 'complete');
-  // The pause itself (5 simulated minutes) counts as elapsed wall time — a
-  // parked run really was sitting there waiting on a human, so wallMs must
-  // be AT LEAST the pause duration, never just however long the resuming
-  // process's own work took.
-  assert.ok(
-    row.wallMs >= PAUSE_MS,
-    `wallMs (${row.wallMs}) must be at least the ${PAUSE_MS}ms pause — it must time the whole run, not just the last process`,
-  );
+  assert.equal(row.wallMs, runWorkMs(parked.runDir), 'the row carries the owner\'s figure');
+  assert.ok(row.wallMs === null || row.wallMs < PAUSE_MS, `wallMs (${row.wallMs}) must not carry the ${PAUSE_MS}ms pause`);
 });
 
 // ---------------------------------------------------------------------------
