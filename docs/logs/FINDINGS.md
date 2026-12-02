@@ -10906,6 +10906,7 @@ Meaning-level copies (two places that fold the same record by their own rule) we
 
 ## F301 Step-not-done red ends in a double full stop (unsigned, recorded)
 Practice walk 2026-12-01 on a scratch panel, run walk-m21-exp2/run-1: the Run tab's why line read `Step "List every expense over 500, with how many there are and their total" says it did not finish: The row list I computed contains a duplicate entry (row 20) and needs correction; the totals are verified but the row set must be de-duplicated before it can be trusted..` The owner is src/refusalwords.js:305 `stepSaysNotDoneText` = `Step "<goal>" says it did not finish: <blocker>.`, the form M21 am7 signed; a blocker that already ends with "." gives "..". Not fixed; recorded for hamr.
+**F301 fixed (108c7ef0, M21 am13 item 3, 2026-12-01).** `stepSaysNotDoneText` adds its closing full stop only when the blocker has none; the test is red first on the owner and the run path.
 **Walk notes.** The practice-walk drafts at Cap $0.05-$0.10 went red (validator/budget) while the same job at $0.50 drafted green 4 of 4 on both v0.40.0 and the branch (scratch .claude/scratch/m21-walk/ab2): the Cap funds the draft's rounds; not a regression.
 
 ## F302 Resume after a continued cap-halt refuses on the spend record (fixed, $0)
@@ -11002,3 +11003,4 @@ Measured live 2026-12-02 on fixture test/fixtures/m21-am13f/root (aging-live-1 r
 Cause: `.audit-fold-tail{flex:none;white-space:nowrap;}` cannot shrink, and the phone rules that let the tail wrap, the header wrap and the name take its own line sit in `@media (max-width: 640px)`, a viewport rule: a narrow pane on a wide window never gets them. The am13f `.wrap` tail class (set only when the tail has a reason) is why the capped fold fits on HEAD at some widths.
 
 hamr asked to fix it on this branch (B, 2026-12-02). No screen word changes; CSS only.
+**F307 fixed (2026-12-02, M21 am13g, a6c838c5).** hamr's rulings: B (fix it on this branch), then A at 1000 px. The first fixes (000b5a79 container query, e5a449b5 page breakpoints, 4cf55ee4) each left a width that spilled; am13g (signed) replaced them with one switch point, the one-line layout up to 810 px and at 900 to 1440 px, measured from the full try table. Proof: `test/m21-f307-fold-spill.test.js` sweeps every 10 px from 320 to 1920 on aging-live-1 run-1 (red on purpose at ab974176, green at a6c838c5).
