@@ -3601,7 +3601,8 @@
     nameSpan.textContent = p.name;
     h4.appendChild(nameSpan);
     var tail = document.createElement("span");
-    tail.className = "audit-fold-tail";
+    // a fold that ends with a reason (a Stop, the money cap) may wrap its tail on a wide page too, instead of being cut off
+    tail.className = "audit-fold-tail" + (p.reason ? " wrap" : "");
     // the dots and the word "try" are their own spans so a phone can drop them (keeping cost, N and the marks)
     function tailPart(cls, text){ var sp = document.createElement("span"); sp.className = cls; sp.textContent = text; tail.appendChild(sp); }
     if(g.draft) draftTailInto(tail, p);

@@ -34,7 +34,7 @@ import {
   ANSWER_SAVED_STOPPED_LABEL, RESUME_TOOK_OVER_LABEL, stoppedAtAskResumeText, STOPPED_AFTER_STEP_LABEL, capHaltResumeLabel, RERUN_STOPPED_LABEL, ASK_EXPIRED_LABEL, failedOutcomeLabel,
   ASK_EXPIRED_NOT_RESUMED_LABEL, ANSWERED_NOT_RESUMED_LABEL, NOT_READ_CANNOT_RESUME, resumeToGoOnText, FLOW_NO_RUNS_WHY, RUNNING_NO_SPEND_WHY, STOP_REASON_CLEAN, STOP_REASON_RERUN,
   waitingOnYouText, STOP_REASON_NOT_STOPPED, NO_HISTORY_ROW_WHY, copyMismatchText, RESULT_TAB_NOT_FOUND, unrecognisedAnswerText,
-  STOPPED_BY_YOU_REASON, stopDividerText,
+  STOPPED_BY_YOU_REASON, stopDividerText, moneyCapReachedReason,
 } from '../refusalwords.js';
 import { plainPlanCheck, pickPlanRed } from '../plain-checks.js';
 import { compareNatural } from '../natural.js';
@@ -2062,33 +2062,44 @@ export function getDraftBlock(flowDir, runDir) {
 // borrowed-from: bareloop src/panel/server.js@v0.65.0 (:407-443, `legDividersFor`; the stopped part's sign and word, src/panel/status.js:52, :112-119)
 /**
  * M21 am13d (like bareloop v0.65.0, where each leg's part is its own fold): a step whose rows hold a Stop is one fold per leg in the Grouped Audit. A leg ends at a `stopped` row (that
- * row is its last); the rows after it, when the run went on, are the next leg. Each leg is a group of its own (`auditGroupOf`: its own header state, cost, tries and marks, its own rows),
+ * row is its last); the rows after it, when the run went on, are the next leg. M21 am13f: a `cap-halt` row with later rows of the same step ends a leg the same way; its reason is the money cap's,
+ * with the run's spend at that halt (the money owner `runMoney` on the run's `cap-halt` history row nearest the halt, `costDisplay` for the words; `at least` when not complete). Each leg is a group of its own (`auditGroupOf`: its own header state, cost, tries and marks, its own rows),
  * numbered by `leg`. A leg whose last row is `stopped` carries `stopReason` (the owner's words, shown after its figures); each leg after the first carries `dividerBefore`, the divider
  * words with the time of the pids.jsonl row that began that leg (the first resume or continue row starting at or after the Stop's own `at`; none readable: "at an unknown time").
  * A step with no Stop is returned as it is. `windows` maps each leg to its time window, so its fold reads only that leg's diary rows. The page draws what this hands it.
- * @param {any[]} groups `deriveAuditGroups`' groups @param {string} runDir
+ * @param {any[]} groups `deriveAuditGroups`' groups @param {string} runDir @param {any[]} history the flow's history rows @param {string} runId
  * @returns {{groups: any[], windows: Map<any, [number, number]>}}
  */
-function splitAtStops(groups, runDir) {
+function splitAtStops(groups, runDir, history, runId) {
   const legs = readPidRows(runDir).filter((r) => (r.leg === 'resume' || r.leg === 'continue') && typeof r.startedAt === 'string' && !Number.isNaN(Date.parse(r.startedAt)));
   /** @type {Map<any, [number, number]>} */
   const windows = new Map();
   const out = [];
   for (const g of groups) {
     const rows = g.rows;
-    const cuts = g.run ? [] : rows.map((r, i) => i + 1).filter((end, i) => rows[i].verdict === 'stopped' && rows[end]?.verdict !== 'stopped'
+    const cuts = g.run ? [] : rows.map((r, i) => i + 1).filter((end, i) => ((rows[i].verdict === 'stopped' && rows[end]?.verdict !== 'stopped') || rows[i].verdict === 'cap-halt')
       && rows.slice(end).some((x) => x.verdict !== 'stopped' && !isStopNote(x.verdict)));
     const bounds = [0, ...cuts, rows.length];
     const legGroups = cuts.length === 0 ? [g] : bounds.slice(1).map((end, k) => auditGroupOf(g.step, rows.slice(bounds[k], end)));
+    // why a leg ended: the person's Stop, or (only in a step that was cut) the money cap with the run's spend at that halt
+    const reasonOf = (/** @type {any} */ last) => {
+      if (last.verdict === 'stopped') return STOPPED_BY_YOU_REASON;
+      if (last.verdict !== 'cap-halt' || cuts.length === 0) return null;
+      const near = history.filter((x) => x.runId === runId && x.outcome === 'cap-halt').sort((a, b) => Math.abs(Date.parse(a.at) - Date.parse(last.at)) - Math.abs(Date.parse(b.at) - Date.parse(last.at)))[0];
+      const money = runMoney(near ?? null, []);
+      const cd = money.usd === null ? null : costDisplay(money.usd, money.complete);
+      return moneyCapReachedReason(cd && cd.ok ? cd.display : COST_UNKNOWN);
+    };
     legGroups.forEach((lg, k) => {
       const last = lg.rows[lg.rows.length - 1];
-      if (last.verdict === 'stopped') lg.stopReason = STOPPED_BY_YOU_REASON;
+      const reason = reasonOf(last);
+      if (reason !== null) lg.stopReason = reason;
       if (cuts.length === 0) return;
       lg.leg = k;
       const prev = k > 0 ? Date.parse(legGroups[k - 1].rows.at(-1).at) : NaN;
       if (k > 0) {
         const leg = Number.isNaN(prev) ? null : legs.find((l) => Date.parse(l.startedAt) >= prev);
-        lg.dividerBefore = stopDividerText(STOPPED_BY_YOU_REASON, leg ? shortStamp(leg.startedAt) : null);
+        lg.dividerBefore = stopDividerText(/** @type {string} */ (legGroups[k - 1].stopReason), leg ? shortStamp(leg.startedAt) : null);
       }
       const end = Date.parse(last.at);
       windows.set(lg, [k === 0 || Number.isNaN(prev) ? -Infinity : prev, k === legGroups.length - 1 || Number.isNaN(end) ? Infinity : end]);
@@ -2158,8 +2169,8 @@ export function getRunAudit({
   // likewise derived here, off this same row, never client-side.
   const rows = enrichAuditRows(rawRows);
   // M4d am29 items 4 and 7: each step's fold is read off the run's files on disk ($0 replay); a step with no record (an older run) has none and draws as before
-  // M21 am13d: a step with a Stop is one group (fold) per leg
-  const { groups, windows } = splitAtStops(deriveAuditGroups(rows), run.runDir);
+  // M21 am13d, am13f: a step with a Stop or a continued cap halt is one group (fold) per leg
+  const { groups, windows } = splitAtStops(deriveAuditGroups(rows), run.runDir, readHistory(run.flowDir), runId);
   attachFolds(groups, run.runDir, run.flowDir, { root, flow, catalogue }, windows);
   return {
     flow,

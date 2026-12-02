@@ -324,6 +324,9 @@ export const STOPPED_BY_YOU_REASON = 'you pressed Stop';
 // borrowed-from: bareloop src/panel/server.js@v0.65.0 (:439, `legDividersFor`)
 /** M21 am13 item 1 (bareloop v0.65.0 src/panel/server.js `legDividersFor`): the Grouped Audit's divider between a stopped try and the next; `resumedAt` is already written `MM/DD HH:MM`, or null (`resumed at an unknown time`). @param {string} reason @param {string|null} resumedAt */
 export const stopDividerText = (reason, resumedAt) => `stopped: ${reason} · resumed ${resumedAt ? resumedAt : 'at an unknown time'}`;
+// borrowed-from: bareloop src/refusalwords.js@v0.65.0 (:2142, `leg-stop/money-cap`)
+/** M21 am13f item 1 (copied from bareloop v0.65.0 src/refusalwords.js `leg-stop/money-cap`): why a step's try ended when the money cap was reached; the words of the capped fold's header and of the divider after it. @param {string} money the run's spend at that halt, already written (`at least $0.0125`) */
+export const moneyCapReachedReason = (money) => `money cap reached (${money})`;
 /** @param {string} goal @param {string} blocker */
 export const stepSaysNotDoneText = (goal, blocker) => `Step "${goal}" says it did not finish: ${blocker}${blocker.endsWith('.') ? '' : '.'}`;
 /** @param {string} goal @param {'nothing'|'string'|'text'|'fields'|'object'} what */
