@@ -1,0 +1,224 @@
+{
+  "runId": "run-2",
+  "outcome": "complete",
+  "attempts": [
+    {
+      "step": "expenses_sheet",
+      "attempt": 1,
+      "class": "hitl",
+      "verdict": "hitl",
+      "gap": null,
+      "refused": [],
+      "modelOutput": {
+        "done": true,
+        "text": "Read the expenses sheet: 40 data rows in rows 2–41, columns Date, Description, Amount, Tax (header in row 1). Dates run 2026-09-01 through 2026-09-28, then repeat 2026-09-01 through 2026-09-12 (so the sheet covers two passes over the month). Amounts are 2-decimal strings; Tax is populated on every other row (rows 2,4,6,8,10,...) and blank on the alternating rows. A spot-check of the alternation by row number confirms the pattern is consistent across all 40 rows, and all values match the provided reads exactly.",
+        "cells": {
+          "kind": "cells",
+          "role": "expenses",
+          "header": [
+            "Date",
+            "Description",
+            "Amount",
+            "Tax"
+          ],
+          "rowCount": 40,
+          "firstRowNumber": 2,
+          "lastRowNumber": 41,
+          "dateRange": [
+            "2026-09-01",
+            "2026-09-28"
+          ],
+          "notes": [
+            "40 data rows, rows 2-41",
+            "Tax blank on alternating rows",
+            "dates repeat: 2026-09-01..28 then 2026-09-01..12"
+          ],
+          "sample": [
+            {
+              "rowNumber": 2,
+              "Date": "2026-09-01",
+              "Description": "Office rent 1",
+              "Amount": "429.34",
+              "Tax": "5.70"
+            },
+            {
+              "rowNumber": 3,
+              "Date": "2026-09-02",
+              "Description": "Café beans 2",
+              "Amount": "817.68",
+              "Tax": ""
+            },
+            {
+              "rowNumber": 41,
+              "Date": "2026-09-12",
+              "Description": "Cloud hosting 40",
+              "Amount": "133.71",
+              "Tax": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "large_expenses",
+      "attempt": 1,
+      "class": "green",
+      "verdict": "red",
+      "gap": "l2r1: claim omits rows: 26; l2a1: claimed value does not match (16); l2a2: claimed value does not match (11392.68)",
+      "refused": [],
+      "modelOutput": {
+        "l2r1": {
+          "rows": [
+            3,
+            6,
+            9,
+            12,
+            13,
+            14,
+            15,
+            17,
+            20,
+            21,
+            22,
+            25,
+            27,
+            29,
+            32,
+            38
+          ]
+        },
+        "l2a1": {
+          "value": 16
+        },
+        "l2a2": {
+          "value": 11392.68
+        },
+        "done": true,
+        "blocker": null
+      }
+    },
+    {
+      "step": "large_expenses",
+      "attempt": 2,
+      "class": "green",
+      "verdict": "green",
+      "gap": null,
+      "refused": [],
+      "modelOutput": {
+        "l2r1": {
+          "rows": [
+            3,
+            6,
+            9,
+            12,
+            13,
+            14,
+            15,
+            17,
+            20,
+            21,
+            22,
+            25,
+            26,
+            27,
+            29,
+            32,
+            38
+          ]
+        },
+        "l2a1": {
+          "value": 17
+        },
+        "l2a2": {
+          "value": 12719.59
+        },
+        "done": true
+      }
+    }
+  ],
+  "artifacts": {
+    "expenses_sheet": {
+      "text": "Read the expenses sheet: 40 data rows in rows 2–41, columns Date, Description, Amount, Tax (header in row 1). Dates run 2026-09-01 through 2026-09-28, then repeat 2026-09-01 through 2026-09-12 (so the sheet covers two passes over the month). Amounts are 2-decimal strings; Tax is populated on every other row (rows 2,4,6,8,10,...) and blank on the alternating rows. A spot-check of the alternation by row number confirms the pattern is consistent across all 40 rows, and all values match the provided reads exactly.",
+      "cells": {
+        "kind": "cells",
+        "role": "expenses",
+        "header": [
+          "Date",
+          "Description",
+          "Amount",
+          "Tax"
+        ],
+        "rowCount": 40,
+        "firstRowNumber": 2,
+        "lastRowNumber": 41,
+        "dateRange": [
+          "2026-09-01",
+          "2026-09-28"
+        ],
+        "notes": [
+          "40 data rows, rows 2-41",
+          "Tax blank on alternating rows",
+          "dates repeat: 2026-09-01..28 then 2026-09-01..12"
+        ],
+        "sample": [
+          {
+            "rowNumber": 2,
+            "Date": "2026-09-01",
+            "Description": "Office rent 1",
+            "Amount": "429.34",
+            "Tax": "5.70"
+          },
+          {
+            "rowNumber": 3,
+            "Date": "2026-09-02",
+            "Description": "Café beans 2",
+            "Amount": "817.68",
+            "Tax": ""
+          },
+          {
+            "rowNumber": 41,
+            "Date": "2026-09-12",
+            "Description": "Cloud hosting 40",
+            "Amount": "133.71",
+            "Tax": ""
+          }
+        ]
+      }
+    },
+    "large_expenses": {
+      "l2r1": {
+        "rows": [
+          3,
+          6,
+          9,
+          12,
+          13,
+          14,
+          15,
+          17,
+          20,
+          21,
+          22,
+          25,
+          26,
+          27,
+          29,
+          32,
+          38
+        ]
+      },
+      "l2a1": {
+        "value": 17
+      },
+      "l2a2": {
+        "value": 12719.59
+      }
+    },
+    "large_expenses_review": {
+      "text": "## 1. Read the expenses sheet\n\n### The AI's answer (not checked — you judge it at Accept)\nRead the expenses sheet: 40 data rows in rows 2–41, columns Date, Description, Amount, Tax (header in row 1). Dates run 2026-09-01 through 2026-09-28, then repeat 2026-09-01 through 2026-09-12 (so the sheet covers two passes over the month). Amounts are 2-decimal strings; Tax is populated on every other row (rows 2,4,6,8,10,...) and blank on the alternating rows. A spot-check of the alternation by row number confirms the pattern is consistent across all 40 rows, and all values match the provided reads exactly.\n\n## 2. List every expense over 500, with how many there are and their total\nRule: Amount over 500\n\n### Checked by code\n- Rows where Amount > 500: 3, 6, 9, 12, 13, 14, 15, 17, 20, 21, 22, 25, 26, 27, 29, 32, 38\n- Count: 17\n- Total: 12,719.59"
+    },
+    "expenses_report": {
+      "text": "## 1. Read the expenses sheet\n\n### The AI's answer (not checked — you judge it at Accept)\nRead the expenses sheet: 40 data rows in rows 2–41, columns Date, Description, Amount, Tax (header in row 1). Dates run 2026-09-01 through 2026-09-28, then repeat 2026-09-01 through 2026-09-12 (so the sheet covers two passes over the month). Amounts are 2-decimal strings; Tax is populated on every other row (rows 2,4,6,8,10,...) and blank on the alternating rows. A spot-check of the alternation by row number confirms the pattern is consistent across all 40 rows, and all values match the provided reads exactly.\n\n## 2. List every expense over 500, with how many there are and their total\nRule: Amount over 500\n\n### Checked by code\n- Rows where Amount > 500: 3, 6, 9, 12, 13, 14, 15, 17, 20, 21, 22, 25, 26, 27, 29, 32, 38\n- Count: 17\n- Total: 12,719.59"
+    }
+  }
+}

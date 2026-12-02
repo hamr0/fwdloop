@@ -1,0 +1,16 @@
+{
+  "flow": "walk-m21-exp2",
+  "flowSignatureHash": "a38b71e8985da12d15ef98f22aef34ec594c249d86ace145d49002112e9d61df",
+  "runId": "run-2",
+  "version": 1,
+  "values": {
+    "capUsd": 0.4872,
+    "destination": "/fixture-home/PycharmProjects/fwdloop/.claude/scratch/m21-walk/dest",
+    "askWaits": {
+      "3": "1h"
+    }
+  },
+  "hash": "87bc5e8b6bb1e6d0cc46edf83c9acd5c0dbca29803956e2ac7fe8c1edd350d66",
+  "signedBy": "fixture",
+  "at": "2026-12-01T20:36:03.575Z"
+}
