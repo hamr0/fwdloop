@@ -5559,3 +5559,13 @@ Everything else in M21 "Done when" stands as built; this note signs no other cha
 
 **Must fail when (test fails first):** (1) through the real panel Audit door on aging-live-1 run-1 (copied as a fixture, no personal path), the Grouped view shows two `bucket_assignment` folds, the first ending `money cap reached ($…)` with `try 3`, the second with `try 4`, and the divider between them at the top level; red on HEAD (one fold). Also red when: a run with no `cap-halt`, or an un-continued `cap-halt`, gains a fold or a divider; an Ask step splits at its pause; the am13d Stop tests change; a Flat row changes by a word; the page holds the literal `money cap reached`. (2) after the deletion, `node scripts/wordlist.mjs --check`, the typecheck and the full suite are green, and `grep -r` finds no reference to a deleted file.
 **Cap:** $0.
+
+**M21 amendment 13g — SIGNED by hamr 2026-12-02 ("sign m21 am13g."), the text exactly as shown (.claude/scratch/am13g/sign.md, sha256 541d93de0c8d327a…).**
+
+**M21 amendment 13g (F307) — the Audit's phone layout follows how wide the Audit side is.**
+1. Replaces M4c-fix (f)'s "On a phone or any window up to 640 px wide": each Audit entry is one line, and the step headers wrap, whenever the window is up to 810 px wide, or 900–1440 px wide (two columns). Measured: the full try table needs about 723 px; the one-column page fits it from 770 px, the two-column page from 1400 px; plus 40 px margin. The rest of (f) stays: what the line holds and what a tap opens.
+2. Above those widths the full table shows, as today (one column 811–899 px; two columns 1441 px and up).
+3. The other phone touches (smaller font, no dots, no "try") stay up to 640 px only.
+4. Must fail: any width from 320 to 1920 px, every 10 px, where the Audit side scrolls sideways or a step header spills out of its box, on aging-live-1 run-1 with every step open.
+5. Known catch: a run with much longer words can need a wider table and scroll a little near 810 or 1440 px.
+6. The tests that pin the old 640 px text (test/audit-one-line.test.js) and the 1280 px desktop schedule row (test/m9-am9-am11.test.js) are updated to these widths.
