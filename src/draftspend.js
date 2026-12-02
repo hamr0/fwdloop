@@ -19,8 +19,7 @@
 // fwd: plural from src/plural.js (M21 item 13)
 // fwd: isRec from src/isrec.js (M21 item 13)
 import { isRec } from './isrec.js';
-import { plural } from './plural.js';
-import { usdText } from './refusalwords.js';
+import { usdText, potSplitLine, soFarText, draftingSoFarText, draftedInText } from './refusalwords.js';
 import { writeFileAtomic } from './writeatomic.js';
 import { basename, dirname, join, resolve } from 'node:path';
 
@@ -28,6 +27,7 @@ import { readdirInside, readFileInside } from './inside.js';
 import { draftStepList, DRAFT_LOG_RE } from './draft-steps.js';
 import { readSpendRows, rowCeilingUsd, spendRowCost, unmeteredCalls } from './provider.js';
 import { parseSignedText } from './signed-text.js';
+import { SPEND_FILE } from './runnames.js';
 
 export const DRAFT_SPEND_FILE = 'draft-spend.json';
 
@@ -68,7 +68,7 @@ const unknownRow = () => ({
  * @returns {Record<string, any>[]}
  */
 export function readDirSpendRows(dir) {
-  const rows = readSpendRows(join(dir, 'spend.jsonl'));
+  const rows = readSpendRows(join(dir, SPEND_FILE));
   if (rows.length > 0) return rows;
   const live = readDraftSpend(dir);
   return live ? [live] : [];
@@ -147,10 +147,7 @@ export { usdText };
  */
 export function potSplit(capUsd, spent) {
   const leftUsd = Math.max(0, Math.floor((capUsd - spent.usd) * 1e4 + 1e-6) / 1e4);
-  const drafting = spent.notPriced > 0
-    ? `drafting spent at most ${usdText(spent.usd)} (${plural(spent.notPriced, 'round', 'rounds')} not priced)`
-    : `drafting spent ${usdText(spent.usd)}`;
-  return { capUsd, spentUsd: spent.usd, notPriced: spent.notPriced, leftUsd, line: `Cap ${usdText(capUsd)} · ${drafting} · this run up to ${usdText(leftUsd)}` };
+  return { capUsd, spentUsd: spent.usd, notPriced: spent.notPriced, leftUsd, line: potSplitLine(capUsd, spent, leftUsd) };
 }
 
 /**
@@ -287,11 +284,11 @@ export function withDraftTimes({ dir, running, list, nowMs = Date.now(), file = 
   const timeOf = (/** @type {any} */ x) => {
     const a = Date.parse(x.startedAt);
     if (!Number.isFinite(a)) return null;
-    if (x.status === 'running') return `${mmss(stepped(nowMs - a))} so far`;
+    if (x.status === 'running') return soFarText(mmss(stepped(nowMs - a)));
     return x.wallMs !== null ? `took ${mmss(x.wallMs)}` : null;
   };
   const starts = logged.map((x) => Date.parse(x.startedAt)).filter(Number.isFinite);
-  const draftSoFar = running && logged.some((x) => x.status === 'running') && starts.length ? `Drafting so far: ${mmss(stepped(nowMs - Math.min(...starts)))}` : null;
+  const draftSoFar = running && logged.some((x) => x.status === 'running') && starts.length ? draftingSoFarText(mmss(stepped(nowMs - Math.min(...starts)))) : null;
   if (running) {
     return { list: logged.length ? logged.map((x) => ({ id: x.id, label: x.label, status: x.status === 'failed' ? 'failed' : (x.status === 'running' ? 'running' : 'done'), details: [], time: timeOf(x) })) : list, draftSoFar };
   }
@@ -322,5 +319,5 @@ const draftLogFiles = (/** @type {string} */ dir) => ['child.log', ...readdirIns
 export function draftedLine({ dir, spentUsd, complete }) {
   const ms = draftWallMs(draftLogFiles(dir).flatMap((f) => readDraftSteps(dir, f)));
   if (ms === null || typeof spentUsd !== 'number') return null;
-  return `Drafted in ${mmss(ms)} \u00B7 ${complete ? '' : 'at least '}${usdText(spentUsd)}`;
+  return draftedInText(mmss(ms), complete, usdText(spentUsd));
 }

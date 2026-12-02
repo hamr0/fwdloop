@@ -1,0 +1,80 @@
+{
+  "runId": "run-2",
+  "flow": {
+    "root": "/fixture-home/PycharmProjects/fwdloop/.claude/scratch/am13-walk/flows",
+    "name": "walk-m21-exp2"
+  },
+  "signatureHash": "a38b71e8985da12d15ef98f22aef34ec594c249d86ace145d49002112e9d61df",
+  "inputsManifest": [
+    {
+      "id": "expenses",
+      "source": "/fixture-home/fwdloop-walks/m21-p1/expenses-utf8.csv",
+      "frozen": "/fixture-home/PycharmProjects/fwdloop/.claude/scratch/am13-walk/flows/walk-m21-exp2/runs/run-2/inputs/expenses.csv",
+      "sha256": "c580a6f5e898e2e725dcdc0eefa9463c0015acba765fd9486612278eed0967ec",
+      "bytes": 1523,
+      "tableSha": "a2937db1b595fe170f2f03f7daee63d0d4a6b04d082dca06b5c3e734b30e5641"
+    }
+  ],
+  "stepIndex": 2,
+  "askId": "2b3fdf9c-8cdf-4fbd-b05e-9e67d6c411c7",
+  "expiresAt": "2026-12-01T21:36:04.658Z",
+  "spent": 0.0284352,
+  "spendComplete": true,
+  "redone": 0,
+  "evidenceUnjudged": [
+    {
+      "step": "Read the expenses sheet",
+      "emits": "expenses_sheet",
+      "artifact": {
+        "text": "Read the expenses sheet: 40 data rows in rows 2–41, columns Date, Description, Amount, Tax (header in row 1). Dates run 2026-09-01 through 2026-09-28, then repeat 2026-09-01 through 2026-09-12 (so the sheet covers two passes over the month). Amounts are 2-decimal strings; Tax is populated on every other row (rows 2,4,6,8,10,...) and blank on the alternating rows. A spot-check of the alternation by row number confirms the pattern is consistent across all 40 rows, and all values match the provided reads exactly.",
+        "cells": {
+          "kind": "cells",
+          "role": "expenses",
+          "header": [
+            "Date",
+            "Description",
+            "Amount",
+            "Tax"
+          ],
+          "rowCount": 40,
+          "firstRowNumber": 2,
+          "lastRowNumber": 41,
+          "dateRange": [
+            "2026-09-01",
+            "2026-09-28"
+          ],
+          "notes": [
+            "40 data rows, rows 2-41",
+            "Tax blank on alternating rows",
+            "dates repeat: 2026-09-01..28 then 2026-09-01..12"
+          ],
+          "sample": [
+            {
+              "rowNumber": 2,
+              "Date": "2026-09-01",
+              "Description": "Office rent 1",
+              "Amount": "429.34",
+              "Tax": "5.70"
+            },
+            {
+              "rowNumber": 3,
+              "Date": "2026-09-02",
+              "Description": "Café beans 2",
+              "Amount": "817.68",
+              "Tax": ""
+            },
+            {
+              "rowNumber": 41,
+              "Date": "2026-09-12",
+              "Description": "Cloud hosting 40",
+              "Amount": "133.71",
+              "Tax": ""
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "unjudgedCount": 1,
+  "startedAt": 1796157300047
+}

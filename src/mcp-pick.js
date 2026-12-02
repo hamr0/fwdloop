@@ -5,9 +5,10 @@ import { newestOkMcpTools } from './mcp-checks.js';
 import { mcpSources, mcpConfigFor } from './mcp-sources.js';
 import { configDoorHome, configHome } from './config.js';
 import { remoteRefusal } from './ticket-mcp.js';
+import { NEVER_CHECKED_SAY, notInAnyMcpConfigText } from './refusalwords.js';
 
 /** the one refusal for an MCP nobody has checked (or whose check never succeeded) */
-export const NEVER_CHECKED_SAY = 'press check tools in Settings > MCP first';
+export { NEVER_CHECKED_SAY };
 
 /**
  * @param {string} server @param {string|undefined|null} home the config home; undefined = the door's decision (`configDoorHome`: a test process with no `FWDLOOP_CONFIG_HOME` has none, so "never checked"; otherwise the default config home); null = none
@@ -21,7 +22,7 @@ export function mcpPickFor(server, home) {
   }
   if (typeof home !== 'string') return { ok: false, say: NEVER_CHECKED_SAY };
   const place = mcpSources({ home }).places.find((p) => p.servers.some((s) => s.name === server));
-  if (!place) return { ok: false, say: `${server} is not in any MCP config (Settings > MCP lists the ones found)` };
+  if (!place) return { ok: false, say: notInAnyMcpConfigText(server) };
   if (mcpConfigFor(server, { home })?.remote) return { ok: false, say: remoteRefusal(server) };
   const tools = newestOkMcpTools(home, server, place.path);
   return tools === null ? { ok: false, say: NEVER_CHECKED_SAY } : { ok: true, server, tools };

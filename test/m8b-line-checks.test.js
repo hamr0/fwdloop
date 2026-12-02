@@ -7,10 +7,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 
-import { LINE_CHECKS_FILE, readLineSection, writeLineSection } from '../src/line-checks.js';
+import { readLineSection, writeLineSection } from '../src/line-checks.js';
 import { writeCitedLine } from '../src/cited-record.js';
 import { writeSheetLine, readSheetChecks } from '../src/sheet-record.js';
 import { readCitedChecks } from '../src/panel/result.js';
+import { LINE_CHECKS_FILE } from '../src/runnames.js';
 
 const dirs = [];
 const tmp = () => { const d = mkdtempSync(path.join(tmpdir(), 'fwdloop-m8b-lc-')); dirs.push(d); return d; };

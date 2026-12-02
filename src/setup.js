@@ -18,8 +18,8 @@ import { readDraftLog, readJsonFile } from './flow.js';
 import { readFileInside, readdirInside } from './inside.js';
 import { checkAsks } from './checkpick.js';
 import { readKept, KEPT_WORDS } from './pickrecord.js';
-
-export const SETUP_FILE = 'setup.jsonl';
+import { SETUP_FILE } from './runnames.js';
+import { PLAN_NO_PASS_GAP, NO_RESULT_GAP, setupExistsText, setupNotWrittenText } from './refusalwords.js';
 
 const mtimeIso = (dir, rel) => {
   try { return lstatSync(join(dir, rel)).mtime.toISOString(); } catch { return null; }
@@ -31,7 +31,7 @@ function planRow(sessionDir, rel, kind, n) {
   const spent = /** @type {any} */ (readDirSpendRows(join(sessionDir, rel)).filter(Boolean).pop());
   const verdict = v === 'none' ? 'stopped' : v;
   /** @type {string|null} */
-  const gap = v === 'green' ? null : v === 'red' ? (reds.join('; ') || 'the plan did not pass the checks') : 'no result was recorded';
+  const gap = v === 'green' ? null : v === 'red' ? (reds.join('; ') || PLAN_NO_PASS_GAP) : NO_RESULT_GAP;
   return {
     kind, n, at: typeof spent?.at === 'string' ? spent.at : null, model: spent?.model ?? log?.modelId ?? null,
     costUsd: typeof spent?.costUsd === 'number' ? spent.costUsd : null, spendComplete: spent ? spent.spendComplete !== false && typeof spent.costUsd === 'number' : false,
@@ -133,7 +133,7 @@ export function writeSetup({ flowDir, secrets = [], ...rest }) {
     writeFileSync(file, `${text}\n`, { flag: 'wx', mode: 0o600 });
     return { ok: true, file, rows: rows.length };
   } catch (err) {
-    return { ok: false, red: err.code === 'EEXIST' ? `setup: ${SETUP_FILE} already exists — never overwritten` : `setup: could not write ${SETUP_FILE} (${err.code ?? err.message})` };
+    return { ok: false, red: err.code === 'EEXIST' ? setupExistsText(SETUP_FILE) : setupNotWrittenText(SETUP_FILE, err.code ?? err.message) };
   }
 }
 

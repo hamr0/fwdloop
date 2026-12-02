@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { listRunIds } from './flow.js';
 import { readRunInputs } from './runfile.js';
 import { lookTickets } from './trigger-tickets.js';
+import { noOpenTicketText, nothingNewTicketText } from './refusalwords.js';
 
 /** the ticket numbers this job's runs have read @param {string} flowDir @returns {Set<number>} */
 export function ranTicketNumbers(flowDir) {
@@ -28,6 +29,6 @@ export async function newestUnrunTicket({ flowDir, listUrl, mcp, configPath, loo
   const r = await look({ listUrl, mcp, ...(configPath ? { configPath } : {}), seen: ran.size === 0 ? null : ran, last: new Map(), watch: [] });
   if (!r.ok) return { ok: false, say: String(r.error) };
   const numbers = r.found.map((f) => f.number);
-  if (numbers.length === 0) return { ok: false, say: ran.size === 0 ? `No open ticket at ${listUrl}.` : `Nothing new: no ticket newer than #${Math.max(...ran)} has come in.` };
+  if (numbers.length === 0) return { ok: false, say: ran.size === 0 ? noOpenTicketText(listUrl) : nothingNewTicketText(Math.max(...ran)) };
   return { ok: true, number: Math.max(...numbers) };
 }

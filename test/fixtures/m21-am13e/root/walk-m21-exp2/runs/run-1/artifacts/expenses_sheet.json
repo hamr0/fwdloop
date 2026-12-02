@@ -1,0 +1,16 @@
+{
+  "text": "Read the expenses sheet: header is Date, Description, Amount, Tax, with 40 data rows (rows 2–41). Dates run from 2026-09-01 through 2026-09-28, then restart at 2026-09-01 in row 30 — so the sheet holds two passes of a 14-day date cycle (rows 2–29 then rows 30–41, the second pass being partial). Descriptions cycle through 8 expense types (Office rent, Café/Coffee beans, Train ticket, Software licence, Printer paper, Taxi to airport, Team lunch, Cloud hosting) each suffixed with a sequence number 1–40, matching the row order. Amount is populated in every row; Tax is populated only in alternating rows and is blank in the other 20 rows.",
+  "cells": {
+    "role": "expenses",
+    "header": [
+      "Date",
+      "Description",
+      "Amount",
+      "Tax"
+    ],
+    "rowCount": 40,
+    "firstDataRow": 2,
+    "lastDataRow": 41,
+    "includeRaw": true
+  }
+}

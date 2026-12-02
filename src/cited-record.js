@@ -12,6 +12,7 @@ import { isRec } from './isrec.js';
 import { writeLineSection, readLineSection } from './line-checks.js';
 import { moneyAs } from './pageask.js';
 import { factSentence, countSentence, quotedWords, CITED_ID } from './citedcheck.js';
+import { oneOfTheWordsText } from './refusalwords.js';
 
 
 /**
@@ -85,7 +86,7 @@ export function citedLineOf({
         quote,
         ...(proof ? { proof } : {}),
         cells: part.facts.map((/** @type {any} */ f, /** @type {number} */ j) => {
-          if (f.shape === 'phrase') return Array.isArray(f.anyOf) ? `one of the words ${quotedWords(f.anyOf)}` : String(f.phrase);
+          if (f.shape === 'phrase') return Array.isArray(f.anyOf) ? oneOfTheWordsText(quotedWords(f.anyOf)) : String(f.phrase);
           const v = cellText(values[f.name]);
           if (f.shape === 'money') return (proof ? moneyAsRead(ev, j) : null) ?? (/^\d[\d.,]*$/.test(v.trim()) ? moneyAs(f, v.trim(), true) : v);
           return v;

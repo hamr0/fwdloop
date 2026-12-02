@@ -19,7 +19,7 @@ import { isColumnChoiceRule } from './sheetoffer.js';
 import { rulesOfLine } from './sheetblock.js';
 import { wordsSaidOn } from './pagebits.js';
 import { REASON } from './reasons.js';
-import { sheetNotOneOfText, notFieldOfCheckText, notColumnOfText, notInYourWordsText, NO_ANSWER_BOX, TABLE_CHECK_FAILS } from './refusalwords.js';
+import { sheetNotOneOfText, notFieldOfCheckText, notColumnOfText, notInYourWordsText, NO_ANSWER_BOX, TABLE_CHECK_FAILS, SUGGESTION_NOT_OBJECT, notASheetLineText } from './refusalwords.js';
 
 const V = /** @type {any} */ (rubricVocabulary);
 
@@ -127,9 +127,9 @@ export async function buildSheetChecks({ lines, tables, suggestions }) {
   /** @type {Map<number, any[]>} */
   const byLine = new Map(lines.map((l) => [l.n, []]));
   for (const s of suggestions) {
-    if (!isRec(s)) { refused.push({ line: null, helper: 'schema', why: 'a suggestion is not an object' }); continue; }
+    if (!isRec(s)) { refused.push({ line: null, helper: 'schema', why: SUGGESTION_NOT_OBJECT }); continue; }
     const mine = byLine.get(/** @type {number} */ (s.line));
-    if (mine === undefined) { refused.push({ line: Number.isInteger(s.line) ? s.line : null, helper: 'line', why: `line ${String(s.line)} is not a sheet line` }); continue; }
+    if (mine === undefined) { refused.push({ line: Number.isInteger(s.line) ? s.line : null, helper: 'line', why: notASheetLineText(s.line) }); continue; }
     mine.push(s);
   }
   for (const line of lines) {

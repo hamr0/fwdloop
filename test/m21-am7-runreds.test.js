@@ -380,6 +380,15 @@ rtest('item 4: a step that did not say whether it finished, or says it did not, 
   exactly(b.result.red, `Step "${b.goal}" says it did not finish: the JD is empty.`);
 });
 
+// M21 am13 item 3 (F301): the blocker the model wrote ends in a full stop already; the owner adds none. A blocker without one reads as before; the stored blocker is never trimmed.
+rtest('am13 item 3: `says it did not finish: <blocker>.` ends in one full stop, through the owner and through the run', async () => {
+  const { stepSaysNotDoneText } = await import('../src/refusalwords.js');
+  exactly(stepSaysNotDoneText('G', 'Bad.'), 'Step "G" says it did not finish: Bad.');
+  exactly(stepSaysNotDoneText('G', 'Bad'), 'Step "G" says it did not finish: Bad.');
+  const r = await runStep3('nd3', () => ({ ok: true, costUsd: 0.001, artifact: { text: GOOD3, done: false, blocker: 'the JD is empty.' } }));
+  exactly(r.result.red, `Step "${r.goal}" says it did not finish: the JD is empty.`);
+});
+
 rtest('item 4: a step that produced nothing says so by its goal, the step is told the same words on its next try, and a second time ends it (same problem again)', async () => {
   const cases = [
     [null, 'produced nothing'], ['', 'produced an empty string'], [{ text: '', done: true }, 'produced empty text'],
@@ -874,12 +883,13 @@ test('item 14: a ticket red keeps `freeze: input "<id>": `, a page that did not 
 test('item 14: the model step\'s refused-no-bill and stopped-by-you reds, the stop and redo words, and the closer\'s `<check> check failed (<kind>)` stay', async () => {
   const stopped = { ok: false, stopped: true, costUsd: 0, red: 'stopped by you' };
   assert.equal(stopped.red, 'stopped by you');
-  const src = SRC('model-step.js');
+  // M21 am12 9d: these words moved into src/refusalwords.js (same words)
+  const src = SRC('refusalwords.js');
   assert.ok(src.includes('refused, no bill returned'));
   assert.ok(src.includes("'stopped by you'"));
-  assert.ok(SRC('closers.js').includes('check failed ('), 'the closer\'s own words');
-  assert.ok(SRC('runner.js').includes('redo cap ') && SRC('runner.js').includes('stopped by you before step'));
-  assert.ok(SRC('runner.js').includes('stopped at the ask of step'));
+  assert.ok(SRC('refusalwords.js').includes('check failed ('), 'the closer\'s own words');
+  assert.ok(src.includes('redo cap ') && src.includes('stopped by you before step'));
+  assert.ok(src.includes('stopped at the ask of step'));
 });
 
 // ---------------------------------------------------------------------------

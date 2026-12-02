@@ -20,7 +20,12 @@ import {
 } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import {
-  monthlyUnreadableText, priceUnreadableText, toolsListUnreadableText, SPEND_RECORD_UNREADABLE, askRefusalText, joinReds, jobTextEmptyText, jobTextUnreadableText, costText,
+  monthlyUnreadableText, priceUnreadableText,
+  cliVerbText, cliFailLine, NO_CONFIG_HOME_REFUSAL, rootNamedText, rootProblemText, rootNeedsFolderText, runModelKeptText, NO_MODEL_RECORDED, sourceNotPairText, sourceEmptyPathText,
+  RUN_NEEDS_FLOW, runRoleUndeclaredText, runRoleUnknownText, runManyTicketListsText, RUN_ANYWAY_NEEDS_TICKET, runNoTicketListText, runNoLookToolText, runNewestTicketRedText, runBadTicketText, runSourceUnreadableText,
+  SHOW_NEEDS_ASKID, showNoOpenAskText, noEvidenceOnAskText, ANSWER_NEEDS_ASKID, answerNeedsDecisionText, answerNoOpenAskText,
+  runIdRequiredText, flowRequiredText, noRunDirText, runInputsRedText, draftActionText, draftFlowTypeText, DRAFT_MCP_WITH_TYPE, draftTypeNeedsMcpText, DRAFT_NEEDS_PROSE, draftOptionRequiredText, draftLeftText,
+  DRAFT_COLUMNS_SHAPE, DRAFT_PICKS_SHAPE, SIGN_NEEDS_DIR, signRefusedText, LEARN_EXPECTS_SEED, LEARN_SEED_VERB, LEARN_SEED_NO_HOME, learnSeedStoppedText, unknownVerbText, toolsListUnreadableText, SPEND_RECORD_UNREADABLE, askRefusalText, joinReds, jobTextEmptyText, jobTextUnreadableText, costText,
 } from '../src/refusalwords.js';
 import { durationText } from '../src/timewords.js';
 import { runResultReport } from '../src/runreport.js';
@@ -33,9 +38,8 @@ import { loadCatalogue } from '../src/catalogue.js';
 import {
   runFlow, resumeRun, continueRun, auditSpend, makeParkingAskStep, readAsk,
 } from '../src/runner.js';
-import { readRunState, consumedAnswerName } from '../src/books.js';
+import { readRunState } from '../src/books.js';
 import { applyRunValues, pickRunValues, dropUnstartedValues, runModelOf } from '../src/runvalues.js';
-import { TRIGGER_RECORD_FILE } from '../src/trigger-line.js';
 import { makeLiveModelStep } from '../src/model-step.js';
 import { seedLedger } from '../src/learnstore.js';
 import { sendViaPrimitive } from '../src/send.js';
@@ -43,8 +47,8 @@ import { resolvePrimitives, stepMcp } from '../src/primitives.js';
 import {
   checkKeyPreflight, resolveUsableModel, pickTicked, readPriceConfig, ceilingCostUsd,
 } from '../src/provider.js';
-import { readModelRecord, readRunModel, LEARNINGS_FILE } from '../src/flowmodel.js';
-import { readRunInputs, INPUTS_DIR } from '../src/runfile.js';
+import { readModelRecord, readRunModel } from '../src/flowmodel.js';
+import { readRunInputs } from '../src/runfile.js';
 import { configDoorHome, defaultFlowsRoot } from '../src/config.js';
 import {
   claimHold, settleHold, nameRunDir, monthlyRefusalText, ConfigError, SpendNotRecorded,
@@ -66,6 +70,7 @@ import { flowTypeOf, isFlowType } from '../src/declaration.js';
 import { LOOK_TOOL } from '../src/ticket-draft.js';
 import { newestUnrunTicket } from '../src/ticket-next.js';
 import { plainReds } from '../src/plain-checks.js';
+import { consumedAnswerName, TRIGGER_RECORD_FILE, LEARNINGS_FILE, INPUTS_DIR, RUN_JOB_DIR, RUN_PLAN_MARKER, SETUP_FILE, SPEND_FILE, valuesFileName } from '../src/runnames.js';
 
 // This CLI drives no fixed provider (M4d amendment 6). A job runs with the model recorded beside it as its DEFAULT (M4d am33: `run --model` picks any other ticked model for that run) (`model.json`, written when it was drafted:
 // the provider is the name of a key, its key is read from the env under that name and never printed); `draft` takes `--model` (+ `--provider`).
@@ -95,8 +100,6 @@ const keyedEnv = () => keyedLoad().env;
  * function as a backstop; it settles once (a second call is a no-op), so a hold is never settled twice.
  * @returns {{ addRunDir: (d: string) => void, nameRunDir: (d: string) => void, settle: (why: string) => void }}
  */
-const NO_CONFIG_HOME_REFUSAL = 'NODE_ENV=test is set without FWDLOOP_CONFIG_HOME, so the keys file, prices and monthly limit would be skipped. Nothing spent. Unset NODE_ENV, or set FWDLOOP_CONFIG_HOME.';
-
 function takeMonthlyHold({ what, flow, runId, runDir, holdUsd, spentAtHold = 0 }) {
   const door = configDoorHome();
   const home = door.home;
@@ -158,14 +161,14 @@ function planRunDirOf(root, flowName, id) {
 }
 
 function fail(message) {
-  process.stderr.write(`fwdloop: ${message}\n`);
+  process.stderr.write(cliFailLine(message));
   process.exit(1);
 }
 
 // F262: the ONE writer of a draft refusal's typed record. `box` is named by the refusing check's own call site (job | capUsd | model | inputs | null), never read from words.
 // The human line is printed first, unchanged; the record is the last line of the log, one JSON line (so words with a newline stay one line).
 function refuseDraft(box, words, printed = `draft refused at $0 — ${words}`) {
-  process.stderr.write(`fwdloop: ${printed}\n`);
+  process.stderr.write(cliFailLine(printed));
   process.stderr.write(`fwdloop: refusal-record ${JSON.stringify({ box, words })}\n`);
   process.exit(1);
 }
@@ -182,9 +185,9 @@ function resolveRoot(cmd, given) {
     return realpathSync(given === undefined ? defaultFlowsRoot() : resolve(given));
   } catch (err) {
     // No --root given: name the default jobs folder (the failing path from the error), never the word "undefined".
-    const what = given === undefined ? `the jobs folder "${err.path ?? '~/.config/fwdloop/flows'}"` : `--root "${given}"`;
-    if (err.code === 'ENOENT') fail(`${cmd}: ${what} does not exist`);
-    fail(`${cmd}: ${what} cannot be resolved: ${err.code ?? err.message}`);
+    const what = rootNamedText(given, err.path);
+    if (err.code === 'ENOENT') fail(rootProblemText(cmd, what, ''));
+    fail(rootProblemText(cmd, what, err.code ?? err.message));
   }
 }
 
@@ -214,9 +217,7 @@ async function resolveModelStep(spendPath, env, flowDir, named = {}, runModel = 
   const decide = (config) => {
     const rec = runModel ?? readModelRecord(flowDir);   // M6 am5/am6 / M4d am33: the model of THIS run, else the one recorded with the job
     if (runModel !== null && named.model !== undefined && (named.model !== runModel.model || (named.provider !== undefined && named.provider !== runModel.slot))) {
-      throw new Error(continuing
-        ? `This run started on ${runModel.model}; a resume keeps it. Nothing spent.`
-        : `This run was signed with its model (${runModel.slot} · ${runModel.model}); --model cannot change it.`);
+      throw new Error(runModelKeptText(continuing, runModel));
     }
     if (named.model !== undefined) {
       const p = pickTicked(config, { model: named.model, provider: named.provider ?? (rec !== null && rec.model === named.model ? rec.slot : undefined) });
@@ -252,7 +253,7 @@ async function resolveModelStep(spendPath, env, flowDir, named = {}, runModel = 
   try {
     const config = readPriceConfig();
     const pick = decide(config);
-    if (pick === null) throw new Error('This job has no model recorded. Name one with --model <id>, a model ticked in Settings > Providers with both prices.');
+    if (pick === null) throw new Error(NO_MODEL_RECORDED);
     slot = pick.slot;
     const keyCheck = checkKeyPreflight(slot, env);
     if (!keyCheck.ok) throw new Error(keyCheck.message);
@@ -278,10 +279,10 @@ function parseSourceFlags(list) {
   const out = {};
   for (const entry of list ?? []) {
     const eq = entry.indexOf('=');
-    if (eq <= 0) throw new Error(`--source "${entry}" is not "role=path"`);
+    if (eq <= 0) throw new Error(sourceNotPairText(entry));
     const role = entry.slice(0, eq);
     const value = entry.slice(eq + 1);
-    if (value.length === 0) throw new Error(`--source "${entry}" has an empty path`);
+    if (value.length === 0) throw new Error(sourceEmptyPathText(entry));
     out[role] = value; // resolved at use: a file role is a path, a signed page role is an address (M10 am3)
   }
   return out;
@@ -340,7 +341,7 @@ async function cmdRun(rest) {
   const env = keyedEnv();
 
   const flowName = positionals[0];
-  if (!flowName) fail('run: a flow name is required — fwdloop run <flow> [--root <dir>] --source <role>=<path> ...');
+  if (!flowName) fail(RUN_NEEDS_FLOW);
 
   const root = resolveRoot('run', values.root);
   const nameCheck = checkFlowName(flowName);
@@ -364,46 +365,46 @@ async function cmdRun(rest) {
   try {
     parsedSources = parseSourceFlags(values.source);
   } catch (err) {
-    fail(`run: ${err.message}`);
+    fail(cliVerbText('run', err.message));
     return;
   }
   const declaredRoles = (read.arbiter.sources ?? []).map((s) => s.role);
   // M10 am3: a web page input's address is signed with the job; the run takes it from there, and naming any other address is refused at $0
   const pages = pageAddressesOf(read.arbiter);
   for (const role of Object.keys(pages)) {
-    if (Object.hasOwn(parsedSources, role) && parsedSources[role] !== pages[role]) fail(`run: ${pageAddressRefusal(role, pages[role])}`);
+    if (Object.hasOwn(parsedSources, role) && parsedSources[role] !== pages[role]) fail(cliVerbText('run', pageAddressRefusal(role, pages[role])));
     parsedSources[role] = pages[role];
   }
   for (const role of Object.keys(parsedSources)) if (!Object.hasOwn(pages, role)) parsedSources[role] = resolve(parsedSources[role]);
   for (const role of declaredRoles) {
     if (!Object.hasOwn(parsedSources, role)) {
-      fail(`run: flow "${flowName}" declares source role "${role}" — pass --source ${role}=<path>`);
+      fail(runRoleUndeclaredText(flowName, role));
     }
   }
   for (const role of Object.keys(parsedSources)) {
     if (!declaredRoles.includes(role)) {
-      fail(`run: --source role "${role}" is not declared by flow "${flowName}" (known roles: ${declaredRoles.join(', ') || '(none)'})`);
+      fail(runRoleUnknownText(role, flowName, declaredRoles));
     }
   }
   // M12 piece 2 (PRD ruling 2026-10-29): a job with a ticket-list input reads ONE ticket per run, picked by number. Refused at $0, by name, before anything is claimed.
   // M13 piece 4: only a Tickets job (flow type) has a ticket list; the address is its Inputs line
   const ticketLists = flowTypeOf(read.declaration) === 'tickets' ? ticketListsOf(read.arbiter) : {};
   const ticketRoles = Object.keys(ticketLists);
-  if (ticketRoles.length > 1) fail(`run: flow "${flowName}" has more than one ticket list (${ticketRoles.join(', ')}); a run reads one. Nothing started.`);
-  if (values.anyway && values.ticket === undefined) fail(`run: --anyway belongs with --ticket <number>. Nothing started.`);
-  if (values.ticket !== undefined && ticketRoles.length === 0) fail(`run: --ticket ${values.ticket}, but flow "${flowName}" has no ticket-list input. Nothing started.`);
+  if (ticketRoles.length > 1) fail(runManyTicketListsText(flowName, ticketRoles));
+  if (values.anyway && values.ticket === undefined) fail(RUN_ANYWAY_NEEDS_TICKET);
+  if (values.ticket !== undefined && ticketRoles.length === 0) fail(runNoTicketListText(values.ticket, flowName));
   if (ticketRoles.length === 1 && values.ticket === undefined) {
     // M13 piece 4 (R2): a by-hand run has no ticket # box; it reads the newest ticket that has not run yet. `--ticket` stays for the machine's own starts (the schedule, Run it anyway, a rerun).
     const lookTool = (read.declaration.mcp?.tools ?? []).find((t) => t === LOOK_TOOL);
-    if (lookTool === undefined) fail(`run: flow "${flowName}" does not list ${LOOK_TOOL} among its signed tools, so the newest ticket cannot be found. Nothing started.`);
+    if (lookTool === undefined) fail(runNoLookToolText(flowName, LOOK_TOOL));
     const next = await newestUnrunTicket({ flowDir: join(root, flowName), listUrl: ticketLists[ticketRoles[0]], mcp: { server: read.declaration.mcp.server, tool: lookTool } });
-    if (!next.ok) fail(`run: ${next.say.replace(/\.?$/, '.')} Nothing started.`);
+    if (!next.ok) fail(runNewestTicketRedText(next.say));
     values.ticket = String(next.number);
   }
-  if (values.ticket !== undefined && !(/^[1-9][0-9]*$/.test(values.ticket) && isTicketNumber(Number(values.ticket)))) fail(`run: --ticket "${values.ticket}" is not a ticket number (${TICKET_NUMBER_WORDS}). Nothing started.`);
+  if (values.ticket !== undefined && !(/^[1-9][0-9]*$/.test(values.ticket) && isTicketNumber(Number(values.ticket)))) fail(runBadTicketText(values.ticket, TICKET_NUMBER_WORDS));
   const sources = declaredRoles.map((role) => ({ id: role, path: parsedSources[role], ...(ticketRoles[0] === role ? { ticket: { number: Number(values.ticket), ...(values.anyway ? { anyway: true } : {}) } } : {}) }));
   for (const src of sources) {
-    if (!Object.hasOwn(pages, src.id) && !existsSync(src.path)) fail(`run: source "${src.id}" is unreadable at ${src.path}`);
+    if (!Object.hasOwn(pages, src.id) && !existsSync(src.path)) fail(runSourceUnreadableText(src.id, src.path));
   }
 
   // M4e amendment 3: no --run-id -> the ONE claim (`run-<n>`, the folder created exclusively). A typed id is checked as before; its
@@ -422,16 +423,16 @@ async function cmdRun(rest) {
     if (!runIdCheck.ok) fail(runIdCheck.red);
     runDir = runIdCheck.runDir;
     // M4e amendment 5: the panel's Sign & run puts the run's signed values in the folder BEFORE the start; that one file is not "a run".
-    if (existsSync(runDir) && readdirSync(runDir).filter((n) => n !== 'signed-values.json' && n !== TRIGGER_RECORD_FILE && n !== 'job' && n !== 'plan.json' && n !== 'setup.jsonl' && n !== LEARNINGS_FILE).length > 0) fail(`run: run dir "${runDir}" already exists — use a new --run-id`);
+    if (existsSync(runDir) && readdirSync(runDir).filter((n) => n !== valuesFileName(0) && n !== TRIGGER_RECORD_FILE && n !== RUN_JOB_DIR && n !== RUN_PLAN_MARKER && n !== SETUP_FILE && n !== LEARNINGS_FILE).length > 0) fail(`run: run dir "${runDir}" already exists — use a new --run-id`);
   }
   // M4e amendment 5 item 3: the cap this run was signed with (its own values file, else the flow's) is what the monthly hold is for.
   const applied = applyRunValues(read.arbiter, flowName, read.signature.flow, pickRunValues(runDir));
-  if (!applied.ok) fail(`run: ${applied.red}`);
+  if (!applied.ok) fail(cliVerbText('run', applied.red));
   const { arbiter } = applied;
 
   // The key preflight (item A: "refuses at $0 BEFORE any book write") runs
   // here — before ANY directory for this run is created.
-  const spendPath = join(runDir, 'spend.jsonl');
+  const spendPath = join(runDir, SPEND_FILE);
   let modelStep;
   let ceilingUsd;
   let startedModel;
@@ -586,11 +587,11 @@ function cmdShow(rest) {
     allowPositionals: true,
   });
   const [askId] = positionals;
-  if (!askId) fail('show: an askId is required — fwdloop show <askId> [--root <dir>]');
+  if (!askId) fail(SHOW_NEEDS_ASKID);
 
   const root = resolveRoot('show', values.root);
   const runDir = findRunDirByAskId(root, askId);
-  if (!runDir) fail(`show: no open ask found for askId "${askId}" under ${root}`);
+  if (!runDir) fail(showNoOpenAskText(askId, root));
 
   // F48 round 3: routed through `readFileInside` (`src/flow.js`) — a
   // symlinked ask.json is refused by name here, never read through.
@@ -617,7 +618,7 @@ function cmdShow(rest) {
     draft, unjudged, why, results,
   } = readAskEvidence(ask);
   if (!draft && !results) {
-    process.stdout.write(`\n(no evidence recorded on this ask — ${why})\n`);
+    process.stdout.write(noEvidenceOnAskText(why));
     return;
   }
   process.stdout.write('\n--- artifact under review ---\n');
@@ -643,12 +644,12 @@ function cmdAnswer(rest) {
     allowPositionals: true,
   });
   const [askId, decision, reason] = positionals;
-  if (!askId) fail('answer: an askId is required — fwdloop answer <askId> accept|redo "<reason>"|rerun "<reason>"');
-  if (!decision) fail(`answer: a decision (accept|redo|rerun) is required for askId "${askId}"`);
+  if (!askId) fail(ANSWER_NEEDS_ASKID);
+  if (!decision) fail(answerNeedsDecisionText(askId));
 
   const root = resolveRoot('answer', values.root);
   const runDir = findRunDirByAskId(root, askId);
-  if (!runDir) fail(`answer: no open ask found for askId "${askId}" under ${root}`);
+  if (!runDir) fail(answerNoOpenAskText(askId, root));
 
   const result = answerAsk({
     runDir, askId, decision, reason,
@@ -674,8 +675,8 @@ async function cmdResume(rest) {
   });
   const env = keyedEnv();
   const runId = positionals[0];
-  if (!runId) fail('resume: a runId is required — fwdloop resume <runId> --flow <name> [--root <dir>]');
-  if (!values.flow) fail('resume: --flow <name> is required');
+  if (!runId) fail(runIdRequiredText('resume'));
+  if (!values.flow) fail(flowRequiredText('resume'));
 
   const root = resolveRoot('resume', values.root);
   const flowName = values.flow;
@@ -691,13 +692,13 @@ async function cmdResume(rest) {
   const runIdCheck = resolveRunDir(join(root, flowName), runId);
   if (!runIdCheck.ok) fail(runIdCheck.red);
   const { runDir } = runIdCheck;
-  if (!existsSync(runDir)) fail(`resume: no run dir for runId "${runId}" under flow "${flowName}"`);
+  if (!existsSync(runDir)) fail(noRunDirText('resume', runId, flowName));
   // M4e amendment 5 item 3: the cap this run was signed with (its own values file, else the flow's)
   const applied = applyRunValues(read.arbiter, flowName, read.signature.flow, pickRunValues(runDir));
-  if (!applied.ok) fail(`resume: ${applied.red}`);
+  if (!applied.ok) fail(cliVerbText('resume', applied.red));
   const { arbiter } = applied;
 
-  const spendPath = join(runDir, 'spend.jsonl');
+  const spendPath = join(runDir, SPEND_FILE);
   let modelStep;
   let ceilingUsd;
   try {
@@ -724,7 +725,7 @@ async function cmdResume(rest) {
   // addressCells tools built just below.
   const inputsRead = readRunInputs(runDir);
   if (!inputsRead.ok && inputsRead.code === 'invalid') {
-    fail(`resume: run "${runId}": ${inputsRead.red}`);
+    fail(runInputsRedText('resume', runId, inputsRead.red));
     return;
   }
   const inputsManifest = inputsRead.ok ? inputsRead.entries : [];
@@ -772,8 +773,8 @@ async function cmdContinue(rest) {
   });
   const env = keyedEnv();
   const runId = positionals[0];
-  if (!runId) fail('continue: a runId is required — fwdloop continue <runId> --flow <name> [--root <dir>]');
-  if (!values.flow) fail('continue: --flow <name> is required');
+  if (!runId) fail(runIdRequiredText('continue'));
+  if (!values.flow) fail(flowRequiredText('continue'));
 
   const root = resolveRoot('continue', values.root);
   const flowName = values.flow;
@@ -789,11 +790,11 @@ async function cmdContinue(rest) {
   const runIdCheck = resolveRunDir(join(root, flowName), runId);
   if (!runIdCheck.ok) fail(runIdCheck.red);
   const { runDir } = runIdCheck;
-  if (!existsSync(runDir)) fail(`continue: no run dir for runId "${runId}" under flow "${flowName}"`);
+  if (!existsSync(runDir)) fail(noRunDirText('continue', runId, flowName));
   const applied = applyRunValues(read.arbiter, flowName, read.signature.flow, pickRunValues(runDir));
-  if (!applied.ok) fail(`continue: ${applied.red}`);
+  if (!applied.ok) fail(cliVerbText('continue', applied.red));
 
-  const spendPath = join(runDir, 'spend.jsonl');
+  const spendPath = join(runDir, SPEND_FILE);
   let modelStep;
   let ceilingUsd;
   try {
@@ -805,14 +806,14 @@ async function cmdContinue(rest) {
 
   // The monthly check: the hold is the cap in force minus what the run's own books say it has spent (never less than 0).
   const spentSoFar = auditSpend(runDir);
-  if (!spentSoFar.ok) fail(`continue: ${SPEND_RECORD_UNREADABLE}`);
+  if (!spentSoFar.ok) fail(cliVerbText('continue', SPEND_RECORD_UNREADABLE));
   const hold = takeMonthlyHold({
     what: 'resume', flow: flowName, runId, runDir, holdUsd: Math.max(0, applied.arbiter.capUsd - spentSoFar.total), spentAtHold: spentSoFar.total,
   });
 
   const inputsRead = readRunInputs(runDir);
   if (!inputsRead.ok && inputsRead.code === 'invalid') {
-    fail(`continue: run "${runId}": ${inputsRead.red}`);
+    fail(runInputsRedText('continue', runId, inputsRead.red));
     return;
   }
   const inputsManifest = inputsRead.ok ? inputsRead.entries : [];
@@ -863,7 +864,7 @@ async function cmdPanel(rest) {
 
   const code = await panelMain(argv, {
     out: (s) => process.stdout.write(`${s}\n`),
-    err: (s) => process.stderr.write(`fwdloop: ${s}\n`),
+    err: (s) => process.stderr.write(cliFailLine(s)),
   });
   process.exitCode = code;
 }
@@ -901,21 +902,21 @@ async function cmdDraft(rest) {
     },
     allowPositionals: true,
   });
-  if (values.action !== undefined && !['check', 'known'].includes(values.action)) fail(`draft: --action takes check or known, got "${values.action}"`);
+  if (values.action !== undefined && !['check', 'known'].includes(values.action)) fail(draftActionText(values.action));
   const flowType = values['flow-type'] ?? 'plain';
-  if (!isFlowType(flowType)) fail(`draft: --flow-type takes plain, mcp or tickets, got "${flowType}"`);
-  if (flowType === 'plain' && values.mcp !== undefined) fail('draft: --mcp goes with --flow-type mcp or tickets');
-  if (flowType !== 'plain' && !values.mcp) fail(`draft: --flow-type ${flowType} needs --mcp <server>`);
+  if (!isFlowType(flowType)) fail(draftFlowTypeText(flowType));
+  if (flowType === 'plain' && values.mcp !== undefined) fail(DRAFT_MCP_WITH_TYPE);
+  if (flowType !== 'plain' && !values.mcp) fail(draftTypeNeedsMcpText(flowType));
   const keysLoad = keyedLoad();
   const { env } = keysLoad;
   const proseFile = positionals[0];
-  if (!proseFile) fail('draft: a prose file is required — fwdloop draft <prose.txt> --out <draftDir> --root <flowsDir> --name <flow>');
-  for (const req of ['out', 'name']) if (!values[req]) fail(`draft: --${req} is required`);
+  if (!proseFile) fail(DRAFT_NEEDS_PROSE);
+  for (const req of ['out', 'name']) if (!values[req]) fail(draftOptionRequiredText(req));
 
   const leftRules = [];
   for (const pair of values.left === undefined ? [] : values.left.split(',')) {
     const m = /^(\d+)\.(\d+)$/.exec(pair.trim());
-    if (m === null || Number(m[1]) < 1 || Number(m[2]) < 1) fail(`draft: --left takes <line>.<rule> pairs like 1.2,3.1, got "${values.left}"`);
+    if (m === null || Number(m[1]) < 1 || Number(m[2]) < 1) fail(draftLeftText(values.left));
     leftRules.push({ line: Number(m[1]), rule: Number(m[2]) });
   }
 
@@ -924,14 +925,14 @@ async function cmdDraft(rest) {
   let columnAnswers = [];
   if (values.columns !== undefined) {
     try { columnAnswers = JSON.parse(values.columns); } catch { columnAnswers = []; }
-    if (!Array.isArray(columnAnswers) || columnAnswers.some((x) => !x || !Number.isInteger(x.line) || typeof x.word !== 'string' || typeof x.column !== 'string')) fail('draft: --columns takes a JSON list of {line, word, column}');
+    if (!Array.isArray(columnAnswers) || columnAnswers.some((x) => !x || !Number.isInteger(x.line) || typeof x.word !== 'string' || typeof x.column !== 'string')) fail(DRAFT_COLUMNS_SHAPE);
   }
 
   /** @type {any[]|undefined} */
   let checkPicks;
   if (values.picks !== undefined) {
     try { checkPicks = JSON.parse(values.picks); } catch { checkPicks = undefined; }
-    if (!Array.isArray(checkPicks) || checkPicks.some((x) => !x || !Number.isInteger(x.line) || !Number.isInteger(x.rule))) fail('draft: --picks takes a JSON list of {line, rule, check|null, added?, own?}');
+    if (!Array.isArray(checkPicks) || checkPicks.some((x) => !x || !Number.isInteger(x.line) || !Number.isInteger(x.rule))) fail(DRAFT_PICKS_SHAPE);
   }
 
   /** @type {any[]|undefined} */
@@ -1060,23 +1061,23 @@ async function cmdSign(rest) {
   const keysLoad = keyedLoad(); // sign takes no key, but its leak sweep must know the file's keys too
   const env = keysLoad.env;
   const dir = positionals[0];
-  if (!dir) fail('sign: a draft dir is required — fwdloop sign <dir> --approve <hash>');
+  if (!dir) fail(SIGN_NEEDS_DIR);
   // M4e amendments 24/25: a plan with a question is not signed from here — the answers are taken in the panel. One check, also run again inside signDraft.
   const openQuestion = questionsRefusal(resolve(dir));
-  if (openQuestion !== null) fail(`sign refused — ${openQuestion}`);
+  if (openQuestion !== null) fail(signRefusedText(openQuestion));
   // Amendment 2: a person at a keyboard. TTY check first (cheapest), then the typed flow name; only then
   // signDraft's own $0 checks (hash, wired, goals, TTL, sources, send, leak). signDraft writes only on success.
-  if (!isInteractive()) fail(`sign refused — ${NEEDS_TTY}`);
+  if (!isInteractive()) fail(signRefusedText(NEEDS_TTY));
   const flowName = readTargetName(resolve(dir));
   if (flowName === null) fail("sign refused — the draft's target has no readable name");
   const typed = await confirmTypedName({ name: flowName });
-  if (!typed.ok) fail(`sign refused — ${typed.red}`);
+  if (!typed.ok) fail(signRefusedText(typed.red));
   const result = signDraft({
     dir: resolve(dir), approve: values.approve, signedBy: values['signed-by'] ?? userInfo().username, env, keyNames: keysLoad.keyNames,
     // M6 am9: a red run's redraft of an unchanged job is signed as the plan of a new run of that workflow (--run-of <workflow>); the same TTY and typed name above
     ...(values['run-of'] ? { asRunOf: { flow: values['run-of'] } } : {}),
   });
-  if (!result.ok) fail(`sign refused — ${joinReds(plainReds(result.reds))}`);
+  if (!result.ok) fail(signRefusedText(joinReds(plainReds(result.reds))));
   if (result.runId) {
     process.stdout.write(`signed: ${result.runDir} as ${result.runId} of ${values['run-of']} (by ${result.signature.signedBy})\nrun it: fwdloop run ${values['run-of']} [--root <dir>] --run-id ${result.runId} --source <role>=<path> ...\n`);
     return;
@@ -1087,15 +1088,15 @@ async function cmdSign(rest) {
 /** M8 am6: `fwdloop learn seed --root <flows folder>`: notes from every ended run already recorded ($0, code only). */
 function cmdLearn(rest) {
   const [sub, ...args] = rest;
-  if (sub !== 'seed') fail('learn: expected "seed" — fwdloop learn seed --root <flows folder>');
+  if (sub !== 'seed') fail(LEARN_EXPECTS_SEED);
   const { values } = parseArgs({ args, options: { root: { type: 'string' } } });
-  const root = resolveRoot('learn seed', values.root);
+  const root = resolveRoot(LEARN_SEED_VERB, values.root);
   const r = seedLedger({ root });
-  if (r.skippedNoDoor) fail('learn seed: a test process has no config home (set FWDLOOP_CONFIG_HOME)');
+  if (r.skippedNoDoor) fail(LEARN_SEED_NO_HOME);
   const k = r.skipped;
   const total = Object.values(k).reduce((a, b) => a + b, 0);
   process.stdout.write(`runs read: ${r.read}\nnotes added: ${r.added}\nruns skipped: ${total} (already in: ${k['already-in']}, still waiting: ${k['still-waiting']}, no end: ${k['no-end']}, unreadable: ${k.unreadable}, noise: ${k.noise})\n`);
-  if (r.problem) fail(`learn seed: stopped, the ledger is not usable — ${r.problem}`);
+  if (r.problem) fail(learnSeedStoppedText(r.problem));
 }
 
 // ---------------------------------------------------------------------------
@@ -1107,7 +1108,7 @@ function cmdLearn(rest) {
 async function cmdLauncher(cmd, rest) {
   const at = rest.indexOf('--root');
   const given = at === -1 ? undefined : rest[at + 1];
-  if (at !== -1 && (given === undefined || given.startsWith('--'))) fail(`${cmd}: --root needs a folder`);
+  if (at !== -1 && (given === undefined || given.startsWith('--'))) fail(rootNeedsFolderText(cmd));
   const args = at === -1 ? rest : rest.filter((_, i) => i !== at && i !== at + 1);
   process.exitCode = await launcherMain(cmd, args, { root: resolveRoot(cmd, given) });
 }
@@ -1127,11 +1128,11 @@ async function main() {
   if (verb === 'panel') return cmdPanel(rest);
   if (verb === 'learn') return cmdLearn(rest);
   if (verb === 'start' || verb === 'stop' || verb === 'restart' || verb === 'status' || verb === 'install' || verb === 'update') return cmdLauncher(verb, rest);
-  fail(`unknown verb "${verb}" — expected draft | sign | run | inbox | show | answer | resume | continue | panel | learn | start | stop | restart | status | install | update (or none, for the menu)`);
+  fail(unknownVerbText(verb));
   return undefined;
 }
 
 main().catch((err) => {
-  process.stderr.write(`fwdloop: ${err.message}\n`);
+  process.stderr.write(cliFailLine(err.message));
   process.exit(1);
 });

@@ -19,6 +19,9 @@ import {
 import { basename, dirname, join } from 'node:path';
 import { sha256Hex } from './sha256.js';
 import { compareNatural } from './natural.js';
+import {
+  WATCH_FOLDER_GONE, WATCH_DELETED, WATCH_NOT_REGULAR, watchFileIsLinkText, watchNotFileText, watchFolderMissingText, watchNotFolderText, triggerFolderMissingText, REFUSED_LINK, REFUSED_NOT_REGULAR,
+} from './refusalwords.js';
 
 import { appendTriggerLedger, readTriggerLedger } from './jsonl-append.js';
 
@@ -85,13 +88,13 @@ export function queueOf(rows) {
  */
 export function recheck(item) {
   let parent;
-  try { parent = realpathSync(dirname(item.path)); } catch { return { state: 'deleted', say: 'its folder is gone' }; }
+  try { parent = realpathSync(dirname(item.path)); } catch { return { state: 'deleted', say: WATCH_FOLDER_GONE }; }
   const p = join(parent, basename(item.path));
   let st;
-  try { st = lstatSync(p); } catch { return { state: 'deleted', say: 'it was deleted' }; }
-  if (st.isSymbolicLink() || !st.isFile()) return { state: 'deleted', say: 'it is no longer a regular file (a link is refused)' };
+  try { st = lstatSync(p); } catch { return { state: 'deleted', say: WATCH_DELETED }; }
+  if (st.isSymbolicLink() || !st.isFile()) return { state: 'deleted', say: WATCH_NOT_REGULAR };
   let buf;
-  try { buf = readFileSync(p); } catch { return { state: 'deleted', say: 'it was deleted' }; }
+  try { buf = readFileSync(p); } catch { return { state: 'deleted', say: WATCH_DELETED }; }
   const sha = sha256Hex(buf);
   return sha === item.sha ? { state: 'ok', path: p, sha, size: buf.length } : { state: 'changed', sha };
 }
@@ -105,12 +108,12 @@ export function recheck(item) {
  */
 export function checkTarget(mode, target) {
   if (mode === 'updated') {
-    if (existsSync(target) && lstatSync(target).isSymbolicLink()) throw new Error(`the file to watch ${target} is a link, which is refused`);
-    if (existsSync(target) && !lstatSync(target).isFile()) throw new Error(`${target} is not a file`);
+    if (existsSync(target) && lstatSync(target).isSymbolicLink()) throw new Error(watchFileIsLinkText(target));
+    if (existsSync(target) && !lstatSync(target).isFile()) throw new Error(watchNotFileText(target));
   } else {
     let real;
-    try { real = realpathSync(target); } catch { throw new Error(`the folder to watch ${target} does not exist`); }
-    if (!lstatSync(real).isDirectory()) throw new Error(`${target} is not a folder`);
+    try { real = realpathSync(target); } catch { throw new Error(watchFolderMissingText(target)); }
+    if (!lstatSync(real).isDirectory()) throw new Error(watchNotFolderText(target));
   }
 }
 
@@ -126,7 +129,7 @@ export function fileTriggerWhy(trigger) {
     return `${/** @type {Error} */ (e).message}.`;
   }
   if (trigger.kind === 'file-updated') {
-    try { realpathSync(dirname(trigger.path)); } catch { return `The folder of ${trigger.path} does not exist.`; }
+    try { realpathSync(dirname(trigger.path)); } catch { return triggerFolderMissingText(trigger.path); }
   }
   return null;
 }
@@ -163,8 +166,8 @@ export function createFileTrigger({ mode, target, ledger, sig }) {
       const p = join(parent, basename(target));
       let st;
       try { st = lstatSync(p); } catch { return { files: [], refused }; }
-      if (st.isSymbolicLink()) return { files: [], refused: [{ path: p, why: 'a link is refused' }] };
-      if (!st.isFile()) return { files: [], refused: [{ path: p, why: 'not a regular file' }] };
+      if (st.isSymbolicLink()) return { files: [], refused: [{ path: p, why: REFUSED_LINK }] };
+      if (!st.isFile()) return { files: [], refused: [{ path: p, why: REFUSED_NOT_REGULAR }] };
       return { files: [p], refused };
     }
     let real;
@@ -174,7 +177,7 @@ export function createFileTrigger({ mode, target, ledger, sig }) {
       const p = join(real, name);
       let st;
       try { st = lstatSync(p); } catch { continue; }
-      if (st.isSymbolicLink()) refused.push({ path: p, why: 'a link is refused' });
+      if (st.isSymbolicLink()) refused.push({ path: p, why: REFUSED_LINK });
       else if (st.isFile()) files.push(p);
     }
     return { files, refused };

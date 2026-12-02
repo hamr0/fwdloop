@@ -4,7 +4,10 @@
 // that parses to the same lines and arbiter (spacing, blank lines) is named as "wording or spacing", never silently dropped.
 
 import { parseSignedText } from './signed-text.js';
-import { usdText } from './refusalwords.js';
+import {
+  usdText, CHANGE, jobTextNotSignedJobText, lineRemovedText, lineChangedText, lineGuardrailChangedText, lineAddedText, capChangedText, redoCapChangedText, roundTimeChangedText, askRemovedText, askWaitChangedText, askQuestionChangedText,
+  askAddedText, sendRemovedText, sendDestinationChangedText, sendAddedText, inputRemovedText, inputChangedText, inputAddedText,
+} from './refusalwords.js';
 import { waitText } from './waitwords.js';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -19,49 +22,49 @@ export function describeChange({ oldProse, newProse, oldDecl, newDecl }) {
   const b = parseSignedText(newProse);
   if (oldProse.replace(/\r\n/g, '\n') !== newProse.replace(/\r\n/g, '\n')) {
     if (!a.ok || !b.ok) {
-      out.push(b.ok ? 'the signed text could not be compared with the saved copy' : `the job text no longer reads as a signed job (${b.reds[0]})`);
+      out.push(b.ok ? CHANGE.cannotCompare : jobTextNotSignedJobText(b.reds[0]));
     } else {
       const before = new Map(a.lines.map((l) => [l.n, l]));
       const after = new Map(b.lines.map((l) => [l.n, l]));
       for (const [n, l] of before) {
         const m = after.get(n);
-        if (!m) { out.push(`line ${n} was removed`); continue; }
-        if (l.text !== m.text) out.push(`line ${n} changed`);
-        if (l.guardrail !== m.guardrail) out.push(`line ${n}'s guardrail changed`);
+        if (!m) { out.push(lineRemovedText(n)); continue; }
+        if (l.text !== m.text) out.push(lineChangedText(n));
+        if (l.guardrail !== m.guardrail) out.push(lineGuardrailChangedText(n));
       }
-      for (const n of after.keys()) if (!before.has(n)) out.push(`line ${n} was added`);
+      for (const n of after.keys()) if (!before.has(n)) out.push(lineAddedText(n));
       const x = a.arbiter;
       const y = b.arbiter;
-      if (x.capUsd !== y.capUsd) out.push(`the cap changed (from ${usdText(x.capUsd)} to ${usdText(y.capUsd)})`);
-      if (x.redoCap !== y.redoCap) out.push(`the redo cap changed (from ${x.redoCap} to ${y.redoCap})`);
-      if (x.roundBudgetMs !== y.roundBudgetMs) out.push(`the round time changed (from ${waitText(x.roundBudgetMs)} to ${waitText(y.roundBudgetMs)})`);
-      if (!same(x.skills, y.skills)) out.push('the skills changed');
+      if (x.capUsd !== y.capUsd) out.push(capChangedText(usdText(x.capUsd), usdText(y.capUsd)));
+      if (x.redoCap !== y.redoCap) out.push(redoCapChangedText(x.redoCap, y.redoCap));
+      if (x.roundBudgetMs !== y.roundBudgetMs) out.push(roundTimeChangedText(waitText(x.roundBudgetMs), waitText(y.roundBudgetMs)));
+      if (!same(x.skills, y.skills)) out.push(CHANGE.skills);
       for (const k of x.asks) {
         const o = y.asks.find((s) => s.line === k.line);
-        if (!o) out.push(`the ask at line ${k.line} was removed`);
-        else if (o.ttlMs !== k.ttlMs) out.push(`the wait of the ask at line ${k.line} changed (from ${waitText(k.ttlMs)} to ${waitText(o.ttlMs)})`);
-        else if (o.question !== k.question) out.push(`the question of the ask at line ${k.line} changed`);
+        if (!o) out.push(askRemovedText(k.line));
+        else if (o.ttlMs !== k.ttlMs) out.push(askWaitChangedText(k.line, waitText(k.ttlMs), waitText(o.ttlMs)));
+        else if (o.question !== k.question) out.push(askQuestionChangedText(k.line));
       }
-      for (const k of y.asks) if (!x.asks.some((s) => s.line === k.line)) out.push(`an ask was added at line ${k.line}`);
+      for (const k of y.asks) if (!x.asks.some((s) => s.line === k.line)) out.push(askAddedText(k.line));
       for (const k of x.sends) {
         const o = y.sends.find((s) => s.line === k.line);
-        if (!o) out.push(`the send at line ${k.line} was removed`);
-        else if (!same(o.target, k.target)) out.push(`the send destination at line ${k.line} changed`);
+        if (!o) out.push(sendRemovedText(k.line));
+        else if (!same(o.target, k.target)) out.push(sendDestinationChangedText(k.line));
       }
-      for (const k of y.sends) if (!x.sends.some((s) => s.line === k.line)) out.push(`a send was added at line ${k.line}`);
+      for (const k of y.sends) if (!x.sends.some((s) => s.line === k.line)) out.push(sendAddedText(k.line));
       for (const k of x.sources) {
         const o = y.sources.find((s) => s.role === k.role);
-        if (!o) out.push(`the input "${k.role}" was removed`);
-        else if (!same(o, k)) out.push(`the input "${k.role}" changed`);
+        if (!o) out.push(inputRemovedText(k.role));
+        else if (!same(o, k)) out.push(inputChangedText(k.role));
       }
-      for (const k of y.sources) if (!x.sources.some((s) => s.role === k.role)) out.push(`an input "${k.role}" was added`);
-      if (out.length === 0) out.push('the job text changed in wording or spacing (no job line, guardrail or signed setting differs)');
+      for (const k of y.sources) if (!x.sources.some((s) => s.role === k.role)) out.push(inputAddedText(k.role));
+      if (out.length === 0) out.push(CHANGE.wordingOnly);
     }
   }
   let d1;
   let d2;
   try { d1 = JSON.stringify(sortDeep(JSON.parse(oldDecl))); d2 = JSON.stringify(sortDeep(JSON.parse(newDecl))); } catch { d1 = oldDecl; d2 = newDecl; }
-  if (d1 !== d2) out.push('the plan changed');
+  if (d1 !== d2) out.push(CHANGE.plan);
   return out;
 }
 

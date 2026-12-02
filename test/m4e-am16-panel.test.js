@@ -20,6 +20,7 @@ import {
 import { createAuthor } from '../src/panel/author.js';
 import { killChildrenAfter, world } from './m4e-world.mjs';
 import { statusLineOf } from '../src/panel/data.js';
+import { SAY_SRC } from './page-words.mjs';
 
 killChildrenAfter();
 const { runFlow, makeParkingAskStep, requestStop } = R;
@@ -40,7 +41,7 @@ const OTHER_403_WORDS = 'The panel does not recognise this page. Reload it.';
 /** The page's real getJSON + loadFailureText, run against a stubbed fetch that answers `status` with `body`. */
 async function pageFailure(status, body) {
   const fetchStub = async () => ({ ok: false, status, json: async () => body });
-  const { getJSON, loadFailureText } = new Function('fetch', `${cut('getJSON')}\n${cut('loadFailureText')}\nreturn { getJSON, loadFailureText };`)(fetchStub);
+  const { getJSON, loadFailureText } = new Function('fetch', `${SAY_SRC}${cut('getJSON')}\n${cut('loadFailureText')}\nreturn { getJSON, loadFailureText };`)(fetchStub);
   try { await getJSON('/api/x'); } catch (e) { return loadFailureText(e); }
   return assert.fail('getJSON should have thrown');
 }

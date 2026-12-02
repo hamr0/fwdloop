@@ -12,6 +12,7 @@
 // highest version through `pickRunValues` and nothing else. The agent, the chat notes and the drafter have no path here.
 import {
   SPEND_RECORD_UNREADABLE_BOX, TAIL, TOOLS_UNREADABLE, SHOWN_DISK_CHANGED, FLOWS_FOLDER_MISSING, notSignedFlowText,
+  NO_SUCH_RUN_SAY, RUN_STILL_RUNNING_SAY, NOT_RESUMABLE_SAY, ALREADY_RESUMING_SAY, NOT_RESUMED_FIX_BOX, redNotStartedText, signedResumeNotStartedText,
 } from '../refusalwords.js';
 import { realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -63,15 +64,15 @@ export function createResumeDoor(opts) {
     // am12: the run's own saved copy. A run with none (before M6, or not there yet) reads the flow here only for the refusal words or the 404 below; its controls say canResume false
     const own = readRunPlan({ root: realRoot, name: flow, catalogue: cat.primitives, runDir: rd.runDir });
     const read = !own.ok && 'noCopy' in own ? readPlan({ root: realRoot, name: flow, catalogue: cat.primitives, runDir: rd.runDir }) : own;
-    if (!read.ok) return no(400, { refused: 'flow', say: `${notSignedFlowText(flow, 'a run of it will not resume')}${changeSentence('changed' in read ? read.changed : undefined)}` });
+    if (!read.ok) return no(400, { refused: 'flow', say: `${notSignedFlowText(flow, 'resume')}${changeSentence('changed' in read ? read.changed : undefined)}` });
     const controls = getRunControls({
       root: realRoot, flow, runId, catalogue: cat.primitives,
     });
-    if (controls === null) return no(404, { refused: 'no-such-run', say: 'There is no such run.' });
-    if (controls.canStop && !controls.atAsk) return no(409, { refused: 'running', say: 'This run is still running. Stop it first, or wait for it to end; a Resume is for a run that stopped.' });
-    if (!controls.canResume) return no(409, { refused: 'not-resumable', say: 'This run did not stop at its cap or by Stop, so there is nothing to resume. Start a new run instead.' });
+    if (controls === null) return no(404, { refused: 'no-such-run', say: NO_SUCH_RUN_SAY });
+    if (controls.canStop && !controls.atAsk) return no(409, { refused: 'running', say: RUN_STILL_RUNNING_SAY });
+    if (!controls.canResume) return no(409, { refused: 'not-resumable', say: NOT_RESUMABLE_SAY });
     const lock = readResumeLock(rd.runDir);
-    if (lockMayBeHeld(lock.state)) return no(409, { refused: 'already-resuming', say: 'This run is already carrying on. Wait a moment, then look again.' });
+    if (lockMayBeHeld(lock.state)) return no(409, { refused: 'already-resuming', say: ALREADY_RESUMING_SAY });
     const picked = pickRunValues(rd.runDir);
     if (!picked.ok) return no(409, { refused: 'values', say: `${picked.red}. ${TAIL.signed}` });
     const base = picked.none ? flowValues(read.arbiter) : picked.record.values;
@@ -84,7 +85,7 @@ export function createResumeDoor(opts) {
       allowedKeys: KEYS, body: b, base, realRoot, capOnly: true, floorUsd: capFloorFor(hasRound, home, readModelRecord(join(realRoot, flow))), floorModel: capFloorOf(hasRound, home, readModelRecord(join(realRoot, flow))).model, spentUsd: spent.total, monthlyClaim, always: true,
     });
     if (!checked.ok) {
-      return no(checked.status, checked.refused ? { refused: checked.refused, say: checked.say, refusals: checked.refusals } : { refused: 'resume', refusals: checked.refusals, say: checked.refusals[0]?.say ?? 'Not resumed. Fix the marked box.' });
+      return no(checked.status, checked.refused ? { refused: checked.refused, say: checked.say, refusals: checked.refusals } : { refused: 'resume', refusals: checked.refusals, say: checked.refusals[0]?.say ?? NOT_RESUMED_FIX_BOX });
     }
     // M6 am5/am6: a resume carries the run's own model forward (the record is the FULL set in force, never a patch)
     const values = base.model ? { ...checked.values, model: base.model } : checked.values;
@@ -149,10 +150,10 @@ export function createResumeDoor(opts) {
       });
       if (!w.ok) {
         const keys = providerKeys(loaded);
-        return { status: 409, body: { ok: false, refused: 'sign-refused', say: `${scrub(w.red, keys)}. Nothing was started.` } };
+        return { status: 409, body: { ok: false, refused: 'sign-refused', say: redNotStartedText(scrub(w.red, keys)) } };
       }
       const started = starter.startContinue({ flow: s.flow, runId: s.runId, version: s.version }, loaded);
-      if (started.status !== 202) return { status: started.status, body: { ...started.body, signed: true, say: `${started.body.say ?? 'The resume did not start.'} The new cap is signed; try Resume again.` } };
+      if (started.status !== 202) return { status: started.status, body: { ...started.body, signed: true, say: signedResumeNotStartedText(started.body.say) } };
       return { status: 202, body: { ...started.body, signed: true, version: s.version } };
     },
   };

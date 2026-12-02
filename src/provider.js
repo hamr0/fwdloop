@@ -22,7 +22,9 @@ import { readFileInside } from './inside.js';
 import { appendRow, parseJsonl } from './jsonl-append.js';
 import { readConfig, configDoorHome, cleanBaseUrl } from './config.js';
 import { isKeyName } from './keysfile.js';
-import { keyProviderUnknownText, keyNotSetText, keyNewlineText, keySpacesText } from './refusalwords.js';
+import {
+  keyProviderUnknownText, keyNotSetText, keyNewlineText, keySpacesText, unknownProviderText, modelServedWarning, MODEL_SERVED_WARNING_TAIL, typeBaseUrlText,
+} from './refusalwords.js';
 import { OpenAI, Anthropic, Gemini } from 'bare-agent/providers';
 
 /**
@@ -72,7 +74,7 @@ export const KEY_NAME_RULE_SAY = 'a key name is written in capitals and ends in 
  * @returns {{ slot: string, envVar: string, legacyMaxTokens: boolean, shape: string, baseUrl: string }}
  */
 export function resolveSlot(slotName, { config = {} } = {}) {
-  if (!isKeyName(slotName)) throw new Error(`unknown provider "${slotName}" — a provider is the name of a key in your keys file; ${KEY_NAME_RULE_SAY}`);
+  if (!isKeyName(slotName)) throw new Error(unknownProviderText(slotName, KEY_NAME_RULE_SAY));
   const saved = (config.providers && Object.hasOwn(config.providers, slotName)) ? config.providers[slotName] : {};
   const shape = saved.shape ?? DEFAULT_SHAPE;
   return {
@@ -271,8 +273,8 @@ export function appendSpendRow(path, row) {
   const modelMatch = classifyModelId(row.model, row.modelReturned);
   if (modelMatch === 'substituted') {
     process.emitWarning(
-      `asked for model "${row.model}" but the provider served "${row.modelReturned}" `
-      + '— what you signed records the request, not what ran',
+      modelServedWarning(row.model, row.modelReturned)
+      + MODEL_SERVED_WARNING_TAIL,
     );
   }
   // M4d piece 3: the writer stamps `at` (after the spread: a caller can never set it) so month spend can be read
@@ -394,7 +396,7 @@ export function makeProvider(slotName, options = {}) {
   const config = readPriceConfig(configHome);
   const slot = resolveSlot(slotName, { config });
   const apiKey = env[slot.envVar];
-  if (slot.baseUrl === '') throw new ModelRefusal(`Type a Base URL for ${slotName} in Settings.`);
+  if (slot.baseUrl === '') throw new ModelRefusal(typeBaseUrlText(slotName));
   // The ONE decision of which model may be used, and at what price (M4d amendment 5).
   const usable = resolveUsableModel(slotName, { config, model });
   if (!usable.ok) throw new ModelRefusal(usable.say);

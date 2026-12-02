@@ -24,22 +24,13 @@ import { dirname, join } from 'node:path';
 
 import { readFileInside, readdirInside } from './inside.js';
 import { appendRow, parseJsonl } from './jsonl-append.js';
-import { TRIGGER_RECORD_FILE } from './trigger-line.js';
-import { NOT_RECORDED } from './refusalwords.js';
+import { AUDIT_FILE, STATE_FILE, LOG_FILE, PIDS_FILE, HALT_FILE, ANSWER_FILE, TRIGGER_RECORD_FILE, HALT_CONSUMED_RE, haltConsumedName } from './runnames.js';
+import { NOT_RECORDED, TOKENS_NOT_RECORDED_WHY, notValidJsonText } from './refusalwords.js';
 
 function appendLine(filePath, row) {
   mkdirSync(dirname(filePath), { recursive: true });
   appendRow(filePath, row);
 }
-
-/**
- * M20 am3 item 5: the ONE place the consumed-answer file name is spelled: `answer.<askId>.consumed.json`, what the resume
- * renames `answer.json` to (F44). `askIdOfConsumedName` is its inverse (null for any other name, `answer.stale.<n>.json` included).
- * @param {string} askId
- */
-export const consumedAnswerName = (askId) => `answer.${askId}.consumed.json`;
-/** @param {string} name @returns {string|null} */
-export const askIdOfConsumedName = (name) => /^answer\.(.+)\.consumed\.json$/.exec(name)?.[1] ?? null;
 
 /**
  * M4c piece 1: the ONE writer of a run dir's `pids.jsonl` — append-only, never
@@ -49,7 +40,7 @@ export const askIdOfConsumedName = (name) => /^answer\.(.+)\.consumed\.json$/.ex
  * @param {{pid: number, startedAt: string, procStart: string|null, leg: 'run'|'resume'|'continue'}} row
  */
 export function appendPidRow(runDir, row) {
-  appendLine(join(runDir, 'pids.jsonl'), row);
+  appendLine(join(runDir, PIDS_FILE), row);
 }
 
 /**
@@ -58,7 +49,7 @@ export function appendPidRow(runDir, row) {
  * @returns {any[]}
  */
 export function readPidRows(runDir) {
-  return readLines(runDir, 'pids.jsonl');
+  return readLines(runDir, PIDS_FILE);
 }
 
 /**
@@ -71,7 +62,7 @@ export function readPidRows(runDir) {
  *   | {ok: true, value: any, parseError: string|null, isObject: boolean, askId: string|null, decision: string|null, answeredAt: string|null, broken: boolean}}
  */
 export function readSavedAnswer(runDir) {
-  const r = readFileInside(runDir, 'answer.json', 'run');
+  const r = readFileInside(runDir, ANSWER_FILE, 'run');
   if (!r.ok) return r.missing ? { ok: false, missing: true, red: 'answer.json is missing' } : { ok: false, missing: false, red: r.red };
   const text = r.text;
   let value;
@@ -250,7 +241,7 @@ export function appendAudit(runDir, row) {
   checkTokensField(row, 'appendAudit');
   checkToolsField(row, 'appendAudit');
   checkUngrantedField(row, 'appendAudit');
-  appendLine(join(runDir, 'audit.jsonl'), row);
+  appendLine(join(runDir, AUDIT_FILE), row);
 }
 
 /**
@@ -267,7 +258,7 @@ export function appendAudit(runDir, row) {
  */
 export function auditRowTokens(row) {
   if (!row || !Object.prototype.hasOwnProperty.call(row, 'tokens')) {
-    return { tokens: null, why: 'not recorded (before M4a-2)' };
+    return { tokens: null, why: TOKENS_NOT_RECORDED_WHY };
   }
   return { tokens: row.tokens };
 }
@@ -317,9 +308,9 @@ export function auditRowAt(row) {
  * @returns {any}
  */
 export function readAudit(runDir, { strict = false } = {}) {
-  if (!strict) return readLines(runDir, 'audit.jsonl');
+  if (!strict) return readLines(runDir, AUDIT_FILE);
   // strict mode (M20 am3 item 11): the money sum must balance, so a torn line is a red, never skipped; a missing or refused file is no rows
-  const result = readFileInside(runDir, 'audit.jsonl', 'run');
+  const result = readFileInside(runDir, AUDIT_FILE, 'run');
   if (!result.ok) return { ok: true, rows: [] };
   const rows = [];
   for (const line of result.text.split('\n')) {
@@ -365,7 +356,6 @@ export function readHistory(flowDir) {
   return readLines(flowDir, 'history.jsonl');
 }
 
-export const HALT_FILE = 'halt.json';
 
 /**
  * M20 am1 item 1: the ONE table of endings. Every history outcome and every audit verdict fwd writes is a key; the flags say what it
@@ -377,6 +367,7 @@ export const HALT_FILE = 'halt.json';
  *   open        the Audit's `·` mark: waiting / a human note, not yet resolved either way
  *   waiting     a step whose last row is this is parked        stopNote    a Stop's own note row, never a try
  *   humanNo     the human's own no (the ask fold's `✗`)         redTry      a try that said the output was wrong
+ *   clickNote   M21 am13e: a note a click wrote (Stop, reopen, remove lock, a stale or late answer); it never ends a leg of a run's working time (`runWorkMs`)
  *   tryVerdict  a step's try with a verdict on its output       spendFloor  a halt whose spend can be a floor
  *   draftRow    a verdict a drafting row of the Audit can carry (anything else reads not-done)
  *   notRunEnd   not an end of a run (a pause, a failed stop, a skipped ticket): learnings wait
@@ -411,12 +402,12 @@ export const ENDINGS = Object.freeze({
   hitl: { good: true, tryVerdict: true, audit: { sign: '✓', word: 'human check', mark: '✓' } },
   softgreen: { tryVerdict: true, audit: { sign: '✗', word: 'failed', mark: '✗' } }, // fwd writes no such verdict today; the learnings read audits shaped like bareloop's, so it stays a try
   paused: { open: true, waiting: true, notRunEnd: true, audit: { sign: null, word: 'paused for you', mark: '·' } },
-  'ask-reopened': { open: true, audit: { sign: null, word: 'reopened by you', mark: '·' } },
-  'lock-removed': { open: true, audit: { sign: null, word: 'old lock removed by you', mark: '·' } },
-  'stop-asked': { open: true, stopNote: true, audit: { sign: null, word: 'stop asked by you', mark: '·' } },
-  'stop-not-honoured': { open: true, stopNote: true, audit: { sign: null, word: 'stop not honoured', mark: '·' } },
-  'stale-answer-ignored': { audit: { sign: '✗', word: 'failed', mark: '✗' } },
-  'answer-after-run': { audit: { sign: '✗', word: 'failed', mark: '✗' } },
+  'ask-reopened': { clickNote: true, open: true, audit: { sign: null, word: 'reopened by you', mark: '·' } },
+  'lock-removed': { clickNote: true, open: true, audit: { sign: null, word: 'old lock removed by you', mark: '·' } },
+  'stop-asked': { clickNote: true, open: true, stopNote: true, audit: { sign: null, word: 'stop asked by you', mark: '·' } },
+  'stop-not-honoured': { clickNote: true, open: true, stopNote: true, audit: { sign: null, word: 'stop not honoured', mark: '·' } },
+  'stale-answer-ignored': { clickNote: true, audit: { sign: '✗', word: 'failed', mark: '✗' } },
+  'answer-after-run': { clickNote: true, audit: { sign: '✗', word: 'failed', mark: '✗' } },
 });
 
 /** @param {unknown} word @param {string} flag */
@@ -429,6 +420,7 @@ export const isBlockedEnding = (/** @type {unknown} */ w) => endingHas(w, 'block
 export const isOpenEnding = (/** @type {unknown} */ w) => endingHas(w, 'open');
 export const isWaitingEnding = (/** @type {unknown} */ w) => endingHas(w, 'waiting');
 export const isStopNote = (/** @type {unknown} */ w) => endingHas(w, 'stopNote');
+export const isClickNote = (/** @type {unknown} */ w) => endingHas(w, 'clickNote');
 export const isHumanNo = (/** @type {unknown} */ w) => endingHas(w, 'humanNo');
 export const isRedTry = (/** @type {unknown} */ w) => endingHas(w, 'redTry');
 /**
@@ -507,17 +499,17 @@ export function endRow(historyRows, runDir, runId) {
   for (const r of historyRows) if (r && r.runId === runId) last = r;
   if (last === null || !isResumableEnding(last.outcome)) return last;
   const names = readdirInside(runDir, '.');
-  const continuing = !names.includes('halt.json') && haltConsumedCount(runDir) > 0;
+  const continuing = !names.includes(HALT_FILE) && haltConsumedCount(runDir) > 0;
   return continuing ? null : last;
 }
 
 /** The one place `halt.<n>.consumed.json` is named: how many a run holds, and the name the next continue renames halt.json to. @param {string} runDir */
 export function haltConsumedCount(runDir) {
-  return readdirInside(runDir, '.').filter((n) => /^halt\.\d+\.consumed\.json$/.test(n)).length;
+  return readdirInside(runDir, '.').filter((n) => HALT_CONSUMED_RE.test(n)).length;
 }
 /** @param {string} runDir */
 export function nextHaltConsumedName(runDir) {
-  return `halt.${haltConsumedCount(runDir) + 1}.consumed.json`;
+  return haltConsumedName(haltConsumedCount(runDir) + 1);
 }
 
 /** The one reader of halt.json (the run is waiting = the file EXISTS, parse or not: see {@link haltFileExists}): `{ok:true, halt}`, `{ok:false, missing:true}` (not resumable), or `{ok:false, red}`. @param {string} runDir */
@@ -537,7 +529,7 @@ export function readHaltRecord(runDir) {
  * @returns {any|null}
  */
 export function readLog(runDir) {
-  const result = readFileInside(runDir, 'log.json', 'run');
+  const result = readFileInside(runDir, LOG_FILE, 'run');
   if (!result.ok) return null;
   try { return JSON.parse(result.text); } catch { return null; }
 }
@@ -551,11 +543,11 @@ export function readLog(runDir) {
  * @returns {any}
  */
 export function readRunState(runDir, { strict = false } = {}) {
-  const result = readFileInside(runDir, 'state.json', 'run');
+  const result = readFileInside(runDir, STATE_FILE, 'run');
   if (strict) {
     // strict mode (M20 am3 item 11, Resume): missing, refused and torn stay three different words
     if (!result.ok) return result.missing ? { ok: false, missing: true } : { ok: false, red: result.red };
-    try { return { ok: true, state: JSON.parse(result.text) }; } catch (err) { return { ok: false, red: `is not valid JSON — ${err.message}` }; }
+    try { return { ok: true, state: JSON.parse(result.text) }; } catch (err) { return { ok: false, red: notValidJsonText(err.message) }; }
   }
   if (!result.ok) return null;
   try { return JSON.parse(result.text); } catch { return null; }

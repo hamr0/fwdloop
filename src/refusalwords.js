@@ -1,5 +1,8 @@
 // M21 am2 item 2 / am4: one owner for the signed "Nothing ..." tails and for the money refusals that were typed at several sites.
 // A site passes facts, never a sentence. Tails are exactly as signed.
+import { ASK_FILE } from './runnames.js';
+import { plural } from './plural.js';
+
 export const TAIL = Object.freeze({
   spent: 'Nothing spent.',
   signed: 'Nothing was signed.',
@@ -130,9 +133,13 @@ export function askRefusalText(code, facts = {}) {
   return (typeof code === 'string' && Object.prototype.hasOwnProperty.call(ASK_SAY, code) ? ASK_SAY[/** @type {keyof typeof ASK_SAY} */ (code)] : undefined) ?? ASK_REFUSAL_DEFAULT;
 }
 
+/** the page's own load failure for a 403 the server did not name, and the server's origin and host refusals */
+export const PANEL_NOT_RECOGNISED = 'The panel does not recognise this page. Reload it.';
 // The refusals the panel server names (`refused`), as the page used to spell them. The server sends the sentence; the page prints it.
+/** a run that a resume has already taken over: the server's refusal word and the Resume door's own */
+export const ALREADY_RESUMING_SAY = 'This run is already carrying on. Wait a moment, then look again.';
 const REFUSED_SAY = Object.freeze({
-  'already-resuming': 'This run is already carrying on. Wait a moment, then look again.',
+  'already-resuming': ALREADY_RESUMING_SAY,
   'no-saved-answer': 'There is no saved answer to continue from.',
   'run-ended': 'This run has already ended.',
   'lock-has-holder': 'Something is working on this run now, so the old lock was left alone. Look again in a moment.',
@@ -144,8 +151,8 @@ const REFUSED_SAY = Object.freeze({
   'askid-required': 'That click was not understood. Reload the page and try again.',
   'body-not-json': 'That click was not understood. Reload the page and try again.',
   'body-too-large': 'That is too long to send. Please shorten your reason.',
-  'origin-not-own': 'The panel does not recognise this page. Reload it.',
-  'host-not-own-address': 'The panel does not recognise this page. Reload it.',
+  'origin-not-own': PANEL_NOT_RECOGNISED,
+  'host-not-own-address': PANEL_NOT_RECOGNISED,
   internal: 'Something went wrong inside the panel. Nothing was changed.',
 });
 /** The sentence of a refusal the panel server names, or undefined when it names none of these. @param {string} name */
@@ -189,7 +196,7 @@ export const toolNotListedText = (line, tool, server) => `Line ${line} uses the 
 /** @param {string} server */
 export const noToolUsedText = (server) => `No line of this job uses a tool of "${server}".`;
 /** A run id used before. @param {string} runId @param {string} file `ask.json` is a question, anything else an answer */
-export const runIdUsedText = (runId, file) => `The run "${runId}" already holds ${file === 'ask.json' ? 'a question' : 'an answer'} from an earlier run. Use a new run id.`;
+export const runIdUsedText = (runId, file) => `The run "${runId}" already holds ${file === ASK_FILE ? 'a question' : 'an answer'} from an earlier run. Use a new run id.`;
 /** @param {string} tool @param {string} server */
 export const toolNotSetUpText = (tool, server) => `The tool "${tool}" of "${server}" could not be set up for this run.`;
 
@@ -235,7 +242,7 @@ export function docxFaultText(role, fault) {
 // item 3: a run's saved records
 /** @param {'invalid-json'|'not-object'|'no-inputs'|'not-list'} defect @param {string} [message] the parse message */
 export function runRecordText(defect, message = '') {
-  const why = { 'invalid-json': `it is not valid JSON — ${message}`, 'not-object': 'it is not a JSON object', 'no-inputs': 'it has no inputs', 'not-list': 'its inputs are not a list' }[defect];
+  const why = { 'invalid-json': `it is not valid JSON — ${message}`, 'not-object': NOT_A_JSON_OBJECT, 'no-inputs': 'it has no inputs', 'not-list': 'its inputs are not a list' }[defect];
   return `This run's record of its inputs cannot be read: ${why}.`;
 }
 /** @param {number} spent */
@@ -301,8 +308,27 @@ export const CHECK_RETIRED_CITE = 'This step\'s check is the retired cell cite, 
 export const checkUnknownText = (kind) => `This step has an unknown kind of check ("${kind}").`;
 /** @param {string} goal */
 export const stepNotDoneText = (goal) => `Step "${goal}" did not say whether it finished.`;
+/** M21 am13c item 3: the plain phrase for each tool a step can call, shown in the Rounds table's Action column; a tool not on this table (an MCP tool) keeps its own name. The one table; the page holds none. */
+const ACTION_WORDS = Object.freeze({
+  read: 'read a file', grep: 'searched a file', write: 'wrote a file', edit: 'changed a file', readDocx: 'read a Word file', addressCells: 'read as a sheet',
+  recall: 'searched the files', get: 'read back a part', impact: 'found what uses it', related: 'found linked files', recent: 'listed recent changes',
+  compress: 'read a function\'s outline', stash: 'set text aside', peek: 'glanced at set-aside text',
+});
+/** @param {string} tool */
+export const actionWords = (tool) => (Object.hasOwn(ACTION_WORDS, tool) ? /** @type {Record<string, string>} */ (ACTION_WORDS)[tool] : tool);
+/** M21 am13c item 1: the step's top-bar totals, `2 AI calls · 4 actions` (one form: `1 AI call`, `1 action`). @param {number} calls @param {number} actions */
+export const actionTotalsText = (calls, actions) => `${plural(calls, 'AI call', 'AI calls')} · ${plural(actions, 'action', 'actions')}`;
+// borrowed-from: bareloop src/refusalwords.js@v0.65.0 (:2146, `leg-stop/you-stopped`)
+/** M21 am13 item 1 (copied from bareloop v0.65.0 src/refusalwords.js `leg-stop/you-stopped`): why a step's try ended when the person pressed Stop; the words of the Grouped Audit's stopped row. */
+export const STOPPED_BY_YOU_REASON = 'you pressed Stop';
+// borrowed-from: bareloop src/panel/server.js@v0.65.0 (:439, `legDividersFor`)
+/** M21 am13 item 1 (bareloop v0.65.0 src/panel/server.js `legDividersFor`): the Grouped Audit's divider between a stopped try and the next; `resumedAt` is already written `MM/DD HH:MM`, or null (`resumed at an unknown time`). @param {string} reason @param {string|null} resumedAt */
+export const stopDividerText = (reason, resumedAt) => `stopped: ${reason} · resumed ${resumedAt ? resumedAt : 'at an unknown time'}`;
+// borrowed-from: bareloop src/refusalwords.js@v0.65.0 (:2142, `leg-stop/money-cap`)
+/** M21 am13f item 1 (copied from bareloop v0.65.0 src/refusalwords.js `leg-stop/money-cap`): why a step's try ended when the money cap was reached; the words of the capped fold's header and of the divider after it. @param {string} money the run's spend at that halt, already written (`at least $0.0125`) */
+export const moneyCapReachedReason = (money) => `money cap reached (${money})`;
 /** @param {string} goal @param {string} blocker */
-export const stepSaysNotDoneText = (goal, blocker) => `Step "${goal}" says it did not finish: ${blocker}.`;
+export const stepSaysNotDoneText = (goal, blocker) => `Step "${goal}" says it did not finish: ${blocker}${blocker.endsWith('.') ? '' : '.'}`;
 /** @param {string} goal @param {'nothing'|'string'|'text'|'fields'|'object'} what */
 export const stepProducedText = (goal, what) => `Step "${goal}" produced ${{ nothing: 'nothing', string: 'an empty string', text: 'empty text', fields: 'no fields', object: 'an empty object' }[what]}.`;
 
@@ -722,15 +748,17 @@ export const keySpacesText = (name) => `${name} contains spaces or control chara
 export const FLOWS_FOLDER_MISSING = 'The flows folder this panel serves does not exist.';
 /** @param {unknown} id */
 export const runExistsText = (id) => `There is already a run "${id}" of this flow. Use a new run id.`;
-/** @param {'starting another'|'revising'|'answering'} before */
-export const draftAlreadyRunningText = (before) => `A draft is already running. Wait for it, or abandon it, before ${before}.`;
+/** @param {'start'|'revise'|'answer'} before the kind of request that was refused */
+export const draftAlreadyRunningText = (before) => `A draft is already running. Wait for it, or abandon it, before ${DRAFT_BEFORE[before]}.`;
+const DRAFT_BEFORE = Object.freeze({ start: 'starting another', revise: 'revising', answer: 'answering' });
 export const RUN_ALREADY_STARTING = 'A run of this flow is already starting. Wait for it.';
 /** @param {string} role */
 export const inputNeededText = (role) => `This flow needs an input named "${role}". Add it.`;
 /** @param {string} role @param {string} takes the input names the flow takes, joined */
 export const inputNotTakenText = (role, takes) => `This flow has no input named "${role}" (it takes: ${takes}).`;
-/** @param {string} flow @param {'it will not run'|'a run of it will not resume'|'its trigger cannot be set'} what */
-export const notSignedFlowText = (flow, what) => `"${flow}" is not a signed flow that passes its checks, so ${what}.`;
+/** @param {string} flow @param {'run'|'resume'|'trigger'} what the door that was refused */
+export const notSignedFlowText = (flow, what) => `"${flow}" is not a signed flow that passes its checks, so ${NOT_SIGNED_SO[what]}.`;
+const NOT_SIGNED_SO = Object.freeze({ run: 'it will not run', resume: 'a run of it will not resume', trigger: 'its trigger cannot be set' });
 export const CAP_NOT_ABOVE_ZERO = 'The cap must be a number above 0 (dollars per run).';
 export const STALE_QUESTION = 'That is not the question now open. Reload and answer the one shown.';
 export const CHOICE_NOT_OFFERED = `That choice is not offered for this question. ${TAIL.saved}`;
@@ -761,3 +789,1455 @@ export const runPlanNoCopyText = (runDir) => `${runDir} is marked as running its
 export const runPlanKeptRedText = (red) => `this run's kept plan — ${red}`;
 export const SIGNED_BEFORE_COPIES = '(signed before copies were kept: no copy to compare)';
 export const SIGNATURE_ITSELF_CHANGED = 'the files match the saved copy; the signature itself was changed';
+
+// ---- M21 am12 batch 9b (signed 2026-12-01): the sentences of the check-building files, moved here with the SAME words. A site passes facts, never a sentence.
+
+// -- the check pick and its Ask (src/checkpick.js, blockasks.js, blockpick.js, blockassemble.js)
+/** @param {number} line @param {string} rule @param {string} words @param {string} how */
+export const proposeQuestionText = (line, rule, words, how) => `Line ${line}, guardrail "${rule}": I propose ${words}. ${how}`;
+/** the can't-check ask, as the signed words say it */
+export const CANT_CHECK_READING = "I can't check this";
+export const CANT_CHECK_WORDS = "I can't check this. Your own words, or Not checked?";
+/** @param {number} line @param {string} rule @param {string} how */
+export const cantCheckQuestionText = (line, rule, how) => `Line ${line}, guardrail "${rule}": ${CANT_CHECK_WORDS} ${how}`;
+export const NO_ENTRY_WHY = 'no entry';
+/** M17 am5 item 2 (D3): the reason a `~` rule on a signed Ask line is Not checked, the signed words */
+export const ASK_LINE_REASON = 'you judge it at the Ask';
+export const NOT_CHECKED_WORDS = 'not checked';
+/** the Not checked list line of a `~` rule @param {string} rule @param {string} reason */
+export const notCheckedLineText = (rule, reason) => `not checked · "${rule}" — ${reason}`;
+/** @param {string} rule @param {string} k */
+export const pickNotTakenText = (rule, k) => `${rule} does not take ${k}`;
+/** @param {string} k @param {unknown} v @param {number} floor */
+export const pickNotWholeText = (k, v, floor) => `${k} ${JSON.stringify(v)} is not a whole number >= ${floor}`;
+/** @param {string} k @param {unknown} v @param {number[]} named */
+export const pickNumberNotNamedText = (k, v, named) => `${k} ${v} is not a number the guardrail names (${named.join(', ') || 'it names none'})`;
+/** @param {string} k */
+export const pickNotWordsText = (k) => `${k} is not a list of words`;
+/** @param {string} k @param {string} s */
+export const pickWordsNotInText = (k, s) => `${k} "${s}" is not in the guardrail's words`;
+/** @param {string} k @param {string} t */
+export const pickTokenNotInText = (k, t) => `${k} word "${t}" is not a word of the guardrail`;
+/** @param {number} want @param {number} have */
+export const pickSectionCountText = (want, have) => `the guardrail says ${want} sections; the check has ${have}`;
+
+// -- a check in plain words, and the rows of the plan card (src/checkwords.js, checkrows.js, checked.js, checklist.js)
+/**
+ * The check in plain words, one fixed phrase per rule: the ask, the `~` line an agree writes, the plan card and the Audit all read this one function.
+ * @param {{rule: string, value?: number, size?: number, wordsPerSection?: number, names?: string[], phrases?: string[]}} c @returns {string}
+ */
+export function plainCheckText(c) {
+  const listOf = (/** @type {string[]} */ xs) => xs.join(', ');
+  switch (c.rule) {
+    case 'nonEmpty': return 'the answer is not empty';
+    case 'maxWords': return `at most ${c.value} words`;
+    case 'minWords': return `at least ${c.value} words`;
+    case 'maxLines': return `at most ${c.value} lines`;
+    case 'listItems': return `exactly ${c.value} list items`;
+    case 'maxListItems': return `at most ${c.value} list items`;
+    case 'minListItems': return `at least ${c.value} list items`;
+    case 'sections': return `sections named ${listOf(c.names ?? [])}`;
+    case 'sectionOrder': return `sections named ${listOf(c.names ?? [])}, in that order`;
+    case 'sectionWords': return `sections named ${listOf(c.names ?? [])}, each about ${c.wordsPerSection} words`;
+    case 'mustCarry': return `the answer carries ${listOf(c.phrases ?? [])}`;
+    case 'blockLines': return `blocks of ${c.size} lines, each carrying ${listOf(c.phrases ?? [])}`;
+    default: return `a ${c.rule} check`;
+  }
+}
+/** am7 item 3: the numbers tie's words, `on line 1, 2` for several @param {number[]} from */
+export const numbersTieWords = (from) => `every number in the text is in a quote checked on line ${from.join(', ')}`;
+/** @param {number} n */
+export const cardDiffersText = (n) => `The card shows different checks from the plan on line ${n}. Nothing was signed - draft again.`;
+/** the quote check's lead sentence (one writer: both the listed and the unlisted line) @param {string} source */
+export const citedLeadText = (source) => `Each result must be quoted word for word from the saved page "${source}", and the machine checks every quote, every value and the count against that copy.`;
+/** @param {number} n */
+export const softUnderWordsText = (n) => `The whole output is under ${n} words.`;
+/** @param {string} list */
+export const softSectionsText = (list) => `These section headings are there, in this order: ${list}.`;
+/** @param {number} n */
+export const softEachSectionText = (n) => `Each of those sections is about ${n} words.`;
+/** @param {number} n */
+export const softBlocksText = (n) => `The output comes in blocks of ${n} lines.`;
+/** @param {string} list */
+export const softCarriesText = (list) => `Every block carries: ${list}.`;
+/** @param {string} words @param {string} kept */
+export const youPickedText = (words, kept) => `You picked: ${words}.${kept}`;
+/** the reason a check on a version or a date goes under Not checked: it is true only for the input as it is today */
+export const WEEK_ONLY_WORDS = 'It names a version or a date from the input, true only for the input as it is today, so you judge it at Accept.';
+/** the reason the empty list is logged with */
+export const EMPTY_LIST_WORDS = 'empty list: nothing to check';
+/** @param {string} quoted the words, each in quotes */
+export const oneOfTheWordsText = (quoted) => `one of the words ${quoted}`;
+/** @param {string} role @param {string} file */
+export const quoteSourceKindText = (role, file) => `input "${role}": a quote can be checked against a web page, a text file or a .docx here, not "${file}"`;
+
+// -- the check card's rows and its answers (src/checkblock.js)
+export const NOT_YET_MATCHED = 'not yet matched';
+/** @param {number} line @param {number} rule */
+export const ruleAlreadySaysNumberText = (line, rule) => `a ~ rule already says it: line ${line} rule ${rule} names the number`;
+export const BOUND_NOT_OWN_WORDS = 'a bound in the rule is not written in your own words';
+export const OTHER_CURRENCY_WHY = 'the amount in your rule is in another currency than the page\'s prices, so it is not checked.';
+/** @param {string|undefined|null} ownWhy */
+export const lookNoLimitText = (ownWhy) => `the look tied a fact to this rule but gave no limit, and ${ownWhy ? `in your words ${ownWhy}` : 'your own words give none code can read'}, so you judge it at Accept.`;
+/** @param {string} quoted the words, each in quotes, comma-joined */
+export const wordsNotInInputText = (quoted) => `the words ${quoted} are not in the input`;
+/** @param {string} rule */
+export const ruleSaysNotNeededText = (rule) => `your rule ${rule} says it is not needed`;
+/** @param {string} detail */
+export const pickNotLegalText = (detail) => `the pick is not a legal check: ${detail}`;
+/** @param {string} why */
+export const noLegalCheckBuiltText = (why) => `code could not build a legal check from it: ${why}`;
+/** @param {string} detail */
+export const noFactPartBuiltText = (detail) => `code could not build the line's fact part: ${detail}`;
+/** @param {string} detail */
+export const noShapePartBuiltText = (detail) => `code could not build the line's shape part: ${detail}`;
+/** @param {number} n */
+export const sheetChecksOfLineText = (n) => `the checks of line ${n} on the sheet`;
+/** @param {number} n */
+export const itemsOfLineText = (n) => `the items of line ${n}`;
+/** @param {string} name */
+export const nameUsedTwiceOnLineText = (name) => `the name "${name}" is used twice on this line`;
+export const NUMBERS_IN_CHECKED_QUOTE = 'every number in the text is in a checked quote';
+/** @param {number} n */
+export const noteAskFailedText = (n) => `could not ask whether line ${n} also wants a note`;
+export const ANSWER_OUT_OF_DATE = 'out of date';
+export const CARD_CHOICE_NOT_OFFERED = 'that choice is not offered for this question';
+export const NOT_A_COLUMN_OFFERED = 'that is not one of the columns offered';
+export const ANSWER_NEEDED = 'an answer is needed';
+export const NOT_ONE_OF_CHOICES = 'not one of the choices';
+/** @param {string} message */
+export const editUnreadableText = (message) => `the edit could not be read: ${message}`;
+/** @param {string} word @param {string} rule @param {number} line */
+export const alreadyTiedToRuleText = (word, rule, line) => `already on the list: the look's fact "${word}" is tied to your rule ${rule} on line ${line}`;
+/** @param {number} line @param {number} rule */
+export const alreadySaidByRuleText = (line, rule) => `already on the list: a ~ rule says it (line ${line} rule ${rule})`;
+export const ALREADY_ON_LIST = 'already on the list';
+/** @param {string} kind @param {string} words @param {string} reason */
+export const suggestedNotBuiltText = (kind, words, reason) => `A suggested check was not built (${kind} ${words}): ${reason}`;
+export const NO_SUCH_CHECK = 'there is no such check on the list';
+export const CHECK_ALREADY_ON_CARD = 'that check is already on the card';
+export const CHECK_ALREADY_DROPPED = 'that check is already dropped';
+export const CHECK_FROM_YOUR_RULE = 'that check comes from a rule you wrote; edit the job to change it';
+export const CHECK_IS_CODES_OWN = 'that check is code\'s own and stays';
+export const ONLY_ON_CARD_CAN_DROP = 'only a check that is on the card can be dropped';
+export const ONLY_DROPPED_CAN_ADD_BACK = 'only a dropped check can be added back';
+/** @param {number} line */
+export const dropLeavesNoCheckText = (line) => `Dropping that check would leave line ${line} with no check, so it stays.`;
+export const ONLY_SUGGESTED_CAN_ADD = 'only a suggested check can be added';
+
+// -- the closers' check reds and list words (src/closers.js)
+/** @param {string[]} keys @param {number} more */
+export const extraKeysRedText = (keys, more) => `extra key(s): ${keys.join(', ')}${more > 0 ? ` and ${more} more` : ''}`;
+/** @param {string} name */
+export const headingMissingText = (name) => `no line is exactly the heading "${name}" (a heading is a line that is only that text, optionally after #)`;
+/** @param {string} name */
+export const headingOutOfOrderText = (name) => `section heading "${name}" is out of order`;
+/** @param {number} n */
+export const sectionsMoreMissingText = (n) => `${n} more section(s) are missing or out of order`;
+/** @param {number} line @param {string} word */
+export const invoiceBlockMissingText = (line, word) => `invoice block starting at line ${line} is missing "${word}"`;
+/** @param {number} n */
+export const moreMissingWordsText = (n) => `${n} more missing word(s)`;
+/** @param {string} words @param {unknown} measured */
+export const pickNotMetText = (words, measured) => `not met: ${words}${typeof measured === 'number' ? ` (found ${measured})` : ''}`;
+/** @param {string} check @param {string|undefined} kind */
+export const checkFailedText = (check, kind) => `the ${check} check failed (${kind ?? NO_DETAIL})`;
+/** @param {number} n */
+export const sectionsOutsideRangeText = (n) => `${n} more section(s) are outside the range`;
+/** @param {number} n */
+export const listWordsAtMostText = (n) => `at most ${n} words`;
+/** @param {string[]} names */
+export const listSectionsThereText = (names) => `the sections are there, in order: ${names.join(', ')}`;
+/** @param {number} n */
+export const listEachSectionText = (n) => `each section is about ${n} words`;
+/** @param {number|undefined} size @param {string[]} phrases */
+export const listBlockLinesText = (size, phrases) => `${size ?? 'its'} lines per block, each carrying: ${phrases.join(', ')}`;
+export const OBJECT_UNREADABLE = '[an object that cannot be read]';
+/** @param {number[]} gone @param {number} line */
+export const numbersNotTiedYetText = (gone, line) => `line ${gone.join(', ')}'s answer is not there yet, so the numbers in line ${line}'s text cannot be tied to it`;
+/** @param {number} line @param {Array<string|number>} missing @param {number[]} from */
+export const numbersNotInQuotesText = (line, missing, from) => `line ${line}: "text" has number(s) ${missing.join(', ')} that no checked quote of line ${from.join(', ')} holds - use only numbers from those quotes, written as they write them`;
+export const NO_TEXT_TO_CHECK = 'no text: the answer has no "text" for your checks to read';
+
+// -- a fact's words against the input (src/factwords.js); `who` is `fact "<name>"`, `src` the input's name, `seen` the count as "N time(s)" text
+/** @param {string} who @param {string} what @param {string} word @param {string} why */
+export const factWordDroppedText = (who, what, word, why) => `${who}: the ${what} ${JSON.stringify(word)} cannot be used. ${why}`;
+/** @param {string} who @param {string} label @param {string} src @param {string} some */
+export const factLabelOffMapText = (who, label, src, some) => `${who}: the label ${JSON.stringify(label)} is not one of the labels the page words for "${src}" kept. A label is picked from those, never typed${some ? `: ${some}` : ' (there are none - leave the label out)'}.`;
+/** @param {string} who @param {string} label @param {string} src */
+export const factLabelMissingText = (who, label, src) => `${who}: the label ${JSON.stringify(label)} is not in the input "${src}".`;
+/** @param {string} who @param {string} label @param {string} src @param {string} seen @param {number} n */
+export const factLabelRarePageText = (who, label, src, seen, n) => `${who}: the label ${JSON.stringify(label)} is in the input "${src}" only ${seen}, but this line asks for ${n} results, so a label that sits in each result must be there at least ${n} times. Pick a label that is counted ${n} or more times.`;
+/** @param {string} who @param {string} label @param {string} src @param {string} shape @param {string} some */
+export const factLabelOffListText = (who, label, src, shape, some) => `${who}: the label ${JSON.stringify(label)} is not one of the labels the input "${src}" holds before a ${shape === 'text' ? 'text value' : shape}. A label is picked from that list, never typed${some ? `: ${some}` : ' (the list is empty - leave the label out)'}.`;
+/** @param {string} who @param {string} label @param {string} src @param {string} seen @param {number} n */
+export const factLabelRareListText = (who, label, src, seen, n) => `${who}: the label ${JSON.stringify(label)} is in the input "${src}" only ${seen}, but this line asks for ${n} results, so a label that sits in each result must be there at least ${n} times. Pick a label from the list that is counted ${n} or more times.`;
+/** @param {number|string} line @param {string} name @param {string} field @param {unknown} value */
+export const factFormUnsignedText = (line, name, field, value) => `line ${line}: the fact ${JSON.stringify(name)} must sign ${field} ${JSON.stringify(value)}, as the page look found. ${TAIL.signed}`;
+export const CLOSING_LABEL_WORD = 'closing label';
+/** @param {string} who @param {string} word @param {string} src */
+export const factClosingMissingText = (who, word, src) => `${who}: ${JSON.stringify(word)} is not in the input "${src}". Copy the closing words from the input, or leave them out.`;
+/** @param {string} who @param {string} shown the words, in quotes @param {string} src */
+export const factPhraseMissingText = (who, shown, src) => `${who}: ${shown} is not in the input "${src}". Copy the words the input really uses, or remove the check.`;
+/** @param {string} who @param {string} shown @param {string} src @param {string} seen @param {number} n */
+export const factPhraseRareText = (who, shown, src, seen, n) => `${who}: the words ${shown} are in the input "${src}" only ${seen}, but this line asks for ${n} results - each result's own quote must say them. Pick words every result says, or drop this check.`;
+/** @param {string} who @param {string} unit @param {string} src */
+export const factUnitMissingText = (who, unit, src) => `${who}: the unit ${JSON.stringify(unit)} is not in the input "${src}". Copy the words the input really uses.`;
+/** @param {string} who @param {string} sign @param {string} src */
+export const factCurrencyMissingText = (who, sign, src) => `${who}: the currency ${JSON.stringify(sign)} is not in the input "${src}". Copy the sign the input really uses.`;
+
+// -- the Ask and its answers (src/pageask.js); borrowed-from: bareloop src/pagemap.js@0a34846 (readingQuestion words), src/draftspend.js@v0.58.0 (decidedWords)
+/** the answer that drops a `~` rule the page cannot check: the person types it (any case, a closing full stop allowed) */
+export const DROP_IT = 'drop it';
+// borrowed-from: bareloop src/questionbox.js@v0.60.0 (CHOICE_SAYS.pickColumn)
+/** M17 am9 item 3: the door's refusal of a wrong answer to a column tie (signed words) */
+export const TIE_PICK_SAY = `This question has a list to choose from: pick one of the columns, or Drop it. ${TAIL.saved}`;
+/** the words of a reading ask: the ONE spelling, and pageask `readingOfQuestion` reads it back (the Result tab's "(you confirmed)") */
+export const READING_HEAD = ' I read it as: ';
+const READING_ASKED = '. Agree?';
+/** the part of a reading ask that tells the CLI's typed words (M10 am29: the panel shows the question without it) */
+export const READING_ANSWER = ' Answer "agree"';
+export const READING_TAIL = `${READING_ASKED}${READING_ANSWER}`;
+/** @param {number} n @returns {string} the rest of a reading ask after its answer words */
+export const readingRest = (n) => `, or type your own reading (your answer replaces that ~ rule on line ${n}).`;
+/** @param {number} n @returns {string} the answer words a can't-check ask ends with (said once, here, and cut in the panel) */
+export const cantCheckTail = (n) => ` Answer "${DROP_IT}", or type how to check it (your answer replaces that ~ rule on line ${n}).`;
+/** @param {number} n @param {string} rule @param {string} reading @returns {string} */
+export const readingQuestion = (n, rule, reading) => `Your line ${n} says "${rule}".${READING_HEAD}${reading}${READING_TAIL}${readingRest(n)}`;
+/** the words of a rule's bound, by operator (src/pageask.js `ruleWords`) */
+export const BOUND_OP_WORDS = Object.freeze({ lt: 'under', lte: 'at most', gt: 'over', gte: 'at least' });
+export const CANT_CHECK_ON_PAGE = "I can't check this on the page";
+/** @param {number} n @param {string} list @returns {string} the stop words when a job has more asks than the cap (the caller masks a secret) */
+export const manyAsksText = (n, list) => `Your job has ${n} rules I can't check or had to guess. Please rewrite it so each one says what to look for. My readings: ${list}.`;
+/** @param {string} words */
+export const agreedDecidedText = (words) => `agreed — ${words}`;
+/** @param {string} words */
+export const youWroteDecidedText = (words) => `you wrote — ${words}`;
+export const DROPPED_DECIDED = 'dropped — Not checked';
+/** how every answer is told, once (am2 item 2's words) @param {number} line @param {boolean} agree */
+export const HOW_TO_ANSWER = (line, agree) => `${agree ? 'Answer "agree" to use it, or type your own words' : 'Type your own words'} (your answer replaces that ~ rule on line ${line}), or answer "drop it" to leave it Not checked.`;
+
+// -- the line-checks record and the minimum-rule gate (src/line-checks.js, minrule.js)
+export const RECORD_NOT_OBJECT = 'not a JSON object';
+export const RECORD_NOT_JSON = 'not valid JSON';
+/** @param {string} file @param {string} section */
+export const sectionNoLinesText = (file, section) => `${file}: "${section}" has no list of "lines"`;
+export const MIN_RULE_REFUSAL = 'Add at least one rule (~) for this job — for example what the result must include, or what must stay true.';
+
+// -- why a word, fact or rule of the page look was left out, and the look calls' stops (src/pagedropwords.js, pagemap.js, pagelook.js, shapelook.js, sheetlook.js)
+// borrowed-from: bareloop src/pagedropwords.js@b56f177, @v0.56.0 (3383cce), @c550dc8
+/** @param {string|undefined} word */
+export const dropNotOnPageText = (word) => `"${word}" is not written on the page.`;
+/** @param {string|undefined} word */
+export const dropNoValueText = (word) => `The page never shows a number right after or right before "${word}".`;
+/** @param {string|undefined} word */
+export const dropReadsNoAmountText = (word) => `The page never shows an amount next to "${word}", so it was not used to write the price.`;
+/** @param {string|undefined} word */
+export const dropN2Text = (word) => `"${word}" is written more than once inside one line of the page, so one result cannot show it once.`;
+/** @param {string|undefined} word @param {string|undefined} other */
+export const dropR1Text = (word, other) => `"${word}" does not show the same values as "${other}", so it was not used as a second way to read it.`;
+/** @param {string|undefined} word @param {string} kind */
+export const dropSignTwiceText = (word, kind) => `"${word}" was listed twice, as a unit and as a currency; it is used once, as the ${kind}.`;
+/** @param {string|undefined} word */
+export const dropSignTwiceFirstText = (word) => `"${word}" was listed twice, as a unit and as a currency; it is used once, as the first way to write the price.`;
+/** @param {string|undefined} word @param {string|undefined} other */
+export const dropR1lText = (word, other) => `"${word}" does not show the same amounts as "${other}", so it was not used as a second way to write the price.`;
+export const DROP_S1_NAME = 'One result is one record; ask for N results instead.';
+/** @param {string|undefined} fact @param {string|undefined} other */
+export const dropS1Text = (fact, other) => `"${fact}" would read the same value as "${other}". The page gives no second label for it.`;
+/** @param {string|undefined} fact */
+export const dropNoLabelText = (fact) => `No word on this page reads "${fact}" safely.`;
+/** @param {string|undefined} word */
+export const dropLimitCurrencyText = (word) => `Only the first 3 currencies are used; "${word}" was left out.`;
+/** @param {string|undefined} word */
+export const dropLimitUnitText = (word) => `Only the first 10 units are used; "${word}" was left out.`;
+/** @param {string|undefined} word */
+export const dropUnitTooLongText = (word) => `"${word}" is longer than 100 characters, so it was not used.`;
+export const DROP_READS_NO_RESULT = "the price rule could not read a price in the page's results, so it is not checked.";
+/** @param {string|undefined} other */
+export const dropReadsNoTimeText = (other) => `the page never shows a time right after "${other}", so it is not checked.`;
+/** @param {string|undefined} lang the language's name */
+export const dropLangNotOnPageText = (lang) => `the page shows no month name in ${lang}, so the date is not checked.`;
+export const DROP_DECIMAL_NOT_ON_PAGE = 'the page shows no amount written with a comma before the decimals, so it is not checked.';
+/** @param {string|undefined} other */
+export const dropPhraseNoResultText = (other) => `"${other}" is on the page but in none of its results, so it is not checked.`;
+/** @param {string|undefined} fact */
+export const dropNoColumnText = (fact) => `there is no column '${fact}'`;
+/** @param {string|undefined} fact */
+export const dropNoFitText = (fact) => `no column fits '${fact}'`;
+/** @param {string|undefined} fact */
+export const dropColumnTieText = (fact) => `two columns fit '${fact}' equally`;
+/** @param {string|undefined} fact */
+export const dropWordNotYoursText = (fact) => `the sheet look named '${fact}', which is not a word in your job, so it was not used.`;
+export const DROP_COLUMN_DECLINED = "you didn't take the offered column";
+/** @param {string|undefined} fact */
+export const dropNoHeadingText = (fact) => `there is no heading '${fact}'`;
+/** @param {string|undefined} fact */
+export const dropBadShapeText = (fact) => `The AI named a kind of value for "${fact}" that a check cannot read.`;
+/** @param {string|undefined} word */
+export const dropLeftOutText = (word) => `"${word}" was left out.`;
+/** what each look is about, in words: the look kind (`page`, `sheet` or `shape`) is the fact a site passes */
+const LOOK_OF = Object.freeze({ page: 'the page', sheet: 'the sheet', shape: 'the shape of the answer' });
+/** a look's call failed @param {'page'|'sheet'|'shape'} look @param {string} error */
+export const lookCallFailedText = (look, error) => `the call about ${LOOK_OF[look]} failed: ${error}`;
+/** the plain-word stop when a look's answer was not readable twice (no Resume: a draft is not a run); `look` as above @param {'page'|'sheet'|'shape'} look */
+export const lookUnreadableText = (look) => `The AI's answer about ${LOOK_OF[look]} was not readable twice. ${TAIL.signed}`;
+export const SHAPE_LOOK_NO_MONEY = "the AI's look at the shape of the answer was not made: the money for this draft was used up";
+
+// -- a shape line: its builder's reasons, its fields in words, its reds and its Result tab (src/shapebuild.js, shaperows.js, shaperesult.js)
+/** why a `~` rule no field holds is Not checked, when no field named it (judged at Accept, not at an Ask) */
+export const NO_FIELD_WHY = 'No field was picked for it, so you judge it at Accept.';
+/** why a rule whose field carries no limit from its own words stays Not checked: a field with no bound checks nothing the person asked for (hamr 2026-11-19) */
+export const NO_BOUND_WHY = 'The field picked for it has no limit from your words, so it checks nothing; you judge it at Accept.';
+export const SHAPE_ENTRY_IS_LIST = 'a list entry cannot be a list';
+/** @param {readonly string[]} kinds */
+export const shapeEntryKindsText = (kinds) => `a list holds ${kinds.join(', ')} entries`;
+/** @param {string} x */
+export const shapeNotInRuleText = (x) => `"${x}" is not in your rule for this field`;
+/** @param {string} listName */
+export const shapeEntryNotObjectText = (listName) => `an entry of ${listName} is not an object`;
+/** @param {string} name */
+export const shapeNameUsedTwiceText = (name) => `the name "${name}" is used twice`;
+export const SHAPE_NESTED_NOT_OFFERED = 'a nested object field is not offered yet';
+/** @param {string} kind */
+export const shapeKindNotOnMenuText = (kind) => `${kind} is not a field kind on the menu`;
+/** @param {number} rule */
+export const shapeRuleHasFieldText = (rule) => `rule ${rule} already has a field`;
+/** @param {string} name */
+export const shapeNoLimitText = (name) => `${name}: no limit from your rule`;
+/** @param {string} quoted the labels, each in quotes, comma-joined */
+export const shapeNotInputText = (quoted) => `${quoted} is not an input of this job`;
+export const SHAPE_COUNT_NOT_IN_WORDS = 'the count is not in your words (say "per" or "each" and the input, e.g. "one summary per resume")';
+export const SHAPE_NONE_SUGGESTED = 'no shape was suggested for the line';
+export const SUGGESTION_NOT_OBJECT = 'a suggestion is not an object';
+/** @param {unknown} line */
+export const shapeNotAShapeLineText = (line) => `line ${String(line)} is not a line a shape can be offered for`;
+export const SHAPE_MORE_THAN_ONE = 'more than one shape was suggested for the line; the first is used';
+/** the words of a bound, by its kind: `at least 3`, `at most 10`, `over 3`, `under 10` @param {unknown} x */
+export const atLeastText = (x) => `at least ${x}`;
+/** @param {unknown} x */
+export const atMostText = (x) => `at most ${x}`;
+/** @param {unknown} x */
+export const overText = (x) => `over ${x}`;
+/** @param {unknown} x */
+export const underText = (x) => `under ${x}`;
+/** @param {string} items the count as `N item(s)` */
+export const shapeListsExactlyText = (items) => `the answer lists exactly ${items}`;
+/** @param {string} parts the bound parts, joined */
+export const shapeListsText = (parts) => `the answer lists ${parts}`;
+/** an upper bound `n` as the person's own form: "under N unit" when their words say under (so the signed N is "under N+1"), else "at most N unit" @param {number} n @param {string} unit @param {boolean} under */
+export const upperBoundText = (n, unit, under) => {
+  const u = unit ? ` ${unit}` : '';
+  return under ? `under ${n + 1}${u}` : `at most ${n}${u}`;
+};
+/** @param {number} n */
+export const atLeastCharsText = (n) => `at least ${n} characters`;
+/** @param {number} n */
+export const atLeastWordsText = (n) => `at least ${n} words`;
+/** @param {number} n */
+export const atLeastEntriesText = (n) => `at least ${n} entries`;
+/** @param {string[]} values */
+export const shapeOneOfText = (values) => `one of: ${values.join(', ')}`;
+/** @param {string} inner */
+export const shapeListOfText = (inner) => `a list of ${inner}`;
+export const SHAPE_FIELDS_BAD = 'a non-empty list of fields: {name, spec, rule?, row?}';
+/** @param {string} name */
+export const shapeFieldNameTwiceText = (name) => `the field name "${name}" is used twice`;
+/** @param {string} name */
+export const shapeNameIsFactKeyText = (name) => `"${name}" is a key of the fact results on this line, so it cannot name a shape field`;
+/** @param {string[]} kinds */
+export const shapeKindOneOfText = (kinds) => `one of ${kinds.join(' | ')}`;
+export const SHAPE_RULE_NUMBER_BAD = 'the number of the ~ rule the field comes from (an integer, 1 or more)';
+export const SHAPE_ROW_BAD = '"agent" (the tag of a field code made its own row) or absent';
+export const SHAPE_ITEMS_WHOLE = 'a whole number of items';
+/** @param {string} at @param {number|string} n @param {string} unit @param {string} bound */
+export const shapeItemTooLongText = (at, n, unit, bound) => `${at} is too long (${n} ${unit}, ${bound})`;
+/** @param {string} at @param {number|string} n @param {string} unit @param {string} min */
+export const shapeItemTooShortText = (at, n, unit, min) => `${at} is too short (${n} ${unit}, at least ${min})`;
+/** @param {string} at */
+export const shapeItemEmptyText = (at) => `${at} is empty`;
+/** @param {string} at @param {string|null} shown the value in quotes, or null when it is not text @param {string[]} values */
+export const shapeItemNotOneOfText = (at, shown, values) => `${at} is ${shown ?? 'not a word'}, not one of: ${values.join(', ')}`;
+/** @param {string} at */
+export const shapeItemMissingText = (at) => `${at} is missing`;
+/** @param {string} at @param {boolean|null} value null when the value is not yes or no @param {boolean} wantYes */
+export const shapeItemWrongValueText = (at, value, wantYes) => `${at} is ${value === null ? 'not what the job asks for' : (value ? 'yes' : 'no')}, not ${wantYes ? 'yes' : 'no'}`;
+/** @param {string} head @param {string} why */
+export const shapeNotCheckedText = (head, why) => `Not checked: ${head} (${why})`;
+/** @param {unknown} line */
+export const notASheetLineText = (line) => `line ${String(line)} is not a sheet line`;
+
+// -- the plain words of a shape gap and its item reds (src/shapewords.js; borrowed-from: bareloop src/shapewords.js@v0.61.0 (fc56e1f3)). `shapeItemOfPlain` reads them back through the same tables.
+export const AT_MOST = 'at most';
+export const AT_LEAST = 'at least';
+/** the kinds of value a reader names in a red, in a person's words */
+export const SHAPE_READS = Object.freeze({ 'bad-number': 'a number', 'bad-money': 'a money amount', 'bad-date': 'a date', 'bad-time': 'a time', 'bad-url': 'a web address' });
+/** the words of a `not-a-list` gap's measured value (bareguard's `type:<kind>`); any other measured value is printed as it came */
+export const MEASURED_WORDS = Object.freeze({ 'type:string': 'plain text', 'type:number': 'a number', 'type:boolean': 'true or false', 'type:object': 'an object', 'type:null': 'empty' });
+export const MEASURED_SOMETHING_ELSE = 'something else';
+/** the words that end an item red about a field, by reason (the reader of a plain sentence inverts this table) */
+export const SHAPE_ITEM_TAILS = Object.freeze({
+  'missing': 'is missing', 'wrong-type': 'is not the kind of value the job asks for', 'not-one-of': 'is not one of the allowed values', 'wrong-value': 'does not have the value the job asks for',
+  'under': 'is below the lowest value allowed', 'over': 'is above the highest value allowed', 'not-a-list': 'is not a list', 'unreadable': 'could not be read', 'duplicate': 'repeats an earlier entry',
+  'bad-number': `is not ${SHAPE_READS['bad-number']} as written`, 'bad-money': `is not ${SHAPE_READS['bad-money']} as written`, 'bad-date': `is not ${SHAPE_READS['bad-date']} as written`,
+  'bad-time': `is not ${SHAPE_READS['bad-time']} as written`, 'bad-url': `is not ${SHAPE_READS['bad-url']} as written`,
+});
+/** @param {string} at */
+export const itemNotObjectText = (at) => `${at} is not an object with named fields`;
+/** @param {string} at */
+export const itemUnreadableText = (at) => `${at} ${SHAPE_ITEM_TAILS.unreadable}`;
+/** @param {string} at @param {string} key */
+export const itemUnknownFieldText = (at, key) => `${at} has a field "${key}" that the job does not ask for`;
+/** @param {string} at @param {string} f @param {string|number} n @param {string} unit @param {string|number} bound */
+export const itemFieldTooLongText = (at, f, n, unit, bound) => `${at}: ${f} is too long (${n} ${unit}, ${AT_MOST} ${bound})`;
+/** @param {string} at @param {string} f @param {string|number} n @param {string} unit @param {string|number} bound */
+export const itemFieldTooShortText = (at, f, n, unit, bound) => `${at}: ${f} is too short (${n} ${unit}, ${AT_LEAST} ${bound})`;
+/** @param {string} at @param {string} f @param {string|number} n @param {string|number} bound */
+export const itemEntriesAtMostText = (at, f, n, bound) => `${at}: ${f} has ${n} entries, ${AT_MOST} ${bound} are allowed`;
+/** @param {string} at @param {string} f @param {string|number} n @param {string|number} bound */
+export const itemEntriesAtLeastText = (at, f, n, bound) => `${at}: ${f} has ${n} entries, ${AT_LEAST} ${bound} are required`;
+/** @param {string} at @param {string} f @param {string|number} n @param {string|number} cap */
+export const itemTooManyText = (at, f, n, cap) => `${at}: ${f} has too many entries to check (${n} against a limit of ${cap})`;
+/** @param {string} at @param {string} f @param {string} key */
+export const itemFieldUnknownText = (at, f, key) => `${at}: ${f} has a field "${key}" that the job does not ask for`;
+/** @param {string} at @param {string} f @param {string} tail one of SHAPE_ITEM_TAILS */
+export const itemFieldTailText = (at, f, tail) => `${at}: ${f} ${tail}`;
+/** @param {string} at @param {string} reason */
+export const itemReasonText = (at, reason) => `${at}: ${reason}`;
+/** @param {string} at @param {string} f @param {string} reason */
+export const itemFieldReasonText = (at, f, reason) => `${at}: ${f} ${reason}`;
+/** @param {string} at @param {string} file @param {string} f */
+export const gapMissingText = (at, file, f) => `${at}: ${file} has no ${f} list — give a list of items, one object per item`;
+/** @param {string} at @param {string} f @param {string} file */
+export const gapUnreadableText = (at, f, file) => `${at}: ${f} in ${file} could not be read`;
+/** @param {string} at @param {string} f @param {string} file @param {string} measured */
+export const gapNotAListText = (at, f, file, measured) => `${at}: ${f} in ${file} is not a list (it is ${measured}) — give a list of items`;
+/** @param {string} at @param {string} f @param {unknown} measured @param {unknown} limit */
+export const gapTooManyText = (at, f, measured, limit) => `${at}: ${f} lists too many items to check (${measured} against a limit of ${limit})`;
+/** @param {string} at @param {string} f @param {unknown} measured @param {unknown} limit */
+export const gapCountUnderText = (at, f, measured, limit) => `${at}: ${f} lists ${measured} item(s), ${AT_LEAST} ${limit} are required`;
+/** @param {string} at @param {string} f @param {unknown} measured @param {unknown} limit */
+export const gapCountOverText = (at, f, measured, limit) => `${at}: ${f} lists ${measured} item(s), ${AT_MOST} ${limit} are allowed`;
+/** @param {string} at @param {number} more */
+export const gapMoreProblemsText = (at, more) => `${at}: and ${more} more problem(s) in the items`;
+/** @param {string} at @param {string} kind */
+export const gapCannotCheckText = (at, kind) => `${at}: the items cannot be checked (${kind})`;
+
+// -- the sheet checks' words and the ticket list's (src/sheetblock.js, sheetclaims.js, sheetfind.js, sheetrun.js, ticket-shape.js)
+export const SHEET_CHECK_NAME_FALLBACK = 'a check';
+export const SHEET_GAP_FALLBACK = 'did not pass';
+export const SHEET_STEP_NEEDS_OBJECT = 'a sheet step must answer with an object, one field per check named in its job';
+export const SHEET_CHECK_FAILED = 'a sheet check failed';
+/** @param {number} line @param {string} name @param {string} table @param {string} what */
+export const tableCheckFailsOnInputText = (line, name, table, what) => `line ${line}: the table check "${name}" already fails on the input "${table}" (${what}), so this step could never pass. A table check judges the input sheet itself; to check what the step gives, use a cells check.`;
+/** the rows a claim names, in words @param {number[]} rows */
+export const claimRowsText = (rows) => (rows.length > 0 ? `rows ${rows.join(', ')}` : 'no rows');
+/** @param {string} list @param {number} n */
+export const countOfText = (list, n) => `Count of ${list}: ${n} (computed by code from the rows named)`;
+/** @param {string} list @param {string} sum */
+export const totalOfText = (list, sum) => `Total of ${list}: ${sum} (computed by code from the rows named)`;
+/** @param {string} list @param {number} row @param {string} column */
+export const totalNotComputedText = (list, row, column) => `Total of ${list}: not computed (row ${row} has no number in the column "${column}")`;
+/** the answer words a column question ends with (M10 am29: the panel cuts exactly this); `tied`: the question is about one of the person's `~` rules (M17 ruling 1) @param {number} line @param {boolean} [tied] */
+export const columnTail = (line, tied = false) => (tied ? ` Answer "agree", or type your own words (your answer replaces that ~ rule on line ${line}).` : ` Answer "agree", or type your own words (your answer becomes the agent's check on line ${line}).`);
+/** @param {string} word @param {string} column @param {number} numbers @param {number} rows @param {number} line @param {boolean} [tied] */
+export const columnQuestion = (word, column, numbers, rows, line, tied = false) => `no column '${word}'; '${column}' has numbers in ${numbers} of ${rows} rows. Use it?${columnTail(line, tied)}`;
+// borrowed-from: bareloop src/sheetfind.js@v0.60.0 (columnTieQuestion; the tail is fwd's signed M17 am9 item 1, a closed question: no `Answer "agree"`)
+/** @param {string} word @param {string[]} columns @param {number} line */
+export const columnTieQuestion = (word, columns, line) => `I found ${columns.length} columns matching '${word}': ${columns.join(', ')}. Choose one. (your answer replaces that ~ rule on line ${line}).`;
+/** @param {unknown} listUrl */
+export const ticketListBadText = (listUrl) => `${listUrl} is not a GitHub issues address (the issues page of one repository)`;
+/** @param {number} max */
+export const ticketNumberWordsText = (max) => `a whole number from 1 to ${max.toLocaleString('en-US')}`;
+export const NO_DETAIL = 'no detail';
+
+// ---- M21 am12 batch 9c (signed 2026-12-01): the sentences of the panel doors and data files, moved here with the SAME words. A site passes facts, never a sentence.
+
+// -- the draft door (src/panel/author.js)
+export const DRAFT_STOPPED_SAY = 'The draft process ended before it finished (it was stopped from outside). Nothing was signed and nothing was sent. Draft again.';
+export const ANSWERS_NOT_DRAFTED_SAY = `Your answers are saved, but the plan was not drafted again with them (the process did not start). ${TAIL.signed} Draft again from the card.`;
+export const REDRAFT_RED_SAY = 'The plan drafted with your answers did not pass the checks. Nothing can be signed until a plan is green. Your answers are kept in the card: change it and draft again.';
+export const BLANK_ANSWER_SAY = 'Write an answer. A question can\'t be skipped; the plan waits for it.';
+export const LOOK_BLANK_ANSWER_SAY = 'An answer is needed here — there is no skip. Type it in the box below and press Send.';
+export const ONE_LINE_ANSWER_SAY = 'Write the answer on one line. It is added to your job as one guardrail line.';
+export const REVISE_RED_SAY = 'The revised plan did not pass the checks. Nothing can be signed until a plan is green. Your edits are kept: change the card and draft again.';
+/** @param {string} line @param {string} floor */
+export const capBelowOneRoundText = (line, floor) => `${line}: not enough for one run round at its worst case, ${floor}. Raise Cap $.`;
+/** @param {string} phase */
+export const draftNotGreenSignText = (phase) => `This draft is ${phase}, not a finished plan, so it cannot be signed.`;
+export const NO_FLOW_NAME_SAY = `The draft has no readable flow name. ${TAIL.signed}`;
+export const SETTINGS_UNREADABLE = 'Your settings file (config.json) cannot be read. Fix or remove it, then look again.';
+export const SETTINGS_UNREADABLE_SPENT = `${SETTINGS_UNREADABLE} ${TAIL.spent}`;
+export const TICK_A_MODEL = 'Tick a model in Settings > Providers.';
+export const TICK_A_MODEL_SPENT = `${TICK_A_MODEL} ${TAIL.spent}`;
+export const PICK_A_MODEL_SPENT = `Pick a model. ${TAIL.spent}`;
+/** @param {string} provider */
+export const providerNotSetUpText = (provider) => `${provider} is not set up: put its key in your keys file and type its Base URL in Settings > Providers. ${TAIL.spent}`;
+/** @param {string} flow */
+export const reuseNotSignedText = (flow) => `"${flow}" is not a signed flow that reads, so it cannot be reused. ${TAIL.spent}`;
+export const NO_JOB_FIELD_CHANGED = `No job field changed, so nothing needs drafting. Use Run or Sign & run. ${TAIL.spent}`;
+export const STARTED_OVER_FROM_BAD = 'startedOverFrom must be the id of an earlier draft (a string).';
+/** @param {string} code */
+export const draftNotStartedText = (code) => `The draft could not be started (${code}). ${TAIL.spent}`;
+export const RUN_NAME_NOT_TYPED = `This plan becomes the next run of its workflow by itself; a run name cannot be typed. ${TAIL.signed}`;
+export const SCHEDULE_PLAN_UNREADABLE = `The plan could not be read to check its schedule. ${TAIL.signed}`;
+export const SIGN_CHECKS_FAILED = `The draft did not pass the signing checks. ${TAIL.signed}`;
+export const RUN_DID_NOT_START = 'The run did not start.';
+/** a run that did not start right after its flow was signed @param {unknown} say the start's own sentence, if it gave one */
+export const signedNotStartedText = (say) => `${say ?? RUN_DID_NOT_START} The flow is signed; start it from "Run a signed flow".`;
+export const REVISE_NOTE_REFUSED = 'A revise takes the card only; a note is not accepted. Edit the card fields and draft again. Nothing was sent.';
+export const PLAN_BEING_DRAFTED = 'A plan is already being drafted. Wait for it.';
+export const QUESTION_STILL_OPEN = 'A question the plan raised is still open. Answer it first; it is not a revise.';
+/** @param {string} phase */
+export const notRevisableText = (phase) => `This draft is ${phase}, so it cannot be revised. Draft again from the card.`;
+/** @param {number} max */
+export const noRevisesLeftText = (max) => `This draft has used its ${max} revises. Start over: it keeps the fields and gives ${max} new revises.`;
+/** @param {string} code */
+export const reviseNotStartedText = (code) => `The revise could not be started (${code}). ${TAIL.spent}`;
+export const NO_QUESTION_WAITING = 'This draft has no question waiting for an answer.';
+export const PAGE_OUT_OF_DATE = `This page is out of date. Reload it and answer again. ${TAIL.saved}`;
+export const ANSWER_NOT_A_CHOICE = `That answer is not one of the choices. ${TAIL.saved}`;
+export const ANSWER_HAS_KEY = `This answer contains an API key. Keys go in Settings only. ${TAIL.saved}`;
+export const QUESTION_NOT_A_RULE = `That question is about the job line, not one of your ~ rules, so there is nothing to drop. Agree, or type your own words. ${TAIL.saved}`;
+export const ANSWER_LINE_GONE = `An answer is about a job line the card no longer has. Draft again from the card. ${TAIL.signed}`;
+export const ANSWER_EXISTS = 'That question already has an answer.';
+export const ANSWER_NOT_SAVED = 'The answer could not be saved. Nothing was sent.';
+/** @param {string} code */
+export const redraftFailText = (code) => `The plan could not be drafted again (${code}). Your answer was not kept; answer again. ${TAIL.spent}`;
+/** @param {string} phase */
+export const checksNotChangeableText = (phase) => `This draft is ${phase}, not a finished plan, so its checks cannot be changed.`;
+export const NOT_A_CHOICE_NOTHING_CHANGED = 'That is not one of the choices. Nothing was changed.';
+export const CHECK_NOT_ON_LIST = 'That check is not on the list. Nothing was changed.';
+/** @param {string} code */
+export const changedPlanNotSavedText = (code) => `The changed plan could not be saved (${code}). Nothing was changed.`;
+/** @param {string} phase */
+export const draftAlreadyText = (phase) => `This draft is already ${phase}.`;
+export const CANNOT_TELL_RUNNING = 'The panel cannot tell whether the draft process is still running, so it did not stop anything.';
+export const DRAFT_DID_NOT_STOP = 'The draft process did not stop. Nothing was marked abandoned.';
+
+// -- the New job card's checks (src/panel/authorcard.js)
+export const TILDE_NO_STEP_ABOVE = 'starts with ~ but no step is above it. A ~ line belongs to the step above, so put a step first.';
+export const TILDE_ALONE = 'is only a ~. Write the guardrail after it.';
+export const ASK_WAIT_ZERO = 'has an ask wait of 0. The wait must be above 0.';
+export const ASK_NO_QUESTION = 'is an ask with no question after the colon.';
+export const CARD_HAS_NO_BOX = 'This job has a setting the card has no box for, so it cannot be opened for editing here.';
+/** what is wrong with an input file's path: `gone` (no file or a dead link), `looked` (the look failed, with its code), `not-file`, `no-read` @param {string} role @param {'gone'|'looked'|'not-file'|'no-read'} kind @param {string} [code] */
+export function inputPathProblemText(role, kind, code) {
+  const tail = kind === 'gone' ? 'is not there (no file at that path, or a link that points at nothing).'
+    : kind === 'looked' ? `cannot be looked at (${code}).`
+      : kind === 'not-file' ? 'is a folder or something that is not a plain file — type the path of one file.'
+        : 'is a file this panel is not allowed to read.';
+  return `The path for "${role}" ${tail}`;
+}
+export const INPUT_NO_COLON = 'write it as name: path (for example resume: /home/me/resume.md).';
+export const INPUT_ROW_EMPTY = 'This input row is empty. Fill it in or remove it.';
+export const INPUT_NO_ROLE = 'This input has a path but no role. Give it a name such as "resume".';
+/** @param {string} role */
+export const inputRoleFormText = (role) => `The role "${role}" must be lowercase letters, digits, "-" or "_", starting with a letter.`;
+/** @param {string} role */
+export const inputRoleTwiceText = (role) => `The role "${role}" is used twice. Each input needs its own role.`;
+/** @param {string} role */
+export const inputNoPathText = (role) => `The input "${role}" has a role but no path.`;
+/** @param {string} role */
+export const inputPathControlText = (role) => `The path for "${role}" has a character that cannot be in a path.`;
+/** @param {string} role */
+export const inputAddressFormText = (role) => `The address for "${role}" must be a full http:// or https:// address with no spaces.`;
+/** @param {string} role */
+export const inputPathNotFullText = (role) => `The path for "${role}" must be a full path starting with "/".`;
+export const DESTINATION_CONTROL_CHAR = 'The destination folder has a character that cannot be in a path.';
+/** @param {string} red the name check's own red */
+export const flowNameFormText = (red) => `${red} Use lowercase letters, digits, "-" or "_".`;
+/** @param {string} name */
+export const flowNameTakenText = (name) => `There is already a flow named "${name}" here. Pick a name that is not used yet.`;
+export const JOB_EMPTY = 'The job is empty. Write one step per line.';
+export const DESTINATION_EMPTY = 'Destination is empty. Name the folder the accepted result is sent to, at the last step.';
+export const FLOW_TYPE_BAD = 'Flow type must be plain, MCP or Tickets MCP.';
+export const PICK_AN_MCP = 'Pick an MCP.';
+/** @param {string} server */
+export const mcpNotStartableText = (server) => `${server} is not an MCP fwdloop can start (Settings > MCP lists the ones found).`;
+export const TICKETS_NEED_LIST = 'Tickets needs the ticket list address as an Inputs line (for example issues: https://github.com/owner/repo/issues).';
+export const NEW_TICKET_ONLY_TICKETS = 'Only a Tickets MCP job can start on a new ticket.';
+export const PICK_WHEN_IT_RUNS = 'Pick when it runs from the choices.';
+export const TIME_BAD = 'The time must be an hour 0-23 and a minute 0-59, like 09:00.';
+export const BOX_HAS_KEY = 'This box contains an API key. Keys go in Settings only. Nothing was saved.';
+
+// -- the flows door (src/panel/authorflows.js)
+/** M6 amendment 1: the sentence the page shows and the sign route refuses with, for a job with a run running or waiting at its ask. @param {string} runId */
+export const editBlockedSay = (runId) => `finish or stop ${runId} first`;
+/** M6 amendment 3: the sentence for a job with a start still alive (its start folder in phase `starting`). */
+export const EDIT_STARTING_SAY = 'a run is starting';
+export const SETTINGS_FILE_UNREADABLE_SAY = 'The Settings file cannot be read.';
+export const MONTHLY_LIMIT_UNREADABLE_SAY = 'The monthly limit cannot be read.';
+/** what is left of the monthly limit, as a courtesy line @param {boolean} atLeast the spend is only a lower bound, so the left is an upper bound @param {number} left */
+export const leftThisMonthText = (atLeast, left) => `${atLeast ? `${AT_MOST} ` : ''}$${left.toFixed(2)} left this month`;
+/** @param {string} run */
+export const notARunNameStartedText = (run) => `"${run}" is not a run name. Nothing was started.`;
+export const SAY_WHICH_FLOW = 'Say which flow to run again.';
+export const SAY_WHICH_RUN = 'Say which run to run again.';
+/** @param {string} flow @param {string} run */
+export const flowHasNoRunText = (flow, run) => `"${flow}" has no run "${run}".`;
+export const NEEDS_SIGN_SAY = 'This run changes the destination, the cap or an ask wait, so it has to be signed: use Sign & run (two clicks). Nothing was started.';
+
+// -- the Resume door and the start door (src/panel/authorresume.js, authorstart.js)
+export const NO_SUCH_RUN_SAY = 'There is no such run.';
+export const RUN_STILL_RUNNING_SAY = 'This run is still running. Stop it first, or wait for it to end; a Resume is for a run that stopped.';
+export const NOT_RESUMABLE_SAY = 'This run did not stop at its cap or by Stop, so there is nothing to resume. Start a new run instead.';
+export const NOT_RESUMED_FIX_BOX = 'Not resumed. Fix the marked box.';
+/** @param {string} red the refusal's own sentence, already scrubbed */
+export const redNotStartedText = (red) => `${red}. Nothing was started.`;
+export const RESUME_DID_NOT_START = 'The resume did not start.';
+/** a resume that did not start right after its new cap was signed @param {unknown} say the start's own sentence, if it gave one */
+export const signedResumeNotStartedText = (say) => `${say ?? RESUME_DID_NOT_START} The new cap is signed; try Resume again.`;
+export const RUN_PROCESS_ENDED_SAY = `The run process ended before it started. ${TAIL.spent}`;
+/** @param {string} run */
+export const runNotOwnPlanText = (run) => `"${run}" is not a run that holds its own plan. ${TAIL.spent}`;
+export const PLAN_TO_REUSE_UNREADABLE = 'The plan to reuse cannot be read.';
+export const TRIGGER_NOT_SAVED_SAY = `The reason this run started could not be saved. ${TAIL.spent}`;
+/** @param {string} code */
+export const runNotStartedText = (code) => `The run could not be started (${code}). ${TAIL.spent}`;
+/** @param {string} code */
+export const resumeSpawnFailText = (code) => `The resume could not be started (${code}). ${TAIL.spent}`;
+export const ONLY_REFUSED_CLEARABLE = 'Only a refused start can be cleared.';
+export const REFUSAL_NOT_CLEARED = 'The refusal could not be cleared.';
+
+// -- the trigger door (src/panel/authortrigger.js)
+export const NO_GREEN_SAY = 'This job has not had a good run yet. Run it once by hand and get it right first; then you can set when it runs. Nothing was changed.';
+/** a refusal of the trigger door, then the tail that says nothing was written @param {string} say */
+export const nothingChangedText = (say) => `${say} Nothing was changed.`;
+/** @param {string} role */
+export const ticketInputNotListText = (role) => `The input "${role}" is not a ticket list (a GitHub issues list address), so no new ticket can start a run from it. Nothing was changed.`;
+export const NO_MCP_SERVER_SAY = 'This job names no MCP server, so the ticket list cannot be looked at. Nothing was changed.';
+export const NEW_TICKET_ONLY_TICKETS_UNCHANGED = nothingChangedText(NEW_TICKET_ONLY_TICKETS);
+/** @param {string} tool */
+export const ticketLookToolMissingText = (tool) => `This job's signed tools do not include ${tool}, the tool that looks for new tickets, so a new ticket cannot start a run. Draft the job again as a Tickets MCP job. Nothing was changed.`;
+/** @param {string} role */
+const fileTriggerPageText = (role) => `The input "${role}" is a web page, not a file, so no file arrival can start a run from it.`;
+/** @param {string} role */
+export const fileTriggerPageChangedText = (role) => nothingChangedText(fileTriggerPageText(role));
+/** @param {string} role */
+export const fileTriggerPageSignedText = (role) => `${fileTriggerPageText(role)} ${TAIL.signed}`;
+export const NO_SEND_STEP_SAY = 'This flow has no send step, so there is no destination to schedule. Nothing was changed.';
+/** @param {string} run */
+export const notARunNameChangedText = (run) => `"${run}" is not a run name. Nothing was changed.`;
+/** a plan-reuse red, said as a trigger refusal: nothing was changed, not nothing started @param {string} red */
+export const redNothingChangedText = (red) => red.replace('Nothing was started.', 'Nothing was changed.');
+/** @param {string} run */
+export const planKeptUnreadableText = (run) => `The plan ${run} kept cannot be read. Nothing was changed.`;
+/** @param {string} run */
+export const planNoLongerSignedText = (run) => `The plan of ${run} is no longer the one that was signed, so nothing started. Set the schedule again.`;
+/** @param {string} role */
+export const noEarlierRunInputText = (role) => `There is no earlier run of this job to take the input "${role}" from. Run it by hand once with that input. ${TAIL.started}`;
+/** @param {string} role @param {string} path */
+export const inputNotThereText = (role, path) => `The input "${role}" is not there (${path}). ${TAIL.started}`;
+export const NO_MODEL_RECORDED_SAY = `This job has no model recorded, so it cannot start by itself. Run it by hand once from the Chat card and pick a model. ${TAIL.started}`;
+/** @param {string} why */
+export const scheduleNotSignedText = (why) => `The schedule was not signed: ${why}. Nothing was changed.`;
+export const MONTH_NO_ROOM_SAY = `This month's limit has no room for this job's cap. ${TAIL.started}`;
+export const RUN_DID_NOT_START_SAY = `${RUN_DID_NOT_START} ${TAIL.started}`;
+/** @param {number|string} number */
+export const ticketStartedNowText = (number) => `Ticket #${number} started now; the schedule is still off until a green run.`;
+export const ONE_TICKET_LIST_SAY = `When a new ticket arrives needs exactly one ticket list in Inputs. ${TAIL.signed}`;
+export const PICK_WHEN_IT_RUNS_SIGNED = `${PICK_WHEN_IT_RUNS} ${TAIL.signed}`;
+/** the reason a trigger's run records @param {string} desc the trigger in words @param {boolean} catchUp */
+export const startedByTriggerText = (desc, catchUp) => `Started by the trigger: ${desc}${catchUp ? ' (catch-up)' : ''}`;
+
+// -- the per-run values door, ticket queue, Needs you, schedule file and resume spawn (src/panel/authorvalues.js, tickets.js, needsyou.js, jobgrid.js, scheduler.js, resume.js)
+export const NEW_FLOW_SAY = 'Only the files, the destination, the money cap and an ask\'s wait can change from one run to the next. A change to a job line, an ask\'s words or the steps is a new flow: use New job.';
+export const RESUME_ONLY_CAP_SAY = 'A resume changes only the cap. New files or a new destination or ask wait is a new run of this flow (Run a signed flow); a change to a job line or an ask is a new flow (New job).';
+export const DESTINATION_FULL_PATH_SAY = 'The destination must be the full path of a folder.';
+export const NO_SEND_NO_DESTINATION_SAY = 'This flow has no send step, so it has no destination to change. A destination needs a new flow (New job).';
+/** @param {number|string} line */
+export const noAskOnLineText = (line) => `This flow has no ask on line ${line}.`;
+export const REASON_REQUIRED_SAY = 'Please write a reason to run it anyway.';
+/** @param {number} max */
+export const reasonTooLongText = (max) => `Keep the reason under ${max} characters. ${TAIL.started}`;
+/** @param {string} words the ticket number, in words */
+export const ticketRunRowsNameText = (words) => `Name the job, the run and the ticket number (${words}). ${TAIL.started}`;
+/** @param {number|string} number */
+export const ticketNotSkippedText = (number) => `Ticket #${number} is not a skipped ticket of this list. ${TAIL.started}`;
+export const TICKET_NOT_QUEUED_SAY = `The ticket was not queued. ${TAIL.started}`;
+/** @param {number|string} number */
+export const ticketQueuedText = (number) => `Ticket #${number} is queued; it runs when its turn comes.`;
+/** @param {string} flow */
+export const noLiveTicketScheduleText = (flow) => `Job "${flow}" has no live ticket schedule, so Run it anyway has no queue to join. ${TAIL.started}`;
+export const NEEDS_NO_SUCH_RUN = 'there is no such run';
+export const NEEDS_NOT_REMOVABLE = 'this run is not in Needs you with a card that can be removed';
+/** @param {string} name @param {string} why */
+export const fileDidNotRunText = (name, why) => `${name} did not run: ${why}.`;
+export const FILE_CHANGED_BEFORE_TURN_TEXT = 'it changed before its turn; the new version arrives again';
+/** the resume process was still not past the answer when the window ended @param {number|string} pid @param {number} windowMs @param {string} text the process's own words, cut, or empty */
+export const resumeSlowText = (pid, windowMs, text) => `the resume process (pid ${pid}) had not taken over the answer within ${windowMs} ms${text ? `: ${text}` : ''}`;
+/** @param {number|string|null} code @param {string|null|undefined} sig */
+export const resumeExitedText = (code, sig) => `the resume exited (code ${code}${sig ? `, signal ${sig}` : ''}) without taking over the answer and printed nothing`;
+
+// -- the Result tab's file and cited-record words (src/panel/result.js)
+export const RESULT_FILE_GONE = 'the saved file is gone';
+export const RESULT_FILE_CHANGED = 'the saved file changed after the run';
+export const RESULT_NO_SUCH_FILE = 'this run saved no such file';
+export const CITED_LINE_NEEDS_FIELDS = 'a line needs an integer "n" and a "source"';
+/** @param {number} n */
+export const citedPassedNotBoolText = (n) => `line ${n}: "passed" is not true or false`;
+/** @param {number} n */
+export const citedFactsNotListText = (n) => `line ${n}: "facts" is not a list`;
+/** @param {number} n */
+export const citedFactNeedsNameText = (n) => `line ${n}: a fact needs a "name" and a "sentence"`;
+/** @param {number} n @param {unknown} name */
+export const citedFactKindBadText = (n, name) => `line ${n}: fact "${name}" has a "kind" that is not phrase or value`;
+/** @param {number} n */
+export const citedRowsNotListText = (n) => `line ${n}: "rows" is not a list`;
+/** @param {number} n */
+export const citedRowNeedsFieldsText = (n) => `line ${n}: a row needs an integer "n" and a "quote"`;
+/** @param {number} n @param {number} row @param {number} facts */
+export const citedCellsText = (n, row, facts) => `line ${n}, result ${row}: "cells" must be one text per fact (${facts})`;
+
+// -- the data door: the labels and whys of a run, its resume and its ask (src/panel/data.js)
+/** What the `resume` field says when the panel has no attempt record for a run (it restarted since the answer was saved) — said so, never blank. */
+export const RESUME_REASON_UNKNOWN = 'reason unknown: the panel restarted, so it has no record of the resume attempt';
+export const ANSWER_PICKING_UP_LABEL = 'your answer is saved; the run is picking it up';
+export const ANSWER_SAVED_STOPPED_LABEL = 'your answer is saved; the run stopped before using it';
+export const RESUME_TOOK_OVER_LABEL = 'resume took over the answer';
+export const WAITING_LABEL = 'waiting on you (parked, unanswered)';
+export const STUCK_LABEL = `stuck — ${ANSWER_SAVED_STOPPED_LABEL}`;
+export const STUCK_LOCK_LABEL = 'stuck — an old resume lock is in the way';
+export const BROKEN_ANSWER_WHY = 'Please answer again; the broken one is kept aside.';
+export const CRASHED_LABEL = 'crashed after taking your answer — start a fresh run';
+/** a stopped run's line, then what to do; `;` after a stop that names its step, a dash after any other @param {string} stoppedAtAsk @param {boolean} namesStep */
+export const stoppedAtAskResumeText = (stoppedAtAsk, namesStep) => `${stoppedAtAsk}${namesStep ? ';' : ' —'} Resume to go on`;
+export const STOPPED_AFTER_STEP_LABEL = 'stopped — after the step that was running; Resume to go on';
+/** @param {string|null} word the ending word of a cap halt */
+export const capHaltResumeLabel = (word) => `${word} — money cap; raise it and Resume`;
+export const RERUN_STOPPED_LABEL = 'stopped by you (rerun), a fresh run was started';
+export const ASK_EXPIRED_LABEL = 'ask expired — nobody answered in time';
+/** @param {string|null|undefined} outcome */
+export const failedOutcomeLabel = (outcome) => `failed (${outcome ?? 'unknown outcome'})`;
+export const ASK_EXPIRED_NOT_RESUMED_LABEL = 'ask expired, not resumed yet';
+export const ANSWERED_NOT_RESUMED_LABEL = 'answered, not resumed yet';
+/** The whole line (Runs, Ask and Inbox alike) of a stopped run whose job was edited since: no Resume is offered. */
+export const JOB_EDITED_LINE = 'stopped — the job was edited; start a new run';
+export const NOT_READ_CANNOT_RESUME = 'not read: this run cannot be resumed';
+/** @param {string} base */
+export const resumeToGoOnText = (base) => `${base} — Resume to go on`;
+export const RUNNING_WHY = 'still running — not finished yet';
+export const FLOW_NO_RUNS_WHY = 'this flow has no runs yet';
+export const RUNNING_NO_SPEND_WHY = 'running — no priced spend yet';
+export const STOP_REASON_CLEAN = 'run completed clean — there is no stop reason to show';
+export const STOP_REASON_RERUN = 'stopped by you (rerun), a fresh run was started — there is no failure to show';
+/** @param {string} question the ask's question, or empty when none was recorded */
+export const waitingOnYouText = (question) => `waiting on you: ${question.length > 0 ? question : 'no question recorded'}`;
+export const STOP_REASON_NOT_STOPPED = 'run has not stopped on a red/not-done step (still parked, waiting, or clean so far)';
+export const NO_HISTORY_ROW_WHY = 'no history row (parked or died before completion)';
+/** @param {string[]} reds */
+export const copyMismatchText = (reds) => `This run's saved copy of its job does not match its signature, so it is not shown: ${joinReds(reds)}`;
+/** the Result tab's 404 words: the run is not there, or it has no Result tab */
+export const RESULT_TAB_NOT_FOUND = 'no such run, or it has no result tab';
+/** The line under an ask that ended expired though an answer was saved: the answer came too late. */
+export const LATE_ANSWER_WHY = 'Your answer came after the deadline.';
+/** The line under an expired ask nobody answered. */
+export const NO_ANSWER_WHY = 'Nobody answered in time.';
+/** @param {unknown} decision */
+export const unrecognisedAnswerText = (decision) => `unrecognised: ${decision}`;
+
+// -- the panel server's words (src/panel/server.js)
+export const OUTSIDE_ROOT_WORDS = '<outside root>';
+/** The two words of a refused Stop (bareloop's texts, M4e amendment 4 item 4). */
+export const STOP_NOT_RUNNING_SAY = 'This run is not running, so there is nothing to stop.';
+export const STOP_STARTING_SAY = 'The run is still starting — it has not written its log yet. Try again in a moment.';
+export const INTERNAL_ERROR_RED = 'internal error';
+export const VERSION_UNKNOWN = 'version unknown';
+/** @param {unknown} value the `--port` value as given */
+export const portBadText = (value) => `--port must be a valid TCP port, got ${JSON.stringify(value)}`;
+/** @param {string} root */
+export const panelStartedText = (root) => `fwdloop panel — (root: ${root}) (Ctrl-C to stop)`;
+/** @param {number|string} port */
+export const portInUseText = (port) => `fwdloop panel: port ${port} is already in use — pass --port to use a different one (never picked automatically)`;
+/** @param {string} why */
+export const panelFailedText = (why) => `fwdloop panel: failed to start — ${why}`;
+
+// -- M21 am12 9d: the run path, records and the smaller src files (same words as before; a site passes a code and facts)
+/** The asked question's words (signed, M13 am11 rule 2). @param {string} line */
+export const suggestionQuestionText = (line) => `Your job has no last step that writes it out. I suggest: "${line}". `;
+export const STOP_CHANGED = 'This changed since you accepted it.';
+export const STOP_UNSEEN = 'You have not seen this yet.';
+export const NOT_A_JSON_OBJECT = 'it is not a JSON object';
+/**
+ * Why a saved answer file is broken (the ask door's gap, the Needs you card).
+ * @param {'not-json'|'not-object'|'other-ask'|'no-time'} code @param {unknown} [otherAskId] the ask the file names, for 'other-ask'
+ */
+export function answerBrokenWhy(code, otherAskId) {
+  if (code === 'not-json') return 'it is not valid JSON';
+  if (code === 'not-object') return NOT_A_JSON_OBJECT;
+  if (code === 'other-ask') return `it names another ask ("${otherAskId}")`;
+  return 'it carries no readable saved time';
+}
+/** @param {string} archivePath */
+export const askArchiveExistsText = (archivePath) => `writeAskArchive: "${archivePath}" already exists — refusing to overwrite an archived ask`;
+/** @param {string} where the consumed answer file's path @param {string} message the parse message */
+export const consumedAnswerNotJsonText = (where, message) => `${where} is not valid JSON — ${message}`;
+export const PICK_MCP_FOR_TYPE_SAY = 'pick an MCP for this flow type';
+/** The part names a draft refusal says (the second word of "the draft's <part> ..."). */
+export const DRAFT_PART = Object.freeze({ job: 'job text', plan: 'plan', inputs: 'input record', readout: 'readout', check: 'check record', target: 'target' });
+export const FLOW_DOES_NOT_READ_WHY = 'the flow does not read';
+/** @param {string} flow @param {string} red */
+export const willNotRunText = (flow, red) => `"${flow}" will not run: ${red}`;
+/** @param {number} line */
+export const retiredCellCiteSay = (line) => `This flow will not run: Line ${line}'s check cannot cite cells any more. Draft it again to run it.`;
+/**
+ * M4e amendment 23: the ONE function that turns "this step's check cannot be built" into a plain sentence (re-exported by src/canrun.js). It reads the shape, never
+ * bareguard's wording, so no `spec.` path or `checks[` index can reach a human. The steps are numbered by the job line they came from.
+ * @param {number|undefined} n the step's job line
+ * @param {Record<string, any>} shape
+ * @returns {string}
+ */
+export function unbuildableSay(n, shape) {
+  /** bareguard refuses a signed name or phrase past this many characters (rubric MAX_SIGNED_LEN). */
+  const MAX_ENTRY_CHARS = 1000;
+  const SIGN_AGAIN = 'and sign the job again';
+  const clipText = (/** @type {string} */ t, n = 40) => (t.length > n ? `${t.slice(0, n)}...` : t);
+  const head = `This flow will not run: step ${n}'s`;
+  const lists = [['sections', 'section name', 'section list'], ['mustCarry', 'required phrase', 'required-phrase list']];
+  for (const [key, one, whole] of lists) {
+    const list = shape[key];
+    if (!Array.isArray(list)) continue;
+    if (list.length === 0) return `${head} ${whole} is empty. Name at least one, or remove the list, ${SIGN_AGAIN}.`;
+    for (const entry of list) {
+      if (typeof entry !== 'string') continue;
+      if (entry.trim() === '') return `${head} ${one} is blank. Fill it in or remove it, ${SIGN_AGAIN}.`;
+      if (entry.length > MAX_ENTRY_CHARS) return `${head} ${one} "${clipText(entry)}" is ${entry.length} characters, and the most one may be is ${MAX_ENTRY_CHARS}. Shorten it ${SIGN_AGAIN}.`;
+      if (key === 'sections' && entry.trim().endsWith(':')) return `${head} ${one} "${entry}" ends in ':'. Remove the ':' ${SIGN_AGAIN}.`;
+    }
+  }
+  const noSections = !Array.isArray(shape.sections) || shape.sections.length === 0;
+  if (shape.wordsPerSection !== undefined && noSections) return `${head} check sets a size for each section but names no sections. Name the sections or remove the size, ${SIGN_AGAIN}.`;
+  if ((shape.linesPerInvoice === undefined) !== (shape.mustCarry === undefined)) {
+    const have = shape.linesPerInvoice === undefined ? 'the words each invoice must carry' : 'the lines in each invoice';
+    return `${head} invoice check has ${have} but not the other half. Add the missing half or remove this one, ${SIGN_AGAIN}.`;
+  }
+  return `This flow will not run: step ${n}'s check cannot be built. Draft the job again.`;
+}
+
+// -- config.json's words (src/config.js)
+export const PROVIDER_FIELD_WHY = Object.freeze({
+  model: 'must be a model id: 1 to 200 characters, no spaces',
+  legacyMaxTokens: 'must be true or false',
+  baseUrl: 'must be empty (the default) or an http(s) address',
+  unknown: 'is not a provider field',
+});
+/** @param {readonly string[]} ids */
+export const providerShapeWhy = (ids) => `must be one of ${ids.join(', ')}`;
+export const MCP_PATH_WHY = Object.freeze({
+  empty: 'must be a path to an MCP config file',
+  long: 'must be one line of at most 500 characters',
+  start: 'must start with / or ~/',
+});
+export const MODELS_WHY = Object.freeze({
+  notList: 'The model list must be a list of lines.',
+  lineNotObject: 'Each model line must be an object.',
+  useNotBool: 'Use must be on or off.',
+  bothPrices: 'Fill both price boxes or clear both.',
+  priceNumber: 'A price must be a number, 0 or more.',
+  tickNeedsPrices: 'Fill both prices to tick this model.',
+});
+/** @param {string} bad the model-name problem */
+export const modelNameBadText = (bad) => `The model name ${bad}.`;
+/** @param {string} model */
+export const modelListedTwiceText = (model) => `The model "${model}" is listed twice.`;
+/** @param {string} key */
+export const modelLineNoFieldText = (key) => `A model line has no "${key}" field.`;
+export const MONTHLY_LIMIT_CONFIG_BAD = 'monthlyLimitUsd must be a number above 0 (remove the limit to have none)';
+export const LEARNING_HINTS_BAD = 'learningHints must be true or false';
+export const MCP_PATHS_NOT_LIST = 'mcpPaths must be a list of paths';
+export const MCP_PATHS_TWICE = 'mcpPaths holds a path twice';
+/** @param {'models'|'providers'|'prices'} group */
+export const configSlotsMustBeObjectText = (group) => `${group} must be an object of provider slots`;
+/** @param {string} group @param {string} slot */
+export const configSlotNameBadText = (group, slot) => `${group}: "${slot}" is not a provider slot name`;
+/** @param {string} group @param {string} slot */
+export const configSlotRowNotObjectText = (group, slot) => `${group}.${slot} must be an object`;
+/** @param {string} group @param {string} slot @param {string} field @param {'provider'|'price'} kind @param {readonly string[]} allowed */
+export const configFieldNotKnownText = (group, slot, field, kind, allowed) => `${group}.${slot}.${field} is not a ${kind} field (${allowed.join(', ')})`;
+/** @param {string} slot @param {string} field */
+export const configPriceBadText = (slot, field) => `prices.${slot}.${field} must be a number above 0 (USD per 1M tokens)`;
+/** @param {string} file @param {string} code */
+export const configFileUnreadableText = (file, code) => `${file} could not be read (${code}) — fix or remove it`;
+/** @param {string} file */
+export const configFileNotJsonText = (file) => `${file} is not readable JSON — fix or remove it`;
+/** @param {string} file */
+export const configFileNotObjectText = (file) => `${file} must hold a JSON object — fix or remove it`;
+/** @param {string[]} paths */
+export const configHoldsKeyText = (paths) => `config.json never holds a key value — a secret-shaped string at ${paths.join(', ')} was refused (keys live in the keys file)`;
+
+// -- the Word reader's reds (src/docx.js)
+export const DOCX_RED = Object.freeze({
+  noEocd: 'no End Of Central Directory record (0x06054b50) found',
+  truncated: 'compressed data runs past end of file (truncated)',
+  crc: 'CRC-32 mismatch: decompressed data does not match stored checksum',
+  noData: 'no data decoded',
+});
+/** @param {number} i */
+export const docxCentralEntryText = (i) => `central directory entry ${i} missing signature (0x02014b50)`;
+/** @param {string} part */
+export const docxNotFoundText = (part) => `${part} not found in zip central directory`;
+/** @param {number} declared @param {number} cap */
+export const docxTooLargeText = (declared, cap) => `entry too large: declared ${declared} bytes exceeds cap ${cap}`;
+/** @param {number} offset */
+export const docxLocalHeaderText = (offset) => `local file header missing signature (0x04034b50) at offset ${offset}`;
+/** @param {number} cap */
+export const docxInflateCapText = (cap) => `inflate exceeded cap ${cap} bytes`;
+/** @param {string} message */
+export const docxInflateFailedText = (message) => `inflate failed: ${message}`;
+/** @param {number} method */
+export const docxMethodText = (method) => `unsupported compression method ${method} (only 0=stored, 8=deflate)`;
+/** @param {number} expected @param {number} got */
+export const docxSizeMismatchText = (expected, got) => `size mismatch: expected ${expected} bytes, got ${got}`;
+/** @param {string} message */
+export const docxCannotReadText = (message) => `cannot read file: ${message}`;
+
+// -- the draft's own words (src/draft-steps.js, src/drafter.js, src/draftspend.js)
+/** What the draft line names when no model id was recorded (one word for the draft and the revise lists). */
+export const NO_MODEL_ID_WORD = 'the AI';
+export const REPLY_BROKEN_RETRY_OUTCOME = 'the reply came back broken; one free retry';
+/** @param {number} capUsd @param {number} priorUsd @param {number} leftUsd @param {string} modelId @param {number} ceiling */
+export const capLeftTooSmallText = (capUsd, priorUsd, leftUsd, modelId, ceiling) => `Cap ${usdText(capUsd)} less ${usdText(priorUsd)} already spent on drafting leaves ${usdText(leftUsd)}, below one drafting round's worst case for ${modelId}, $${ceiling.toFixed(4)}. Raise Cap $ or pick another model.`;
+/** @param {string} first the too-many-asks sentence @param {string} spent */
+export const tooManyAsksSpentText = (first, spent) => `${first} Spent so far: ${spent}.`;
+/** @param {string} reason */
+export const shapeLookSkippedLine = (reason) => `the shape look did not complete: ${reason}; going on without a shape`;
+/** Why a drafting round gave no usable answer (the draft log). @param {'cut'|'json'|'text'} code @param {string} [error] the parse error, for 'json' */
+export function draftRoundWhy(code, error) {
+  if (code === 'cut') return 'truncated: the round hit the output cap with no completed tool call';
+  if (code === 'json') return `the tool call's arguments were not valid JSON (${error})`;
+  return 'no usable tool call (text instead of the tool)';
+}
+/** @param {string} line */
+export const sheetLineUnplacedWhy = (line) => `line ${line} has no green step that reads a sheet`;
+/** @param {string[]} fields the ticket fields the draft carried */
+export const carriedFieldsRed = (fields) => `declaration: the draft carries ${fields.map((f) => `"${f}"`).join(' and ')}, which code sets from the check on the list. Remove the field from the draft`;
+export const CARRIED_SHEET_RED = 'declaration: the draft carries "close.sheet", which code builds from the checks suggested on the list. Remove the field from the draft';
+/** The card's Cap line at Sign & run. @param {number} capUsd @param {{usd: number, notPriced: number}} spent @param {number} leftUsd */
+export const potSplitLine = (capUsd, spent, leftUsd) => {
+  const drafting = spent.notPriced > 0
+    ? `drafting spent at most ${usdText(spent.usd)} (${plural(spent.notPriced, 'round', 'rounds')} not priced)`
+    : `drafting spent ${usdText(spent.usd)}`;
+  return `Cap ${usdText(capUsd)} · ${drafting} · this run up to ${usdText(leftUsd)}`;
+};
+/** @param {string} time */
+export const soFarText = (time) => `${time} so far`;
+/** @param {string} time */
+export const draftingSoFarText = (time) => `Drafting so far: ${time}`;
+/** @param {string} time @param {boolean} complete @param {string} usd */
+export const draftedInText = (time, complete, usd) => `Drafted in ${time} · ${complete ? '' : 'at least '}${usd}`;
+
+// -- the signed-job copy words (src/flow.js)
+export const CHANGED_PREFIX = 'changed since signing: ';
+/** The plain "what changed" sentences of a readFlow refusal, joined for a sentence a human reads; '' when there are none. @param {string[]} changed */
+export const whatChangedSentence = (changed) => (changed.length > 0 ? ` What changed: ${changed.join('; ')}.` : '');
+/** @param {string} runId @param {string} why */
+export const planKeptMismatchText = (runId, why) => `The plan ${runId} kept does not match its signature (${why}), so it cannot be reused. Nothing was started.`;
+/** @param {string} runId */
+export const planKeptNotThereText = (runId) => `The plan ${runId} kept is not there or does not verify, so it cannot be reused.`;
+/** @param {string} runId @param {string} file */
+export const planKeptFileUnreadableText = (runId, file) => `The plan ${runId} kept cannot be read (${file}).`;
+/** @param {string} why */
+export const planNotCopiedText = (why) => `The plan could not be copied into the new run (${why}). Nothing was started.`;
+export const JOB_REPLACED_AT_START = 'the job was replaced while this run was starting';
+export const NO_RUN_FOLDER_COPY_REDS = 'this run has no saved copy of its job (no such run folder)';
+export const NO_RUN_COPY_REDS = 'this run has no saved copy of its job (it started before runs kept one), so it cannot carry on; start a new run';
+/** @param {string} red */
+export const runCopyRedText = (red) => `this run's saved copy of its job — ${red}`;
+export const COPY_INCOMPLETE_REDS = "the saved copy of the signed files is incomplete, so it can't be trusted to compare";
+export const COPY_MISMATCH_REDS = "the saved copy of the signed files does not match the signature, so it can't be trusted to compare";
+
+// -- the keys file (src/keysfile.js)
+/** The one wording of the 1A refusal (ruling 1A, hamr 2026-10-05). @param {string} shown the keys file's path as shown */
+export const chmodText = (shown) => `Your keys file can be read by other users. Run: chmod 600 ${shown}`;
+/** @param {string} file */
+export const keysFileNotRegularText = (file) => `Your keys file ${file} is not a regular file.`;
+/** @param {string} file @param {string} code */
+export const keysFileUnreadableText = (file, code) => `Your keys file ${file} could not be read (${code}).`;
+
+// -- learnings and the carry memo (src/learn.js, src/learnstore.js, src/memo.js)
+export const LEDGER_PARSE_ERROR_WORD = 'parse error';
+export const MEMO_HEADING = 'What happened so far in this run (written by code, from the record)';
+export const MEMO_CUT_NOTE = '(older lines cut to fit)';
+export const MEMO_START_WORD = 'the start';
+export const MEMO_EARLIER_TRY = 'earlier try';
+export const MEMO_EARLIER_FAILURE = 'earlier failure';
+/** @param {string} words */
+export const memoUserSaysText = (words) => ` — user says "${words}"`;
+/** @param {number} n @param {string} after @param {string} decision @param {string} saysText */
+export const memoAskLineText = (n, after, decision, saysText) => `ask ${n} (after step ${after}): ${decision}${saysText}`;
+/** @param {string} label @param {string} gap */
+export const memoLastTryText = (label, gap) => `last try: ${label}${gap}`;
+
+// -- the lock, the MCP pick and the model step (src/liveness.js, src/mcp-pick.js, src/mcp-sources.js, src/model-step.js)
+/** The words the runner's refusal uses for a lock it cannot clear; the panel reads the same constant (M4c amendment 3 (e)). */
+export const LOCK_NO_HOLDER = 'with no recorded holder';
+/** the one refusal for an MCP nobody has checked (or whose check never succeeded) */
+export const NEVER_CHECKED_SAY = 'press check tools in Settings > MCP first';
+/** @param {string} server */
+export const notInAnyMcpConfigText = (server) => `${server} is not in any MCP config (Settings > MCP lists the ones found)`;
+export const MCP_PATHS_SETTINGS_UNREADABLE = 'Your settings file (config.json) cannot be read, so added paths are not shown.';
+/** Ruling A (hamr 2026-11-03): the fixed say on the audit row of a try whose forced call was refused with no usage returned; it books $0. */
+export const FORCED_REFUSED_SAY = 'refused, no bill returned';
+/** @param {unknown} n */
+export const cutOffOutputText = (n) => (Number.isFinite(n) ? `${n} output tokens` : 'an output size that was not reported');
+/** @param {unknown} n */
+export const cutOffThinkingText = (n) => (Number.isFinite(n) ? `${n} of them thinking` : 'thinking tokens not reported');
+/** @param {unknown} n */
+export const cutOffLimitText = (n) => (Number.isFinite(n) ? `the limit was ${n}` : 'no limit was reported');
+export const STOPPED_BY_YOU = 'stopped by you';
+
+// -- the ledger words the code matches on (src/monthly.js) and the page reader's reds (src/pagefetch.js)
+export const PROCESS_GONE_WHY = 'process gone';
+export const OVER_MONTHLY_LIMIT_WHY = 'over the monthly limit';
+/** @param {string} role @param {string} signed */
+export const pageAddressRefusalText = (role, signed) => `the input "${role}" is a web page signed as ${signed}; a run cannot name a different address (a changed address is a changed job, a new workflow). ${TAIL.started}`;
+/** @param {string} version */
+export const pageReaderTooOldText = (version) => `the page reader (barebrowse ${version}) is too old: a web page needs 0.30.0 or newer, which keeps the browser private, off the local network, closed when the run ends, and says whether the page loaded`;
+/** @param {string} message */
+export const pageReaderNotLoadedText = (message) => `the page reader (barebrowse) could not be loaded: ${message}`;
+/** @param {string} url */
+export const notWebAddressText = (url) => `${url} is not a web address fwdloop can read`;
+/** @param {string} url */
+export const notHttpText = (url) => `${url} is not an http or https address`;
+export const PAGE_ADDRESS_HAS_SECRET = 'the web address carries a known secret shape - secrets never enter a job';
+export const PAGE_ADDRESS_HAS_CREDENTIALS = 'a web address with a user name or password in it is refused - fwdloop reads a page with no credentials at all';
+/** @param {string} href */
+export const pageNoStatusText = (href) => `${href} did not say whether it loaded (no HTTP status), so it is not read`;
+/** @param {string} href @param {number} status */
+export const pageErrorStatusText = (href, status) => `${href} came back as an error page (HTTP ${status}), so there is nothing to read`;
+/** @param {number} seconds */
+export const pageNoAnswerText = (seconds) => `no answer inside ${seconds} seconds`;
+/** @param {string} href */
+export const pageNotTextText = (href) => `${href} did not come back as text`;
+/** @param {string} href */
+export const pageBotBlockedText = (href) => `${href} asked for a human check (a bot challenge), so the page could not be read`;
+/** @param {string} href @param {number} size @param {number} least */
+export const pageTooLittleText = (href, size, least) => `${href} came back with ${size === 0 ? 'no text' : `only ${size} characters of text`} (less than ${least}) - the page did not load, or holds nothing to read`;
+/** @param {string} href */
+export const pageOnlyChromeText = (href) => `${href} came back with only the site's own header and menus - the page did not load its content, so there is nothing to read`;
+/** @param {string} href @param {string} message */
+export const pageCouldNotReadText = (href, message) => `${href} could not be read: ${message}`;
+
+// -- the plan rebuild's, provider's and report's words (src/planrebuild.js, src/provider.js, src/report.js, src/runvalues.js)
+/** what a person is told when the saved inputs no longer give the saved list: nothing is written */
+export const REBUILD_CHANGED_SAY = 'The inputs of this plan have changed since it was drafted, so its checks cannot be changed here. Draft again from the card. Nothing was changed.';
+/** a plan that has no list (drafted before M16) */
+export const NO_LIST_SAY = 'This plan has no list of checks to change. Nothing was changed.';
+/** @param {string} first the first red of the plan's checks */
+export const changedListFailedText = (first) => `The changed list did not pass the plan's checks (${first}). Nothing was changed.`;
+/** A refused row edit: the reason, first letter up, one full stop, then the tail. @param {string} why */
+export const rowRefusalNothingChangedText = (why) => `${why[0].toUpperCase()}${why.slice(1)}${/[.!?]$/.test(why) ? '' : '.'} Nothing was changed.`;
+export const PLAN_NOT_HASHED = 'The changed plan could not be hashed. Nothing was changed.';
+/** @param {string} slot @param {string} rule the key-name rule's sentence */
+export const unknownProviderText = (slot, rule) => `unknown provider "${slot}" — a provider is the name of a key in your keys file; ${rule}`;
+/** @param {string} asked @param {string} served */
+export const modelServedWarning = (asked, served) => `asked for model "${asked}" but the provider served "${served}" `;
+export const MODEL_SERVED_WARNING_TAIL = '— what you signed records the request, not what ran';
+/** @param {string} slot */
+export const typeBaseUrlText = (slot) => `Type a Base URL for ${slot} in Settings.`;
+/** an Ask line, in M13 am9's words @param {number} n */
+export const askLineAcceptedText = (n) => `Line ${n}: you accepted this at the Ask.`;
+/** the Result tab's note for a report saved under a new name (code-owned; the page types no words) @param {string} taken */
+export const reportRenamedText = (taken) => `saved under a new name because ${taken} was already taken`;
+/** @param {string} message */
+export const valuesNotJsonText = (message) => `not valid JSON — ${message}`;
+export const VALUES_NOT_SIGNED_FORM = 'not in the form of a signed values record';
+
+// -- the schedule shape, the setup record and the typed sign confirm (src/schedule-shape.js, src/schedule.js, src/setup.js, src/sign-confirm.js)
+export const PICK_WHEN_TYPED_TEXT_SAY = `${PICK_WHEN_IT_RUNS} A schedule is not typed as text. Nothing was changed.`;
+/** @param {string} kind @param {string} where 'folder' or 'path' @param {string} extra the field that is not allowed */
+export const scheduleTriggerTakesText = (kind, where, extra) => `A "${kind}" trigger takes a kind, a role and a ${where}, not "${extra}". Nothing was changed.`;
+/** @param {string} role @param {string[]} roles the inputs the job takes */
+export const scheduleNoInputNamedText = (role, roles) => `This job has no input named "${role}" (it takes: ${roles.join(', ') || 'none'}). Pick one of those. Nothing was changed.`;
+/** @param {string} where 'folder' or 'path' */
+export const scheduleFullPathText = (where) => `The ${where} must be a full path on one line, like /home/you/inbox. Nothing was changed.`;
+/** @param {string} extra */
+export const newTicketTriggerTakesText = (extra) => `A "new-ticket" trigger takes a kind and a role, not "${extra}". Nothing was changed.`;
+/** @param {readonly string[]} watchable */
+export const ticketWatchOnlyText = (watchable) => `A ticket schedule can watch only ${watchable.join(' and ')}. Nothing was changed.`;
+/** The words of the am16 row (also for a Cancel): signed text, M9 am16. @param {string} name */
+export const droppedWaitingText = (name) => `${name} was waiting when the schedule changed, so it will not run. Drop it in again to run it.`;
+export const PLAN_NO_PASS_GAP = 'the plan did not pass the checks';
+export const NO_RESULT_GAP = 'no result was recorded';
+/** @param {string} file the setup record's file name */
+export const setupExistsText = (file) => `setup: ${file} already exists — never overwritten`;
+/** @param {string} file @param {string} why */
+export const setupNotWrittenText = (file, why) => `setup: could not write ${file} (${why})`;
+export const NEEDS_TTY = 'sign needs an interactive terminal — run it yourself';
+export const NAME_MISMATCH = 'typed name does not match';
+export const nameMismatchNoAnswerText = () => `${NAME_MISMATCH} (no answer)`;
+/** @param {string} name */
+export const signingFlowPromptText = (name) => `Signing flow "${name}". Type the flow name to confirm: `;
+
+// -- what changed since signing (src/signed-diff.js): plain sentences, each says one difference
+export const CHANGE = Object.freeze({
+  cannotCompare: 'the signed text could not be compared with the saved copy',
+  skills: 'the skills changed',
+  wordingOnly: 'the job text changed in wording or spacing (no job line, guardrail or signed setting differs)',
+  plan: 'the plan changed',
+});
+/** @param {string} why */
+export const jobTextNotSignedJobText = (why) => `the job text no longer reads as a signed job (${why})`;
+/** @param {number} n */
+export const lineRemovedText = (n) => `line ${n} was removed`;
+/** @param {number} n */
+export const lineChangedText = (n) => `line ${n} changed`;
+/** @param {number} n */
+export const lineGuardrailChangedText = (n) => `line ${n}'s guardrail changed`;
+/** @param {number} n */
+export const lineAddedText = (n) => `line ${n} was added`;
+/** @param {string} from @param {string} to */
+export const capChangedText = (from, to) => `the cap changed (from ${from} to ${to})`;
+/** @param {number} from @param {number} to */
+export const redoCapChangedText = (from, to) => `the redo cap changed (from ${from} to ${to})`;
+/** @param {string} from @param {string} to */
+export const roundTimeChangedText = (from, to) => `the round time changed (from ${from} to ${to})`;
+/** @param {number} line */
+export const askRemovedText = (line) => `the ask at line ${line} was removed`;
+/** @param {number} line @param {string} from @param {string} to */
+export const askWaitChangedText = (line, from, to) => `the wait of the ask at line ${line} changed (from ${from} to ${to})`;
+/** @param {number} line */
+export const askQuestionChangedText = (line) => `the question of the ask at line ${line} changed`;
+/** @param {number} line */
+export const askAddedText = (line) => `an ask was added at line ${line}`;
+/** @param {number} line */
+export const sendRemovedText = (line) => `the send at line ${line} was removed`;
+/** @param {number} line */
+export const sendDestinationChangedText = (line) => `the send destination at line ${line} changed`;
+/** @param {number} line */
+export const sendAddedText = (line) => `a send was added at line ${line}`;
+/** @param {string} role */
+export const inputRemovedText = (role) => `the input "${role}" was removed`;
+/** @param {string} role */
+export const inputChangedText = (role) => `the input "${role}" changed`;
+/** @param {string} role */
+export const inputAddedText = (role) => `an input "${role}" was added`;
+
+// -- the thinking words (src/thinking.js)
+export const THINKING_FIXED_SAY = "can't change this for this model";
+export const THINKING_UNVERIFIED_SAY = 'thinking off (not verified for this model)';
+/** The ✗ line for a thinking status that did not go as asked; null for any other status. @param {string|null} status @returns {string|null} */
+export function thinkingSayWords(status) {
+  if (status === 'ignored') return 'thinking on (the model thought anyway)';
+  if (status === 'unsupported') return "thinking on (this model can't change it)";
+  if (status === 'unknown') return 'thinking off (not confirmed)';
+  return null;
+}
+/** @param {unknown} asked 'on' or 'off' */
+export const thinkingNoReplyText = (asked) => `thinking ${asked} (no reply)`;
+
+// -- tickets and file triggers (src/ticket-draft.js, src/ticket-labels.js, src/ticket-next.js, src/trigger-files.js, src/trigger-line.js, src/trigger-tickets.js)
+export const TICKETS_NEED_LIST_ADDRESS = 'Tickets needs the ticket list address as an Inputs line (for example issues: https://github.com/owner/repo/issues)';
+/** @param {string} server @param {string[]} servers the servers fwdloop can start */
+export const mcpNotServerWeCanStartText = (server, servers) => `the MCP "${server}" is not a server fwdloop can start (${servers.join(', ') || 'none found'})`;
+export const TICKET_TEXT_UNREADABLE_UNSURE = 'the ticket text is not readable as fields, so no label could be checked';
+export const PRIORITY_OFF_SCALE_UNSURE = 'a priority label is not on the P0-P3 scale, or two priorities are present';
+/** @param {string} listUrl */
+export const noOpenTicketText = (listUrl) => `No open ticket at ${listUrl}.`;
+/** @param {number} newest */
+export const nothingNewTicketText = (newest) => `Nothing new: no ticket newer than #${newest} has come in.`;
+export const WATCH_FOLDER_GONE = 'its folder is gone';
+export const WATCH_DELETED = 'it was deleted';
+export const WATCH_NOT_REGULAR = 'it is no longer a regular file (a link is refused)';
+export const REFUSED_LINK = 'a link is refused';
+export const REFUSED_NOT_REGULAR = 'not a regular file';
+/** @param {string} target */
+export const watchFileIsLinkText = (target) => `the file to watch ${target} is a link, which is refused`;
+/** @param {string} target */
+export const watchNotFileText = (target) => `${target} is not a file`;
+/** @param {string} target */
+export const watchFolderMissingText = (target) => `the folder to watch ${target} does not exist`;
+/** @param {string} target */
+export const watchNotFolderText = (target) => `${target} is not a folder`;
+/** @param {string} path */
+export const triggerFolderMissingText = (path) => `The folder of ${path} does not exist.`;
+export const TRIGGER_EMPTY_PATH = 'has an empty path';
+/** @param {string} label */
+export const labelAddedText = (label) => `label added: ${label}`;
+/** @param {string} label */
+export const labelRemovedText = (label) => `label removed: ${label}`;
+export const NO_TICKET_LIST_CAUSE = 'no ticket list in the answer';
+export const NO_TICKET_LIST_EMPTY_CAUSE = 'no ticket list in the answer (it was empty)';
+/** @param {string} firstLine */
+export const noTicketListCauseText = (firstLine) => `no ticket list in the answer: ${firstLine}`;
+/** @param {string} listUrl */
+export const ticketListEmptyText = (listUrl) => `the list at ${listUrl} came back empty; an empty list is unreadable, not "no new tickets"`;
+/** @param {number} max */
+export const tooManyPagesText = (max) => `more than ${max} pages of new tickets in one look`;
+export const LOOK_UNREADABLE_WHY = 'it could not read the list';
+/** @param {number} count @param {number} max @param {unknown[]} firstFew */
+export const ignoredTicketsText = (count, max, firstFew) => `ignored ${plural(count, 'ticket number', 'ticket numbers')} over ${max.toLocaleString('en-US')}: ${firstFew.join(', ')}`;
+/** @param {number} number */
+export const ticketAlreadyQueuedText = (number) => `Ticket #${number} is already queued. Nothing more was queued.`;
+
+// -- the run path's reds and stop words (src/runner.js)
+export const NO_RECORDED_TIME = 'an unrecorded time';
+export const NO_BLOCKER_GIVEN = 'no blocker given';
+/** @param {string} id @param {string} why */
+export const freezeInputRedText = (id, why) => `freeze: input "${id}": ${why}`;
+export const FREEZE_NO_MCP_TOOLS = 'the job lists no MCP tools';
+export const DEST_REFUSED_RUN_FOLDER = "the run's own folder (its records and inputs)";
+export const DEST_REFUSED_CONFIG_FOLDER = 'the fwdloop config folder';
+export const DEST_REFUSED_FLOW_FOLDER = 'a flow folder';
+export const DEST_REFUSED_DRAFTS_FOLDER = 'the panel drafts folder';
+export const DEST_REFUSED_STARTS_FOLDER = 'the panel starts folder';
+/** @param {number} turns @param {number} tryNo @param {number} stepNo */
+export const stoppedAfterTurnText = (turns, tryNo, stepNo) => `stopped after turn ${turns} of try ${tryNo} of step ${stepNo}`;
+/** @param {number} tryNo @param {number} stepNo */
+export const stoppedAfterTryText = (tryNo, stepNo) => `stopped after try ${tryNo} of step ${stepNo}`;
+/** @param {number} stepNo */
+export const stoppedAfterStepText = (stepNo) => `stopped after step ${stepNo}`;
+export const STOPPED_BEFORE_STEP_1 = 'stopped before step 1';
+/** @param {string} where */
+export const stoppedByYouWhereText = (where) => `stopped by you — ${where}`;
+/** @param {string} goal @param {number} attempt @param {string} cap @param {string} spent */
+export const cappedStepText = (goal, attempt, cap, spent) => `capped — money cap: step "${goal}" try ${attempt} could not fit under the cap (${cap}; ${spent} spent so far)`;
+export const TRANSPORT_FAULT_TWICE = 'transport fault twice';
+/** @param {number} stepNo */
+export const stoppedAtAskWhereText = (stepNo) => `stopped at the ask of step ${stepNo}`;
+/** @param {number} cap @param {string} goal @param {number} redone */
+export const redoCapReachedText = (cap, goal, redone) => `redo cap ${cap} reached at step "${goal}" after ${redone} redos`;
+/** @param {number} stepNo @param {string} goal */
+export const stoppedByYouBeforeStepText = (stepNo, goal) => `stopped by you before step ${stepNo} ("${goal}")`;
+/** @param {string} red */
+export const resumeRedText = (red) => `resume: ${red}`;
+/** @param {string} runId @param {string} red */
+export const resumeRunRedText = (runId, red) => `resume: run "${runId}" — ${red}`;
+export const STOP_BEFORE_ACTION_QUESTION = 'stop before the action';
+/** @param {string} red */
+export const continueRedText = (red) => `continue: ${red}`;
+/** @param {string} red */
+export const stopRedText = (red) => `stop: ${red}`;
+/** @param {string} runId */
+export const runNotWaitingText = (runId) => `run "${runId}" is not waiting at an ask`;
+/** @param {string} runId */
+export const runAlreadyTookAnswerText = (runId) => `run "${runId}" already took its answer`;
+/** @param {string} runId */
+export const runHasEndedText = (runId) => `run "${runId}" has ended`;
+/** @param {unknown} usd the row's `usd` as read */
+export const auditUsdNotNumberText = (usd) => `audit.jsonl carries a row whose "usd" is not a finite number (got ${JSON.stringify(usd)}) — refusing to sum past an unpriced round`;
+/** @param {string} runId */
+export const stepIndexNotStepText = (runId) => `run "${runId}" state.json field "stepIndex" is not a step number`;
+
+// -- the run report's CLI lines (src/runreport.js): the `key=value` text stays as it was
+/** @param {unknown} spentUsd @param {string} red */
+export const cliStoppedLine = (spentUsd, red) => `stopped: spentUsd=${spentUsd} — ${red}`;
+/** @param {string|null} word @param {string|null} reason */
+export const cliEndedLine = (word, reason) => `fwdloop: ${word} — ${reason}`;
+/** @param {unknown} spentUsd */
+export const cliAskExpiredLine = (spentUsd) => `fwdloop: ask-expired — run cancelled, spentUsd=${spentUsd}`;
+/** @param {string} words */
+export const cliWordLine = (words) => `fwdloop: ${words}`;
+/** @param {string} word @param {string|undefined|null} red */
+export const cliWordRedLine = (word, red) => `fwdloop: ${word}${red ? ` — ${red}` : ''}`;
+
+// -- records read back (src/books.js)
+export const TOKENS_NOT_RECORDED_WHY = 'not recorded (before M4a-2)';
+/** @param {string} message the parse message */
+export const notValidJsonText = (message) => `is not valid JSON — ${message}`;
+
+// -- M21 am12 9e: the CLI (bin/fwdloop, src/launcher.js). Same words as before; a site passes a code and facts. The `key=value` and `key: value` lines the CLI prints for scripts stay at their sites.
+/** One CLI refusal: the verb, then the words (`run: ...`). @param {string} verb @param {string} words */
+export const cliVerbText = (verb, words) => `${verb}: ${words}`;
+/** The line the CLI prints on stderr for a failure. @param {string} message */
+export const cliFailLine = (message) => `fwdloop: ${message}\n`;
+export const NO_CONFIG_HOME_REFUSAL = `NODE_ENV=test is set without FWDLOOP_CONFIG_HOME, so the keys file, prices and monthly limit would be skipped. ${TAIL.spent} Unset NODE_ENV, or set FWDLOOP_CONFIG_HOME.`;
+/** What a root problem names: the jobs folder when no --root was given, else the --root. @param {string|undefined} given @param {string|undefined} errPath */
+export const rootNamedText = (given, errPath) => (given === undefined ? `the jobs folder "${errPath ?? '~/.config/fwdloop/flows'}"` : `--root "${given}"`);
+/** @param {string} cmd @param {string} what @param {string} detail the error code or message, for a root that cannot be resolved; '' when it does not exist */
+export const rootProblemText = (cmd, what, detail) => (detail === '' ? `${cmd}: ${what} does not exist` : `${cmd}: ${what} cannot be resolved: ${detail}`);
+/** @param {string} cmd */
+export const rootNeedsFolderText = (cmd) => `${cmd}: --root needs a folder`;
+/** A resume cannot change the model a run started on, nor --model a signed one. @param {boolean} continuing @param {{model: string, slot: string}} runModel */
+export const runModelKeptText = (continuing, runModel) => (continuing
+  ? `This run started on ${runModel.model}; a resume keeps it. ${TAIL.spent}`
+  : `This run was signed with its model (${runModel.slot} · ${runModel.model}); --model cannot change it.`);
+export const NO_MODEL_RECORDED = 'This job has no model recorded. Name one with --model <id>, a model ticked in Settings > Providers with both prices.';
+/** @param {string} entry */
+export const sourceNotPairText = (entry) => `--source "${entry}" is not "role=path"`;
+/** @param {string} entry */
+export const sourceEmptyPathText = (entry) => `--source "${entry}" has an empty path`;
+// run
+export const RUN_NEEDS_FLOW = 'run: a flow name is required — fwdloop run <flow> [--root <dir>] --source <role>=<path> ...';
+/** @param {string} flow @param {string} role */
+export const runRoleUndeclaredText = (flow, role) => `run: flow "${flow}" declares source role "${role}" — pass --source ${role}=<path>`;
+/** @param {string} role @param {string} flow @param {string[]} known */
+export const runRoleUnknownText = (role, flow, known) => `run: --source role "${role}" is not declared by flow "${flow}" (known roles: ${known.join(', ') || '(none)'})`;
+/** @param {string} flow @param {string[]} roles */
+export const runManyTicketListsText = (flow, roles) => `run: flow "${flow}" has more than one ticket list (${roles.join(', ')}); a run reads one. ${TAIL.started}`;
+export const RUN_ANYWAY_NEEDS_TICKET = `run: --anyway belongs with --ticket <number>. ${TAIL.started}`;
+/** @param {string} ticket @param {string} flow */
+export const runNoTicketListText = (ticket, flow) => `run: --ticket ${ticket}, but flow "${flow}" has no ticket-list input. ${TAIL.started}`;
+/** @param {string} flow @param {string} tool */
+export const runNoLookToolText = (flow, tool) => `run: flow "${flow}" does not list ${tool} among its signed tools, so the newest ticket cannot be found. ${TAIL.started}`;
+/** @param {string} say the look's own sentence */
+export const runNewestTicketRedText = (say) => `run: ${say.replace(/\.?$/, '.')} ${TAIL.started}`;
+/** @param {string} ticket @param {string} numberWords */
+export const runBadTicketText = (ticket, numberWords) => `run: --ticket "${ticket}" is not a ticket number (${numberWords}). ${TAIL.started}`;
+/** @param {string} id @param {string} where */
+export const runSourceUnreadableText = (id, where) => `run: source "${id}" is unreadable at ${where}`;
+// inbox, show, answer
+export const SHOW_NEEDS_ASKID = 'show: an askId is required — fwdloop show <askId> [--root <dir>]';
+/** @param {string} askId @param {string} root */
+export const showNoOpenAskText = (askId, root) => `show: no open ask found for askId "${askId}" under ${root}`;
+/** @param {string} why */
+export const noEvidenceOnAskText = (why) => `\n(no evidence recorded on this ask — ${why})\n`;
+export const ANSWER_NEEDS_ASKID = 'answer: an askId is required — fwdloop answer <askId> accept|redo "<reason>"|rerun "<reason>"';
+/** @param {string} askId */
+export const answerNeedsDecisionText = (askId) => `answer: a decision (accept|redo|rerun) is required for askId "${askId}"`;
+/** @param {string} askId @param {string} root */
+export const answerNoOpenAskText = (askId, root) => `answer: no open ask found for askId "${askId}" under ${root}`;
+// resume, continue
+/** @param {'resume'|'continue'} verb */
+export const runIdRequiredText = (verb) => `${verb}: a runId is required — fwdloop ${verb} <runId> --flow <name> [--root <dir>]`;
+/** @param {'resume'|'continue'} verb */
+export const flowRequiredText = (verb) => `${verb}: --flow <name> is required`;
+/** @param {'resume'|'continue'} verb @param {string} runId @param {string} flow */
+export const noRunDirText = (verb, runId, flow) => `${verb}: no run dir for runId "${runId}" under flow "${flow}"`;
+/** @param {'resume'|'continue'} verb @param {string} runId @param {string} red */
+export const runInputsRedText = (verb, runId, red) => `${verb}: run "${runId}": ${red}`;
+// draft
+/** @param {string} got */
+export const draftActionText = (got) => `draft: --action takes check or known, got "${got}"`;
+/** @param {string} got */
+export const draftFlowTypeText = (got) => `draft: --flow-type takes plain, mcp or tickets, got "${got}"`;
+export const DRAFT_MCP_WITH_TYPE = 'draft: --mcp goes with --flow-type mcp or tickets';
+/** @param {string} flowType */
+export const draftTypeNeedsMcpText = (flowType) => `draft: --flow-type ${flowType} needs --mcp <server>`;
+export const DRAFT_NEEDS_PROSE = 'draft: a prose file is required — fwdloop draft <prose.txt> --out <draftDir> --root <flowsDir> --name <flow>';
+/** @param {string} option */
+export const draftOptionRequiredText = (option) => `draft: --${option} is required`;
+/** @param {string} got */
+export const draftLeftText = (got) => `draft: --left takes <line>.<rule> pairs like 1.2,3.1, got "${got}"`;
+export const DRAFT_COLUMNS_SHAPE = 'draft: --columns takes a JSON list of {line, word, column}';
+export const DRAFT_PICKS_SHAPE = 'draft: --picks takes a JSON list of {line, rule, check|null, added?, own?}';
+// sign, learn, verbs
+export const SIGN_NEEDS_DIR = 'sign: a draft dir is required — fwdloop sign <dir> --approve <hash>';
+/** @param {string} why */
+export const signRefusedText = (why) => `sign refused — ${why}`;
+export const LEARN_EXPECTS_SEED = 'learn: expected "seed" — fwdloop learn seed --root <flows folder>';
+export const LEARN_SEED_VERB = 'learn seed';
+export const LEARN_SEED_NO_HOME = 'learn seed: a test process has no config home (set FWDLOOP_CONFIG_HOME)';
+/** @param {string} problem */
+export const learnSeedStoppedText = (problem) => `learn seed: stopped, the ledger is not usable — ${problem}`;
+/** @param {string} verb */
+export const unknownVerbText = (verb) => `unknown verb "${verb}" — expected draft | sign | run | inbox | show | answer | resume | continue | panel | learn | start | stop | restart | status | install | update (or none, for the menu)`;
+
+// the launcher (src/launcher.js): the menu, start, stop, status, install, update
+export const UPDATE_LATER = 'Not updated. To update later: npm install -g fwdloop@latest';
+/** Why the install check is not satisfied: the one reason per code, as the menu header and `status` print it. @param {'no-folder'|'no-settings'|'settings-unreadable'|'no-keys'|'keys-open'|'keys-unreadable'|'node'} code @param {number} [nodeMajor] */
+export function installProblemText(code, nodeMajor) {
+  return {
+    'no-folder': 'no fwdloop folder yet',
+    'no-settings': 'no settings file yet',
+    'settings-unreadable': 'config.json cannot be read',
+    'no-keys': 'no keys file yet',
+    'keys-open': 'the keys file is readable by other users',
+    'keys-unreadable': 'the keys file cannot be read',
+    node: `node ${nodeMajor} or newer is needed`,
+  }[code];
+}
+/** @param {string} version the panel's @param {string} mine this fwdloop's */
+export const panelVersionHintText = (version, mine) => ` (version ${version} — stop and start to use ${mine})`;
+/** @param {string} prefix the painted label */
+export const runListUnreadableText = (prefix) => `${prefix} the run list could not be read`;
+/** @param {number} major @param {string} have */
+export const nodeTooOldText = (major, have) => `fwdloop needs node ${major} or newer; this is node ${have}. Nothing was changed.`;
+/** What install made, one line each. @param {'folder'|'keys'|'keys-locked'|'settings'} what @param {string} where */
+export function installMadeText(what, where) {
+  return {
+    folder: `${where} (only you can open it)`,
+    keys: `${where} (the keys file, only you can read it)`,
+    'keys-locked': `${where} set so only you can read it`,
+    settings: `${where} (your settings)`,
+  }[what];
+}
+/** @param {string} message the settings error */
+export const installUntouchedText = (message) => `${message}. Install did not touch it.`;
+export const NPM_UNREACHABLE = 'Could not reach npm to check. Try again later.';
+/** @param {string} mine */
+export const haveNewestText = (mine) => `You have the newest fwdloop (${mine}).`;
+/** @param {string} latest @param {string} mine */
+export const newerOutText = (latest, mine) => `fwdloop ${latest} is out. You have ${mine}.`;
+export const UPDATE_NOT_FINISHED = 'The update did not finish. Run it yourself: npm install -g fwdloop@latest';
+/** @param {string} latest @param {boolean} shown the menu's header was shown (pick 3) or the typed sub-command ran */
+export const updatedToText = (latest, shown) => (shown ? `Updated to ${latest}. Then pick 3 restart.` : `Updated to ${latest}. Then run fwdloop restart.`);
+/** @param {string} said @param {boolean} opened */
+export const openingPageText = (said, opened) => (opened ? `${said} — opening the page.` : `${said} — open it in your browser.`);
+/** @param {string} url the (painted) address */
+export const panelAlreadyRunningText = (url) => `Panel already running at ${url}`;
+/** @param {string} theirs @param {string} mine */
+export const panelOtherVersionText = (theirs, mine) => `It is version ${theirs}; this fwdloop is ${mine}. Run fwdloop stop, then fwdloop start, to use ${mine}.`;
+/** @param {number} port */
+export const portSilentText = (port) => `Port ${port} is taken and not answering. To see what holds it: lsof -i :${port}. If it is a stuck fwdloop, end it: kill <pid>`;
+/** @param {number} first @param {number} last */
+export const portsAllTakenText = (first, last) => `Every port from ${first} to ${last} is taken by something else, so the panel was not started.`;
+/** @param {number} first @param {number} chosen */
+export const portTakenUsingText = (first, chosen) => `${first} is taken, using ${chosen}.`;
+/** @param {string} message */
+export const panelNotStartedText = (message) => `Could not start the panel: ${message}`;
+/** @param {number} seconds @param {string} logFile */
+export const panelNoAnswerText = (seconds, logFile) => `The panel did not answer within ${seconds} seconds. See ${logFile}.`;
+/** @param {string} option @param {string} verb */
+export const unknownOptionText = (option, verb) => `Unknown option ${option} — fwdloop ${verb} takes only --yes. It stops every panel it finds.`;
+/** @param {number} drafts */
+export const draftsLostText = (drafts) => `${drafts === 1 ? '1 draft is' : `${drafts} drafts are`} open in the panel and will be lost.`;
+/** @param {string} url */
+export const panelNoPidText = (url) => `The panel at ${url} reported no usable pid, so it was not stopped.`;
+/** @param {string} url @param {number} pid @param {string} message */
+export const panelStopFailedText = (url, pid, message) => `Could not stop the panel at ${url} (pid ${pid}): ${message}`;
+/** @param {string} url @param {number} pid */
+export const panelStoppedText = (url, pid) => `The panel at ${url} (pid ${pid}) stopped.`;
+/** @param {string} url @param {number} pid */
+export const panelNotStoppedText = (url, pid) => `The panel at ${url} (pid ${pid}) did not stop.`;
+/** @param {string} url @param {number} seconds @param {number} pid */
+export const panelStillAnswersText = (url, seconds, pid) => `The panel at ${url} still answers after ${seconds} seconds (pid ${pid}).`;
+/** @param {number} count */
+export const panelsStoppedText = (count) => `${count} panels stopped.`;
+/** @param {string} choice the JSON-quoted choice */
+export const unknownChoiceText = (choice) => `unknown choice ${choice} — one of: 1, 2, 3, 4, 5, 6, q`;
+
+// M21 am12 batch 9f: the page's refusal-like sentences. src/page-words.js hands them to the page (`say`); the page draws them and types none. A `{}` in a template is where the page puts the one fact it holds.
+export const LOAD_OUTSIDE_ROOT = 'This flow is outside the panel\'s folder.';
+export const LOAD_RUN_GONE = 'This run is no longer there.';
+export const LOAD_FAILED = 'Could not load this; reload the page.';
+export const AT_LEAST_LEAD = `${AT_LEAST} `;
+export const RUN_COST_NOT_RECORDED = ' a run, cost not recorded';
+export const COST_AND_TIME_NOT_RECORDED = ' · cost and time not recorded';
+export const TICKET_NOT_QUEUED = 'Not queued. Nothing started.';
+export const PANEL_UNREACHABLE_NOT_STARTED = 'Could not reach the panel. Nothing started.';
+export const RUN_NOT_STOPPED = 'The run could not be stopped.';
+export const NOT_ALLOWED_LEAD = 'not allowed: ';
+export const NOT_GRANTED_CALLED = 'not granted, called anyway';
+export const CLOSE_NOT_RUN = 'not run (first-red-wins stopped the close)';
+export const LIVE_PARKED_AT_NEW_ASK = 'the run is parked at a new ask — the doors above are for it';
+export const LIVE_RUN_FINISHED = 'run finished [✓] — the sent artifact is in the Run tab';
+export const LIVE_RERUN_STARTED = 'rerun: this run ended and a fresh run was started — find it in Runs';
+export const ANSWER_APPLIED = 'answer applied';
+/** @param {number|string} minutes */
+export const noOutcomeText = (minutes) => `no outcome after ${minutes} minutes of watching — reload the page to check the run's records`;
+export const ASK_EXPIRED_NO_DOORS = 'no answer doors: this ask expired — reopen it to answer';
+/** @param {string} status */
+export const askNothingLeftText = (status) => `This ask is ${status}. There is nothing left to answer.`;
+export const ANSWER_SAVED_STARTING = 'Your answer is saved; the run is starting up.';
+export const PANEL_UNREACHABLE_NOT_CONFIRMED = 'Could not reach the panel, so nothing is confirmed. Check it is still running; the header above shows what its records say.';
+export const ANSWER_BROKEN_SET_ASIDE = 'your earlier saved answer was broken; it is kept aside. This answer is saved.';
+export const ANSWER_SAVED_RUN_STOPPED = 'Your answer is saved; the run stopped before using it.';
+export const FILTER_UNSURE_HINT = 'the filter was unsure about this ticket';
+export const FIX_MARKED_BOXES = 'Not started. Fix the marked boxes. Nothing spent.';
+export const REQUEST_FAILED_NOT_SENT = 'The request failed. Nothing was sent.';
+export const MODELS_UNREADABLE_RETRY = 'Could not read your models. Trying again\u2026';
+export const MODELS_UNREADABLE_RELOAD = 'Could not read your models. Reload the page.';
+export const NO_REVISES_LEFT = 'No revises left: Start over keeps the fields and gives 2 new ones.';
+export const NOT_DRAFTED_POINTER = 'Not drafted: fix the red line above.';
+export const PANEL_UNREACHABLE_NOT_SENT = 'Could not reach the panel. Nothing was sent.';
+export const START_NOT_FOUND = 'The panel could not find this start. Look in the Runs tab to see whether the run began.';
+export const CANNOT_RESUME = 'This run cannot be resumed.';
+export const FINISH_CARD_THEN_RESUME = 'Finish or clear what is on the card first, then Resume.';
+export const CANNOT_REUSE = 'This run cannot be reused.';
+export const FINISH_CARD_THEN_REUSE = 'Finish or clear what is on the card first, then Reuse workflow.';
+/** @param {string} path */
+export const keysFolderNotOpenedText = (path) => `Could not open it here. Your keys folder: ${path}`;
+export const MODELS_FAILED_TYPE_A_NAME = 'failed — type a name';
+export const TYPE_A_PATH_FIRST = 'Type a path first.';

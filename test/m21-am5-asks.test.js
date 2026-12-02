@@ -29,7 +29,6 @@ import { sendViaPrimitive } from '../src/send.js';
 import { valuesHash, writeRunValues } from '../src/runvalues.js';
 import { buildReadout } from '../src/authoring.js';
 import { humanWords } from '../src/audit-fold.js';
-import { consumedAnswerName } from '../src/books.js';
 import { removeOldLock } from '../src/panel/lock.js';
 import { createPanelServer } from '../src/panel/server.js';
 import { isAskWait, parseJobBox, cardFromSigned } from '../src/panel/authorcard.js';
@@ -41,6 +40,8 @@ import { spawnHolder } from './fixtures/lock-holder.mjs';
 import {
   world, rq, killChildrenAfter, FAKE_STEP,
 } from './m4e-world.mjs';
+import { consumedAnswerName } from '../src/runnames.js';
+import { SAY_SRC } from './page-words.mjs';
 
 killChildrenAfter();
 
@@ -162,7 +163,7 @@ async function readOnly(run, fn) {
   chmodSync(run.runDir, 0o555);
   try { return await fn(); } finally { chmodSync(run.runDir, 0o755); }
 }
-const pageFn = (name) => new Function(`${fnSrc(PAGE, name, '  ')}\nreturn ${name};`)();
+const pageFn = (name) => new Function(`${SAY_SRC}${fnSrc(PAGE, name, '  ')}\nreturn ${name};`)();
 
 // ---------------------------------------------------------------------------
 // item 1: the Ask line and its wait

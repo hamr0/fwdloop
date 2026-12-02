@@ -41,6 +41,7 @@ import {
 import { isRec } from './isrec.js';
 import {
   modelCutOffText, modelCutOffShortText, modelBadJsonText, modelTextOnlyText, MODEL_ROUND_UNPRICED, MODEL_USED_ALL_ROUNDS, providerFailedText, modelTimedOutText,
+  cutOffOutputText, cutOffThinkingText, cutOffLimitText, STOPPED_BY_YOU, FORCED_REFUSED_SAY,
 } from './refusalwords.js';
 
 // F27: a provider's `chat/completions` can send HTTP 200 + headers + one byte
@@ -320,7 +321,7 @@ export const NUDGE = 'You answered in text. Call emit_artifact now with that ans
 
 /** M4d am37: a provider that says it does not send `toolChoice` (`makeProvider` sets the flag from the row's shape) ignores a forced call; round 2 then sends the line unforced and a save there is the fallback. */
 /** Ruling A (hamr 2026-11-03): the fixed say on the audit row of a try whose forced call was refused with no usage returned; it books $0. */
-export const FORCED_REFUSED_SAY = 'refused, no bill returned';
+export { FORCED_REFUSED_SAY };
 
 const IGNORES_TOOL_CHOICE = (provider) => provider?.honoursToolChoice === false;
 
@@ -332,15 +333,15 @@ const IGNORES_TOOL_CHOICE = (provider) => provider?.honoursToolChoice === false;
  */
 function cutOffRed(c) {
   if (!c || typeof c !== 'object') return null;
-  const out = Number.isFinite(c.outputTokens) ? `${c.outputTokens} output tokens` : 'an output size that was not reported';
-  const thinking = Number.isFinite(c.reasoningTokens) ? `${c.reasoningTokens} of them thinking` : 'thinking tokens not reported';
-  const limit = Number.isFinite(c.maxTokensRequested) ? `the limit was ${c.maxTokensRequested}` : 'no limit was reported';
+  const out = cutOffOutputText(c.outputTokens);
+  const thinking = cutOffThinkingText(c.reasoningTokens);
+  const limit = cutOffLimitText(c.maxTokensRequested);
   return modelCutOffText(out, thinking, limit);
 }
 
 function stoppedResult(cumulative, modelId, modelMatch) {
   return {
-    ok: false, stopped: true, red: 'stopped by you', costUsd: cumulative.costUsd, tokens: cumulative.tokens, ...toolFields(cumulative), model: modelId, modelMatch,
+    ok: false, stopped: true, red: STOPPED_BY_YOU, costUsd: cumulative.costUsd, tokens: cumulative.tokens, ...toolFields(cumulative), model: modelId, modelMatch,
   };
 }
 

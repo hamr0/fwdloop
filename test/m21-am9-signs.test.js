@@ -71,6 +71,9 @@ async function cappedWorld() {
   assert.equal(run.outcome, 'cap-halt', run.red);
   // run-2: a passed run (a run folder plus a `complete` history row)
   mkdirSync(path.join(w.flowDir, 'runs', 'run-2'), { recursive: true });
+  // M21 am13e: a run's time is read off its books (one leg of 90 s: a start and its last row)
+  appendFileSync(path.join(w.flowDir, 'runs', 'run-2', 'pids.jsonl'), `${JSON.stringify({ pid: 1, startedAt: '2026-10-06T09:58:30.000Z', procStart: null, leg: 'run' })}\n`);
+  appendFileSync(path.join(w.flowDir, 'runs', 'run-2', 'audit.jsonl'), `${JSON.stringify({ step: 's', attempt: 1, verdict: 'green', gap: null, usd: 0, spendComplete: true, wallMs: 0, at: '2026-10-06T10:00:00.000Z' })}\n`);
   appendFileSync(path.join(w.flowDir, 'history.jsonl'), `${JSON.stringify({ runId: 'run-2', at: '2026-10-06T10:00:00.000Z', outcome: 'complete', spentUsd: 0.02, spendComplete: true, capUsd: 0.25, wallMs: 90_000 })}\n`);
   // run-3: every kind of Audit row (the sign-less ones stay amber)
   w.run3 = path.join(w.flowDir, 'runs', 'run-3');
@@ -166,7 +169,7 @@ rtest('item 3 DW11-DW13: the run plan, the saved copy and the signed-diff words'
   check(ws.includes('the plan changed') && !ws.some((s) => s.includes('declaration.json')), `plan changed: ${ws}`);
   void b;
   inSrc('src/signed-diff.js', 'the job text changed in wording or spacing (no job line, guardrail or signed setting differs)', ['prose.txt changed in wording', 'arbiter value differs']);
-  inSrc('src/signed-diff.js', 'the round time changed (from ${waitText(x.roundBudgetMs)} to ${waitText(y.roundBudgetMs)})', ['the round budget changed']);
+  inSrc('src/signed-diff.js', 'the round time changed (from ${from} to ${to})', ['the round budget changed']);
 });
 
 rtest('item 3 DW14-DW15: `the AI` for the drafter, and the page words without `books`', async () => {

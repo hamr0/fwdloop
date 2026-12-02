@@ -7,6 +7,7 @@
 // The model call itself is the caller's (`callModel`): the drafter meters every round through it.
 
 import { mapPrompt, parseMapAnswer, MAP_UNREADABLE } from './pagemap.js';
+import { lookCallFailedText } from './refusalwords.js';
 import { applyPageRules } from './pagerules.js';
 import { dryReadMoney, dryReadPhrases } from './pagedry.js';
 import { dropRows, dropLine } from './pagedropwords.js';
@@ -110,7 +111,7 @@ export async function lookAtPage({
   for (;;) {
     attempts += 1;
     const r = await callModel(content, attempts);
-    if (r.error !== undefined) return { ok: false, reason: `the call about the page failed: ${r.error}`, attempts };
+    if (r.error !== undefined) return { ok: false, reason: lookCallFailedText('page', r.error), attempts };
     const parsed = r.cutOff === true ? { ok: false } : parseMapAnswer(r.text);
     if (parsed.ok) {
       const { mapping } = /** @type {any} */ (parsed);

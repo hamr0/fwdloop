@@ -15,6 +15,9 @@ import { readFileSync } from 'node:fs';
 // fwd: sha256Hex from src/sha256.js (M21 item 12)
 import { sha256Hex } from './sha256.js';
 import { inflateRawSync } from 'node:zlib';
+import {
+  DOCX_RED, docxCentralEntryText, docxNotFoundText, docxTooLargeText, docxLocalHeaderText, docxInflateCapText, docxInflateFailedText, docxMethodText, docxSizeMismatchText, docxCannotReadText,
+} from './refusalwords.js';
 
 const EOCD_SIG = 0x06054b50;
 const CDIR_SIG = 0x02014b50;
@@ -47,12 +50,12 @@ function findEocd(buf) {
 
 function findEntry(buf) {
   const eocd = findEocd(buf);
-  if (eocd === -1) return { red: 'no End Of Central Directory record (0x06054b50) found', fault: { code: 'not-zip' } };
+  if (eocd === -1) return { red: DOCX_RED.noEocd, fault: { code: 'not-zip' } };
   const total = buf.readUInt16LE(eocd + 10);
   let off = buf.readUInt32LE(eocd + 16);
   for (let i = 0; i < total; i += 1) {
     if (off + 46 > buf.length || buf.readUInt32LE(off) !== CDIR_SIG) {
-      return { red: `central directory entry ${i} missing signature (0x02014b50)`, fault: { code: 'not-zip' } };
+      return { red: docxCentralEntryText(i), fault: { code: 'not-zip' } };
     }
     const method = buf.readUInt16LE(off + 10);
     const crc = buf.readUInt32LE(off + 16);
@@ -68,7 +71,7 @@ function findEntry(buf) {
     };
     off += 46 + nameLen + extraLen + commentLen;
   }
-  return { red: `${TARGET} not found in zip central directory`, fault: { code: 'no-part', name: TARGET } };
+  return { red: docxNotFoundText(TARGET), fault: { code: 'no-part', name: TARGET } };
 }
 
 function readEntryBytes(buf, entry) {
@@ -76,15 +79,15 @@ function readEntryBytes(buf, entry) {
     localOffset, method, compSize, uncompSize, crc,
   } = entry;
   if (uncompSize > DOCX_MAX_UNCOMPRESSED_BYTES) {
-    return { red: `entry too large: declared ${uncompSize} bytes exceeds cap ${DOCX_MAX_UNCOMPRESSED_BYTES}`, fault: { code: 'too-large', bytes: uncompSize, limit: DOCX_MAX_UNCOMPRESSED_BYTES } };
+    return { red: docxTooLargeText(uncompSize, DOCX_MAX_UNCOMPRESSED_BYTES), fault: { code: 'too-large', bytes: uncompSize, limit: DOCX_MAX_UNCOMPRESSED_BYTES } };
   }
   if (localOffset + 30 > buf.length || buf.readUInt32LE(localOffset) !== LOCAL_SIG) {
-    return { red: `local file header missing signature (0x04034b50) at offset ${localOffset}`, fault: { code: 'not-zip' } };
+    return { red: docxLocalHeaderText(localOffset), fault: { code: 'not-zip' } };
   }
   const nameLen = buf.readUInt16LE(localOffset + 26);
   const extraLen = buf.readUInt16LE(localOffset + 28);
   const dataStart = localOffset + 30 + nameLen + extraLen;
-  if (dataStart + compSize > buf.length) return { red: 'compressed data runs past end of file (truncated)', fault: { code: 'truncated' } };
+  if (dataStart + compSize > buf.length) return { red: DOCX_RED.truncated, fault: { code: 'truncated' } };
   const raw = buf.subarray(dataStart, dataStart + compSize);
   let data;
   if (method === 0) data = Buffer.from(raw);
@@ -93,13 +96,13 @@ function readEntryBytes(buf, entry) {
       data = inflateRawSync(raw, { maxOutputLength: DOCX_MAX_UNCOMPRESSED_BYTES });
     } catch (e) {
       if (e instanceof RangeError) {
-        return { red: `inflate exceeded cap ${DOCX_MAX_UNCOMPRESSED_BYTES} bytes`, fault: { code: 'over-limit', limit: DOCX_MAX_UNCOMPRESSED_BYTES } };
+        return { red: docxInflateCapText(DOCX_MAX_UNCOMPRESSED_BYTES), fault: { code: 'over-limit', limit: DOCX_MAX_UNCOMPRESSED_BYTES } };
       }
-      return { red: `inflate failed: ${e.message}`, fault: { code: 'unpack', message: e.message } };
+      return { red: docxInflateFailedText(e.message), fault: { code: 'unpack', message: e.message } };
     }
-  } else return { red: `unsupported compression method ${method} (only 0=stored, 8=deflate)`, fault: { code: 'method', method } };
-  if (data.length !== uncompSize) return { red: `size mismatch: expected ${uncompSize} bytes, got ${data.length}`, fault: { code: 'size', expected: uncompSize, got: data.length } };
-  if (crc32(data) !== crc) return { red: 'CRC-32 mismatch: decompressed data does not match stored checksum', fault: { code: 'crc' } };
+  } else return { red: docxMethodText(method), fault: { code: 'method', method } };
+  if (data.length !== uncompSize) return { red: docxSizeMismatchText(uncompSize, data.length), fault: { code: 'size', expected: uncompSize, got: data.length } };
+  if (crc32(data) !== crc) return { red: DOCX_RED.crc, fault: { code: 'crc' } };
   return { data };
 }
 
@@ -137,12 +140,12 @@ function loadDocumentXml(path) {
   try {
     buf = readFileSync(path);
   } catch (e) {
-    return { ok: false, red: `cannot read file: ${e.message}`, fault: { code: 'read', message: e.message } };
+    return { ok: false, red: docxCannotReadText(e.message), fault: { code: 'read', message: e.message } };
   }
   const entry = findEntry(buf);
   if (entry.red) return { ok: false, red: entry.red, fault: entry.fault };
   const read = readEntryBytes(buf, entry);
-  if (read.red || !read.data) return { ok: false, red: read.red ?? 'no data decoded', fault: read.fault ?? { code: 'no-data' } };
+  if (read.red || !read.data) return { ok: false, red: read.red ?? DOCX_RED.noData, fault: read.fault ?? { code: 'no-data' } };
   return { ok: true, xml: read.data.toString('utf8'), sha256: sha256Hex(buf) };
 }
 

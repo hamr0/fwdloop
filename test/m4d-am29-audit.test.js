@@ -9,10 +9,11 @@ import path from 'node:path';
 
 import { buildWorld, CAT } from './m4d-am29-world.mjs';
 import { getRunAudit, getRunDetail } from '../src/panel/data.js';
-import { DIARY_FILE, appendTool } from '../src/diary.js';
+import { appendTool } from '../src/diary.js';
 import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { createPanelServer } from '../src/panel/server.js';
 import { remember } from '../scripts/panel-fixtures/panel-auth.mjs';
+import { DIARY_FILE } from '../src/runnames.js';
 
 const HANDLES = [];
 const CLOSERS = [];
@@ -36,7 +37,8 @@ test('D1: model steps are [model], the ask is [human · ask], a step with no rec
 test('D2: the step fold has the tally, a line per try with its checks and output judged, and the Round table rows in the signed words', async () => {
   const w = await buildWorld({ redo: true });
   const f = group(audit(w), 'resume-summary').fold;
-  assert.equal(f.tally, 'read 6');
+  assert.equal(f.countsText, `${f.rows.filter((r) => r.action === 'model call').length} AI calls · 6 actions`, 'am13c: the top bar totals replace the tally');
+  assert.equal('tally' in f, false);
   const t1 = f.tries[0];
   assert.equal(t1.n, 1);
   assert.equal(t1.mark, '✗');
@@ -47,7 +49,7 @@ test('D2: the step fold has the tally, a line per try with its checks and output
   assert.deepEqual(f.tries[1].checks.map((c) => c.ok), [true, true, true, true, true]);
   // Round, Try, Action, Path, Decision in call order; a check row has no round; rounds count on across tries
   assert.deepEqual(f.rows.slice(0, 6).map((r) => [r.round, r.try, r.action, r.path, r.decision.replace(/^\$.*$/, '$')]), [
-    [1, 1, 'model call', null, '$'], [1, 1, 'model · read', 'inputs/jd.md', 'allow'], [1, 1, 'model · read', 'diary.jsonl', 'deny (fs.deny)'],
+    [1, 1, 'model call', null, '$'], [1, 1, 'read a file', 'inputs/jd.md', 'allow'], [1, 1, 'read a file', 'diary.jsonl', 'deny (fs.deny)'],
     [2, 1, 'model call', null, '$'], [3, 1, 'model call', null, '$'], [null, 1, 'check', 'artifacts/resume-summary.json', '✗ #4 #5 failed'],
   ]);
   assert.deepEqual(f.rows.filter((r) => r.round !== null).map((r) => r.round).filter((x, i, all) => i === 0 || x >= all[i - 1]).length, f.rows.filter((r) => r.round !== null).length, 'rounds never go back');
@@ -71,8 +73,9 @@ test('D4: the summary and the cards say what the Audit rows say (calls, denied, 
   const folds = a.groups.filter((g) => g.fold && g.fold.who === 'model').map((g) => g.fold);
   const count = (pred) => folds.reduce((n, f) => n + f.rows.filter(pred).length, 0);
   const model = count((r) => r.action === 'model call');
-  const tool = count((r) => r.action.startsWith('model · '));
-  const denied = count((r) => r.action.startsWith('model · ') && r.decision.startsWith('deny'));
+  const isTool = (r) => !['model call', 'check', 'human'].includes(r.action);   // am13c: a tool row's Action is the plain phrase
+  const tool = count(isTool);
+  const denied = count((r) => isTool(r) && r.decision.startsWith('deny'));
   assert.equal(d.runLines.calls, `${model} model · ${tool} tool · ${denied} denied`);
   assert.ok(denied > 0 && tool > denied);
   const run = folds.reduce((n, f) => n + f.tries.reduce((m, t) => m + t.checks.length, 0), 0);
@@ -166,7 +169,8 @@ for (const width of [1280, 390, 320]) {
     assert.match(hdr, /\[model\]$/);
     assert.match(await chrome.ev('document.querySelector("#audit-group-resume-summary-approved h4").textContent'), /\[human · ask\]$/);
     const body = await chrome.ev('document.querySelector("[data-testid=audit-fold-body-resume-summary]").innerText');
-    assert.match(body, /read 31/, 'the tally');
+    assert.match(body, /rounds per try/i, 'the fold body has no tally line any more (M21 am13c item 2)');
+    assert.doesNotMatch(body, /tools: /);
     const G = 'document.querySelector("[data-testid=audit-grid-resume-summary]")';
     // the grid: rows are the step's checks by number, columns the tries, each column head the try, its glyph and its thinking words
     assert.deepEqual(await chrome.ev(`Array.from(${G}.querySelectorAll("thead th")).map(function(e){ return e.textContent.replace(/\\s+/g, " "); })`), ['check', 'try 1 ✗thinking off', 'try 2 ✓thinking on', 'try 3 ✓thinking on']);
@@ -191,7 +195,7 @@ for (const width of [1280, 390, 320]) {
     assert.match(await chrome.ev(`${G}.querySelectorAll("details[data-fxrounds] > summary")[1].textContent`), /^try 2 rounds \(\d+ calls?\)$/);
     await chrome.ev(`${G}.querySelectorAll("details[data-fxrounds] > summary")[1].click()`);
     assert.ok(await chrome.waitFor(`${G}.querySelector("[data-testid=rounds-table-resume-summary-try-2]")`, 5000));
-    assert.deepEqual(await chrome.ev(`Array.from(${G}.querySelectorAll("[data-testid=rounds-table-resume-summary-try-2] th")).map(function(e){ return e.textContent; })`), ['Round', 'Try', 'Action', 'Path', 'Decision', 'Time']);
+    assert.deepEqual(await chrome.ev(`Array.from(${G}.querySelectorAll("[data-testid=rounds-table-resume-summary-try-2] th")).map(function(e){ return e.textContent; })`), ['Round', 'Try', 'Action', 'File', 'Decision', 'Time']);
     const pager = `${G}.querySelector("[data-testid=rounds-pager]").textContent`;
     assert.match(await chrome.ev(pager), /^showing 1–20 of \d+load more$/);
     await chrome.ev(`${G}.querySelector("[data-testid=rounds-load-more]").click()`);

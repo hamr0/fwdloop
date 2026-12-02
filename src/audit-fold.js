@@ -2,7 +2,7 @@
 // (audit.jsonl's try rows + the three diaries in src/diary.js). Nothing here calls a model ($0 replay), and the page only draws what this returns,
 // so the Audit rows, the summary and the cards can only agree. A run from before am29 has no diaries: no fold, `—` on the new lines, nothing made up.
 import { plural } from './plural.js';
-import { costText } from './refusalwords.js';
+import { costText, actionWords, actionTotalsText } from './refusalwords.js';
 import { durationText } from './timewords.js';
 import { readCalls, readTools, readChecks, newestChecksOf } from './diary.js';
 import { isStopNote, isHumanNo, isAskRow, toneOf } from './books.js';
@@ -87,13 +87,13 @@ export function deriveFold(group, d, info = {}) {
     for (const r of tryRows) {
       if (r.verdict === 'paused') {
         open = {
-          n: r.attempt, mark: '·', thinking: null, gap: null, answer: null, about: info.about ?? null, checks: [], output: null,
+          n: r.attempt, at: r.at ?? null, mark: '·', thinking: null, gap: null, answer: null, about: info.about ?? null, checks: [], output: null,
         };
         tries.push(open);
       } else if (r.verdict !== 'refused' && humanWords(r) !== null) {
         if (open === null || open.answer !== null) {
           open = {
-            n: r.attempt, mark: '·', thinking: null, gap: null, answer: null, about: info.about ?? null, checks: [], output: null,
+            n: r.attempt, at: r.at ?? null, mark: '·', thinking: null, gap: null, answer: null, about: info.about ?? null, checks: [], output: null,
           };
           tries.push(open);
         }
@@ -119,7 +119,7 @@ export function deriveFold(group, d, info = {}) {
       const alike = tryRows.filter((t) => t.attempt === r.attempt).length;
       const rec = saved.length === alike ? saved[k] : null;
       tries.push({
-        n: r.attempt, mark: group.tryMarks[i] ?? '·', thinking: r.thinkingPhrase ?? null, gap: r.gap || null, answer: null, about: null, checks: rec?.checks ?? [], output: rec?.output ?? null,
+        n: r.attempt, at: r.at ?? null, mark: group.tryMarks[i] ?? '·', thinking: r.thinkingPhrase ?? null, gap: r.gap || null, answer: null, about: null, checks: rec?.checks ?? [], output: rec?.output ?? null,
         // M8 am7 item 4: the exact text this try was handed, from its own audit row (`hints` count + `hintsText`); null (no line) when nothing was handed
         hints: typeof r.hintsText === 'string' && r.hintsText !== '' && Number.isInteger(r.hints) ? { n: r.hints, text: r.hintsText } : null,
         // M14 item 7: the exact memo text (what happened so far in this run) this try was handed, from its own audit row (`memoText`); null (no button) when none was
@@ -129,7 +129,7 @@ export function deriveFold(group, d, info = {}) {
     // rounds count on through all of a step's tries, so they order the calls and tool calls; a try's check row goes after the last round it saw
     const items = [];
     calls.forEach((c, i) => items.push({ k: c.round * 2, i, row: { round: c.round, try: c.try, action: 'model call', path: null, decision: callDecision(c), at: c.at } }));
-    tools.forEach((t, i) => items.push({ k: t.round * 2 + 1, i: 1e6 + i, row: { round: t.round, try: t.try, action: `model · ${t.tool}`, path: t.path ?? null, decision: toolDecision(t), at: t.at } }));
+    tools.forEach((t, i) => items.push({ k: t.round * 2 + 1, i: 1e6 + i, row: { round: t.round, try: t.try, action: actionWords(t.tool), path: t.path ?? null, decision: toolDecision(t), at: t.at } }));
     checkRows.forEach((c, i) => items.push({ k: (c.lastRound ?? 0) * 2 + 1.5, i: 2e6 + i, row: { round: null, try: c.try, action: 'check', path: c.output?.file ?? null, decision: checkDecision(c.checks), at: c.at } }));
     // M14 am1 item 1 / item 11: a rerun's reason was handed to its first step (as its gap and in its memo) and is kept in the run's own run.json; it shows, in the shape of
     // the redo words (`humanWords`), as the first row of that step's first try
@@ -144,15 +144,13 @@ export function deriveFold(group, d, info = {}) {
     if (t.mark === '✗' && !(Array.isArray(t.checks) && t.checks.length > 0)) t.verdict = 'none';
   }
 
-  const tally = {};
-  for (const t of tools) tally[t.tool] = (tally[t.tool] ?? 0) + 1;
-  const tallyWords = Object.entries(tally).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, v]) => `${k} ${v}`).join(', ');
   const lastChecks = newestChecksOf(checkRows, step)?.checks ?? null;
   const answered = human ? group.rows.filter((r) => r.verdict !== 'paused' && isTryRow(r) && humanWords(r) !== null) : [];
   const lastAnswerRow = answered.length ? answered[answered.length - 1] : null;
   return {
     who: human ? 'human' : 'model',
-    tally: tallyWords || null,
+    // M21 am13c item 1: the top bar's totals from the Rounds table's own rows (model calls; tool rows, allowed and denied, all tries); a human step or a step with no such rows has none, never 0
+    countsText: human || calls.length + tools.length === 0 ? null : actionTotalsText(calls.length, tools.length),
     tries,
     rows,
     counts: {

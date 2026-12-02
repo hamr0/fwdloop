@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 
 import { deriveStepGroupState, deriveAuditGroups, stepSignWord } from '../src/panel/data.js';
+import { SAY_SRC } from './page-words.mjs';
 
 const PAGE = readFileSync(new URL('../src/panel/index.html', import.meta.url), 'utf8');
 const cut = (name) => {
@@ -13,7 +14,7 @@ const cut = (name) => {
   return PAGE.slice(start, PAGE.indexOf('\n  }\n', start) + 5);
 };
 const fns = ['countWord', 'money', 'draftFigures', 'draftHumanWord', 'draftCallsWord', 'signText', 'draftWhyOf', 'draftLineText', 'auditGroupHeaderParts', 'auditGroupHeaderText', 'buildStepBoxes'];
-const page = new Function(`function verdictPassed(v){return v==="green"||v==="hitl";}\n${fns.map((n) => { try { return cut(n); } catch { return ''; } }).join('\n')}
+const page = new Function(`${SAY_SRC}function verdictPassed(v){return v==="green"||v==="hitl";}\n${fns.map((n) => { try { return cut(n); } catch { return ''; } }).join('\n')}
 return {signText, auditGroupHeaderText, draftLineText, buildStepBoxes, auditGroupHeaderParts: typeof auditGroupHeaderParts === 'undefined' ? null : auditGroupHeaderParts};`)();
 // M21 am9a: the sign, word and colour a step state reads are the SERVER's (stepSignWord), drawn by the page's own signText
 const word = (state, text) => page.signText(stepSignWord(state, text));

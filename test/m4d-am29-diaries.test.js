@@ -13,9 +13,8 @@ import path from 'node:path';
 import { makeLiveModelStep } from '../src/model-step.js';
 import { resolvePrimitives } from '../src/primitives.js';
 import { loadCatalogue } from '../src/catalogue.js';
-import {
-  DIARY_FILE, diaryPaths, readCalls, readTools, nextRound,
-} from '../src/diary.js';
+import { deniedRunPaths, readCalls, readTools, nextRound } from '../src/diary.js';
+import { DIARY_FILE } from '../src/runnames.js';
 
 const CAT = (() => { const c = loadCatalogue(); assert.equal(c.ok, true); return c.primitives; })();
 const tmp = (p) => mkdtempSync(path.join(tmpdir(), `fwdloop-am29-${p}-`));
@@ -112,7 +111,7 @@ test('A4: no model text, no file content in any diary; a secret in a path is mas
   const key = 'sk-abcdefghijklmnopqrstuvwxyz012345';
   const { runDir, tools, step } = setup([call([{ id: 't1', name: 'read', arguments: { path: 'inputs/note.md' } }, { id: 't2', name: 'read', arguments: { path: `no/${key}.md` } }]), emit(), stop()]);
   await step(CTX, tools, { class: 'softgreen', attempt: 1, step: 's' });
-  for (const file of diaryPaths(runDir)) {
+  for (const file of deniedRunPaths(runDir)) {
     let text = '';
     try { text = readFileSync(file, 'utf8'); } catch { /* a diary this run did not need */ }
     assert.ok(!text.includes(MODEL_WORDS), `${path.basename(file)} holds model text`);
@@ -130,7 +129,7 @@ test('A5: the model can read none of the diaries - by read, by grep on the file,
   await step(CTX, tools, { class: 'softgreen', attempt: 1, step: 's' });
   appendFileSync(path.join(runDir, DIARY_FILE), `{"kind":"checks","marker":"${MODEL_WORDS}-checks"}\n`);
   const word = /"step":"s"|marker/;
-  for (const file of diaryPaths(runDir)) {
+  for (const file of deniedRunPaths(runDir)) {
     const name = path.basename(file);
     await assert.rejects(() => tools.read.execute({ path: name }), /fs\.deny/, `read ${name}`);
     await assert.rejects(() => tools.read.execute({ path: file }), /fs\.deny/, `read ${name} by absolute path`);
@@ -140,7 +139,7 @@ test('A5: the model can read none of the diaries - by read, by grep on the file,
   for (const where of [runDir, '.']) {
     const found = await tools.grep.execute({ path: where, pattern: word.source });
     assert.ok(Array.isArray(found.hits));
-    for (const h of found.hits) assert.ok(!diaryPaths(runDir).includes(path.resolve(h.file)), `a grep over the folder leaked ${h.file}`);
+    for (const h of found.hits) assert.ok(!deniedRunPaths(runDir).includes(path.resolve(h.file)), `a grep over the folder leaked ${h.file}`);
   }
   // sanity: the same grep does reach a file that is not a diary
   const ok = await tools.grep.execute({ path: '.', pattern: FILE_WORDS });

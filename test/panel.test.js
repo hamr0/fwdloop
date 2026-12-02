@@ -6,7 +6,7 @@
 // 127.0.0.1 on an OS-assigned port (`port: 0`). Every value in every fixture
 // is scrubbed/fake — no real names, emails, or phone numbers.
 
-import { auditSignWord, toneOf } from '../src/books.js';
+import { auditSignWord, toneOf, appendPidRow } from '../src/books.js';
 import assert from 'node:assert/strict';
 import { test, describe, after } from 'node:test';
 import http from 'node:http';
@@ -17,6 +17,7 @@ import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { SAY_SRC } from './page-words.mjs';
 
 import { writeFlow, appendAudit, appendHistory } from '../src/index.js';
 import { loadCatalogue } from '../src/catalogue.js';
@@ -102,6 +103,8 @@ const FLOW_DIR = writeTestFlow(ROOT, FLOW);
       step: 'resume-summary-output', attempt: 1, class: 'hitl', verdict: 'hitl', gap: null, usd: 0, spendComplete: true, wallMs: 10, model: null, modelMatch: null, strike: false, at: '2026-09-24T13:52:07.000Z', tokens: null, tools: null,
     },
   ]) appendAudit(runDir, row);
+  // M21 am13e: a run's time is its working time, read off its books: one leg from 13:52:06.280 to its last row (13:52:07.000) = 720 ms
+  appendPidRow(runDir, { pid: 1, startedAt: '2026-09-24T13:52:06.280Z', procStart: null, leg: 'run' });
   writeJson(runDir, 'log.json', {
     runId: 'run-done', outcome: 'complete', artifacts: { 'resume-summary-output': { path: 'poc/m0/out' } }, attempts: [{ step: 'resume-summary', modelOutput: 'a fake drafted summary, scrubbed' }],
   });
@@ -856,7 +859,7 @@ describe('getRunDetail', () => {
     assert.doesNotMatch(detail.stopReason, /EARLIER/);
   });
 
-  test('M4a piece 3 fix #5: wallMs comes straight from the history row, never invented', () => {
+  test('M4a piece 3 fix #5: wallMs is the run\'s working time off its books (M21 am13e), never invented', () => {
     const done = getRunDetail({
       root: ROOT, flow: FLOW, runId: 'run-done', catalogue: CATALOGUE,
     });
@@ -2062,7 +2065,7 @@ describe('index.html — page source', () => {
   });
 
   test('cost display never renders a bare "$0" for an unknown spend, and honors "at least" for a floor', () => {
-    assert.match(source, /"at least "/);
+    assert.match(source, /SAY\.atLeast/);
     assert.doesNotMatch(source, /"\$0"/);
   });
 
@@ -2449,7 +2452,7 @@ describe('index.html — page source', () => {
     // test/panel.test.js's own deriveAuditGroups unit tests; the page only
     // ever renders `g.cost`, never recomputes a sum or a spendComplete flag.
     assert.doesNotMatch(source, /money\(sum,/);
-    assert.match(source, /g\.cost \|\| "cost unknown"/);
+    assert.match(source, /g\.cost \|\| SAY\.costUnknown/);
   });
 
   // hamr's 2026-09-27 retry-loop review: a step map box with a server-derived
@@ -2462,7 +2465,7 @@ describe('index.html — page source', () => {
     const end = source.indexOf('function wireMapClicks');
     const body = source.slice(start, end);
     // eslint-disable-next-line no-new-func
-    const factory = new Function(`${body}
+    const factory = new Function(`${SAY_SRC}${body}
       return { buildStepBoxes, buildStepMapHTML, boxRetryTry, stepTitleText };
     `);
     return factory();
@@ -2715,12 +2718,11 @@ describe('index.html — page source', () => {
     assert.match(body, /typeof box\.tokensTotal === "number"/);
   });
 
-  test('Amendment M4a-3: the tools/allowed line reads box.toolsTotal/box.toolsWhy for "tools:" and box.primitives (the signed grant) for "allowed:", and is wired into the card', () => {
+  test('Amendment M4a-3: the tools/allowed line reads box.primitives (the signed grant) for "allowed:", and is wired into the card', () => {
     const fnStart = source.indexOf('function buildStepToolsLineEl(box, idx){');
     const fnEnd = source.indexOf('\n  }', fnStart);
     const body = source.slice(fnStart, fnEnd);
-    assert.match(body, /box\.toolsWhy/);
-    assert.match(body, /box\.toolsTotal/);
+    assert.doesNotMatch(body, /toolsText|toolsTotal|toolsWhy/, 'the tools tally line is gone (M21 am13c item 2)');
     assert.match(body, /box\.primitives\.join\(", "\)/);
     assert.match(body, /box\.ungranted/);
     assert.match(source, /var toolsLineEl = buildStepToolsLineEl\(box, idx\);/);
@@ -2731,10 +2733,9 @@ describe('index.html — page source', () => {
     const fnStart = source.indexOf('function buildStepToolsLineEl(box, idx){');
     const fnEnd = source.indexOf('\n  }', fnStart);
     const body = source.slice(fnStart, fnEnd);
-    assert.match(body, /"tools: " \+ box\.toolsWhy/);
-    assert.match(body, /"tools: " \+ pairs\.join\(" · "\)/);
+    assert.doesNotMatch(body, /"tools: "/);
     assert.match(body, /"allowed: " \+ box\.primitives\.join\(", "\)/);
-    assert.match(body, /"not allowed: " \+ box\.ungranted\.join\(", "\)/);
+    assert.match(body, /SAY\.notAllowed \+ box\.ungranted\.join\(", "\)/);
     // the ungranted half uses the page's own red token, not a hardcoded hex
     // or a second color scheme — the SAME `--red` `.mark.red`/`.badge.red`
     // already read elsewhere on this page.

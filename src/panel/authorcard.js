@@ -27,6 +27,9 @@ import { parseSignedText } from '../signed-text.js';
 import { parseWaitMs, waitText } from '../waitwords.js';
 import {
   ASK_WAIT_BAD, ASK_FORM_BAD, jobHasHeadingText, CAP_NOT_ABOVE_ZERO,
+  TILDE_NO_STEP_ABOVE, TILDE_ALONE, ASK_WAIT_ZERO, ASK_NO_QUESTION, CARD_HAS_NO_BOX, inputPathProblemText, INPUT_NO_COLON, INPUT_ROW_EMPTY, INPUT_NO_ROLE, inputRoleFormText, inputRoleTwiceText,
+  inputNoPathText, inputPathControlText, inputAddressFormText, inputPathNotFullText, DESTINATION_CONTROL_CHAR, flowNameFormText, flowNameTakenText, JOB_EMPTY, DESTINATION_EMPTY, FLOW_TYPE_BAD,
+  PICK_AN_MCP, mcpNotStartableText, TICKETS_NEED_LIST, NEW_TICKET_ONLY_TICKETS, PICK_WHEN_IT_RUNS, TIME_BAD, BOX_HAS_KEY,
 } from '../refusalwords.js';
 import { capTooSmallText } from '../draftspend.js';
 import { startableMcpServers, mcpConfigFor } from '../mcp-sources.js';
@@ -81,8 +84,8 @@ export function parseJobBox(text) {
     const no = (say) => refusals.push({ line: at, say: `Line ${at} ("${snip(t)}") ${say}` });
     if (t.startsWith('~')) {
       const g = t.slice(1).trim();
-      if (steps.length === 0) no('starts with ~ but no step is above it. A ~ line belongs to the step above, so put a step first.');
-      else if (g === '') no('is only a ~. Write the guardrail after it.');
+      if (steps.length === 0) no(TILDE_NO_STEP_ABOVE);
+      else if (g === '') no(TILDE_ALONE);
       else steps[steps.length - 1].guardrails.push(g);
       return;
     }
@@ -90,8 +93,8 @@ export function parseJobBox(text) {
     if (/^ask[: ]/i.test(t)) {
       const m = /^ask(?:\s+(\d+)\s*([smh]))?\s*:\s*(.*)$/i.exec(t);
       if (!m) no(ASK_FORM_BAD);
-      else if (m[1] !== undefined && Number(m[1]) <= 0) no('has an ask wait of 0. The wait must be above 0.');
-      else if (m[3] === '') no('is an ask with no question after the colon.');
+      else if (m[1] !== undefined && Number(m[1]) <= 0) no(ASK_WAIT_ZERO);
+      else if (m[3] === '') no(ASK_NO_QUESTION);
       else steps.push({ n, text: t, ask: { wait: m[1] === undefined ? null : `${Number(m[1])}${m[2].toLowerCase()}`, question: m[3] }, guardrails: [] });
       return;
     }
@@ -306,7 +309,7 @@ export function cardToProse(card) {
  * @returns {{ ok: true, card: { job: string, inputs: string, destination: string, capUsd: string, askWait: string } } | { ok: false, say: string }}
  */
 export function cardFromSigned({ lines, arbiter }) {
-  const no = () => ({ ok: /** @type {false} */ (false), say: 'This job has a setting the card has no box for, so it cannot be opened for editing here.' });
+  const no = () => ({ ok: /** @type {false} */ (false), say: CARD_HAS_NO_BOX });
   const asks = new Map((arbiter.asks ?? []).map((a) => [a.line, a]));
   const jobLines = [];
   let firstWait = null;
@@ -336,17 +339,16 @@ export function cardFromSigned({ lines, arbiter }) {
   return { ok: true, card };
 }
 
-/** The refusal for a path that does not name a readable regular file (realpath at the click). @param {string} p */
+/** The problem with a path that does not name a readable regular file (realpath at the click): a kind and its fact; the owner words it. @param {string} p @returns {{kind: 'gone'|'looked'|'not-file'|'no-read', code?: string}|null} */
 function fileProblem(p) {
   let real;
   try { real = realpathSync(p); } catch (/** @type {any} */ e) {
-    return e?.code === 'ENOENT' || e?.code === 'ENOTDIR' || e?.code === 'ELOOP'
-      ? 'is not there (no file at that path, or a link that points at nothing).' : `cannot be looked at (${e?.code ?? 'error'}).`;
+    return e?.code === 'ENOENT' || e?.code === 'ENOTDIR' || e?.code === 'ELOOP' ? { kind: 'gone' } : { kind: 'looked', code: e?.code ?? 'error' };
   }
   let st;
-  try { st = statSync(real); } catch (/** @type {any} */ e) { return `cannot be looked at (${e?.code ?? 'error'}).`; }
-  if (!st.isFile()) return 'is a folder or something that is not a plain file — type the path of one file.';
-  try { accessSync(real, fsConstants.R_OK); } catch { return 'is a file this panel is not allowed to read.'; }
+  try { st = statSync(real); } catch (/** @type {any} */ e) { return { kind: 'looked', code: e?.code ?? 'error' }; }
+  if (!st.isFile()) return { kind: 'not-file' };
+  try { accessSync(real, fsConstants.R_OK); } catch { return { kind: 'no-read' }; }
   return null;
 }
 
@@ -364,21 +366,21 @@ export function checkInputRows(rows) {
   const seen = new Set();
   rows.forEach((row, n) => {
     const no = (say) => refusals.push(row.line === undefined ? { field: `inputs.${n}`, say } : { field: 'inputs', say: `Line ${row.line}: ${say}` });
-    if (row.noColon) { no('write it as name: path (for example resume: /home/me/resume.md).'); return; }
-    if (row.role === '' && row.path === '') { no('This input row is empty. Fill it in or remove it.'); return; }
-    if (row.role === '') { no('This input has a path but no role. Give it a name such as "resume".'); return; }
-    if (!ROLE_RE.test(row.role)) { no(`The role "${row.role}" must be lowercase letters, digits, "-" or "_", starting with a letter.`); return; }
-    if (seen.has(row.role)) { no(`The role "${row.role}" is used twice. Each input needs its own role.`); return; }
+    if (row.noColon) { no(INPUT_NO_COLON); return; }
+    if (row.role === '' && row.path === '') { no(INPUT_ROW_EMPTY); return; }
+    if (row.role === '') { no(INPUT_NO_ROLE); return; }
+    if (!ROLE_RE.test(row.role)) { no(inputRoleFormText(row.role)); return; }
+    if (seen.has(row.role)) { no(inputRoleTwiceText(row.role)); return; }
     seen.add(row.role);
-    if (row.path === '') { no(`The input "${row.role}" has a role but no path.`); return; }
-    if (CONTROL_RE.test(row.path)) { no(`The path for "${row.role}" has a character that cannot be in a path.`); return; }
+    if (row.path === '') { no(inputNoPathText(row.role)); return; }
+    if (CONTROL_RE.test(row.path)) { no(inputPathControlText(row.role)); return; }
     if (isWebUrl(row.path)) { // M10 am3: a web page's address is signed with the job; there is no file to look at
-      if (!isWholeWebUrl(row.path)) no(`The address for "${row.role}" must be a full http:// or https:// address with no spaces.`);
+      if (!isWholeWebUrl(row.path)) no(inputAddressFormText(row.role));
       return;
     }
-    if (!isAbsolute(row.path)) { no(`The path for "${row.role}" must be a full path starting with "/".`); return; }
+    if (!isAbsolute(row.path)) { no(inputPathNotFullText(row.role)); return; }
     const why = fileProblem(row.path);
-    if (why) no(`The path for "${row.role}" ${why}`);
+    if (why) no(inputPathProblemText(row.role, why.kind, why.code));
   });
   return refusals;
 }
@@ -419,7 +421,7 @@ export function capFloorOf(hasRoundStep, home, pick) {
  * @returns {string|null}
  */
 export function destinationRefusal(dest, root) {
-  if (CONTROL_RE.test(dest)) return 'The destination folder has a character that cannot be in a path.';
+  if (CONTROL_RE.test(dest)) return DESTINATION_CONTROL_CHAR;
   const d = checkSendDestination(`file:${dest}`, { root });
   return d.ok ? null : d.red;
 }
@@ -437,16 +439,16 @@ export function checkCard(card, { root, keys = [], home, runOf }) {
 
   // flow name: the CLI's own check, and not an existing flow (a changed job is a NEW workflow, M6 am5, so a taken name is always refused)
   const name = checkFlowName(card.flowName);
-  if (!name.ok) no('flowName', `${name.red} Use lowercase letters, digits, "-" or "_".`);
+  if (!name.ok) no('flowName', flowNameFormText(name.red));
   else {
     let there = true;
     try { lstatSync(join(root, card.flowName)); } catch { there = false; }
     // M6 am9: a red run's redraft of an unchanged job is a run of THIS workflow, so its own name is the one name that is allowed to be taken
-    if (there && card.flowName !== runOf) no('flowName', `There is already a flow named "${card.flowName}" here. Pick a name that is not used yet.`);
+    if (there && card.flowName !== runOf) no('flowName', flowNameTakenText(card.flowName));
   }
 
   // job
-  if (card.job.trim() === '') no('job', 'The job is empty. Write one step per line.');
+  if (card.job.trim() === '') no('job', JOB_EMPTY);
   else if (/^\s*arbiter guardrails\b/im.test(card.job)) {
     no('job', jobHasHeadingText(/^\s*(arbiter guardrails)\b/im.exec(card.job)?.[1] ?? 'Arbiter guardrails'));
   } else for (const r of parseJobBox(card.job).refusals) no('job', r.say);
@@ -465,7 +467,7 @@ export function checkCard(card, { root, keys = [], home, runOf }) {
 
   // destination: one folder, required (M13 am6); the accepted result is sent there at the last step
   const dest = card.destination;
-  if (dest === '') no('destination', 'Destination is empty. Name the folder the accepted result is sent to, at the last step.');
+  if (dest === '') no('destination', DESTINATION_EMPTY);
   else {
     const why = destinationRefusal(dest, root);
     if (why !== null) no('destination', why);
@@ -474,26 +476,26 @@ export function checkCard(card, { root, keys = [], home, runOf }) {
   // M13 piece 4: the Flow type and its MCP. MCP and Tickets name an MCP fwdloop can start whose tools have been checked (R1: the job gets every tool of the newest OK check;
   // never a started server here). Tickets needs the ticket list address as an Inputs line; MCP may have none.
   const flow = /** @type {{flowType?: string, mcp?: string}} */ (card).flowType ?? 'plain';
-  if (!isFlowType(flow)) no('flowType', 'Flow type must be plain, MCP or Tickets MCP.');
+  if (!isFlowType(flow)) no('flowType', FLOW_TYPE_BAD);
   else if (flow !== 'plain') {
     const server = String(/** @type {any} */ (card).mcp ?? '');
-    if (server === '') no('mcp', 'Pick an MCP.');
-    else if (!startableMcpServers({ home }).includes(server)) no('mcp', mcpConfigFor(server, { home })?.remote ? remoteRefusal(server) : `${server} is not an MCP fwdloop can start (Settings > MCP lists the ones found).`);
+    if (server === '') no('mcp', PICK_AN_MCP);
+    else if (!startableMcpServers({ home }).includes(server)) no('mcp', mcpConfigFor(server, { home })?.remote ? remoteRefusal(server) : mcpNotStartableText(server));
     else {
       const pick = mcpPickFor(server, home);
       if (!pick.ok) no('mcp', pick.say);
     }
-    if (flow === 'tickets' && !parseInputLines(card.inputs).some((i) => isTicketListUrl(i.path))) no('inputs', 'Tickets needs the ticket list address as an Inputs line (for example issues: https://github.com/owner/repo/issues).');
+    if (flow === 'tickets' && !parseInputLines(card.inputs).some((i) => isTicketListUrl(i.path))) no('inputs', TICKETS_NEED_LIST);
   }
 
   // M13 piece 5 (item 7): the Schedule row. Every day at HH:MM for any flow type; When a new ticket arrives only for Tickets. The trigger itself (list, server, tool) is filled from the signed job at sign.
   const sched = /** @type {any} */ (card).schedule;
   if (sched !== undefined) {
     // M20 am5 item 1: the kinds a flow type offers are the one list (src/schedule-choices.js); a file or folder choice is checked as the Run card checks it (src/schedule-shape.js)
-    if (sched.kind === 'new-ticket' && flow !== 'tickets') no('schedule', 'Only a Tickets MCP job can start on a new ticket.');
-    else if (sched.kind === 'hand' || !scheduleKindsOf(flow).includes(sched.kind)) no('schedule', 'Pick when it runs from the choices.');
+    if (sched.kind === 'new-ticket' && flow !== 'tickets') no('schedule', NEW_TICKET_ONLY_TICKETS);
+    else if (sched.kind === 'hand' || !scheduleKindsOf(flow).includes(sched.kind)) no('schedule', PICK_WHEN_IT_RUNS);
     else if (isClockKind(sched.kind)) {
-      try { validateSchedule(sched); } catch { no('schedule', 'The time must be an hour 0-23 and a minute 0-59, like 09:00.'); }
+      try { validateSchedule(sched); } catch { no('schedule', TIME_BAD); }
     } else if (isFileKind(sched.kind)) {
       const shaped = shapeOf(sched, parseInputLines(card.inputs).filter((i) => !isWebUrl(i.path)).map((i) => i.role));
       if (!shaped.ok) no('schedule', shaped.say.replace(/ Nothing was changed\.$/, ''));
@@ -508,7 +510,7 @@ export function checkCard(card, { root, keys = [], home, runOf }) {
   const longKeys = keys.filter((k) => k.length >= 8);
   if (longKeys.length > 0) {
     const boxes = [['job', card.job], ['flowName', card.flowName], ['destination', dest], ['inputs', card.inputs]];
-    for (const [field, text] of boxes) if (longKeys.some((k) => String(text).includes(k))) no(String(field), 'This box contains an API key. Keys go in Settings only. Nothing was saved.');
+    for (const [field, text] of boxes) if (longKeys.some((k) => String(text).includes(k))) no(String(field), BOX_HAS_KEY);
   }
 
   if (refusals.length > 0) return { ok: false, refusals };

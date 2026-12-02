@@ -1,0 +1,10 @@
+1. Read the expenses sheet
+2. List every expense over 500, with how many there are and their total
+   guardrail: Amount over 500
+3. ask 1h: check it with me
+4. Write it out
+
+Arbiter guardrails (belong to no line; human-signed, tighten-only — never authored or claimed by the drafter):
+guardrail: cap $0.5 per run
+guardrail: send at line 4 to file:/fixture-home/PycharmProjects/fwdloop/.claude/scratch/m21-walk/dest
+guardrail: source expenses = file:/fixture-home/fwdloop-walks/m21-p1/expenses-utf8.csv

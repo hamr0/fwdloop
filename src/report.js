@@ -11,6 +11,7 @@ import { sheetTotalLines, ROW_MATH_OPS } from './sheetclaims.js';
 import { isRec } from './isrec.js';
 import { lineRules } from './pagebits.js';
 import { shapeResultModel, shapeMarkdown } from './shaperesult.js';
+import { askLineAcceptedText, reportRenamedText } from './refusalwords.js';
 
 const SCALAR = ['string', 'number', 'boolean'];
 
@@ -18,9 +19,9 @@ const SCALAR = ['string', 'number', 'boolean'];
 export const NOT_CHECKED_HEADING = '### The AI\'s answer (not checked — you judge it at Accept)';
 export const CHECKED_HEADING = '### The answer';
 /** an Ask line, in M13 am9's words */
-export const askLineWords = (/** @type {number} */ n) => `Line ${n}: you accepted this at the Ask.`;
+export const askLineWords = askLineAcceptedText;
 /** the Result tab's note for a report saved under a new name (code-owned; the page types no words) @param {string} taken */
-export const REPORT_RENAMED = (taken) => `saved under a new name because ${taken} was already taken`;
+export const REPORT_RENAMED = reportRenamedText;
 
 /** one value as leaf lines `{parts, text}`: parts are the names on the way in; a string as it is, a number or boolean written out; a list of plain values joined by ", "; null as empty */
 /** @param {string[]} parts @param {any} v @returns {{parts: string[], text: string}[]} */

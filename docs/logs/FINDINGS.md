@@ -10906,6 +10906,7 @@ Meaning-level copies (two places that fold the same record by their own rule) we
 
 ## F301 Step-not-done red ends in a double full stop (unsigned, recorded)
 Practice walk 2026-12-01 on a scratch panel, run walk-m21-exp2/run-1: the Run tab's why line read `Step "List every expense over 500, with how many there are and their total" says it did not finish: The row list I computed contains a duplicate entry (row 20) and needs correction; the totals are verified but the row set must be de-duplicated before it can be trusted..` The owner is src/refusalwords.js:305 `stepSaysNotDoneText` = `Step "<goal>" says it did not finish: <blocker>.`, the form M21 am7 signed; a blocker that already ends with "." gives "..". Not fixed; recorded for hamr.
+**F301 fixed (108c7ef0, M21 am13 item 3, 2026-12-01).** `stepSaysNotDoneText` adds its closing full stop only when the blocker has none; the test is red first on the owner and the run path.
 **Walk notes.** The practice-walk drafts at Cap $0.05-$0.10 went red (validator/budget) while the same job at $0.50 drafted green 4 of 4 on both v0.40.0 and the branch (scratch .claude/scratch/m21-walk/ab2): the Cap funds the draft's rounds; not a regression.
 
 ## F302 Resume after a continued cap-halt refuses on the spend record (fixed, $0)
@@ -10913,3 +10914,93 @@ Live 2026-12-01 on hamr's panel, run walk-am9/run-3: it cap-halted on 2026-11-27
 **Cause.** Two readers of the same books: src/runner.js resumeRun called `sumAuditUsd(runDir)` with no skip, so the cap-halt row's `usd: null` refused; the continue path (and the other spend checks) read through `auditSpend(runDir)` (skips `cap-halt`). The comment above sumAuditUsd claimed a cap-halt row can never be in a resumable run's audit; a continued cap-halted run keeps that row and can park. Same code in v0.40.0 (pre-existing).
 **Fix** (1e9cc4d4). resumeRun reads the books through `auditSpend`, the one owner; the comment is corrected. The other checks (state.spent finite, negative, state below audit sum within SPEND_TOLERANCE_USD) are unchanged.
 **Proof.** test/m4e-am4-resume.test.js "F302 runner": cap-halt, signed new cap, Continue parks, accept answered, Resume. On HEAD before the fix: fail (refused with the spend-record red); after: pass (8/8 in the file). The same test appends a `usd: null` row that is not a cap-halt and asserts Resume still refuses (the guard stays). Targeted: park-resume, m9-am24, m8-am4-run-end, m21-am4-money, m20-am9-cap-capped, m21-am7-runreds all green (131); typecheck and wordlist --check exit 0.
+
+## F303 PRE-REGISTRATION — M21 am13 item 4: narrowed read scope replay ($0)
+Pre-registered before the harness is written or run. M21 amendment 13 item 4 (signed 2026-12-01) decides: build the narrowed read scope (each frozen input's own directory, `<run>/artifacts`, `<run>/out`) unless a legitimate read would be refused; then bareloop v0.65.0's deny-list shape instead.
+
+**Data.** Every saved run's `diary.jsonl` under `~/.config/fwdloop/flows/*/runs/run-*` (read only). Each `kind: tool` row of a `read` or `grep` call is one call; the row's `path` is what the step asked for (a role name, a bare or relative path, or an absolute path). Counts only are reported: run ids and relative paths for refused legitimate reads, never file contents, never PII.
+
+**Method.** Per call, resolve the asked path the way `resolveRoleOrPath` / `resolveAndGate` do (a role name that is a frozen input id becomes that input's frozen path; a relative path is joined onto the run dir; an absolute path stays; `~` expanded by `resolveToolPath`), at the RUN's own dir, then ask the REAL bareguard `Gate` built as `resolvePrimitives` builds it (`fs: { readScope, writeScope: [out], deny: diaryPaths(runDir) }`) but with `readScope = [each frozen input's dir, <run>/artifacts, <run>/out]`. Each call is classed by kind: frozen input file, inputs/, artifacts/, out/, job/, audit.jsonl, state*.json, run.json, line-checks.json, other run file, outside the run. A path is "legitimate" if it lies under `inputs/`, `artifacts/` or `out/`, or is a frozen input file. Calls that never reach the gate (`no check` rows, readDocx, addressCells, get, stash) are counted apart and not judged.
+
+**Bar.** PASS (build the narrowed scope) if 0 legitimate reads are refused AND every read of `job/`, `audit.jsonl`, `state*.json`, `run.json` and `line-checks.json` is refused. Otherwise FAIL (build the deny-list shape). Reads outside both lists (other run files, absolute paths elsewhere) are listed by kind and count, not scored. Nothing is rescored after the run.
+
+## F303 RESULT — M21 am13 item 4 replay: FAIL on the letter of the bar (one refusal, not caused by the narrowing)
+Harness `.claude/scratch/am13/replay.harness.mjs` (gitignored scratch), the REAL bareguard 0.37.0 `Gate` built as `resolvePrimitives` builds it with `readScope = [each frozen input's dir, <run>/artifacts, <run>/out]`, `writeScope = [<run>/out]`, `deny = diaryPaths(run)`; paths resolved as `resolveRoleOrPath` / `resolveAndGate` do, at the run's own dir. No file contents read, $0.
+
+**Counts.** 147 runs with a diary (all replayed, 0 skipped), 204 run folders in all; 408 read/grep tool rows, 407 reached the gate (1 `no check` row apart). Per path kind, allowed / refused under the narrowed scope:
+- legitimate: frozen input under `inputs/` 207 / 1; `artifacts/` 21 / 0; `out/` 0 / 0 (never read).
+- must-deny: `job/` 0 / 59; `audit.jsonl` 0 / 9; `state*.json` 0 / 7; `run.json` 0 / 13; `line-checks.json` 0 / 2. Every one refused (0 allowed).
+- outside both lists, all refused: the run dir itself (`.`, a listing or whole-folder grep) 38; `signed-values.json` 8; `ask.json` 7; `asks/` 7; `inputs.json` 4; `plan.json` 4; `log.json` 4; `learnings.json` 3; `diary.jsonl` 5; `cited-checks.json` 1; `checks.jsonl` 1; `setup.jsonl` 1; `notes.md` at the run root 1; absolute paths outside the run folder 4 (already refused by the wide scope).
+
+**Legitimate reads refused (1).** `walk-m19-drop/run-1`: `inputs/notes.md` (asked by role `notes`). Rule `content.askPatterns` (matches `drop` in the PATH `walk-m19-drop`), not the read scope. The saved diary row shows the live run under the wide scope refused it for the same rule, and a one-off check of this call under the wide scope in the harness gives the same deny. So the narrowing refuses nothing the wide scope allowed; the one refusal is a flow named `drop`.
+
+**Verdict against the pre-registered bar: FAIL** (the bar says 0 legitimate reads refused; 1 was). Not rescored. The must-deny half of the bar holds fully (90 of 90 refused, 0 allowed). Facts for the ruling, not a change to the bar: (a) the one refusal is identical under the wide scope and has nothing to do with the narrowing; (b) 37 calls (34 `read` and 3 `grep` of `.`, the run folder) were allowed by the wide scope and would be refused by the narrowed one: these are a step listing its own run folder, not a read of `inputs/`, `artifacts/` or `out/`, and the bar does not count them. A re-run note or an amendment to the bar is hamr's to sign; the deny-list shape (bareloop v0.65.0) is the fallback the bar names.
+
+## F304 PRE-REGISTRATION — M21 am13e item 1: a run's working time over every saved run ($0)
+
+**Question.** Does item 1's working time (signed M21 am13e) ever read LONGER than what the history row stores today, and which saved runs read "time not recorded"?
+
+**Inputs (read-only, nothing written).** Every run folder under `~/.config/fwdloop/flows/*/runs/run-*` and `/home/hamr/PycharmProjects/fwdloop/.claude/scratch/*/flows/*/runs/run-*`: each run's `pids.jsonl` and `audit.jsonl`, and the flow's `history.jsonl`.
+
+**Measure.** old = `wallMs` of the run's LAST history.jsonl row with that `runId` (a run ended once has one row; a run with no history row has no old figure and is "not ended"). new = item 1 exactly: leg start = a `pids.jsonl` row's `startedAt`; a leg's rows = audit rows whose `at` falls from that start up to the next leg's start; leg end = the `at` of its first `paused` row, else of its last row that is a try's result (verdict with `tryVerdict` in src/books.js ENDINGS: green, hitl, red, not-done, softgreen) or `stopped`; the note rows (`stop-asked`, `stop-not-honoured`, `ask-reopened`, `lock-removed`, `stale-answer-ignored`, `answer-after-run`) never end a leg; new = sum of (end - start). No pids.jsonl, or a leg with no row of its own = unknown, with the reason named.
+
+**Bar (quoted from the signed text).** "list every run whose new figure is larger than the old (must be none) or unknown". PASS = no ended run has new > old, allowing 1000 ms for clock rounding only (stated here before the run); unknown runs are listed with the reason. Any case the signed text does not settle is recorded, not decided.
+
+## F304 RESULT — M21 am13e item 1: working time over every saved run: PASS on the letter of the bar
+
+Harness `poc/m21-am13e-worktime.harness.mjs` (read-only, $0, exit 0). 213 run folders (205 with a history row, 8 without = not ended). 184 ended runs got a new figure; 184 of 184 have new <= old; **new > old: 0** (the 1000 ms allowance was not needed to pass). Unknown: 25 runs (21 of them ended): 14 no `pids.jsonl`; 11 a leg with no row of its own (6 leg 1, 3 leg 2, 2 leg 3).
+
+Named runs: aging-live-4 run-23: 168.0 h (604860714 ms) -> 15.8 s (15803 ms), 2 legs. walk-m21-real-2 run-2: 4.6 min (276635 ms) -> 29.4 s (29435 ms), 3 legs. Biggest drops: aging-live-4 run-23 168.0 h -> 15.8 s; am11-c4 run-1 153.3 h -> 3.0 s; am29-walk-2 run-3 139.6 h -> 1.2 min; m7-walk-2 run-2 138.8 h -> 1.5 min; walk-am9 run-3 89.7 h -> 15.3 s.
+
+**Not settled by the signed text (recorded, not decided):**
+1. "a try's result": the text lists no verdicts. I used the `tryVerdict` set (green, hitl, red, not-done, softgreen) plus `stopped`. Counting every other non-note, non-paused row (cap-halt, provider-red, complete, ask-timeout ...) as a leg end changes 5 runs, by 1 to 4 ms each (aging-live-1 run-1/run-2, m10-walk-flights run-1, walk-am9 run-3 twice): no effect on the bar, but the builder needs one stated set.
+2. A leg's rows are matched to it by the audit row's `at` between its `startedAt` and the next leg's `startedAt`; the text does not say how a row maps to a leg.
+3. 11 runs have a leg with no row of its own; the text says "time not recorded" for the whole run, which I followed (a run with one such leg is wholly unknown, not a floor as in bareloop's `complete: false`).
+4. A run with a pids.jsonl but a leg whose only rows are notes (e.g. a Stop with no try) falls under item 3 above.
+
+**F304 built reading (coordinator's ruling 2026-12-02, from the signed text).** A leg's end = its first `paused` row, else its last row that is NOT one of the six listed click notes (so `stopped`, cap-halt, provider-red and the like end a leg); a row belongs to the leg whose `startedAt` is the latest at or before the row's `at`; a leg with no row of its own makes the whole run "time not recorded". The POC's narrower try-verdict set differed from this reading on 5 runs by 1 to 4 ms each.
+
+## F305 PRE-REGISTRATION — M21 am13f: cap-halt folds and dead POC scripts ($0)
+
+**Question.** Does splitting a step at a `cap-halt` row (signed M21 am13f item 1) give the folds the signed text expects on the saved runs, and which `poc/` files are dead (item 2)?
+
+**Inputs (read-only, nothing written).** Item 1: every run folder under `~/.config/fwdloop/flows/*/runs/run-*` and `/home/hamr/PycharmProjects/fwdloop/.claude/scratch/*/flows/*/runs/run-*`: `audit.jsonl`, `spend.jsonl`, and the flow's `history.jsonl`. Item 2: every `.mjs`/`.js` file under `poc/` and the repo's other source trees.
+
+**Item 1 measure.** A split point is a `cap-halt` row that has a later row of the same step (a later row that is not a Stop note). A step is cut after each such row; the folds are the row slices. Try counts per fold use the same pairing as `deriveStepTryMarks` (an Ask's paused row plus its resolving row is one try; every other step's try-row is one). Spend at the halt = fwd's money owner `runMoney` (src/panel/jobgrid.js) applied to the history row of that run whose `outcome` is `cap-halt` (its `at` nearest the halt row's), with `costDisplay` (src/panel/data.js) for the words (`at least` when not complete).
+
+**Item 1 bar (quoted from the task).** On aging-live-1 run-1, m10-walk-flights run-1 and walk-am9 run-3, splitting gives exactly 2 folds for the capped step, with the try count per fold matching the rows, and a computable spend at the halt; every other saved run gains no fold (no `cap-halt` with later same-step rows).
+
+**Item 2 measure.** A file under `poc/` is dead when ALL THREE hold: (1) it imports a named export (or a default) from a relative module that exists but no longer exports it, or imports a relative module that no longer exists; (2) no file in the repo (poc/, test/, src/, scripts/, bin/) imports it; (3) `node --test` with no arguments does not run it (Node 22 default patterns: `*.test.{js,mjs,cjs}`, `*-test.*`, `*_test.*`, `test-*.*`, `test.*`, anything under a directory named `test`; `node_modules` skipped). Expected count: 26. A file that fails only one or two of the three is not dead and is listed with the test it fails.
+
+**Pass rule.** PASS = both bars met exactly as written; any other count or fold number is FAIL on the letter, recorded as found.
+
+## F305 RESULT — M21 am13f: cap-halt folds: FAIL on the letter of bar 1 (walk-am9 run-3 is not split); dead scripts: FAIL on the letter of bar 2 (19 found, 26 expected)
+
+Harness `poc/m21-am13f-capfolds.harness.mjs` (read-only, $0, exit 0). 215 run folders read (`~/.config/fwdloop/flows` and `.claude/scratch/*/flows`).
+
+**Bar 1, item 1.** 2 of the 3 named runs split into exactly 2 folds; the third does not, because its capped step is never continued:
+- aging-live-1 run-1, step `bucket_assignment`: fold 1 rows [red, red, cap-halt], attempts 1,2,3, try count 3 (`✗✗■`); fold 2 rows [red x4], attempts 1..4, try count 4 (`✗✗✗✗`). Spend at the halt (runMoney on the history row `cap-halt`, costDisplay): at least $0.0125 (0.012493, complete false).
+- m10-walk-flights run-1, step `flight_list`: fold 1 [red, red, cap-halt], attempts 1,2,3, try count 3; fold 2 [red x3], attempts 1,2,3, try count 3. Spend at the halt: at least $0.2562 (0.256216, complete false).
+- walk-am9 run-3: 0 folds under the signed rule. Its `cap-halt` row (step `notes_summary`, attempt 4, row 10) is that step's LAST row; the run went on with other steps (`summary_check`, `todo_lines`, `todos_out`) after Continue. The task's expectation of 2 folds for this run does not hold on "a `cap-halt` row followed by later rows of the same step", and the signed text says a step "whose `cap-halt` is its last row (never continued) shows as today". Its spend at that halt is computable (history row `cap-halt`: at least $0.0125, 0.012462) but there is no fold to say it on. Verdict: FAIL on the letter for this run. Not settled by the signed text: whether a run-level Continue after a step's last-row cap-halt should show a divider; the text says "as today".
+- Every other saved run: 0 splits (PASS). The other 212 runs gain nothing.
+- Fold try counts equal the try rows of each fold (3/3, 4/4, 3/3, 3/3).
+
+**Bar 2, item 2.** The three tests, as pre-registered: (1) a named import missing from an existing module, or a relative module that no longer exists; (2) imported by no file of poc/, test/, src/, scripts/, bin/; (3) not run by `node --test` with no arguments (Node 22 patterns: `*.test.*`, `*-test.*`, `*_test.*`, `test-*.*`, `test.*`, any file under a directory named `test`). 636 poc scripts read. Any broken import at all: 22. **Dead (all three): 19, not 26** (FAIL on the letter). Of the 19, 11 name a missing export and 8 a missing module only (poc/f202-action/run.mjs, poc/f262-refusal-box/f262.harness.mjs, poc/m20-f269/cycles.harness.mjs, poc/m20-p2/p2.harness.mjs, poc/m20-p2b/p2.harness.mjs, poc/mcp/f100/h100.mjs, poc/tickets/f97/selftest.mjs, poc/walk-bugs/f237-noask-report-built.mjs); the harness prints the exact specifier per file. Stay (fail one or two tests): 3: poc/card-model/reader.mjs and reader2.mjs (missing `CARD_T` from src/checkblock.js, but imported by sibling poc files), poc/m0/job2.mjs (missing `./poc/m0/validator.mjs`, imported by poc/m0/job2.test.mjs and poc/m2/gapback*.mjs). The harness is not in its own list (self-check false). The 7-file gap to 26 is not explained by a looser reading I could find (no file is broken in a way my parser misses that I could see; the number is recorded as found, not fitted).
+
+## F306 — a refused panel start shows the tail of the run's child.log (not seen live)
+
+`src/panel/authorstart.js:109-112` builds a refused start's `say` from the scrubbed tail of the run's `child.log` (`readFileInside(dir, 'child.log')`, scrub of the keys, last `LOG_TAIL_CHARS`, `fwdloop: ` prefix cut, then the nothing-spent line). bareloop v0.65.0 fixed the twin ("A scheduled start no longer quotes the child's log"). No saved case shows developer words reaching the screen. hamr 2026-12-02: leave it, record it. Unsigned; recorded only. Cost of leaving it: a child that dies on an unforeseen error would print its own stderr words on the refusal line.
+
+**F305 built reading (coordinator's ruling 2026-12-02, from the signed am13f text).** walk-am9 run-3: its `cap-halt` is the step's last row, so the signed text says it "shows as today" (no fold, no divider); the pre-registered expectation of 2 folds was wrong, not the rule. Dead scripts: "expected 26" was an expectation, not a bar; the 19 meet "imports an export that no longer exists" (a missing module means the name exists nowhere) and are deleted, the 3 partial ones (card-model/reader.mjs, reader2.mjs, m0/job2.mjs) stay. Build note: 4 of the 19 stayed after all (poc/f191-replace/vendor/pickrecord.js is imported by path from poc/f191-replace/run.mjs; poc/f262-refusal-box/f262.harness.mjs, poc/m20-p2/p2.harness.mjs and poc/m20-p2b/p2.harness.mjs are copied by their make-proto.sh), so 15 were deleted.
+**F305 built reading, hamr's ruling A (2026-12-02):** the signed bar "`grep -r` finds no reference to a deleted file" counts only code that reaches a deleted file (none does); history mentions in docs (FINDINGS, the signed ladder, CHANGELOG, bareloop-exchange) and the 3 provenance comments (bin/fwdloop:6 and :9, src/pickrecord.js:4, test/m20-import-loops.test.js:2) stay.
+
+## F307 — Audit fold headers spill out of their box at widths 900-1000 (pre-existing)
+
+Measured live 2026-12-02 on fixture test/fixtures/m21-am13f/root (aging-live-1 run-1), Grouped Audit, `h4.audit-status-header` scrollWidth / clientWidth. At width 900 the page is two columns and the right pane is ~209px; at 1000 ~309px.
+- HEAD at 900: drafting fold 581/209, "Read the aging report" 315/209, capped fold 209/209, failed fold 338/209. At 1000: 581/309, 315/309, 309/309, 338/309. At 1100: all fit (409). At 1280, 390, 320: all fit.
+- main at 900: 581/209, 315/209, 372/209 (the capped fold has no `.wrap` tail there). So it is pre-existing, not caused by this branch.
+
+Cause: `.audit-fold-tail{flex:none;white-space:nowrap;}` cannot shrink, and the phone rules that let the tail wrap, the header wrap and the name take its own line sit in `@media (max-width: 640px)`, a viewport rule: a narrow pane on a wide window never gets them. The am13f `.wrap` tail class (set only when the tail has a reason) is why the capped fold fits on HEAD at some widths.
+
+hamr asked to fix it on this branch (B, 2026-12-02). No screen word changes; CSS only.
+**F307 fixed (2026-12-02, M21 am13g, a6c838c5).** hamr's rulings: B (fix it on this branch), then A at 1000 px. The first fixes (000b5a79 container query, e5a449b5 page breakpoints, 4cf55ee4) each left a width that spilled; am13g (signed) replaced them with one switch point, the one-line layout up to 810 px and at 900 to 1440 px, measured from the full try table. Proof: `test/m21-f307-fold-spill.test.js` sweeps every 10 px from 320 to 1920 on aging-live-1 run-1 (red on purpose at ab974176, green at a6c838c5).

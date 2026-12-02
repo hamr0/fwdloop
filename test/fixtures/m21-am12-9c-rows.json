@@ -1,0 +1,1092 @@
+[
+ {
+  "file": "src/panel/author.js",
+  "line": 95,
+  "text": "The draft process ended before it finished (it was stopped from outside). Nothing was signed and nothing was sent. Draft again."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 107,
+  "text": "Your answers are saved, but the plan was not drafted again with them (the process did not start). {} Draft again from the card."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 108,
+  "text": "The plan drafted with your answers did not pass the checks. Nothing can be signed until a plan is green. Your answers are kept in the card: change it and draft again."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 109,
+  "text": "Write an answer. A question can't be skipped; the plan waits for it."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 111,
+  "text": "An answer is needed here — there is no skip. Type it in the box below and press Send."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 112,
+  "text": "Write the answer on one line. It is added to your job as one guardrail line."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 114,
+  "text": "The revised plan did not pass the checks. Nothing can be signed until a plan is green. Your edits are kept: change the card and draft again."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 275,
+  "text": "{}: not enough for one run round at its worst case, {}. Raise Cap $."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 469,
+  "text": "This draft is {}, not a finished plan, so it cannot be signed."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 471,
+  "text": "The draft has no readable flow name. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 485,
+  "text": "Your settings file (config.json) cannot be read. Fix or remove it, then look again. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 488,
+  "text": "Tick a model in Settings > Providers. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 488,
+  "text": "Pick a model. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 490,
+  "text": "{} is not set up: put its key in your keys file and type its Base URL in Settings > Providers. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 588,
+  "text": "Your settings file (config.json) cannot be read. Fix or remove it, then look again."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 594,
+  "text": "Tick a model in Settings > Providers."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 618,
+  "text": "\"{}\" is not a signed flow that reads, so it cannot be reused. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 621,
+  "text": "No job field changed, so nothing needs drafting. Use Run or Sign & run. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 637,
+  "text": "startedOverFrom must be the id of an earlier draft (a string)."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 653,
+  "text": "starting another"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 675,
+  "text": "The draft could not be started ({}). {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 737,
+  "text": "This plan becomes the next run of its workflow by itself; a run name cannot be typed. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 743,
+  "text": "The plan could not be read to check its schedule. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 753,
+  "text": "The draft did not pass the signing checks. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 779,
+  "text": "{} The flow is signed; start it from \"Run a signed flow\"."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 779,
+  "text": "The run did not start."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 796,
+  "text": "A revise takes the card only; a note is not accepted. Edit the card fields and draft again. Nothing was sent."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 802,
+  "text": "A plan is already being drafted. Wait for it."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 803,
+  "text": "A question the plan raised is still open. Answer it first; it is not a revise."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 805,
+  "text": "This draft is {}, so it cannot be revised. Draft again from the card."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 806,
+  "text": "This draft has used its {} revises. Start over: it keeps the fields and gives {} new revises."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 831,
+  "text": "The revise could not be started ({}). {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 854,
+  "text": "This draft has no question waiting for an answer."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 868,
+  "text": "This page is out of date. Reload it and answer again. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 871,
+  "text": "That answer is not one of the choices. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 881,
+  "text": "This answer contains an API key. Keys go in Settings only. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 889,
+  "text": "That question is about the job line, not one of your ~ rules, so there is nothing to drop. Agree, or type your own words. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 907,
+  "text": "An answer is about a job line the card no longer has. Draft again from the card. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 925,
+  "text": "That question already has an answer."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 925,
+  "text": "The answer could not be saved. Nothing was sent."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 932,
+  "text": "The plan could not be drafted again ({}). Your answer was not kept; answer again. {}"
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 950,
+  "text": "This draft is {}, not a finished plan, so its checks cannot be changed."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 952,
+  "text": "That is not one of the choices. Nothing was changed."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 953,
+  "text": "That check is not on the list. Nothing was changed."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 980,
+  "text": "The changed plan could not be saved ({}). Nothing was changed."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 1022,
+  "text": "This draft is already {}."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 1027,
+  "text": "The panel cannot tell whether the draft process is still running, so it did not stop anything."
+ },
+ {
+  "file": "src/panel/author.js",
+  "line": 1038,
+  "text": "The draft process did not stop. Nothing was marked abandoned."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 84,
+  "text": "starts with ~ but no step is above it. A ~ line belongs to the step above, so put a step first."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 85,
+  "text": "is only a ~. Write the guardrail after it."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 93,
+  "text": "has an ask wait of 0. The wait must be above 0."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 94,
+  "text": "is an ask with no question after the colon."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 309,
+  "text": "This job has a setting the card has no box for, so it cannot be opened for editing here."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 344,
+  "text": "is not there (no file at that path, or a link that points at nothing)."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 344,
+  "text": "cannot be looked at ({})."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 347,
+  "text": "cannot be looked at ({})."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 348,
+  "text": "is a folder or something that is not a plain file — type the path of one file."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 349,
+  "text": "is a file this panel is not allowed to read."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 367,
+  "text": "write it as name: path (for example resume: /home/me/resume.md)."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 368,
+  "text": "This input row is empty. Fill it in or remove it."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 369,
+  "text": "This input has a path but no role. Give it a name such as \"resume\"."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 370,
+  "text": "The role \"{}\" must be lowercase letters, digits, \"-\" or \"_\", starting with a letter."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 371,
+  "text": "The role \"{}\" is used twice. Each input needs its own role."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 373,
+  "text": "The input \"{}\" has a role but no path."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 374,
+  "text": "The path for \"{}\" has a character that cannot be in a path."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 376,
+  "text": "The address for \"{}\" must be a full http:// or https:// address with no spaces."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 379,
+  "text": "The path for \"{}\" must be a full path starting with \"/\"."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 381,
+  "text": "The path for \"{}\" {}"
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 422,
+  "text": "The destination folder has a character that cannot be in a path."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 440,
+  "text": "{} Use lowercase letters, digits, \"-\" or \"_\"."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 445,
+  "text": "There is already a flow named \"{}\" here. Pick a name that is not used yet."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 449,
+  "text": "The job is empty. Write one step per line."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 468,
+  "text": "Destination is empty. Name the folder the accepted result is sent to, at the last step."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 477,
+  "text": "Flow type must be plain, MCP or Tickets MCP."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 480,
+  "text": "Pick an MCP."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 481,
+  "text": "{} is not an MCP fwdloop can start (Settings > MCP lists the ones found)."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 486,
+  "text": "Tickets needs the ticket list address as an Inputs line (for example issues: https://github.com/owner/repo/issues)."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 493,
+  "text": "Only a Tickets MCP job can start on a new ticket."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 494,
+  "text": "Pick when it runs from the choices."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 496,
+  "text": "The time must be an hour 0-23 and a minute 0-59, like 09:00."
+ },
+ {
+  "file": "src/panel/authorcard.js",
+  "line": 511,
+  "text": "This box contains an API key. Keys go in Settings only. Nothing was saved."
+ },
+ {
+  "file": "src/panel/authorflows.js",
+  "line": 50,
+  "text": "finish or stop {} first"
+ },
+ {
+  "file": "src/panel/authorflows.js",
+  "line": 52,
+  "text": "a run is starting"
+ },
+ {
+  "file": "src/panel/authorflows.js",
+  "line": 92,
+  "text": "The Settings file cannot be read."
+ },
+ {
+  "file": "src/panel/authorflows.js",
+  "line": 92,
+  "text": "The monthly limit cannot be read."
+ },
+ {
+  "file": "src/panel/authorflows.js",
+  "line": 98,
+  "text": "{}${} left this month"
+ },
+ {
+  "file": "src/panel/authorflows.js",
+  "line": 98,
+  "text": "at most "
+ },
+ {
+  "file": "src/panel/authorflows.js",
+  "line": 182,
+  "text": "it will not run"
+ },
+ {
+  "file": "src/panel/authorflows.js",
+  "line": 191,
+  "text": "\"{}\" is not a run name. Nothing was started."
+ },
+ {
+  "file": "src/panel/authorflows.js",
+  "line": 404,
+  "text": "Say which flow to run again."
+ },
+ {
+  "file": "src/panel/authorflows.js",
+  "line": 405,
+  "text": "Say which run to run again."
+ },
+ {
+  "file": "src/panel/authorflows.js",
+  "line": 410,
+  "text": "\"{}\" has no run \"{}\"."
+ },
+ {
+  "file": "src/panel/authorflows.js",
+  "line": 457,
+  "text": "This run changes the destination, the cap or an ask wait, so it has to be signed: use Sign & run (two clicks). Nothing was started."
+ },
+ {
+  "file": "src/panel/authorresume.js",
+  "line": 66,
+  "text": "a run of it will not resume"
+ },
+ {
+  "file": "src/panel/authorresume.js",
+  "line": 70,
+  "text": "There is no such run."
+ },
+ {
+  "file": "src/panel/authorresume.js",
+  "line": 71,
+  "text": "This run is still running. Stop it first, or wait for it to end; a Resume is for a run that stopped."
+ },
+ {
+  "file": "src/panel/authorresume.js",
+  "line": 72,
+  "text": "This run did not stop at its cap or by Stop, so there is nothing to resume. Start a new run instead."
+ },
+ {
+  "file": "src/panel/authorresume.js",
+  "line": 74,
+  "text": "This run is already carrying on. Wait a moment, then look again."
+ },
+ {
+  "file": "src/panel/authorresume.js",
+  "line": 87,
+  "text": "Not resumed. Fix the marked box."
+ },
+ {
+  "file": "src/panel/authorresume.js",
+  "line": 152,
+  "text": "{}. Nothing was started."
+ },
+ {
+  "file": "src/panel/authorresume.js",
+  "line": 155,
+  "text": "{} The new cap is signed; try Resume again."
+ },
+ {
+  "file": "src/panel/authorresume.js",
+  "line": 155,
+  "text": "The resume did not start."
+ },
+ {
+  "file": "src/panel/authorstart.js",
+  "line": 55,
+  "text": "The run process ended before it started. {}"
+ },
+ {
+  "file": "src/panel/authorstart.js",
+  "line": 204,
+  "text": "\"{}\" is not a run that holds its own plan. {}"
+ },
+ {
+  "file": "src/panel/authorstart.js",
+  "line": 224,
+  "text": "The plan to reuse cannot be read."
+ },
+ {
+  "file": "src/panel/authorstart.js",
+  "line": 232,
+  "text": "The reason this run started could not be saved. {}"
+ },
+ {
+  "file": "src/panel/authorstart.js",
+  "line": 249,
+  "text": "The run could not be started ({}). {}"
+ },
+ {
+  "file": "src/panel/authorstart.js",
+  "line": 281,
+  "text": "The resume could not be started ({}). {}"
+ },
+ {
+  "file": "src/panel/authorstart.js",
+  "line": 312,
+  "text": "Only a refused start can be cleared."
+ },
+ {
+  "file": "src/panel/authorstart.js",
+  "line": 316,
+  "text": "The refusal could not be cleared."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 59,
+  "text": "This job has not had a good run yet. Run it once by hand and get it right first; then you can set when it runs. Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 149,
+  "text": "The input \"{}\" is not a ticket list (a GitHub issues list address), so no new ticket can start a run from it. Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 151,
+  "text": "This job names no MCP server, so the ticket list cannot be looked at. Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 152,
+  "text": "Only a Tickets MCP job can start on a new ticket. Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 155,
+  "text": "This job's signed tools do not include {}, the tool that looks for new tickets, so a new ticket cannot start a run. Draft the job again as a Tickets MCP job. Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 198,
+  "text": "{} Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 198,
+  "text": "its trigger cannot be set"
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 214,
+  "text": "The input \"{}\" is a web page, not a file, so no file arrival can start a run from it. Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 218,
+  "text": "{} Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 238,
+  "text": "This flow has no send step, so there is no destination to schedule. Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 240,
+  "text": "{} Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 252,
+  "text": "{} Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 263,
+  "text": "\"{}\" is not a run name. Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 265,
+  "text": "{} Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 267,
+  "text": "Nothing was started."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 267,
+  "text": "Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 271,
+  "text": "The plan {} kept cannot be read. Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 322,
+  "text": "The plan of {} is no longer the one that was signed, so nothing started. Set the schedule again."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 342,
+  "text": "There is no earlier run of this job to take the input \"{}\" from. Run it by hand once with that input. {}"
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 343,
+  "text": "The input \"{}\" is not there ({}). {}"
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 350,
+  "text": "This job has no model recorded, so it cannot start by itself. Run it by hand once from the Chat card and pick a model. {}"
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 402,
+  "text": "The schedule was not signed: {}. Nothing was changed."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 449,
+  "text": "This month's limit has no room for this job's cap. {}"
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 454,
+  "text": "The run did not start. {}"
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 455,
+  "text": "Ticket #{} started now; the schedule is still off until a green run."
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 484,
+  "text": "When a new ticket arrives needs exactly one ticket list in Inputs. {}"
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 492,
+  "text": "The input \"{}\" is a web page, not a file, so no file arrival can start a run from it. {}"
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 496,
+  "text": "Pick when it runs from the choices. {}"
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 583,
+  "text": "Started by the trigger: {}{}"
+ },
+ {
+  "file": "src/panel/authortrigger.js",
+  "line": 593,
+  "text": "The run did not start."
+ },
+ {
+  "file": "src/panel/authorvalues.js",
+  "line": 17,
+  "text": "Only the files, the destination, the money cap and an ask's wait can change from one run to the next. A change to a job line, an ask's words or the steps is a new flow: use New job."
+ },
+ {
+  "file": "src/panel/authorvalues.js",
+  "line": 18,
+  "text": "A resume changes only the cap. New files or a new destination or ask wait is a new run of this flow (Run a signed flow); a change to a job line or an ask is a new flow (New job)."
+ },
+ {
+  "file": "src/panel/authorvalues.js",
+  "line": 71,
+  "text": "The destination must be the full path of a folder."
+ },
+ {
+  "file": "src/panel/authorvalues.js",
+  "line": 72,
+  "text": "This flow has no send step, so it has no destination to change. A destination needs a new flow (New job)."
+ },
+ {
+  "file": "src/panel/authorvalues.js",
+  "line": 85,
+  "text": "This flow has no ask on line {}."
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 189,
+  "text": "reason unknown: the panel restarted, so it has no record of the resume attempt"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 222,
+  "text": "your answer is saved; the run is picking it up"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 232,
+  "text": "your answer is saved; the run stopped before using it"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 237,
+  "text": "resume took over the answer"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 247,
+  "text": "waiting on you (parked, unanswered)"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 248,
+  "text": "stuck — your answer is saved; the run stopped before using it"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 249,
+  "text": "stuck — an old resume lock is in the way"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 251,
+  "text": "Please answer again; the broken one is kept aside."
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 252,
+  "text": "crashed after taking your answer — start a fresh run"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 443,
+  "text": "{}{} Resume to go on"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 443,
+  "text": "stopped — after the step that was running; Resume to go on"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 446,
+  "text": "{} — money cap; raise it and Resume"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 449,
+  "text": "stopped by you (rerun), a fresh run was started"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 451,
+  "text": "ask expired — nobody answered in time"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 452,
+  "text": "unknown outcome"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 467,
+  "text": "ask expired, not resumed yet"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 475,
+  "text": "answered, not resumed yet"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 961,
+  "text": "stopped — the job was edited; start a new run"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 982,
+  "text": "not read: this run cannot be resumed"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 1060,
+  "text": "{} — Resume to go on"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 1094,
+  "text": "still running — not finished yet"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 1186,
+  "text": "this flow has no runs yet"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 1235,
+  "text": "running — no priced spend yet"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 1804,
+  "text": "run completed clean — there is no stop reason to show"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 1808,
+  "text": "stopped by you (rerun), a fresh run was started — there is no failure to show"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 1811,
+  "text": "stopped by you"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 1816,
+  "text": "waiting on you: {}"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 1816,
+  "text": "no question recorded"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 1823,
+  "text": "run has not stopped on a red/not-done step (still parked, waiting, or clean so far)"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 1897,
+  "text": "no history row (parked or died before completion)"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 2254,
+  "text": "This run's saved copy of its job does not match its signature, so it is not shown: {}"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 2457,
+  "text": "no such run, or it has no result tab"
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 2602,
+  "text": "Your answer came after the deadline."
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 2604,
+  "text": "Nobody answered in time."
+ },
+ {
+  "file": "src/panel/data.js",
+  "line": 2664,
+  "text": "unrecognised: {}"
+ },
+ {
+  "file": "src/panel/jobgrid.js",
+  "line": 25,
+  "text": "at least {}"
+ },
+ {
+  "file": "src/panel/needsyou.js",
+  "line": 21,
+  "text": "there is no such run"
+ },
+ {
+  "file": "src/panel/needsyou.js",
+  "line": 22,
+  "text": "this run is not in Needs you with a card that can be removed"
+ },
+ {
+  "file": "src/panel/result.js",
+  "line": 36,
+  "text": "the saved file is gone"
+ },
+ {
+  "file": "src/panel/result.js",
+  "line": 37,
+  "text": "the saved file changed after the run"
+ },
+ {
+  "file": "src/panel/result.js",
+  "line": 111,
+  "text": "a line needs an integer \"n\" and a \"source\""
+ },
+ {
+  "file": "src/panel/result.js",
+  "line": 112,
+  "text": "line {}: \"passed\" is not true or false"
+ },
+ {
+  "file": "src/panel/result.js",
+  "line": 113,
+  "text": "line {}: \"facts\" is not a list"
+ },
+ {
+  "file": "src/panel/result.js",
+  "line": 116,
+  "text": "line {}: a fact needs a \"name\" and a \"sentence\""
+ },
+ {
+  "file": "src/panel/result.js",
+  "line": 117,
+  "text": "line {}: fact \"{}\" has a \"kind\" that is not phrase or value"
+ },
+ {
+  "file": "src/panel/result.js",
+  "line": 122,
+  "text": "line {}: \"rows\" is not a list"
+ },
+ {
+  "file": "src/panel/result.js",
+  "line": 125,
+  "text": "line {}: a row needs an integer \"n\" and a \"quote\""
+ },
+ {
+  "file": "src/panel/result.js",
+  "line": 126,
+  "text": "line {}, result {}: \"cells\" must be one text per fact ({})"
+ },
+ {
+  "file": "src/panel/result.js",
+  "line": 348,
+  "text": "this run saved no such file"
+ },
+ {
+  "file": "src/panel/resume.js",
+  "line": 179,
+  "text": "the resume process (pid {}) had not taken over the answer within {} ms{}"
+ },
+ {
+  "file": "src/panel/resume.js",
+  "line": 185,
+  "text": "the resume exited (code {}{}) without taking over the answer and printed nothing"
+ },
+ {
+  "file": "src/panel/scheduler.js",
+  "line": 70,
+  "text": "{} did not run: {}."
+ },
+ {
+  "file": "src/panel/scheduler.js",
+  "line": 70,
+  "text": "{} did not run: it changed before its turn; the new version arrives again."
+ },
+ {
+  "file": "src/panel/server.js",
+  "line": 116,
+  "text": "<outside root>"
+ },
+ {
+  "file": "src/panel/server.js",
+  "line": 277,
+  "text": "This run is not running, so there is nothing to stop."
+ },
+ {
+  "file": "src/panel/server.js",
+  "line": 278,
+  "text": "The run is still starting — it has not written its log yet. Try again in a moment."
+ },
+ {
+  "file": "src/panel/server.js",
+  "line": 387,
+  "text": "internal error"
+ },
+ {
+  "file": "src/panel/server.js",
+  "line": 477,
+  "text": "internal error"
+ },
+ {
+  "file": "src/panel/server.js",
+  "line": 482,
+  "text": "internal error"
+ },
+ {
+  "file": "src/panel/server.js",
+  "line": 547,
+  "text": "version unknown"
+ },
+ {
+  "file": "src/panel/server.js",
+  "line": 644,
+  "text": "no such run, or it has no result tab"
+ },
+ {
+  "file": "src/panel/server.js",
+  "line": 770,
+  "text": "internal error"
+ },
+ {
+  "file": "src/panel/server.js",
+  "line": 806,
+  "text": "--port must be a valid TCP port, got {}"
+ },
+ {
+  "file": "src/panel/server.js",
+  "line": 820,
+  "text": "fwdloop panel — (root: {}) (Ctrl-C to stop)"
+ },
+ {
+  "file": "src/panel/server.js",
+  "line": 829,
+  "text": "fwdloop panel: port {} is already in use — pass --port to use a different one (never picked automatically)"
+ },
+ {
+  "file": "src/panel/server.js",
+  "line": 832,
+  "text": "fwdloop panel: failed to start — {}"
+ },
+ {
+  "file": "src/panel/tickets.js",
+  "line": 91,
+  "text": "Please write a reason to run it anyway."
+ },
+ {
+  "file": "src/panel/tickets.js",
+  "line": 92,
+  "text": "Keep the reason under {} characters. {}"
+ },
+ {
+  "file": "src/panel/tickets.js",
+  "line": 93,
+  "text": "Name the job, the run and the ticket number ({}). {}"
+ },
+ {
+  "file": "src/panel/tickets.js",
+  "line": 96,
+  "text": "Ticket #{} is not a skipped ticket of this list. {}"
+ },
+ {
+  "file": "src/panel/tickets.js",
+  "line": 98,
+  "text": "The ticket was not queued. {}"
+ },
+ {
+  "file": "src/panel/tickets.js",
+  "line": 100,
+  "text": "Ticket #{} is queued; it runs when its turn comes."
+ },
+ {
+  "file": "src/panel/tickets.js",
+  "line": 115,
+  "text": "Job \"{}\" has no live ticket schedule, so Run it anyway has no queue to join. {}"
+ }
+]

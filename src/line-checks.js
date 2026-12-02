@@ -6,9 +6,8 @@ import { writeFileAtomic } from './writeatomic.js';
 import { join } from 'node:path';
 import { readFileInside } from './inside.js';
 import { isRec } from './isrec.js';
-
-/** the record's name in the run's own folder */
-export const LINE_CHECKS_FILE = 'line-checks.json';
+import { RECORD_NOT_OBJECT, RECORD_NOT_JSON, sectionNoLinesText } from './refusalwords.js';
+import { LINE_CHECKS_FILE } from './runnames.js';
 
 /** @typedef {'cited'|'sheet'} LineSection */
 
@@ -18,8 +17,8 @@ function readWhole(runDir) {
   if (!r.ok) return r.missing ? { ok: false, missing: true, red: `no ${LINE_CHECKS_FILE}` } : { ok: false, missing: false, red: r.red };
   try {
     const rec = JSON.parse(r.text);
-    return isRec(rec) ? { ok: true, rec } : { ok: false, missing: false, red: 'not a JSON object' };
-  } catch { return { ok: false, missing: false, red: 'not valid JSON' }; }
+    return isRec(rec) ? { ok: true, rec } : { ok: false, missing: false, red: RECORD_NOT_OBJECT };
+  } catch { return { ok: false, missing: false, red: RECORD_NOT_JSON }; }
 }
 
 /**
@@ -33,7 +32,7 @@ export function readLineSection(runDir, section) {
   if (!whole.ok) return whole.missing ? { ok: false, missing: true } : { ok: false, missing: false, red: `${LINE_CHECKS_FILE}: ${whole.red}` };
   if (!Object.hasOwn(whole.rec, section)) return { ok: false, missing: true };
   const s = whole.rec[section];
-  return isRec(s) && Array.isArray(s.lines) ? { ok: true, lines: s.lines } : { ok: false, missing: false, red: `${LINE_CHECKS_FILE}: "${section}" has no list of "lines"` };
+  return isRec(s) && Array.isArray(s.lines) ? { ok: true, lines: s.lines } : { ok: false, missing: false, red: sectionNoLinesText(LINE_CHECKS_FILE, section) };
 }
 
 /**

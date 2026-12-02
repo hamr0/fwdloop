@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
+import { SAY_SRC } from './page-words.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CHILD = path.join(HERE, 'fixtures', 'resume-efbig-child.mjs');
@@ -32,7 +33,7 @@ test('takeResumeLock: a holder write that fails (real EFBIG) leaves no resume.lo
 const PAGE = readFileSync(path.join(HERE, '..', 'src', 'panel', 'index.html'), 'utf8');
 const fnSrc = (name) => cutFn(PAGE, name, '');
 // the page's real getJSON and its one failure-to-words function, over a fake fetch
-const load = new Function('fetch', `${fnSrc('getJSON')}\n${fnSrc('loadFailureText')}\nreturn { getJSON, loadFailureText };`);
+const load = new Function('fetch', `${SAY_SRC}${fnSrc('getJSON')}\n${fnSrc('loadFailureText')}\nreturn { getJSON, loadFailureText };`);
 const failureOf = async (fakeFetch) => {
   const { getJSON, loadFailureText } = load(fakeFetch);
   try { await getJSON('/api/runs/job2/run-1'); } catch (e) { return loadFailureText(e); }

@@ -22,7 +22,7 @@
 // makes its figure "at least". A row with no `at` (written before M4d, reachable only when an old run is
 // resumed) counts in "to date" only and is counted in `undatedRows`. Model time is the sum of rows' `wallMs`;
 // a row without one (a draft row) adds nothing and marks that figure "at least"; none at all = null.
-import { SPEND_NOT_RECORDED, NOT_RECORDED } from './refusalwords.js';
+import { SPEND_NOT_RECORDED, NOT_RECORDED, PROCESS_GONE_WHY, OVER_MONTHLY_LIMIT_WHY } from './refusalwords.js';
 import {
   mkdirSync, readFileSync,
 } from 'node:fs';
@@ -110,7 +110,7 @@ function dirsNamedBy(r) {
  * @returns {Set<string>}
  */
 function goneDirs(rows) {
-  const goneHolds = new Set(rows.filter((r) => r.kind === 'settled' && r.why === 'process gone').map((r) => r.holdId));
+  const goneHolds = new Set(rows.filter((r) => r.kind === 'settled' && r.why === PROCESS_GONE_WHY).map((r) => r.holdId));
   const out = new Set();
   for (const r of rows) {
     if (r.kind !== 'rolled' && typeof r.holdId === 'string' && goneHolds.has(r.holdId)) for (const d of dirsNamedBy(r)) out.add(d);
@@ -219,7 +219,7 @@ function liveHeldBefore(rows, idx, home, nowIso, settle = true) {
   for (const r of rows.slice(0, idx)) {
     if (r.kind !== 'hold' || ended.has(r.holdId) || !Number.isFinite(r.holdUsd)) continue;
     if (isFwdloopAlive(r.pid, typeof r.procStart === 'string' ? r.procStart : null) === false) {
-      if (settle) appendRow(home, { kind: 'settled', holdId: r.holdId, at: nowIso, why: 'process gone' });
+      if (settle) appendRow(home, { kind: 'settled', holdId: r.holdId, at: nowIso, why: PROCESS_GONE_WHY });
       continue;
     }
     const spentSince = Math.max(0, dirSpend(r.runDir) - (Number.isFinite(r.spentAtHold) ? r.spentAtHold : 0));
@@ -315,7 +315,7 @@ export function claimHold({
   const { ok, ...found } = roomFor({ limit, holdUsd, rows, idx: idx < 0 ? rows.length : idx, home, now, nowIso });
   Object.assign(room, found);
   if (!ok) {
-    try { appendRow(home, { kind: 'refused', holdId, at: nowIso, why: 'over the monthly limit' }); } catch { /* the refusal stands; a dead process's hold is settled by the next check */ }
+    try { appendRow(home, { kind: 'refused', holdId, at: nowIso, why: OVER_MONTHLY_LIMIT_WHY }); } catch { /* the refusal stands; a dead process's hold is settled by the next check */ }
     return { ok: false, holdId, room };
   }
   return { ok: true, holdId, room };

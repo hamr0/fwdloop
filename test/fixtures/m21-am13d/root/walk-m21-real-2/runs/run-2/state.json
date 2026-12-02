@@ -1,0 +1,48 @@
+{
+  "runId": "run-2",
+  "flow": {
+    "root": "/fixture-home/.config/fwdloop/flows",
+    "name": "walk-m21-real-2"
+  },
+  "signatureHash": "6f9852b1107ae3bb53c9109294adcba66555e77e10ca9ea06719c9d5c05d43c8",
+  "inputsManifest": [
+    {
+      "id": "expenses",
+      "source": "/fixture-home/fwdloop-walks/m21-p1/expenses-utf8.csv",
+      "frozen": "/fixture-home/.config/fwdloop/flows/walk-m21-real-2/runs/run-2/inputs/expenses.csv",
+      "sha256": "c580a6f5e898e2e725dcdc0eefa9463c0015acba765fd9486612278eed0967ec",
+      "bytes": 1523,
+      "tableSha": "a2937db1b595fe170f2f03f7daee63d0d4a6b04d082dca06b5c3e734b30e5641"
+    }
+  ],
+  "stepIndex": 2,
+  "askId": "a8efc16c-a8bf-4401-a0f7-e41b6bf8836d",
+  "expiresAt": "2026-12-01T22:19:45.082Z",
+  "spent": 0.05016179999999999,
+  "spendComplete": true,
+  "redone": 0,
+  "evidenceUnjudged": [
+    {
+      "step": "Read the expenses sheet",
+      "emits": "expenses_sheet",
+      "artifact": {
+        "text": "Read the expenses sheet via the expenses cell tool. Header: Date, Description, Amount, Tax. Data spans rows 2–41: 40 expense entries, dates 2026-09-01 through 2026-09-28 (the date sequence restarts at 2026-09-01 on row 30 for entries 29–40). Amounts are given as 2-decimal strings; Tax is populated on odd-numbered entries and blank on every even-numbered entry (2,4,6,…,40). Notable value: row 3 Description contains a non-ASCII character (\"Café beans 2\").",
+        "cells": {
+          "kind": "cells",
+          "header": [
+            "Date",
+            "Description",
+            "Amount",
+            "Tax"
+          ],
+          "rowCount": 40,
+          "firstRow": 2,
+          "lastRow": 41,
+          "columnCount": 4
+        }
+      }
+    }
+  ],
+  "unjudgedCount": 1,
+  "startedAt": 1796159721979
+}

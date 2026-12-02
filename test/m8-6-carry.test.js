@@ -9,7 +9,7 @@ import { mkdtempSync } from '../scripts/tmp-track.mjs';
 
 import { draftToDir, signDraft } from '../src/authoring.js';
 import { runFlow } from '../src/runner.js';
-import { readLearningsRecord, LEARNINGS_FILE } from '../src/flowmodel.js';
+import { readLearningsRecord } from '../src/flowmodel.js';
 import { writeLedger } from '../src/learnstore.js';
 import { emptyLedger, countLedger } from '../src/learn.js';
 import { sandboxSend } from './send-sandbox.js';
@@ -18,6 +18,7 @@ import { cardsOf } from './m8-learn-fixtures.js';
 import {
   RATES, MODEL, job2Fixture, validArgs, fakeProvider, toolReply,
 } from './drafter-fixture.mjs';
+import { LEARNINGS_FILE } from '../src/runnames.js';
 
 const CATALOGUE = loadCatalogue().primitives;
 const dirs = [];

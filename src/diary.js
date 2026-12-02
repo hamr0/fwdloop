@@ -11,14 +11,48 @@
 //
 // borrowed-from: bareloop src/planrun.js@fd78723 (the gate audit sidecar + fs.deny of its path; the per-round rows emitted from the onLlmResult wrapper)
 import { join } from 'node:path';
+import { readdirInside } from './inside.js';
 import { appendRow } from './jsonl-append.js';
 import { readLines } from './books.js';
 import { redactSecrets } from './redact.js';
+import {
+  RUN_JOB_DIR, AUDIT_FILE, STATE_ENTRIES, RUN_FILE, LINE_CHECKS_FILE, LOG_FILE, RUN_PLAN_MARKER, VALUES_ENTRIES, ASK_ENTRIES, ANSWER_ENTRIES, HALT_ENTRIES, REOPEN_ENTRIES,
+  TRIGGER_RECORD_FILE, PIDS_FILE, SPEND_FILE, SETUP_FILE, LEARNINGS_FILE, ASKS_DIR, DIARY_FILE,
+} from './runnames.js';
 
-export const DIARY_FILE = 'diary.jsonl';
+/** M21 am13 item 4: the run folder's own entries a step's read and grep tools never reach, the one list (copied from bareloop v0.65.0 src/planrun.js:2552-2560, `fs.deny` of its audit, book stores and state file).
+ *  M21 am13a item 3: every name is an import of src/runnames.js (the one file that spells them), none is spelled here.
+ *  Names at the run folder's top level; `*` matches any run of characters (bareguard's `fs.deny` takes whole paths and folders, no globs, so a `*` name is expanded against the folder at gate-build time). */
+export const DENIED_RUN_ENTRIES = Object.freeze([
+  RUN_JOB_DIR, AUDIT_FILE, STATE_ENTRIES, RUN_FILE, LINE_CHECKS_FILE, LOG_FILE, RUN_PLAN_MARKER, VALUES_ENTRIES, ASK_ENTRIES, ANSWER_ENTRIES, HALT_ENTRIES, REOPEN_ENTRIES,
+  TRIGGER_RECORD_FILE, PIDS_FILE, SPEND_FILE, SETUP_FILE, LEARNINGS_FILE, ASKS_DIR, DIARY_FILE,
+]);
 
-/** The diary's absolute path for a run, for the model's deny list (a list, as the deny lists take one). @param {string} runDir @returns {string[]} */
-export const diaryPaths = (runDir) => [join(runDir, DIARY_FILE)];
+/** Does `name` match `pattern`, where each `*` stands for any run of characters (nothing else is special)? @param {string} pattern @param {string} name @returns {boolean} */
+const matchesEntry = (pattern, name) => {
+  const [first, ...rest] = pattern.split('*');
+  if (!rest.length) return name === pattern;
+  const last = /** @type {string} */ (rest.pop());
+  if (name.length < first.length + last.length || !name.startsWith(first) || !name.endsWith(last)) return false;
+  let at = first.length;
+  const end = name.length - last.length;
+  for (const mid of rest) {
+    const i = name.indexOf(mid, at);
+    if (i < 0 || i + mid.length > end) return false;
+    at = i + mid.length;
+  }
+  return true;
+};
+
+/** Is this top-level run-folder entry name one a step may not reach? @param {string} name @returns {boolean} */
+export const isDeniedRunEntry = (name) => DENIED_RUN_ENTRIES.some((p) => matchesEntry(p, name));
+
+/** The absolute paths to hand a step's `fs.deny`: every plain name always (a file made later is still denied), every `*` name as the entries now in the folder. @param {string} runDir @returns {string[]} */
+export function deniedRunPaths(runDir) {
+  const names = new Set(DENIED_RUN_ENTRIES.filter((n) => !n.includes('*')));
+  for (const name of readdirInside(runDir, '')) if (isDeniedRunEntry(name)) names.add(name);
+  return [...names].map((n) => join(runDir, n));
+}
 
 /** @typedef {'call'|'tool'|'checks'|'try-start'} DiaryKind */
 

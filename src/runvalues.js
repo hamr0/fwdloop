@@ -19,13 +19,11 @@ import { unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { readFileInside, readdirInside } from './inside.js';
-import { TRIGGER_RECORD_FILE } from './trigger-line.js';
 import { DEFAULT_ACTION_WAIT_MS } from './action-stop.js';
 import {
-  VALUES_NOT_MATCHING, valuesExistText, valuesNotSavedText, valuesUnreadableText, VALUES_CHANGED, VALUES_OTHER_JOB, VALUES_DESTINATION_BAD, VALUES_WAITS_BAD,
+  VALUES_NOT_MATCHING, valuesExistText, valuesNotSavedText, valuesUnreadableText, VALUES_CHANGED, VALUES_OTHER_JOB, VALUES_DESTINATION_BAD, VALUES_WAITS_BAD, valuesNotJsonText, VALUES_NOT_SIGNED_FORM,
 } from './refusalwords.js';
-
-const VALUES_FILE_RE = /^signed-values(?:-r(\d+))?\.json$/;
+import { TRIGGER_RECORD_FILE, VALUES_FILE_RE, valuesFileName } from './runnames.js';
 
 export { parseWaitMs, waitText };
 
@@ -77,9 +75,6 @@ export function runModelOf(picked) {
   return picked.ok && !picked.none && picked.record.values.model ? { slot: picked.record.values.model.slot, model: picked.record.values.model.model } : null;
 }
 
-/** File name of a version. @param {number} version */
-export const valuesFileName = (version) => (version === 0 ? 'signed-values.json' : `signed-values-r${version}.json`);
-
 /**
  * The ONE writer of a version file: write-once (`wx`), mode 0600. Refuses a record whose hash does not match its own fields.
  * @param {string} runDir
@@ -110,14 +105,14 @@ function readValuesFile(runDir, name, version) {
   const f = readFileInside(runDir, name, 'run');
   if (!f.ok) return { ok: false, red: valuesUnreadableText(f.missing ? 'unreadable' : f.red) };
   let record;
-  try { record = JSON.parse(f.text); } catch (err) { return { ok: false, red: valuesUnreadableText(`not valid JSON — ${err.message}`) }; }
+  try { record = JSON.parse(f.text); } catch (err) { return { ok: false, red: valuesUnreadableText(valuesNotJsonText(err.message)) }; }
   const v = record?.values;
   const shaped = record && typeof record === 'object' && record.version === version && typeof record.flow === 'string' && typeof record.flowSignatureHash === 'string'
     && typeof record.hash === 'string' && v && typeof v === 'object' && Number.isFinite(v.capUsd) && v.capUsd > 0
     && (v.destination === null || (typeof v.destination === 'string' && v.destination !== ''))
     && v.askWaits && typeof v.askWaits === 'object' && Object.values(v.askWaits).every((w) => parseWaitMs(w) !== null)
     && (v.model === undefined || (v.model && typeof v.model.slot === 'string' && v.model.slot !== '' && typeof v.model.model === 'string' && v.model.model !== ''));
-  if (!shaped) return { ok: false, red: valuesUnreadableText('not in the form of a signed values record') };
+  if (!shaped) return { ok: false, red: valuesUnreadableText(VALUES_NOT_SIGNED_FORM) };
   const want = valuesHash({
     flow: record.flow, flowSignatureHash: record.flowSignatureHash, runId: version === 0 ? null : (record.runId ?? null), version, values: v,
   });

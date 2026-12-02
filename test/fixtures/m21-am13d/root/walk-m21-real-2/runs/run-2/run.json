@@ -1,0 +1,17 @@
+{
+  "model": {
+    "slot": "DEEPSEEK_API_KEY",
+    "model": "deepseek-flash"
+  },
+  "thinking": false,
+  "inputs": [
+    {
+      "id": "expenses",
+      "source": "/fixture-home/fwdloop-walks/m21-p1/expenses-utf8.csv",
+      "frozen": "/fixture-home/.config/fwdloop/flows/walk-m21-real-2/runs/run-2/inputs/expenses.csv",
+      "sha256": "c580a6f5e898e2e725dcdc0eefa9463c0015acba765fd9486612278eed0967ec",
+      "bytes": 1523,
+      "tableSha": "a2937db1b595fe170f2f03f7daee63d0d4a6b04d082dca06b5c3e734b30e5641"
+    }
+  ]
+}

@@ -11,7 +11,7 @@ import { decodeInputBytes, readBytesInside, resolveInside } from './inside.js';
 import { readRunInputs, frozenRel } from './runfile.js';
 import { readDocxSource } from './docx.js';
 import {
-  inputsNotSavedText, inputUnknownText, inputMissingText, inputsChangedText, docxFaultText,
+  inputsNotSavedText, inputUnknownText, inputMissingText, inputsChangedText, docxFaultText, quoteSourceKindText,
 } from './refusalwords.js';
 
 /** the frozen files served as text: a saved page (.txt) or a text/markdown document. Any other kind (a spreadsheet, a .docx, a binary) is never served as text. */
@@ -30,7 +30,7 @@ export function readRunSource(runDir, role, { docx = false } = {}) {
   if (!entry || typeof entry.frozen !== 'string' || typeof entry.sha256 !== 'string') return { ok: false, code: 'not-an-input', red: inputUnknownText(role) };
   const lower = entry.frozen.toLowerCase();
   if (docx && lower.endsWith('.docx')) return readRunDocx(runDir, role, entry);
-  if (!TEXT_EXTS.some((x) => lower.endsWith(x))) return { ok: false, code: 'not-text', red: `input "${role}": a quote can be checked against a web page, a text file or a .docx here, not "${basename(entry.frozen)}"` };
+  if (!TEXT_EXTS.some((x) => lower.endsWith(x))) return { ok: false, code: 'not-text', red: quoteSourceKindText(role, basename(entry.frozen)) };
   const file = readBytesInside(runDir, frozenRel(entry.frozen), 'run');
   if (!file.ok) return { ok: false, code: 'unreadable', red: file.missing ? inputMissingText(role) : file.red };
   // the recorded hash is of the frozen BYTES: check them, then decode for use

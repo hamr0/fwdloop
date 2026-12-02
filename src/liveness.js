@@ -12,6 +12,8 @@ import { lstatSync, readFileSync, writeSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 import { appendPidRow, readPidRows } from './books.js';
+import { LOCK_NO_HOLDER } from './refusalwords.js';
+import { AUDIT_FILE, LOG_FILE, PIDS_FILE, SPEND_FILE, STATE_FILE } from './runnames.js';
 
 const NAME = 'fwdloop';
 
@@ -131,7 +133,7 @@ export function writeLockHolder(fd) {
 }
 
 /** The words the runner's refusal uses for a lock it cannot clear; the panel reads the same constant (M4c amendment 3 (e)). */
-export const LOCK_NO_HOLDER = 'with no recorded holder';
+export { LOCK_NO_HOLDER };
 
 /** M21 am5 item 3: the exit code a resume process ends with when another process holds the run's resume lock. The panel's resumer retries on this code, never on the refusal's words. */
 export const RESUME_LOCKED_EXIT = 75;
@@ -167,7 +169,7 @@ export function readResumeLock(runDir) {
 export const lockMayBeHeld = (state) => state === 'live' || state === 'unknown';
 
 /** The run's books, for the 10-minute fallback: state, audit, model log, spend ledger, and the pid file itself. */
-const BOOK_FILES = ['state.json', 'audit.jsonl', 'log.json', 'spend.jsonl', 'pids.jsonl'];
+const BOOK_FILES = [STATE_FILE, AUDIT_FILE, LOG_FILE, SPEND_FILE, PIDS_FILE];
 const FRESH_MS = 10 * 60 * 1000;
 
 /**

@@ -19,6 +19,7 @@ import {
   getRunAsks, listRuns, listStops, stuckState, STUCK_LABEL, STUCK_LOCK_LABEL, BROKEN_LABEL,
 } from '../src/panel/data.js';
 import { sandboxSend } from './send-sandbox.js';
+import { SAY_SRC } from './page-words.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BIN = path.join(HERE, '..', 'bin', 'fwdloop');
@@ -184,7 +185,7 @@ test('item 15: an empty resume lock reads "remove the lock by hand" in every sur
 function pageAnswerControls() {
   const start = page.indexOf('function answerControls(');
   const src = page.slice(start, page.indexOf('\n  }', start) + 4);
-  return new Function('pendingText', `${src}; return answerControls;`)(() => '');
+  return new Function('pendingText', `${SAY_SRC}${src}; return answerControls;`)(() => '');
 }
 
 test('amendment 1 (a): a saved answer with no readable time gives the doors back with a note; answering again keeps the broken one aside as a write-once record', () => {
@@ -227,7 +228,7 @@ test('amendment 1 (a): a saved answer with no readable time gives the doors back
 test('amendment 1 (a): within the watch, a saved answer found broken ends the "working" state with the reason, and the doors come back', () => {
   const start = page.indexOf('function liveOutcome(');
   const src = page.slice(start, page.indexOf('\n  }', start) + 4);
-  const liveOutcome = new Function(`${src}; return liveOutcome;`)();
+  const liveOutcome = new Function(`${SAY_SRC}${src}; return liveOutcome;`)();
   const o = liveOutcome('a1', { glyph: '[·]' }, { asks: [], resume: { state: 'broken', label: 'your saved answer is broken', reason: 'no readable saved time' } });
   assert.equal(o.done, true);
   assert.equal(o.cls, 'refused');
@@ -253,7 +254,7 @@ test('item 17 (replaced by amendment 1 (b)): a late saved answer reads as none a
   assert.equal(ask.reopen && ask.reopen.waitMs, 1_800_000, 'the expired ask offers the reopen with the signed wait');
   const start = page.indexOf('function answerControls(');
   const src = page.slice(start, page.indexOf('\n  }', start) + 4);
-  const answerControls = new Function('pendingText', `${src}; return answerControls;`)(() => '');
+  const answerControls = new Function('pendingText', `${SAY_SRC}${src}; return answerControls;`)(() => '');
   assert.equal(answerControls(ask, tab.resume, null).kind, 'expired');
   assert.doesNotMatch(page, /Resume — record the expiry/);
 });

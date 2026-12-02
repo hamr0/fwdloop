@@ -49,8 +49,10 @@
 import { createServer } from 'node:http';
 import { readFileSync, realpathSync } from 'node:fs';
 import { scheduleChoices } from '../schedule-choices.js';
-import { pageWords } from '../page-words.js';
-import { askRefusalText, refusedSay } from '../refusalwords.js';
+import { pageSay, pageWords } from '../page-words.js';
+import {
+  askRefusalText, refusedSay, OUTSIDE_ROOT_WORDS, STOP_NOT_RUNNING_SAY, STOP_STARTING_SAY, INTERNAL_ERROR_RED, VERSION_UNKNOWN, RESULT_TAB_NOT_FOUND, portBadText, panelStartedText, portInUseText, panelFailedText,
+} from '../refusalwords.js';
 import { pageRules } from '../plain-checks.js';
 import { readOwnVersion } from '../version.js';
 import path, { dirname, join } from 'node:path';
@@ -113,7 +115,7 @@ function cleanPaths(text, root) {
       if (m === b) return '.';
       if (m.startsWith(`${b}/`)) return m.slice(b.length + 1);
     }
-    return '<outside root>';
+    return OUTSIDE_ROOT_WORDS;
   });
 }
 
@@ -273,10 +275,6 @@ function removeLockRoute(res, body, root, resumer) {
   });
 }
 
-/** The two words of a refused Stop (bareloop's texts, M4e amendment 4 item 4). */
-const NOT_RUNNING_SAY = 'This run is not running, so there is nothing to stop.';
-const STARTING_SAY = 'The run is still starting — it has not written its log yet. Try again in a moment.';
-
 /**
  * `POST /api/stop` — runs after the same gates as the answer (own Host, own Origin). The human's Stop (M4e amendment 4
  * item 4): writes the run's stop file; the runner reads it at the seam after the current step closes. Only a run that is
@@ -295,8 +293,8 @@ async function stopRoute(res, body, root) {
     root, flow, runId, catalogue: loaded.primitives,
   });
   if (controls === null) { refuse(res, 404, 'no-such-run', 'there is no such run'); return; }
-  if (controls.starting) { sendJson(res, 409, { ok: false, refused: 'starting', say: STARTING_SAY }); return; }
-  if (!controls.canStop) { sendJson(res, 409, { ok: false, refused: 'not-running', say: NOT_RUNNING_SAY }); return; }
+  if (controls.starting) { sendJson(res, 409, { ok: false, refused: 'starting', say: STOP_STARTING_SAY }); return; }
+  if (!controls.canStop) { sendJson(res, 409, { ok: false, refused: 'not-running', say: STOP_NOT_RUNNING_SAY }); return; }
   // Amendment 13: a run waiting at its ask is stopped at the ask now; a running one is asked to stop and ends at its next seam.
   // The write comes first and the parked check after it, so a park landing between the two is still caught (the runner checks
   // the request after it writes the ask; whichever sees both wins the rename, the other finds nothing to do).
@@ -384,7 +382,7 @@ function authorPost(res, url, body, author) {
   const sc = /^\/api\/author\/start\/([^/]+)\/clear$/.exec(url);
   if (sc) { send(author.startClear(sc[1])); return; }
   const m = /^\/api\/author\/([^/]+)\/abandon$/.exec(url);
-  if (m) { author.abandon(m[1]).then(send, () => sendJson(res, 500, { ok: false, refused: 'internal', say: refusedSay('internal'), red: 'internal error' })); return; }
+  if (m) { author.abandon(m[1]).then(send, () => sendJson(res, 500, { ok: false, refused: 'internal', say: refusedSay('internal'), red: INTERNAL_ERROR_RED })); return; }
   refuse(res, 404, 'not-found', url);
 }
 
@@ -474,12 +472,12 @@ export function handleRequest(req, res, opts) {
         else if (isNeedsRemove) needsRemoveRoute(res, body, opts.root, opts.resumer, opts.now);
         else if (isStop) {
           stopRoute(res, body, opts.root).catch(() => {
-            if (!res.headersSent) sendJson(res, 500, { ok: false, refused: 'internal', say: refusedSay('internal'), red: 'internal error' });
+            if (!res.headersSent) sendJson(res, 500, { ok: false, refused: 'internal', say: refusedSay('internal'), red: INTERNAL_ERROR_RED });
           });
         }
         else answerRoute(res, body, opts.root, opts.resumer);
       } catch (e) {
-        sendJson(res, 500, { ok: false, refused: 'internal', say: refusedSay('internal'), red: 'internal error' });
+        sendJson(res, 500, { ok: false, refused: 'internal', say: refusedSay('internal'), red: INTERNAL_ERROR_RED });
       }
     });
     return;
@@ -544,10 +542,11 @@ export function handleRequest(req, res, opts) {
     }
     html = html.replace(/__FWDLOOP_PANEL_PORT__/g, String(opts.port));
     const version = opts.version !== undefined ? opts.version : readOwnVersion(opts.packagePath); // M4d am17: the header's number from fwdloop's own package.json; M4b am5 item 5: the one read at panel start (opts.version), not at serve time
-    html = version === null ? html.replace(/v__FWDLOOP_VERSION__/g, 'version unknown').replace(/__FWDLOOP_VERSION__/g, '') : html.replace(/__FWDLOOP_VERSION__/g, version);
+    html = version === null ? html.replace(/v__FWDLOOP_VERSION__/g, VERSION_UNKNOWN).replace(/__FWDLOOP_VERSION__/g, '') : html.replace(/__FWDLOOP_VERSION__/g, version);
     html = html.replace(/__FWDLOOP_PLAN_CHECK_RULES__/g, () => JSON.stringify(pageRules())); // M4d am15: the one copy of the plain words
     html = html.replace(/__FWDLOOP_SCHEDULE_CHOICES__/g, () => JSON.stringify(scheduleChoices())); // M20 am5 item 1: the one list of schedule choices per flow type
     html = html.replace(/__FWDLOOP_PAGE_WORDS__/g, () => JSON.stringify(pageWords())); // M20 am8a item 1: the origin tags, the decisions that need a reason and the draft phases, from their owners
+    html = html.replace(/__FWDLOOP_PAGE_SAY__/g, () => JSON.stringify(pageSay())); // M21 am12 9f: the page's own sentences, from src/refusalwords.js
     if (method === 'HEAD') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-length': Buffer.byteLength(html) });
       res.end();
@@ -641,7 +640,7 @@ export function handleRequest(req, res, opts) {
       const result = getRunResult({
         root: opts.root, flow, runId, catalogue, resumeAttempt, now: opts.now,
       });
-      if (!result) { sendText(res, 404, 'no such run, or it has no result tab'); return; }
+      if (!result) { sendText(res, 404, RESULT_TAB_NOT_FOUND); return; }
       send(200, result);
       return;
     }
@@ -767,7 +766,7 @@ export function createPanelServer(opts) {
           root, port: boundPort, resumer, settings, checksHome: { skip: opts.settings?.home === undefined && door.skip, home: opts.settings?.home ?? door.home }, author, version, startedAt, packagePath: opts.packagePath, now: opts.author?.now, ticketQueue: /** @type {any} */ (opts.ticketQueue) ?? arriveAnywayOf({ scan: () => author.trigger.scan(), startAnyway: (a) => author.trigger.startAnyway(a), now: opts.author?.now ?? Date.now }),
         });
       } catch (e) {
-        sendText(res, 500, 'internal error');
+        sendText(res, 500, INTERNAL_ERROR_RED);
       }
     });
     server.once('error', (e) => {
@@ -803,7 +802,7 @@ export async function panelMain(argv, ctx) {
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--port') {
       const v = Number(argv[i + 1]);
-      if (!Number.isInteger(v) || v <= 0 || v > 65535) { ctx.err(`--port must be a valid TCP port, got ${JSON.stringify(argv[i + 1])}`); return 1; }
+      if (!Number.isInteger(v) || v <= 0 || v > 65535) { ctx.err(portBadText(argv[i + 1])); return 1; }
       port = v;
       i += 1;
     } else if (argv[i] === '--root') {
@@ -817,7 +816,7 @@ export async function panelMain(argv, ctx) {
     // read is only announced here; every resume re-reads it and refuses by itself.
     const keys = keysForDoor();
     if (!keys.ok) ctx.err(String(keys.refusal));
-    ctx.out(`fwdloop panel — (root: ${root}) (Ctrl-C to stop)`);
+    ctx.out(panelStartedText(root));
     ctx.out(`${panelUrl(boundPort)}/`);
     // never resolves on its own — the process stays up until killed, same
     // shape any other long-running dev server takes.
@@ -826,10 +825,10 @@ export async function panelMain(argv, ctx) {
   } catch (e) {
     const err = /** @type {any} */ (e);
     if (err && err.code === 'EADDRINUSE') {
-      ctx.err(`fwdloop panel: port ${port} is already in use — pass --port to use a different one (never picked automatically)`);
+      ctx.err(portInUseText(port));
       return 1;
     }
-    ctx.err(`fwdloop panel: failed to start — ${err && err.message ? err.message : String(err)}`);
+    ctx.err(panelFailedText(err && err.message ? err.message : String(err)));
     return 1;
   }
 }

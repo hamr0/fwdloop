@@ -1,0 +1,1522 @@
+[
+ {
+  "file": "src/action-line.js",
+  "line": 92,
+  "text": "Your job has no last step that writes it out. I suggest: \"{}\". "
+ },
+ {
+  "file": "src/action-stop.js",
+  "line": 8,
+  "text": "This changed since you accepted it."
+ },
+ {
+  "file": "src/action-stop.js",
+  "line": 9,
+  "text": "You have not seen this yet."
+ },
+ {
+  "file": "src/ask.js",
+  "line": 216,
+  "text": "it is not valid JSON"
+ },
+ {
+  "file": "src/ask.js",
+  "line": 217,
+  "text": "it is not a JSON object"
+ },
+ {
+  "file": "src/ask.js",
+  "line": 218,
+  "text": "it names another ask (\"{}\")"
+ },
+ {
+  "file": "src/ask.js",
+  "line": 219,
+  "text": "it carries no readable saved time"
+ },
+ {
+  "file": "src/ask.js",
+  "line": 583,
+  "text": "writeAskArchive: \"{}\" already exists — refusing to overwrite an archived ask"
+ },
+ {
+  "file": "src/ask.js",
+  "line": 708,
+  "text": "unrecognised: {}"
+ },
+ {
+  "file": "src/ask.js",
+  "line": 713,
+  "text": "{} is not valid JSON — {}"
+ },
+ {
+  "file": "src/authoring.js",
+  "line": 410,
+  "text": "pick an MCP for this flow type"
+ },
+ {
+  "file": "src/authoring.js",
+  "line": 559,
+  "text": "job text"
+ },
+ {
+  "file": "src/authoring.js",
+  "line": 559,
+  "text": "input record"
+ },
+ {
+  "file": "src/authoring.js",
+  "line": 559,
+  "text": "check record"
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 51,
+  "text": "and sign the job again"
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 64,
+  "text": "This flow will not run: step {}'s"
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 65,
+  "text": "section name"
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 65,
+  "text": "section list"
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 65,
+  "text": "required phrase"
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 65,
+  "text": "required-phrase list"
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 69,
+  "text": "{} {} is empty. Name at least one, or remove the list, {}."
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 72,
+  "text": "{} {} is blank. Fill it in or remove it, {}."
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 73,
+  "text": "{} {} \"{}\" is {} characters, and the most one may be is {}. Shorten it {}."
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 74,
+  "text": "{} {} \"{}\" ends in ':'. Remove the ':' {}."
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 78,
+  "text": "{} check sets a size for each section but names no sections. Name the sections or remove the size, {}."
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 80,
+  "text": "the words each invoice must carry"
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 80,
+  "text": "the lines in each invoice"
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 81,
+  "text": "{} invoice check has {} but not the other half. Add the missing half or remove this one, {}."
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 83,
+  "text": "This flow will not run: step {}'s check cannot be built. Draft the job again."
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 99,
+  "text": "This flow will not run: Line {}'s check cannot cite cells any more. Draft it again to run it."
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 122,
+  "text": "the flow does not read"
+ },
+ {
+  "file": "src/canrun.js",
+  "line": 135,
+  "text": "\"{}\" will not run: {}"
+ },
+ {
+  "file": "src/config.js",
+  "line": 123,
+  "text": "must be a model id: 1 to 200 characters, no spaces"
+ },
+ {
+  "file": "src/config.js",
+  "line": 125,
+  "text": "must be one of {}"
+ },
+ {
+  "file": "src/config.js",
+  "line": 127,
+  "text": "must be true or false"
+ },
+ {
+  "file": "src/config.js",
+  "line": 129,
+  "text": "must be empty (the default) or an http(s) address"
+ },
+ {
+  "file": "src/config.js",
+  "line": 130,
+  "text": "is not a provider field"
+ },
+ {
+  "file": "src/config.js",
+  "line": 144,
+  "text": "must be a path to an MCP config file"
+ },
+ {
+  "file": "src/config.js",
+  "line": 145,
+  "text": "must be one line of at most 500 characters"
+ },
+ {
+  "file": "src/config.js",
+  "line": 146,
+  "text": "must start with / or ~/"
+ },
+ {
+  "file": "src/config.js",
+  "line": 160,
+  "text": "The model list must be a list of lines."
+ },
+ {
+  "file": "src/config.js",
+  "line": 163,
+  "text": "Each model line must be an object."
+ },
+ {
+  "file": "src/config.js",
+  "line": 165,
+  "text": "The model name {}."
+ },
+ {
+  "file": "src/config.js",
+  "line": 166,
+  "text": "The model \"{}\" is listed twice."
+ },
+ {
+  "file": "src/config.js",
+  "line": 168,
+  "text": "Use must be on or off."
+ },
+ {
+  "file": "src/config.js",
+  "line": 171,
+  "text": "Fill both price boxes or clear both."
+ },
+ {
+  "file": "src/config.js",
+  "line": 172,
+  "text": "A price must be a number, 0 or more."
+ },
+ {
+  "file": "src/config.js",
+  "line": 173,
+  "text": "Fill both prices to tick this model."
+ },
+ {
+  "file": "src/config.js",
+  "line": 175,
+  "text": "A model line has no \"{}\" field."
+ },
+ {
+  "file": "src/config.js",
+  "line": 183,
+  "text": "models must be an object of provider slots"
+ },
+ {
+  "file": "src/config.js",
+  "line": 185,
+  "text": "models: \"{}\" is not a provider slot name"
+ },
+ {
+  "file": "src/config.js",
+  "line": 195,
+  "text": "providers must be an object of provider slots"
+ },
+ {
+  "file": "src/config.js",
+  "line": 198,
+  "text": "providers: \"{}\" is not a provider slot name"
+ },
+ {
+  "file": "src/config.js",
+  "line": 199,
+  "text": "providers.{} must be an object"
+ },
+ {
+  "file": "src/config.js",
+  "line": 201,
+  "text": "providers.{}.{} is not a provider field ({})"
+ },
+ {
+  "file": "src/config.js",
+  "line": 214,
+  "text": "monthlyLimitUsd must be a number above 0 (remove the limit to have none)"
+ },
+ {
+  "file": "src/config.js",
+  "line": 217,
+  "text": "learningHints must be true or false"
+ },
+ {
+  "file": "src/config.js",
+  "line": 220,
+  "text": "mcpPaths must be a list of paths"
+ },
+ {
+  "file": "src/config.js",
+  "line": 222,
+  "text": "mcpPaths holds a path twice"
+ },
+ {
+  "file": "src/config.js",
+  "line": 228,
+  "text": "prices must be an object of provider slots"
+ },
+ {
+  "file": "src/config.js",
+  "line": 231,
+  "text": "prices: \"{}\" is not a provider slot name"
+ },
+ {
+  "file": "src/config.js",
+  "line": 232,
+  "text": "prices.{} must be an object"
+ },
+ {
+  "file": "src/config.js",
+  "line": 234,
+  "text": "prices.{}.{} is not a price field ({})"
+ },
+ {
+  "file": "src/config.js",
+  "line": 235,
+  "text": "prices.{}.{} must be a number above 0 (USD per 1M tokens)"
+ },
+ {
+  "file": "src/config.js",
+  "line": 253,
+  "text": "{} could not be read ({}) — fix or remove it"
+ },
+ {
+  "file": "src/config.js",
+  "line": 259,
+  "text": "{} is not readable JSON — fix or remove it"
+ },
+ {
+  "file": "src/config.js",
+  "line": 262,
+  "text": "{} must hold a JSON object — fix or remove it"
+ },
+ {
+  "file": "src/config.js",
+  "line": 295,
+  "text": "prices must be an object of provider slots"
+ },
+ {
+  "file": "src/config.js",
+  "line": 300,
+  "text": "prices.{} must be an object"
+ },
+ {
+  "file": "src/config.js",
+  "line": 318,
+  "text": "providers must be an object of provider slots"
+ },
+ {
+  "file": "src/config.js",
+  "line": 323,
+  "text": "providers.{} must be an object"
+ },
+ {
+  "file": "src/config.js",
+  "line": 341,
+  "text": "models must be an object of provider slots"
+ },
+ {
+  "file": "src/config.js",
+  "line": 357,
+  "text": "config.json never holds a key value — a secret-shaped string at {} was refused (keys live in the keys file)"
+ },
+ {
+  "file": "src/docx.js",
+  "line": 50,
+  "text": "no End Of Central Directory record (0x06054b50) found"
+ },
+ {
+  "file": "src/docx.js",
+  "line": 55,
+  "text": "central directory entry {} missing signature (0x02014b50)"
+ },
+ {
+  "file": "src/docx.js",
+  "line": 71,
+  "text": "{} not found in zip central directory"
+ },
+ {
+  "file": "src/docx.js",
+  "line": 79,
+  "text": "entry too large: declared {} bytes exceeds cap {}"
+ },
+ {
+  "file": "src/docx.js",
+  "line": 82,
+  "text": "local file header missing signature (0x04034b50) at offset {}"
+ },
+ {
+  "file": "src/docx.js",
+  "line": 87,
+  "text": "compressed data runs past end of file (truncated)"
+ },
+ {
+  "file": "src/docx.js",
+  "line": 96,
+  "text": "inflate exceeded cap {} bytes"
+ },
+ {
+  "file": "src/docx.js",
+  "line": 98,
+  "text": "inflate failed: {}"
+ },
+ {
+  "file": "src/docx.js",
+  "line": 100,
+  "text": "unsupported compression method {} (only 0=stored, 8=deflate)"
+ },
+ {
+  "file": "src/docx.js",
+  "line": 101,
+  "text": "size mismatch: expected {} bytes, got {}"
+ },
+ {
+  "file": "src/docx.js",
+  "line": 102,
+  "text": "CRC-32 mismatch: decompressed data does not match stored checksum"
+ },
+ {
+  "file": "src/docx.js",
+  "line": 140,
+  "text": "cannot read file: {}"
+ },
+ {
+  "file": "src/docx.js",
+  "line": 145,
+  "text": "no data decoded"
+ },
+ {
+  "file": "src/draft-steps.js",
+  "line": 14,
+  "text": "the AI"
+ },
+ {
+  "file": "src/draft-steps.js",
+  "line": 49,
+  "text": "the reply came back broken; one free retry"
+ },
+ {
+  "file": "src/drafter.js",
+  "line": 452,
+  "text": "Cap {} less {} already spent on drafting leaves {}, below one drafting round's worst case for {}, ${}. Raise Cap $ or pick another model."
+ },
+ {
+  "file": "src/drafter.js",
+  "line": 801,
+  "text": "at least {}"
+ },
+ {
+  "file": "src/drafter.js",
+  "line": 802,
+  "text": "I can't check this"
+ },
+ {
+  "file": "src/drafter.js",
+  "line": 806,
+  "text": "{} Spent so far: {}."
+ },
+ {
+  "file": "src/drafter.js",
+  "line": 827,
+  "text": "the shape look did not complete: {}; going on without a shape"
+ },
+ {
+  "file": "src/drafter.js",
+  "line": 1006,
+  "text": "truncated: the round hit the output cap with no completed tool call"
+ },
+ {
+  "file": "src/drafter.js",
+  "line": 1007,
+  "text": "the tool call's arguments were not valid JSON ({})"
+ },
+ {
+  "file": "src/drafter.js",
+  "line": 1008,
+  "text": "no usable tool call (text instead of the tool)"
+ },
+ {
+  "file": "src/drafter.js",
+  "line": 1083,
+  "text": "line {} has no green step that reads a sheet"
+ },
+ {
+  "file": "src/drafter.js",
+  "line": 1119,
+  "text": "declaration: the draft carries {}, which code sets from the check on the list. Remove the field from the draft"
+ },
+ {
+  "file": "src/drafter.js",
+  "line": 1119,
+  "text": "declaration: the draft carries \"close.sheet\", which code builds from the checks suggested on the list. Remove the field from the draft"
+ },
+ {
+  "file": "src/drafter.js",
+  "line": 1134,
+  "text": "not checked · \"{}\" — {}"
+ },
+ {
+  "file": "src/draftspend.js",
+  "line": 152,
+  "text": "drafting spent at most {} ({} not priced)"
+ },
+ {
+  "file": "src/draftspend.js",
+  "line": 153,
+  "text": "drafting spent {}"
+ },
+ {
+  "file": "src/draftspend.js",
+  "line": 154,
+  "text": "Cap {} · {} · this run up to {}"
+ },
+ {
+  "file": "src/draftspend.js",
+  "line": 291,
+  "text": "{} so far"
+ },
+ {
+  "file": "src/draftspend.js",
+  "line": 295,
+  "text": "Drafting so far: {}"
+ },
+ {
+  "file": "src/draftspend.js",
+  "line": 326,
+  "text": "Drafted in {} · {}{}"
+ },
+ {
+  "file": "src/draftspend.js",
+  "line": 326,
+  "text": "at least "
+ },
+ {
+  "file": "src/flow.js",
+  "line": 64,
+  "text": "changed since signing: "
+ },
+ {
+  "file": "src/flow.js",
+  "line": 69,
+  "text": " What changed: {}."
+ },
+ {
+  "file": "src/flow.js",
+  "line": 667,
+  "text": "The plan {} kept does not match its signature ({}), so it cannot be reused. Nothing was started."
+ },
+ {
+  "file": "src/flow.js",
+  "line": 699,
+  "text": "The plan {} kept is not there or does not verify, so it cannot be reused."
+ },
+ {
+  "file": "src/flow.js",
+  "line": 703,
+  "text": "The plan {} kept cannot be read ({})."
+ },
+ {
+  "file": "src/flow.js",
+  "line": 713,
+  "text": "The plan could not be copied into the new run ({}). Nothing was started."
+ },
+ {
+  "file": "src/flow.js",
+  "line": 915,
+  "text": "the job was replaced while this run was starting"
+ },
+ {
+  "file": "src/flow.js",
+  "line": 972,
+  "text": "this run has no saved copy of its job (no such run folder)"
+ },
+ {
+  "file": "src/flow.js",
+  "line": 975,
+  "text": "this run has no saved copy of its job (it started before runs kept one), so it cannot carry on; start a new run"
+ },
+ {
+  "file": "src/flow.js",
+  "line": 976,
+  "text": "this run's saved copy of its job — {}"
+ },
+ {
+  "file": "src/flow.js",
+  "line": 1026,
+  "text": "the saved copy of the signed files is incomplete, so it can't be trusted to compare"
+ },
+ {
+  "file": "src/flow.js",
+  "line": 1028,
+  "text": "the saved copy of the signed files does not match the signature, so it can't be trusted to compare"
+ },
+ {
+  "file": "src/keysfile.js",
+  "line": 67,
+  "text": "Your keys file can be read by other users. Run: chmod 600 {}"
+ },
+ {
+  "file": "src/keysfile.js",
+  "line": 168,
+  "text": "Your keys file {} is not a regular file."
+ },
+ {
+  "file": "src/keysfile.js",
+  "line": 182,
+  "text": "Your keys file {} could not be read ({})."
+ },
+ {
+  "file": "src/learnstore.js",
+  "line": 82,
+  "text": "parse error"
+ },
+ {
+  "file": "src/liveness.js",
+  "line": 135,
+  "text": "with no recorded holder"
+ },
+ {
+  "file": "src/mcp-pick.js",
+  "line": 10,
+  "text": "press check tools in Settings > MCP first"
+ },
+ {
+  "file": "src/mcp-pick.js",
+  "line": 24,
+  "text": "{} is not in any MCP config (Settings > MCP lists the ones found)"
+ },
+ {
+  "file": "src/mcp-sources.js",
+  "line": 36,
+  "text": "Your settings file (config.json) cannot be read, so added paths are not shown."
+ },
+ {
+  "file": "src/memo.js",
+  "line": 17,
+  "text": "What happened so far in this run (written by code, from the record)"
+ },
+ {
+  "file": "src/memo.js",
+  "line": 18,
+  "text": "(older lines cut to fit)"
+ },
+ {
+  "file": "src/memo.js",
+  "line": 28,
+  "text": " — user says \"{}\""
+ },
+ {
+  "file": "src/memo.js",
+  "line": 51,
+  "text": "the start"
+ },
+ {
+  "file": "src/memo.js",
+  "line": 52,
+  "text": "ask {} (after step {}): {}{}"
+ },
+ {
+  "file": "src/memo.js",
+  "line": 103,
+  "text": "last try: {}{}"
+ },
+ {
+  "file": "src/memo.js",
+  "line": 104,
+  "text": "earlier try"
+ },
+ {
+  "file": "src/memo.js",
+  "line": 105,
+  "text": "earlier failure"
+ },
+ {
+  "file": "src/memo.js",
+  "line": 111,
+  "text": "earlier try"
+ },
+ {
+  "file": "src/memo.js",
+  "line": 111,
+  "text": "earlier failure"
+ },
+ {
+  "file": "src/model-step.js",
+  "line": 323,
+  "text": "refused, no bill returned"
+ },
+ {
+  "file": "src/model-step.js",
+  "line": 335,
+  "text": "{} output tokens"
+ },
+ {
+  "file": "src/model-step.js",
+  "line": 335,
+  "text": "an output size that was not reported"
+ },
+ {
+  "file": "src/model-step.js",
+  "line": 336,
+  "text": "{} of them thinking"
+ },
+ {
+  "file": "src/model-step.js",
+  "line": 336,
+  "text": "thinking tokens not reported"
+ },
+ {
+  "file": "src/model-step.js",
+  "line": 337,
+  "text": "the limit was {}"
+ },
+ {
+  "file": "src/model-step.js",
+  "line": 337,
+  "text": "no limit was reported"
+ },
+ {
+  "file": "src/model-step.js",
+  "line": 343,
+  "text": "stopped by you"
+ },
+ {
+  "file": "src/monthly.js",
+  "line": 113,
+  "text": "process gone"
+ },
+ {
+  "file": "src/monthly.js",
+  "line": 222,
+  "text": "process gone"
+ },
+ {
+  "file": "src/monthly.js",
+  "line": 318,
+  "text": "over the monthly limit"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 54,
+  "text": "the input \"{}\" is a web page signed as {}; a run cannot name a different address (a changed address is a changed job, a new workflow). {}"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 120,
+  "text": "the page reader (barebrowse {}) is too old: a web page needs 0.30.0 or newer, which keeps the browser private, off the local network, closed when the run ends, and says whether the page loaded"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 122,
+  "text": "the page reader (barebrowse) could not be loaded: {}"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 133,
+  "text": "{} is not a web address fwdloop can read"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 134,
+  "text": "{} is not an http or https address"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 135,
+  "text": "the web address carries a known secret shape - secrets never enter a job"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 136,
+  "text": "a web address with a user name or password in it is refused - fwdloop reads a page with no credentials at all"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 160,
+  "text": "{} did not say whether it loaded (no HTTP status), so it is not read"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 161,
+  "text": "{} came back as an error page (HTTP {}), so there is nothing to read"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 168,
+  "text": "no answer inside {} seconds"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 171,
+  "text": "{} did not come back as text"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 173,
+  "text": "{} asked for a human check (a bot challenge), so the page could not be read"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 175,
+  "text": "{} came back with {} (less than {}) - the page did not load, or holds nothing to read"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 175,
+  "text": "no text"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 175,
+  "text": "only {} characters of text"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 176,
+  "text": "{} came back with only the site's own header and menus - the page did not load its content, so there is nothing to read"
+ },
+ {
+  "file": "src/pagefetch.js",
+  "line": 179,
+  "text": "{} could not be read: {}"
+ },
+ {
+  "file": "src/planrebuild.js",
+  "line": 44,
+  "text": "The inputs of this plan have changed since it was drafted, so its checks cannot be changed here. Draft again from the card. Nothing was changed."
+ },
+ {
+  "file": "src/planrebuild.js",
+  "line": 46,
+  "text": "This plan has no list of checks to change. Nothing was changed."
+ },
+ {
+  "file": "src/planrebuild.js",
+  "line": 157,
+  "text": "not checked · \"{}\" — {}"
+ },
+ {
+  "file": "src/planrebuild.js",
+  "line": 160,
+  "text": "{} Nothing was changed."
+ },
+ {
+  "file": "src/planrebuild.js",
+  "line": 168,
+  "text": "The changed list did not pass the plan's checks ({}). Nothing was changed."
+ },
+ {
+  "file": "src/planrebuild.js",
+  "line": 195,
+  "text": "that check comes from a rule you wrote; edit the job to change it"
+ },
+ {
+  "file": "src/planrebuild.js",
+  "line": 195,
+  "text": "there is no such check on the list"
+ },
+ {
+  "file": "src/planrebuild.js",
+  "line": 195,
+  "text": "only a suggested check can be added"
+ },
+ {
+  "file": "src/planrebuild.js",
+  "line": 198,
+  "text": "{}{}{} Nothing was changed."
+ },
+ {
+  "file": "src/planrebuild.js",
+  "line": 226,
+  "text": "The changed plan could not be hashed. Nothing was changed."
+ },
+ {
+  "file": "src/provider.js",
+  "line": 75,
+  "text": "unknown provider \"{}\" — a provider is the name of a key in your keys file; {}"
+ },
+ {
+  "file": "src/provider.js",
+  "line": 274,
+  "text": "asked for model \"{}\" but the provider served \"{}\" "
+ },
+ {
+  "file": "src/provider.js",
+  "line": 275,
+  "text": "— what you signed records the request, not what ran"
+ },
+ {
+  "file": "src/provider.js",
+  "line": 397,
+  "text": "Type a Base URL for {} in Settings."
+ },
+ {
+  "file": "src/report.js",
+  "line": 21,
+  "text": "Line {}: you accepted this at the Ask."
+ },
+ {
+  "file": "src/report.js",
+  "line": 23,
+  "text": "saved under a new name because {} was already taken"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 205,
+  "text": "an unrecorded time"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 356,
+  "text": "no blocker given"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 426,
+  "text": "freeze: input \"{}\": {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 452,
+  "text": "freeze: input \"{}\": the job lists no MCP tools"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 454,
+  "text": "freeze: input \"{}\": {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 583,
+  "text": "the run's own folder (its records and inputs)"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 584,
+  "text": "the fwdloop config folder"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 594,
+  "text": "a flow folder"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 595,
+  "text": "the panel drafts folder"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 596,
+  "text": "the panel starts folder"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 971,
+  "text": "stopped after turn {} of try {} of step {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 972,
+  "text": "stopped after try {} of step {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 972,
+  "text": "stopped after step {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 972,
+  "text": "stopped before step 1"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 978,
+  "text": "stopped by you — {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 999,
+  "text": "capped — money cap: step \"{}\" try {} could not fit under the cap ({}; {} spent so far)"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 1115,
+  "text": "transport fault twice"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 1681,
+  "text": "stopped at the ask of step {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 1824,
+  "text": "redo cap {} reached at step \"{}\" after {} redos"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 1931,
+  "text": "stopped by you before step {} (\"{}\")"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 1932,
+  "text": "stopped before step 1"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 1932,
+  "text": "stopped after step {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 2458,
+  "text": "resume: run \"{}\" — {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 2492,
+  "text": "resume: {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 2505,
+  "text": "resume: {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 2514,
+  "text": "resume: {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 2523,
+  "text": "resume: {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 2528,
+  "text": "resume: {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 2549,
+  "text": "resume: {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 2643,
+  "text": "resume: {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 2676,
+  "text": "resume: {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 2753,
+  "text": "stop before the action"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 2941,
+  "text": "continue: {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 3130,
+  "text": "stopped at the ask of step {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 3155,
+  "text": "stop: {}"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 3167,
+  "text": "run \"{}\" is not waiting at an ask"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 3168,
+  "text": "run \"{}\" already took its answer"
+ },
+ {
+  "file": "src/runner.js",
+  "line": 3169,
+  "text": "run \"{}\" has ended"
+ },
+ {
+  "file": "src/runreport.js",
+  "line": 42,
+  "text": "stopped: spentUsd={} — {}"
+ },
+ {
+  "file": "src/runreport.js",
+  "line": 46,
+  "text": "fwdloop: {} — {}"
+ },
+ {
+  "file": "src/runreport.js",
+  "line": 47,
+  "text": "fwdloop: ask-expired — run cancelled, spentUsd={}"
+ },
+ {
+  "file": "src/runreport.js",
+  "line": 58,
+  "text": "fwdloop: {}"
+ },
+ {
+  "file": "src/runreport.js",
+  "line": 59,
+  "text": "fwdloop: {}{}"
+ },
+ {
+  "file": "src/runvalues.js",
+  "line": 108,
+  "text": "not valid JSON — {}"
+ },
+ {
+  "file": "src/runvalues.js",
+  "line": 115,
+  "text": "not in the form of a signed values record"
+ },
+ {
+  "file": "src/schedule-shape.js",
+  "line": 19,
+  "text": "Pick when it runs from the choices. A schedule is not typed as text. Nothing was changed."
+ },
+ {
+  "file": "src/schedule-shape.js",
+  "line": 24,
+  "text": "A \"{}\" trigger takes a kind, a role and a {}, not \"{}\". Nothing was changed."
+ },
+ {
+  "file": "src/schedule-shape.js",
+  "line": 25,
+  "text": "This job has no input named \"{}\" (it takes: {}). Pick one of those. Nothing was changed."
+ },
+ {
+  "file": "src/schedule-shape.js",
+  "line": 28,
+  "text": "The {} must be a full path on one line, like /home/you/inbox. Nothing was changed."
+ },
+ {
+  "file": "src/schedule-shape.js",
+  "line": 34,
+  "text": "A \"new-ticket\" trigger takes a kind and a role, not \"{}\". Nothing was changed."
+ },
+ {
+  "file": "src/schedule-shape.js",
+  "line": 35,
+  "text": "This job has no input named \"{}\" (it takes: {}). Pick one of those. Nothing was changed."
+ },
+ {
+  "file": "src/schedule-shape.js",
+  "line": 36,
+  "text": "A ticket schedule can watch only {}. Nothing was changed."
+ },
+ {
+  "file": "src/schedule-shape.js",
+  "line": 39,
+  "text": "{}. Nothing was changed."
+ },
+ {
+  "file": "src/schedule.js",
+  "line": 38,
+  "text": "{} was waiting when the schedule changed, so it will not run. Drop it in again to run it."
+ },
+ {
+  "file": "src/setup.js",
+  "line": 33,
+  "text": "the plan did not pass the checks"
+ },
+ {
+  "file": "src/setup.js",
+  "line": 33,
+  "text": "no result was recorded"
+ },
+ {
+  "file": "src/setup.js",
+  "line": 135,
+  "text": "setup: {} already exists — never overwritten"
+ },
+ {
+  "file": "src/setup.js",
+  "line": 135,
+  "text": "setup: could not write {} ({})"
+ },
+ {
+  "file": "src/sign-confirm.js",
+  "line": 6,
+  "text": "sign needs an interactive terminal — run it yourself"
+ },
+ {
+  "file": "src/sign-confirm.js",
+  "line": 7,
+  "text": "typed name does not match"
+ },
+ {
+  "file": "src/sign-confirm.js",
+  "line": 20,
+  "text": "{} (no answer)"
+ },
+ {
+  "file": "src/sign-confirm.js",
+  "line": 21,
+  "text": "Signing flow \"{}\". Type the flow name to confirm: "
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 22,
+  "text": "the signed text could not be compared with the saved copy"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 22,
+  "text": "the job text no longer reads as a signed job ({})"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 28,
+  "text": "line {} was removed"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 30,
+  "text": "line {}'s guardrail changed"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 32,
+  "text": "line {} was added"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 35,
+  "text": "the cap changed (from {} to {})"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 36,
+  "text": "the redo cap changed (from {} to {})"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 37,
+  "text": "the round time changed (from {} to {})"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 38,
+  "text": "the skills changed"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 41,
+  "text": "the ask at line {} was removed"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 42,
+  "text": "the wait of the ask at line {} changed (from {} to {})"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 43,
+  "text": "the question of the ask at line {} changed"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 45,
+  "text": "an ask was added at line {}"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 48,
+  "text": "the send at line {} was removed"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 49,
+  "text": "the send destination at line {} changed"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 51,
+  "text": "a send was added at line {}"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 54,
+  "text": "the input \"{}\" was removed"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 55,
+  "text": "the input \"{}\" changed"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 57,
+  "text": "an input \"{}\" was added"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 58,
+  "text": "the job text changed in wording or spacing (no job line, guardrail or signed setting differs)"
+ },
+ {
+  "file": "src/signed-diff.js",
+  "line": 64,
+  "text": "the plan changed"
+ },
+ {
+  "file": "src/thinking.js",
+  "line": 11,
+  "text": "can't change this for this model"
+ },
+ {
+  "file": "src/thinking.js",
+  "line": 45,
+  "text": "thinking off (not verified for this model)"
+ },
+ {
+  "file": "src/thinking.js",
+  "line": 54,
+  "text": "thinking on (the model thought anyway)"
+ },
+ {
+  "file": "src/thinking.js",
+  "line": 55,
+  "text": "thinking on (this model can't change it)"
+ },
+ {
+  "file": "src/thinking.js",
+  "line": 56,
+  "text": "thinking off (not confirmed)"
+ },
+ {
+  "file": "src/thinking.js",
+  "line": 71,
+  "text": "thinking {} (no reply)"
+ },
+ {
+  "file": "src/ticket-draft.js",
+  "line": 64,
+  "text": "Tickets needs the ticket list address as an Inputs line (for example issues: https://github.com/owner/repo/issues)"
+ },
+ {
+  "file": "src/ticket-draft.js",
+  "line": 65,
+  "text": "press check tools in Settings > MCP first"
+ },
+ {
+  "file": "src/ticket-draft.js",
+  "line": 66,
+  "text": "the MCP \"{}\" is not a server fwdloop can start ({})"
+ },
+ {
+  "file": "src/ticket-draft.js",
+  "line": 66,
+  "text": "none found"
+ },
+ {
+  "file": "src/ticket-labels.js",
+  "line": 59,
+  "text": "the ticket text is not readable as fields, so no label could be checked"
+ },
+ {
+  "file": "src/ticket-labels.js",
+  "line": 68,
+  "text": "a priority label is not on the P0-P3 scale, or two priorities are present"
+ },
+ {
+  "file": "src/ticket-next.js",
+  "line": 31,
+  "text": "No open ticket at {}."
+ },
+ {
+  "file": "src/ticket-next.js",
+  "line": 31,
+  "text": "Nothing new: no ticket newer than #{} has come in."
+ },
+ {
+  "file": "src/trigger-files.js",
+  "line": 88,
+  "text": "its folder is gone"
+ },
+ {
+  "file": "src/trigger-files.js",
+  "line": 91,
+  "text": "it was deleted"
+ },
+ {
+  "file": "src/trigger-files.js",
+  "line": 92,
+  "text": "it is no longer a regular file (a link is refused)"
+ },
+ {
+  "file": "src/trigger-files.js",
+  "line": 94,
+  "text": "it was deleted"
+ },
+ {
+  "file": "src/trigger-files.js",
+  "line": 108,
+  "text": "the file to watch {} is a link, which is refused"
+ },
+ {
+  "file": "src/trigger-files.js",
+  "line": 109,
+  "text": "{} is not a file"
+ },
+ {
+  "file": "src/trigger-files.js",
+  "line": 112,
+  "text": "the folder to watch {} does not exist"
+ },
+ {
+  "file": "src/trigger-files.js",
+  "line": 113,
+  "text": "{} is not a folder"
+ },
+ {
+  "file": "src/trigger-files.js",
+  "line": 129,
+  "text": "The folder of {} does not exist."
+ },
+ {
+  "file": "src/trigger-files.js",
+  "line": 166,
+  "text": "a link is refused"
+ },
+ {
+  "file": "src/trigger-files.js",
+  "line": 167,
+  "text": "not a regular file"
+ },
+ {
+  "file": "src/trigger-files.js",
+  "line": 177,
+  "text": "a link is refused"
+ },
+ {
+  "file": "src/trigger-line.js",
+  "line": 44,
+  "text": "has an empty path"
+ },
+ {
+  "file": "src/trigger-tickets.js",
+  "line": 37,
+  "text": "label added: {}"
+ },
+ {
+  "file": "src/trigger-tickets.js",
+  "line": 38,
+  "text": "label removed: {}"
+ },
+ {
+  "file": "src/trigger-tickets.js",
+  "line": 74,
+  "text": "no ticket list in the answer"
+ },
+ {
+  "file": "src/trigger-tickets.js",
+  "line": 82,
+  "text": "no ticket list in the answer (it was empty)"
+ },
+ {
+  "file": "src/trigger-tickets.js",
+  "line": 82,
+  "text": "no ticket list in the answer: {}"
+ },
+ {
+  "file": "src/trigger-tickets.js",
+  "line": 109,
+  "text": "the list at {} came back empty; an empty list is unreadable, not \"no new tickets\""
+ },
+ {
+  "file": "src/trigger-tickets.js",
+  "line": 132,
+  "text": "more than {} pages of new tickets in one look"
+ },
+ {
+  "file": "src/trigger-tickets.js",
+  "line": 164,
+  "text": "it could not read the list"
+ },
+ {
+  "file": "src/trigger-tickets.js",
+  "line": 181,
+  "text": "ticket number"
+ },
+ {
+  "file": "src/trigger-tickets.js",
+  "line": 181,
+  "text": "ticket numbers"
+ },
+ {
+  "file": "src/trigger-tickets.js",
+  "line": 235,
+  "text": "Ticket #{} is already queued. Nothing more was queued."
+ },
+ {
+  "file": "src/books.js",
+  "line": 261,
+  "text": "not recorded (before M4a-2)"
+ },
+ {
+  "file": "src/books.js",
+  "line": 548,
+  "text": "is not valid JSON — {}"
+ }
+]

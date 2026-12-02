@@ -9,44 +9,49 @@
 // borrowed-from: bareloop src/pagedropwords.js@v0.56.0 (3383cce) (the four reasons the block's drops carry, and the sign-twice sentence by `d.other`; FACT_LANGS lives with the facts in src/citedcheck.js)
 import { FACT_LANGS } from './citedcheck.js';
 import { REASON } from './reasons.js';
+import {
+  dropNotOnPageText, dropNoValueText, dropReadsNoAmountText, dropN2Text, dropR1Text, dropSignTwiceText, dropSignTwiceFirstText, dropR1lText, DROP_S1_NAME, dropS1Text, dropNoLabelText,
+  dropLimitCurrencyText, dropLimitUnitText, dropUnitTooLongText, DROP_READS_NO_RESULT, dropReadsNoTimeText, dropLangNotOnPageText, DROP_DECIMAL_NOT_ON_PAGE, dropPhraseNoResultText,
+  dropNoColumnText, dropNoFitText, dropColumnTieText, dropWordNotYoursText, DROP_COLUMN_DECLINED, dropNoHeadingText, dropBadShapeText, dropLeftOutText, notCheckedLineText,
+} from './refusalwords.js';
 
 /** the two ways a sign listed twice can be used once (v0.56.0 spells the sentence from `d.other`; no other -> "currency", the sentence fwd has always written) */
 const SIGN_TWICE_AS = ['currency', 'unit'];
 
 /** reason code -> the plain sentence (`d.word` = the page's word, `d.fact` = the fact's name, `d.other` = what it was compared to) */
 const WORDS = /** @type {Record<string, (d: Dropped) => string>} */ ({
-  'not-on-page': (d) => `"${d.word}" is not written on the page.`,
-  'no-value': (d) => `The page never shows a number right after or right before "${d.word}".`,
-  'reads-no-amount': (d) => `The page never shows an amount next to "${d.word}", so it was not used to write the price.`,
-  'n2': (d) => `"${d.word}" is written more than once inside one line of the page, so one result cannot show it once.`,
-  'r1': (d) => `"${d.word}" does not show the same values as "${d.other}", so it was not used as a second way to read it.`,
-  'sign-twice': (d) => `"${d.word}" was listed twice, as a unit and as a currency; it is used once, as the ${SIGN_TWICE_AS.find((kind) => kind === d.other) ?? 'currency'}.`,
+  'not-on-page': (d) => dropNotOnPageText(d.word),
+  'no-value': (d) => dropNoValueText(d.word),
+  'reads-no-amount': (d) => dropReadsNoAmountText(d.word),
+  'n2': (d) => dropN2Text(d.word),
+  'r1': (d) => dropR1Text(d.word, d.other),
+  'sign-twice': (d) => dropSignTwiceText(d.word, SIGN_TWICE_AS.find((kind) => kind === d.other) ?? 'currency'),
   'r1l': (d) => d.word === d.other
-    ? `"${d.word}" was listed twice, as a unit and as a currency; it is used once, as the first way to write the price.`
-    : `"${d.word}" does not show the same amounts as "${d.other}", so it was not used as a second way to write the price.`,
-  's1-name': () => 'One result is one record; ask for N results instead.',
-  's1': (d) => `"${d.fact}" would read the same value as "${d.other}". The page gives no second label for it.`,
-  'no-label': (d) => `No word on this page reads "${d.fact}" safely.`,
-  'limit-currency': (d) => `Only the first 3 currencies are used; "${d.word}" was left out.`,
-  'limit-unit': (d) => `Only the first 10 units are used; "${d.word}" was left out.`,
-  'unit-too-long': (d) => `"${d.word}" is longer than 100 characters, so it was not used.`,
-  'reads-no-result': () => "the price rule could not read a price in the page's results, so it is not checked.",
-  'reads-no-time': (d) => `the page never shows a time right after "${d.other}", so it is not checked.`,
-  'lang-not-on-page': (d) => `the page shows no month name in ${FACT_LANGS[/** @type {keyof typeof FACT_LANGS} */ (d.other ?? '')] ?? d.other}, so the date is not checked.`,
-  'decimal-not-on-page': () => 'the page shows no amount written with a comma before the decimals, so it is not checked.',
+    ? dropSignTwiceFirstText(d.word)
+    : dropR1lText(d.word, d.other),
+  's1-name': () => DROP_S1_NAME,
+  's1': (d) => dropS1Text(d.fact, d.other),
+  'no-label': (d) => dropNoLabelText(d.fact),
+  'limit-currency': (d) => dropLimitCurrencyText(d.word),
+  'limit-unit': (d) => dropLimitUnitText(d.word),
+  'unit-too-long': (d) => dropUnitTooLongText(d.word),
+  'reads-no-result': () => DROP_READS_NO_RESULT,
+  'reads-no-time': (d) => dropReadsNoTimeText(d.other),
+  'lang-not-on-page': (d) => dropLangNotOnPageText(FACT_LANGS[/** @type {keyof typeof FACT_LANGS} */ (d.other ?? '')] ?? d.other),
+  'decimal-not-on-page': () => DROP_DECIMAL_NOT_ON_PAGE,
   // borrowed-from: bareloop src/pagedropwords.js@c550dc8 (the phrase dry read's sentence)
-  'phrase-no-result': (d) => `"${d.other}" is on the page but in none of its results, so it is not checked.`,
+  'phrase-no-result': (d) => dropPhraseNoResultText(d.other),
   'person-left': () => REASON.left,
   // M10 piece 5 (item 7, am8 item 1): the signed Not-checked reasons for a job word that is not a column. `fact` = the job's word.
-  'no-column': (d) => `there is no column '${d.fact}'`,
-  'no-fit': (d) => `no column fits '${d.fact}'`,
-  'column-tie': (d) => `two columns fit '${d.fact}' equally`,
+  'no-column': (d) => dropNoColumnText(d.fact),
+  'no-fit': (d) => dropNoFitText(d.fact),
+  'column-tie': (d) => dropColumnTieText(d.fact),
   // M10 piece 5 (live walk 2026-10-21): the sheet look named a word that is none of the person's own; it is not used (words not signed)
-  'word-not-yours': (d) => `the sheet look named '${d.fact}', which is not a word in your job, so it was not used.`,
-  'column-declined': () => "you didn't take the offered column",
+  'word-not-yours': (d) => dropWordNotYoursText(d.fact),
+  'column-declined': () => DROP_COLUMN_DECLINED,
   // M10 piece 5 (am8 item 3): a job word that is not a .docx heading is Not checked, nothing is asked (the analogue of a missing column; words not signed)
-  'no-heading': (d) => `there is no heading '${d.fact}'`,
-  'bad-shape': (d) => `The AI named a kind of value for "${d.fact}" that a check cannot read.`,
+  'no-heading': (d) => dropNoHeadingText(d.fact),
+  'bad-shape': (d) => dropBadShapeText(d.fact),
 });
 
 /**
@@ -54,12 +59,12 @@ const WORDS = /** @type {Record<string, (d: Dropped) => string>} */ ({
  * `not checked · "<rule>" — You chose to leave it Not checked.` (the rule as the person wrote it; the sentence is REASON.left, the one table's: src/checkblock.js).
  * @param {string} rule @returns {string}
  */
-export const leftRuleLine = (rule) => `not checked · "${rule}" — ${WORDS['person-left'](/** @type {Dropped} */ ({}))}`;
+export const leftRuleLine = (rule) => notCheckedLineText(rule, WORDS['person-left'](/** @type {Dropped} */ ({})));
 
 /** @param {Dropped} d @returns {string} the plain sentence for one drop */
 export function dropSentence(d) {
   const f = WORDS[d.reason];
-  return f ? f(d) : `"${d.word ?? d.fact}" was left out.`;
+  return f ? f(d) : dropLeftOutText(d.word ?? d.fact);
 }
 
 /**

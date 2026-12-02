@@ -3,10 +3,10 @@
 // Throws away: nothing. Third outcomes: an accept with no recorded sha (null / '') reads as "nothing accepted"; an unreadable outgoing sha reads as unseen.
 import { serializeArtifact } from './ask.js';
 import { sha256Hex } from './sha256.js';
+import { STOP_CHANGED, STOP_UNSEEN } from './refusalwords.js';
 
 export const ACTION_STOP_KIND = 'action-stop';
-export const STOP_CHANGED = 'This changed since you accepted it.';
-export const STOP_UNSEEN = 'You have not seen this yet.';
+export { STOP_CHANGED, STOP_UNSEEN };
 /** am11a 1: the card's Ask wait is 1h unless the person changes it; this is the default when nothing else is signed. */
 export const DEFAULT_ACTION_WAIT_MS = 3_600_000;
 

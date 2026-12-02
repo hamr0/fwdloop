@@ -1,0 +1,4 @@
+{"runId":"run-1","at":"2026-12-01T07:29:08.342Z","outcome":"stopped","spentUsd":0.0348438,"spendComplete":true,"capUsd":0.4869,"wallMs":35477,"signatureHash":"6f9852b1107ae3bb53c9109294adcba66555e77e10ca9ea06719c9d5c05d43c8"}
+{"runId":"run-1","at":"2026-12-01T07:30:05.947Z","outcome":"complete","spentUsd":0.0687546,"spendComplete":true,"capUsd":0.4869,"wallMs":93084,"signatureHash":"6f9852b1107ae3bb53c9109294adcba66555e77e10ca9ea06719c9d5c05d43c8"}
+{"runId":"run-2","at":"2026-12-01T21:19:22.019Z","outcome":"stopped","spentUsd":0.05016179999999999,"spendComplete":true,"capUsd":0.5,"wallMs":240033,"signatureHash":"6f9852b1107ae3bb53c9109294adcba66555e77e10ca9ea06719c9d5c05d43c8"}
+{"runId":"run-2","at":"2026-12-01T21:19:58.616Z","outcome":"complete","spentUsd":0.05016179999999999,"spendComplete":true,"capUsd":0.5,"wallMs":276635,"signatureHash":"6f9852b1107ae3bb53c9109294adcba66555e77e10ca9ea06719c9d5c05d43c8"}

@@ -46,6 +46,7 @@ import * as TW from '../src/timewords.js';
 import * as RF from '../src/runfile.js';
 import * as FLOW from '../src/flow.js';
 import * as PF from '../src/pagefetch.js';
+import { SAY_SRC } from './page-words.mjs';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const ROOT = path.join(HERE, '..');
@@ -125,7 +126,7 @@ async function haltedRun(tag) {
 // ---------------------------------------------------------------------------
 // the page's real functions, cut out of src/panel/index.html (fn-src) and run with `new Function`; no browser needed
 // ---------------------------------------------------------------------------
-const pageFn = (name) => new Function(`${fnSrc(PAGE, name, '  ')}\nreturn ${name};`)();
+const pageFn = (name) => new Function(`${SAY_SRC}${fnSrc(PAGE, name, '  ')}\nreturn ${name};`)();
 
 // ---------------------------------------------------------------------------
 // item 8: the two spend-cap helpers are deleted (grep guard over src, bin, test, poc; poc/m0 keeps its own copy)

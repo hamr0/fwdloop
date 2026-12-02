@@ -53,7 +53,9 @@ import { shapeItemCheck, SHAPE_FIELD } from './shaperows.js';
 import { plainStepGap } from './rubricstep.js';
 import {
   checkNoSourceText, ANSWER_SHAPE_CITED, ANSWER_SHAPE_ITEMS, answerShapeTextText, checkNotFinishedText, checkStoppedText, extraKeysText, NO_INVOICE_LINES, invoiceLinesText,
-  quotesMissingText, CHECK_RETIRED_CITE, checkUnknownText, joinReds,
+  quotesMissingText, CHECK_RETIRED_CITE, checkUnknownText, joinReds, extraKeysRedText, headingMissingText, headingOutOfOrderText, sectionsMoreMissingText, invoiceBlockMissingText,
+  moreMissingWordsText, pickNotMetText, checkFailedText, sectionsOutsideRangeText, listWordsAtMostText, listSectionsThereText, listEachSectionText, listBlockLinesText, OBJECT_UNREADABLE,
+  numbersTieWords, numbersNotTiedYetText, numbersNotInQuotesText, NO_TEXT_TO_CHECK,
 } from './refusalwords.js';
 
 /** @typedef {import('./types.js').CloseVerdict} CloseVerdict */
@@ -188,7 +190,7 @@ export function renderSoftgreenGaps(gaps, shape) {
     const moreKeys = (extra.itemsTotal ?? keys.length) - keys.length;
     return {
       red: extraKeysText(keys, moreKeys),
-      reds: [`extra key(s): ${keys.join(', ')}${moreKeys > 0 ? ` and ${moreKeys} more` : ''}`],
+      reds: [extraKeysRedText(keys, moreKeys)],
     };
   }
   const reds = [];
@@ -202,10 +204,10 @@ export function renderSoftgreenGaps(gaps, shape) {
       for (const it of g.items) {
         const name = partAfter(it);
         reds.push(it.startsWith('missing:')
-          ? `no line is exactly the heading "${name}" (a heading is a line that is only that text, optionally after #)`
-          : `section heading "${name}" is out of order`);
+          ? headingMissingText(name)
+          : headingOutOfOrderText(name));
       }
-      if (g.itemsTotal) reds.push(`${g.itemsTotal - g.items.length} more section(s) are missing or out of order`);
+      if (g.itemsTotal) reds.push(sectionsMoreMissingText(g.itemsTotal - g.items.length));
     } else if (g.check === 'sectionWords') {
       reds.push(`${g.section}: ${g.words} words, about ${g.asked} asked (${g.lo}-${g.hi})`);
       moreSections = Math.max(moreSections, (g.itemsTotal ?? 0) - sectionWordGaps.length);
@@ -214,30 +216,30 @@ export function renderSoftgreenGaps(gaps, shape) {
       if (kinds.includes('not-multiple')) reds.push(invoiceLinesText(g.measured, g.limit));
       for (const it of g.items ?? []) {
         const block = Number(/^block (\d+):/.exec(it)?.[1]);
-        reds.push(`invoice block starting at line ${(block - 1) * (shape.linesPerInvoice ?? 1) + 1} is missing "${partAfter(it)}"`);
+        reds.push(invoiceBlockMissingText((block - 1) * (shape.linesPerInvoice ?? 1) + 1, partAfter(it)));
       }
       // bareguard lists (block, word) misses and bounds the list; the tail counts the missing words it left out (amendment 20)
       const moreWords = (g.itemsTotal ?? 0) - (g.items?.length ?? 0);
-      if (moreWords > 0) reds.push(`${moreWords} more missing word(s)`);
+      if (moreWords > 0) reds.push(moreMissingWordsText(moreWords));
     } else if (/^pick\d+$/.test(String(g.id)) && shape.picked?.[Number(String(g.id).slice(4)) - 1]) {
       // M10 am16: a check the person picked is told in the words it was picked in, with the count bareguard measured when it gives one
-      reds.push(`not met: ${plainWords(shape.picked[Number(String(g.id).slice(4)) - 1])}${typeof g.measured === 'number' ? ` (found ${g.measured})` : ''}`);
+      reds.push(pickNotMetText(plainWords(shape.picked[Number(String(g.id).slice(4)) - 1]), g.measured));
     } else {
-      reds.push(`the ${g.check} check failed (${g.kind ?? 'no detail'})`);
+      reds.push(checkFailedText(g.check, g.kind));
     }
   }
-  if (moreSections > 0) reds.push(`${moreSections} more section(s) are outside the range`);
+  if (moreSections > 0) reds.push(sectionsOutsideRangeText(moreSections));
   return { red: joinReds(reds), reds };
 }
 
 /** The words each softgreen check is listed under (M4d am29 item 2), by its rubric id; the numbers and names come from the signed shape. @param {Record<string, any>} c a check of `softgreenSpec` */
 function softgreenCheckText(c) {
   if (c.id === 'keys') return 'the answer has only a "text" field';
-  if (c.id === 'words') return `at most ${c.value} words`;
-  if (c.id === 'sections') return `the sections are there, in order: ${c.names.join(', ')}`;
-  if (c.id === 'perSection') return `each section is about ${c.wordsPerSection} words`;
+  if (c.id === 'words') return listWordsAtMostText(c.value);
+  if (c.id === 'sections') return listSectionsThereText(c.names);
+  if (c.id === 'perSection') return listEachSectionText(c.wordsPerSection);
   if (/^pick\d+$/.test(c.id)) return plainWords(/** @type {any} */ (c));
-  return `${c.size ?? 'its'} lines per block, each carrying: ${(c.phrases ?? []).join(', ')}`;
+  return listBlockLinesText(c.size, c.phrases ?? []);
 }
 
 /**
@@ -279,7 +281,7 @@ async function softgreenCheckResults(shape, gaps, text) {
 
 /** What the artifact looks like in a message, without ever throwing on a hostile object. */
 function describeArtifact(artifact) {
-  try { return JSON.stringify(artifact); } catch { return '[an object that cannot be read]'; }
+  try { return JSON.stringify(artifact); } catch { return OBJECT_UNREADABLE; }
 }
 
 /**
@@ -346,13 +348,13 @@ export async function closeByClass(step, artifact, ctx) {
  */
 export function closeNumbers(step, artifact, from, numbers) {
   const text = artifact && typeof artifact === 'object' ? /** @type {any} */ (artifact).text : undefined;
-  const words = `every number in the text is in a quote checked on line ${from.join(', ')}`;
+  const words = numbersTieWords(from);
   if (typeof text !== 'string') return { verdict: 'unparseable', red: answerShapeTextText(describeArtifact(artifact), true), text: words };
   if (!numbers) return { verdict: 'crash', red: quotesMissingText(from.join(', ')), text: words };
   const gone = from.filter((n) => numbers.missing.includes(n) || !Array.isArray(numbers.quotes[String(n)]));
-  if (gone.length) return { verdict: 'red', red: `line ${gone.join(', ')}'s answer is not there yet, so the numbers in line ${step.fromLine}'s text cannot be tied to it`, text: words };
+  if (gone.length) return { verdict: 'red', red: numbersNotTiedYetText(gone, step.fromLine), text: words };
   const t = numbersInQuote(text, from.flatMap((n) => numbers.quotes[String(n)]).join('\n'));
-  if (!t.ok) return { verdict: 'red', red: `line ${step.fromLine}: "text" has number(s) ${t.missing.join(', ')} that no checked quote of line ${from.join(', ')} holds - use only numbers from those quotes, written as they write them`, text: words };
+  if (!t.ok) return { verdict: 'red', red: numbersNotInQuotesText(step.fromLine, t.missing, from), text: words };
   return { verdict: 'green', red: null, text: words };
 }
 
@@ -387,7 +389,7 @@ async function closeFactAndPicks(step, artifact, ctx) {
   const picked = step.close.picked.some((/** @type {any} */ c) => c.rule === 'nonEmpty') ? step.close.picked : [...step.close.picked, { rule: 'nonEmpty' }];
   const picks = /** @type {any} */ (typeof text === 'string'
     ? await closeSoftgreen({ text }, { picked })
-    : { verdict: 'red', red: 'no text: the answer has no "text" for your checks to read', checks: [{ id: 'text', text: plainWords({ rule: 'nonEmpty' }), ok: false, result: 'no text' }] });
+    : { verdict: 'red', red: NO_TEXT_TO_CHECK, checks: [{ id: 'text', text: plainWords({ rule: 'nonEmpty' }), ok: false, result: 'no text' }] });
   const pickChecks = Array.isArray(picks.checks) ? picks.checks.filter((/** @type {any} */ c) => c.id !== 'keys') : picks.checks; // the one-key row is code's, always true here
   if (noJudgment(fact.verdict)) return { ...fact, pickChecks };
   if (noJudgment(picks.verdict)) return fact.verdict === 'red' ? { ...fact, pickChecks } : { ...picks, cited: fact.cited, sheetRecord: fact.sheetRecord, checks: fact.checks };

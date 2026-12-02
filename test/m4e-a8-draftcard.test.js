@@ -11,6 +11,7 @@ import { buildSetupRows } from '../src/setup.js';
 import { loadCatalogue } from '../src/catalogue.js';
 import { killChildrenAfter, world } from './m4e-world.mjs';
 import { tmpdir } from 'node:os';
+import { SAY_SRC } from './page-words.mjs';
 
 killChildrenAfter();
 const PAGE = readFileSync(new URL('../src/panel/index.html', import.meta.url), 'utf8');
@@ -20,7 +21,7 @@ const cut = (name) => {
   assert.ok(start > 0, `${name} not found`);
   return PAGE.slice(start, PAGE.indexOf('\n  }\n', start) + 5);
 };
-const load = (...names) => new Function(`${names.map(cut).join('\n')}\nreturn { ${names.join(', ')} };`)();
+const load = (...names) => new Function(`${SAY_SRC}${names.map(cut).join('\n')}\nreturn { ${names.join(', ')} };`)();
 const row = (kind, over = {}) => ({
   kind, n: 0, at: '2026-10-06T10:00:00.000Z', model: 'deepseek-flash', costUsd: 0.01, spendComplete: true, calls: 2, wallMs: 5000, verdict: 'green', hash: 'abcdef012345', gap: null, ...over,
 });
@@ -35,7 +36,7 @@ async function draftOf(rows) {
   return getRunDetail({ root: w.root, flow: 'job2', runId: 'run-1', catalogue: CAT }).draft;
 }
 // amendment 9 reshaped the card: the lines flattened here as `[title + status, line 2, line 3]` so amendment 8's "what happened" and unknown rules stay checked
-const { draftCardLines: card9 } = new Function(`${['countWord', 'money', 'draftFigures', 'draftHumanWord', 'draftCallsWord', 'signText', 'draftWhyOf', 'draftCardLines'].map(cut).join('\n')}\nreturn { draftCardLines };`)();
+const { draftCardLines: card9 } = new Function(`${SAY_SRC}${['countWord', 'money', 'draftFigures', 'draftHumanWord', 'draftCallsWord', 'signText', 'draftWhyOf', 'draftCardLines'].map(cut).join('\n')}\nreturn { draftCardLines };`)();
 const draftCardLines = (d) => { const c = card9(d); return c.status === null ? [c.title, ...c.lines] : [`${c.title} ${c.status}`, ...c.lines]; };
 
 test('(b) a signed flow: drafting / done / time · $cost · n calls · ✓ / what happened', async () => {

@@ -12,13 +12,14 @@ import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
 import { askRefusalText, refusedSay } from '../src/refusalwords.js';
 import { statusLineOf } from '../src/panel/data.js';
 import { durationText } from '../src/timewords.js';
+import { SAY_SRC } from './page-words.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(HERE, '..', 'src', 'panel', 'index.html'), 'utf8');
 
 /** Cut `function name(` .. its closing "\n  }" out of the page. */
 const fnSrc = (name) => cutFn(source, name, '');
-const load = (names, ret) => new Function(`${names.map(fnSrc).join('\n')}\nreturn ${ret};`)();
+const load = (names, ret) => new Function(`${SAY_SRC}${names.map(fnSrc).join('\n')}\nreturn ${ret};`)();
 
 const answerControls = load(['answerControls'], 'answerControls');
 const liveOutcome = load(['liveOutcome'], 'liveOutcome');
@@ -98,7 +99,7 @@ test('live: outcomes are read from the books — stuck stops quietly, a new open
 
 test('inbox row: a saved-unconsumed answer says its resume label in words, never a "time left" countdown', () => {
   // M21 am9: the line is the server's one string (`statusLineOf`); the page draws `row.statusLine`
-  const stopStatusLine = new Function(`${fnSrc('stopStatusLine')}\nreturn stopStatusLine;`)();
+  const stopStatusLine = new Function(`${SAY_SRC}${fnSrc('stopStatusLine')}\nreturn stopStatusLine;`)();
   const line = (row) => stopStatusLine({ ...row, statusLine: statusLineOf(row, true) });
   const waiting = { open: true, waiting: true, timeLeftMs: 1500, status: 'unanswered', resume: null };
   assert.equal(line(waiting), `time left: ${durationText(1500)}`);

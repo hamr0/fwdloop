@@ -27,6 +27,7 @@ import {
   computeGlyph, getRunDetail, listRuns, listStops, getRunAsks,
 } from '../src/panel/data.js';
 import { sandboxSend } from './send-sandbox.js';
+import { SAY_SRC } from './page-words.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BIN = path.join(HERE, '..', 'bin', 'fwdloop');
@@ -239,7 +240,7 @@ function pageLiveOutcome() {
   const start = html.indexOf('function liveOutcome(');
   const end = html.indexOf('function startLive(');
   assert.ok(start > 0 && end > start, 'liveOutcome must be found in the page');
-  return new Function(`${html.slice(start, end)}; return liveOutcome;`)(); // eslint-disable-line no-new-func
+  return new Function(`${SAY_SRC}${html.slice(start, end)}; return liveOutcome;`)(); // eslint-disable-line no-new-func
 }
 
 test('(xvi) a run ended by rerun is [✗] "stopped by you (rerun)..." and never renders the word "failed"', () => {

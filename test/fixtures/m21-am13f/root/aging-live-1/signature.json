@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "algorithm": "sha256",
+  "files": {
+    "prose.txt": "736fb0de6d3d411e98abcd1d6f9fe3b411d9202259a9275960f96925393724dc",
+    "declaration.json": "8b47aa25bdb6b2103913946febfca33b887f71985337038ac90b57f50ee02967"
+  },
+  "flow": "6a3cd5ba17056dee56956edb441f539652bd095da7840c6c4b6da2e247686540",
+  "signedBy": "fixture",
+  "signedAt": "2026-10-11T14:28:36.025Z"
+}

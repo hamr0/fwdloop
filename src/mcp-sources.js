@@ -9,6 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { readConfig, configDoorHome, ConfigError } from './config.js';
+import { MCP_PATHS_SETTINGS_UNREADABLE } from './refusalwords.js';
 
 export { mcpPathProblem } from './config.js';
 
@@ -33,7 +34,7 @@ export function addedMcpPaths(home) {
     return { paths: Array.isArray(c.mcpPaths) ? /** @type {string[]} */ (c.mcpPaths) : [], problem: null };
   } catch (e) {
     if (!(e instanceof ConfigError)) throw e;
-    return { paths: [], problem: 'Your settings file (config.json) cannot be read, so added paths are not shown.' };
+    return { paths: [], problem: MCP_PATHS_SETTINGS_UNREADABLE };
   }
 }
 

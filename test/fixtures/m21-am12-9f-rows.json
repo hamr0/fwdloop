@@ -1,0 +1,337 @@
+[
+ {
+  "file": "src/panel/index.html",
+  "line": 1732,
+  "text": "This flow is outside the panel's folder."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 1733,
+  "text": "The panel does not recognise this page. Reload it."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 1734,
+  "text": "This run is no longer there."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 1735,
+  "text": "Could not load this; reload the page."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 1764,
+  "text": "cost unknown"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 1766,
+  "text": "at least "
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 1838,
+  "text": " a run, cost not recorded"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 1839,
+  "text": " · cost and time not recorded"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 1863,
+  "text": "at least "
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 1870,
+  "text": "cost unknown"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 2142,
+  "text": "cost unknown"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 2254,
+  "text": "cost unknown"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 2885,
+  "text": "cost unknown"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 2930,
+  "text": "Please write a reason to run it anyway."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 2934,
+  "text": "Not queued. Nothing started."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 2937,
+  "text": "Could not reach the panel. Nothing started."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 3103,
+  "text": "no priced spend yet"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 3103,
+  "text": "cost unknown"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 3207,
+  "text": "The run could not be stopped."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 3315,
+  "text": "cost unknown"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 3357,
+  "text": "not allowed: "
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 3414,
+  "text": "not granted, called anyway"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 3545,
+  "text": "cost unknown"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 3814,
+  "text": "not run (first-red-wins stopped the close)"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 4872,
+  "text": "the run is parked at a new ask — the doors above are for it"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 4873,
+  "text": "run finished [✓] — the sent artifact is in the Run tab"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 4874,
+  "text": "rerun: this run ended and a fresh run was started — find it in Runs"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 4878,
+  "text": "answer applied"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 4902,
+  "text": "no outcome after "
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 4902,
+  "text": " minutes of watching — reload the page to check the run's records"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 5128,
+  "text": "no answer doors: this ask expired — reopen it to answer"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 5131,
+  "text": "This ask is "
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 5131,
+  "text": ". There is nothing left to answer."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 5139,
+  "text": "Your answer is saved; the run is starting up."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 5185,
+  "text": "Could not reach the panel, so nothing is confirmed. Check it is still running; the header above shows what its records say."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 5188,
+  "text": "Please write a reason for the "
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 5192,
+  "text": "That did not go through. Reload the page to see where this run stands."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 5217,
+  "text": "your earlier saved answer was broken; it is kept aside. This answer is saved."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 5381,
+  "text": "Your answer is saved; the run stopped before using it."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 5570,
+  "text": "the filter was unsure about this ticket"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 5879,
+  "text": "One of the checks on the plan failed."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 6029,
+  "text": "Not started. Fix the marked boxes. Nothing spent."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 6042,
+  "text": "The request failed. Nothing was sent."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 6779,
+  "text": "Could not read your models. Trying again…"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 6779,
+  "text": "Could not read your models. Reload the page."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 6790,
+  "text": "Tick a model in Settings > Providers."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 6959,
+  "text": "No revises left: Start over keeps the fields and gives 2 new ones."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 6978,
+  "text": "Not drafted: fix the red line above."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7064,
+  "text": "The request failed. Nothing was sent."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7078,
+  "text": "Could not reach the panel. Nothing was sent."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7128,
+  "text": " The flow is signed; start it from \"Run a signed flow\"."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7134,
+  "text": "The panel could not find this start. Look in the Runs tab to see whether the run began."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7269,
+  "text": "This run cannot be resumed."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7270,
+  "text": "Finish or clear what is on the card first, then Resume."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7292,
+  "text": "This run cannot be reused."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7293,
+  "text": "Finish or clear what is on the card first, then Reuse workflow."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7402,
+  "text": " The flow is signed; start it from \"Run a signed flow\"."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7481,
+  "text": "cost unknown"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7482,
+  "text": "at least "
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7486,
+  "text": "at least "
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7534,
+  "text": "Could not open it here. Your keys folder: "
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7611,
+  "text": "failed — type a name"
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7657,
+  "text": "Type a Base URL for "
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7657,
+  "text": " in Settings."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7726,
+  "text": "Type a Base URL for "
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7726,
+  "text": " in Settings."
+ },
+ {
+  "file": "src/panel/index.html",
+  "line": 7984,
+  "text": "Type a path first."
+ }
+]

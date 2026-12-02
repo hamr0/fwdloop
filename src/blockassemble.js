@@ -8,8 +8,7 @@
 // run-start gate prove (src/checklistsign.js). A fwd line keeps ONE close per line, whose class must equal the class its guardrail earns (signed, M4d): so a line with no guardrail of the
 // person's own can carry only the numbers tie; any other check the list built there cannot be signed on it and its rows are signed Not checked, with that reason.
 
-/** M17 am5 item 2 (D3): the reason a `~` rule on a signed Ask line is Not checked, the signed words */
-export const ASK_LINE_REASON = 'you judge it at the Ask';
+export { ASK_LINE_REASON };
 
 /**
  * M19 amendment 1 (signed 2026-11-20): a line that is a list of items and nothing else (no quote) signs class `green` with `itemShape` and no `cited`; the person's own rules on its text still ride beside it. `null` (tests only) signs no
@@ -19,6 +18,7 @@ export const ASK_LINE_REASON = 'you judge it at the Ask';
 export const SHAPE_ONLY_CLASS = 'green';
 
 import { REASON } from './reasons.js';
+import { ASK_LINE_REASON, NOT_CHECKED_WORDS, notCheckedLineText } from './refusalwords.js';
 import { KEPT_WORDS } from './pickrecord.js';
 import { tagOf } from './checkwords.js';
 import { lineRules } from './pagebits.js';
@@ -113,7 +113,7 @@ export function assembleFromBlock({ declaration, block, lines, lineSet, askLines
     const idx = isRec(r.part) && m ? m.get(r.part.part) : undefined;
     if (r.state === 'built' && r.kind !== 'floor' && (idx === null || idx === undefined)) {
       const { part: _p, ...rest } = r;
-      return { ...rest, state: 'not-checked', reason: noShapeClass.has(r.line) ? (r.kind === 'rule' ? REASON.noPick : REASON.noRule) : String(r.reason ?? 'not checked') };
+      return { ...rest, state: 'not-checked', reason: noShapeClass.has(r.line) ? (r.kind === 'rule' ? REASON.noPick : REASON.noRule) : String(r.reason ?? NOT_CHECKED_WORDS) };
     }
     return isRec(r.part) && typeof idx === 'number' ? { ...r, part: { line: r.part.line, part: idx } } : r;
   });
@@ -141,7 +141,7 @@ export function assembleFromBlock({ declaration, block, lines, lineSet, askLines
   for (const l of lines) {
     if (!askLines.has(l.n) || typeof l.guardrail !== 'string') continue;
     for (const rule of lineRules({ rule: l.guardrail })) {
-      const line = `not checked · "${rule}" — ${ASK_LINE_REASON}`;
+      const line = notCheckedLineText(rule, ASK_LINE_REASON);
       if (!notChecked.includes(line)) notChecked.push(line);
       notCheckedBy[line] = 'you';
     }

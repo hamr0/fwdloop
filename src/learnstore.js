@@ -22,7 +22,8 @@ import { readRunInputs } from './runfile.js';
 import { listFlowNames, listRunIds, readRunJobCopy } from './flow.js';
 import { readFileInside, readdirInside } from './inside.js';
 import { loadCatalogue } from './catalogue.js';
-import { ledgerNotV1Text, ledgerNotJsonText } from './refusalwords.js';
+import { ledgerNotV1Text, ledgerNotJsonText, LEDGER_PARSE_ERROR_WORD } from './refusalwords.js';
+import { ARTIFACTS_DIR } from './runnames.js';
 
 /**
  * M8 item 5a (loose end): the ONE function that turns a source as written into a place. The run-end notes (`learnAtRunEnd`: a path the panel/CLI gave the run) and
@@ -78,7 +79,7 @@ export function readLedger(home) {
     }
     return { ledger: { ...emptyLedger(), ...d }, exists: true, problem: null };
   } catch (/** @type {any} */ e) {
-    return { ledger: emptyLedger(), exists: true, problem: ledgerNotJsonText(file, e?.code ?? 'parse error') };
+    return { ledger: emptyLedger(), exists: true, problem: ledgerNotJsonText(file, e?.code ?? LEDGER_PARSE_ERROR_WORD) };
   }
 }
 
@@ -211,7 +212,7 @@ export function eventsOfRun(runDir, workflow) {
   const inputs = frozen.ok ? frozen.entries : null;
   const prose = job.present && job.ok ? (job.proseText ?? '') : '';
   const checks = readChecks(runDir);
-  const made = new Set(readdirInside(runDir, 'artifacts'));
+  const made = new Set(readdirInside(runDir, ARTIFACTS_DIR));
   const outBy = new Map((log.attempts || []).map((/** @type {any} */ a) => [`${a.step}#${a.attempt}`, a.modelOutput]));
   const lastAt = audit.at(-1)?.at ?? '1970-01-01T00:00:00.000Z';
   const model = audit.find((r) => typeof r.model === 'string')?.model ?? null;

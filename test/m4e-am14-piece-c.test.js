@@ -8,10 +8,11 @@ import { tmpdir } from 'node:os';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 
 import { buildReadout } from '../src/authoring.js';
-import { buildSetupRows, writeSetup, SETUP_FILE } from '../src/setup.js';
+import { buildSetupRows, writeSetup } from '../src/setup.js';
 import { getDraftBlock } from '../src/panel/data.js';
 import { isFwdloopAlive } from '../src/liveness.js';
 import { killChildrenAfter, until, world } from './m4e-world.mjs';
+import { SETUP_FILE } from '../src/runnames.js';
 
 killChildrenAfter();
 

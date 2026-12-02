@@ -5,6 +5,9 @@ import { isAbsolute } from 'node:path';
 import { validateSchedule } from './trigger-clock.js';
 import { isFileKind } from './trigger-files.js';
 import { WATCHABLE } from './ticket-shape.js';
+import {
+  PICK_WHEN_TYPED_TEXT_SAY, scheduleTriggerTakesText, scheduleNoInputNamedText, scheduleFullPathText, newTicketTriggerTakesText, ticketWatchOnlyText, nothingChangedText,
+} from './refusalwords.js';
 
 /** @typedef {import('./trigger-line.js').Trigger} Trigger */
 
@@ -16,25 +19,25 @@ import { WATCHABLE } from './ticket-shape.js';
  */
 export function shapeOf(t, roles) {
   if (t === null) return { ok: true, trigger: null };
-  if (!isRec(t)) return { ok: false, say: 'Pick when it runs from the choices. A schedule is not typed as text. Nothing was changed.' };
+  if (!isRec(t)) return { ok: false, say: PICK_WHEN_TYPED_TEXT_SAY };
   const o = /** @type {Record<string, unknown>} */ (t);
   if (isFileKind(o.kind)) {
     const where = o.kind === 'new-file' ? 'folder' : 'path';
     const extra = Object.keys(o).filter((k) => !['kind', 'role', where].includes(k));
-    if (extra.length > 0) return { ok: false, say: `A "${o.kind}" trigger takes a kind, a role and a ${where}, not "${extra[0]}". Nothing was changed.` };
-    if (typeof o.role !== 'string' || !roles.includes(o.role)) return { ok: false, say: `This job has no input named "${String(o.role)}" (it takes: ${roles.join(', ') || 'none'}). Pick one of those. Nothing was changed.` };
+    if (extra.length > 0) return { ok: false, say: scheduleTriggerTakesText(/** @type {string} */ (o.kind), where, extra[0]) };
+    if (typeof o.role !== 'string' || !roles.includes(o.role)) return { ok: false, say: scheduleNoInputNamedText(String(o.role), roles) };
     const p = o[where];
     // eslint-disable-next-line no-control-regex
-    if (typeof p !== 'string' || p === '' || !isAbsolute(p) || /[\x00-\x1f\x7f]/.test(p)) return { ok: false, say: `The ${where} must be a full path on one line, like /home/you/inbox. Nothing was changed.` };
+    if (typeof p !== 'string' || p === '' || !isAbsolute(p) || /[\x00-\x1f\x7f]/.test(p)) return { ok: false, say: scheduleFullPathText(where) };
     return { ok: true, trigger: /** @type {Trigger} */ (o.kind === 'new-file' ? { kind: 'new-file', role: o.role, folder: p } : { kind: 'file-updated', role: o.role, path: p }) };
   }
   if (o.kind === 'new-ticket') {
     // M12 piece 2: the person picks the input; the list address, the job's server and the look's tool are filled from the signed job (inspect), never typed here
     const extra = Object.keys(o).filter((k) => !['kind', 'role', 'watch'].includes(k));
-    if (extra.length > 0) return { ok: false, say: `A "new-ticket" trigger takes a kind and a role, not "${extra[0]}". Nothing was changed.` };
-    if (typeof o.role !== 'string' || !roles.includes(o.role)) return { ok: false, say: `This job has no input named "${String(o.role)}" (it takes: ${roles.join(', ') || 'none'}). Pick one of those. Nothing was changed.` };
-    if (o.watch !== undefined && !(Array.isArray(o.watch) && o.watch.every((w) => WATCHABLE.includes(w)))) return { ok: false, say: `A ticket schedule can watch only ${WATCHABLE.join(' and ')}. Nothing was changed.` };
+    if (extra.length > 0) return { ok: false, say: newTicketTriggerTakesText(extra[0]) };
+    if (typeof o.role !== 'string' || !roles.includes(o.role)) return { ok: false, say: scheduleNoInputNamedText(String(o.role), roles) };
+    if (o.watch !== undefined && !(Array.isArray(o.watch) && o.watch.every((w) => WATCHABLE.includes(w)))) return { ok: false, say: ticketWatchOnlyText(WATCHABLE) };
     return { ok: true, trigger: /** @type {Trigger} */ ({ kind: 'new-ticket', role: o.role, list: '', server: '', tool: '', ...(o.watch ? { watch: o.watch } : {}) }) };
   }
-  try { return { ok: true, trigger: validateSchedule(t) }; } catch (e) { return { ok: false, say: `${/** @type {Error} */ (e).message}. Nothing was changed.` }; }
+  try { return { ok: true, trigger: validateSchedule(t) }; } catch (e) { return { ok: false, say: nothingChangedText(`${/** @type {Error} */ (e).message}.`) }; }
 }

@@ -1,0 +1,48 @@
+{
+  "text": "Read the expenses sheet: 40 data rows in rows 2–41, columns Date, Description, Amount, Tax (header in row 1). Dates run 2026-09-01 through 2026-09-28, then repeat 2026-09-01 through 2026-09-12 (so the sheet covers two passes over the month). Amounts are 2-decimal strings; Tax is populated on every other row (rows 2,4,6,8,10,...) and blank on the alternating rows. A spot-check of the alternation by row number confirms the pattern is consistent across all 40 rows, and all values match the provided reads exactly.",
+  "cells": {
+    "kind": "cells",
+    "role": "expenses",
+    "header": [
+      "Date",
+      "Description",
+      "Amount",
+      "Tax"
+    ],
+    "rowCount": 40,
+    "firstRowNumber": 2,
+    "lastRowNumber": 41,
+    "dateRange": [
+      "2026-09-01",
+      "2026-09-28"
+    ],
+    "notes": [
+      "40 data rows, rows 2-41",
+      "Tax blank on alternating rows",
+      "dates repeat: 2026-09-01..28 then 2026-09-01..12"
+    ],
+    "sample": [
+      {
+        "rowNumber": 2,
+        "Date": "2026-09-01",
+        "Description": "Office rent 1",
+        "Amount": "429.34",
+        "Tax": "5.70"
+      },
+      {
+        "rowNumber": 3,
+        "Date": "2026-09-02",
+        "Description": "Café beans 2",
+        "Amount": "817.68",
+        "Tax": ""
+      },
+      {
+        "rowNumber": 41,
+        "Date": "2026-09-12",
+        "Description": "Cloud hosting 40",
+        "Amount": "133.71",
+        "Tax": ""
+      }
+    ]
+  }
+}

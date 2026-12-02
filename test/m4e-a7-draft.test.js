@@ -12,6 +12,7 @@ import { draftTotals, getDraftBlock, getRunAudit, getRunDetail, NO_DRAFT_WORDS }
 import { loadCatalogue } from '../src/catalogue.js';
 import { servedDraft } from '../scripts/panel-fixtures/served-row.mjs';
 import { killChildrenAfter, world } from './m4e-world.mjs';
+import { SAY_SRC } from './page-words.mjs';
 
 killChildrenAfter();
 const PAGE = readFileSync(new URL('../src/panel/index.html', import.meta.url), 'utf8');
@@ -86,10 +87,10 @@ const cut = (name) => {
   assert.ok(start > 0, `${name} not found`);
   return PAGE.slice(start, PAGE.indexOf('\n  }\n', start) + 5);
 };
-const load = (...names) => new Function(`${names.map(cut).join('\n')}\nreturn { ${names.join(', ')} };`)();
+const load = (...names) => new Function(`${SAY_SRC}${names.map(cut).join('\n')}\nreturn { ${names.join(', ')} };`)();
 
 test('(b) the Draft\'s one line on the first card and in the Audit header (amendment 10: with the step card\'s status): [✓] passed · drafting · time · $cost · n calls ✓; unknown figures say so; no record says so', () => {
-  const { draftLineText } = new Function(`${['countWord', 'money', 'draftFigures', 'draftHumanWord', 'draftCallsWord', 'signText', 'draftWhyOf', 'auditGroupHeaderParts', 'draftLineText'].map(cut).join('\n')}\nreturn { draftLineText };`)();
+  const { draftLineText } = new Function(`${SAY_SRC}${['countWord', 'money', 'draftFigures', 'draftHumanWord', 'draftCallsWord', 'signText', 'draftWhyOf', 'auditGroupHeaderParts', 'draftLineText'].map(cut).join('\n')}\nreturn { draftLineText };`)();
   assert.equal(draftLineText(servedDraft({ present: true, ended: 'done', timeMs: 10500, cost: '$0.0303', calls: 5 })), '[✓] passed · drafting · 10.5s · $0.0303 · 5 model calls · human checks unknown ✓');
   assert.equal(draftLineText(servedDraft({ present: true, ended: 'done', timeMs: null, cost: null, calls: null })), '[✓] passed · drafting · time unknown · cost unknown · calls unknown · human checks unknown ✓');
   assert.equal(draftLineText(servedDraft({ present: true, ended: 'not signed', timeMs: 10500, cost: '$0.0303', calls: 5 })), 'not signed · drafting · 10.5s · $0.0303 · 5 model calls · human checks unknown');
@@ -118,7 +119,7 @@ test('(b) the page: renderRun puts the Draft box first on the Map and its card f
   assert.match(run, /listEl\.appendChild\(buildDraftCardEl\(detail\.draft\)\);\n\s+stepBoxes\.forEach/, 'the Draft card is appended before the step cards');
   assert.match(cut('buildDraftCardEl'), /openAuditGroup\("drafting"\)/);
   const groups = cut('renderAuditGroups');
-  assert.match(groups, /if\(g\.draft && !Object\.prototype\.hasOwnProperty\.call\(auditExpanded, g\.step\)\) isOpen = false;/, 'the Draft never starts open');
+  assert.match(groups, /if\(g\.draft && !Object\.prototype\.hasOwnProperty\.call\(auditExpanded, foldKey\)\) isOpen = false;/, 'the Draft never starts open');
   assert.match(groups, /\(draftG \? \[draftG\] : \[\]\)\.concat\(/);
   assert.ok(PAGE.indexOf('data-testid="audit-content"') < PAGE.indexOf('id="audit-groups"'), 'the filters and the groups sit in the same content block');
   assert.doesNotMatch(PAGE.replace(/^\s*\/\/.*$/gm, ''), /Setup/, 'no "Setup" word left on the page');

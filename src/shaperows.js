@@ -14,7 +14,10 @@ import { createRubric, rubricVocabulary } from 'bareguard';
 import { lineRules, isAmountShape } from './pagebits.js';
 import { nameWhy, shapeNameRules, SHAPE_KINDS } from './shapemenu.js';
 import { countCheck, underNumbers } from './blockpick.js';
-import { ITEMS_RANGE_BAD, shapeCannotBeUsedText } from './refusalwords.js';
+import {
+  ITEMS_RANGE_BAD, shapeCannotBeUsedText, shapeListsExactlyText, atLeastText, atMostText, overText, underText, shapeListsText, upperBoundText, atLeastCharsText, atLeastWordsText, shapeOneOfText,
+  atLeastEntriesText, shapeListOfText, SHAPE_FIELDS_BAD, shapeFieldNameTwiceText, shapeNameIsFactKeyText, shapeKindOneOfText, SHAPE_RULE_NUMBER_BAD, SHAPE_ROW_BAD, SHAPE_ITEMS_WHOLE,
+} from './refusalwords.js';
 
 
 /** the key of an `[agent]` shape row and of a line's `[default]` shape row @param {number} line @param {string} name */
@@ -24,7 +27,7 @@ export const shapeDefaultKey = (line) => `L${line}.$shape`;
 
 /** the words of the `[default]` row of a shape line, drawn only when the person's words gave an item count (hamr 2026-11-18: the card's `$` row is the Not checked line): `exactly 2 items` @param {{min?: number, max?: number}|null} [count] @returns {string|null} */
 export function shapeDefaultWords(count = null) {
-  if (count && Number.isInteger(count.min) && count.min === count.max) return `the answer lists exactly ${plural(/** @type {number} */ (count.min), 'item', 'items')}`;
+  if (count && Number.isInteger(count.min) && count.min === count.max) return shapeListsExactlyText(plural(/** @type {number} */ (count.min), 'item', 'items'));
   return null;
 }
 
@@ -50,8 +53,8 @@ export function shapeCountWords(part) {
   const hi = Number.isInteger(part.maxItems) ? /** @type {number} */ (part.maxItems) : null;
   const s = (/** @type {number} */ n) => `${plural(n, 'item', 'items')}`;
   if (lo !== null && lo === hi) return shapeDefaultWords({ min: lo, max: lo });
-  const w = [...(lo !== null ? [`at least ${s(lo)}`] : []), ...(hi !== null ? [`at most ${s(hi)}`] : [])];
-  return w.length ? `the answer lists ${w.join(' and ')}` : null;
+  const w = [...(lo !== null ? [atLeastText(s(lo))] : []), ...(hi !== null ? [atMostText(s(hi))] : [])];
+  return w.length ? shapeListsText(w.join(' and ')) : null;
 }
 
 /** why the truth of a shape line's items is not checked: the person judges it at Accept (the Not checked row of every shape line) */
@@ -67,16 +70,15 @@ export const SHAPE_HEAD = SHAPE_HEAD_PARTS.join(' \u00B7 ');
 
 /** an upper bound `n` as the person's own form: "under N unit" when their words say under/fewer than/less than/below N+1 (so the signed N is "under N+1"), else "at most N unit" @param {number} n @param {string} unit @param {string} said */
 export function upper(n, unit, said) {
-  const u = unit ? ` ${unit}` : '';
   // fwd: the bound words are read by blockpick's `underNumbers` (M21 item 7), so "not under 5" is not read as "under 5"
-  return underNumbers(said).includes(n + 1) ? `under ${n + 1}${u}` : `at most ${n}${u}`;
+  return upperBoundText(n, unit, underNumbers(said).includes(n + 1));
 }
 
 /** one bound range as words: `at least 3`, `at most 10`, `over 3`, `under 10` @param {Record<string, any>} s @param {string} said @returns {string[]} */
 function range(s, said) {
   return [
-    ...(s.min !== undefined ? [`at least ${q(s.min)}`] : []), ...(s.gt !== undefined ? [`over ${q(s.gt)}`] : []),
-    ...(s.max !== undefined ? [typeof s.max === 'number' ? upper(s.max, '', said) : `at most ${q(s.max)}`] : []), ...(s.lt !== undefined ? [`under ${q(s.lt)}`] : []),
+    ...(s.min !== undefined ? [atLeastText(q(s.min))] : []), ...(s.gt !== undefined ? [overText(q(s.gt))] : []),
+    ...(s.max !== undefined ? [typeof s.max === 'number' ? upper(s.max, '', said) : atMostText(q(s.max))] : []), ...(s.lt !== undefined ? [underText(q(s.lt))] : []),
   ];
 }
 
@@ -91,8 +93,8 @@ export function shapeFieldSentence(spec, said = '') {
   switch (s.kind) {
     case 'text': {
       const c = [
-        ...(s.minChars === 1 ? ['not empty'] : s.minChars !== undefined ? [`at least ${s.minChars} characters`] : []), ...(s.maxChars !== undefined ? [upper(s.maxChars, 'characters', said)] : []),
-        ...(s.minWords !== undefined ? [`at least ${s.minWords} words`] : []), ...(s.maxWords !== undefined ? [upper(s.maxWords, 'words', said)] : []),
+        ...(s.minChars === 1 ? ['not empty'] : s.minChars !== undefined ? [atLeastCharsText(s.minChars)] : []), ...(s.maxChars !== undefined ? [upper(s.maxChars, 'characters', said)] : []),
+        ...(s.minWords !== undefined ? [atLeastWordsText(s.minWords)] : []), ...(s.maxWords !== undefined ? [upper(s.maxWords, 'words', said)] : []),
       ];
       out = c.length ? c.join(', ') : 'text';
       break;
@@ -102,11 +104,11 @@ export function shapeFieldSentence(spec, said = '') {
     case 'date': out = ['a date', ...range(s, said)].join(', '); break;
     case 'time': out = ['a time', ...range(s, said)].join(', '); break;
     case 'url': out = 'a web address'; break;
-    case 'oneOf': out = `one of: ${(Array.isArray(s.values) ? s.values : []).join(', ')}`; break;
+    case 'oneOf': out = shapeOneOfText(Array.isArray(s.values) ? s.values : []); break;
     case 'boolean': out = s.equals === true ? 'yes' : s.equals === false ? 'no' : 'yes or no'; break;
     case 'list': {
-      const c = [...(s.minEntries !== undefined ? [`at least ${s.minEntries} entries`] : []), ...(s.maxEntries !== undefined ? [upper(s.maxEntries, 'entries', said)] : []), ...(s.unique === true ? ['no repeats'] : [])];
-      out = [`a list of ${isRec(s.of) ? shapeFieldSentence(s.of, said) : 'values'}`, ...c].join(', ');
+      const c = [...(s.minEntries !== undefined ? [atLeastEntriesText(s.minEntries)] : []), ...(s.maxEntries !== undefined ? [upper(s.maxEntries, 'entries', said)] : []), ...(s.unique === true ? ['no repeats'] : [])];
+      out = [shapeListOfText(isRec(s.of) ? shapeFieldSentence(s.of, said) : 'values'), ...c].join(', ');
       break;
     }
     default: out = String(s.kind ?? 'a value');
@@ -214,7 +216,7 @@ export function shapeItemCheck(part, id, factPart = null) {
  */
 export function shapeShapeReds(part, w, red, factPart = null) {
   const fs = part.fields;
-  if (!Array.isArray(fs) || fs.length === 0) { red('invalid-value', `${w}.fields`, 'a non-empty list of fields: {name, spec, rule?, row?}'); return; }
+  if (!Array.isArray(fs) || fs.length === 0) { red('invalid-value', `${w}.fields`, SHAPE_FIELDS_BAD); return; }
   const rules = shapeNameRules();
   const seen = new Set();
   fs.forEach((/** @type {any} */ f, /** @type {number} */ i) => {
@@ -222,14 +224,14 @@ export function shapeShapeReds(part, w, red, factPart = null) {
     if (!isRec(f)) { red('invalid-value', fw, '{name, spec, rule?, row?}'); return; }
     const bad = nameWhy(f.name, rules);
     if (bad !== null) red('invalid-value', `${fw}.name`, bad);
-    else if (seen.has(f.name)) red('invalid-value', `${fw}.name`, `the field name "${f.name}" is used twice`);
+    else if (seen.has(f.name)) red('invalid-value', `${fw}.name`, shapeFieldNameTwiceText(f.name));
     else seen.add(f.name);
-    if (factPart && (f.name === 'quote' || f.name === 'values')) red('invalid-value', `${fw}.name`, `"${f.name}" is a key of the fact results on this line, so it cannot name a shape field`);
-    if (!isRec(f.spec) || !Object.hasOwn(SHAPE_KINDS, String(f.spec.kind))) red('invalid-value', `${fw}.spec.kind`, `one of ${Object.keys(SHAPE_KINDS).join(' | ')}`);
-    if (Object.hasOwn(f, 'rule') && !(Number.isInteger(f.rule) && f.rule >= 1)) red('invalid-value', `${fw}.rule`, 'the number of the ~ rule the field comes from (an integer, 1 or more)');
-    if (Object.hasOwn(f, 'row') && f.row !== 'agent') red('invalid-value', `${fw}.row`, '"agent" (the tag of a field code made its own row) or absent');
+    if (factPart && (f.name === 'quote' || f.name === 'values')) red('invalid-value', `${fw}.name`, shapeNameIsFactKeyText(f.name));
+    if (!isRec(f.spec) || !Object.hasOwn(SHAPE_KINDS, String(f.spec.kind))) red('invalid-value', `${fw}.spec.kind`, shapeKindOneOfText(Object.keys(SHAPE_KINDS)));
+    if (Object.hasOwn(f, 'rule') && !(Number.isInteger(f.rule) && f.rule >= 1)) red('invalid-value', `${fw}.rule`, SHAPE_RULE_NUMBER_BAD);
+    if (Object.hasOwn(f, 'row') && f.row !== 'agent') red('invalid-value', `${fw}.row`, SHAPE_ROW_BAD);
   });
-  for (const k of ['minItems', 'maxItems']) if (Object.hasOwn(part, k) && !(Number.isInteger(part[k]) && part[k] >= (k === 'maxItems' ? 1 : 0))) red('invalid-value', `${w}.${k}`, 'a whole number of items');
+  for (const k of ['minItems', 'maxItems']) if (Object.hasOwn(part, k) && !(Number.isInteger(part[k]) && part[k] >= (k === 'maxItems' ? 1 : 0))) red('invalid-value', `${w}.${k}`, SHAPE_ITEMS_WHOLE);
   if (Number.isInteger(part.minItems) && Number.isInteger(part.maxItems) && part.minItems > part.maxItems) red('invalid-value', `${w}.maxItems`, ITEMS_RANGE_BAD);
   if (!isRec(part) || fs.some((/** @type {any} */ f) => !isRec(f) || !isRec(f.spec))) return;
   // bareguard is the judge of whether the shape is SIGNABLE: ask it here, at $0

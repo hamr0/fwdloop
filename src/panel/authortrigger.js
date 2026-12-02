@@ -17,6 +17,9 @@
 // An old trigger LINE inside a job's prose (signed before am20) is never read by this door: nothing fires, nothing arms.
 import {
   monthlyUnreadableText, TOOLS_UNREADABLE, SHOWN_CARD_CHANGED, TAIL, FLOWS_FOLDER_MISSING, notSignedFlowText, inputNeededText, inputNotTakenText,
+  NO_GREEN_SAY, ticketInputNotListText, NO_MCP_SERVER_SAY, NEW_TICKET_ONLY_TICKETS_UNCHANGED, ticketLookToolMissingText, nothingChangedText, fileTriggerPageChangedText, fileTriggerPageSignedText,
+  NO_SEND_STEP_SAY, notARunNameChangedText, redNothingChangedText, planKeptUnreadableText, planNoLongerSignedText, noEarlierRunInputText, inputNotThereText, NO_MODEL_RECORDED_SAY,
+  scheduleNotSignedText, MONTH_NO_ROOM_SAY, RUN_DID_NOT_START, RUN_DID_NOT_START_SAY, ticketStartedNowText, ONE_TICKET_LIST_SAY, PICK_WHEN_IT_RUNS_SIGNED, startedByTriggerText,
 } from '../refusalwords.js';
 import { realpathSync } from 'node:fs';
 import { sha256Hex } from '../sha256.js';
@@ -56,7 +59,7 @@ const describe = (t) => triggerLine(t).replace('guardrail: trigger ', '');
 
 /** M12: the tool a ticket schedule's look uses. M13 piece 4: it must be in the job's signed `mcp.tools` (item 9b.1), and the schedule's two clicks sign it again. */
 export const TICKET_LOOK_TOOL = LOOK_TOOL;
-export const NO_GREEN_SAY = 'This job has not had a good run yet. Run it once by hand and get it right first; then you can set when it runs. Nothing was changed.';
+export { NO_GREEN_SAY };
 const HISTORY_FILE = 'triggers.jsonl';
 
 /** Every fire outcome of a job, oldest first, through the safe gateway. @param {string} flowDir @returns {any[]} */
@@ -146,13 +149,13 @@ function newTicketTrigger(read, trigger) {
   const no = (/** @type {string} */ say) => ({ ok: /** @type {false} */ (false), say });
   // M12 piece 2 (items 8; PRD ruling "a tool counts as used if a step or the signed schedule uses it"): the look's tool is `list_issues` on the server the job names
   const list = ticketListsOf(read.arbiter)[trigger.role];
-  if (list === undefined) return no(`The input "${trigger.role}" is not a ticket list (a GitHub issues list address), so no new ticket can start a run from it. Nothing was changed.`);
+  if (list === undefined) return no(ticketInputNotListText(trigger.role));
   const server = read.declaration?.mcp?.server;
-  if (typeof server !== 'string') return no('This job names no MCP server, so the ticket list cannot be looked at. Nothing was changed.');
-  if (flowTypeOf(read.declaration) !== 'tickets') return no('Only a Tickets MCP job can start on a new ticket. Nothing was changed.');
+  if (typeof server !== 'string') return no(NO_MCP_SERVER_SAY);
+  if (flowTypeOf(read.declaration) !== 'tickets') return no(NEW_TICKET_ONLY_TICKETS_UNCHANGED);
   // M13 piece 4 (item 9b.1): the look's tool is one of the job's signed tools, like every other tool; a job whose list lacks it cannot be scheduled by "a new ticket arrives"
   const lookTool = (Array.isArray(read.declaration.mcp.tools) ? read.declaration.mcp.tools : []).find((/** @type {string} */ t) => t === TICKET_LOOK_TOOL);
-  if (lookTool === undefined) return no(`This job's signed tools do not include ${TICKET_LOOK_TOOL}, the tool that looks for new tickets, so a new ticket cannot start a run. Draft the job again as a Tickets MCP job. Nothing was changed.`);
+  if (lookTool === undefined) return no(ticketLookToolMissingText(TICKET_LOOK_TOOL));
   // signed M12 item 7: the fields to watch come from the signed job (`ticketWatch`) unless the click itself names them; a job that names none watches nothing
   const jobWatch = read.declaration?.ticketWatch;
   const watch = trigger.watch ?? (Array.isArray(jobWatch) && jobWatch.length > 0 ? jobWatch : undefined);
@@ -195,7 +198,7 @@ export function createTriggerDoor(opts) {
     const named = checkFlowName(flow);
     if (!named.ok) return reply(400, { refused: 'flow', say: named.red });
     const read = readSignedFlow(realRoot, flow);
-    if (!read.ok) return reply(400, { refused: 'flow', say: `${notSignedFlowText(flow, 'its trigger cannot be set')} Nothing was changed.` });
+    if (!read.ok) return reply(400, { refused: 'flow', say: nothingChangedText(notSignedFlowText(flow, 'trigger')) });
     const roles = (read.arbiter.sources ?? []).map((s) => s.role);
     const shaped = shapeOf(body?.trigger === undefined ? 'missing' : body.trigger, roles);
     if (!shaped.ok) return reply(400, { refused: 'bad-trigger', say: shaped.say });
@@ -211,11 +214,11 @@ export function createTriggerDoor(opts) {
     // keeps its own signed values; the next fire uses the new schedule. (A schedule never touches the job, so there is nothing for a run to collide with.)
     const fileTrigger = trigger !== null && isFileKind(trigger.kind) ? /** @type {FileTrigger} */ (trigger) : null;
     if (fileTrigger !== null && Object.hasOwn(pageAddressesOf(read.arbiter), fileTrigger.role)) {
-      return reply(400, { refused: 'bad-trigger', say: `The input "${fileTrigger.role}" is a web page, not a file, so no file arrival can start a run from it. Nothing was changed.` }); // M10 am3
+      return reply(400, { refused: 'bad-trigger', say: fileTriggerPageChangedText(fileTrigger.role) }); // M10 am3
     }
     if (fileTrigger !== null) {
       const why = fileTriggerWhy(fileTrigger);
-      if (why !== null) return reply(400, { refused: 'bad-trigger', say: `${why} Nothing was changed.` });
+      if (why !== null) return reply(400, { refused: 'bad-trigger', say: nothingChangedText(why) });
     }
     // M6 am5 item 3: a schedule may carry the model of the run it was made from (a run field). Checked now by the Run door's own model check; the same as
     // the job's recorded model is no change (null). It is bound into the hash, written beside the trigger's ledger, and read by the fire.
@@ -235,9 +238,9 @@ export function createTriggerDoor(opts) {
     if (trigger !== null) {
       const own = flowValues(read.arbiter).destination;
       if (typeof body?.destination === 'string' && body.destination.trim() !== '' && body.destination.trim() !== own) {
-        if (own === null) return reply(400, { refused: 'bad-destination', say: 'This flow has no send step, so there is no destination to schedule. Nothing was changed.' });
+        if (own === null) return reply(400, { refused: 'bad-destination', say: NO_SEND_STEP_SAY });
         const why = destinationRefusal(body.destination.trim(), realRoot);
-        if (why !== null) return reply(400, { refused: 'bad-destination', say: `${why} Nothing was changed.` });
+        if (why !== null) return reply(400, { refused: 'bad-destination', say: nothingChangedText(why) });
         scheduledDestination = body.destination.trim();
       }
       if (Array.isArray(body?.inputs)) {
@@ -249,7 +252,7 @@ export function createTriggerDoor(opts) {
         bad.push(...pageAddressRefusals(rows, pages));
         for (const role of declared) if (!Object.hasOwn(pages, role) && !rows.some((r) => r.role === role)) bad.push({ field: 'inputs', say: inputNeededText(role) });
         for (const r of rows) if (!declared.includes(r.role)) bad.push({ field: 'inputs', say: inputNotTakenText(r.role, declared.join(', ') || 'none') });
-        if (bad.length > 0) return reply(400, { refused: 'bad-inputs', say: `${bad[0].say} Nothing was changed.`, refusals: bad });
+        if (bad.length > 0) return reply(400, { refused: 'bad-inputs', say: nothingChangedText(bad[0].say), refusals: bad });
         scheduledInputs = declared.map((role) => ({ role, path: Object.hasOwn(pages, role) ? pages[role] : /** @type {{path: string}} */ (rows.find((r) => r.role === role)).path }));
       }
     }
@@ -260,15 +263,15 @@ export function createTriggerDoor(opts) {
     const planOf = typeof body?.planOf === 'string' ? body.planOf.trim() : '';
     if (trigger !== null && planOf !== '') {
       const rr = resolveRunDir(flowDir, planOf);
-      if (!rr.ok) return reply(400, { refused: 'plan', say: `"${planOf}" is not a run name. Nothing was changed.` });
+      if (!rr.ok) return reply(400, { refused: 'plan', say: notARunNameChangedText(planOf) });
       const cat = loadCatalogue();
-      if (!cat.ok) return reply(500, { refused: 'catalogue', say: `${TOOLS_UNREADABLE} Nothing was changed.` });
+      if (!cat.ok) return reply(500, { refused: 'catalogue', say: nothingChangedText(TOOLS_UNREADABLE) });
       const pf = planForReuse({ root: realRoot, name: flow, runDir: rr.runDir, catalogue: cat.primitives });
-      if (!pf.ok) return reply(409, { refused: 'plan', say: pf.red.replace('Nothing was started.', 'Nothing was changed.') });
+      if (!pf.ok) return reply(409, { refused: 'plan', say: redNothingChangedText(pf.red) });
       scheduledFrom = planOf;
       if (!pf.same) {
         const declText = pf.read.declarationText;
-        if (typeof declText !== 'string') return reply(409, { refused: 'plan', say: `The plan ${planOf} kept cannot be read. Nothing was changed.` });
+        if (typeof declText !== 'string') return reply(409, { refused: 'plan', say: planKeptUnreadableText(planOf) });
         scheduledPlan = { run: planOf, flowHash: String(pf.read.signature.flow), declSha: sha256Hex(declText) };
       }
     }
@@ -319,7 +322,7 @@ export function createTriggerDoor(opts) {
       const rr = resolveRunDir(flowDir, planRec.run);
       const kept = rr.ok && cat.ok ? readRunJobCopy(rr.runDir, cat.primitives) : null;
       const good = kept && kept.present && kept.ok && kept.signature.flow === planRec.flowHash && typeof kept.declarationText === 'string' && sha256Hex(kept.declarationText) === planRec.declSha;
-      if (!good) return ({ outcome: 'refused', why: `The plan of ${planRec.run} is no longer the one that was signed, so nothing started. Set the schedule again.` });
+      if (!good) return ({ outcome: 'refused', why: planNoLongerSignedText(planRec.run) });
       read = /** @type {any} */ (kept);
       planRun = planRec.run;
     }
@@ -339,15 +342,15 @@ export function createTriggerDoor(opts) {
       if (cause.kind === 'ticket' && cause.role === role) { sources.push({ role, path: pages[role], ticket: cause.number, ...(cause.anyway === true ? { anyway: true } : {}) }); continue; }   // M12: this run's input is ONE ticket of the signed list
       if (Object.hasOwn(pages, role)) { sources.push({ role, path: pages[role] }); continue; } // M10 am3: a page input is its signed address, never an earlier run's or an arriving file
       const p = 'role' in trigger && trigger.role === role && cause.kind === 'file' ? cause.path : last[role];
-      if (!p) return ({ outcome: 'refused', why: `There is no earlier run of this job to take the input "${role}" from. Run it by hand once with that input. ${TAIL.started}` });
-      try { sources.push({ role, path: realpathSync(p) }); } catch { return ({ outcome: 'refused', why: `The input "${role}" is not there (${p}). ${TAIL.started}` }); }
+      if (!p) return ({ outcome: 'refused', why: noEarlierRunInputText(role) });
+      try { sources.push({ role, path: realpathSync(p) }); } catch { return ({ outcome: 'refused', why: inputNotThereText(role, p) }); }
     }
     const loaded = loadEnv();
     if (!loaded.ok) return ({ outcome: 'refused', why: String(loaded.refusal) });
     // the Run door's model check (its one `modelRefusal`), on the job's recorded model: a trigger picks no model, so a job without a record, or whose
     // line is no longer ticked / priced / keyed in Settings, is refused here at $0, never started
     const jobRec = readModelRecord(flowDir);
-    if (jobRec === null) return ({ outcome: 'refused', why: `This job has no model recorded, so it cannot start by itself. Run it by hand once from the Chat card and pick a model. ${TAIL.started}` });
+    if (jobRec === null) return ({ outcome: 'refused', why: NO_MODEL_RECORDED_SAY });
     // M6 am5 item 3: the model this schedule was signed with (a run field) wins over the job's recorded one; it is signed into the run's own values
     let rec = jobRec; let values = null;
     if (schedule.model !== null) rec = schedule.model;
@@ -399,7 +402,7 @@ export function createTriggerDoor(opts) {
         if (cur !== null && keep) carryQueue(s.flowDir, cur.sig, schedule.sig);
         armFor(s.flowDir, schedule, at, { baseline: !keep });
       } catch (e) {
-        return { status: 409, body: { ok: false, refused: 'not-armed', say: `The schedule was not signed: ${/** @type {Error} */ (e).message}. Nothing was changed.` } };
+        return { status: 409, body: { ok: false, refused: 'not-armed', say: scheduleNotSignedText(/** @type {Error} */ (e).message) } };
       }
       writeSchedule(s.flowDir, schedule);
       if (cur !== null && keep) finishCarry(s.flowDir, cur.sig, at);
@@ -446,13 +449,13 @@ export function createTriggerDoor(opts) {
       const prep = startChecks({ flow, flowDir, read, trigger, schedule }, { kind: 'ticket', role: trigger.role, number, anyway: true });
       if ('outcome' in prep) {
         const say = prep.outcome === 'busy' ? `${prep.say} ${TAIL.started}`
-          : prep.outcome === 'monthly-exhausted' ? `This month's limit has no room for this job's cap. ${TAIL.started}`
+          : prep.outcome === 'monthly-exhausted' ? MONTH_NO_ROOM_SAY
             : String(prep.why);
         return { ok: false, say };
       }
       const started = starter.start({ kind: 'run', flow, runId: '', sources: prep.sources, values: prep.values, planOf: prep.planRun }, prep.loaded);
-      if (started.status !== 202) return { ok: false, say: String(started.body.say ?? `The run did not start. ${TAIL.started}`) };
-      return { ok: true, say: `Ticket #${number} started now; the schedule is still off until a green run.` };
+      if (started.status !== 202) return { ok: false, say: String(started.body.say ?? RUN_DID_NOT_START_SAY) };
+      return { ok: true, say: ticketStartedNowText(number) };
     },
 
     /** A schedule whose job was Edited since (M9 am1: By hand again) is cancelled the way Cancel does it, once. Called at the top of every scheduler tick. */
@@ -481,7 +484,7 @@ export function createTriggerDoor(opts) {
       const unsigned = (/** @type {string} */ say) => ({ ok: /** @type {false} */ (false), say: say.replace(/ Nothing was changed\.$/, ` ${TAIL.signed}`) });
       if (spec.kind === 'new-ticket') {
         const lists = Object.keys(ticketListsOf(plan.arbiter));
-        if (lists.length !== 1) return { ok: false, say: `When a new ticket arrives needs exactly one ticket list in Inputs. ${TAIL.signed}` };
+        if (lists.length !== 1) return { ok: false, say: ONE_TICKET_LIST_SAY };
         return newTicketTrigger(plan, { role: lists[0] });
       }
       const shaped = shapeOf(spec, roles);
@@ -489,11 +492,11 @@ export function createTriggerDoor(opts) {
       const trigger = shaped.trigger;
       if (trigger !== null && isFileKind(trigger.kind)) {
         const fileTrigger = /** @type {FileTrigger} */ (trigger);
-        if (Object.hasOwn(pageAddressesOf(plan.arbiter), fileTrigger.role)) return { ok: false, say: `The input "${fileTrigger.role}" is a web page, not a file, so no file arrival can start a run from it. ${TAIL.signed}` };
+        if (Object.hasOwn(pageAddressesOf(plan.arbiter), fileTrigger.role)) return { ok: false, say: fileTriggerPageSignedText(fileTrigger.role) };
         const why = fileTriggerWhy(fileTrigger);
         if (why !== null) return { ok: false, say: `${why} ${TAIL.signed}` };
       }
-      return trigger === null ? { ok: false, say: `Pick when it runs from the choices. ${TAIL.signed}` } : { ok: true, trigger };
+      return trigger === null ? { ok: false, say: PICK_WHEN_IT_RUNS_SIGNED } : { ok: true, trigger };
     },
 
     /**
@@ -580,7 +583,7 @@ export function createTriggerDoor(opts) {
       read = prep.read; const { planRun, sources, loaded, values } = prep;
       const catchUp = base.catchUp === true;
       const record = {
-        kind: cause.kind, trigger: desc, reason: `Started by the trigger: ${desc}${catchUp ? ' (catch-up)' : ''}`, catchUp, ...(cause.kind === 'clock' ? { slot: new Date(cause.slot).toISOString(), missed: cause.missed } : cause.kind === 'ticket' ? { ticket: cause.number, sha: cause.sha, ...(cause.why ? { why: cause.why } : {}) } : { file: cause.path, sha: cause.sha }),
+        kind: cause.kind, trigger: desc, reason: startedByTriggerText(desc, catchUp), catchUp, ...(cause.kind === 'clock' ? { slot: new Date(cause.slot).toISOString(), missed: cause.missed } : cause.kind === 'ticket' ? { ticket: cause.number, sha: cause.sha, ...(cause.why ? { why: cause.why } : {}) } : { file: cause.path, sha: cause.sha }),
         // M9 am6: typed facts for the run's Job tab and Audit (their words are built from these, in src/summary-words.js, never here)
         triggerKind: trigger.kind, words: scheduleHead(trigger), at: base.at, ...(cause.kind === 'clock' ? { lateMin: Math.max(0, Math.round((now() - cause.slot) / 60_000)) } : {}),
         sig: schedule.sig, ...(schedule.from ? { fromRun: schedule.from } : {}),
@@ -590,7 +593,7 @@ export function createTriggerDoor(opts) {
       const started = starter.start({
         kind: 'trigger', flow, runId: '', sources, trigger: record, values, planOf: planRun,
       }, loaded);
-      if (started.status !== 202) return done({ outcome: 'refused', why: String(started.body.say ?? 'The run did not start.') });
+      if (started.status !== 202) return done({ outcome: 'refused', why: String(started.body.say ?? RUN_DID_NOT_START) });
       return done({ outcome: 'started', runId: started.body.runId, startId: started.body.startId });
     },
 

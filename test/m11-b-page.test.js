@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fnSrc as cutFn } from '../scripts/panel-fixtures/fn-src.mjs';
 import { served } from '../scripts/panel-fixtures/served-row.mjs';
+import { SAY_SRC } from './page-words.mjs';
 
 const PAGE = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'panel', 'index.html'), 'utf8');
 const fnSrc = (name) => cutFn(PAGE, name, '  ');
@@ -16,7 +17,7 @@ const NAMES = [
   'rlShortDate', 'groupRunsByFlow', 'matchesSearch', 'filterRuns', 'filterWorkflows', 'filtersActive',
   'rlModel', 'rlSectHtml', 'rlJumpCardHtml', 'rlScheduledCardHtml', 'rlRunCardHtml', 'rlJobCardHtml', 'rlTopHtml', 'rlSchedShown', 'rlSchedHtml', 'rlJobsHtml',
 ];
-const lib = new Function(`${NAMES.map(fnSrc).join('\n')}\nreturn {${NAMES.join(',')}};`)();
+const lib = new Function(`${SAY_SRC}${NAMES.map(fnSrc).join('\n')}\nreturn {${NAMES.join(',')}};`)();
 // the ONE short date of every card: local `MM/DD HH:MM`
 const short = (iso) => { const d = new Date(iso); const t = (n) => String(n).padStart(2, '0'); return `${t(d.getMonth() + 1)}/${t(d.getDate())} ${t(d.getHours())}:${t(d.getMinutes())}`; };
 // am20: Scheduled is drawn by rlSchedHtml, in its own box below the search; `both` is the two boxes' markup, Running now / Needs you first

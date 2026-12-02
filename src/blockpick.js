@@ -6,7 +6,9 @@
 // number is one the person's rule names.
 import { rubricVocabulary } from 'bareguard';
 import { plainWords, OFFERED } from './checkwords.js';
-import { PICK_UNREADABLE, ruleUnknownText, ruleNotOfferedText } from './refusalwords.js';
+import {
+  PICK_UNREADABLE, ruleUnknownText, ruleNotOfferedText, pickNotTakenText, pickNotWholeText, pickNumberNotNamedText, pickNotWordsText, pickWordsNotInText, pickTokenNotInText, pickSectionCountText,
+} from './refusalwords.js';
 
 export { plainWords };
 
@@ -128,7 +130,7 @@ export function keepOrDrop(guardrail, sug) {
   const own = Object.keys(VOCAB[rule].fields).filter((k) => !IGNORED.has(k));
   for (const k of own) if (VOCAB[rule].fields[k].required && sug[k] == null) return { kept: false, why: `${rule} needs ${k}` };
   const allowed = new Set([...own, 'rule', 'line', 'guardrail']);
-  for (const k of Object.keys(sug)) if (sug[k] != null && !allowed.has(k)) return { kept: false, why: `${rule} does not take ${k}` };
+  for (const k of Object.keys(sug)) if (sug[k] != null && !allowed.has(k)) return { kept: false, why: pickNotTakenText(rule, k) };
   /** @type {Record<string, any>} */
   const check = { rule };
   for (const k of own) {
@@ -136,26 +138,26 @@ export function keepOrDrop(guardrail, sug) {
     if (v == null) continue;
     if (NUM_FIELDS.includes(k)) {
       const floor = rule === 'maxListItems' ? 0 : 1; // maxListItems 0 = no bullets (bareguard 0.35); every other count starts at 1
-      if (!Number.isInteger(v) || v < floor) return { kept: false, why: `${k} ${JSON.stringify(v)} is not a whole number >= ${floor}` };
+      if (!Number.isInteger(v) || v < floor) return { kept: false, why: pickNotWholeText(k, v, floor) };
       const named = rule === 'maxWords' || rule === 'minWords' ? wordBoundNumbers(rule, guardrail)
         : k === 'wordsPerSection' ? [guardrailWordsPerSection(guardrail)].filter((x) => x !== null)
           : listBoundNumbers(rule, guardrail);
-      if (!named.includes(v)) return { kept: false, why: `${k} ${v} is not a number the guardrail names (${named.join(', ') || 'it names none'})` };
+      if (!named.includes(v)) return { kept: false, why: pickNumberNotNamedText(k, v, named) };
       check[k] = v;
     } else if (WORD_FIELDS.includes(k)) {
-      if (!Array.isArray(v) || v.length === 0 || v.some((s) => typeof s !== 'string' || s.trim() === '')) return { kept: false, why: `${k} is not a list of words` };
+      if (!Array.isArray(v) || v.length === 0 || v.some((s) => typeof s !== 'string' || s.trim() === '')) return { kept: false, why: pickNotWordsText(k) };
       const gTok = tokens(guardrail);
       const gNorm = norm(guardrail);
       for (const s of v) {
-        if (!gNorm.includes(norm(s))) return { kept: false, why: `${k} "${s}" is not in the guardrail's words` };
-        for (const t of tokens(s)) if (!gTok.has(t)) return { kept: false, why: `${k} word "${t}" is not a word of the guardrail` };
+        if (!gNorm.includes(norm(s))) return { kept: false, why: pickWordsNotInText(k, s) };
+        for (const t of tokens(s)) if (!gTok.has(t)) return { kept: false, why: pickTokenNotInText(k, t) };
       }
       check[k] = v;
     }
   }
   if (rule === 'sections' || rule === 'sectionOrder' || rule === 'sectionWords') {
     const want = guardrailSectionCount(guardrail);
-    if (want !== null && check.names.length !== want) return { kept: false, why: `the guardrail says ${want} sections; the check has ${check.names.length}` };
+    if (want !== null && check.names.length !== want) return { kept: false, why: pickSectionCountText(want, check.names.length) };
   }
   return { kept: true, check };
 }

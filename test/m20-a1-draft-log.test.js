@@ -15,13 +15,12 @@ const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src')
 
 /** file (relative to src) -> why it names `log.json` */
 const NAMES = {
-  'books.js': 'readLog: the run\'s log.json, its one reader',
   'flow.js': 'readDraftLog: the draft\'s log.json, its one reader',
   'runner.js': 'writeLog: the run\'s log.json writer',
   'authoring.js': 'the draft\'s log.json writer (the CLI draft)',
   'planrebuild.js': 'the draft\'s log.json writer (the $0 rebuild)',
   'panel/data.js': 'screen words only ("log.json is missing"); reads nothing here',
-  'liveness.js': 'BOOK_FILES: a name in a list of files whose mtime says the run is alive; reads nothing',
+  'runnames.js': 'the one place every run-folder entry name is spelled',
 };
 
 function walk(dir) {

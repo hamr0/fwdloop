@@ -14,6 +14,7 @@ import { sheetCheckName, sheetFoundWords } from './sheetblock.js';
 import { isRec } from './isrec.js';
 import {
   inputsNotSavedText, inputUnknownText, inputTableMissingText, inputMissingText, inputsChangedText, CHECK_NO_SHEET, checkStoppedText, checkNotFinishedText,
+  SHEET_STEP_NEEDS_OBJECT, NO_DETAIL, SHEET_CHECK_FAILED, tableCheckFailsOnInputText,
 } from './refusalwords.js';
 
 /** The sheet inputs any step's `close.sheet` reads, once each, in order. @param {any[]} steps @returns {string[]} */
@@ -77,7 +78,7 @@ export async function closeSheet(checks, artifact, sheet) {
       const red = sheet && sheet.ok === false ? sheet.red : CHECK_NO_SHEET;
       return /** @type {any} */ ({ verdict: 'unparseable', red });
     }
-    if (!isRec(artifact)) return /** @type {any} */ ({ verdict: 'unparseable', red: 'a sheet step must answer with an object, one field per check named in its job' });
+    if (!isRec(artifact)) return /** @type {any} */ ({ verdict: 'unparseable', red: SHEET_STEP_NEEDS_OBJECT });
     const rubric = createRubric({ schema: 1, goal: 'sheet', inputs: sheet.inputs, checkpoints: { sheet: { gating: true, checks: bareguardChecks(checks) } }, maxReds: 3 });
     const res = await checkStep(rubric, 'sheet', artifact, { tables: sheet.tables });
     if (res.verdict === 'stopped') {
@@ -86,7 +87,7 @@ export async function closeSheet(checks, artifact, sheet) {
         return /** @type {any} */ ({ verdict: 'crash', red: inputsChangedText(moved) });
       }
       const fault = res.fault;
-      return /** @type {any} */ ({ verdict: 'crash', red: checkStoppedText(fault?.id ?? 'sheet', fault?.kind ?? 'no detail', fault?.detail) });
+      return /** @type {any} */ ({ verdict: 'crash', red: checkStoppedText(fault?.id ?? 'sheet', fault?.kind ?? NO_DETAIL, fault?.detail) });
     }
     const gaps = res.verdict === 'red' ? res.gaps : [];
     const rows = checks.map((c) => {
@@ -96,7 +97,7 @@ export async function closeSheet(checks, artifact, sheet) {
     });
     const sheetRecord = { inputs: sheet.inputs, claims: artifact, checks: rows.map((r) => ({ id: r.id, text: r.text, ok: r.ok, result: r.ok ? null : r.result })) };
     if (res.verdict === 'red') {
-      const red = renderGaps(gaps) || 'a sheet check failed';
+      const red = renderGaps(gaps) || SHEET_CHECK_FAILED;
       return /** @type {any} */ ({ verdict: 'red', red, reds: [red], checks: rows, sheetRecord });
     }
     return /** @type {any} */ ({ verdict: 'green', red: null, reds: [], checks: rows, sheetRecord });
@@ -129,7 +130,7 @@ export async function tableChecksFailingOnInput(declaration, tables) {
       if (!row || row.verdict !== 'red') continue;
       const gaps = renderGaps(row.gaps);
       const what = gaps.startsWith(`${c.id}: `) ? gaps.slice(c.id.length + 2) : gaps;
-      reds.push(`line ${s.fromLine}: the table check "${sheetCheckName(c)}" already fails on the input "${c.table}" (${what}), so this step could never pass. A table check judges the input sheet itself; to check what the step gives, use a cells check.`);
+      reds.push(tableCheckFailsOnInputText(s.fromLine, sheetCheckName(c), c.table, what));
     }
   }
   return reds;

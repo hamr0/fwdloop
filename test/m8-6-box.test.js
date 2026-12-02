@@ -9,8 +9,8 @@ import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { killChildrenAfter } from './m4e-world.mjs';
 import { greenWorld } from './m9-trigger-world.mjs';
 import { emptyLedger, countLedger, renderHints } from '../src/learn.js';
-import { LEARNINGS_FILE } from '../src/flowmodel.js';
 import { cardsOf } from './m8-learn-fixtures.js';
+import { LEARNINGS_FILE } from '../src/runnames.js';
 
 killChildrenAfter();
 const CLOSERS = [];

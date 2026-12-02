@@ -30,6 +30,11 @@ import {
   COST_UNKNOWN, costText, NO_ROUND_PRICED, NO_PRICED_SPEND, ANSWER_UNREADABLE, OLD_LOCK_SAY, QUESTION_NOT_KEPT, DRAFT_NOT_KEPT, OLD_ASK_WHY, ASK_STEP_UNKNOWN_WHY, joinReds,
   NOT_RECORDED, TIME_NOT_RECORDED, RUN_PROCESS_GONE, RUN_PARKED_UNKNOWN, RUN_UNKNOWN_OLD, RUN_FRESH_NO_PROCESS, RUN_START_NOT_RECORDED, noEndingYetText, MODEL_NOT_YET, MODEL_NEVER_RECORDED,
   NO_ATTEMPT_YET, SIGNATURE_INCOMPLETE, jobUnreadableText, JOB_PLAN_NO_STEPS,
+  RESUME_REASON_UNKNOWN, WAITING_LABEL, STUCK_LABEL, STUCK_LOCK_LABEL, BROKEN_ANSWER_WHY, CRASHED_LABEL, JOB_EDITED_LINE, RUNNING_WHY, LATE_ANSWER_WHY, NO_ANSWER_WHY, ANSWER_PICKING_UP_LABEL,
+  ANSWER_SAVED_STOPPED_LABEL, RESUME_TOOK_OVER_LABEL, stoppedAtAskResumeText, STOPPED_AFTER_STEP_LABEL, capHaltResumeLabel, RERUN_STOPPED_LABEL, ASK_EXPIRED_LABEL, failedOutcomeLabel,
+  ASK_EXPIRED_NOT_RESUMED_LABEL, ANSWERED_NOT_RESUMED_LABEL, NOT_READ_CANNOT_RESUME, resumeToGoOnText, FLOW_NO_RUNS_WHY, RUNNING_NO_SPEND_WHY, STOP_REASON_CLEAN, STOP_REASON_RERUN,
+  waitingOnYouText, STOP_REASON_NOT_STOPPED, NO_HISTORY_ROW_WHY, copyMismatchText, RESULT_TAB_NOT_FOUND, unrecognisedAnswerText,
+  STOPPED_BY_YOU_REASON, stopDividerText, moneyCapReachedReason,
 } from '../refusalwords.js';
 import { plainPlanCheck, pickPlanRed } from '../plain-checks.js';
 import { compareNatural } from '../natural.js';
@@ -37,10 +42,8 @@ import { join } from 'node:path';
 
 import { readFlow, readPlan, readRunPlan, readRunJobCopy, listFlowNames, listRunIds, resolveRunDir, checkFlowName } from '../flow.js';
 import { isInside, readFileInside, readdirInside, stampsInside } from '../inside.js';
-import {
-  readAudit, readHistory, endRow, readPidRows, readSavedAnswer, processStarted, readRunState, readLog, readHaltRecord, readTriggerRecord, consumedAnswerName, askIdOfConsumedName,
-  endingWord, auditSignWord, toneOf, isAskRow, isBlockedEnding, isGoodEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools,
-} from '../books.js';
+import { runWorkMs } from '../worktime.js';
+import { readAudit, readHistory, endRow, readPidRows, readSavedAnswer, processStarted, readRunState, readLog, readHaltRecord, readTriggerRecord, endingWord, auditSignWord, toneOf, isAskRow, isBlockedEnding, isGoodEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools } from '../books.js';
 import {
   readAsk, stopPending,
 } from '../runner.js';
@@ -57,7 +60,7 @@ import { panelQuestionText, decidedWords } from '../pageask.js';
 import { csvRolesOf, askSheetCard } from '../sheetblock.js';
 import { readSheetChecks } from '../sheet-record.js';
 import {
-  NO_COPY_SAY, catchUpWords, endedLineWords, endedWords, needsLeftWords, nextInWords, nextTimeWords, scheduleAuditWords, scheduleBlockWords, scheduleFieldWords, scheduledNextFor, scheduledWords, startedNothing, startedWords,
+  NO_COPY_SAY, catchUpWords, endedLineWords, endedWords, needsLeftWords, nextInWords, nextTimeWords, scheduleAuditWords, scheduleBlockWords, scheduleFieldWords, scheduledNextFor, scheduledWords, shortStamp, startedNothing, startedWords,
 } from '../summary-words.js';
 import { MAX_STRUCTURE_RETRIES } from '../drafter.js';
 import { hasResultCards, checkTypeOf, buildResult, downloadOf, readCitedChecks } from './result.js';
@@ -81,6 +84,7 @@ import {
 import {
   readAskEvidence, listArchivedAsks, normalizeDecision, DECISION_STATUS, decisionStatus, answerTiming, askDeadlineState,
 } from '../ask.js';
+import { consumedAnswerName, askIdOfConsumedName, SPEND_FILE, ASKS_DIR, RUN_JOB_DIR } from '../runnames.js';
 
 /** `{ ok:false, red }` result shape every exported function here can return
  *  instead of throwing — the server maps this to a 4xx, never a crash.
@@ -186,7 +190,7 @@ export function savedAnswerOf(runDir) {
 
 /** What the `resume` field says when the panel has no attempt record for a run
  *  (it restarted since the answer was saved) — said so, never blank. */
-export const RESUME_REASON_UNKNOWN = 'reason unknown: the panel restarted, so it has no record of the resume attempt';
+export { RESUME_REASON_UNKNOWN };
 
 /**
  * M4b amendment 1 scope 2: the ONE derivation of "answer saved, resume not
@@ -219,7 +223,7 @@ export function deriveResumeState({ savedAnswer: savedOnDisk, attempt, ask = nul
     }
     if (attempt && attempt.state === 'in-flight' && attempt.askId === saved.askId) {
       return {
-        state: 'starting', askId: saved.askId, tries, maxTries, reason: null, label: 'your answer is saved; the run is picking it up',
+        state: 'starting', askId: saved.askId, tries, maxTries, reason: null, label: ANSWER_PICKING_UP_LABEL,
       };
     }
     const mine = attempt && attempt.askId === saved.askId;
@@ -229,12 +233,12 @@ export function deriveResumeState({ savedAnswer: savedOnDisk, attempt, ask = nul
       tries: mine ? tries : null,
       maxTries: mine ? maxTries : null,
       reason: mine && typeof attempt.refusal === 'string' && attempt.refusal.length > 0 ? attempt.refusal : RESUME_REASON_UNKNOWN,
-      label: 'your answer is saved; the run stopped before using it',
+      label: ANSWER_SAVED_STOPPED_LABEL,
     };
   }
   if (attempt) {
     return {
-      state: 'took-over', askId: attempt.askId, tries, maxTries, reason: null, label: 'resume took over the answer',
+      state: 'took-over', askId: attempt.askId, tries, maxTries, reason: null, label: RESUME_TOOK_OVER_LABEL,
     };
   }
   return null;
@@ -244,12 +248,8 @@ export function deriveResumeState({ savedAnswer: savedOnDisk, attempt, ask = nul
 export const answerPickedUp = (resume, askId) => resume != null && resume.askId === askId
   && (resume.state === 'starting' || resume.state === 'not-started');
 
-export const WAITING_LABEL = 'waiting on you (parked, unanswered)';
-export const STUCK_LABEL = 'stuck — your answer is saved; the run stopped before using it';
-export const STUCK_LOCK_LABEL = 'stuck — an old resume lock is in the way';
+export { WAITING_LABEL, STUCK_LABEL, STUCK_LOCK_LABEL, BROKEN_ANSWER_WHY, CRASHED_LABEL };
 export const BROKEN_LABEL = ANSWER_UNREADABLE;
-export const BROKEN_ANSWER_WHY = 'Please answer again; the broken one is kept aside.';
-export const CRASHED_LABEL = 'crashed after taking your answer — start a fresh run';
 
 /**
  * M4c-fix amendment 2 (g): the ONE table from a sign to its bold word. Runs, the Inbox and the run header all show
@@ -440,16 +440,16 @@ export function computeGlyph({
     if (jobEdited === true && isResumableEnding(historyRow.outcome)) return { glyph: '[■]', label: JOB_EDITED_LINE };
     // M4e amendment 4 item 4: a run the human stopped, or one that hit its money cap and can be continued, is `[■]` stopped — never "failed".
     if (historyRow.outcome === 'stopped') {
-      return { glyph: '[■]', label: stoppedAtAsk ? `${stoppedAtAsk}${STOPPED_AT_ASK_START_RE.test(stoppedAtAsk) ? ';' : ' —'} Resume to go on` : 'stopped — after the step that was running; Resume to go on' };
+      return { glyph: '[■]', label: stoppedAtAsk ? stoppedAtAskResumeText(stoppedAtAsk, STOPPED_AT_ASK_START_RE.test(stoppedAtAsk)) : STOPPED_AFTER_STEP_LABEL };
     }
     // M20 am9 item 2: every cap reads `[■] capped`; one that can be continued says why and what to do. One that cannot (M20 am1 item 9) is never "failed (cap-halt)"
-    if (historyRow.outcome === 'cap-halt' && resumable) return { glyph: '[■]', label: `${endingWord('cap-halt')} — money cap; raise it and Resume` };
+    if (historyRow.outcome === 'cap-halt' && resumable) return { glyph: '[■]', label: capHaltResumeLabel(endingWord('cap-halt')) };
     if (historyRow.outcome === 'cap-halt') return { glyph: '[■]', label: endingWord('cap-halt') ?? '' };
     // M4b amendment 3: a run the human ended on purpose with rerun is not a failure.
-    if (historyRow.outcome === 'rerun') return { glyph: '[✗]', label: 'stopped by you (rerun), a fresh run was started' };
+    if (historyRow.outcome === 'rerun') return { glyph: '[✗]', label: RERUN_STOPPED_LABEL };
     // M4c-fix amendment 1 (c): a run ended because its ask expired is `[!]` expired, never failed (it spent nothing more).
-    if (historyRow.outcome === 'ask-expired') return { glyph: '[!]', label: 'ask expired — nobody answered in time' };
-    return { glyph: '[✗]', label: `failed (${historyRow.outcome ?? 'unknown outcome'})` };
+    if (historyRow.outcome === 'ask-expired') return { glyph: '[!]', label: ASK_EXPIRED_LABEL };
+    return { glyph: '[✗]', label: failedOutcomeLabel(historyRow.outcome) };
   }
   if (askJson && resume && resume.state === 'starting') {
     return { glyph: '[·]', label: resume.label };
@@ -464,7 +464,7 @@ export function computeGlyph({
   // row" alone never means died.
   if (askJson && !consumedAnswerExists) {
     if (askDeadlineState(askJson.expiresAt, now()) === 'past') {
-      return { glyph: '[!]', label: 'ask expired, not resumed yet' };
+      return { glyph: '[!]', label: ASK_EXPIRED_NOT_RESUMED_LABEL };
     }
     return { glyph: '[·]', label: WAITING_LABEL };
   }
@@ -472,7 +472,7 @@ export function computeGlyph({
     // M4c: the answer was consumed — a resume process took it. Alive = working on it.
     if (liveness === 'running') return { glyph: '[▶]', label: 'working on your answer' };
     if (liveness === 'gone') return { glyph: '[?]', label: CRASHED_LABEL };
-    return { glyph: '[·]', label: 'answered, not resumed yet' };
+    return { glyph: '[·]', label: ANSWERED_NOT_RESUMED_LABEL };
   }
   // M4c: no end row, no open ask — is a process still working? Pid row first
   // (`liveness`, src/liveness.js); with no row or no /proc (`unknown`), the
@@ -809,6 +809,15 @@ export function groupStateText(rows) {
   return auditSignWord(last.verdict, last.class, last.gap, isAskRow(last)).word;
 }
 
+/** A step's own cost words from its rows (the group header's, or one leg's of a step with a Stop): a bare `$X`, `at least $X` when a row is a floor, `costWhy` when no row ever priced. @param {any[]} rows */
+function groupCostOf(rows) {
+  const priced = rows.filter((r) => typeof r.usd === 'number' && Number.isFinite(r.usd));
+  if (priced.length === 0) return { cost: null, costWhy: COST_UNKNOWN };
+  const sum = priced.reduce((acc, r) => acc + r.usd, 0);
+  const cd = costDisplay(sum, !priced.some((r) => r.spendComplete === false));
+  return { cost: cd.ok ? cd.display : null, costWhy: cd.ok ? null : cd.why };
+}
+
 /**
  * hamr's 2026-09-27 exit-check review #1: the Audit tab's grouped-by-step
  * header pieces, computed HERE (server-side) so `src/panel/index.html` only
@@ -844,60 +853,51 @@ export function deriveAuditGroups(enrichedRows) {
     if (!byStep.has(key)) { byStep.set(key, []); order.push(key); }
     byStep.get(key).push(r);
   }
-  return order.map((key) => {
-    const rows = byStep.get(key);
-    const step = auditStepName(key);
-    const closeClass = rows[0].class ?? null;
-    const timeMs = rows.reduce((acc, r) => acc + (typeof r.wallMs === 'number' ? r.wallMs : 0), 0);
+  return order.map((key) => auditGroupOf(key, byStep.get(key)));
+}
 
-    const priced = rows.filter((r) => typeof r.usd === 'number' && Number.isFinite(r.usd));
-    let cost = null;
-    let costWhy = null;
-    if (priced.length === 0) {
-      costWhy = COST_UNKNOWN;
-    } else {
-      const sum = priced.reduce((acc, r) => acc + r.usd, 0);
-      const partial = priced.some((r) => r.spendComplete === false);
-      const cd = costDisplay(sum, partial ? false : true);
-      cost = cd.ok ? cd.display : null;
-      if (!cd.ok) costWhy = cd.why;
-    }
+/** M21 am13d: one group (header pieces and rows) of a step's `rows`, or of one leg's slice of them; the ONE builder of a group, `deriveAuditGroups` and the Stop split both call it. @param {string|null} key @param {any[]} rows */
+function auditGroupOf(key, rows) {
+  const step = auditStepName(key);
+  const closeClass = rows[0].class ?? null;
+  const timeMs = rows.reduce((acc, r) => acc + (typeof r.wallMs === 'number' ? r.wallMs : 0), 0);
 
-    let anyNotRecorded = false;
-    let anyTotal = false;
-    let tokensTotal = 0;
-    for (const r of rows) {
-      const td = r.tokensDisplay;
-      if (td && td.kind === 'not-recorded') anyNotRecorded = true;
-      else if (td && td.kind === 'total') { anyTotal = true; tokensTotal += td.total; }
-    }
-    const tokensTotalValue = (anyNotRecorded || !anyTotal) ? null : tokensTotal;
+  const { cost, costWhy } = groupCostOf(rows);
 
-    const tryMarks = deriveStepTryMarks(closeClass, rows.filter(isTryRow));
-    const { toolsTotal, toolsWhy, ungranted } = summarizeStepTools(rows);
-    const state = deriveStepGroupState(rows);
-    const stateText = groupStateText(rows);
-    return {
-      step,
-      state,
-      stateText,
-      ...stepSignWord(state, stateText),
-      closeClass,
-      timeMs,
-      durationText: durationText(timeMs),
-      cost,
-      costWhy,
-      tokensTotal: tokensTotalValue,
-      toolsTotal,
-      toolsWhy,
-      ungranted,
-      tryCount: key === null ? 0 : tryMarks.length,
-      tryMarks: key === null ? [] : tryMarks,
-      tryTones: key === null ? [] : tryMarks.map((m) => toneOf('mark', m)),
-      ...(key === null ? { run: true } : {}),
-      rows,
-    };
-  });
+  let anyNotRecorded = false;
+  let anyTotal = false;
+  let tokensTotal = 0;
+  for (const r of rows) {
+    const td = r.tokensDisplay;
+    if (td && td.kind === 'not-recorded') anyNotRecorded = true;
+    else if (td && td.kind === 'total') { anyTotal = true; tokensTotal += td.total; }
+  }
+  const tokensTotalValue = (anyNotRecorded || !anyTotal) ? null : tokensTotal;
+
+  const tryMarks = deriveStepTryMarks(closeClass, rows.filter(isTryRow));
+  const { toolsTotal, toolsWhy, ungranted } = summarizeStepTools(rows);
+  const state = deriveStepGroupState(rows);
+  const stateText = groupStateText(rows);
+  return {
+    step,
+    state,
+    stateText,
+    ...stepSignWord(state, stateText),
+    closeClass,
+    timeMs,
+    durationText: durationText(timeMs),
+    cost,
+    costWhy,
+    tokensTotal: tokensTotalValue,
+    toolsTotal,
+    toolsWhy,
+    ungranted,
+    tryCount: key === null ? 0 : tryMarks.length,
+    tryMarks: key === null ? [] : tryMarks,
+    tryTones: key === null ? [] : tryMarks.map((m) => toneOf('mark', m)),
+    ...(key === null ? { run: true } : {}),
+    rows,
+  };
 }
 
 /**
@@ -958,7 +958,6 @@ function readRunJob(a) {
 /** M6 amendment 4: a stopped / cap-halted run (its halt record agrees with its end row) whose readable job is not the one it halted under. */
 const runJobEdited = (halt, historyRow, flowRead) => halt.ok && flowRead.ok && historyRow !== null && historyRow.outcome === halt.halt.outcome && !haltMatchesJob(halt, flowRead);
 /** The whole line (Runs, Ask and Inbox alike) of a stopped run whose job was edited since: no Resume is offered. */
-const JOB_EDITED_LINE = 'stopped — the job was edited; start a new run';
 
 /**
  * Read every book fwdloop can hold for one run, once. The shared context
@@ -979,12 +978,12 @@ function loadRunContext(root, flowDir, runDir, flowName, runId, catalogue, attem
   if (historyRows === null) { historyRows = readHistory(flowDir); if (opts.history) opts.history.rows = historyRows; }
   const historyRow = endRow(historyRows, runDir, runId);
   const noJob = opts.jobOnlyIfResumable === true && !(historyRow !== null && isResumableEnding(historyRow.outcome));
-  const { read: flowRead, ownCopy } = /** @type {{read: any, ownCopy: boolean}} */ (noJob ? { read: { ok: false, reds: ['not read: this run cannot be resumed'] }, ownCopy: false } : readRunJob({ root, name: flowName, catalogue, runDir }));
+  const { read: flowRead, ownCopy } = /** @type {{read: any, ownCopy: boolean}} */ (noJob ? { read: { ok: false, reds: [NOT_READ_CANNOT_RESUME] }, ownCopy: false } : readRunJob({ root, name: flowName, catalogue, runDir }));
   // M4e amendment 5 item 3 / amendment 4 item 6: the run's own signed values (its newest version) lie over the flow's
   const inForce = flowRead.ok ? applyRunValues(flowRead.arbiter, flowName, flowRead.signature.flow, pickRunValues(runDir)) : null;
   const halt = readHaltRecord(runDir);
   const auditRows = readAudit(runDir);
-  const spendRows = readSpendRows(join(runDir, 'spend.jsonl'));
+  const spendRows = readSpendRows(join(runDir, SPEND_FILE));
   const logJson = readLog(runDir);
   const askJson = readAsk(runDir);
   const stateJson = readRunState(runDir);
@@ -1004,6 +1003,8 @@ function loadRunContext(root, flowDir, runDir, flowName, runId, catalogue, attem
     // the arbiter this run executes under (the flow's own unless the run has signed values), or null when the flow does not read
     arbiter: inForce && inForce.ok ? inForce.arbiter : (flowRead.ok ? flowRead.arbiter : null),
     historyRow,
+    // M21 am13f: every history row of the flow (the loader's own read), for the money at a continued cap halt
+    historyRows,
     // M4e amendment 4 item 4: a cap-halted or stopped run that can be continued (`halt.json` is the runner's record)
     resumable: halt.ok && historyRow !== null && historyRow.outcome === halt.halt.outcome,
     // M6 F5: the job on disk is still the one the run halted under (the runner refuses a Resume otherwise: "signature mismatch")
@@ -1013,6 +1014,8 @@ function loadRunContext(root, flowDir, runDir, flowName, runId, catalogue, attem
     // amendment 16 I4: how a stopped run was stopped, in the runner's own words (`stopped at the ask of step N`), or null (stopped after a step)
     stoppedAtAsk: lastStoppedAtAsk(runDir, auditRows, historyRow !== null),
     auditRows,
+    // M21 am13e: the run's time is its working time, the ONE owner (src/worktime.js); only an ended run has one (a run still going has no history row)
+    workMs: historyRow ? runWorkMs(runDir, auditRows) : null,
     spendRows,
     logJson,
     askJson,
@@ -1057,7 +1060,7 @@ function stoppedAskWords(ordered, audit) {
 /** What the Runs label says of a run stopped at an ask whose step the books cannot name; the Ask tab and the Inbox say the same. */
 const STOPPED_STEP_UNKNOWN = 'stopped';
 /** The whole line a stopped run reads when its step cannot be named (Runs, Ask and Inbox alike; am41 item 4). `computeGlyph` builds the same words from STOPPED_STEP_UNKNOWN. */
-const STOPPED_UNKNOWN_LINE = `${STOPPED_STEP_UNKNOWN} — Resume to go on`;
+const STOPPED_UNKNOWN_LINE = resumeToGoOnText(STOPPED_STEP_UNKNOWN);
 
 /**
  * How a stopped run was stopped, for its Runs label: the newest `stopped` audit row, when the runner wrote its `gap` as
@@ -1091,7 +1094,6 @@ function firstPidStartedAt(runDir) {
 
 /** The ONE running rule for wording is the glyph's own (`computeGlyph` -> `[▶]`, which already
  *  folds in `runLiveness`): a run with no end row whose glyph is `[▶]` is running. */
-const RUNNING_WHY = 'still running — not finished yet';
 /** @param {any} ctx @param {string} glyph */
 const isRunningNow = (ctx, glyph) => !ctx.historyRow && glyph === '[▶]';
 
@@ -1183,7 +1185,7 @@ export function listRuns({ root, catalogue, resumeAttempt, startingRun, now = Da
     if (runIds.length === 0) {
       rows.push({
         flow: flowName, runId: null, glyph: null, label: null, spend: null, at: null,
-        why: 'this flow has no runs yet',
+        why: FLOW_NO_RUNS_WHY,
       });
       continue;
     }
@@ -1232,14 +1234,14 @@ export function listRuns({ root, catalogue, resumeAttempt, startingRun, now = Da
         resume: ctx.resume,
         spend,
         spendWhy: (!ctx.historyRow && spend === null)
-          ? (isRunningNow(ctx, glyph) ? 'running — no priced spend yet' : NO_PRICED_SPEND)
+          ? (isRunningNow(ctx, glyph) ? RUNNING_NO_SPEND_WHY : NO_PRICED_SPEND)
           : null,
         waiting: waitingAsk !== null,
         waitingAskId: waitingAsk ? waitingAsk.ask.askId : null,
         timeLeftMs: waitingAsk ? waitingAsk.timeLeftMs : null,
         at: ctx.historyRow ? ctx.historyRow.at : null,
-        wallMs: ctx.historyRow && typeof ctx.historyRow.wallMs === 'number' ? ctx.historyRow.wallMs : null,
-        durationText: ctx.historyRow && typeof ctx.historyRow.wallMs === 'number' ? durationText(ctx.historyRow.wallMs) : null,
+        wallMs: ctx.workMs,
+        durationText: ctx.workMs !== null ? durationText(ctx.workMs) : null,
         askedAt,
         startedAt: isRunningNow(ctx, glyph) ? ctx.startedAt : null,
         atWhy: (ctx.historyRow || askedAt) ? null
@@ -1756,6 +1758,7 @@ export function getRunDetail({
           tokensTotal: group ? group.tokensTotal : null,
           toolsTotal: group ? group.toolsTotal : null,
           toolsWhy: group ? group.toolsWhy : null,
+          countsText: group?.fold?.countsText ?? null,
           ungranted: group ? group.ungranted : [],
           tryMarks: group ? group.tryMarks : [],
           tryTones: group ? group.tryTones : [],
@@ -1801,26 +1804,26 @@ export function getRunDetail({
   let stopReason = null;
   let stopReasonWhy = null;
   if (ctx.historyRow && ctx.historyRow.outcome === 'complete') {
-    stopReasonWhy = 'run completed clean — there is no stop reason to show';
+    stopReasonWhy = STOP_REASON_CLEAN;
   } else if (ctx.historyRow && ctx.historyRow.outcome === 'rerun') {
     // M4b amendment 3: the human ended this run on purpose; an earlier redo's
     // audit row is not "why it stopped".
-    stopReasonWhy = 'stopped by you (rerun), a fresh run was started — there is no failure to show';
+    stopReasonWhy = STOP_REASON_RERUN;
   } else if (ctx.historyRow && ctx.historyRow.outcome === 'stopped') {
     // M4e amendment 4: the human's Stop is not a failure on any step; no step card carries it.
-    stopReasonWhy = typeof ctx.logJson?.red === 'string' && ctx.logJson.red.length > 0 ? ctx.logJson.red : 'stopped by you';
+    stopReasonWhy = typeof ctx.logJson?.red === 'string' && ctx.logJson.red.length > 0 ? ctx.logJson.red : auditSignWord('stopped').word;
   } else if (ctx.resume && (ctx.resume.state === 'starting' || ctx.resume.state === 'not-started')) {
     // M4b amendment 1: the human already answered — never "waiting on you".
     stopReasonWhy = ctx.resume.reason ? `${ctx.resume.label}: ${ctx.resume.reason}` : ctx.resume.label;
   } else if (!ctx.historyRow && ctx.askJson && !ctx.consumedAnswerExists) {
-    stopReasonWhy = `waiting on you: ${typeof ctx.askJson.question === 'string' && ctx.askJson.question.length > 0 ? ctx.askJson.question : 'no question recorded'}`;
+    stopReasonWhy = waitingOnYouText(typeof ctx.askJson.question === 'string' ? ctx.askJson.question : '');
   } else {
     // the log's red, else the LAST red audit row (`redWhyOf`, the one rule the Result tab asks too)
     const why = redWhyOf(ctx.logJson, ctx.auditRows);
     if (why !== null) {
       stopReason = why;
     } else {
-      stopReasonWhy = 'run has not stopped on a red/not-done step (still parked, waiting, or clean so far)';
+      stopReasonWhy = STOP_REASON_NOT_STOPPED;
     }
   }
 
@@ -1846,11 +1849,9 @@ export function getRunDetail({
     if (stoppedStep) stoppedStep.stoppedReason = stopReason;
   }
 
-  // "took Xs" for a finished run (M4a piece 3 fix #5) — straight off the
-  // history row's own `wallMs` (never derived/guessed); a died/parked run
-  // (no history row) or a history row predating this field both say why
-  // rather than showing nothing.
-  const wallMs = ctx.historyRow && typeof ctx.historyRow.wallMs === 'number' ? ctx.historyRow.wallMs : null;
+  // "took Xs" for a finished run (M4a piece 3 fix #5) — the run's WORKING time (M21 am13e, src/worktime.js: the waits for a person and a Stop's gap are not in it);
+  // a died/parked run (no history row) or a run whose time was never recorded both say why rather than showing nothing.
+  const wallMs = ctx.workMs;
   const wallMsWhy = wallMs !== null
     ? null
     : (ctx.historyRow ? TIME_NOT_RECORDED
@@ -1894,7 +1895,7 @@ export function getRunDetail({
     summary: runSummary(ctx, glyph, { root, catalogue, triggerRead, now, home }),
     resume: ctx.resume,
     outcome: ctx.historyRow ? ctx.historyRow.outcome : null,
-    outcomeWhy: ctx.historyRow ? null : (isRunningNow(ctx, glyph) ? RUNNING_WHY : 'no history row (parked or died before completion)'),
+    outcomeWhy: ctx.historyRow ? null : (isRunningNow(ctx, glyph) ? RUNNING_WHY : NO_HISTORY_ROW_WHY),
     capUsd: ctx.historyRow ? ctx.historyRow.capUsd : (ctx.arbiter ? ctx.arbiter.capUsd : null),
     capText: capText(ctx.historyRow ? ctx.historyRow.capUsd : (ctx.arbiter ? ctx.arbiter.capUsd : null)),
     spend,
@@ -1962,14 +1963,16 @@ export function draftTotals(modelRows, ctx = {}) {
 }
 
 /**
- * M4e amendment 6 item 4 / amendment 7 item 2: the Draft of a run — the flow's own `setup.jsonl` (card, drafts, changes, notes, sign), then this
+ * M4e amendment 6 item 4 / amendment 7 item 2: the Draft of a run — the run's own `setup.jsonl` when its folder has one (M21 am13e), else the flow's (card, drafts, changes, notes, sign), then this
  * run's own signed-values rows (amendment 5: "Sign & run" for version 0, "Sign & resume" for a later version), every row in the SAME shape
  * as the run's audit rows so the page draws both with one row builder. Reads only through the safe gateways; never throws.
  * @param {string} flowDir @param {string} runDir
  * @returns {{present: boolean, why: string|null, rows: any[], summary: {present: boolean, why?: string, calls?: number|null, callsAtLeast?: boolean, humanChecks?: number|null, timeMs?: number|null, usd?: number|null, spendComplete?: boolean, cost?: string|null, modelRows?: number}}}
  */
 export function getDraftBlock(flowDir, runDir) {
-  const setup = readSetup(flowDir);
+  // M21 am13e item 2: a run that drafted again keeps its own `setup.jsonl` in its run folder and shows that; every other run shows the job's (the plan it ran)
+  const ownSetup = readSetup(runDir);
+  const setup = ownSetup.present ? ownSetup : readSetup(flowDir);
   // M16 item 5: a plan with a list tags the rule a person's answer added `[you]` (a row's `by`), an older plan keeps `[you picked]`
   const youTag = (() => { try { const d = readFileInside(flowDir, 'declaration.json', 'job'); return d.ok && listLinesOf(JSON.parse(d.text)).size > 0 ? tagOf('you') : LABEL_PICKED; } catch { return LABEL_PICKED; } })();
   const rows = [];
@@ -2058,12 +2061,71 @@ export function getDraftBlock(flowDir, runDir) {
   };
 }
 
+// borrowed-from: bareloop src/panel/server.js@v0.65.0 (:407-443, `legDividersFor`; the stopped part's sign and word, src/panel/status.js:52, :112-119)
+/**
+ * M21 am13d (like bareloop v0.65.0, where each leg's part is its own fold): a step whose rows hold a Stop is one fold per leg in the Grouped Audit. A leg ends at a `stopped` row (that
+ * row is its last); the rows after it, when the run went on, are the next leg. M21 am13f: a `cap-halt` row with later rows of the same step ends a leg the same way; its reason is the money cap's,
+ * with the run's spend at that halt (the money owner `runMoney` on the run's `cap-halt` history row nearest the halt, `costDisplay` for the words; `at least` when not complete). Each leg is a group of its own (`auditGroupOf`: its own header state, cost, tries and marks, its own rows),
+ * numbered by `leg`. A leg whose last row is `stopped` carries `stopReason` (the owner's words, shown after its figures); each leg after the first carries `dividerBefore`, the divider
+ * words with the time of the pids.jsonl row that began that leg (the first resume or continue row starting at or after the Stop's own `at`; none readable: "at an unknown time").
+ * A step with no Stop is returned as it is. `windows` maps each leg to its time window, so its fold reads only that leg's diary rows. The page draws what this hands it.
+ * @param {any[]} groups `deriveAuditGroups`' groups @param {string} runDir @param {any[]} history the flow's history rows @param {string} runId
+ * @returns {{groups: any[], windows: Map<any, [number, number]>}}
+ */
+function splitAtStops(groups, runDir, history, runId) {
+  const legs = readPidRows(runDir).filter((r) => (r.leg === 'resume' || r.leg === 'continue') && typeof r.startedAt === 'string' && !Number.isNaN(Date.parse(r.startedAt)));
+  /** @type {Map<any, [number, number]>} */
+  const windows = new Map();
+  const out = [];
+  for (const g of groups) {
+    const rows = g.rows;
+    const cuts = g.run ? [] : rows.map((r, i) => i + 1).filter((end, i) => (isResumableEnding(rows[i].verdict) && !(rows[i].verdict === 'stopped' && rows[end]?.verdict === 'stopped'))
+      && rows.slice(end).some((x) => x.verdict !== 'stopped' && !isStopNote(x.verdict)));
+    const bounds = [0, ...cuts, rows.length];
+    const legGroups = cuts.length === 0 ? [g] : bounds.slice(1).map((end, k) => auditGroupOf(g.step, rows.slice(bounds[k], end)));
+    // why a leg ended: the person's Stop, or (only in a step that was cut) the money cap with the run's spend at that halt
+    const reasonOf = (/** @type {any} */ last) => {
+      if (last.verdict === 'stopped') return STOPPED_BY_YOU_REASON;
+      if (last.verdict !== 'cap-halt' || cuts.length === 0) return null;
+      const near = history.filter((x) => x.runId === runId && x.outcome === 'cap-halt').sort((a, b) => Math.abs(Date.parse(a.at) - Date.parse(last.at)) - Math.abs(Date.parse(b.at) - Date.parse(last.at)))[0];
+      const money = runMoney(near ?? null, []);
+      const cd = money.usd === null ? null : costDisplay(money.usd, money.complete);
+      return moneyCapReachedReason(cd && cd.ok ? cd.display : COST_UNKNOWN);
+    };
+    legGroups.forEach((lg, k) => {
+      const last = lg.rows[lg.rows.length - 1];
+      const reason = reasonOf(last);
+      if (reason !== null) lg.stopReason = reason;
+      if (cuts.length === 0) return;
+      lg.leg = k;
+      const prev = k > 0 ? Date.parse(legGroups[k - 1].rows.at(-1).at) : NaN;
+      if (k > 0) {
+        const leg = Number.isNaN(prev) ? null : legs.find((l) => Date.parse(l.startedAt) >= prev);
+        lg.dividerBefore = stopDividerText(/** @type {string} */ (legGroups[k - 1].stopReason), leg ? shortStamp(leg.startedAt) : null);
+      }
+      const end = Date.parse(last.at);
+      windows.set(lg, [k === 0 || Number.isNaN(prev) ? -Infinity : prev, k === legGroups.length - 1 || Number.isNaN(end) ? Infinity : end]);
+    });
+    out.push(...legGroups);
+  }
+  return { groups: out, windows };
+}
+
+/** One leg's share of the run's diaries: the rows written after the leg's start, up to its end (a row with no readable time belongs to the first leg). @param {ReturnType<typeof loadDiaries>} d @param {[number, number]} w */
+function diariesWithin(d, [from, to]) {
+  const within = (/** @type {{at?: string}} */ x) => {
+    const t = Date.parse(x.at ?? '');
+    return Number.isNaN(t) ? from === -Infinity : t > from && t <= to;
+  };
+  return { ...d, calls: d.calls.filter(within), tools: d.tools.filter(within), checks: d.checks.filter(within) };
+}
+
 /**
  * M4d am29 items 4-6: put each step group's `fold` (src/audit-fold.js) on it, in place. An ask step's fold names the file it asks about
  * (the artifact its first `reads` entry made), read from the run's own saved job when it can be read; otherwise the Path shows `—`.
- * @param {any[]} groups @param {string} runDir @param {string} flowDir @param {{root: string, flow: string, catalogue?: any}} o
+ * @param {any[]} groups @param {string} runDir @param {string} flowDir @param {{root: string, flow: string, catalogue?: any}} o @param {Map<any, [number, number]>} windows a Stop's legs: each leg's fold reads only its own diary rows
  */
-function attachFolds(groups, runDir, flowDir, { root, flow, catalogue }) {
+function attachFolds(groups, runDir, flowDir, { root, flow, catalogue }, windows) {
   const d = loadDiaries(runDir);
   let steps = null;
   if (catalogue) {
@@ -2076,8 +2138,10 @@ function attachFolds(groups, runDir, flowDir, { root, flow, catalogue }) {
   for (const g of groups) {
     if (g.run) continue;
     const decl = steps?.find((x) => x.emits === g.step);
+    g.goal = typeof decl?.goal === 'string' ? decl.goal : null;   // M21 am13 item 2: the job line's goal, the name the Run tab card shows; the id stays `step`
     const read = Array.isArray(decl?.reads) ? decl.reads[0] : null;
-    const fold = deriveFold(g, d, { about: typeof read === 'string' ? `artifacts/${read}.json` : null, rerun });
+    const w = windows.get(g);
+    const fold = deriveFold(g, (w ? diariesWithin(d, w) : d), { about: typeof read === 'string' ? `artifacts/${read}.json` : null, rerun });
     rerun = null;
     if (fold) g.fold = fold;
   }
@@ -2098,7 +2162,8 @@ export function getRunAudit({
   const run = resolveRunPath(root, flow, runId);
   if (!run.ok) return null;
   if (!existsSync(run.runDir)) return null;
-  const rawRows = loadRunContext(root, run.flowDir, run.runDir, flow, runId, catalogue, null).auditRows;
+  const loaded = loadRunContext(root, run.flowDir, run.runDir, flow, runId, catalogue, null);
+  const rawRows = loaded.auditRows;
   // hamr's review #6: the Audit tab's "Action" column is derived server-side
   // (never guessed client-side from partial data) — `action` is added to
   // each row here, off that SAME row's own fields, book order preserved.
@@ -2107,8 +2172,9 @@ export function getRunAudit({
   // likewise derived here, off this same row, never client-side.
   const rows = enrichAuditRows(rawRows);
   // M4d am29 items 4 and 7: each step's fold is read off the run's files on disk ($0 replay); a step with no record (an older run) has none and draws as before
-  const groups = deriveAuditGroups(rows);
-  attachFolds(groups, run.runDir, run.flowDir, { root, flow, catalogue });
+  // M21 am13d, am13f: a step with a Stop or a continued cap halt is one group (fold) per leg
+  const { groups, windows } = splitAtStops(deriveAuditGroups(rows), run.runDir, loaded.historyRows, runId);
+  attachFolds(groups, run.runDir, run.flowDir, { root, flow, catalogue }, windows);
   return {
     flow,
     runId,
@@ -2251,7 +2317,7 @@ export function getRunJob({
   const copy = readRunJobCopy(run.runDir, catalogue);
   if (copy.present && !copy.ok) {
     return {
-      flow, runId, resolved: false, why: `This run's saved copy of its job does not match its signature, so it is not shown: ${joinReds(copy.reds)}`,
+      flow, runId, resolved: false, why: copyMismatchText(copy.reds),
     };
   }
   const flowRead = copy.present ? copy : readFlow({ root, name: flow, catalogue });
@@ -2429,7 +2495,7 @@ export function getJobGrid({
     const at = typeof ctx.historyRow?.at === 'string' ? Date.parse(ctx.historyRow.at) : NaN;
     runs.push({
       runId, glyph: g.glyph, ticket: entry ? entry.ticket.number : null, title: entry && typeof entry.ticket.title === 'string' ? entry.ticket.title : null, unsure: filterUnsure(entry), at: Number.isFinite(at) ? at : null,
-      history: ctx.historyRow ?? null, spendRows: ctx.spendRows, diary: readChecks(run.runDir),
+      history: ctx.historyRow ?? null, workMs: ctx.workMs, spendRows: ctx.spendRows, diary: readChecks(run.runDir),
       steps: ctx.flowRead.ok ? (ctx.flowRead.declaration?.steps ?? []) : [],
       reason: g.glyph === '[–]' ? g.label.replace(/^skipped — ?/, '') || null : null,
     });
@@ -2454,7 +2520,7 @@ export function getRunDownload({
   const got = resultContext({
     root, flow, runId, catalogue,
   });
-  if (!got) return { ok: false, code: 404, error: 'no such run, or it has no result tab' };
+  if (!got) return { ok: false, code: 404, error: RESULT_TAB_NOT_FOUND };
   return downloadOf({
     index,
     ctx: {
@@ -2599,9 +2665,7 @@ function normalizeArchivedRow(a) {
 }
 
 /** The line under an ask that ended expired though an answer was saved: the answer came too late. */
-const LATE_ANSWER_WHY = 'Your answer came after the deadline.';
 /** The line under an expired ask nobody answered. */
-const NO_ANSWER_WHY = 'Nobody answered in time.';
 
 /**
  * The pre-M4a-1 fallback reader (M4a-1 scope item 1): for a run with no
@@ -2661,7 +2725,7 @@ function legacyRunAsks(runDir, hasHistoryRow, now = Date.now) {
       questionWhy: QUESTION_NOT_KEPT,
       askedAt: null,
       expiresAt: null,
-      status: decisionStatus(parsed.decision) ?? `unrecognised: ${parsed.decision}`,
+      status: decisionStatus(parsed.decision) ?? unrecognisedAnswerText(parsed.decision),
       reason: typeof parsed.reason === 'string' ? parsed.reason : null,
       answeredAt: typeof parsed.answeredAt === 'string' ? parsed.answeredAt : null,
       archived: false,
@@ -3083,7 +3147,7 @@ export function statusLineOf(row, inbox) {
 /** M20 am9f: root -> the last `listStops` call's per-run rows (see there) @type {Map<string, {catalogue: any, runs: Map<string, any>}>} */
 const stopsCache = new Map();
 /** the stamp of every file in a run's folder and its asks/ and job/ folders: any file written, replaced, renamed or removed changes it @param {string} runDir */
-const runFilesSig = (runDir) => stampsInside(runDir, ['.', 'asks', 'job']);
+const runFilesSig = (runDir) => stampsInside(runDir, ['.', ASKS_DIR, RUN_JOB_DIR]);
 
 /** ask status -> the answer's own word, for "working on your <word>…". */
 const WORKING_WORD = { accepted: 'accept', redo: 'redo', reran: 'rerun' };

@@ -75,12 +75,18 @@ import { createTriggerDoor } from './authortrigger.js';
 import { createResumeDoor } from './authorresume.js';
 import {
   TAIL, monthlyUnreadableText, OPEN_QUESTION_PANEL, SHOWN_PLAN_CHANGED, DRAFT_RED_SAY, FLOWS_FOLDER_MISSING, draftAlreadyRunningText, DRAFT_STILL_FINISHING, STALE_QUESTION, CHOICE_NOT_OFFERED,
+  DRAFT_STOPPED_SAY, ANSWERS_NOT_DRAFTED_SAY, REDRAFT_RED_SAY, BLANK_ANSWER_SAY, LOOK_BLANK_ANSWER_SAY, ONE_LINE_ANSWER_SAY, REVISE_RED_SAY, capBelowOneRoundText, draftNotGreenSignText, NO_FLOW_NAME_SAY,
+  SETTINGS_UNREADABLE, SETTINGS_UNREADABLE_SPENT, TICK_A_MODEL, TICK_A_MODEL_SPENT, PICK_A_MODEL_SPENT, providerNotSetUpText, reuseNotSignedText, NO_JOB_FIELD_CHANGED, STARTED_OVER_FROM_BAD,
+  draftNotStartedText, RUN_NAME_NOT_TYPED, SCHEDULE_PLAN_UNREADABLE, SIGN_CHECKS_FAILED, signedNotStartedText, REVISE_NOTE_REFUSED, PLAN_BEING_DRAFTED, QUESTION_STILL_OPEN, notRevisableText,
+  noRevisesLeftText, reviseNotStartedText, NO_QUESTION_WAITING, PAGE_OUT_OF_DATE, ANSWER_NOT_A_CHOICE, ANSWER_HAS_KEY, QUESTION_NOT_A_RULE, ANSWER_LINE_GONE, ANSWER_EXISTS, ANSWER_NOT_SAVED,
+  redraftFailText, checksNotChangeableText, NOT_A_CHOICE_NOTHING_CHANGED, CHECK_NOT_ON_LIST, changedPlanNotSavedText, draftAlreadyText, CANNOT_TELL_RUNNING, DRAFT_DID_NOT_STOP,
 } from '../refusalwords.js';
 import { createStarter } from './authorstart.js';
 import {
   childAlive, childRunning as childRunningNow, childState, providerKeys, spawnDetached, writePidFile,
 } from './spawn.js';
 import { plainReds } from '../plain-checks.js';
+import { SPEND_FILE } from '../runnames.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BIN = join(HERE, '..', '..', 'bin', 'fwdloop');
@@ -92,7 +98,6 @@ const ID_RE = /^d-[0-9a-z]{10}-[0-9a-f]{4}$/;
 const newId = () => `d-${Date.now().toString(36).padStart(10, '0')}-${randomBytes(2).toString('hex')}`;
 /** The phases that end a card's life: Abandon or a sign. Everything else is still on the card (to read, to sign, to retry). */
 const FINISHED = new Set(['abandoned', 'signed']);
-const STOPPED_SAY = 'The draft process ended before it finished (it was stopped from outside). Nothing was signed and nothing was sent. Draft again.';
 /** M6 am9: written once into a draft folder when the draft is a red run's redraft of an UNCHANGED job: `{flow, fromRun}`. Sign reads it; nothing else decides. */
 const RUN_OF_FILE = 'run-of.json';
 const RED_SAY = DRAFT_RED_SAY;
@@ -104,14 +109,8 @@ export const REVISE_PHASES = Object.freeze(['revising', 'redrafting']);
 export const NOT_GREEN_PHASES = Object.freeze(['red', 'stopped']);
 /** The phases in which a draft child is running (a first draft, a revise, or the redraft after the human's answers). */
 const LIVE_PHASES = new Set(['drafting', ...REVISE_PHASES]);
-const ANSWERS_NOT_DRAFTED_SAY = `Your answers are saved, but the plan was not drafted again with them (the process did not start). ${TAIL.signed} Draft again from the card.`;
-const REDRAFT_RED_SAY = 'The plan drafted with your answers did not pass the checks. Nothing can be signed until a plan is green. Your answers are kept in the card: change it and draft again.';
-const BLANK_ANSWER_SAY = 'Write an answer. A question can\'t be skipped; the plan waits for it.';
 /** M10 am2 item 1: the sentence for a blank answer to a question the page look raised (bareloop's words). */
-const LOOK_BLANK_ANSWER_SAY = 'An answer is needed here — there is no skip. Type it in the box below and press Send.';
-const ONE_LINE_ANSWER_SAY = 'Write the answer on one line. It is added to your job as one guardrail line.';
 const PLAN_DIR_RE = /^draft-(\d+)$/;
-const REVISE_RED_SAY = 'The revised plan did not pass the checks. Nothing can be signed until a plan is green. Your edits are kept: change the card and draft again.';
 const KILL_WAIT_MS = 3000;
 const KILL_HARD_WAIT_MS = 2000;
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -217,7 +216,7 @@ export function createAuthor(opts) {
     if (first) return { ...base, ...first };
     // no result yet: the child is the only thing that can still produce one
     if (running) return { ...base, phase: 'drafting' };
-    return { ...base, phase: 'stopped', say: logTail(dir, 'child.log', keys) || STOPPED_SAY, refusal: refusalOf(dir, 'child.log', keys) };
+    return { ...base, phase: 'stopped', say: logTail(dir, 'child.log', keys) || DRAFT_STOPPED_SAY, refusal: refusalOf(dir, 'child.log', keys) };
   }
 
   /** The tail of a child's log, scrubbed and without its `fwdloop: ` prefix; '' when there is none. */
@@ -272,7 +271,7 @@ export function createAuthor(opts) {
     const split = potSplit(Number(card.capUsd), spentRead);
     const floorUsd = capFloorUsd(typeof card.job === 'string' ? card.job : '', home, card);
     const refusal = spentRead.missingEarlier ? EARLIER_MISSING_SAY : split.leftUsd < floorUsd
-      ? `${split.line}: not enough for one run round at its worst case, ${usdText(floorUsd)}. Raise Cap $.`
+      ? capBelowOneRoundText(split.line, usdText(floorUsd))
       : null;
     return { split, refusal };
   }
@@ -328,7 +327,7 @@ export function createAuthor(opts) {
       if (res) return { n, kind, phase: 'red', reds: res.reds, say: kind === 'answers' ? REDRAFT_RED_SAY : REVISE_RED_SAY, name, lines: scrubbed };
       if (running) return { n, kind, phase: 'running', name };
       const logRel = draftLogName(kind, n);
-      return { n, kind, name, phase: 'stopped', say: logTail(dir, logRel, keys) || STOPPED_SAY, refusal: refusalOf(dir, logRel, keys) };
+      return { n, kind, name, phase: 'stopped', say: logTail(dir, logRel, keys) || DRAFT_STOPPED_SAY, refusal: refusalOf(dir, logRel, keys) };
     });
     const cur = /** @type {{ phase: string, kind: string, say?: string, refusal?: {box: string|null, words: string} | null }} */ (newest > 0 ? revises[revises.length - 1] : { phase: first.phase, kind: 'first' });
     // a first plan that asked questions did not end red, it ended by asking (open or answered): its plan-checks line is never the red one (am15 item 3)
@@ -466,9 +465,9 @@ export function createAuthor(opts) {
     if (dir === null || v === null || v.card === null) return no(404, 'no-such-draft');
     // amendments 24/25: a plan with a question open is never signed from here; signDraft refuses it again from the plan folder (the same check)
     if (v.phase === 'questions-open') return no(409, 'question-open', OPEN_QUESTION_PANEL);
-    if (v.phase !== 'green') return no(409, 'not-green', `This draft is ${v.phase}, not a finished plan, so it cannot be signed.`);
+    if (v.phase !== 'green') return no(409, 'not-green', draftNotGreenSignText(v.phase));
     const name = readTargetName(join(dir, v.plan));
-    if (name === null) return no(409, 'no-name', `The draft has no readable flow name. ${TAIL.signed}`);
+    if (name === null) return no(409, 'no-name', NO_FLOW_NAME_SAY);
     return {
       ok: true, v: /** @type {any} */ (v), name, dir,
     };
@@ -482,12 +481,12 @@ export function createAuthor(opts) {
   function modelRefusal(card, loaded) {
     const no = (say) => [{ field: 'model', say }];
     let config;
-    try { config = readPriceConfig(home); } catch { return no(`Your settings file (config.json) cannot be read. Fix or remove it, then look again. ${TAIL.spent}`); }
+    try { config = readPriceConfig(home); } catch { return no(SETTINGS_UNREADABLE_SPENT); }
     const rows = loaded.keyNames ?? [];
     if (typeof card.provider !== 'string' || card.provider === '' || typeof card.model !== 'string' || card.model === '') {
-      return no(tickedLines(config, rows).length === 0 ? `Tick a model in Settings > Providers. ${TAIL.spent}` : `Pick a model. ${TAIL.spent}`);
+      return no(tickedLines(config, rows).length === 0 ? TICK_A_MODEL_SPENT : PICK_A_MODEL_SPENT);
     }
-    if (!rows.includes(card.provider)) return no(`${card.provider} is not set up: put its key in your keys file and type its Base URL in Settings > Providers. ${TAIL.spent}`);
+    if (!rows.includes(card.provider)) return no(providerNotSetUpText(card.provider));
     const u = resolveUsableModel(card.provider, { config, model: card.model });
     return u.ok ? [] : no(`${u.say} ${TAIL.spent}`);
   }
@@ -585,13 +584,13 @@ export function createAuthor(opts) {
     models() {
       const { loaded } = keysNow();
       let config;
-      try { config = readPriceConfig(home); } catch { return { status: 200, body: { ok: true, lines: [], say: 'Your settings file (config.json) cannot be read. Fix or remove it, then look again.' } }; }
+      try { config = readPriceConfig(home); } catch { return { status: 200, body: { ok: true, lines: [], say: SETTINGS_UNREADABLE } }; }
       const lines = tickedLines(config, loaded.keyNames ?? []).map((l) => {
         const row = resolveSlot(l.slot, { config });
         const support = thinkingSupport(row.shape, l.model, { baseUrl: row.baseUrl }); // the Base URL lets bareagent resolve the row by its host, as its request path does
         return { ...l, thinking: { support, canChange: support !== false, say: support === false ? THINKING_FIXED_SAY : (support === 'unverified' ? THINKING_UNVERIFIED_SAY : '') } };
       });
-      return { status: 200, body: { ok: true, lines, say: lines.length === 0 ? 'Tick a model in Settings > Providers.' : '' } };
+      return { status: 200, body: { ok: true, lines, say: lines.length === 0 ? TICK_A_MODEL : '' } };
     },
 
     /** The starter's "this run's start is in phase `starting`" for the Runs list and a run's page (`startingFor`, the ONE rule). @param {string} flow @param {string} runId */
@@ -615,10 +614,10 @@ export function createAuthor(opts) {
       // M6 am6: a Reuse card drafts only when a job field changed; the server compares the card's job with the signed one, here, before any money or folder
       if (body?.reuseOf && typeof body.reuseOf.flow === 'string') {
         const signedKey = flowsDoor.signedJobKey(body.reuseOf.flow);
-        if (signedKey === null) return { status: 400, body: { ok: false, refused: 'reuse-flow', say: `"${body.reuseOf.flow}" is not a signed flow that reads, so it cannot be reused. ${TAIL.spent}` } };
+        if (signedKey === null) return { status: 400, body: { ok: false, refused: 'reuse-flow', say: reuseNotSignedText(body.reuseOf.flow) } };
         if (jobKeyOfCard(String(body.job ?? '')) === signedKey) {
           // M6 am9: a RED run (`[✗]`, by the panel's own glyph rule, read here) always drafts, job changed or not; the unchanged job's new plan is a run of the SAME workflow
-          if (!flowsDoor.runIsRed(body.reuseOf.flow, body.reuseOf.fromRun)) return { status: 409, body: { ok: false, refused: 'job-unchanged', say: `No job field changed, so nothing needs drafting. Use Run or Sign & run. ${TAIL.spent}` } };
+          if (!flowsDoor.runIsRed(body.reuseOf.flow, body.reuseOf.fromRun)) return { status: 409, body: { ok: false, refused: 'job-unchanged', say: NO_JOB_FIELD_CHANGED } };
           runOf = { flow: body.reuseOf.flow, fromRun: body.reuseOf.fromRun };
           body = { ...body, flowName: runOf.flow };
         }
@@ -634,7 +633,7 @@ export function createAuthor(opts) {
       /** @type {string[]} */
       let carryFrom = [];
       if (startedFrom !== undefined && startedFrom !== null && startedFrom !== '' && typeof startedFrom !== 'string') {
-        return { status: 400, body: { ok: false, refused: 'started-over-from', say: 'startedOverFrom must be the id of an earlier draft (a string).' } };
+        return { status: 400, body: { ok: false, refused: 'started-over-from', say: STARTED_OVER_FROM_BAD } };
       }
       if (typeof startedFrom === 'string' && startedFrom !== '') {
         if (!ID_RE.test(startedFrom) || !listIds().includes(startedFrom)) return { status: 400, body: { ok: false, refused: 'earlier-missing', say: EARLIER_MISSING_SAY } };
@@ -650,7 +649,7 @@ export function createAuthor(opts) {
       for (const id of listIds()) {
         const v = view(id, keys);
         if (v && LIVE_PHASES.has(v.phase)) {
-          return { status: 409, body: { ok: false, refused: 'draft-live', draftId: id, say: draftAlreadyRunningText('starting another') } };
+          return { status: 409, body: { ok: false, refused: 'draft-live', draftId: id, say: draftAlreadyRunningText('start') } };
         }
       }
       const id = newId();
@@ -672,7 +671,7 @@ export function createAuthor(opts) {
           bin, argv: ['draft', proseFile, '--out', join(dir, 'draft'), '--root', realpathSync(root), '--name', card.flowName, ...carryFrom, ...modelArgv(card), ...actionArgv(card)], env: loaded.env, logPath: join(dir, 'child.log'),
         });
       } catch (e) {
-        return { status: 500, body: { ok: false, refused: 'spawn', say: `The draft could not be started (${/** @type {any} */ (e)?.code ?? 'error'}). ${TAIL.spent}`, draftId: id } };
+        return { status: 500, body: { ok: false, refused: 'spawn', say: draftNotStartedText(/** @type {any} */ (e)?.code ?? 'error'), draftId: id } };
       }
       child.on('error', () => {}); // a later spawn failure leaves no pid-backed child: the draft then reads as stopped
       writePidFile(dir, child);
@@ -734,13 +733,13 @@ export function createAuthor(opts) {
       // M6 am9: a red run's redraft of an unchanged job is signed as the plan of a NEW run of the same workflow (the workflow's files are not written)
       const runOfRec = readJsonFile(dir, RUN_OF_FILE);
       const asRunOf = typeof runOfRec?.flow === 'string' ? { flow: runOfRec.flow } : undefined;
-      if (asRunOf !== undefined && runId !== '') return { status: 400, body: { ok: false, refused: 'run-id', say: `This plan becomes the next run of its workflow by itself; a run name cannot be typed. ${TAIL.signed}` } };
+      if (asRunOf !== undefined && runId !== '') return { status: 400, body: { ok: false, refused: 'run-id', say: RUN_NAME_NOT_TYPED } };
       // M13 piece 5 (signed item 7): the card's Schedule row is checked now, on the plan about to be signed, so a refusal never leaves a signed job without its schedule. A plan that becomes the next
       // run of its workflow signs no job, so it signs no schedule: the workflow keeps the one it has.
       let cardSchedule = null;
       if (asRunOf === undefined && v.card.schedule) {
         const { declaration: planDecl, parsed: parsedPlan } = readPlanTexts(join(dir, v.plan));
-        if (!parsedPlan || !parsedPlan.ok || !planDecl) return { status: 409, body: { ok: false, refused: 'schedule', say: `The plan could not be read to check its schedule. ${TAIL.signed}` } };
+        if (!parsedPlan || !parsedPlan.ok || !planDecl) return { status: 409, body: { ok: false, refused: 'schedule', say: SCHEDULE_PLAN_UNREADABLE } };
         const planned = triggerDoor.cardSchedule(v.card.schedule, { arbiter: parsedPlan.arbiter, declaration: planDecl });
         if (!planned.ok) return { status: 400, body: { ok: false, refused: 'schedule', say: planned.say } };
         cardSchedule = planned.trigger;
@@ -750,7 +749,7 @@ export function createAuthor(opts) {
       });
       if (!result.ok) {
         const keys = providerKeys(loaded);
-        return { status: 409, body: { ok: false, refused: 'sign-refused', say: `The draft did not pass the signing checks. ${TAIL.signed}`, reds: plainReds(result.reds).map((r) => scrub(String(r), keys)) } };
+        return { status: 409, body: { ok: false, refused: 'sign-refused', say: SIGN_CHECKS_FAILED, reds: plainReds(result.reds).map((r) => scrub(String(r), keys)) } };
       }
       if (asRunOf !== undefined) runId = result.runId;
       writeFileSync(join(dir, 'signed.json'), `${JSON.stringify({
@@ -776,7 +775,7 @@ export function createAuthor(opts) {
       }, loaded);
       // M13 piece 5 (signed item 7): the same sign writes the job's schedule.json, OFF; the panel turns it on after the job's first green run. `from` = the run this sign started.
       if (cardSchedule !== null) triggerDoor.signSchedule({ flow: name, flowSignatureHash: result.signature.flow, trigger: cardSchedule, from: started.status === 202 && typeof started.body.runId === 'string' ? started.body.runId : null, signedBy });
-      if (started.status !== 202) return { status: started.status, body: { ...started.body, signed: true, flow: name, say: `${started.body.say ?? 'The run did not start.'} The flow is signed; start it from "Run a signed flow".` } };
+      if (started.status !== 202) return { status: started.status, body: { ...started.body, signed: true, flow: name, say: signedNotStartedText(started.body.say) } };
       return { status: 202, body: { ...started.body, signed: true } };
     },
 
@@ -793,17 +792,17 @@ export function createAuthor(opts) {
       if (!loaded.ok) return { status: 409, body: { ok: false, refused: 'keys-file', say: String(loaded.refusal) } };
       if (!ID_RE.test(id)) return { status: 404, body: { ok: false, refused: 'no-such-draft' } };
       if (body && typeof body === 'object' && ('text' in body || 'note' in body)) {
-        return { status: 400, body: { ok: false, refused: 'note', say: 'A revise takes the card only; a note is not accepted. Edit the card fields and draft again. Nothing was sent.' } };
+        return { status: 400, body: { ok: false, refused: 'note', say: REVISE_NOTE_REFUSED } };
       }
       const dd = draftsDir();
       const dir = dd === null ? null : join(dd, id);
       const v = dir === null ? null : /** @type {any} */ (readDraft(dir, id, keys));
       if (dir === null || v === null || v.card === null) return { status: 404, body: { ok: false, refused: 'no-such-draft' } };
-      if (REVISE_PHASES.includes(v.phase)) return { status: 409, body: { ok: false, refused: 'draft-live', say: 'A plan is already being drafted. Wait for it.' } };
-      if (v.phase === 'questions-open') return { status: 409, body: { ok: false, refused: 'question-open', say: 'A question the plan raised is still open. Answer it first; it is not a revise.' } };
+      if (REVISE_PHASES.includes(v.phase)) return { status: 409, body: { ok: false, refused: 'draft-live', say: PLAN_BEING_DRAFTED } };
+      if (v.phase === 'questions-open') return { status: 409, body: { ok: false, refused: 'question-open', say: QUESTION_STILL_OPEN } };
       // only a draft whose first plan was green has revises (`withRevises` is the one reader that sets them)
-      if (!Array.isArray(v.revises)) return { status: 409, body: { ok: false, refused: 'not-revisable', say: `This draft is ${v.phase}, so it cannot be revised. Draft again from the card.` } };
-      if (v.revisesLeft <= 0) return { status: 409, body: { ok: false, refused: 'no-revises-left', say: `This draft has used its ${MAX_REVISES} revises. Start over: it keeps the fields and gives ${MAX_REVISES} new revises.` } };
+      if (!Array.isArray(v.revises)) return { status: 409, body: { ok: false, refused: 'not-revisable', say: notRevisableText(v.phase) } };
+      if (v.revisesLeft <= 0) return { status: 409, body: { ok: false, refused: 'no-revises-left', say: noRevisesLeftText(MAX_REVISES) } };
       if (childRunning(dir)) return { status: 409, body: { ok: false, refused: 'draft-live', say: DRAFT_STILL_FINISHING } };
       if (draftingSpent(dir).missingEarlier) return { status: 400, body: { ok: false, refused: 'earlier-missing', say: EARLIER_MISSING_SAY } };
       const vet = vetCard(body, loaded, draftedSoFar(dir, v.card), readJsonFile(dir, RUN_OF_FILE)?.flow);
@@ -812,7 +811,7 @@ export function createAuthor(opts) {
         if (other === id) continue;
         const ov = view(other, keys);
         if (ov && LIVE_PHASES.has(ov.phase)) {
-          return { status: 409, body: { ok: false, refused: 'draft-live', draftId: other, say: draftAlreadyRunningText('revising') } };
+          return { status: 409, body: { ok: false, refused: 'draft-live', draftId: other, say: draftAlreadyRunningText('revise') } };
         }
       }
       const n = Math.max(0, ...v.revises.map((x) => x.n)) + 1;
@@ -828,7 +827,7 @@ export function createAuthor(opts) {
           logPath: join(dir, draftLogName('revise', n)),
         });
       } catch (e) {
-        return { status: 500, body: { ok: false, refused: 'spawn', say: `The revise could not be started (${/** @type {any} */ (e)?.code ?? 'error'}). ${TAIL.spent}`, draftId: id } };
+        return { status: 500, body: { ok: false, refused: 'spawn', say: reviseNotStartedText(/** @type {any} */ (e)?.code ?? 'error'), draftId: id } };
       }
       child.on('error', () => {});
       writePidFile(dir, child);
@@ -851,7 +850,7 @@ export function createAuthor(opts) {
       const dir = dd === null ? null : join(dd, id);
       const v = dir === null ? null : /** @type {any} */ (readDraft(dir, id, keys));
       if (dir === null || v === null || v.card === null) return { status: 404, body: { ok: false, refused: 'no-such-draft' } };
-      if (v.phase !== 'questions-open') return { status: 409, body: { ok: false, refused: 'no-question-open', say: 'This draft has no question waiting for an answer.' } };
+      if (v.phase !== 'questions-open') return { status: 409, body: { ok: false, refused: 'no-question-open', say: NO_QUESTION_WAITING } };
       const b = body && typeof body === 'object' ? body : {};
       if (b.k !== v.openK) return { status: 409, body: { ok: false, refused: 'stale-question', say: STALE_QUESTION } };
       const planDir = join(dir, v.plan);
@@ -865,10 +864,10 @@ export function createAuthor(opts) {
       // M10 am29: the button used rides as a typed `choice`. agree needs a proposal, drop/agree are look asks only.
       const choice = b.choice;
       // M10 am32 A: every new answer carries its button's choice; an answer with none is refused before anything is written (old answer files are still read by the readers)
-      if (choice === undefined) return { status: 400, body: { ok: false, refused: 'bad-choice', say: `This page is out of date. Reload it and answer again. ${TAIL.saved}` } };
+      if (choice === undefined) return { status: 400, body: { ok: false, refused: 'bad-choice', say: PAGE_OUT_OF_DATE } };
       {
         const proposes = look && typeof q.proposal === 'string' && (q.ask === 'reading' || q.ask === 'check' || q.ask === 'action');
-        if (choice !== 'agree' && choice !== 'drop' && choice !== 'rule' && choice !== 'column') return { status: 400, body: { ok: false, refused: 'bad-choice', say: `That answer is not one of the choices. ${TAIL.saved}` } };
+        if (choice !== 'agree' && choice !== 'drop' && choice !== 'rule' && choice !== 'column') return { status: 400, body: { ok: false, refused: 'bad-choice', say: ANSWER_NOT_A_CHOICE } };
         // M17 am9 item 3: a column tie is a closed question. `column` is taken only as the name of one of ITS OWN tied columns; `rule` and `agree` are refused on it; `column` on any other question is not offered
         if (Array.isArray(q.columns) && q.columns.length > 0) {
           if (choice === 'rule' || choice === 'agree' || (choice === 'column' && !(typeof b.answer === 'string' && q.columns.includes(b.answer)))) return { status: 400, body: { ok: false, refused: 'bad-choice', say: TIE_PICK_SAY } };
@@ -878,7 +877,7 @@ export function createAuthor(opts) {
       const answer = choice === 'column' ? /** @type {string} */ (b.answer) : choice === 'agree' ? 'agree' : choice === 'drop' ? DROP_IT : typeof b.answer === 'string' ? (look ? b.answer.replace(/\s*\n\s*/g, ' ') : b.answer).trim().replace(/^(?:~\s*)+/, '') : '';
       if (answer === '') return { status: 400, body: { ok: false, refused: 'blank-answer', say: look ? LOOK_BLANK_ANSWER_SAY : BLANK_ANSWER_SAY } };
       if (!look && /[\r\n]/.test(answer)) return { status: 400, body: { ok: false, refused: 'one-line', say: ONE_LINE_ANSWER_SAY } };
-      if (keys.some((k) => k.length >= 8 && answer.includes(k))) return { status: 400, body: { ok: false, refused: 'key', say: `This answer contains an API key. Keys go in Settings only. ${TAIL.saved}` } };
+      if (keys.some((k) => k.length >= 8 && answer.includes(k))) return { status: 400, body: { ok: false, refused: 'key', say: ANSWER_HAS_KEY } };
       if (childRunning(dir)) return { status: 409, body: { ok: false, refused: 'draft-live', say: DRAFT_STILL_FINISHING } };
       const last = v.questions.filter((x) => !x.answered).length === 1;
       const answerFile = join(planDir, ANSWER_FILE(v.openK));
@@ -886,7 +885,7 @@ export function createAuthor(opts) {
       // what this answer does (ruleOfAnswer, the one place): the `~` rule it adds, or the rule it leaves Not checked
       const effect = ruleOfAnswer(q, answer, choice);
       // M10 am30: a rule left Not checked is a `<line>.<rule>` pair, so only a question about one of the person's `~` rules (an integer ruleNo) can be dropped; any other drop is refused here, nothing written, nothing sent to the drafter
-      if (effect.left && !Number.isInteger(q.ruleNo)) return { status: 400, body: { ok: false, refused: 'bad-choice', say: `That question is about the job line, not one of your ~ rules, so there is nothing to drop. Agree, or type your own words. ${TAIL.saved}` } };
+      if (effect.left && !Number.isInteger(q.ruleNo)) return { status: 400, body: { ok: false, refused: 'bad-choice', say: QUESTION_NOT_A_RULE } };
       // the whole redraft is checked at $0 BEFORE the answer is written, so a refusal leaves the question open and nothing on disk
       /** @type {any} */
       let redraft = null;
@@ -904,13 +903,13 @@ export function createAuthor(opts) {
         const baseJob = typeof v.card.job === 'string' ? v.card.job : '';
         const jobWithAction = act !== undefined && act.action === 'known' && typeof act.actionLine === 'string' && act.actionLine !== '' ? `${baseJob.replace(/\s+$/, '')}\n${act.actionLine}` : baseJob;
         const grown = applyAnswers(jobWithAction, all);
-        if (grown.added !== adds.length) return { status: 409, body: { ok: false, refused: 'no-such-line', say: `An answer is about a job line the card no longer has. Draft again from the card. ${TAIL.signed}` } };
+        if (grown.added !== adds.length) return { status: 409, body: { ok: false, refused: 'no-such-line', say: ANSWER_LINE_GONE } };
         const vet = vetCard({ ...v.card, job: grown.job }, loaded, draftedSoFar(dir, v.card), readJsonFile(dir, RUN_OF_FILE)?.flow);
         if (!vet.ok) return vet.reply;
         for (const other of listIds()) {
           if (other === id) continue;
           const ov = view(other, keys);
-          if (ov && LIVE_PHASES.has(ov.phase)) return { status: 409, body: { ok: false, refused: 'draft-live', draftId: other, say: draftAlreadyRunningText('answering') } };
+          if (ov && LIVE_PHASES.has(ov.phase)) return { status: 409, body: { ok: false, refused: 'draft-live', draftId: other, say: draftAlreadyRunningText('answer') } };
         }
         // M10 am16 (4): what a shape guardrail's answers picked, for the redraft: the check an agree took, or the person's own words (a `~` rule, no check). A rule left Not checked rides `left`.
         redraft = { vet, all, picks: grown.picks, left: grown.left, columns: grown.columns, action: act === undefined ? (vet.card.destination === '' ? null : 'check') : act.action };
@@ -922,14 +921,14 @@ export function createAuthor(opts) {
           ...(look ? { source: 'look', ask: q.ask, ruleNo: q.ruleNo, ruleText: q.ruleText, proposal: q.proposal ?? null, rule: effect.rule ?? (effect.action === 'known' ? effect.actionLine : null) } : {}),
         })}\n`, { mode: 0o600, flag: 'wx' });
       } catch (e) {
-        return { status: 409, body: { ok: false, refused: 'already-answered', say: /** @type {any} */ (e)?.code === 'EEXIST' ? 'That question already has an answer.' : 'The answer could not be saved. Nothing was sent.' } };
+        return { status: 409, body: { ok: false, refused: 'already-answered', say: /** @type {any} */ (e)?.code === 'EEXIST' ? ANSWER_EXISTS : ANSWER_NOT_SAVED } };
       }
       if (!last) return { status: 200, body: { ok: true, draftId: id, next: v.openK + 1 } };
       return startRedraft({
         id, dir, v, vet: redraft.vet, env: loaded.env, undoToo: [answerFile],
         marker: { fromPlan: v.plan, answers: redraft.all.map((x) => ({ line: x.line, question: x.question, answer: x.answer })), ...(redraft.left.length ? { left: redraft.left } : {}) },
         argvOf: (n, proseFile, realRoot) => ['draft', proseFile, '--out', join(dir, `draft-${n}`), '--root', realRoot, '--name', redraft.vet.card.flowName, '--no-questions', ...(redraft.action === null ? [] : ['--action', redraft.action]), ...carryArgv(dir, [], v.plan), ...(redraft.picks.length ? ['--picks', JSON.stringify(redraft.picks)] : []), ...(redraft.left.length ? ['--left', redraft.left.map((x) => `${x.line}.${x.rule}`).join(',')] : []), ...(redraft.columns.length ? ['--columns', JSON.stringify(redraft.columns)] : []), ...modelArgv(redraft.vet.card)],
-        failSay: (code) => `The plan could not be drafted again (${code}). Your answer was not kept; answer again. ${TAIL.spent}`,
+        failSay: (code) => redraftFailText(code),
       });
     },
 
@@ -947,10 +946,10 @@ export function createAuthor(opts) {
       const dir = dd === null ? null : join(dd, id);
       const v = dir === null ? null : /** @type {any} */ (readDraft(dir, id, keys));
       if (dir === null || v === null || v.card === null) return { status: 404, body: { ok: false, refused: 'no-such-draft' } };
-      if (v.phase !== 'green' || typeof v.plan !== 'string' || !Array.isArray(v.revises)) return { status: 409, body: { ok: false, refused: 'not-green', say: `This draft is ${v.phase}, not a finished plan, so its checks cannot be changed.` } };
+      if (v.phase !== 'green' || typeof v.plan !== 'string' || !Array.isArray(v.revises)) return { status: 409, body: { ok: false, refused: 'not-green', say: checksNotChangeableText(v.phase) } };
       const b = body && typeof body === 'object' ? body : {};
-      if (!isRowChoice(b.op)) return { status: 400, body: { ok: false, refused: 'bad-choice', say: 'That is not one of the choices. Nothing was changed.' } };
-      if (typeof b.key !== 'string' || b.key === '' || b.key.length > 200) return { status: 400, body: { ok: false, refused: 'bad-row', say: 'That check is not on the list. Nothing was changed.' } };
+      if (!isRowChoice(b.op)) return { status: 400, body: { ok: false, refused: 'bad-choice', say: NOT_A_CHOICE_NOTHING_CHANGED } };
+      if (typeof b.key !== 'string' || b.key === '' || b.key.length > 200) return { status: 400, body: { ok: false, refused: 'bad-row', say: CHECK_NOT_ON_LIST } };
       if (childRunning(dir)) return { status: 409, body: { ok: false, refused: 'draft-live', say: DRAFT_STILL_FINISHING } };
       // the plan was drafted with questions on, unless it is the redraft after answers (it never asks); a plan made by a Drop or an Add keeps the one it came from
       const cur = PLAN_DIR_RE.exec(v.plan)?.[1];
@@ -969,7 +968,7 @@ export function createAuthor(opts) {
         writePlanFiles(newDir, scrubbed(made.files, keys));
         writePlanFiles(newDir, scrubbed(made.pages, keys));
         // the $0 book of this plan: no call was made, so no round and no cost (a known $0, not an unknown one)
-        appendSpendRow(join(newDir, 'spend.jsonl'), {
+        appendSpendRow(join(newDir, SPEND_FILE), {
           kind: 'draft', provider: null, price: null, model: readModelRecord(planDir)?.model ?? null, modelReturned: null, tokens: null, costUsd: 0, rounds: 0, calls: 0, spendComplete: true, stop: null, budgetUsd: null, startedAt: at, wallMs: 0,
         });
         writePlanFiles(dir, {
@@ -977,7 +976,7 @@ export function createAuthor(opts) {
           [redraftFileName(n)]: `${JSON.stringify({ fromPlan: v.plan, answers: [], rowEdit: { op: b.op, key: b.key, at, asks } })}\n`,
         }, { flag: 'wx', mode: 0o600 });
       } catch (e) {
-        return { status: 500, body: { ok: false, refused: 'write', say: `The changed plan could not be saved (${/** @type {any} */ (e)?.code ?? 'error'}). Nothing was changed.` } };
+        return { status: 500, body: { ok: false, refused: 'write', say: changedPlanNotSavedText(/** @type {any} */ (e)?.code ?? 'error') } };
       }
       return { status: 200, body: { ok: true, draftId: id, n, plan: `draft-${n}`, hash: made.hash } };
     },
@@ -1019,12 +1018,12 @@ export function createAuthor(opts) {
       const { keys } = keysNow();
       const v = dir === null ? null : readDraft(dir, id, keys);
       if (dir === null || v === null || v.card === null) return { status: 404, body: { ok: false, refused: 'no-such-draft' } };
-      if (FINISHED.has(v.phase)) return { status: 409, body: { ok: false, refused: 'not-abandonable', say: `This draft is already ${v.phase}.` } };
+      if (FINISHED.has(v.phase)) return { status: 409, body: { ok: false, refused: 'not-abandonable', say: draftAlreadyText(v.phase) } };
       const child = childState(dir);
       let killed = false;
       if (child) {
         const { alive } = child;
-        if (alive === null) return { status: 409, body: { ok: false, refused: 'cannot-tell', say: 'The panel cannot tell whether the draft process is still running, so it did not stop anything.' } };
+        if (alive === null) return { status: 409, body: { ok: false, refused: 'cannot-tell', say: CANNOT_TELL_RUNNING } };
         if (alive === true) {
           // the child leads its own process group (detached), so one signal to the group reaches it and nothing else
           for (const { sig, wait } of [{ sig: 'SIGTERM', wait: KILL_WAIT_MS }, { sig: 'SIGKILL', wait: KILL_HARD_WAIT_MS }]) {
@@ -1035,7 +1034,7 @@ export function createAuthor(opts) {
             if (childAlive(child) !== true) break;
           }
           if (childAlive(child) === true) {
-            return { status: 500, body: { ok: false, refused: 'still-running', say: 'The draft process did not stop. Nothing was marked abandoned.' } };
+            return { status: 500, body: { ok: false, refused: 'still-running', say: DRAFT_DID_NOT_STOP } };
           }
           killed = true;
         }

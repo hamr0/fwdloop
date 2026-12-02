@@ -36,13 +36,13 @@ import { lineRules } from './pagebits.js';
 import { buildReadout, specHash, PAGES_DIR } from './authoring.js';
 import { NOT_CHECKED_FILE, SPEC_HASH_FILE, readNotCheckedFile, readPlanTexts } from './draftfiles.js';
 import {
-  TOOLS_UNREADABLE, PLAN_UNREADABLE,
+  TOOLS_UNREADABLE, PLAN_UNREADABLE, REBUILD_CHANGED_SAY, NO_LIST_SAY, notCheckedLineText, nothingChangedText, changedListFailedText, CHECK_FROM_YOUR_RULE, NO_SUCH_CHECK, ONLY_SUGGESTED_CAN_ADD,
+  rowRefusalNothingChangedText, PLAN_NOT_HASHED,
 } from './refusalwords.js';
+import { LEARNINGS_FILE, LOG_FILE } from './runnames.js';
 
-/** what a person is told when the saved inputs no longer give the saved list: nothing is written */
-export const REBUILD_CHANGED_SAY = 'The inputs of this plan have changed since it was drafted, so its checks cannot be changed here. Draft again from the card. Nothing was changed.';
-/** a plan that has no list (drafted before M16) */
-export const NO_LIST_SAY = 'This plan has no list of checks to change. Nothing was changed.';
+// REBUILD_CHANGED_SAY (what a person is told when the saved inputs no longer give the saved list: nothing is written) and NO_LIST_SAY (a plan drafted before M16 has no list) live in src/refusalwords.js
+export { REBUILD_CHANGED_SAY, NO_LIST_SAY };
 
 
 /**
@@ -153,10 +153,10 @@ function assembleAgain(b, from = b.declaration) {
   const withSheet = withSheetRows({ declaration: built.declaration, lines: b.lines, csvRoles: csvRolesOf(b.parsed.arbiter) });
   // M17 am6: the Tickets filter and watch are rows on the list too, read from the declaration's fields the same way the draft read them
   const withTickets = withTicketRows({ declaration: withSheet.declaration, lines: b.lines });
-  const ticketLines = withTickets.tickets.notChecked.map((t) => `not checked · "${t.rule}" — ${t.reason}`);
+  const ticketLines = withTickets.tickets.notChecked.map((t) => notCheckedLineText(t.rule, t.reason));
   const a = { ...built, declaration: withTickets.declaration, notChecked: [...built.notChecked, ...ticketLines], notCheckedBy: { ...built.notCheckedBy, ...Object.fromEntries(ticketLines.map((t) => [t, 'you'])) } };
   const cat = loadCatalogue();
-  if (!cat.ok) return { ok: false, say: `${TOOLS_UNREADABLE} Nothing was changed.` };
+  if (!cat.ok) return { ok: false, say: nothingChangedText(TOOLS_UNREADABLE) };
   const inPlan = new Set(b.block.rows.filter((r) => r.state === 'built').flatMap((r) => (r.factNames ?? []).map((/** @type {string} */ nm) => `${r.line}:${nm}`)));
   const planFacts = b.look.facts.filter((f) => !b.lineSet.has(f.line) || inPlan.has(`${f.line}:${f.name}`));
   const pageSources = (b.parsed.arbiter.sources ?? []).some((/** @type {any} */ s) => s.kind === 'page');
@@ -164,7 +164,7 @@ function assembleAgain(b, from = b.declaration) {
     arbiter: b.parsed.arbiter, lines: b.lines, catalogue: cat.primitives, wired: WIRED_VERBS, verbatimGoals: true, fitJobLine: true, addedCounts: addedCountsOf(b.block.choicesRecord(), b.lines),
     pageWords: { texts: b.texts, look: pageSources ? { facts: planFacts, dropped: b.look.dropped } : null, docs: docRolesOf(b.parsed.arbiter.sources) },
   });
-  if (!verdict.ok) return { ok: false, say: `The changed list did not pass the plan's checks (${String(verdict.reds[0])}). Nothing was changed.` };
+  if (!verdict.ok) return { ok: false, say: changedListFailedText(String(verdict.reds[0])) };
   return { ok: true, declaration: a.declaration, notChecked: a.notChecked, notCheckedBy: a.notCheckedBy, sheet: withSheet.sheet, tickets: withTickets.tickets };
 }
 
@@ -191,10 +191,10 @@ export function rowEditPlan({ planDir, op, key, asks = true }) {
   let sheetKeyWhy = null;
   if (isSheetKey(key) && !b.block.rows.some((r) => r.key === key)) {
     const card = sheetRowsOf({ declaration: b.declaration, lines: b.lines, csvRoles: csvRolesOf(b.parsed.arbiter) }).card.find((r) => r.key === key);
-    sheetKeyWhy = op === 'drop' ? (card?.by === 'you' ? 'that check comes from a rule you wrote; edit the job to change it' : 'there is no such check on the list') : 'only a suggested check can be added';
+    sheetKeyWhy = op === 'drop' ? (card?.by === 'you' ? CHECK_FROM_YOUR_RULE : NO_SUCH_CHECK) : ONLY_SUGGESTED_CAN_ADD;
   }
   const done = sheetKeyWhy !== null ? { ok: /** @type {const} */ (false), why: sheetKeyWhy } : b.block.rowChoice(key, op);
-  if (!done.ok) return { ok: false, say: `${done.why[0].toUpperCase()}${done.why.slice(1)}${/[.!?]$/.test(done.why) ? '' : '.'} Nothing was changed.`, refused: 'bad-row' };
+  if (!done.ok) return { ok: false, say: rowRefusalNothingChangedText(done.why), refused: 'bad-row' };
   const droppedNow = b.block.sheetDroppedRecord();
   const shapeDroppedNow = b.block.shapeDroppedRecord();
   const after = assembleAgain(b);
@@ -222,13 +222,13 @@ export function rowEditPlan({ planDir, op, key, asks = true }) {
     notChecked, notCheckedBy: by, suggested: card.suggested, checkCard: card,
   });
   const h = specHash({ proseText: b.proseText, declarationText, inputFactsText: inputFactsText.text, readoutText, targetText: targetText.text });
-  if (!h.ok) return { ok: false, say: 'The changed plan could not be hashed. Nothing was changed.', refused: 'rebuild' };
+  if (!h.ok) return { ok: false, say: PLAN_NOT_HASHED, refused: 'rebuild' };
   const { sheetDropped: _sd, shapeDropped: _shd, ...record } = isRec(b.record) ? b.record : {};
   const logRow = { round: (Array.isArray(b.log?.log) ? b.log.log.length : 0) + 1, kind: 'row-edit-human', op, key, outcome: 'answered', at: new Date().toISOString() };
   // the files the new plan keeps as they were (read through the gateway), then the ones it changes; `spec.hash` last, so a folder with one is whole
   /** @type {Record<string, string>} */
   const kept = {};
-  for (const f of ['prose.txt', 'target.json', 'input-facts.json', 'page-look.json', 'model.json', 'learnings.json']) {
+  for (const f of ['prose.txt', 'target.json', 'input-facts.json', 'page-look.json', 'model.json', LEARNINGS_FILE]) {
     const r = readFileInside(planDir, f, 'named');
     if (r.ok) kept[f] = r.text;
   }
@@ -249,7 +249,7 @@ export function rowEditPlan({ planDir, op, key, asks = true }) {
       'readout.txt': readoutText,
       [NOT_CHECKED_FILE]: dj({ notChecked, ...(Object.keys(by).length ? { by } : {}) }),
       [RECORD_FILE]: dj({ ...record, rowChoices: b.block.choicesRecord(), ...(droppedNow.length ? { sheetDropped: droppedNow } : {}), ...(shapeDroppedNow.length ? { shapeDropped: shapeDroppedNow } : {}) }),
-      'log.json': dj({ ...(isRec(b.log) ? b.log : {}), log: [...(Array.isArray(b.log?.log) ? b.log.log : []), logRow, ...ledger], checkCard: card }),
+      [LOG_FILE]: dj({ ...(isRec(b.log) ? b.log : {}), log: [...(Array.isArray(b.log?.log) ? b.log.log : []), logRow, ...ledger], checkCard: card }),
       [SPEC_HASH_FILE]: `${h.hash}\n`,
     },
   };

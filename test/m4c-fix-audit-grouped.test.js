@@ -31,12 +31,12 @@ test('a closed group shows a right caret and an open one a down caret, driven by
 
 test('a step with any failed try (a row with a gap) starts open; the others start closed', () => {
   assert.match(fn, /var failed = \(g\.rows \|\| \[\]\)\.some\(function\(r\)\{ return !!r\.gap && !\/\^stop\/\.test\(r\.verdict \|\| ""\); \}\);/);
-  assert.match(fn, /auditExpanded\[g\.step\] : failed/);
+  assert.match(fn, /auditExpanded\[foldKey\] : failed/);
 });
 
 test('a manual toggle wins on a re-render in the same page load, and resets for another run', () => {
-  assert.match(fn, /auditExpanded\[g\.step\] = next/);
-  assert.match(fn, /hasOwnProperty\.call\(auditExpanded, g\.step\)/);
+  assert.match(fn, /auditExpanded\[foldKey\] = next/);
+  assert.match(fn, /hasOwnProperty\.call\(auditExpanded, foldKey\)/);
   assert.match(fn, /auditExpandedRun !== runKey\)\{ auditExpanded = \{\}/);
   const open = page.slice(page.indexOf('function openAuditGroup'), page.indexOf('// What a phone tap shows'));
   assert.match(open, /auditExpanded\[step\] = true/, 'a jump from the map opens it and remembers it');

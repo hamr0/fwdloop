@@ -2,8 +2,9 @@
 // (parseSignedText) with the block's own splitter (rulesOfLine). `!` and `$` rows are never in the prose, so only typed `~` lines count.
 import { parseSignedText } from './signed-text.js';
 import { rulesOfLine } from './sheetblock.js';
+import { MIN_RULE_REFUSAL } from './refusalwords.js';
 
-export const MIN_RULE_REFUSAL = 'Add at least one rule (~) for this job — for example what the result must include, or what must stay true.';
+export { MIN_RULE_REFUSAL };
 
 /**
  * @param {string} prose the job prose `fwdloop draft` reads

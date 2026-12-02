@@ -1,0 +1,1487 @@
+[
+ {
+  "file": "src/blockasks.js",
+  "line": 25,
+  "text": "Line {}, guardrail \"{}\": I propose {}. {}"
+ },
+ {
+  "file": "src/blockassemble.js",
+  "line": 12,
+  "text": "you judge it at the Ask"
+ },
+ {
+  "file": "src/blockassemble.js",
+  "line": 116,
+  "text": "not checked"
+ },
+ {
+  "file": "src/blockassemble.js",
+  "line": 144,
+  "text": "not checked · \"{}\" — {}"
+ },
+ {
+  "file": "src/blockpick.js",
+  "line": 131,
+  "text": "{} does not take {}"
+ },
+ {
+  "file": "src/blockpick.js",
+  "line": 139,
+  "text": "{} {} is not a whole number >= {}"
+ },
+ {
+  "file": "src/blockpick.js",
+  "line": 143,
+  "text": "{} {} is not a number the guardrail names ({})"
+ },
+ {
+  "file": "src/blockpick.js",
+  "line": 143,
+  "text": "it names none"
+ },
+ {
+  "file": "src/blockpick.js",
+  "line": 146,
+  "text": "{} is not a list of words"
+ },
+ {
+  "file": "src/blockpick.js",
+  "line": 150,
+  "text": "{} \"{}\" is not in the guardrail's words"
+ },
+ {
+  "file": "src/blockpick.js",
+  "line": 151,
+  "text": "{} word \"{}\" is not a word of the guardrail"
+ },
+ {
+  "file": "src/blockpick.js",
+  "line": 158,
+  "text": "the guardrail says {} sections; the check has {}"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 260,
+  "text": "not yet matched"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 263,
+  "text": "not yet matched"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 334,
+  "text": "not yet matched"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 472,
+  "text": "a ~ rule already says it: line {} rule {} names the number"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 512,
+  "text": "a bound in the rule is not written in your own words"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 536,
+  "text": "the amount in your rule is in another currency than the page's prices, so it is not checked."
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 539,
+  "text": "the look tied a fact to this rule but gave no limit, and {}, so you judge it at Accept."
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 539,
+  "text": "in your words {}"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 539,
+  "text": "your own words give none code can read"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 581,
+  "text": "the words {} are not in the input"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 584,
+  "text": "your rule {} says it is not needed"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 651,
+  "text": "not checked"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 670,
+  "text": "not checked"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 679,
+  "text": "the pick is not a legal check: {}"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 685,
+  "text": "code could not build a legal check from it: {}"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 703,
+  "text": "code could not build the line's fact part: {}"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 735,
+  "text": "the checks of line {} on the sheet"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 761,
+  "text": "the items of line {}"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 763,
+  "text": "code could not build the line's shape part: {}"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 802,
+  "text": "the name \"{}\" is used twice on this line"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 823,
+  "text": "every number in the text is in a checked quote"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 836,
+  "text": "could not ask whether line {} also wants a note"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 987,
+  "text": "not checked"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1026,
+  "text": "out of date"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1028,
+  "text": "that choice is not offered for this question"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1041,
+  "text": "that choice is not offered for this question"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1043,
+  "text": "that is not one of the columns offered"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1051,
+  "text": "an answer is needed"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1056,
+  "text": "not one of the choices"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1095,
+  "text": "the edit could not be read: {}"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1128,
+  "text": "the words {} are not in the input"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1142,
+  "text": "already on the list: the look's fact \"{}\" is tied to your rule {} on line {}"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1148,
+  "text": "already on the list: a ~ rule says it (line {} rule {})"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1150,
+  "text": "already on the list"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1257,
+  "text": "not checked"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1291,
+  "text": "A suggested check was not built ({} {}): {}"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1291,
+  "text": "not checked"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1301,
+  "text": "there is no such check on the list"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1304,
+  "text": "that check is already on the card"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1311,
+  "text": "that check is already dropped"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1316,
+  "text": "that check comes from a rule you wrote; edit the job to change it"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1317,
+  "text": "that check is code's own and stays"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1318,
+  "text": "not one of the choices"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1321,
+  "text": "only a check that is on the card can be dropped"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1322,
+  "text": "only a dropped check can be added back"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1323,
+  "text": "Dropping that check would leave line {} with no check, so it stays."
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1328,
+  "text": "only a check that is on the card can be dropped"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1329,
+  "text": "only a suggested check can be added"
+ },
+ {
+  "file": "src/checkblock.js",
+  "line": 1333,
+  "text": "not checked"
+ },
+ {
+  "file": "src/checked.js",
+  "line": 27,
+  "text": "Each result must be quoted word for word from the saved page \"{}\", and the machine checks every quote, every value and the count against that copy."
+ },
+ {
+  "file": "src/checked.js",
+  "line": 78,
+  "text": "The whole output is under {} words."
+ },
+ {
+  "file": "src/checked.js",
+  "line": 79,
+  "text": "These section headings are there, in this order: {}."
+ },
+ {
+  "file": "src/checked.js",
+  "line": 80,
+  "text": "Each of those sections is about {} words."
+ },
+ {
+  "file": "src/checked.js",
+  "line": 81,
+  "text": "The output comes in blocks of {} lines."
+ },
+ {
+  "file": "src/checked.js",
+  "line": 82,
+  "text": "Every block carries: {}."
+ },
+ {
+  "file": "src/checked.js",
+  "line": 84,
+  "text": "You picked: {}.{}"
+ },
+ {
+  "file": "src/checked.js",
+  "line": 89,
+  "text": "You picked: {}.{}"
+ },
+ {
+  "file": "src/checklist.js",
+  "line": 14,
+  "text": "It names a version or a date from the input, true only for the input as it is today, so you judge it at Accept."
+ },
+ {
+  "file": "src/checklist.js",
+  "line": 19,
+  "text": "empty list: nothing to check"
+ },
+ {
+  "file": "src/checkpick.js",
+  "line": 129,
+  "text": "no entry"
+ },
+ {
+  "file": "src/checkpick.js",
+  "line": 139,
+  "text": "I can't check this. Your own words, or Not checked?"
+ },
+ {
+  "file": "src/checkpick.js",
+  "line": 153,
+  "text": "Line {}, guardrail \"{}\": I propose {}. {}"
+ },
+ {
+  "file": "src/checkrows.js",
+  "line": 23,
+  "text": "every number in the text is in a quote checked on line {}"
+ },
+ {
+  "file": "src/checkrows.js",
+  "line": 189,
+  "text": "The card shows different checks from the plan on line {}. Nothing was signed - draft again."
+ },
+ {
+  "file": "src/checkwords.js",
+  "line": 18,
+  "text": "at most {} words"
+ },
+ {
+  "file": "src/checkwords.js",
+  "line": 19,
+  "text": "at least {} words"
+ },
+ {
+  "file": "src/checkwords.js",
+  "line": 20,
+  "text": "at most {} lines"
+ },
+ {
+  "file": "src/checkwords.js",
+  "line": 21,
+  "text": "exactly {} list items"
+ },
+ {
+  "file": "src/checkwords.js",
+  "line": 23,
+  "text": "at most {} list items"
+ },
+ {
+  "file": "src/checkwords.js",
+  "line": 24,
+  "text": "at least {} list items"
+ },
+ {
+  "file": "src/checkwords.js",
+  "line": 25,
+  "text": "sections named {}"
+ },
+ {
+  "file": "src/checkwords.js",
+  "line": 26,
+  "text": "sections named {}, in that order"
+ },
+ {
+  "file": "src/checkwords.js",
+  "line": 27,
+  "text": "sections named {}, each about {} words"
+ },
+ {
+  "file": "src/checkwords.js",
+  "line": 28,
+  "text": "the answer carries {}"
+ },
+ {
+  "file": "src/checkwords.js",
+  "line": 29,
+  "text": "blocks of {} lines, each carrying {}"
+ },
+ {
+  "file": "src/cited-record.js",
+  "line": 88,
+  "text": "one of the words {}"
+ },
+ {
+  "file": "src/cited-source.js",
+  "line": 33,
+  "text": "input \"{}\": a quote can be checked against a web page, a text file or a .docx here, not \"{}\""
+ },
+ {
+  "file": "src/closers.js",
+  "line": 191,
+  "text": "extra key(s): {}{}"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 205,
+  "text": "no line is exactly the heading \"{}\" (a heading is a line that is only that text, optionally after #)"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 206,
+  "text": "section heading \"{}\" is out of order"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 208,
+  "text": "{} more section(s) are missing or out of order"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 217,
+  "text": "invoice block starting at line {} is missing \"{}\""
+ },
+ {
+  "file": "src/closers.js",
+  "line": 221,
+  "text": "{} more missing word(s)"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 224,
+  "text": "not met: {}{}"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 226,
+  "text": "the {} check failed ({})"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 226,
+  "text": "no detail"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 229,
+  "text": "{} more section(s) are outside the range"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 236,
+  "text": "at most {} words"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 237,
+  "text": "the sections are there, in order: {}"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 238,
+  "text": "each section is about {} words"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 240,
+  "text": "{} lines per block, each carrying: {}"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 282,
+  "text": "[an object that cannot be read]"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 349,
+  "text": "every number in the text is in a quote checked on line {}"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 353,
+  "text": "line {}'s answer is not there yet, so the numbers in line {}'s text cannot be tied to it"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 355,
+  "text": "line {}: \"text\" has number(s) {} that no checked quote of line {} holds - use only numbers from those quotes, written as they write them"
+ },
+ {
+  "file": "src/closers.js",
+  "line": 390,
+  "text": "no text: the answer has no \"text\" for your checks to read"
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 55,
+  "text": "{}: the {} {} cannot be used. {}"
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 63,
+  "text": "{}: the label {} is not one of the labels the page words for \"{}\" kept. A label is picked from those, never typed{}."
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 63,
+  "text": " (there are none - leave the label out)"
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 65,
+  "text": "{}: the label {} is not in the input \"{}\"."
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 69,
+  "text": "{}: the label {} is in the input \"{}\" only {}, but this line asks for {} results, so a label that sits in each result must be there at least {} times. Pick a label that is counted {} or more times."
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 76,
+  "text": "{}: the label {} is not one of the labels the input \"{}\" holds before a {}. A label is picked from that list, never typed{}."
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 76,
+  "text": "text value"
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 76,
+  "text": " (the list is empty - leave the label out)"
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 78,
+  "text": "{}: the label {} is not in the input \"{}\"."
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 83,
+  "text": "{}: the label {} is in the input \"{}\" only {}, but this line asks for {} results, so a label that sits in each result must be there at least {} times. Pick a label from the list that is counted {} or more times."
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 92,
+  "text": "line {}: the fact {} must sign {} {}, as the page look found. {}"
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 95,
+  "text": "closing label"
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 96,
+  "text": "{}: {} is not in the input \"{}\". Copy the closing words from the input, or leave them out."
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 102,
+  "text": "{}: {} is not in the input \"{}\". Copy the words the input really uses, or remove the check."
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 107,
+  "text": "{}: the words {} are in the input \"{}\" only {}, but this line asks for {} results - each result's own quote must say them. Pick words every result says, or drop this check."
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 113,
+  "text": "{}: the unit {} is not in the input \"{}\". Copy the words the input really uses."
+ },
+ {
+  "file": "src/factwords.js",
+  "line": 114,
+  "text": "{}: the currency {} is not in the input \"{}\". Copy the sign the input really uses."
+ },
+ {
+  "file": "src/line-checks.js",
+  "line": 21,
+  "text": "not a JSON object"
+ },
+ {
+  "file": "src/line-checks.js",
+  "line": 22,
+  "text": "not valid JSON"
+ },
+ {
+  "file": "src/line-checks.js",
+  "line": 36,
+  "text": "{}: \"{}\" has no list of \"lines\""
+ },
+ {
+  "file": "src/minrule.js",
+  "line": 6,
+  "text": "Add at least one rule (~) for this job — for example what the result must include, or what must stay true."
+ },
+ {
+  "file": "src/pageask.js",
+  "line": 14,
+  "text": "This question has a list to choose from: pick one of the columns, or Drop it. Nothing was saved."
+ },
+ {
+  "file": "src/pageask.js",
+  "line": 56,
+  "text": "at most"
+ },
+ {
+  "file": "src/pageask.js",
+  "line": 56,
+  "text": "at least"
+ },
+ {
+  "file": "src/pageask.js",
+  "line": 60,
+  "text": " I read it as: "
+ },
+ {
+  "file": "src/pageask.js",
+  "line": 66,
+  "text": ", or type your own reading (your answer replaces that ~ rule on line {})."
+ },
+ {
+  "file": "src/pageask.js",
+  "line": 68,
+  "text": " Answer \"{}\", or type how to check it (your answer replaces that ~ rule on line {})."
+ },
+ {
+  "file": "src/pageask.js",
+  "line": 70,
+  "text": "Your line {} says \"{}\".{}{}{}{}"
+ },
+ {
+  "file": "src/pageask.js",
+  "line": 98,
+  "text": "I can't check this on the page"
+ },
+ {
+  "file": "src/pageask.js",
+  "line": 99,
+  "text": "Your job has {} rules I can't check or had to guess. Please rewrite it so each one says what to look for. My readings: {}."
+ },
+ {
+  "file": "src/pageask.js",
+  "line": 110,
+  "text": "you wrote — {}"
+ },
+ {
+  "file": "src/pageask.js",
+  "line": 111,
+  "text": "dropped — Not checked"
+ },
+ {
+  "file": "src/pageask.js",
+  "line": 151,
+  "text": "{} (your answer replaces that ~ rule on line {}), or answer \"drop it\" to leave it Not checked."
+ },
+ {
+  "file": "src/pageask.js",
+  "line": 151,
+  "text": "Answer \"agree\" to use it, or type your own words"
+ },
+ {
+  "file": "src/pageask.js",
+  "line": 151,
+  "text": "Type your own words"
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 18,
+  "text": "\"{}\" is not written on the page."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 19,
+  "text": "The page never shows a number right after or right before \"{}\"."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 20,
+  "text": "The page never shows an amount next to \"{}\", so it was not used to write the price."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 21,
+  "text": "\"{}\" is written more than once inside one line of the page, so one result cannot show it once."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 22,
+  "text": "\"{}\" does not show the same values as \"{}\", so it was not used as a second way to read it."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 23,
+  "text": "\"{}\" was listed twice, as a unit and as a currency; it is used once, as the {}."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 25,
+  "text": "\"{}\" was listed twice, as a unit and as a currency; it is used once, as the first way to write the price."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 26,
+  "text": "\"{}\" does not show the same amounts as \"{}\", so it was not used as a second way to write the price."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 27,
+  "text": "One result is one record; ask for N results instead."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 28,
+  "text": "\"{}\" would read the same value as \"{}\". The page gives no second label for it."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 29,
+  "text": "No word on this page reads \"{}\" safely."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 30,
+  "text": "Only the first 3 currencies are used; \"{}\" was left out."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 31,
+  "text": "Only the first 10 units are used; \"{}\" was left out."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 32,
+  "text": "\"{}\" is longer than 100 characters, so it was not used."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 33,
+  "text": "the price rule could not read a price in the page's results, so it is not checked."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 34,
+  "text": "the page never shows a time right after \"{}\", so it is not checked."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 35,
+  "text": "the page shows no month name in {}, so the date is not checked."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 36,
+  "text": "the page shows no amount written with a comma before the decimals, so it is not checked."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 38,
+  "text": "\"{}\" is on the page but in none of its results, so it is not checked."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 41,
+  "text": "there is no column '{}'"
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 42,
+  "text": "no column fits '{}'"
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 43,
+  "text": "two columns fit '{}' equally"
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 45,
+  "text": "the sheet look named '{}', which is not a word in your job, so it was not used."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 46,
+  "text": "you didn't take the offered column"
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 48,
+  "text": "there is no heading '{}'"
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 49,
+  "text": "The AI named a kind of value for \"{}\" that a check cannot read."
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 57,
+  "text": "not checked · \"{}\" — {}"
+ },
+ {
+  "file": "src/pagedropwords.js",
+  "line": 62,
+  "text": "\"{}\" was left out."
+ },
+ {
+  "file": "src/pagelook.js",
+  "line": 113,
+  "text": "the call about the page failed: {}"
+ },
+ {
+  "file": "src/pagemap.js",
+  "line": 66,
+  "text": "The AI's answer about the page was not readable twice. Nothing was signed."
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 27,
+  "text": "No field was picked for it, so you judge it at Accept."
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 30,
+  "text": "The field picked for it has no limit from your words, so it checks nothing; you judge it at Accept."
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 128,
+  "text": "a list entry cannot be a list"
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 130,
+  "text": "a list holds {} entries"
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 148,
+  "text": "\"{}\" is not in your rule for this field"
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 186,
+  "text": "an entry of {} is not an object"
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 189,
+  "text": "the name \"{}\" is used twice"
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 190,
+  "text": "a nested object field is not offered yet"
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 191,
+  "text": "{} is not a field kind on the menu"
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 192,
+  "text": "rule {} already has a field"
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 200,
+  "text": "{}: no limit from your rule"
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 215,
+  "text": "{} is not an input of this job"
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 230,
+  "text": "the count is not in your words (say \"per\" or \"each\" and the input, e.g. \"one summary per resume\")"
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 240,
+  "text": "no shape was suggested for the line"
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 260,
+  "text": "a suggestion is not an object"
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 262,
+  "text": "line {} is not a line a shape can be offered for"
+ },
+ {
+  "file": "src/shapebuild.js",
+  "line": 269,
+  "text": "more than one shape was suggested for the line; the first is used"
+ },
+ {
+  "file": "src/shapelook.js",
+  "line": 78,
+  "text": "the AI's look at the shape of the answer was not made: the money for this draft was used up"
+ },
+ {
+  "file": "src/shapelook.js",
+  "line": 86,
+  "text": "the call about the shape of the answer failed: {}"
+ },
+ {
+  "file": "src/shapelook.js",
+  "line": 89,
+  "text": "about the page"
+ },
+ {
+  "file": "src/shapelook.js",
+  "line": 89,
+  "text": "about the shape of the answer"
+ },
+ {
+  "file": "src/shaperesult.js",
+  "line": 49,
+  "text": "{} is empty"
+ },
+ {
+  "file": "src/shaperesult.js",
+  "line": 50,
+  "text": "{} is too long ({} {}, {})"
+ },
+ {
+  "file": "src/shaperesult.js",
+  "line": 50,
+  "text": "{} is too short ({} {}, at least {})"
+ },
+ {
+  "file": "src/shaperesult.js",
+  "line": 52,
+  "text": "{} is {}, not one of: {}"
+ },
+ {
+  "file": "src/shaperesult.js",
+  "line": 52,
+  "text": "not a word"
+ },
+ {
+  "file": "src/shaperesult.js",
+  "line": 53,
+  "text": "{} is missing"
+ },
+ {
+  "file": "src/shaperesult.js",
+  "line": 54,
+  "text": "not what the job asks for"
+ },
+ {
+  "file": "src/shaperesult.js",
+  "line": 105,
+  "text": "Not checked: {} ({})"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 27,
+  "text": "the answer lists exactly {}"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 53,
+  "text": "at least {}"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 53,
+  "text": "at most {}"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 54,
+  "text": "the answer lists {}"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 72,
+  "text": "at most {}{}"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 78,
+  "text": "at least {}"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 79,
+  "text": "at most {}"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 94,
+  "text": "at least {} characters"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 95,
+  "text": "at least {} words"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 105,
+  "text": "one of: {}"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 108,
+  "text": "at least {} entries"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 109,
+  "text": "a list of {}"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 217,
+  "text": "a non-empty list of fields: {name, spec, rule?, row?}"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 225,
+  "text": "the field name \"{}\" is used twice"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 227,
+  "text": "\"{}\" is a key of the fact results on this line, so it cannot name a shape field"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 228,
+  "text": "one of {}"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 229,
+  "text": "the number of the ~ rule the field comes from (an integer, 1 or more)"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 230,
+  "text": "\"agent\" (the tag of a field code made its own row) or absent"
+ },
+ {
+  "file": "src/shaperows.js",
+  "line": 232,
+  "text": "a whole number of items"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 11,
+  "text": "a number"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 11,
+  "text": "a money amount"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 11,
+  "text": "a date"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 11,
+  "text": "a time"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 11,
+  "text": "a web address"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 14,
+  "text": "plain text"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 14,
+  "text": "a number"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 14,
+  "text": "true or false"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 14,
+  "text": "an object"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 18,
+  "text": "something else"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 55,
+  "text": "{} is not an object with named fields"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 56,
+  "text": "{} could not be read"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 57,
+  "text": "{} has a field \"{}\" that the job does not ask for"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 64,
+  "text": "{}: {} is too long ({} {}, at most {})"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 64,
+  "text": "{}: {} is too short ({} {}, at least {})"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 67,
+  "text": "{}: {} has {} entries, at most {} are allowed"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 67,
+  "text": "{}: {} has {} entries, at least {} are required"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 69,
+  "text": "{}: {} has too many entries to check ({} against a limit of {})"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 70,
+  "text": "{}: {} has a field \"{}\" that the job does not ask for"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 71,
+  "text": "{}: {} is not {} as written"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 73,
+  "text": "{}: {} is missing"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 74,
+  "text": "{}: {} is not the kind of value the job asks for"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 75,
+  "text": "{}: {} is not one of the allowed values"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 76,
+  "text": "{}: {} does not have the value the job asks for"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 77,
+  "text": "{}: {} is below the lowest value allowed"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 78,
+  "text": "{}: {} is above the highest value allowed"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 79,
+  "text": "{}: {} is not a list"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 80,
+  "text": "{}: {} could not be read"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 81,
+  "text": "{}: {} repeats an earlier entry"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 94,
+  "text": "{}: {} has no {} list — give a list of items, one object per item"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 95,
+  "text": "{}: {} in {} could not be read"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 96,
+  "text": "{}: {} in {} is not a list (it is {}) — give a list of items"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 97,
+  "text": "{}: {} lists too many items to check ({} against a limit of {})"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 98,
+  "text": "{}: {} lists {} item(s), at least {} are required"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 99,
+  "text": "{}: {} lists {} item(s), at most {} are allowed"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 104,
+  "text": "{}: and {} more problem(s) in the items"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 106,
+  "text": "{}: the items cannot be checked ({})"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 121,
+  "text": "named fields"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 121,
+  "text": "be read"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 131,
+  "text": "at most"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 131,
+  "text": "at most"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 135,
+  "text": "is missing"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 135,
+  "text": "is not the kind of value the job asks for"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 135,
+  "text": "is not one of the allowed values"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 135,
+  "text": "does not have the value the job asks for"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 136,
+  "text": "is below the lowest value allowed"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 136,
+  "text": "is above the highest value allowed"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 136,
+  "text": "is not a list"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 136,
+  "text": "could not be read"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 136,
+  "text": "repeats an earlier entry"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 137,
+  "text": "is not a number as written"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 137,
+  "text": "is not a money amount as written"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 137,
+  "text": "is not a date as written"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 137,
+  "text": "is not a time as written"
+ },
+ {
+  "file": "src/shapewords.js",
+  "line": 137,
+  "text": "is not a web address as written"
+ },
+ {
+  "file": "src/sheetblock.js",
+  "line": 37,
+  "text": "a check"
+ },
+ {
+  "file": "src/sheetblock.js",
+  "line": 114,
+  "text": "did not pass"
+ },
+ {
+  "file": "src/sheetbuild.js",
+  "line": 130,
+  "text": "a suggestion is not an object"
+ },
+ {
+  "file": "src/sheetbuild.js",
+  "line": 132,
+  "text": "line {} is not a sheet line"
+ },
+ {
+  "file": "src/sheetclaims.js",
+  "line": 86,
+  "text": "no rows"
+ },
+ {
+  "file": "src/sheetclaims.js",
+  "line": 87,
+  "text": "Count of {}: {} (computed by code from the rows named)"
+ },
+ {
+  "file": "src/sheetclaims.js",
+  "line": 101,
+  "text": "Total of {}: {} (computed by code from the rows named)"
+ },
+ {
+  "file": "src/sheetclaims.js",
+  "line": 102,
+  "text": "Total of {}: not computed (row {} has no number in the column \"{}\")"
+ },
+ {
+  "file": "src/sheetfind.js",
+  "line": 50,
+  "text": "no column '{}'; '{}' has numbers in {} of {} rows. Use it?{}"
+ },
+ {
+  "file": "src/sheetfind.js",
+  "line": 57,
+  "text": "I found {} columns matching '{}': {}. Choose one. (your answer replaces that ~ rule on line {})."
+ },
+ {
+  "file": "src/sheetfind.js",
+  "line": 60,
+  "text": " Answer \"agree\", or type your own words (your answer replaces that ~ rule on line {})."
+ },
+ {
+  "file": "src/sheetfind.js",
+  "line": 60,
+  "text": " Answer \"agree\", or type your own words (your answer becomes the agent's check on line {})."
+ },
+ {
+  "file": "src/sheetlook.js",
+  "line": 175,
+  "text": "the call about the sheet failed: {}"
+ },
+ {
+  "file": "src/sheetlook.js",
+  "line": 178,
+  "text": "about the page"
+ },
+ {
+  "file": "src/sheetlook.js",
+  "line": 178,
+  "text": "about the sheet"
+ },
+ {
+  "file": "src/sheetrun.js",
+  "line": 80,
+  "text": "a sheet step must answer with an object, one field per check named in its job"
+ },
+ {
+  "file": "src/sheetrun.js",
+  "line": 89,
+  "text": "no detail"
+ },
+ {
+  "file": "src/sheetrun.js",
+  "line": 99,
+  "text": "a sheet check failed"
+ },
+ {
+  "file": "src/sheetrun.js",
+  "line": 132,
+  "text": "line {}: the table check \"{}\" already fails on the input \"{}\" ({}), so this step could never pass. A table check judges the input sheet itself; to check what the step gives, use a cells check."
+ },
+ {
+  "file": "src/ticket-shape.js",
+  "line": 17,
+  "text": "{} is not a GitHub issues address (the issues page of one repository)"
+ },
+ {
+  "file": "src/ticket-shape.js",
+  "line": 33,
+  "text": "a whole number from 1 to {}"
+ }
+]

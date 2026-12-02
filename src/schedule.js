@@ -21,6 +21,7 @@ import { isFileKind, queueOf, recordDropped } from './trigger-files.js';
 import { validateSchedule } from './trigger-clock.js';
 import { triggerHash } from './trigger-line.js';
 import { WATCHABLE } from './ticket-shape.js';
+import { droppedWaitingText } from './refusalwords.js';
 import { readTriggerLedger } from './jsonl-append.js';
 
 /** @typedef {import('./trigger-line.js').Trigger} Trigger */
@@ -35,7 +36,7 @@ import { readTriggerLedger } from './jsonl-append.js';
 const SCHEDULE_FILE = 'schedule.json';
 const LEDGER_FILE = 'schedule-ledger.jsonl';
 /** The words of the am16 row (also for a Cancel): signed text, M9 am16. @param {string} name */
-const droppedSay = (name) => `${name} was waiting when the schedule changed, so it will not run. Drop it in again to run it.`;
+const droppedSay = droppedWaitingText;
 
 /** @param {string} flowDir */
 export const scheduleFileOf = (flowDir) => join(flowDir, SCHEDULE_FILE);

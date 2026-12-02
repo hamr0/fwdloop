@@ -13,7 +13,7 @@
 import { sha256Hex } from './sha256.js';
 
 import { validateSchedule } from './trigger-clock.js';
-import { TRIGGER_FORMS } from './refusalwords.js';
+import { TRIGGER_FORMS, TRIGGER_EMPTY_PATH } from './refusalwords.js';
 
 /** @typedef {import('./trigger-clock.js').Schedule} Schedule */
 /** @typedef {Schedule | {kind:'file-updated', role:string, path:string} | {kind:'new-file', role:string, folder:string} | {kind:'new-ticket', role:string, list:string, server:string, tool:string, watch?:string[]}} Trigger */
@@ -41,7 +41,7 @@ export function parseTrigger(text) {
   }
   if (file) {
     const where = file[3].trim();
-    if (where === '') return { ok: false, error: 'has an empty path' };
+    if (where === '') return { ok: false, error: TRIGGER_EMPTY_PATH };
     return { ok: true, trigger: file[1] === 'new-file' ? { kind: 'new-file', role: file[2], folder: where } : { kind: 'file-updated', role: file[2], path: where } };
   }
   return { ok: false, error: TRIGGER_FORMS };
@@ -76,4 +76,3 @@ export function triggerHash({ flow, flowSignatureHash, trigger, model = null, de
 }
 
 /** M9: the file a triggered start writes (once, before the spawn) into the run's own folder: why this run started. `appendHistory` copies it into the run's history row. */
-export const TRIGGER_RECORD_FILE = 'trigger.json';

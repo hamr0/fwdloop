@@ -4,7 +4,7 @@
 import { WIRED_VERBS } from './primitives.js';
 import { buildSoftgreenRubric } from './closers.js';
 import { flowTypeOf } from './declaration.js';
-import { verbCannotRunText, toolNotListedText, noToolUsedText } from './refusalwords.js';
+import { verbCannotRunText, toolNotListedText, noToolUsedText, unbuildableSay, retiredCellCiteSay, FLOW_DOES_NOT_READ_WHY, willNotRunText } from './refusalwords.js';
 
 /**
  * The first step granting a verb that has no wired implementation, or null. (A verb absent from the catalogue entirely is caught earlier,
@@ -46,42 +46,15 @@ export function findMcpPlanRed(declaration) {
   return null;
 }
 
-/** bareguard refuses a signed name or phrase past this many characters (rubric MAX_SIGNED_LEN). */
-const MAX_ENTRY_CHARS = 1000;
-const SIGN_AGAIN = 'and sign the job again';
-const clipText = (t, n = 40) => (t.length > n ? `${t.slice(0, n)}...` : t);
+export { unbuildableSay };
 
 /**
  * M4e amendment 23: the ONE function that turns "this step's check cannot be built" into a plain sentence. It reads the shape, never
  * bareguard's wording, so no `spec.` path or `checks[` index can reach a human. The steps are numbered by the job line they came from
  * ("line 3" elsewhere), so "step 3" is job line 3. What it throws away: the raw reason (kept apart as `detail`) and any second problem
  * in the same shape (the first one found is the one said). A shape it cannot classify gets the generic sentence.
- * @param {number|undefined} n the step's job line
- * @param {Record<string, any>} shape
- * @returns {string}
+ * (The sentence builder itself, `unbuildableSay(n, shape)`, lives in src/refusalwords.js with the same words.)
  */
-export function unbuildableSay(n, shape) {
-  const head = `This flow will not run: step ${n}'s`;
-  const lists = [['sections', 'section name', 'section list'], ['mustCarry', 'required phrase', 'required-phrase list']];
-  for (const [key, one, whole] of lists) {
-    const list = shape[key];
-    if (!Array.isArray(list)) continue;
-    if (list.length === 0) return `${head} ${whole} is empty. Name at least one, or remove the list, ${SIGN_AGAIN}.`;
-    for (const entry of list) {
-      if (typeof entry !== 'string') continue;
-      if (entry.trim() === '') return `${head} ${one} is blank. Fill it in or remove it, ${SIGN_AGAIN}.`;
-      if (entry.length > MAX_ENTRY_CHARS) return `${head} ${one} "${clipText(entry)}" is ${entry.length} characters, and the most one may be is ${MAX_ENTRY_CHARS}. Shorten it ${SIGN_AGAIN}.`;
-      if (key === 'sections' && entry.trim().endsWith(':')) return `${head} ${one} "${entry}" ends in ':'. Remove the ':' ${SIGN_AGAIN}.`;
-    }
-  }
-  const noSections = !Array.isArray(shape.sections) || shape.sections.length === 0;
-  if (shape.wordsPerSection !== undefined && noSections) return `${head} check sets a size for each section but names no sections. Name the sections or remove the size, ${SIGN_AGAIN}.`;
-  if ((shape.linesPerInvoice === undefined) !== (shape.mustCarry === undefined)) {
-    const have = shape.linesPerInvoice === undefined ? 'the words each invoice must carry' : 'the lines in each invoice';
-    return `${head} invoice check has ${have} but not the other half. Add the missing half or remove this one, ${SIGN_AGAIN}.`;
-  }
-  return `This flow will not run: step ${n}'s check cannot be built. Draft the job again.`;
-}
 
 /**
  * M4e amendment 19 4: the first softgreen step whose check bareguard cannot build (a flow signed before amendment 18 may hold one), or null.
@@ -96,7 +69,7 @@ export function findUnbuildableCheckStep(declaration) {
     // way is kept for reference (it still reads and displays) and is refused here, at $0, before any spend.
     // M19 am11 item 5: a line whose green check holds `itemShape` is not the cell cite; `closeOne` runs it (`closeItemShape`), and a bad part was refused at sign
     if (step.close?.class === 'green' && !step.close.cited && !Array.isArray(step.close.sheet) && !(step.close.itemShape && typeof step.close.itemShape === 'object')) {
-      return { step, why: 'a green step with no close.sheet or close.cited is the retired cell cite', say: `This flow will not run: Line ${step.fromLine}'s check cannot cite cells any more. Draft it again to run it.` };
+      return { step, why: 'a green step with no close.sheet or close.cited is the retired cell cite', say: retiredCellCiteSay(step.fromLine) };
     }
     if (step.close?.class !== 'softgreen') continue;
     try {
@@ -119,7 +92,7 @@ export function unbuildableRed(found) {
  * @returns {{ok: true} | {ok: false, red: string, detail?: string, whole?: true}} `detail` is the raw reason, for the record, never the sentence; `whole` = `red` is already a whole sentence (M4e am23's: `willNotRunSay` does not frame it)
  */
 export function canFlowRun(read) {
-  if (!read || read.ok !== true) return { ok: false, red: String(read?.reds?.[0] ?? 'the flow does not read') };
+  if (!read || read.ok !== true) return { ok: false, red: String(read?.reds?.[0] ?? FLOW_DOES_NOT_READ_WHY) };
   const unwired = findUnwiredVerbStep(read.declaration);
   if (unwired) return { ok: false, red: unwiredRed(unwired) };
   const mcpRed = findMcpPlanRed(read.declaration);
@@ -132,5 +105,5 @@ export function canFlowRun(read) {
 /** The one sentence for a signed flow that will not run: the panel's run door (the POST /api/author/run 409) and Run again say the same words. The Signed list no longer shows a refused flow. @param {string} flow @param {string} red @param {boolean} [whole] `canFlowRun`'s typed `whole`: the red is already a whole sentence (amendment 23), never decided by its words */
 export function willNotRunSay(flow, red, whole = false) {
   if (whole) return red;
-  return `"${flow}" will not run: ${red}`;
+  return willNotRunText(flow, red);
 }

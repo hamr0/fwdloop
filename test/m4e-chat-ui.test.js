@@ -164,7 +164,7 @@ test('F2 page: after a reload a refused start shows its sentence and a starting 
   assert.match(re, /j\.start/);
   assert.match(re, /st\.phase === "starting"[^\n]*beginStart\(st\.startId\)/);
   assert.match(re, /st\.phase === "refused"[\s\S]*chatActionFailed\(/);
-  assert.match(re, /The flow is signed; start it from/, 'a refused SIGN start keeps its second sentence');
+  assert.match(re, /fillSay\(SAY\.signedNotStarted, st\.say\)/, 'a refused SIGN start keeps its second sentence (the words are the server\'s, test/m21-am12-9f.test.js)');
   assert.match(fnSrc('pollStart'), /refusedStartId = j\.startId/);
   assert.match(fnSrc('beginStart'), /refusedStartId = null/, 'a new start supersedes the old refusal');
   assert.match(CHAT, /authorPost\("\/api\/author\/start\/" \+ rid \+ "\/clear"/);
@@ -181,7 +181,7 @@ test('F3 audit: every author POST in the page shows a refusal (any non-2xx, any 
   }
   // failFrom always ends in chatActionFailed with a sentence (the server's say, else the fixed fallback) — never a silent return
   assert.match(fnSrc('failFrom'), /chatActionFailed\(text\);/);
-  assert.match(fnSrc('refusalText'), /The request failed\. Nothing was sent\./);
+  assert.match(fnSrc('refusalText'), /SAY\.requestFailedNotSent/);
 });
 
 test('re-attach restores every new field (job, destination, inputs, cap, ask wait) and the POST body carries exactly the new shape', () => {

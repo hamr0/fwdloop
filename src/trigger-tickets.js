@@ -5,7 +5,9 @@
 // schedule's signed tool, and it writes nothing. The ledger rows (arrived / ran / baseline / unreadable) are the scheduler's, written by the functions
 // below, the same rows as the file trigger's (src/trigger-files.js): a ticket is `sha: ticket:<number>` (a re-arrival by a watched change: `ticket:<number>:<n>`)
 // and `name: #<number>`, so `queueOf`, `recordRan` and `recordDropped` work on it unchanged.
-import { plural } from './plural.js';
+import {
+  labelAddedText, labelRemovedText, NO_TICKET_LIST_CAUSE, NO_TICKET_LIST_EMPTY_CAUSE, noTicketListCauseText, ticketListEmptyText, tooManyPagesText, LOOK_UNREADABLE_WHY, ignoredTicketsText, ticketAlreadyQueuedText,
+} from './refusalwords.js';
 import { createMCPBridge, discoverServers } from 'bare-agent/mcp';
 
 import {
@@ -34,8 +36,8 @@ export function reasonFor(prev, cur, watch) {
   const r = [];
   if (watch.includes('state') && prev.state !== cur.state) r.push(`state ${prev.state}→${cur.state}`);
   if (watch.includes('labels')) {
-    for (const l of cur.labels) if (!prev.labels.includes(l)) r.push(`label added: ${l}`);
-    for (const l of prev.labels) if (!cur.labels.includes(l)) r.push(`label removed: ${l}`);
+    for (const l of cur.labels) if (!prev.labels.includes(l)) r.push(labelAddedText(l));
+    for (const l of prev.labels) if (!cur.labels.includes(l)) r.push(labelRemovedText(l));
   }
   return r.join('; ');
 }
@@ -71,7 +73,7 @@ export async function lookTickets({
 
     /** @param {Record<string, unknown>} args @returns {Promise<{issues: any[], pageInfo?: any}|{error: string}>} one page; a page with no list is asked for once more (F103) */
     const page = async (args) => {
-      let cause = 'no ticket list in the answer';
+      let cause = NO_TICKET_LIST_CAUSE;
       for (let n = 0; n < 2; n++) {
         let text;
         try { text = textOf(await list.execute(args)); } catch (e) { cause = `${server}: ${tool} failed: ${firstLine(e)}`; continue; }
@@ -79,7 +81,7 @@ export async function lookTickets({
         let o;
         try { o = JSON.parse(text); } catch { o = null; }
         if (o && Array.isArray(o.issues)) return o;
-        cause = text.trim() === '' ? 'no ticket list in the answer (it was empty)' : `no ticket list in the answer: ${firstLine(text)}`;
+        cause = text.trim() === '' ? NO_TICKET_LIST_EMPTY_CAUSE : noTicketListCauseText(firstLine(text));
         if (/^\S*Could not|error/i.test(text)) break;   // an error text will not change by asking again
       }
       return { error: cause };
@@ -106,7 +108,7 @@ export async function lookTickets({
       const r = await page(args);
       if ('error' in r) return { ok: false, error: r.error };
       pages++;
-      if (pages === 1 && r.issues.length === 0) return { ok: false, error: `the list at ${listUrl} came back empty; an empty list is unreadable, not "no new tickets"` };
+      if (pages === 1 && r.issues.length === 0) return { ok: false, error: ticketListEmptyText(listUrl) };
       let lowest = Infinity;
       for (const i of r.issues) {
         const n = i.number;
@@ -129,7 +131,7 @@ export async function lookTickets({
       if (first && (cut === undefined || lowest <= cut)) break;
       const done = (hitSeen || lowest <= maxSeen) && (watch.length === 0 || stillNeeded.size === 0 || lowest < oldestTracked);
       if (done || !r.pageInfo?.hasNextPage || !r.pageInfo?.endCursor) break;
-      if (pages >= MAX_PAGES) return { ok: false, error: `more than ${MAX_PAGES} pages of new tickets in one look` };
+      if (pages >= MAX_PAGES) return { ok: false, error: tooManyPagesText(MAX_PAGES) };
       after = r.pageInfo.endCursor;
     }
     return {
@@ -161,7 +163,7 @@ export function lastSeen(ledger, sig) {
  */
 export function lookProblemOf(rows) {
   const last = /** @type {any[]} */ (rows).findLast((r) => r.kind === 'unreadable' || r.kind === 'looked' || r.kind === 'baseline' || r.kind === 'arrived');
-  return last?.kind === 'unreadable' ? { at: last.at, why: String(last.why ?? 'it could not read the list') } : null;
+  return last?.kind === 'unreadable' ? { at: last.at, why: String(last.why ?? LOOK_UNREADABLE_WHY) } : null;
 }
 export const hasBaseline = (ledger, sig) => readTriggerLedger(ledger, sig).some((r) => r.kind === 'baseline');
 
@@ -178,7 +180,7 @@ export function recordLook(ledger, sig, look, at) {
   }
   // a look that read, after one that could not: one `looked` row ends the problem even when nothing is new (the only look row that is not found tickets)
   // M13 piece 7 (9.7): ticket numbers over the cap were ignored by the look; ONE reason is recorded on the same row
-  const note = look.ignored?.length ? `ignored ${plural(look.ignored.length, 'ticket number', 'ticket numbers')} over ${TICKET_MAX.toLocaleString('en-US')}: ${look.ignored.slice(0, 5).join(', ')}` : null;
+  const note = look.ignored?.length ? ignoredTicketsText(look.ignored.length, TICKET_MAX, look.ignored.slice(0, 5)) : null;
   if (note !== null || lookProblemOf(readTriggerLedger(ledger, sig))) appendTriggerLedger(ledger, /** @type {any} */ ({ id: `looked:${at}`, kind: 'looked', sha: `looked:${at}`, name: '', size: 0, at, ...(note !== null ? { why: note } : {}) }), sig);
   const arrived = [];
   const watch = (/** @type {{state: string, labels: string[]}} */ w) => ({ state: w.state, labels: w.labels });
@@ -232,7 +234,7 @@ export function recordLook(ledger, sig, look, at) {
  */
 export function recordAnyway(ledger, sig, a, at) {
   const rows = readTriggerLedger(ledger, sig);
-  if (queueOf(rows).some((q) => /** @type {any} */ (q).number === a.number)) return { ok: false, say: `Ticket #${a.number} is already queued. Nothing more was queued.` };
+  if (queueOf(rows).some((q) => /** @type {any} */ (q).number === a.number)) return { ok: false, say: ticketAlreadyQueuedText(a.number) };
   const n = rows.filter((r) => r.kind === 'arrived' && /** @type {any} */ (r).number === a.number).length;
   const watch = lastSeen(ledger, sig).get(a.number);
   appendTriggerLedger(ledger, /** @type {any} */ ({
