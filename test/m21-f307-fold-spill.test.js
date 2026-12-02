@@ -64,3 +64,35 @@ for (const width of [900, 1000, 1100, 1279, 1280, 641, 700, 800, 899, 390, 320])
     }
   });
 }
+
+// F307 part 2: the try table inside a fold used to be ~612px wide in a ~331px pane at 1000, so the pane scrolled sideways. Nothing in the Audit
+// pane or its scroll ancestors scrolls sideways at any width, and a try row opens on a click (the tap works in the two-column band too).
+for (const width of [320, 390, 900, 1000, 1100, 1279]) {
+  test(`F307 at ${width}: the Audit pane and its scroll boxes never scroll sideways, and a try row opens on a click`, { skip: SKIP && 'no browser' }, async (t) => {
+    const chrome = await launchChrome();
+    if (!chrome) { t.skip('no chromium installed'); return; }
+    CLOSERS.push(async () => chrome.close());
+    const h = await door();
+    await chrome.open(`http://127.0.0.1:${h.port}/`, width);
+    assert.ok(await chrome.waitFor('!document.getElementById("run-content").hidden', 20000));
+    await chrome.ev('document.getElementById("tab-audit").click()');
+    assert.ok(await chrome.waitFor('document.querySelectorAll(".audit-group.audit-fold h4.audit-status-header").length === 4', 20000), 'four folds');
+    // open every fold so its try table is laid out
+    await chrome.ev('Array.from(document.querySelectorAll(".audit-group.audit-fold h4.audit-status-header")).forEach(function(h){ if(h.getAttribute("aria-expanded") !== "true") h.click(); })');
+    assert.ok(await chrome.waitFor('document.querySelectorAll(".audit-group.audit-fold tr.audit-tap").length > 0', 20000), 'try rows');
+    const spills = JSON.parse(await chrome.ev(`JSON.stringify((function(){
+      var out = [], pane = document.getElementById("panel-audit");
+      function chk(e, why){ if(e.scrollWidth - e.clientWidth > 1) out.push(why + " " + (e.id || e.className || e.tagName) + " " + (e.scrollWidth - e.clientWidth)); }
+      chk(document.documentElement, "page");
+      for(var a = pane; a; a = a.parentElement) { var o = getComputedStyle(a).overflowX; if(o === "auto" || o === "scroll") chk(a, "ancestor"); }
+      pane.querySelectorAll("*").forEach(function(e){ var o = getComputedStyle(e).overflowX; if(o === "auto" || o === "scroll") chk(e, "inner"); });
+      pane.querySelectorAll("table").forEach(function(e){ if(e.getBoundingClientRect().right - pane.getBoundingClientRect().right > 1) out.push("table past the pane " + e.className); });
+      return out;
+    })())`));
+    assert.deepEqual(spills, [], `sideways spill: ${spills}`);
+    // a click on the first try row opens it and its detail shows
+    await chrome.ev('document.querySelector(".audit-group.audit-fold tr.audit-tap").click()');
+    const opened = await chrome.ev('(function(){ var tr = document.querySelector(".audit-group.audit-fold tr.audit-tap"); var d = tr.querySelector("td.am-detail"); return tr.classList.contains("open") && tr.getAttribute("aria-expanded") === "true" && getComputedStyle(d).display !== "none"; })()');
+    assert.equal(opened, true, 'the row opens');
+  });
+}
