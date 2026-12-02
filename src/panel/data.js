@@ -1003,6 +1003,8 @@ function loadRunContext(root, flowDir, runDir, flowName, runId, catalogue, attem
     // the arbiter this run executes under (the flow's own unless the run has signed values), or null when the flow does not read
     arbiter: inForce && inForce.ok ? inForce.arbiter : (flowRead.ok ? flowRead.arbiter : null),
     historyRow,
+    // M21 am13f: every history row of the flow (the loader's own read), for the money at a continued cap halt
+    historyRows,
     // M4e amendment 4 item 4: a cap-halted or stopped run that can be continued (`halt.json` is the runner's record)
     resumable: halt.ok && historyRow !== null && historyRow.outcome === halt.halt.outcome,
     // M6 F5: the job on disk is still the one the run halted under (the runner refuses a Resume otherwise: "signature mismatch")
@@ -2160,7 +2162,8 @@ export function getRunAudit({
   const run = resolveRunPath(root, flow, runId);
   if (!run.ok) return null;
   if (!existsSync(run.runDir)) return null;
-  const rawRows = loadRunContext(root, run.flowDir, run.runDir, flow, runId, catalogue, null).auditRows;
+  const loaded = loadRunContext(root, run.flowDir, run.runDir, flow, runId, catalogue, null);
+  const rawRows = loaded.auditRows;
   // hamr's review #6: the Audit tab's "Action" column is derived server-side
   // (never guessed client-side from partial data) — `action` is added to
   // each row here, off that SAME row's own fields, book order preserved.
@@ -2170,7 +2173,7 @@ export function getRunAudit({
   const rows = enrichAuditRows(rawRows);
   // M4d am29 items 4 and 7: each step's fold is read off the run's files on disk ($0 replay); a step with no record (an older run) has none and draws as before
   // M21 am13d, am13f: a step with a Stop or a continued cap halt is one group (fold) per leg
-  const { groups, windows } = splitAtStops(deriveAuditGroups(rows), run.runDir, readHistory(run.flowDir), runId);
+  const { groups, windows } = splitAtStops(deriveAuditGroups(rows), run.runDir, loaded.historyRows, runId);
   attachFolds(groups, run.runDir, run.flowDir, { root, flow, catalogue }, windows);
   return {
     flow,
