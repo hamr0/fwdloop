@@ -116,5 +116,7 @@ for (const width of [1000, 1280]) {
     await chrome.ev('document.querySelector(".audit-group.audit-fold tr.audit-tap").click()');
     const opened = await chrome.ev('(function(){ var tr = document.querySelector(".audit-group.audit-fold tr.audit-tap"); var d = tr.querySelector("td.am-detail"); return tr.classList.contains("open") && tr.getAttribute("aria-expanded") === "true" && getComputedStyle(d).display !== "none"; })()');
     assert.equal(opened, true, 'the row opens');
+    const detail = await chrome.ev('document.querySelector(".audit-group.audit-fold tr.audit-tap td.am-detail").innerText');
+    assert.match(detail, /result:[\s\S]*action:[\s\S]*close:[\s\S]*cost:[\s\S]*time:/, `the opened detail carries the row's own lines: ${JSON.stringify(detail)}`);
   });
 }

@@ -894,7 +894,7 @@
      every cell is a full-width block. */
   /* hamr's exit walk: ONE ROW PER LINE on a phone. Each audit entry is a single flex line — glyph, #attempt,
      step (flat view only), verdict word, short cost, HH:MM — built from the `.am-*` cells `buildAuditRowEl`
-     adds (hidden on desktop, where the table is unchanged). Everything the line cut short hides behind a tap: the
+     adds (hidden at 811-899px and above 1440px, where the full table shows, M21 am13g). Everything the line cut short hides behind a tap: the
      row toggles `.open` and its full step, verdict, gap, refused list and tools show as wrapped lines under it. Every other cell hides. Nothing is wider
      than the viewport: the step cell shrinks and ellipsizes, the rest are nowrap and short. The line never wraps
      (flex-wrap:nowrap, overflow hidden), so a larger system font or a long verdict word shrinks the step and
@@ -3453,7 +3453,7 @@
       "<td data-label=\"Verdict\"><span class=\"badge " + badgeClass + "\">" + escapeXml(word) + "</span>" + auditThinkingHtml(r) + "</td>" +
       "<td data-label=\"Close\">" + escapeXml(auditCloseText(r)) + "</td>" +
       "<td data-label=\"Time\">" + auditTimeCellHtml(r) + "</td>" +
-      // phone-only one-line cells (CSS shows these and hides the rest below 640px; hidden on desktop)
+      // phone-only one-line cells (CSS shows these and hides the rest at 810px and below and at 900-1440px (M21 am13g); hidden where the full table shows)
       "<td class=\"am am-glyph\" aria-hidden=\"true\">" + escapeXml(glyph || "·") + "</td>" +
       "<td class=\"am am-cost\">" + escapeXml(r.setup ? auditCostCellText(r) : money(r.usd, r.spendComplete)) + "</td>" +
       "<td class=\"am am-time\">" + escapeXml(auditShortTime(r)) + "</td>" +
@@ -3461,7 +3461,7 @@
     tr.innerHTML = cells;
     return wireAuditRowEl(tr);
   }
-  // every entry opens on a tap, by finger or keyboard; only the phone layout shows what opening reveals. The ONE place a row gets its class and tap: the step sections and the schedule section both end here.
+  // every entry opens on a tap, by finger or keyboard; only the one-line layout (810px and below, 900-1440px) shows what opening reveals. The ONE place a row gets its class and tap: the step sections and the schedule section both end here.
   function wireAuditRowEl(tr){
     tr.className = "audit-tap";
     tr.tabIndex = 0;

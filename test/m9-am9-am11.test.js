@@ -167,7 +167,7 @@ for (const width of [1600, 1280, 390, 320]) {
 
 // am9 item 1 ("It looks like the drafting and step sections"): the schedule rows are rows of the SAME Audit row family as a step section's (one class, the dotted
 // separators, aligned columns), and the unfolded text keeps a gap between label, stamp and words.
-for (const width of [1280, 390, 320]) {
+for (const width of [1600, 1280, 390, 320]) {
   test(`am9 page ${width}px: schedule rows use the Audit row class of a step section, with a gap between label, stamp and words, no spill`, { skip: SKIP && 'no browser' }, async (t) => {
     const o = await openAudit(width);
     if (!o) { t.skip('no chromium installed'); return; }
