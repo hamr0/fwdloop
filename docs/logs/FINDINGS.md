@@ -10956,3 +10956,5 @@ Named runs: aging-live-4 run-23: 168.0 h (604860714 ms) -> 15.8 s (15803 ms), 2 
 2. A leg's rows are matched to it by the audit row's `at` between its `startedAt` and the next leg's `startedAt`; the text does not say how a row maps to a leg.
 3. 11 runs have a leg with no row of its own; the text says "time not recorded" for the whole run, which I followed (a run with one such leg is wholly unknown, not a floor as in bareloop's `complete: false`).
 4. A run with a pids.jsonl but a leg whose only rows are notes (e.g. a Stop with no try) falls under item 3 above.
+
+**F304 built reading (coordinator's ruling 2026-12-02, from the signed text).** A leg's end = its first `paused` row, else its last row that is NOT one of the six listed click notes (so `stopped`, cap-halt, provider-red and the like end a leg); a row belongs to the leg whose `startedAt` is the latest at or before the row's `at`; a leg with no row of its own makes the whole run "time not recorded". The POC's narrower try-verdict set differed from this reading on 5 runs by 1 to 4 ms each.
