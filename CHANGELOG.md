@@ -5,6 +5,50 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.42.0] - 2026-12-02
+
+M21 continued: every person-facing sentence now lives in one owner file (no wording change), and the Audit is reshaped
+to read like bareloop's: a Stop and a money-cap halt each split a step into one fold per leg, steps are named by their
+job line, a run's time is its working time, and the Audit no longer scrolls sideways. The POCs behind it (F303-F307)
+are in `docs/logs/FINDINGS.md`.
+
+### Added
+- A Stop is shown in the Grouped Audit: the step is split into one fold per leg, the stopped fold reads
+  `[■] stopped` with `you pressed Stop`, and a divider `── stopped: you pressed Stop · resumed <time> ──` sits between
+  the folds. Each fold counts only its own tries. A step that was never stopped stays one fold; the Flat view is
+  unchanged.
+- A continued money-cap halt splits the step the same way: the capped fold ends with `money cap reached ($…)` and the
+  divider carries the same reason.
+- A model step's top bar in the Audit and on the Run tab card ends with its totals, for example
+  `2 AI calls · 4 actions`. A human step, or a step with no recorded rows, shows no count.
+
+### Changed
+- The Audit names a step by its job line goal (the step id stays in the hover text and the label).
+- The Rounds table names each action in plain words (`read a file`, `searched a file`, `read as a sheet`, ...) and its
+  Path column reads `File`. The old `tools: ...` line is gone from the Audit and the Run tab card.
+- A run's time is its working time, not the wall time: the time you took to answer an Ask and the gap between a Stop
+  and its Resume are not counted. The Run tab, the Audit summary, the runs grid and the Reuse card's "about N min a
+  run" read the same figure. A run with no record of its legs reads `time not recorded`, never 0.
+- A run that drafted again shows its own drafting in the Audit and on the Run tab, not the first run's.
+- The Audit uses its one-line-per-try layout, and its step headers wrap, whenever the Audit side is too narrow for the
+  full table: windows up to 810 px wide and windows 900-1440 px wide. It no longer scrolls sideways at any width from
+  320 to 1920 px. The smaller font, no dots and no "try" stay up to 640 px only.
+- The sentences of the panel, the CLI, the run path and the checkers move into `src/refusalwords.js`; the words are the
+  same.
+
+### Fixed
+- A step that says it did not finish no longer ends with two full stops when the blocker already had one (F301).
+- A step's read and grep tools can no longer open the job's own files (`job/`, `audit.jsonl`, `plan.json`, the run's
+  records and the like). `inputs/`, `artifacts/` and `out/` stay readable (F303).
+
+### Development only (not in the package)
+- `src/runnames.js` is the one file that spells every run-folder entry name; the old owners and the step deny list
+  read their names from it. `src/worktime.js` is the one owner of a run's working time (copied from bareloop
+  v0.65.0 `legsWallMs`).
+- 15 dead POC scripts under `poc/` were deleted (F305); 4 stay.
+- Guards: the person-facing sentence guard (`test/m21-item1-guard.test.js`) and a 10 px width sweep of the Audit
+  (`test/m21-f307-fold-spill.test.js`).
+
 ## [0.41.0] - 2026-12-01
 
 M21: one owner for every sentence a person sees and for each rule that was written in more than one place, plus a
