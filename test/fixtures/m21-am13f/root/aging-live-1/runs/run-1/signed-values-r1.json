@@ -1,0 +1,16 @@
+{
+  "flow": "aging-live-1",
+  "flowSignatureHash": "6a3cd5ba17056dee56956edb441f539652bd095da7840c6c4b6da2e247686540",
+  "runId": "run-1",
+  "version": 1,
+  "values": {
+    "capUsd": 0.1,
+    "destination": "/fixture-home/fwdloop-out",
+    "askWaits": {
+      "3": "1h"
+    }
+  },
+  "hash": "1af9dd45cd0994b4479f1269e2167e73f5708fb9376ae8e691dd90fd8b19a8c1",
+  "signedBy": "fixture",
+  "at": "2026-10-11T18:46:50.313Z"
+}

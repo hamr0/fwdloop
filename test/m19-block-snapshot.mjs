@@ -293,8 +293,8 @@ export function fixtureSnapshots() {
   const out = rootSnapshot(FIX);
   // m19-am10 was made after the S3 port, so it has no pre-port snapshot entry; test/m19-am10-itempick.test.js guards it
   delete out['m19-am10'];
-  // m21-am13d is a saved run of a walk, made long after the S3 port, so it has no pre-port snapshot entry; test/m21-am13d-stop-folds.test.js guards it (m21-am13e likewise, its guard is test/m21-am13e-work-time.test.js)
-  for (const k of Object.keys(out)) if (k.startsWith('m21-am13d/') || k.startsWith('m21-am13e/')) delete out[k];
+  // m21-am13d is a saved run of a walk, made long after the S3 port, so it has no pre-port snapshot entry; test/m21-am13d-stop-folds.test.js guards it (m21-am13e likewise, its guard is test/m21-am13e-work-time.test.js; m21-am13f likewise, test/m21-am13f-cap-folds.test.js)
+  for (const k of Object.keys(out)) if (k.startsWith('m21-am13d/') || k.startsWith('m21-am13e/') || k.startsWith('m21-am13f/')) delete out[k];
   out['m16-block/csv (prose + signed-declaration)'] = scrub(signedReaders({ prose: rd('m16-block/csv/prose.txt'), declaration: JSON.parse(rd('m16-block/csv/signed-declaration.json')), notChecked: null }), []);
   return out;
 }
