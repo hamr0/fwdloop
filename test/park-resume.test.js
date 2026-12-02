@@ -11,6 +11,7 @@ import {
   readFileSync, writeFileSync, existsSync, symlinkSync, rmSync, readdirSync,
 } from 'node:fs';
 import { runWorkMs } from '../src/worktime.js';
+import { readAudit } from '../src/books.js';
 import { createHash } from 'node:crypto';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { tmpdir } from 'node:os';
@@ -890,7 +891,7 @@ test('M21 am13e: history wallMs is the working time (the 5-minute pause is not i
   const history = readFileSync(path.join(root, 'job2', 'history.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
   const row = history[history.length - 1];
   assert.equal(row.outcome, 'complete');
-  assert.equal(row.wallMs, runWorkMs(parked.runDir), 'the row carries the owner\'s figure');
+  assert.equal(row.wallMs, runWorkMs(parked.runDir, readAudit(parked.runDir)), 'the row carries the owner\'s figure');
   assert.ok(row.wallMs === null || row.wallMs < PAUSE_MS, `wallMs (${row.wallMs}) must not carry the ${PAUSE_MS}ms pause`);
 });
 

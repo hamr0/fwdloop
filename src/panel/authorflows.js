@@ -15,7 +15,6 @@ import { join } from 'node:path';
 
 import { scrub } from '../draftfiles.js';
 import { durationText } from '../timewords.js';
-import { runWorkMs } from '../worktime.js';
 import { ticketSourcesOf } from '../ticket-draft.js';
 import { flowTypeOf } from '../declaration.js';
 import { endRow, readHistory, isGoodEnding } from '../books.js';
@@ -40,7 +39,7 @@ import {
   capFloorOf, cardFromSigned, checkInputRows, runInputRows,
 } from './authorcard.js';
 import { checkValues } from './authorvalues.js';
-import { getRunControls, getRunGlyph } from './data.js';
+import { getRunControls, getRunDetail, getRunGlyph } from './data.js';
 import { SCHEDULE_BUSY_SAY } from '../summary-words.js';
 import { providerKeys } from './spawn.js';
 import { pageAddressesOf, pageAddressRefusals } from '../pagefetch.js';
@@ -135,9 +134,10 @@ export function createFlowsDoor(opts) {
    * What the Signed flow list shows of a flow's runs, read from its books: the passed runs (each with the values and input paths it
    * ran with, so picking a run fills them in) and the track record (bareloop's reuse-estimate shape). An average reads only figures that
    * are exact: a run with an unpriced spend or no wall time is left out of it, never counted as $0 or 0 min (unknown is never zero).
-   * @param {string} flowDir @param {string} name @param {any} read @param {string[]} roles
+   * @param {string} realRoot @param {string} flowDir @param {string} name @param {any} read @param {string[]} roles
    */
-  function runsOf(flowDir, name, read, roles) {
+  function runsOf(realRoot, flowDir, name, read, roles) {
+    const cat = loadCatalogue();
     const history = readHistory(flowDir);
     const passed = [];
     let green = 0; let notGreen = 0; let spendSum = 0; let spendN = 0; let wallSum = 0; let wallN = 0;
@@ -151,7 +151,7 @@ export function createFlowsDoor(opts) {
         passed.push({ runId: id, ...runValuesOf(read, name, r.runDir), sources: sourcesOf(r.runDir, roles, pageAddressesOf(read.arbiter)) });
       } else notGreen += 1;
       if (end.spendComplete === true && Number.isFinite(end.spentUsd) && end.spentUsd >= 0) { spendSum += end.spentUsd; spendN += 1; }
-      const work = runWorkMs(r.runDir); // M21 am13e: a run's time is its working time, the ONE owner
+      const work = cat.ok ? (getRunDetail({ root: realRoot, flow: name, runId: id, catalogue: cat.primitives })?.wallMs ?? null) : null; // M21 am13e: a run's time is its working time, the ONE owner (src/worktime.js), read through the one loader
       if (work !== null && work > 0) { wallSum += work; wallN += 1; }
     }
     const asks = new Set((read.arbiter.asks ?? []).map((a) => a.line));
@@ -291,7 +291,7 @@ export function createFlowsDoor(opts) {
     const roles = (read.arbiter.sources ?? []).map((s) => s.role);
     const flowDir = join(realRoot, name);
     const last = lastSources(flowDir, roles, pageAddressesOf(read.arbiter));
-    const { passed, stats } = runsOf(flowDir, name, read, roles);
+    const { passed, stats } = runsOf(realRoot, flowDir, name, read, roles);
     return {
       flow: name, capUsd: read.arbiter.capUsd, roles, pages: pageAddressesOf(read.arbiter), tickets: flowTypeOf(read.declaration) === 'tickets' ? ticketSourcesOf(read.arbiter.sources).map((x) => x.role) : [], flowType: flowTypeOf(read.declaration), mcp: read.declaration?.mcp?.server ?? null, nextRunId: nextRunId(flowDir), lastRunId: last.runId, lastSources: last.sources, leftThisMonth: left,
       runs: passed, stats,

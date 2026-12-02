@@ -1373,7 +1373,7 @@ export async function runFlow({
     // otherwise forbids) — stated explicitly per the brief's own note.
     mkdirSync(flowDir, { recursive: true });
     appendHistory(flowDir, {
-      runId, at: now(), outcome: 'refused', spentUsd: 0, spendComplete: true, capUsd: null, wallMs: runWorkMs(runIdCheck.runDir), signatureHash: null,
+      runId, at: now(), outcome: 'refused', spentUsd: 0, spendComplete: true, capUsd: null, wallMs: runWorkMs(runIdCheck.runDir, []), signatureHash: null,
     });
     return { outcome: 'refused', red: read.reds[0], reds: read.reds };
   }
@@ -2206,7 +2206,7 @@ async function foldFromStep({
 
   // M21 am13e (replaces F45 finding 3's "a pause counts as elapsed wall time"): the history row's `wallMs` is the run's WORKING time, src/worktime.js: each leg's own
   // window, the wait for a person's answer and the gap between a Stop and its Resume are not in it. `null` = not recorded.
-  const wallMs = runWorkMs(runDir);
+  const wallMs = runWorkMs(runDir, readAudit(runDir));
   try {
     recordLateAnswerIfAny(runDir, now);
     writeLog(runDir, {
@@ -2626,7 +2626,7 @@ export async function resumeRun({
         step: null, attempt: null, class: null, verdict: 'ask-expired', gap: null, usd: 0, spendComplete: true, wallMs: 0, model: null, modelMatch: null, strike: false, at: now(), tokens: null, tools: null, refused: [],
       });
       appendHistory(flowDir, {
-        runId, at: now(), outcome: 'ask-expired', spentUsd: spent.value, spendComplete: spendComplete.value, capUsd: arbiter.capUsd ?? null, wallMs: runWorkMs(runDir), signatureHash: state.signatureHash,
+        runId, at: now(), outcome: 'ask-expired', spentUsd: spent.value, spendComplete: spendComplete.value, capUsd: arbiter.capUsd ?? null, wallMs: runWorkMs(runDir, readAudit(runDir)), signatureHash: state.signatureHash,
       });
       recordRunNotes({
         flowName: name, runId, runDir, outcome: 'ask-expired', now,
@@ -2661,7 +2661,7 @@ export async function resumeRun({
       } finally {
         // Amendment 16 C6/C7: the history end row is written last, and always.
         appendHistory(flowDir, {
-          runId, at: now(), outcome: 'rerun', spentUsd: spent.value, spendComplete: spendComplete.value, capUsd: arbiter.capUsd ?? null, wallMs: runWorkMs(runDir), signatureHash: state.signatureHash,
+          runId, at: now(), outcome: 'rerun', spentUsd: spent.value, spendComplete: spendComplete.value, capUsd: arbiter.capUsd ?? null, wallMs: runWorkMs(runDir, readAudit(runDir)), signatureHash: state.signatureHash,
         });
       }
       // M8 am4: a rerun ends THIS run, so its notes count now (the new run, started below, makes its own).
@@ -3291,7 +3291,7 @@ function haltRun({
   priorSpendComplete = true, resumeAt = null, stop = null, detail = null, skip = null,
 }) {
   // M21 am13e: `wallMs` is the run's WORKING time (src/worktime.js), like the complete row's; `startedAt` stays the run's start, which halt.json keeps for Resume.
-  const wallMs = runWorkMs(runDir);
+  const wallMs = runWorkMs(runDir, readAudit(runDir));
   const spendComplete = priorSpendComplete && !isSpendFloorEnding(outcome);
   mkdirSync(flowDir, { recursive: true });
   try {
