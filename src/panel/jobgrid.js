@@ -90,14 +90,14 @@ export function checkCells({ diary, steps, ended, red, skipped }) {
 
 /**
  * The grid of one job: every run a row in its bucket, newest first inside each bucket, and the stats line's numbers.
- * @param {{runs: Array<{runId: string, glyph: string, ticket: number|null, title?: string|null, unsure?: boolean, at: number|null, history: any, spendRows: any[], diary: any[], steps: any[], reason: string|null}>, anyway?: {runId: string, numbers: Set<number>}|null, now?: number}} a
+ * @param {{runs: Array<{runId: string, glyph: string, ticket: number|null, title?: string|null, unsure?: boolean, at: number|null, history: any, workMs?: number|null, spendRows: any[], diary: any[], steps: any[], reason: string|null}>, anyway?: {runId: string, numbers: Set<number>}|null, now?: number}} a
  */
 export function buildJobGrid({ runs, anyway = null, now = Date.now() }) {
   const rows = runs.map((r) => {
     const bucket = bucketOf(r.glyph);
     const money = runMoney(r.history, r.spendRows);
     const cells = checkCells({ diary: r.diary, steps: r.steps, ended: r.history !== null, red: bucket === 'stop', skipped: bucket === 'skip' });
-    const wall = r.history && isNum(r.history.wallMs) ? r.history.wallMs : null;
+    const wall = r.history && isNum(r.workMs) ? r.workMs : null; // M21 am13e: the run's working time (src/worktime.js), read by the caller
     const lines = [...cells.lines];
     if (money.usd === null) lines.push('cost unknown, not shown as $0');
     return {

@@ -79,6 +79,7 @@ import { readRunSource } from './cited-source.js';
 import { citedLineOf, writeCitedLine, quotesOfLines } from './cited-record.js';
 import { sheetRolesOf, tableShaOfFrozen, readRunSheets } from './sheetrun.js';
 import { writeSheetLine } from './sheet-record.js';
+import { runWorkMs } from './worktime.js';
 import { appendAudit, appendHistory, readAudit, readHistory, endRow, readHaltRecord, readLog, readRunState, readSavedAnswer, nextHaltConsumedName, isNotRunEnd, isSpendFloorEnding, isResumableEnding, isGoodEnding, isStopNote } from './books.js';
 import { learnAtRunEnd, hintsForRun, placeSpecOf } from './learnstore.js';
 import { redactSecrets } from './redact.js';
@@ -1357,7 +1358,7 @@ export async function runFlow({
   if (!runIdCheck.ok) {
     mkdirSync(flowDir, { recursive: true });
     appendHistory(flowDir, {
-      runId, at: now(), outcome: 'refused', spentUsd: 0, spendComplete: true, capUsd: null, wallMs: Date.now() - startedAt, signatureHash: null,
+      runId, at: now(), outcome: 'refused', spentUsd: 0, spendComplete: true, capUsd: null, wallMs: null, signatureHash: null,
     });
     return { outcome: 'refused', red: runIdCheck.red };
   }
@@ -1372,7 +1373,7 @@ export async function runFlow({
     // otherwise forbids) — stated explicitly per the brief's own note.
     mkdirSync(flowDir, { recursive: true });
     appendHistory(flowDir, {
-      runId, at: now(), outcome: 'refused', spentUsd: 0, spendComplete: true, capUsd: null, wallMs: Date.now() - startedAt, signatureHash: null,
+      runId, at: now(), outcome: 'refused', spentUsd: 0, spendComplete: true, capUsd: null, wallMs: runWorkMs(runIdCheck.runDir), signatureHash: null,
     });
     return { outcome: 'refused', red: read.reds[0], reds: read.reds };
   }
@@ -2203,12 +2204,9 @@ async function foldFromStep({
     }
   }
 
-  // F45 finding 3: the run's history row times the whole run, from its
-  // FIRST process's start (`runStartedAt`, never this process's own
-  // `startedAt`) to right now. A pause counts as elapsed wall time — the
-  // run really was sitting there waiting on a human, so it belongs in
-  // "how long did this run take", not carved out of it.
-  const wallMs = nowMs() - runStartedAt;
+  // M21 am13e (replaces F45 finding 3's "a pause counts as elapsed wall time"): the history row's `wallMs` is the run's WORKING time, src/worktime.js: each leg's own
+  // window, the wait for a person's answer and the gap between a Stop and its Resume are not in it. `null` = not recorded.
+  const wallMs = runWorkMs(runDir);
   try {
     recordLateAnswerIfAny(runDir, now);
     writeLog(runDir, {
@@ -2628,7 +2626,7 @@ export async function resumeRun({
         step: null, attempt: null, class: null, verdict: 'ask-expired', gap: null, usd: 0, spendComplete: true, wallMs: 0, model: null, modelMatch: null, strike: false, at: now(), tokens: null, tools: null, refused: [],
       });
       appendHistory(flowDir, {
-        runId, at: now(), outcome: 'ask-expired', spentUsd: spent.value, spendComplete: spendComplete.value, capUsd: arbiter.capUsd ?? null, wallMs: getNowMs() - runStartedAt, signatureHash: state.signatureHash,
+        runId, at: now(), outcome: 'ask-expired', spentUsd: spent.value, spendComplete: spendComplete.value, capUsd: arbiter.capUsd ?? null, wallMs: runWorkMs(runDir), signatureHash: state.signatureHash,
       });
       recordRunNotes({
         flowName: name, runId, runDir, outcome: 'ask-expired', now,
@@ -2663,7 +2661,7 @@ export async function resumeRun({
       } finally {
         // Amendment 16 C6/C7: the history end row is written last, and always.
         appendHistory(flowDir, {
-          runId, at: now(), outcome: 'rerun', spentUsd: spent.value, spendComplete: spendComplete.value, capUsd: arbiter.capUsd ?? null, wallMs: getNowMs() - runStartedAt, signatureHash: state.signatureHash,
+          runId, at: now(), outcome: 'rerun', spentUsd: spent.value, spendComplete: spendComplete.value, capUsd: arbiter.capUsd ?? null, wallMs: runWorkMs(runDir), signatureHash: state.signatureHash,
         });
       }
       // M8 am4: a rerun ends THIS run, so its notes count now (the new run, started below, makes its own).
@@ -3292,10 +3290,8 @@ function haltRun({
   flowDir, runDir, runId, capUsd, startedAt, now, nowMs = Date.now, outcome, red, spent, attempts = [], artifacts = {}, signatureHash = null,
   priorSpendComplete = true, resumeAt = null, stop = null, detail = null, skip = null,
 }) {
-  // F45 finding 3: `startedAt` here is always the RUN's start (every caller
-  // now passes `runStartedAt` under this key — see call sites), so `wallMs`
-  // times the whole run, pauses included, never just the halting process.
-  const wallMs = nowMs() - startedAt;
+  // M21 am13e: `wallMs` is the run's WORKING time (src/worktime.js), like the complete row's; `startedAt` stays the run's start, which halt.json keeps for Resume.
+  const wallMs = runWorkMs(runDir);
   const spendComplete = priorSpendComplete && !isSpendFloorEnding(outcome);
   mkdirSync(flowDir, { recursive: true });
   try {

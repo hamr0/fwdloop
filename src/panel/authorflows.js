@@ -15,6 +15,7 @@ import { join } from 'node:path';
 
 import { scrub } from '../draftfiles.js';
 import { durationText } from '../timewords.js';
+import { runWorkMs } from '../worktime.js';
 import { ticketSourcesOf } from '../ticket-draft.js';
 import { flowTypeOf } from '../declaration.js';
 import { endRow, readHistory, isGoodEnding } from '../books.js';
@@ -150,7 +151,8 @@ export function createFlowsDoor(opts) {
         passed.push({ runId: id, ...runValuesOf(read, name, r.runDir), sources: sourcesOf(r.runDir, roles, pageAddressesOf(read.arbiter)) });
       } else notGreen += 1;
       if (end.spendComplete === true && Number.isFinite(end.spentUsd) && end.spentUsd >= 0) { spendSum += end.spentUsd; spendN += 1; }
-      if (Number.isFinite(end.wallMs) && end.wallMs > 0) { wallSum += end.wallMs; wallN += 1; }
+      const work = runWorkMs(r.runDir); // M21 am13e: a run's time is its working time, the ONE owner
+      if (work !== null && work > 0) { wallSum += work; wallN += 1; }
     }
     const asks = new Set((read.arbiter.asks ?? []).map((a) => a.line));
     return {

@@ -367,6 +367,7 @@ export function readHistory(flowDir) {
  *   open        the Audit's `·` mark: waiting / a human note, not yet resolved either way
  *   waiting     a step whose last row is this is parked        stopNote    a Stop's own note row, never a try
  *   humanNo     the human's own no (the ask fold's `✗`)         redTry      a try that said the output was wrong
+ *   clickNote   M21 am13e: a note a click wrote (Stop, reopen, remove lock, a stale or late answer); it never ends a leg of a run's working time (`runWorkMs`)
  *   tryVerdict  a step's try with a verdict on its output       spendFloor  a halt whose spend can be a floor
  *   draftRow    a verdict a drafting row of the Audit can carry (anything else reads not-done)
  *   notRunEnd   not an end of a run (a pause, a failed stop, a skipped ticket): learnings wait
@@ -401,12 +402,12 @@ export const ENDINGS = Object.freeze({
   hitl: { good: true, tryVerdict: true, audit: { sign: '✓', word: 'human check', mark: '✓' } },
   softgreen: { tryVerdict: true, audit: { sign: '✗', word: 'failed', mark: '✗' } }, // fwd writes no such verdict today; the learnings read audits shaped like bareloop's, so it stays a try
   paused: { open: true, waiting: true, notRunEnd: true, audit: { sign: null, word: 'paused for you', mark: '·' } },
-  'ask-reopened': { open: true, audit: { sign: null, word: 'reopened by you', mark: '·' } },
-  'lock-removed': { open: true, audit: { sign: null, word: 'old lock removed by you', mark: '·' } },
-  'stop-asked': { open: true, stopNote: true, audit: { sign: null, word: 'stop asked by you', mark: '·' } },
-  'stop-not-honoured': { open: true, stopNote: true, audit: { sign: null, word: 'stop not honoured', mark: '·' } },
-  'stale-answer-ignored': { audit: { sign: '✗', word: 'failed', mark: '✗' } },
-  'answer-after-run': { audit: { sign: '✗', word: 'failed', mark: '✗' } },
+  'ask-reopened': { clickNote: true, open: true, audit: { sign: null, word: 'reopened by you', mark: '·' } },
+  'lock-removed': { clickNote: true, open: true, audit: { sign: null, word: 'old lock removed by you', mark: '·' } },
+  'stop-asked': { clickNote: true, open: true, stopNote: true, audit: { sign: null, word: 'stop asked by you', mark: '·' } },
+  'stop-not-honoured': { clickNote: true, open: true, stopNote: true, audit: { sign: null, word: 'stop not honoured', mark: '·' } },
+  'stale-answer-ignored': { clickNote: true, audit: { sign: '✗', word: 'failed', mark: '✗' } },
+  'answer-after-run': { clickNote: true, audit: { sign: '✗', word: 'failed', mark: '✗' } },
 });
 
 /** @param {unknown} word @param {string} flag */
@@ -419,6 +420,7 @@ export const isBlockedEnding = (/** @type {unknown} */ w) => endingHas(w, 'block
 export const isOpenEnding = (/** @type {unknown} */ w) => endingHas(w, 'open');
 export const isWaitingEnding = (/** @type {unknown} */ w) => endingHas(w, 'waiting');
 export const isStopNote = (/** @type {unknown} */ w) => endingHas(w, 'stopNote');
+export const isClickNote = (/** @type {unknown} */ w) => endingHas(w, 'clickNote');
 export const isHumanNo = (/** @type {unknown} */ w) => endingHas(w, 'humanNo');
 export const isRedTry = (/** @type {unknown} */ w) => endingHas(w, 'redTry');
 /**

@@ -36,6 +36,7 @@ async function world() {
   const run = (flow, id) => path.join(root, flow, 'runs', id);
   return { root, get, run };
 }
+const gridRow = (grid, id) => grid.groups.flatMap((g) => g.rows).find((r) => r.runId === id);
 const sha = (f) => createHash('sha256').update(readFileSync(f)).digest('hex');
 const REAL2 = 29435; // leg 1 29186 (to its first paused row) + leg 2 186 + leg 3 63; the elapsed time (history wallMs) is 276635
 const EXP2_R1 = 10081; // one leg, start 06:57:31.946 to its last row 06:57:42.027
@@ -45,13 +46,13 @@ test('am13e item 1: the Run tab, the runs list and the runs grid read the workin
   const { get } = await world();
   const detail = await get('/api/runs/walk-m21-real-2/run-2');
   assert.equal(detail.wallMs, REAL2);
-  assert.equal(detail.durationText, '0:29');
+  assert.equal(detail.durationText, '29.4s');
   const list = await get('/api/runs');
   const row = list.rows.find((r) => r.flow === 'walk-m21-real-2' && r.runId === 'run-2');
   assert.equal(row.wallMs, REAL2);
-  assert.equal(row.durationText, '0:29');
+  assert.equal(row.durationText, '29.4s');
   const grid = await get('/api/runs/walk-m21-real-2/run-2/grid');
-  assert.equal(grid.rows.find((r) => r.runId === 'run-2').time.value, REAL2);
+  assert.equal(gridRow(grid, 'run-2').time.value, REAL2);
 });
 
 test('am13e item 1: the Reuse card average is the mean of the runs\' working times', async () => {
@@ -81,7 +82,7 @@ test('am13e item 1: a run with no pids.jsonl reads `time not recorded`, never a 
   assert.equal(row.wallMs, null);
   assert.equal(row.durationText, null);
   const grid = await get('/api/runs/walk-m21-exp2/run-2/grid');
-  assert.equal(grid.rows.find((r) => r.runId === 'run-2').time.value, null);
+  assert.equal(gridRow(grid, 'run-2').time.value, null);
 });
 
 test('am13e item 1: a leg with no row of its own makes the whole run `time not recorded`', async () => {

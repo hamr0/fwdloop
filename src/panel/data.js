@@ -42,6 +42,7 @@ import { join } from 'node:path';
 
 import { readFlow, readPlan, readRunPlan, readRunJobCopy, listFlowNames, listRunIds, resolveRunDir, checkFlowName } from '../flow.js';
 import { isInside, readFileInside, readdirInside, stampsInside } from '../inside.js';
+import { runWorkMs } from '../worktime.js';
 import { readAudit, readHistory, endRow, readPidRows, readSavedAnswer, processStarted, readRunState, readLog, readHaltRecord, readTriggerRecord, endingWord, auditSignWord, toneOf, isAskRow, isBlockedEnding, isGoodEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools } from '../books.js';
 import {
   readAsk, stopPending,
@@ -1011,6 +1012,8 @@ function loadRunContext(root, flowDir, runDir, flowName, runId, catalogue, attem
     // amendment 16 I4: how a stopped run was stopped, in the runner's own words (`stopped at the ask of step N`), or null (stopped after a step)
     stoppedAtAsk: lastStoppedAtAsk(runDir, auditRows, historyRow !== null),
     auditRows,
+    // M21 am13e: the run's time is its working time, the ONE owner (src/worktime.js); only an ended run has one (a run still going has no history row)
+    workMs: historyRow ? runWorkMs(runDir, auditRows) : null,
     spendRows,
     logJson,
     askJson,
@@ -1235,8 +1238,8 @@ export function listRuns({ root, catalogue, resumeAttempt, startingRun, now = Da
         waitingAskId: waitingAsk ? waitingAsk.ask.askId : null,
         timeLeftMs: waitingAsk ? waitingAsk.timeLeftMs : null,
         at: ctx.historyRow ? ctx.historyRow.at : null,
-        wallMs: ctx.historyRow && typeof ctx.historyRow.wallMs === 'number' ? ctx.historyRow.wallMs : null,
-        durationText: ctx.historyRow && typeof ctx.historyRow.wallMs === 'number' ? durationText(ctx.historyRow.wallMs) : null,
+        wallMs: ctx.workMs,
+        durationText: ctx.workMs !== null ? durationText(ctx.workMs) : null,
         askedAt,
         startedAt: isRunningNow(ctx, glyph) ? ctx.startedAt : null,
         atWhy: (ctx.historyRow || askedAt) ? null
@@ -1844,11 +1847,9 @@ export function getRunDetail({
     if (stoppedStep) stoppedStep.stoppedReason = stopReason;
   }
 
-  // "took Xs" for a finished run (M4a piece 3 fix #5) — straight off the
-  // history row's own `wallMs` (never derived/guessed); a died/parked run
-  // (no history row) or a history row predating this field both say why
-  // rather than showing nothing.
-  const wallMs = ctx.historyRow && typeof ctx.historyRow.wallMs === 'number' ? ctx.historyRow.wallMs : null;
+  // "took Xs" for a finished run (M4a piece 3 fix #5) — the run's WORKING time (M21 am13e, src/worktime.js: the waits for a person and a Stop's gap are not in it);
+  // a died/parked run (no history row) or a run whose time was never recorded both say why rather than showing nothing.
+  const wallMs = ctx.workMs;
   const wallMsWhy = wallMs !== null
     ? null
     : (ctx.historyRow ? TIME_NOT_RECORDED
@@ -1960,14 +1961,16 @@ export function draftTotals(modelRows, ctx = {}) {
 }
 
 /**
- * M4e amendment 6 item 4 / amendment 7 item 2: the Draft of a run — the flow's own `setup.jsonl` (card, drafts, changes, notes, sign), then this
+ * M4e amendment 6 item 4 / amendment 7 item 2: the Draft of a run — the run's own `setup.jsonl` when its folder has one (M21 am13e), else the flow's (card, drafts, changes, notes, sign), then this
  * run's own signed-values rows (amendment 5: "Sign & run" for version 0, "Sign & resume" for a later version), every row in the SAME shape
  * as the run's audit rows so the page draws both with one row builder. Reads only through the safe gateways; never throws.
  * @param {string} flowDir @param {string} runDir
  * @returns {{present: boolean, why: string|null, rows: any[], summary: {present: boolean, why?: string, calls?: number|null, callsAtLeast?: boolean, humanChecks?: number|null, timeMs?: number|null, usd?: number|null, spendComplete?: boolean, cost?: string|null, modelRows?: number}}}
  */
 export function getDraftBlock(flowDir, runDir) {
-  const setup = readSetup(flowDir);
+  // M21 am13e item 2: a run that drafted again keeps its own `setup.jsonl` in its run folder and shows that; every other run shows the job's (the plan it ran)
+  const ownSetup = readSetup(runDir);
+  const setup = ownSetup.present ? ownSetup : readSetup(flowDir);
   // M16 item 5: a plan with a list tags the rule a person's answer added `[you]` (a row's `by`), an older plan keeps `[you picked]`
   const youTag = (() => { try { const d = readFileInside(flowDir, 'declaration.json', 'job'); return d.ok && listLinesOf(JSON.parse(d.text)).size > 0 ? tagOf('you') : LABEL_PICKED; } catch { return LABEL_PICKED; } })();
   const rows = [];
@@ -2478,7 +2481,7 @@ export function getJobGrid({
     const at = typeof ctx.historyRow?.at === 'string' ? Date.parse(ctx.historyRow.at) : NaN;
     runs.push({
       runId, glyph: g.glyph, ticket: entry ? entry.ticket.number : null, title: entry && typeof entry.ticket.title === 'string' ? entry.ticket.title : null, unsure: filterUnsure(entry), at: Number.isFinite(at) ? at : null,
-      history: ctx.historyRow ?? null, spendRows: ctx.spendRows, diary: readChecks(run.runDir),
+      history: ctx.historyRow ?? null, workMs: ctx.workMs, spendRows: ctx.spendRows, diary: readChecks(run.runDir),
       steps: ctx.flowRead.ok ? (ctx.flowRead.declaration?.steps ?? []) : [],
       reason: g.glyph === '[–]' ? g.label.replace(/^skipped — ?/, '') || null : null,
     });
