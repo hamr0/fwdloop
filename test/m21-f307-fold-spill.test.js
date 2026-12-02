@@ -1,9 +1,9 @@
 // F307: an Audit fold header never spills out of its box at any window width, including 900-1000 where the page is two columns and the
-// Audit pane is only ~209-309px wide (the phone wrapping rules were viewport-only). The headers that fit today (1280, 390, 320) stay as they are.
-// Must fail when: a header's scrollWidth exceeds its clientWidth at 900/1000/1100 (red on HEAD before the fix: nowrap tail), the page scrolls sideways,
-// or a header at 1280/390/320 changes its height or whether its tail sits on its own line.
-// Heights were recorded on this machine's default font; a different font moves a line by a pixel or two, so heights are compared with a 2px
-// tolerance per line count and the font-independent signal (the tail's top offset, 0 = same line) is compared exactly as 0 / not 0.
+// Audit pane is only ~209-309px wide (the phone wrapping rules were viewport-only).
+// Must fail when: a header's scrollWidth exceeds its clientWidth (red on HEAD before the fix: nowrap tail), or the page scrolls sideways.
+// Header heights and whether the tail sits on its own line are NOT checked: both depend on the installed font (heights were recorded on one
+// machine's font; CI red 2026-12-02 run 46932471476 at 320, 2 lines instead of 3, with spill and sideways scroll fine; the tail flipped under
+// Carlito at 1280 and 390). The signed bar (M21 am13g) is spill and sideways scroll only.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { cpSync, mkdirSync } from 'node:fs';
@@ -22,14 +22,6 @@ const CLOSERS = [];
 after(() => Promise.all([...HANDLES.map((h) => h.close()), ...CLOSERS.map((c) => c())]));
 const SKIP = process.env.FWDLOOP_NO_BROWSER === '1';
 
-// per width: [header height, tail on its own line (true) or beside the name (false)] for the 4 folds of aging-live-1 run-1, recorded before the fix
-const SAME = {
-  // 1280 now takes the phone layout too (the full try table does not fit the 635px pane): was [[20,false],[20,false],[78,false],[19.5,false]] before the F307 redesign
-  1280: [[41.5, true], [20, false], [82, true], [82, true]],
-  390: [[58, true], [40, true], [112, true], [94, true]],
-  320: [[58, true], [60, true], [112, true], [94, true]],
-};
-
 async function door() {
   const base = mkdtempSync(path.join(tmpdir(), 'fwdloop-f307-'));
   const root = path.join(base, 'root');
@@ -41,7 +33,7 @@ async function door() {
 }
 
 for (const width of [900, 1000, 1100, 1279, 1280, 641, 700, 800, 899, 390, 320]) {
-  test(`F307 at ${width}: no Audit fold header spills, the page does not scroll sideways${SAME[width] ? ', the headers look as they did' : ''}`, { skip: SKIP && 'no browser' }, async (t) => {
+  test(`F307 at ${width}: no Audit fold header spills, the page does not scroll sideways`, { skip: SKIP && 'no browser' }, async (t) => {
     const chrome = await launchChrome();
     if (!chrome) { t.skip('no chromium installed'); return; }
     CLOSERS.push(async () => chrome.close());
@@ -51,18 +43,10 @@ for (const width of [900, 1000, 1100, 1279, 1280, 641, 700, 800, 899, 390, 320])
     await chrome.ev('document.getElementById("tab-audit").click()');
     assert.ok(await chrome.waitFor('document.querySelectorAll(".audit-group.audit-fold h4.audit-status-header").length === 4', 20000), 'four folds');
     const heads = JSON.parse(await chrome.ev(`JSON.stringify(Array.from(document.querySelectorAll(".audit-group.audit-fold h4.audit-status-header")).map(function(e){
-      var t = e.querySelector(".audit-fold-tail"), n = e.querySelector(".audit-fold-name");
-      return { spill: e.scrollWidth - e.clientWidth, height: e.getBoundingClientRect().height, tailTop: t ? t.getBoundingClientRect().top - e.getBoundingClientRect().top : 0, nameW: n ? n.getBoundingClientRect().width : 0 };
+      return { spill: e.scrollWidth - e.clientWidth };
     }))`));
     assert.ok(heads.every((x) => x.spill <= 1), `a header spills: ${JSON.stringify(heads.map((x) => x.spill))}`);
     assert.ok(await chrome.ev('document.documentElement.scrollWidth - document.documentElement.clientWidth') <= 0, 'sideways scroll');
-    if (SAME[width]) {
-      heads.forEach((x, i) => {
-        const [height, own] = SAME[width][i];
-        assert.ok(Math.abs(x.height - height) <= 2, `fold ${i} height ${x.height}, was ${height}`);
-        assert.equal(x.tailTop > 1, own, `fold ${i}: tail on its own line`);
-      });
-    }
   });
 }
 
