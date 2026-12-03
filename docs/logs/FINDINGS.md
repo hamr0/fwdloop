@@ -11079,3 +11079,7 @@ Harness `.claude/scratch/m22-h/h.harness.test.mjs` (gitignored; $0), a real head
 **CSS check.** No `@container` or `container-type` added (test/m4e-am34.test.js); no media query added or touched, so M21 am13g's list (810 / 900-1440, lines 494 and 905: the Audit fold header) stands.
 
 **Built (this commit).** src/panel/index.html: `.sf-fl .k`, `.ro-value` `min-width:0`, `shapeFoldHtml` sets `--sf-k`; test/m22-h-result-column.test.js: 5 tests, red 5 of 5 on the old page, green 5 of 5 on the new.
+
+**F309 built (2026-12-03, d3343031).** src/pagedropwords.js (`dropRows` split, `lookWhyOf`, `dropLine`, the `s1-twice` word and read-note template), src/refusalwords.js (`dropS1TwiceText`), src/pagerules.js (S1 drops the actual later fact via `madeFrom`), src/checkblock.js and src/inputlook.js (call `lookWhyOf`). Red first at 3d817e3a (6 of 8 new tests in test/m22-g-one-reason.test.js fail; the 2 that pass guard "a one-reason row is unchanged"), green after; 743 of 744 on the 61-file importer set. The one fail is test/m16-block-parity.test.js (flights job, `.rows.1.lookWhy`: vendor v0.56.0 says `"$" is not written on the page. No word on this page reads "price word" safely.`, the port says `No word on this page reads "price word" safely.`), exactly the intended change, left for hamr's ruling (a guard against the old vendor copy; not re-baselined).
+
+**F310 built (2026-12-03, 8a41494a).** See the result above.
