@@ -5598,3 +5598,12 @@ Everything else in M21 "Done when" stands as built; this note signs no other cha
 > **Must fail when:** a step uses an action its Gate does not allow; a non-MCP step gets an open network; a money field gets a sign the input does not write; a negating rule takes a shape field except through a kept relation; a schedule choice outside its job type's list is accepted; a copied file differs from the tag outside a named port.
 >
 > **Out of scope:** bareloop's shape/money redesign after v0.66.0 (copied from its next tag, a later amendment); J; anything bareloop changes after v0.66.0; old runs are not repaired.
+
+**M22 amendment 1 — SIGNED by hamr 2026-12-03 ("sign m22 am1"), the text exactly as shown (.claude/scratch/m22-b/am1-draft.md, sha256 878190271772…).** Why: piece B map found bareloop tells the step its relations (src/rubricstep.js `relationBriefOf`), against M19 amendment B; hamr's M22 ruling "map loop" on a clash.
+
+> **M22 amendment 1 — a shape step is also told its relations (bareloop v0.66.0 `relationBriefOf`).**
+>
+> 1. A step whose shape part keeps a relation (compare, requiredWhen, uniqueBy) is also told, by code, before its first try, each kept relation in the check row's own words, under the line `Between the fields of ONE item, every item keeps these:` (bareloop src/rubricstep.js `relationBriefOf` at v0.66.0, copied unchanged). It is told the relation's words only, never a verdict and never a check's result.
+> 2. This widens M19 amendment B ("told the fields only ... never its other guardrails") for kept relations only. Every other guardrail stays untold; a step whose shape keeps no relation gets the brief it gets today.
+>
+> **Must fail when:** a step is told a relation its shape does not keep; a step is told a verdict, a check's result, or a guardrail that is neither a field nor a kept relation of its shape; a shape step with no kept relation gets a changed brief.
