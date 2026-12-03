@@ -12,7 +12,7 @@ import { RELATION_FIELD_DROPPED_WHY } from '../src/refusalwords.js';
 
 const NR = { max: 128, forbidden: ['.', ':', '[', ']'], reserved: null };
 const f = (/** @type {any} */ o) => ({ required: true, bounds: {}, fromRule: null, ...o });
-const LINE = { n: 1, text: 'List the orders', rules: ['the ship date is after the order date', 'no order is listed twice'] };
+const LINE = { n: 1, text: 'List the orders', rules: ['the ship date is later than the order date', 'no order is listed twice'] };
 const SUG = {
   line: 1,
   fields: [f({ name: 'order_id', kind: 'text', fromRule: 2 }), f({ name: 'order_date', kind: 'date', fromRule: 1 }), f({ name: 'ship_date', kind: 'date', fromRule: 1 })],
@@ -46,9 +46,13 @@ test('c) a negating rule is a relation-only candidate; takesShape is null withou
   assert.deepEqual(b.takesShape(rule(b, 2)), { name: '' });
   const none = blockWith({ ...SUG, relations: [] }).b;
   assert.equal(none.takesShape(rule(none, 2)), null);
-  b.rowChoice('L1.shape.order_date', 'drop');
-  assert.equal(rule(b, 1).state, 'not-checked');
-  assert.equal(rule(b, 1).reason, RELATION_FIELD_DROPPED_WHY);
+  // a field the AI listed as an extra field has a row of its own: dropping it takes back the rule whose relation names it
+  const extra = blockWith({ ...SUG, fields: [], extraFields: [f({ name: 'order_id', kind: 'text', required: false }), f({ name: 'order_date', kind: 'date', required: false }), f({ name: 'ship_date', kind: 'date', required: false })] }).b;
+  assert.equal(rule(extra, 1).state, 'built');
+  extra.rowChoice('L1.shape.order_date', 'drop');
+  assert.equal(rule(extra, 1).state, 'not-checked');
+  assert.equal(rule(extra, 1).reason, RELATION_FIELD_DROPPED_WHY);
+  assert.equal(rule(extra, 2).state, 'built', 'the other relation stands');
 });
 
 test('d) a negating rule given a plain field with no relation is NOT built: no field, no bound, no count', () => {

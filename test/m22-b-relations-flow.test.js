@@ -146,7 +146,8 @@ test('the Result tab and the report show the relation reds in the same words', a
 });
 
 test('am1: a shape part that keeps no relation gets the brief it gets today (no relation line)', () => {
-  const b = blockOf({ ...SUGGEST, relations: [], fields: [f({ name: 'employee_id', kind: 'text', fromRule: 3 })] });
-  const brief = shapeLineBrief(1, partOf(b));
+  const part = { ...partOf(blockOf()), relations: undefined };
+  const brief = shapeLineBrief(1, part);
   assert.doesNotMatch(brief, /ONE item/);
+  assert.match(brief, /One example item:/);
 });
