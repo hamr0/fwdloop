@@ -1264,6 +1264,12 @@ export const itemMissingWhenText = (at, field, trigger, values) => `${at}: ${fie
 export const itemDuplicateOfText = (at, first, fields) => (fields === undefined ? `${at} has the same values as item ${first} in the fields that must differ` : `${at} has the same ${listWords(fields, 'and', fieldWords)} as item ${first}`);
 /** why a rule a relation carries is Not checked when the person dropped a field the relation names */
 export const RELATION_FIELD_DROPPED_WHY = 'A field this check needs was dropped, so it is Not checked and you judge it at Accept.';
+/** the reds of a shape part's relations and of a field only a relation names (src/shaperows.js shapeShapeReds): part-shape details, named by their path */
+export const SHAPE_REL_BAD = 'true (a field only a relation names, which has no row or rule of its own) or absent';
+export const SHAPE_RELATIONS_BAD = 'a list of {rule, kind, ...} relations or absent';
+export const SHAPE_RELATION_RULE_BAD = 'the number of the ~ rule the relation comes from (an integer, 1 or more)';
+/** @param {readonly string[]} kinds */
+export const shapeRelationFormText = (kinds) => `{rule, kind: ${kinds.join(' | ')}, ...}`;
 /** the red of a shape part whose relation names a field the part does not hold @param {string} names */
 export const relationFieldAbsentText = (names) => `a relation names ${names}, which the shape does not hold`;
 /** the sentence a rule's own row says when its relation was refused @param {string} why */
