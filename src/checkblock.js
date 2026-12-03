@@ -1,7 +1,7 @@
 // borrowed-from: bareloop src/checkblock.js@v0.57.0 (c18df406)
 // borrowed-from: bareloop src/checkblock.js@v0.60.0 (M19 S3: caught up from the earlier port; sheet rows, repo rows, droppable, choiceEntries and lineWordKeys as the tag has them)
 // borrowed-from: bareloop src/checkblock.js@v0.61.0 (fc56e1f3) (M19 S3: the shape rows, setShape and the shape Drops; where a hunk is not taken the line says `fwd keeps`)
-// borrowed-from: bareloop src/checkblock.js@v0.66.0 (57c735ad) (e228dcb1 only: a fact rule's per-fact legality is decided in match() by takeFact/factRed, the build-time refusal flag deleted; as at e228dcb1, the rest of the tag's checkblock is not copied here)
+// borrowed-from: bareloop src/checkblock.js@v0.66.0 (57c735ad) (M22 piece B: takesShape, shapeCandidates, the relations of the shape part, 46958a26 and 46684cff only, without piece C or E; and e228dcb1 only: a fact rule's per-fact legality is decided in match() by takeFact/factRed, the build-time refusal flag deleted; as at e228dcb1, the rest of the tag's checkblock is not copied here)
 // Where a signed fwd rule stays instead of the tag's line, the line says `fwd keeps` (hamr 2026-11-19: "checks move inside with the same flow we have, don't make unneccessary drift"): the own-words answer to any question (M10 am16), no `$prose` row and no floor row on the card (the card draws neither today), no `corrected` flag, and fwd's own sheet Not-checked words.
 // fwd never sets `repo` (it has no repo job), so the repo rows below are inert here and stay as the tag has them.
 // first ported from: bareloop src/checkblock.js@v0.56.0 (3383cce) + f148028e (M16 am2: an agreed answer's follower row takes its parent's check after the parts are numbered, 4 lines in build())
@@ -35,12 +35,12 @@ import { isDeepStrictEqual } from 'node:util';
 import { sheetCheckSentence } from './sheetchecks.js';
 import { sheetCheckName, sheetPlainText, coversWords } from './sheetblock.js';
 import { sheetCheckBody, sheetRowKey } from './sheetrows.js';
-import { shapeRowKey, shapeDefaultKey, shapeFieldText, buildShapePart, itemCountOf } from './shaperows.js';
+import { shapeRowKey, shapeDefaultKey, shapeFieldText, buildShapePart, itemCountOf, relationFieldNames } from './shaperows.js';
 import { fieldSpec } from './shapebuild.js';
 import { REASON } from './reasons.js';
 import {
   NOT_YET_MATCHED, ruleAlreadySaysNumberText, BOUND_NOT_OWN_WORDS, OTHER_CURRENCY_WHY, lookNoLimitText, wordsNotInInputText, ruleSaysNotNeededText, NOT_CHECKED_WORDS, pickNotLegalText,
-  noLegalCheckBuiltText, noFactPartBuiltText, noShapePartBuiltText, sheetChecksOfLineText, itemsOfLineText, nameUsedTwiceOnLineText, NUMBERS_IN_CHECKED_QUOTE, noteAskFailedText,
+  noLegalCheckBuiltText, noFactPartBuiltText, noShapePartBuiltText, RELATION_FIELD_DROPPED_WHY, sheetChecksOfLineText, itemsOfLineText, nameUsedTwiceOnLineText, NUMBERS_IN_CHECKED_QUOTE, noteAskFailedText,
   ANSWER_OUT_OF_DATE, CARD_CHOICE_NOT_OFFERED, NOT_A_COLUMN_OFFERED, ANSWER_NEEDED, NOT_ONE_OF_CHOICES, editUnreadableText, alreadyTiedToRuleText, alreadySaidByRuleText, ALREADY_ON_LIST,
   suggestedNotBuiltText, NO_SUCH_CHECK, CHECK_ALREADY_ON_CARD, CHECK_ALREADY_DROPPED, CHECK_FROM_YOUR_RULE, CHECK_IS_CODES_OWN, ONLY_ON_CARD_CAN_DROP, ONLY_DROPPED_CAN_ADD_BACK,
   dropLeavesNoCheckText, ONLY_SUGGESTED_CAN_ADD,
@@ -236,20 +236,24 @@ export class CheckBlock {
    * @param {Row} r @returns {{name: string}|null}
    */
   takesShape(r) {
-    // a rule code marks as negating says what is NOT needed: it stays with the person (NEGATING_RE, the old ruling), never a shape field ("no nonstop" must not become nonstop = false)
-    if (this.repo !== null || r.kind !== 'rule' || this.isSheetLine(r.line) || NEGATING_RE.test(String(r.text))) return null;
+    if (this.repo !== null || r.kind !== 'rule' || this.isSheetLine(r.line)) return null;
     const rs = this.shapeBuilt?.built[r.line]?.rows.find((x) => x.rule === r.rule && x.text === r.text);
-    return rs && rs.state === 'built' && typeof rs.name === 'string' ? { name: rs.name } : null;
+    // a rule code marks as negating says what is NOT needed: it never takes a shape field of its own (NEGATING_RE, the old ruling: "no nonstop" must not become nonstop = false);
+    // only a kept relation between fields (compare / requiredWhen / uniqueBy) may carry it (hamr 2026-12-01)
+    if (NEGATING_RE.test(String(r.text))) return rs && rs.state === 'built' && this.shapeBuilt?.built[r.line]?.relations.some((x) => x.rule === r.rule) ? { name: '' } : null;
+    // (or a rule a relation between fields carries: compare / requiredWhen / uniqueBy, src/shapebuild.js)
+    return rs && rs.state === 'built' && (typeof rs.name === 'string' || this.shapeBuilt?.built[r.line]?.relations.some((x) => x.rule === r.rule)) ? { name: rs.name ?? '' } : null;
   }
 
   /**
    * The rules that are still Not checked once every truth check, the person's answers and the pending asks are settled, and that may still take a shape field (not a sheet or repo job, not left or negating by the person's words):
    * the ONLY rules the shape look is asked about, and only when there is one. Call after `reconcile`.
-   * @returns {{line: number, rule: number}[]}
+   * A negating rule (NEGATING_RE) is asked too, marked `relationOnly`: the shape builder gives it no field or bound, only a relation between fields may carry it (the ONE reader of NEGATING_RE for this).
+   * @returns {{line: number, rule: number, relationOnly?: true}[]}
    */
   shapeCandidates() {
     if (this.repo !== null) return [];
-    return this.rows.filter((r) => r.kind === 'rule' && !r.left && !r.can?.ok && !r.can?.ask && !r.can?.final && !this.isSheetLine(r.line) && !NEGATING_RE.test(String(r.text))).map((r) => ({ line: r.line, rule: Number(r.rule) }));
+    return this.rows.filter((r) => r.kind === 'rule' && !r.left && !r.can?.ok && !r.can?.ask && !r.can?.final && !this.isSheetLine(r.line)).map((r) => ({ line: r.line, rule: Number(r.rule), ...(NEGATING_RE.test(String(r.text)) ? { relationOnly: /** @type {const} */ (true) } : {}) }));
   }
 
   /**
@@ -263,7 +267,7 @@ export class CheckBlock {
       const live = this.isShapeLine(n);
       const have = this.rows.filter((r) => r.kind === 'shape' && r.line === n);
       if (!live) { if (have.length) { this.keepShapeDrops(); this.rows = this.rows.filter((r) => !(r.kind === 'shape' && r.line === n)); } continue; }
-      for (const f of b.fields.filter((x) => x.by === 'agent')) {
+      for (const f of b.fields.filter((x) => x.by === 'agent' && !x.rel)) { // (a field only a relation names has no row: the rule's row says the relation)
         if (have.some((r) => r.key === shapeRowKey(n, f.name))) continue;
         const row = this.addRow({ key: shapeRowKey(n, f.name), line: n, kind: 'shape', by: 'agent', from: 'agent', field: f, state: 'not-checked', reason: NOT_YET_MATCHED });
         if (this.shapeDrops.agent.has(`${n}:${f.name}`)) row.choice = 'drop';
@@ -768,8 +772,17 @@ export class CheckBlock {
    */
   buildShapePartOf(l, shapeRows, lineParts, lineRows) {
     const b = this.shapeBuilt?.built[l.n];
-    const fields = (b?.fields ?? []).filter((f) => shapeRows.some((r) => (f.by === 'you' && r.kind === 'rule' && r.rule === f.rule) || (f.by === 'agent' && r.key === shapeRowKey(l.n, f.name))));
-    if (!b || !fields.some((f) => f.by === 'you')) { for (const r of shapeRows) { r.state = 'dropped'; r.reason = null; } return; }
+    const fields = (b?.fields ?? []).filter((f) => !f.rel && shapeRows.some((r) => (f.by === 'you' && r.kind === 'rule' && r.rule === f.rule) || (f.by === 'agent' && r.key === shapeRowKey(l.n, f.name))));
+    // the relations between fields (compare / requiredWhen / uniqueBy) of the rules that took them; a relation stands only with every field it names (a field the person dropped takes the rule back to Not checked)
+    const carried = (b?.relations ?? []).filter((x) => shapeRows.some((r) => r.kind === 'rule' && r.rule === x.rule));
+    const standing = new Set([...fields.map((f) => f.name), ...(b?.fields ?? []).filter((f) => f.rel).map((f) => f.name)]);
+    const lostRules = new Set(carried.filter((x) => relationFieldNames(x).some((n) => !standing.has(n))).map((x) => x.rule));
+    const relations = carried.filter((x) => !lostRules.has(x.rule));
+    for (const r of shapeRows.filter((x) => x.kind === 'rule' && lostRules.has(x.rule))) { r.state = 'not-checked'; r.reason = RELATION_FIELD_DROPPED_WHY; }
+    shapeRows = shapeRows.filter((x) => !(x.kind === 'rule' && lostRules.has(x.rule)));
+    const named = new Set(relations.flatMap((x) => relationFieldNames(x)));
+    const partFields = [...fields, ...(b?.fields ?? []).filter((f) => f.rel && named.has(f.name))];
+    if (!b || !(fields.some((f) => f.by === 'you') || relations.length > 0)) { for (const r of shapeRows) { r.state = 'dropped'; r.reason = null; } return; }
     // M19 am11 items 1, 2: the `~` rules that count items set the line's count (all of them: the largest at-least and the smallest at-most hold); then code's own per-input count is Not checked, with its reason
     const countRows = shapeRows.filter((r) => r.kind === 'rule' && r.can?.count);
     const ruleCount = countRows.length === 0 ? null : {
@@ -780,7 +793,7 @@ export class CheckBlock {
       for (const r of shapeRows.filter((x) => x.kind === 'shape' && x.by === 'default')) { r.state = 'not-checked'; r.reason = REASON.itemCountByRule; }
       shapeRows = shapeRows.filter((r) => !(r.kind === 'shape' && r.by === 'default'));
     }
-    const part = buildShapePart({ text: itemsOfLineText(l.n), fields: fields.map((f) => ({ name: f.name, spec: fieldSpec(f), rule: f.rule, by: f.by })), itemCount: ruleCount ?? b.itemCount, countRules: countRows.map((r) => Number(r.rule)) });
+    const part = buildShapePart({ text: itemsOfLineText(l.n), fields: partFields.map((f) => ({ name: f.name, spec: fieldSpec(f), rule: f.rule, by: f.by, ...(f.rel ? { rel: true } : {}) })), relations, itemCount: ruleCount ?? b.itemCount, countRules: countRows.map((r) => Number(r.rule)) });
     const reds = rubricStepShapeReds({ step: l.n, parts: [...lineParts.filter((p) => p.class === 'fact'), part] }, 'trial');
     if (reds.length) { for (const r of shapeRows) { r.state = 'not-checked'; r.reason = noShapePartBuiltText(reds[0]?.detail); } return; }
     lineParts.push(part);

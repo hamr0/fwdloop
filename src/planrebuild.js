@@ -113,7 +113,9 @@ export function rebuildBlock({ planDir, asks }) {
       const got = e.outcome === 'answered' && typeof e.rawText === 'string' && !shapeSet ? parseShapeAnswer(e.rawText) : null;
       if (got !== null && got.ok && got.shapes.length > 0) {
         shapeSet = true;
-        block.setShape(buildShapes({ lines: plan.jobLines.filter((l) => lineRules(l).length > 0 && !block.isSheetLine(l.n)), labels: block.labels, suggestions: got.shapes, texts: block.texts }));
+        // the rules the draft asked the look about, negating ones marked relation-only (the block holds the same rows the draft held when it asked)
+        const left = block.shapeCandidates();
+        block.setShape(buildShapes({ lines: plan.jobLines.filter((l) => lineRules(l).length > 0 && !block.isSheetLine(l.n)), labels: block.labels, suggestions: got.shapes, texts: block.texts, relationOnly: left.filter((x) => x.relationOnly === true) }));
         block.reconcile();
       }
       continue;

@@ -8,6 +8,7 @@ import { buildShapes, buildShapeLine } from '../src/shapebuild.js';
 import { buildShapePart, shapeItemCheck } from '../src/shaperows.js';
 import { shapeLineBrief, shapeBriefOf } from '../src/rubricstep.js';
 import { rowResultsOf } from '../src/rowresults.js';
+import { RELATION_FIELD_DROPPED_WHY } from '../src/refusalwords.js';
 
 const NR = { max: 128, forbidden: ['.', ':', '[', ']'], reserved: null };
 const f = (/** @type {any} */ o) => ({ required: true, bounds: {}, fromRule: null, ...o });
@@ -38,7 +39,7 @@ test('a) a compare suggestion builds one relation with typed rule/kind/op/field/
   }
 });
 
-test('c) a negating rule is a relation-only candidate; takesShape is null without a kept relation and {name:""} with one; a dropped relation field gives code relation-field-dropped', () => {
+test('c) a negating rule is a relation-only candidate; takesShape is null without a kept relation and {name:""} with one; a dropped relation field gives its reason words', () => {
   const { b, left } = blockWith(SUG);
   assert.deepEqual(left.map((x) => /** @type {any} */ (x).relationOnly === true), [false, true], 'rule 2 ("no order ...") is relation-only');
   const rule = (/** @type {CheckBlock} */ bb, /** @type {number} */ n) => /** @type {any} */ (bb.rows.find((r) => r.kind === 'rule' && r.rule === n));
@@ -47,7 +48,7 @@ test('c) a negating rule is a relation-only candidate; takesShape is null withou
   assert.equal(none.takesShape(rule(none, 2)), null);
   b.rowChoice('L1.shape.order_date', 'drop');
   assert.equal(rule(b, 1).state, 'not-checked');
-  assert.equal(rule(b, 1).code, 'relation-field-dropped');
+  assert.equal(rule(b, 1).reason, RELATION_FIELD_DROPPED_WHY);
 });
 
 test('d) a negating rule given a plain field with no relation is NOT built: no field, no bound, no count', () => {
