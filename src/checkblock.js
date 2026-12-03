@@ -1,6 +1,7 @@
 // borrowed-from: bareloop src/checkblock.js@v0.57.0 (c18df406)
 // borrowed-from: bareloop src/checkblock.js@v0.60.0 (M19 S3: caught up from the earlier port; sheet rows, repo rows, droppable, choiceEntries and lineWordKeys as the tag has them)
 // borrowed-from: bareloop src/checkblock.js@v0.61.0 (fc56e1f3) (M19 S3: the shape rows, setShape and the shape Drops; where a hunk is not taken the line says `fwd keeps`)
+// borrowed-from: bareloop src/checkblock.js@v0.66.0 (57c735ad) (e228dcb1 only: a fact rule's per-fact legality is decided in match() by takeFact/factRed, the build-time refusal flag deleted; as at e228dcb1, the rest of the tag's checkblock is not copied here)
 // Where a signed fwd rule stays instead of the tag's line, the line says `fwd keeps` (hamr 2026-11-19: "checks move inside with the same flow we have, don't make unneccessary drift"): the own-words answer to any question (M10 am16), no `$prose` row and no floor row on the card (the card draws neither today), no `corrected` flag, and fwd's own sheet Not-checked words.
 // fwd never sets `repo` (it has no repo job), so the repo rows below are inert here and stay as the tag has them.
 // first ported from: bareloop src/checkblock.js@v0.56.0 (3383cce) + f148028e (M16 am2: an agreed answer's follower row takes its parent's check after the parts are numbered, 4 lines in build())
@@ -248,7 +249,7 @@ export class CheckBlock {
    */
   shapeCandidates() {
     if (this.repo !== null) return [];
-    return this.rows.filter((r) => r.kind === 'rule' && !r.left && (!r.can?.ok || r.truthRefused) && !r.can?.ask && !r.can?.final && !this.isSheetLine(r.line) && !NEGATING_RE.test(String(r.text))).map((r) => ({ line: r.line, rule: Number(r.rule) }));
+    return this.rows.filter((r) => r.kind === 'rule' && !r.left && !r.can?.ok && !r.can?.ask && !r.can?.final && !this.isSheetLine(r.line) && !NEGATING_RE.test(String(r.text))).map((r) => ({ line: r.line, rule: Number(r.rule) }));
   }
 
   /**
@@ -396,7 +397,8 @@ export class CheckBlock {
     // live draft 3 (hamr 2026-11-13: "anything not in your original job that code can check goes to Suggested"): a `!` fact whose page words are longer than what the job says ("Boston Logan International
     // Airport" for the job's "Boston") says the JOB's word; the row is then job-derived (inJob below, the one owner) and its phrase check uses that word
     if (this.split) for (const r of this.rows) if (this.isBang(r) && isFactKind(r.kind)) this.takeJobWord(r);
-    for (const r of this.rows) {
+    // count rows first: a fact's word check reads the line's count row ({@link factRed}), so it is settled before any rule is matched, whatever the row order
+    for (const r of [...this.rows.filter((x) => x.kind === 'count'), ...this.rows.filter((x) => x.kind !== 'count')]) {
       r.can = null;
       if (r.kind === 'floor') continue;
       if (r.left) r.can = { ok: false, why: REASON.left };
@@ -482,12 +484,25 @@ export class CheckBlock {
   /** RULES FIRST (hamr 2026-11-19): today's truth check for the rule; only a rule that ends with none and no open ask takes the shape field proposed for it (the strongest check wins, no ask) @param {Row} r */
   matchRule(r) {
     this.matchTruthRule(r);
-    // a truth check code picked but REFUSED when it built the line (live mwnbs3np: 4 results, a title said once) is no check: the rule is still Not checked, so it may take its shape field (hamr: shape for what code could not check)
+    // matchTruthRule already refused a check code cannot legally build (live mwnbs3np: 4 results, a title said once), so can.ok means a legal check exists; a rule with none may take its shape field (hamr: shape for what code could not check)
     // `final`: the page itself says this rule cannot be checked (an amount in another currency than the page's prices): the AI's own answer is not a way round it, the person reads the reason
-    if (r.can?.ask || r.can?.final || (r.can?.ok && !r.truthRefused)) return;
+    if (r.can?.ask || r.can?.final || r.can?.ok) return;
     const sh = this.takesShape(r);
     if (sh === null) return;
     r.can = this.shapeDrops.rules.has(`${r.line}:${r.rule}`) ? { ok: false, why: REASON.dropped } : { ok: true, how: 'shape', name: sh.name };
+  }
+
+  /**
+   * The ONE place a `~` rule's fact check is accepted or refused (the per-fact half of the legality test, {@link factRed}): `can.ok` for a fact rule means a legal check exists, never only that a fact was picked.
+   * The line half (two different facts under one name) stays in build(), the one place that sees the line's facts together.
+   */
+  takeFact(/** @type {Row} */ r, /** @type {any} */ can) {
+    r.can = can;
+    const { fs, src } = this.factsFor(r);
+    for (const f of fs) {
+      const why = this.factRed(r, f, src);
+      if (why) { r.can = { ok: false, why: noLegalCheckBuiltText(why) }; return; }
+    }
   }
 
   matchTruthRule(/** @type {Row} */ r) {
@@ -526,7 +541,7 @@ export class CheckBlock {
         const unsaid = bounds.some((b) => !boundInWords(b, said));
         if (unsaid && !r.agreed && this.asks) { r.can = { ok: false, ask: 'reading', link: l, reading, proposal: `${l.name} ${ruleWords({ shape: l.shape, unit: l.unit, currency: l.currency, rule: reading })}`, why: REASON.waitingReading }; return; }
         if (unsaid && l.shape === 'time' && reading.op !== 'between') { r.can = { ok: false, why: REASON.oneSidedTime }; return; }
-        r.can = { ok: true, how: 'fact', link: l, reading, aiProposal: unsaid && !ownWords && !r.agreed, ...(ownWords ? { readBy: 'your words' } : {}) };
+        this.takeFact(r, { ok: true, how: 'fact', link: l, reading, aiProposal: unsaid && !ownWords && !r.agreed, ...(ownWords ? { readBy: 'your words' } : {}) });
         return;
       }
       // one owner of the week-only decision (hamr 2026-11-11): a version or a date in a linked phrase is fixed words only when the person's own `~` rule names that token; else a place rule fits it or it stays Not checked
@@ -534,10 +549,10 @@ export class CheckBlock {
       if (week.length && !weekTokens(week.join(' ')).some((k) => norm(r.text).includes(norm(k)))) {
         const fits = week.map((/** @type {string} */ w) => fitPlacePhrase(w, this.textOf(l.source)));
         if (fits.some((x) => x === null)) { r.can = { ok: false, why: WEEK_ONLY_WORDS }; return; }
-        r.can = { ok: true, how: 'fact', link: l, reading: undefined, strips: fits[0] ?? [] };
+        this.takeFact(r, { ok: true, how: 'fact', link: l, reading: undefined, strips: fits[0] ?? [] });
         return;
       }
-      r.can = { ok: true, how: 'fact', link: l, reading: undefined };
+      this.takeFact(r, { ok: true, how: 'fact', link: l, reading: undefined });
       return;
     }
     if (otherCurrency) { r.can = { ok: false, final: true, why: OTHER_CURRENCY_WHY }; return; }
@@ -689,7 +704,7 @@ export class CheckBlock {
       }
       if (r.can.how === 'count') { countRow = r; continue; }
       const built = this.factsOf(r, facts);
-      if ('why' in built) { r.state = 'not-checked'; r.reason = noLegalCheckBuiltText(built.why); if (r.kind === 'rule') r.truthRefused = true; continue; }
+      if ('why' in built) { r.state = 'not-checked'; r.reason = noLegalCheckBuiltText(built.why); continue; }
       facts.push(...built.fresh);
       r.factNames = built.names;
       factRows.push({ r, src: built.src });
@@ -774,10 +789,10 @@ export class CheckBlock {
   }
 
   /**
-   * The fact(s) a fact-like row builds, checked alone through the bareguard shapes and against the facts already on the line.
-   * @param {Row} r @param {any[]} onLine the facts already built on this line @returns {{fresh: any[], src: string, names: string[]} | {why: string}}
+   * The fact(s) a fact-like row builds (before any check of them).
+   * @param {Row} r @returns {{fs: any[], src: string}}
    */
-  factsOf(r, onLine) {
+  factsFor(r) {
     const base = r.kind === 'rule' ? r.can.link : r;
     const src = base.source ?? this.labels[0] ?? '';
     const mk = (/** @type {string} */ name, /** @type {any} */ extra) => ({ name: cleanName(name), ...extra });
@@ -794,16 +809,35 @@ export class CheckBlock {
     } else if (r.can.how === 'place') fs = placeFacts(r.name ?? 'phrase', r.can.strips, mk);
     else if (r.shape === 'phrase' || r.kind === 'phrase') fs = [mk(r.name ?? `phrase ${r.words[0]}`, phraseSigned((r.words ?? []).filter((/** @type {string} */ x) => proved(this.textOf(src), x)), r.can.word))];
     else fs = [kindFields(r, r.can.word, {})];
+    return { fs, src };
+  }
+
+  /**
+   * The per-fact half of the legality test: the fact checked alone through the bareguard shapes and the draft gate's own word checks (src/factwords.js; a label the look dropped or never kept, a unit or sign not on the page,
+   * words found fewer times than the line's result count). It reads the line's count row, so match() decides count rows first. @param {Row} r @param {any} f @param {string} src @returns {string | null} the plain reason, else null
+   */
+  factRed(r, f, src) {
+    const reds = rubricStepShapeReds({ step: r.line, parts: [{ text: 'trial', class: 'fact', source: src, facts: [f] }] }, 'trial');
+    if (reds.length) return String(reds[0]?.detail);
+    const cnt = this.rowsOn(r.line, 'count').find((x) => x.can?.ok);
+    const wordReds = checkFactWords({ part: { source: src, facts: [f], ...(cnt ? { count: { ...(Number.isInteger(cnt.min) ? { min: cnt.min } : {}), ...(Number.isInteger(cnt.max) ? { max: cnt.max } : {}) } } : {}) }, text: this.textOf(src), line: r.line, kept: keptSetOf(this.look, src) });
+    return wordReds.length ? String(wordReds[0].detail) : null;
+  }
+
+  /**
+   * The facts a fact-like row builds, on the line's facts so far. A `~` rule's per-fact test already ran in match() ({@link takeFact}); only the line half is decided here (two different facts under one name).
+   * @param {Row} r @param {any[]} onLine the facts already built on this line @returns {{fresh: any[], src: string, names: string[]} | {why: string}}
+   */
+  factsOf(r, onLine) {
+    const { fs, src } = this.factsFor(r);
     const fresh = [];
     const names = fs.map((f) => f.name);
     for (const f of fs) {
-      const reds = rubricStepShapeReds({ step: r.line, parts: [{ text: 'trial', class: 'fact', source: src, facts: [f] }] }, 'trial');
-      if (reds.length) return { why: String(reds[0]?.detail) };
-      // the draft gate's own word checks (src/factwords.js), run here on this fact alone so a word it would refuse (a label the look dropped or never kept, a unit or sign not on the page, words
-      // found fewer times than the line's result count) makes THIS row Not checked in the gate's plain words, never a red on code's whole plan
-      const cnt = this.rowsOn(r.line, 'count').find((x) => x.can?.ok);
-      const wordReds = checkFactWords({ part: { source: src, facts: [f], ...(cnt ? { count: { ...(Number.isInteger(cnt.min) ? { min: cnt.min } : {}), ...(Number.isInteger(cnt.max) ? { max: cnt.max } : {}) } } : {}) }, text: this.textOf(src), line: r.line, kept: keptSetOf(this.look, src) });
-      if (wordReds.length) return { why: String(wordReds[0].detail) };
+      const why = this.factRed(r, f, src);
+      if (why !== null) {
+        if (r.kind === 'rule') throw new Error(`checkblock: ${r.key} reached build() with a per-fact red that match() should have refused: ${why}`);
+        return { why };
+      }
       const same = [...onLine, ...fresh].find((x) => x.name.toLowerCase() === f.name.toLowerCase());
       if (same && JSON.stringify(same) === JSON.stringify(f)) continue; // the very same fact already carries another rule: one fact, both rules
       if (same) return { why: nameUsedTwiceOnLineText(f.name) };

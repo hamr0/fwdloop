@@ -113,7 +113,7 @@ export function rebuildBlock({ planDir, asks }) {
       const got = e.outcome === 'answered' && typeof e.rawText === 'string' && !shapeSet ? parseShapeAnswer(e.rawText) : null;
       if (got !== null && got.ok && got.shapes.length > 0) {
         shapeSet = true;
-        block.setShape(buildShapes({ lines: plan.jobLines.filter((l) => lineRules(l).length > 0 && !block.isSheetLine(l.n)), labels: block.labels, suggestions: got.shapes }));
+        block.setShape(buildShapes({ lines: plan.jobLines.filter((l) => lineRules(l).length > 0 && !block.isSheetLine(l.n)), labels: block.labels, suggestions: got.shapes, texts: block.texts }));
         block.reconcile();
       }
       continue;

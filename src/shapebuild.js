@@ -1,4 +1,5 @@
 // borrowed-from: bareloop src/shapebuild.js@v0.61.0 (fc56e1f3)
+// borrowed-from: bareloop src/shapebuild.js@v0.66.0 (57c735ad) (signsOnInput and the `texts` parameter, as at 5edc39ee (c238269a + 5edc39ee), without piece C's quantity branch; the tag's second call site is in buildRelations, which fwd does not have)
 // SHAPE JOBS (itemShape), docs/product/ITEM33-BUILD.md "Addendum 2026-11-18: shape jobs (itemShape)", clause 2 "Build or refuse" and the code rules R1-R5 of "POC results and code rules": the ONE builder of the shape
 // of a job line. The AI never writes the signed shape: what it sends in the row-edit reply's `itemShape` is read here only as a typed SUGGESTION, and code builds or refuses every field.
 //   menu check      the kind is on the menu (src/shapemenu.js), the bound is one the kind lists, a bound has the right type, the name is legal (no `. : [ ]`, <= 128 characters, not one of bareguard's own reason
@@ -16,7 +17,8 @@
 // fwd: isRec from src/isrec.js (M21 item 13)
 import { isRec } from './isrec.js';
 import { createRubric } from 'bareguard';
-import { lineRules, wordsSaidOn } from './pagebits.js';
+import { lineRules, wordsSaidOn, asList } from './pagebits.js';
+import { isWritten } from './pagerules.js';
 import { underNumbers, atMostNumbers } from './blockpick.js';
 import { SHAPE_KINDS, ENTRY_KINDS, GROUNDED_BOUNDS, UPPER_BOUNDS, COUNT_BOUNDS, nameWhy, shapeNameRules } from './shapemenu.js';
 import {
@@ -113,6 +115,25 @@ function lawOfWords(kind, out, text) {
 }
 
 /**
+ * hamr 2026-12-01 (nothing is added): a money field keeps a currency or unit only when the input (or the person's own rule) writes it (the page money facts' own test, `isWritten`); with none left it is a NUMBER read from text. No `texts` = not known, left as it is.
+ * @param {string} kind @param {Record<string, any>} bounds @param {Record<string, string>|null} texts @param {string|null} ruleText the person's own rule text: a sign or unit it writes is kept even when the input has none @returns {{kind: string, bounds: Record<string, any>}}
+ */
+function signsOnInput(kind, bounds, texts, ruleText) {
+  if (kind !== 'money' || texts === null) return { kind, bounds };
+  const all = Object.values(texts).join('\n');
+  const { currency, unit, decimal, ...rest } = bounds;
+  const out = { ...rest };
+  const keep = (/** @type {'currency'|'unit'} */ k, /** @type {unknown} */ v) => {
+    const kept = asList(v).filter((x) => isWritten(all, String(x)) || (ruleText !== null && isWritten(ruleText, String(x))));
+    if (kept.length) out[k] = Array.isArray(v) ? kept : kept[0];
+    return kept.length;
+  };
+  if (keep('currency', currency) + keep('unit', unit) === 0) return { kind: 'number', bounds: { ...rest, fromText: true } };
+  if (decimal !== undefined) out.decimal = decimal;
+  return { kind, bounds: out };
+}
+
+/**
  * One field's bounds, built or refused: the menu check, then grounding. Pure.
  * @param {{kind: string, bounds: unknown, required: boolean, ruleText: string|null, refuse: (what: string, why: string) => void, top?: boolean}} o `ruleText` null = the field has no `~` rule of its own
  * @returns {Record<string, any>}
@@ -161,10 +182,10 @@ function buildBounds({ kind, bounds, required, ruleText, refuse, top = true }) {
 
 /**
  * Build the shape of ONE job line from the AI's suggestion, or refuse each part with its plain reason.
- * @param {{line: {n: number, text?: string, rules?: string[], rule?: string}, labels: string[], suggestion: unknown, nameRules?: ReturnType<typeof shapeNameRules>}} o
+ * @param {{line: {n: number, text?: string, rules?: string[], rule?: string}, labels: string[], suggestion: unknown, nameRules?: ReturnType<typeof shapeNameRules>, texts?: Record<string, string>|null}} o
  * @returns {LineShape}
  */
-export function buildShapeLine({ line, labels, suggestion, nameRules = shapeNameRules() }) {
+export function buildShapeLine({ line, labels, suggestion, nameRules = shapeNameRules(), texts = null }) {
   const rules = lineRules(line);
   const said = wordsSaidOn({ text: line.text, rules });
   const jobWords = new Set(words(said));
@@ -194,13 +215,13 @@ export function buildShapeLine({ line, labels, suggestion, nameRules = shapeName
       const own = rule !== null;
       // R2: an AI-added field with none of its words in the job is Suggested (held out, off until Add); one with a word in the job is job-derived
       const derived = own || words(nm).some((w) => jobWords.has(w));
-      const bounds = buildBounds({ kind: f.kind, bounds: f.bounds, required, ruleText, refuse: (what, why) => refuse(`${nm}.${what}`, why) });
+      const { kind: fkind, bounds } = signsOnInput(f.kind, buildBounds({ kind: f.kind, bounds: f.bounds, required, ruleText, refuse: (what, why) => refuse(`${nm}.${what}`, why) }), texts, ruleText);
       // a field picked for the person's own rule must carry a real bound from that rule, else it checks nothing and the rule stays Not checked
       if (own && !hasRealBound(bounds)) { refused.push({ helper: 'bound', why: shapeNoLimitText(nm) }); refusedFor.set(/** @type {number} */ (rule), NO_BOUND_WHY); continue; }
       // bareguard is the judge of the field: a combination it refuses (a currency word it has no sign for) is this field's refusal, told in plain words, and never the whole shape's
-      try { createRubric({ schema: 1, goal: 'field', inputs: [], checkpoints: { field: { gating: false, checks: [{ id: 'f', rule: 'itemShape', field: 'results', fields: { [nm]: { kind: f.kind, ...(required ? { required: true } : {}), ...bounds } } }] } } }); } catch (e) { refuse('bareguard', plainRefusal(nm, /** @type {any} */ (e)?.message ?? e)); continue; }
+      try { createRubric({ schema: 1, goal: 'field', inputs: [], checkpoints: { field: { gating: false, checks: [{ id: 'f', rule: 'itemShape', field: 'results', fields: { [nm]: { kind: fkind, ...(required ? { required: true } : {}), ...bounds } } }] } } }); } catch (e) { refuse('bareguard', plainRefusal(nm, /** @type {any} */ (e)?.message ?? e)); continue; }
       seen.add(nm);
-      fields.push({ name: nm, kind: f.kind, required, bounds, rule, by: own ? 'you' : 'agent', held: !derived, ...(own ? {} : { why: derived ? 'job-derived' : 'suggested' }) });
+      fields.push({ name: nm, kind: fkind, required, bounds, rule, by: own ? 'you' : 'agent', held: !derived, ...(own ? {} : { why: derived ? 'job-derived' : 'suggested' }) });
     }
   }
   // the rule fields in rule order first, then the agent's, in the order sent
@@ -242,11 +263,11 @@ export function buildShapeLine({ line, labels, suggestion, nameRules = shapeName
 
 /**
  * Build the shape of every candidate line from the reply's suggestions, each routed to its job line by its own `line`. A suggestion naming no candidate line, or not an object, is refused and listed.
- * @param {{lines: {n: number, text?: string, rules?: string[], rule?: string}[], labels: string[], suggestions: unknown[], nameRules?: ReturnType<typeof shapeNameRules>}} o
+ * @param {{lines: {n: number, text?: string, rules?: string[], rule?: string}[], labels: string[], suggestions: unknown[], nameRules?: ReturnType<typeof shapeNameRules>, texts?: Record<string, string>|null}} o
  * @returns {{built: Record<number, LineShape>, notChecked: Record<string, string>, refused: {line: number|null, helper: string, why: string}[]}}
  * `built` holds only the lines whose shape stands (at least one field from a `~` rule); `notChecked`: `line N: "rule"` -> why, for each rule of a built line no field holds
  */
-export function buildShapes({ lines, labels, suggestions, nameRules = shapeNameRules() }) {
+export function buildShapes({ lines, labels, suggestions, nameRules = shapeNameRules(), texts = null }) {
   /** @type {Record<number, LineShape>} */
   const built = {};
   /** @type {Record<string, string>} */
@@ -266,7 +287,7 @@ export function buildShapes({ lines, labels, suggestions, nameRules = shapeNameR
     if (mine.length === 0) continue;
     // one shape per line: the first suggestion stands, a second is refused
     if (mine.length > 1) refused.push({ line: line.n, helper: 'line', why: SHAPE_MORE_THAN_ONE });
-    const r = buildShapeLine({ line, labels, suggestion: mine[0], nameRules });
+    const r = buildShapeLine({ line, labels, suggestion: mine[0], nameRules, texts });
     for (const x of r.refused) refused.push({ line: line.n, ...x });
     if (!r.ok) continue;
     built[line.n] = r;
