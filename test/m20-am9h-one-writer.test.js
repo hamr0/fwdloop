@@ -34,7 +34,8 @@ async function go(/** @type {import('node:test').TestContext} */ t, /** @type {t
   return r;
 }
 const FCO = 'line 2: "destination airport codes" — "FCO" is on the page but in none of its results, so it is not checked.';
-const EUR_NOTE = 'line 2: "price labels before amount" — "EUR" does not show the same amounts as "euros", so it was not used as a second way to write the price.';
+// M22 piece 3 (bareloop v0.66.0 c1e0306f, 5edc39ee; hamr's map-loop ruling 2026-12-03): loop drops "EUR" earlier, with its reads-no-amount sentence (it is still a read note, src/pagedropwords.js WORD_REASONS).
+const EUR_NOTE = 'line 2: "price labels before amount" — The page never shows an amount next to "EUR", so it was not used to write the price.';
 
 test('(a) F238: the euro draft says the FCO drop once, with its reason; the word note reads under How the page was read; "under $150" is Not checked once', async (t) => {
   const r = await go(t, EUR);
