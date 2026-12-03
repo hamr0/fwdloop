@@ -5607,3 +5607,12 @@ Everything else in M21 "Done when" stands as built; this note signs no other cha
 > 2. This widens M19 amendment B ("told the fields only ... never its other guardrails") for kept relations only. Every other guardrail stays untold; a step whose shape keeps no relation gets the brief it gets today.
 >
 > **Must fail when:** a step is told a relation its shape does not keep; a step is told a verdict, a check's result, or a guardrail that is neither a field nor a kept relation of its shape; a shape step with no kept relation gets a changed brief.
+
+**M22 amendment 2 — SIGNED by hamr 2026-12-03 ("sign it", in reply to the shown text), the text exactly as shown (.claude/scratch/m22-e/am2-draft.md, sha256 fde99293712e…).** Why: piece E map found bareloop gives each `~` rule feeding one shape field its own row, against M19 amendment 7 item 5; hamr's M22 ruling "map loop" on a clash.
+
+> **M22 amendment 2 — piece E's one row per rule replaces M19 amendment 7 item 5 (bareloop v0.66.0).**
+>
+> 1. When several `~` rules feed one shape field (M22 item E), each rule keeps its own row, as bareloop v0.66.0 shows them; the rows share the field's check and each names its own rule.
+> 2. This replaces M19 amendment 7 item 5 ("Two `~` rules that one check took make one row ... the second rule's text shows under JOB LINES, not as a row of its own") and that amendment's Must fail clause "a second rule taken by one check gets its own row", for these rules only. Every other part of M19 amendment 7 stands.
+>
+> **Must fail when:** a `~` rule that feeds a shape field has no row of its own; two rules share one row; a rule's row names another rule's words.
