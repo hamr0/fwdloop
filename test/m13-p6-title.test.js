@@ -9,6 +9,7 @@ import path from 'node:path';
 
 import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { createPanelServer } from '../src/panel/server.js';
+import { remember } from '../scripts/panel-fixtures/panel-auth.mjs';
 import { buildJobGrid } from '../src/panel/jobgrid.js';
 import { skippedWorld } from './m12-p3-world.mjs';
 import { buildWorld } from './m4d-am29-world.mjs';
@@ -43,7 +44,7 @@ function setTitle(root, runId, title) {
 test('through the real panel: the saved title rides the row; a missing title is null', async (t) => {
   const w = await skippedWorld(t);
   setTitle(w.root, 'run-2', undefined);
-  const h = await createPanelServer({ port: 0, root: w.root, settings: { home: path.join(w.home, 'cfg'), env: {} }, scheduler: { intervalMs: 0 } });
+  const h = remember(await createPanelServer({ port: 0, root: w.root, settings: { home: path.join(w.home, 'cfg'), env: {} }, scheduler: { intervalMs: 0 } }));
   CLOSERS.push(async () => h.close());
   const g = await (await fetch(`http://127.0.0.1:${h.port}/api/runs/tick/run-1/grid`)).json();
   assert.deepEqual(rowsOf(g).map((r) => [r.name, r.title]).sort(), [['#102', 'Docs typo'], ['#103', null]]);
@@ -55,7 +56,7 @@ async function openSkipped(t, width, titles = {}) {
   const chrome = await launchChrome();
   if (!chrome) return null;
   CLOSERS.push(async () => chrome.close());
-  const h = await createPanelServer({ port: 0, root: w.root, settings: { home: path.join(w.home, 'cfg'), env: {} }, scheduler: { intervalMs: 0 } });
+  const h = remember(await createPanelServer({ port: 0, root: w.root, settings: { home: path.join(w.home, 'cfg'), env: {} }, scheduler: { intervalMs: 0 } }));
   CLOSERS.push(async () => h.close());
   await chrome.open(`http://127.0.0.1:${h.port}/`, width);
   assert.ok(await chrome.waitFor('!document.getElementById("run-content").hidden', 20000), 'the page opened a run');
@@ -102,7 +103,7 @@ test('browser: on a plain job the run-<n> name opens its run and does not fold; 
   CLOSERS.push(async () => chrome.close());
   const w = await buildWorld();
   delete process.env.FWDLOOP_CONFIG_HOME;
-  const h = await createPanelServer({ port: 0, root: w.root, settings: { home: w.home, env: {} }, scheduler: { intervalMs: 0 } });
+  const h = remember(await createPanelServer({ port: 0, root: w.root, settings: { home: w.home, env: {} }, scheduler: { intervalMs: 0 } }));
   CLOSERS.push(async () => h.close());
   // M13 am2: the grid is only for a Tickets MCP job and this world is a plain one, so its run detail is answered as a ticket job's; the grid renderer under test is the same
   await chrome.send('Page.enable');

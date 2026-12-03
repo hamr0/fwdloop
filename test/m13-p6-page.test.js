@@ -9,6 +9,7 @@ import path from 'node:path';
 
 import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { createPanelServer } from '../src/panel/server.js';
+import { remember } from '../scripts/panel-fixtures/panel-auth.mjs';
 import { moneyWords } from '../src/panel/jobgrid.js';
 import { buildWorld } from './m4d-am29-world.mjs';
 
@@ -24,7 +25,7 @@ async function open(width, mutate) {
   const w = await buildWorld();
   if (mutate) mutate(w);
   delete process.env.FWDLOOP_CONFIG_HOME;
-  const h = await createPanelServer({ port: 0, root: w.root, settings: { home: w.home, env: {} }, scheduler: { intervalMs: 0 } });
+  const h = remember(await createPanelServer({ port: 0, root: w.root, settings: { home: w.home, env: {} }, scheduler: { intervalMs: 0 } }));
   CLOSERS.push(async () => h.close());
   // M13 am2: the grid is only for a Tickets MCP job and this world is a plain one, so its run detail is answered as a ticket job's; the grid renderer under test is the same
   await chrome.send('Page.enable');

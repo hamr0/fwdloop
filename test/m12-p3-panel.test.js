@@ -7,6 +7,7 @@ import path from 'node:path';
 
 import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { createPanelServer } from '../src/panel/server.js';
+import { remember } from '../scripts/panel-fixtures/panel-auth.mjs';
 import { skippedWorld } from './m12-p3-world.mjs';
 
 const OUT = process.env.FWDLOOP_WALK_OUT || null;
@@ -19,7 +20,7 @@ async function open(t, width, extra = {}) {
   const chrome = await launchChrome();
   if (!chrome) return null;
   CLOSERS.push(async () => chrome.close());
-  const h = await createPanelServer({ port: 0, root: w.root, settings: { home: path.join(w.home, 'cfg'), env: {} }, scheduler: { intervalMs: 0 }, ...extra });
+  const h = remember(await createPanelServer({ port: 0, root: w.root, settings: { home: path.join(w.home, 'cfg'), env: {} }, scheduler: { intervalMs: 0 }, ...extra }));
   CLOSERS.push(async () => h.close());
   await chrome.send('Page.enable');
   await chrome.open(`http://127.0.0.1:${h.port}/`, width);

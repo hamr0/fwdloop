@@ -20,6 +20,7 @@ import { writeFlow } from '../src/flow.js';
 import { runFlow, makeParkingAskStep } from '../src/runner.js';
 import { sendViaPrimitive } from '../src/send.js';
 import { createPanelServer } from '../src/panel/server.js';
+import { remember } from '../scripts/panel-fixtures/panel-auth.mjs';
 import * as D from '../src/panel/data.js';
 import { auditRowAt, auditRowTools } from '../src/books.js';
 import { describeChange } from '../src/signed-diff.js';
@@ -91,7 +92,7 @@ const world = async () => (WORLD ??= await cappedWorld());
 const getJson = async (h, url) => { const r = await rq(h.port, { url }); assert.equal(r.status, 200, r.text); return r.json(); };
 async function served() {
   const w = await world();
-  if (!w.h) { w.h = await createPanelServer({ port: 0, root: w.root }); CLEAN.push(() => w.h.close?.()); }
+  if (!w.h) { w.h = remember(await createPanelServer({ port: 0, root: w.root })); CLEAN.push(() => w.h.close?.()); }
   return w;
 }
 
