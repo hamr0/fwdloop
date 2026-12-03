@@ -62,11 +62,11 @@ for (const width of [1280, 390, 320]) {
   });
 }
 
-test('browser 1280: the 24-character name stays on ONE line (the column is as wide as the longest name)', { skip: SKIP && 'no browser' }, async (t) => {
+test('browser 1280: a name that fits stays on ONE line (the column is as wide as the longest name, up to 45% of the row)', { skip: SKIP && 'no browser' }, async (t) => {
   const w = await world();
   const chrome = await open(w, 1280);
   if (!chrome) { t.skip('no chromium installed'); return; }
-  assert.equal(await chrome.ev('Array.from(document.querySelectorAll("#result-body .sf-fl .k")).filter(function(k){ var g = document.createRange(); g.selectNodeContents(k); return g.getClientRects().length > 1; }).length'), 0, 'no name breaks across lines when the room is there');
+  assert.equal(await chrome.ev('Array.from(document.querySelectorAll("#result-body .sf-fl .k")).filter(function(k){ var g = document.createRange(); g.selectNodeContents(k); return k.textContent.length <= 24 && g.getClientRects().length > 1; }).length'), 0, 'no name that fits 45% of the row breaks across lines (the 39-character one is capped and wraps, never clipped)');
 });
 
 test('page source: the .k column is min(--sf-k, 45%), the name wraps (never clipped), .ro-value may shrink and wraps; no @container', () => {
