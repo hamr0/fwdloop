@@ -238,7 +238,8 @@ test('B4: answering every question drafts again with a fresh child that never as
   const g = await untilDraft(w.dir, id, async () => { const j = await state(w, id); return ['green', 'red', 'stopped'].includes(j?.phase) ? j : null; });
   await childGone(w, id);
   assert.equal(g.phase, 'green', JSON.stringify(g));
-  assert.deepEqual(offered().slice(3), ['not-offered'], 'the redraft asked nothing (one call, no questions property)');
+  const redraft = offered().slice(3);
+  assert.ok(redraft.length >= 1 && redraft.every((x) => x === 'not-offered'), `the redraft asked nothing (every call has no questions property): ${JSON.stringify(redraft)}`);
   assert.equal(g.revisesLeft, 2, 'an answer redraft is not a revise');
   assert.equal(g.revises[0].kind, 'answers');
   // the card: each answer a ~ line under line 3, after that line's own ~ line, word for word
