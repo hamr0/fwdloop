@@ -1,4 +1,4 @@
-// borrowed-from: bareloop src/shapemenu.js@v0.61.0 (fc56e1f3)
+// borrowed-from: bareloop src/shapemenu.js@v0.66.0 (57c735ad)
 // SHAPE JOBS (itemShape), docs/product/ITEM33-BUILD.md "Addendum 2026-11-18: shape jobs (itemShape)": THE ONE PLACE the kind menu is named. The offer (src/shapelook.js), the builder (src/shapebuild.js) and the tests read this table, never a copy of it.
 // It is bareguard's own: `rubricVocabulary.rules.itemShape.fields.fields` (ruling #83; bareguard ^0.37.0) lists the kinds, the options each kind accepts, and the name rules (`reservedNames`, `nameForbiddenChars`, `nameMaxLength`).
 // What stays bareloop's: which options are BOUNDS the person must have written (GROUNDED_BOUNDS and its kin below), and which kind is not offered.
@@ -29,6 +29,19 @@ export const UPPER_BOUNDS = Object.freeze(['max', 'maxChars', 'maxWords', 'maxEn
 
 /** the bounds that count characters, words or entries: whole numbers, 0 or more */
 export const COUNT_BOUNDS = Object.freeze(['minChars', 'maxChars', 'minWords', 'maxWords', 'minEntries', 'maxEntries']);
+
+/** bareguard's descriptor of the whole `itemShape` check: beside its fields it lists the two relations that sit on the check (`compare`, `uniqueBy`); the third, `requiredWhen`, sits on a field spec (`common`) @type {any} */
+const ITEM = /** @type {any} */ (rubricVocabulary).rules.itemShape.fields;
+/** the relations between the fields of ONE item, in the order bareguard 0.39 documents them (ruling #85). The AI only suggests one (src/shapelook.js); CODE guards and signs it (src/shapebuild.js). */
+export const RELATION_KINDS = Object.freeze([...(isRec(ITEM.compare) ? ['compare'] : []), ...(isRec(IS.common?.requiredWhen) ? ['requiredWhen'] : []), ...(isRec(ITEM.uniqueBy) ? ['uniqueBy'] : [])]);
+/** the ops a `compare` reads, as bareguard lists them */
+export const COMPARE_OPS = Object.freeze((ITEM.compare?.ops ?? []).map(String));
+/** the kinds both sides of a `compare` may be (the same kind on both sides) */
+export const COMPARE_KINDS = Object.freeze((ITEM.compare?.kinds ?? []).map(String));
+/** the most fields one `uniqueBy` key may hold */
+export const UNIQUE_MAX_FIELDS = Number(ITEM.uniqueBy?.maxFields);
+/** the kinds of the sibling field that a `requiredWhen` waits on */
+export const WHEN_TRIGGER_KINDS = Object.freeze((IS.common?.requiredWhen?.triggerKinds ?? []).map(String));
 
 /** a field name is at most this long (bareguard's `nameMaxLength`) */
 export const NAME_MAX_CHARS = Number(IS.nameMaxLength);
