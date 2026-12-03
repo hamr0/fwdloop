@@ -1984,11 +1984,6 @@
    "batch": 4,
    "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
   },
-  "{}: \"{}\" is not a field of a list-of-items check (fields, minItems, maxItems)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
-  },
   "{}: this step's check is \"{}\", which is not the class its line earns": {
    "cat": "person",
    "batch": 4,
@@ -2578,6 +2573,11 @@
    "cat": "person",
    "batch": 4,
    "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "{}: \"{}\" is not a field of a list-of-items check (fields, relations, minItems, maxItems)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
   }
  },
  "src/draft-steps.js": {
@@ -5711,6 +5711,10 @@
    "cat": "person",
    "batch": 3,
    "why": "subject of a shape gap sentence (plainShapeGap) shown as the try error on Audit"
+  },
+  "  Between the fields of ONE item, every item keeps these:": {
+   "cat": "prompt",
+   "why": "step brief / emit_artifact request text told to the model"
   }
  },
  "src/runner.js": {
@@ -5937,6 +5941,38 @@
    "why": "shape look request text sent to the model"
   },
   "Return ONLY a JSON object, no prose, no code fence, with \"shapes\" empty when no line is a list of items:\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "A ~ rule may be about how the fields of ONE item relate. Put such a rule in \"relations\" (its \"fromRule\" is the rule's number on the line) and give every field it names in \"extraFields\" (fromRule null, with its kind). Only these three forms exist:\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "- {\"fromRule\":N,\"kind\":\"compare\",\"field\":\"a\",\"op\":\">=\",\"to\":\"b\"}: field a is {} field b of the same item; both fields are of the same kind: {}. ": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "Example: the rule \"the finish lap is greater than the start lap\" is {\"fromRule\":1,\"kind\":\"compare\",\"field\":\"finish_lap\",\"op\":\">\",\"to\":\"start_lap\"}.\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "- {\"fromRule\":N,\"kind\":\"requiredWhen\",\"target\":\"x\",\"field\":\"t\",\"in\":[\"v\"]}: field x must be given only when field t holds one of the values the rule names; t is kind {}. ": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "Example: the rule \"if the type is express, give the courier\" is {\"fromRule\":1,\"kind\":\"requiredWhen\",\"target\":\"courier\",\"field\":\"type\",\"in\":[\"express\"]}.\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "- {\"fromRule\":N,\"kind\":\"uniqueBy\",\"fields\":[\"a\",\"b\"]}: no two items hold the same value in all these fields together (at most {} fields). ": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "Example: the rule \"no seat is sold twice for one show\" is {\"fromRule\":1,\"kind\":\"uniqueBy\",\"fields\":[\"show\",\"seat\"]}.\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "A rule that is not one of these three forms gets no relation.\n": {
    "cat": "prompt",
    "why": "shape look request text sent to the model"
   }
