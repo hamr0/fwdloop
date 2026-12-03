@@ -1,5 +1,5 @@
 // borrowed-from: bareloop src/shaperows.js@v0.66.0 (57c735ad)
-// Named ports (fwd differs from the tag): M22 piece B only (relations: relationFieldNames, shapeRelationText, the relation rows, shapeItemCheck's compare / uniqueBy / requiredWhen, shapeExampleItem's compare steps); none of piece C or E (a field has ONE rule); no `[default]` fields or `cite` (fwd has no source defaults); the sentences are named functions of src/refusalwords.js
+// Named ports (fwd differs from the tag): M22 piece B only (relations: relationFieldNames, shapeRelationText, the relation rows, shapeItemCheck's compare / uniqueBy / requiredWhen, shapeExampleItem's compare steps); M22 piece C (e1072715: shapeFieldSentence's number case and shapeExampleItem's number case write the unit); none of piece E (a field has ONE rule); no `[default]` fields or `cite` (fwd has no source defaults); the sentences are named functions of src/refusalwords.js
 // SHAPE JOBS (itemShape), docs/product/ITEM33-BUILD.md "Addendum 2026-11-18: shape jobs", clause 8 "Views" (and the rows' words of clause 4): the WORDS of the shape rows of the one list and the pure readers of a signed close's shape part.
 // Modelled on src/sheetrows.js. The ROWS themselves live in the one owner, src/checkblock.js (`setShape`, `rowChoice`); this file only names them and reads them back, so the confirm card, the signed card, the Job tab, the
 // Result tab and the report say the same thing.
@@ -19,6 +19,7 @@ import {
   ITEMS_RANGE_BAD, shapeCannotBeUsedText, shapeListsExactlyText, atLeastText, atMostText, overText, underText, shapeListsText, upperBoundText, atLeastCharsText, atLeastWordsText, shapeOneOfText,
   atLeastEntriesText, shapeListOfText, SHAPE_FIELDS_BAD, shapeFieldNameTwiceText, shapeNameIsFactKeyText, shapeKindOneOfText, SHAPE_RULE_NUMBER_BAD, SHAPE_ROW_BAD, SHAPE_ITEMS_WHOLE,
   relationCompareText, relationRequiredWhenText, relationUniqueText, relationFieldAbsentText, SHAPE_REL_BAD, SHAPE_RELATIONS_BAD, shapeRelationFormText, SHAPE_RELATION_RULE_BAD,
+  quantityWordsText,
 } from './refusalwords.js';
 
 
@@ -101,7 +102,7 @@ export function shapeFieldSentence(spec, said = '') {
       out = c.length ? c.join(', ') : 'text';
       break;
     }
-    case 'number': out = ['a number', ...range(s, said)].join(', '); break;
+    case 'number': out = [isRec(s.quantity) && s.quantity.unit !== undefined ? quantityWordsText(s.quantity.unit) : 'a number', ...range(s, said)].join(', '); break;
     case 'money': out = ['an amount of money', ...range(s, said)].join(', '); break;
     case 'date': out = ['a date', ...range(s, said)].join(', '); break;
     case 'time': out = ['a time', ...range(s, said)].join(', '); break;
@@ -311,7 +312,11 @@ export function shapeExampleItem(fields, relations = []) {
         const len = Math.min(Math.max(12, lo), Number.isInteger(s.maxChars) ? s.maxChars : Infinity);
         return 'Example text'.padEnd(len, '.').slice(0, len);
       }
-      case 'number': return (s.min ?? (s.gt !== undefined ? s.gt + 1 : s.max ?? (s.lt !== undefined ? s.lt - 1 : 1))) + by;
+      case 'number': {
+        const n = (s.min ?? (s.gt !== undefined ? s.gt + 1 : s.max ?? (s.lt !== undefined ? s.lt - 1 : 1))) + by;
+        const u = isRec(s.quantity) ? (Array.isArray(s.quantity.unit) ? s.quantity.unit[0] : s.quantity.unit) : undefined; // a quantity field reads the number before its unit: the example writes it
+        return typeof u === 'string' ? `${n} ${u}` : n;
+      }
       case 'oneOf': return Array.isArray(s.values) ? s.values[0] : 'value';
       case 'money': { const c = Array.isArray(s.currency) ? s.currency[0] : s.currency; const u = Array.isArray(s.unit) ? s.unit[0] : s.unit; const a = (s.min ?? (s.gt !== undefined ? s.gt + 1 : s.max ?? (s.lt !== undefined ? s.lt - 1 : 10))) + by; return typeof c === 'string' && c.length === 1 ? `${c}${a}` : `${a} ${u ?? c ?? ''}`.trim(); }
       case 'date': return addDays(s.min ?? '2026-01-15', by);

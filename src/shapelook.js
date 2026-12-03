@@ -1,10 +1,10 @@
-// borrowed-from: bareloop src/shapelook.js@v0.66.0 (57c735ad) -- piece B only (7ba35dfd: RELATIONS_TEXT, the `relations` list of the answer form and of the strict parse), without piece C or E prompt text and without the tag's `have` and `countFromRule` (fwd has neither); the prompt, the menu lines and the strict parse are otherwise copied unchanged (test/m19-shapelook-strings.test.js holds the tag's text); `runShapeLook` is not copied: fwd's drafter owns the call, the metering and the book (its `makeCallModel`), so `lookAtShape` below takes the same `callModel` seam as `lookAtSheet` and keeps the tag's plumbing (a 429 waited once, a transport failure retried once, an unreadable answer twice is no shape)
+// borrowed-from: bareloop src/shapelook.js@v0.66.0 (57c735ad) -- piece B (7ba35dfd: RELATIONS_TEXT, the `relations` list of the answer form and of the strict parse) and piece C (e1072715 + bc40aacf: QUANTITY_TEXT, namesUnit, the one prompt line after RELATIONS_TEXT), without piece E prompt text and without the tag's `have` and `countFromRule` (fwd has neither); the prompt, the menu lines and the strict parse are otherwise copied unchanged (test/m19-shapelook-strings.test.js holds the tag's text); `runShapeLook` is not copied: fwd's drafter owns the call, the metering and the book (its `makeCallModel`), so `lookAtShape` below takes the same `callModel` seam as `lookAtSheet` and keeps the tag's plumbing (a 429 waited once, a transport failure retried once, an unreadable answer twice is no shape)
 // The shape look (M19 S2): ONE AI call for the whole job that proposes, for the `~` rules still left Not checked, the fields of a list of items. The AI only SUGGESTS; code builds or refuses every field (src/shapebuild.js).
 // Third outcomes: a call that failed, a cut-off answer (unreadable), an unreadable answer twice, the cap reached before the call: each is `{ok: false, reason}` and the caller goes on without a shape (the spend stays booked).
 import { redactSecrets } from './redact.js';
 import { isTransportFailure } from './model-step.js';
 import { isRateLimited, rateLimitWaitMs } from './ratelimit.js';
-import { SHAPE_LOOK_NO_MONEY, lookCallFailedText, lookUnreadableText } from './refusalwords.js';
+import { SHAPE_LOOK_NO_MONEY, lookCallFailedText, lookUnreadableText, escapeRe } from './refusalwords.js';
 import { lineRules } from './pagebits.js';
 import { SHAPE_KINDS, SHAPE_OPTION_VALUES, NAME_MAX_CHARS, COMPARE_OPS, COMPARE_KINDS, WHEN_TRIGGER_KINDS, UNIQUE_MAX_FIELDS } from './shapemenu.js';
 
@@ -39,6 +39,25 @@ export const RELATIONS_TEXT = 'A ~ rule may be about how the fields of ONE item 
   + 'A rule that is not one of these three forms gets no relation.\n';
 
 /**
+ * A number with a unit in WORDS (bareguard 0.41 `quantity`), ONE example on names unrelated to any job (F415: an example is copied word for word). Said only when a rule left for shape writes a unit the inputs also write right after a number
+ * (or the rule writes it after a number itself): code compares words with the inputs, it keeps no list of units.
+ */
+export const QUANTITY_TEXT = 'A number the input writes with a unit or currency in words or letters (kg, cm, US dollars, kWh/100 km): kind number, bounds quantity {"unit": the unit copied exactly as the input writes it, spaces and all}. Never change a written unit into a sign or another spelling: code checks that the unit is written on the input and reads the number right before those exact words, so a unit not copied as written is dropped and not checked. Use kind money only when the input itself writes a sign ($, €, £) next to the number. '
+  + 'Example: the rule "each course is in furlongs" is {"name":"course_length","kind":"number","required":true,"bounds":{"quantity":{"unit":"furlongs"}},"fromRule":1}.\n';
+
+/** does a rule left for shape name a unit the inputs write right after a number? (a word of the rule that follows a digit in an input, or in the rule itself) @param {{n: number, text: string, rule?: string, rules?: string[]}[]} jobLines @param {{line: number, rules: number[]}[]} left @param {Record<string, string>} texts @returns {boolean} */
+function namesUnit(jobLines, left, texts) {
+  const inputs = Object.values(texts).join('\n');
+  return left.some((x) => {
+    const l = jobLines.find((j) => j.n === x.line);
+    return l !== undefined && x.rules.some((n) => {
+      const rule = lineRules(l)[n - 1] ?? '';
+      return (rule.match(/\p{L}+/gu) ?? []).some((w) => new RegExp(`\\d\\s*${escapeRe(w)}(?![\\p{L}\\d])`, 'iu').test(inputs) || new RegExp(`\\d\\s*${escapeRe(w)}(?![\\p{L}\\d])`, 'iu').test(rule));
+    });
+  });
+}
+
+/**
  * What the AI is told: the job (its `~` rules numbered per line), the inputs (bounded), the kind menu and the answer form.
  * @param {{jobLines: {n: number, text: string, rule?: string, rules?: string[]}[], lineNums: number[], texts: Record<string, string>, left?: {line: number, rules: number[]}[]}} o `lineNums` the lines a shape can be offered for, `left` the rules still without a check
  * @returns {string}
@@ -52,6 +71,7 @@ export function shapeLookPrompt({ jobLines, lineNums, texts, left = [] }) {
     + `A job line whose answer is a LIST OF ITEMS with named fields (for example one item per flight, per resume or per research topic) gets a shape. The lines a shape can be offered for: ${lineNums.join(', ')}. A line whose answer is not such a list gets none.\n`
     + needs
     + (left.length ? RELATIONS_TEXT : '')
+    + (namesUnit(jobLines, left, texts) ? QUANTITY_TEXT : '')
     + '- "extraFields": any other field you think would help (none is fine); its "fromRule" is null and code shows it to the person as a suggestion.\n'
     + '- "kind" is one of the kinds below; "bounds" holds only the bounds that kind accepts, taken from that field\'s own rule. A yes/no rule ("the flight is nonstop") is kind boolean with "equals": true.\n'
     + '- "itemCountFrom": the labels of the inputs that give exactly one item each, only when the person wrote it ("one blurb per resume"); otherwise [].\n'
