@@ -10,7 +10,7 @@ import { wordCount } from './wordcount.js';
 import { plural } from './plural.js';
 import { isRec } from './isrec.js';
 import { shapeItemEmptyText, shapeItemTooLongText, shapeItemTooShortText, shapeItemNotOneOfText, shapeItemMissingText, shapeItemWrongValueText, shapeNotCheckedText } from './refusalwords.js';
-import { upper, SHAPE_HEAD_PARTS, SHAPE_TRUTH_PARTS } from './shaperows.js';
+import { fieldRulesOf, upper, SHAPE_HEAD_PARTS, SHAPE_TRUTH_PARTS } from './shaperows.js';
 import { parseShapeItem, itemFieldOf, plainShapeItem } from './shapewords.js';
 
 const clip = (/** @type {string} */ t, n = 40) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
@@ -64,7 +64,7 @@ export function shapeViewRed(red, field, value, said, part = null) {
 export function shapeResultModel({ part, results, reds = [], rules = [] }) {
   const fields = (Array.isArray(part?.fields) ? part.fields : []).filter(isRec);
   const items = Array.isArray(results) ? results : [];
-  const said = (/** @type {any} */ f) => (Number.isInteger(f.rule) ? rules[f.rule - 1] ?? '' : '');
+  const said = (/** @type {any} */ f) => fieldRulesOf(f).map((n) => rules[n - 1] ?? '').join('; ');
   const first = fields.find((f) => f.spec?.kind === 'text');
   const redsBy = (/** @type {number} */ i) => reds.filter((x) => parseShapeItem(x)?.i === i);
   /** @type {string[]} */

@@ -1,10 +1,10 @@
 // borrowed-from: bareloop src/shaperows.js@v0.66.0 (57c735ad)
-// Named ports (fwd differs from the tag): M22 piece B only (relations: relationFieldNames, shapeRelationText, the relation rows, shapeItemCheck's compare / uniqueBy / requiredWhen, shapeExampleItem's compare steps); M22 piece C (e1072715: shapeFieldSentence's number case and shapeExampleItem's number case write the unit); none of piece E (a field has ONE rule); no `[default]` fields or `cite` (fwd has no source defaults); the sentences are named functions of src/refusalwords.js
+// Named ports (fwd differs from the tag): M22 piece B only (relations: relationFieldNames, shapeRelationText, the relation rows, shapeItemCheck's compare / uniqueBy / requiredWhen, shapeExampleItem's compare steps); M22 piece C (e1072715: shapeFieldSentence's number case and shapeExampleItem's number case write the unit); M22 piece E (8838fa8c, 7212e3c0, dfa769ea, c102f2a4: `fieldRulesOf`, a field's `rules`, `shapeRuleRowText`, one row per rule in `shapeRowsOf`, the `rules` validator), without the tag's `default` fields; no `[default]` fields or `cite` (fwd has no source defaults); the sentences are named functions of src/refusalwords.js
 // SHAPE JOBS (itemShape), docs/product/ITEM33-BUILD.md "Addendum 2026-11-18: shape jobs", clause 8 "Views" (and the rows' words of clause 4): the WORDS of the shape rows of the one list and the pure readers of a signed close's shape part.
 // Modelled on src/sheetrows.js. The ROWS themselves live in the one owner, src/checkblock.js (`setShape`, `rowChoice`); this file only names them and reads them back, so the confirm card, the signed card, the Job tab, the
 // Result tab and the report say the same thing.
 // THE PART (what the views read and what `rubricStepShapeReds`, `buildStepSpec` and `lineBriefs` sign, check and brief):
-//   { class: 'shape', text, fields: [{ name, spec: {kind, required?, ...bounds}, rule?: <the ~ rule number it comes from>, row?: 'agent' }], minItems?, maxItems?, rules?: [<rule numbers>] }
+//   { class: 'shape', text, fields: [{ name, spec: {kind, required?, ...bounds}, rule?: <the ~ rule number it comes from>, rules?: [<two or more ~ rule numbers>], row?: 'agent' }], minItems?, maxItems?, rules?: [<rule numbers>] }
 // Rows of one shape line: a `[you]` row per `~` rule that has a field (the rule's own row, kind `rule`), an `[agent]` row per extra field (kind `shape`, key `L<n>.shape.<name>`), and the line's `[default]` row (key
 // `L<n>.$shape`): the answer is a list of items, with the item count when the person's words gave one.
 // fwd: isRec from src/isrec.js (M21 item 13)
@@ -16,7 +16,7 @@ import { lineRules, isAmountShape } from './pagebits.js';
 import { nameWhy, shapeNameRules, SHAPE_KINDS, RELATION_KINDS } from './shapemenu.js';
 import { countCheck, underNumbers } from './blockpick.js';
 import {
-  ITEMS_RANGE_BAD, shapeCannotBeUsedText, shapeListsExactlyText, atLeastText, atMostText, overText, underText, shapeListsText, upperBoundText, atLeastCharsText, atLeastWordsText, shapeOneOfText,
+  ITEMS_RANGE_BAD, SHAPE_RULES_BAD, shapeCannotBeUsedText, shapeListsExactlyText, atLeastText, atMostText, overText, underText, shapeListsText, upperBoundText, atLeastCharsText, atLeastWordsText, shapeOneOfText,
   atLeastEntriesText, shapeListOfText, SHAPE_FIELDS_BAD, shapeFieldNameTwiceText, shapeNameIsFactKeyText, shapeKindOneOfText, SHAPE_RULE_NUMBER_BAD, SHAPE_ROW_BAD, SHAPE_ITEMS_WHOLE,
   relationCompareText, relationRequiredWhenText, relationUniqueText, relationFieldAbsentText, SHAPE_REL_BAD, SHAPE_RELATIONS_BAD, shapeRelationFormText, SHAPE_RELATION_RULE_BAD,
   quantityWordsText,
@@ -119,6 +119,9 @@ export function shapeFieldSentence(spec, said = '') {
   return out;
 }
 
+/** the `~` rules one field carries, as a list: `rules` (a field that several rules ground) or the single `rule` of a field signed with one (and of every older signed spec); none for a field no rule carries @param {any} f @returns {number[]} */
+export const fieldRulesOf = (f) => (isRec(f) ? (Array.isArray(f.rules) ? f.rules.filter(Number.isInteger) : Number.isInteger(f.rule) ? [f.rule] : []) : []);
+
 /** the names of the fields one relation names @param {any} rel @returns {string[]} */
 export const relationFieldNames = (rel) => (rel.kind === 'compare' ? [rel.field, rel.to] : rel.kind === 'requiredWhen' ? [rel.target, rel.field] : Array.isArray(rel.fields) ? rel.fields : []).map(String);
 
@@ -136,17 +139,17 @@ export function shapeRelationText(rel, fields) {
 /**
  * The signed part of ONE shape line, from the fields that stand (the `[you]` rule fields and the `[agent]` fields the person has not dropped or left Suggested).
  * `relations`: the `compare` / `requiredWhen` / `uniqueBy` rules between fields of one item (src/shapebuild.js), each `{rule, kind, ...}`; a field only a relation names is `rel: true` (it has no row of its own, the rule's row says it).
- * @param {{text: string, fields: {name: string, spec: Record<string, any>, rule?: number|null, by?: 'you'|'agent', rel?: boolean}[], itemCount?: {n?: number, min?: number, max?: number}|null, countRules?: number[], relations?: Record<string, any>[]}} o `countRules` = the `~` rules whose words are the item count
+ * @param {{text: string, fields: {name: string, spec: Record<string, any>, rule?: number|null, rules?: number[], by?: 'you'|'agent', rel?: boolean}[], itemCount?: {n?: number, min?: number, max?: number}|null, countRules?: number[], relations?: Record<string, any>[]}} o `countRules` = the `~` rules whose words are the item count
  * @returns {Record<string, any>}
  */
 export function buildShapePart({ text, fields, itemCount = null, countRules = [], relations = [] }) {
-  const rules = [...new Set([...fields.filter((f) => Number.isInteger(f.rule)).map((f) => /** @type {number} */ (f.rule)), ...countRules, ...relations.map((r) => r.rule)])].sort((a, b) => a - b);
+  const rules = [...new Set([...fields.flatMap((f) => fieldRulesOf(f)), ...countRules, ...relations.map((r) => r.rule)])].sort((a, b) => a - b);
   // M19 am11: the count is `{n}` (code's per-input count: exactly n) or `{min?, max?}` (a `~` rule's own count: at least / at most)
   const lo = itemCount === null ? null : Number.isInteger(itemCount.n) ? itemCount.n : Number.isInteger(itemCount.min) ? itemCount.min : null;
   const hi = itemCount === null ? null : Number.isInteger(itemCount.n) ? itemCount.n : Number.isInteger(itemCount.max) ? itemCount.max : null;
   return {
     class: 'shape', text,
-    fields: fields.map((f) => ({ name: f.name, spec: f.spec, ...(Number.isInteger(f.rule) ? { rule: f.rule } : {}), ...(f.rel === true ? { rel: true } : f.by === 'agent' ? { row: 'agent' } : {}) })),
+    fields: fields.map((f) => { const fr = fieldRulesOf(f); return { name: f.name, spec: f.spec, ...(fr.length === 1 ? { rule: fr[0] } : fr.length > 1 ? { rules: fr } : {}), ...(f.rel === true ? { rel: true } : f.by === 'agent' ? { row: 'agent' } : {}) }; }),
     ...(relations.length ? { relations: relations.map((r) => ({ ...r })) } : {}),
     ...(lo !== null ? { minItems: lo } : {}), ...(hi !== null ? { maxItems: hi } : {}),
     ...(rules.length ? { rules } : {}),
@@ -168,8 +171,15 @@ export function shapePartOfLine(closeDecl, n) {
 
 /** the words of one signed field row: `name \u00B7 sentence` (the rule it comes from is the `~ [you]` tag's, the card's heading says what is checked) @param {any} f @param {string[]} rules the line's `~` rules @returns {string} */
 export function shapeFieldText(f, rules) {
-  const said = Number.isInteger(f.rule) ? rules[f.rule - 1] : undefined;
-  return `${f.name} \u00B7 ${shapeFieldSentence(f.spec, said ?? '')}`;
+  const said = fieldRulesOf(f).map((n) => rules[n - 1]).filter((t) => typeof t === 'string').join('; ');
+  return `${f.name} \u00B7 ${shapeFieldSentence(f.spec, said)}`;
+}
+
+/** the words of the ONE row of a `~` rule: every field the rule feeds (each with all its bounds), then the rule's relations; when a field it feeds is carried by two or more rules, the rule's own words in quotes and an arrow come first, so the rows read apart @param {any[]} fs the fields that carry the rule @param {string[]} rules the line's `~` rules @param {string} rel the rule's relation words ('' = none) @param {number} [rule] the rule this row is @returns {string} */
+export function shapeRuleRowText(fs, rules, rel, rule) {
+  const text = [...fs.map((f) => shapeFieldText(f, rules)), rel].filter(Boolean).join('; ');
+  const said = rule === undefined ? undefined : rules[rule - 1];
+  return typeof said === 'string' && fs.some((f) => fieldRulesOf(f).length > 1) ? `"${said}" \u2192 ${text}` : text;
 }
 
 /**
@@ -191,12 +201,19 @@ export function shapeRowsOf(closeDecl, jobLines = null) {
     const rels = (Array.isArray(part.relations) ? part.relations : []).filter(isRec);
     // a rule a relation carries says the relation in its own row (beside its field, when it has one)
     const relText = (/** @type {number} */ rule) => rels.filter((x) => x.rule === rule).map((x) => shapeRelationText(x, part.fields)).join('; ');
-    for (const f of part.fields.filter((/** @type {any} */ x) => isRec(x) && x.rel !== true)) {
-      out.push(Number.isInteger(f.rule) && f.row !== 'agent'
-        ? { line: n, key: `L${n}.~${f.rule}`, by: 'you', text: [shapeFieldText(f, rules), relText(f.rule)].filter(Boolean).join('; '), name: String(f.name), rule: f.rule, shape: true }
-        : { line: n, key: shapeRowKey(n, String(f.name)), by: 'agent', text: shapeFieldText(f, rules), name: String(f.name), shape: true });
+    const shown = part.fields.filter((/** @type {any} */ x) => isRec(x) && x.rel !== true);
+    // a field no rule carries (an `[agent]` field) has its own row; a `~` rule has ONE row (in field order, at its first field) naming every field it feeds
+    const byRule = (/** @type {any} */ f) => f.row !== 'agent' && fieldRulesOf(f).length > 0;
+    const doneRules = new Set();
+    for (const f of shown) {
+      if (!byRule(f)) { out.push({ line: n, key: shapeRowKey(n, String(f.name)), by: 'agent', text: shapeFieldText(f, rules), name: String(f.name), shape: true }); continue; }
+      for (const r of fieldRulesOf(f)) {
+        if (doneRules.has(r)) continue;
+        doneRules.add(r);
+        out.push({ line: n, key: `L${n}.~${r}`, by: 'you', text: shapeRuleRowText(shown.filter((/** @type {any} */ x) => byRule(x) && fieldRulesOf(x).includes(r)), rules, relText(r), r), name: String(f.name), rule: r, shape: true });
+      }
     }
-    const fieldRules = new Set(part.fields.filter(isRec).map((/** @type {any} */ f) => f.rule));
+    const fieldRules = new Set(part.fields.filter(isRec).flatMap((/** @type {any} */ f) => fieldRulesOf(f)));
     for (const r of [...new Set(rels.map((x) => x.rule))].filter((r) => !fieldRules.has(r))) out.push({ line: n, key: `L${n}.~${r}`, by: 'you', text: relText(r), rule: r, shape: true });
     const dw = shapeDefaultWords(Number.isInteger(part.minItems) ? { min: part.minItems, max: part.maxItems } : null);
     if (dw !== null) out.push({ line: n, key: shapeDefaultKey(n), by: 'default', text: dw, shape: true });
@@ -257,9 +274,11 @@ export function shapeShapeReds(part, w, red, factPart = null) {
     else seen.add(f.name);
     if (factPart && (f.name === 'quote' || f.name === 'values')) red('invalid-value', `${fw}.name`, shapeNameIsFactKeyText(f.name));
     if (!isRec(f.spec) || !Object.hasOwn(SHAPE_KINDS, String(f.spec.kind))) red('invalid-value', `${fw}.spec.kind`, shapeKindOneOfText(Object.keys(SHAPE_KINDS)));
-    if (Object.hasOwn(f, 'rule') && !(Number.isInteger(f.rule) && f.rule >= 1)) red('invalid-value', `${fw}.rule`, SHAPE_RULE_NUMBER_BAD);
+    const { rule: one, rules: many } = f;
+    if (Object.hasOwn(f, 'rule') && !(Number.isInteger(one) && one >= 1)) red('invalid-value', `${fw}.rule`, SHAPE_RULE_NUMBER_BAD);
+    if (Object.hasOwn(f, 'rules') && !(Array.isArray(many) && many.length >= 2 && many.every((/** @type {any} */ x) => Number.isInteger(x) && x >= 1) && !Object.hasOwn(f, 'rule'))) red('invalid-value', `${fw}.rules`, SHAPE_RULES_BAD);
     if (Object.hasOwn(f, 'row') && f.row !== 'agent') red('invalid-value', `${fw}.row`, SHAPE_ROW_BAD);
-    if (Object.hasOwn(f, 'rel') && (f.rel !== true || Object.hasOwn(f, 'row') || Object.hasOwn(f, 'rule'))) red('invalid-value', `${fw}.rel`, SHAPE_REL_BAD);
+    if (Object.hasOwn(f, 'rel') && (f.rel !== true || Object.hasOwn(f, 'row') || Object.hasOwn(f, 'rule') || Object.hasOwn(f, 'rules'))) red('invalid-value', `${fw}.rel`, SHAPE_REL_BAD);
   });
   // the relations between fields: a kind bareguard has, a rule number, and only fields the part holds (bareguard then judges the rest in the trial below)
   if (Object.hasOwn(part, 'relations')) {

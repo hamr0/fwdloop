@@ -1,5 +1,5 @@
 // borrowed-from: bareloop src/rowresults.js@v0.66.0 (57c735ad)
-// Named ports (fwd differs from the tag): M22 piece B only (relationRulesOf and the owners of a relation's red); no piece E (`fieldRulesOf`: a field has ONE rule here); fwd's count change below (M19 am11 item 4) also leaves out the rules a relation carries
+// Named ports (fwd differs from the tag): M22 piece B only (relationRulesOf and the owners of a relation's red); M22 piece E (`fieldRulesOf`: the count rule and the owners of an item red read a field's rules); fwd's count change below (M19 am11 item 4) also leaves out the rules a relation carries
 // fwd's imports: `plainFactItem` is in src/citedcheck.js. One change, marked below by whole-line comments (M19 am11 item 4): a count gap lands on the row of the rule that set the count.
 // PER-ROW RESULTS of the one check list (Addendum 2026-11-14 (c) piece 4, hamr's pick b): each row of a rubric line gets its OWN pass or fail, from bareguard's own structured gaps for that line's step
 // file, never a result shared by the line. Pure; no I/O. A gap is mapped to the ONE row that owns the check it names, by a rule that never guesses:
@@ -16,7 +16,7 @@ import { isRec } from './isrec.js';
 import { plainFactItem } from './citedcheck.js';
 import { plainStepGap } from './rubricstep.js';
 import { plainShapeItem, itemFieldOf, parseShapeItem } from './shapewords.js';
-import { shapePartOf, shapeRowKey, shapeDefaultKey, relationFieldNames } from './shaperows.js';
+import { fieldRulesOf, shapePartOf, shapeRowKey, shapeDefaultKey, relationFieldNames } from './shaperows.js';
 
 
 /** the check kinds a row may be, for the rows a step file is judged by */
@@ -80,7 +80,7 @@ export function rowResultsOf(list, params, graded) {
       // such rules the bound the gap names (`limit`) picks the one whose own bound it is (`graded.ruleCounts`, rule number -> {min?, max?}); a gap no rule owns is never put on a guessed row.
       if (raw === null && (g.kind === 'count-under' || g.kind === 'count-over')) {
         const si = Array.isArray(params.parts) ? params.parts.indexOf(shape) : -1;
-        const fieldRules = new Set((shape?.fields ?? []).map((/** @type {any} */ f) => f.rule));
+        const fieldRules = new Set((shape?.fields ?? []).flatMap((/** @type {any} */ f) => fieldRulesOf(f)));
         const relRules = new Set((Array.isArray(shape?.relations) ? shape.relations : []).filter(isRec).map((/** @type {any} */ x) => x.rule));
         const own = rows.filter((r) => r.kind === 'rule' && isRec(r.part) && r.part.part === si && !fieldRules.has(r.rule) && !relRules.has(r.rule));
         const bound = g.kind === 'count-under' ? 'min' : 'max';
@@ -93,7 +93,7 @@ export function rowResultsOf(list, params, graded) {
         const name = itemFieldOf(it);
         const field = name === null ? null : (shape?.fields ?? []).find((/** @type {any} */ f) => isRec(f) && f.name === name);
         const viaRelation = relationRulesOf(shape, it, field);
-        const owners = viaRelation !== null ? rows.filter((r) => r.kind === 'rule' && viaRelation.includes(Number(r.rule))) : field ? rows.filter((r) => (r.kind === 'shape' && r.key === shapeRowKey(n, name ?? '')) || (r.kind === 'rule' && field.row !== 'agent' && r.rule === field.rule)) : defaults;
+        const owners = viaRelation !== null ? rows.filter((r) => r.kind === 'rule' && viaRelation.includes(Number(r.rule))) : field ? rows.filter((r) => (r.kind === 'shape' && r.key === shapeRowKey(n, name ?? '')) || (r.kind === 'rule' && field.row !== 'agent' && fieldRulesOf(field).includes(r.rule))) : defaults;
         if (owners.length === 0) unclaimed.push(plainShapeItem(it, shape)); else for (const r of owners) hit(r, plainShapeItem(it, shape));
       }
       continue;

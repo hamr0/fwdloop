@@ -1104,8 +1104,6 @@ export const shapeNameUsedTwiceText = (name) => `the name "${name}" is used twic
 export const SHAPE_NESTED_NOT_OFFERED = 'a nested object field is not offered yet';
 /** @param {string} kind */
 export const shapeKindNotOnMenuText = (kind) => `${kind} is not a field kind on the menu`;
-/** @param {number} rule */
-export const shapeRuleHasFieldText = (rule) => `rule ${rule} already has a field`;
 /** @param {string} name */
 export const shapeNoLimitText = (name) => `${name}: no limit from your rule`;
 /** @param {string} quoted the labels, each in quotes, comma-joined */
@@ -1151,6 +1149,7 @@ export const shapeNameIsFactKeyText = (name) => `"${name}" is a key of the fact 
 /** @param {string[]} kinds */
 export const shapeKindOneOfText = (kinds) => `one of ${kinds.join(' | ')}`;
 export const SHAPE_RULE_NUMBER_BAD = 'the number of the ~ rule the field comes from (an integer, 1 or more)';
+export const SHAPE_RULES_BAD = 'the numbers of the ~ rules the field comes from (two or more integers, 1 or more; one rule is `rule`)';
 export const SHAPE_ROW_BAD = '"agent" (the tag of a field code made its own row) or absent';
 export const SHAPE_ITEMS_WHOLE = 'a whole number of items';
 /** @param {string} at @param {number|string} n @param {string} unit @param {string} bound */
