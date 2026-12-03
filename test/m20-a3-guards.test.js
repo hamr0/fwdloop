@@ -568,7 +568,7 @@ test('am8 item 1n amount: only isAmountShape names the fact shapes money and num
     { file: 'labelscan.js', snippet: 'export const LABEL_SHAPES =', why: 'the vocabulary of the label scans, not a question' },
     { file: 'labelscan.js', snippet: "['money', /[$€£]", why: 'the scanners table, one pattern per shape, not a question' },
     { file: 'pagelook.js', snippet: "shape === 'money' || shape === 'number' || shape === 'time'", why: "the shapes whose value sits after a label (three, with time): 'does the value follow a label', not 'is it an amount'" },
-    { file: 'pagerules.js', snippet: "const VALUE_SHAPES = ['money', 'time', 'number']", why: 'the same three value shapes, as a list' },
+    { file: 'pagerules.js', snippet: "const VALUE_SHAPES = ['money', 'time', 'number', 'date']", why: 'the same three value shapes, as a list' },
     { file: 'shapebuild.js', snippet: "kind === 'number' || kind === 'money'", why: "bareguard's shape-field KIND words (a field kind, not a fact shape)" },
     { file: 'shapebuild.js', snippet: "kind !== 'number' && kind !== 'money'", why: "bareguard's shape-field KIND words (a field kind, not a fact shape)" },
   ]), []);
@@ -585,7 +585,7 @@ test('am8 item 1n limit: only canReadLimit names the fact shapes money and time 
     { file: 'pagedry.js', snippet: "f.shape === 'money' || f.shape === 'time'", why: "'does a result-line finder exist for this shape' (moneyResultLines, timeCandidateLines): a capability of another function, not 'can code read a limit'" },
     { file: 'pagelook.js', snippet: "shape === 'money' || shape === 'number' || shape === 'time'", why: "the shapes whose value sits after a label (three): not 'can code read a limit'" },
     { file: 'pagemap.js', snippet: 'export const MAP_SHAPES =', why: "the vocabulary of the AI's map shapes, not a question" },
-    { file: 'pagerules.js', snippet: "const VALUE_SHAPES = ['money', 'time', 'number']", why: 'the three value shapes, as a list' },
+    { file: 'pagerules.js', snippet: "const VALUE_SHAPES = ['money', 'time', 'number', 'date']", why: 'the three value shapes, as a list' },
   ]), []);
 });
 
@@ -593,7 +593,6 @@ test('am8 item 1n limit: only canReadLimit names the fact shapes money and time 
 test('am8 item 1n phrase: only isPhraseShape names the fact shapes phrase and place together, apart from named lists and dispatches', () => {
   assert.deepEqual(copies(filesAndPage(), anyOrder('phrase', 'place'), '', [
     { file: 'pagebits.js', snippet: 'const isPhraseShape =', why: 'the one owner' },
-    { file: 'pagerules.js', snippet: "f.shape === 'place' || f.shape === 'phrase'", why: "the AI's raw map: which of the two a fact is decides how its words are counted (countExact or countPhrase), a dispatch on the map, not the kept fact's test" },
     { file: 'pagerules.js', snippet: "p.f.shape === 'place' ? 'phrase'", why: 'MAKES the kept shape (place becomes phrase), not a question' },
     { file: 'pagerules.js', snippet: "['place', 'phrase', 'value']", why: 'the kinds of the map, as a list' },
     { file: 'pagemap.js', snippet: 'export const MAP_SHAPES =', why: "the vocabulary of the AI's map shapes, not a question" },
