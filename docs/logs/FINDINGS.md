@@ -11169,3 +11169,5 @@ Run 2026-12-03, tag f312-1, harness frozen at sha256 5df01cecba1f1e03…, deepse
 - 27 drafts identical, including every page d draft (the page writes `$` and `USD`).
 
 **Not run / limits (as registered).** File inputs, so the page-FACT path was not live; no `quantity` case arose (C not built); the panel not walked. N is 10 per page, deepseek-flash only. The e228dcb1 check-block hunk showed no row difference between HEAD and D on any of the 40 drafts beyond the 13 above (the a-01 row is the shape, not a fact legality), so that hunk is unproven by data here (the 9 test files in the scratch tree passed).
+
+Ruling from signed text (M22 item 1, M21 am8 item 6): the refusal-text diffs are fwd's signed words; D proceeds; the FAIL stays on the letter.
