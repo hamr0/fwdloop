@@ -82,7 +82,9 @@ test('g: a red item on a field two rules carry is owned by BOTH rule rows; a gre
 });
 
 test('h: dropping rule 2 leaves the field carrying rule 1; dropping both removes the field', () => {
-  assert.deepEqual(fieldOf(partOf(draft(['1:2']).b))?.rules ?? fieldOf(partOf(draft(['1:2']).b))?.rule, [1]);
+  const f = fieldOf(partOf(draft(['1:2']).b));
+  assert.deepEqual(SR.fieldRulesOf(f), [1]);
+  assert.equal(f.rule, 1, 'one rule left: signed as `rule`, as a one-rule field is');
   assert.equal(fieldOf(partOf(draft(['1:1', '1:2']).b)), undefined);
 });
 
