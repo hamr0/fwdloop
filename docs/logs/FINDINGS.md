@@ -11204,3 +11204,15 @@ Ruling from signed text (M22 item 1, M21 am8 item 6): the refusal-text diffs are
 - fwd-head: 0 relations on both fixtures (as expected: no relation code); rules 1-3 all `not-checked` on both; so the negating rules and the requiredWhen rule have no check at HEAD.
 - No-relation answers (bar 5 inputs): fwd-head and loop agree on rule states (tracker: 3 built/shape on both; orders with relations emptied: 3 not-checked on both).
 - Bar 6 (the brief) is not measured before B: it is a fwd-B arm measure against HEAD's brief.
+
+**F313 RESULT — M22 piece B, itemShape relations (compare, requiredWhen, uniqueBy) and the step told its kept relations: PASS, all 6 bar parts.** Run 2026-12-03, `.claude/scratch/m22-b/runs/f313-B/f313.json` (gitignored), $0. Selftest 6 of 6. The head arm is the pre-B tree of 67d07305 (`.claude/scratch/m22-b/base-tree`), because the repo arm now holds B.
+- Bar 1: the relations equal the tag's own output on `shape-relation-only` and `shape-relation-target` (3 relations each: compare, uniqueBy, requiredWhen; rules 1-3 built as shape rows).
+- Bar 2: no relation names an unsigned field; the requiredWhen target text carries no bound.
+- Bar 3: no negating rule is built without a kept relation.
+- Bar 4: the planted violating items give typed gaps for compare, requiredWhen and uniqueBy (`#1:ship_date:compare-failed:>:order_date`, `#1:refund_amount:missing-when:status`, `#1:duplicate-of:0:0`); the satisfying lists give none.
+- Bar 5: the no-relation cases are identical to the pre-B tree.
+- Bar 6: the am1 brief carries its heading plus one line per kept relation; no-relation briefs are byte-identical.
+
+Thin data: only bareloop's 2 live relation replies; the fixtures carry the proof, so this compares a code path, not a rate. Not run: the panel, a live walk, a paid draft.
+
+**F313 built (2026-12-03, 1310453f red .. 51fef85b).** Plus 7e1f3be5 (the shape-look prompt pin re-baselined to the B hunk, bareloop 7ba35dfd) and 91c41834 (m4e-am24 B4 now checks that every redraft call asks nothing, not the call count; a negating rule left Not checked now makes a shape-look call, as in bareloop v0.66.0), both on hamr's ruling 2026-12-03 "yes to both". M22 amendment 1 signed 2026-12-03 (490aba81). Beyond the map's files: src/blockassemble.js, src/declaration.js, src/closers.js and the replay call in src/planrebuild.js carry relations. Full suite at 91c41834 (tracked-only copy, scratch HOME): 6064 tests, 6057 pass, 1 fail, 6 skipped, 34 min. The fail is test/m21-am10-cli.test.js "item 3 IN1" (inbox read 6m17s left, window 6m18s-6m23s), a load timing flake in a file B does not touch; the file alone passes 27/27. Not fixed here (recorded).
