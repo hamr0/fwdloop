@@ -7,7 +7,7 @@ import { plural } from './plural.js';
 import { isRec } from './isrec.js';
 import { lineRules } from './pagebits.js';
 import { factShapeReds } from './citedcheck.js';
-import { shapeShapeReds, shapeFieldSentence, shapeExampleItem } from './shaperows.js';
+import { shapeShapeReds, shapeFieldSentence, shapeExampleItem, shapeRelationText, shapePartOf } from './shaperows.js';
 import { plainShapeGap } from './shapewords.js';
 import { rowPointsNowhereText, checkHasNoRowText, listNotMatchText } from './refusalwords.js';
 
@@ -61,7 +61,7 @@ export const COUNT_CHECKS = Object.freeze({
 });
 
 /** every field a part may carry, whatever its class */
-const PART_FIELDS = Object.freeze(['text', 'class', 'check', 'value', 'names', 'wordsPerSection', 'source', 'domains', 'phrases', 'size', 'covers', 'rules', 'from', 'record', 'facts', 'count', 'tested', 'sample', 'asSeen', 'fields', 'minItems', 'maxItems']);
+const PART_FIELDS = Object.freeze(['text', 'class', 'check', 'value', 'names', 'wordsPerSection', 'source', 'domains', 'phrases', 'size', 'covers', 'rules', 'from', 'record', 'facts', 'count', 'tested', 'sample', 'asSeen', 'fields', 'relations', 'minItems', 'maxItems']);
 
 /** @typedef {{code: string, path: string, detail: string}} ShapeRed */
 
@@ -104,7 +104,7 @@ export function rubricStepShapeReds(p, at) {
       red('invalid-value', `${w}.rules`, 'the numbers of the line\'s ~ rules this part carries out (distinct integers, 1 or more)');
     }
     if (Object.hasOwn(part, 'asSeen') && part.class !== 'fact') red('invalid-value', `${w}.asSeen`, 'only a fact part carries the as-seen example');
-    for (const k of ['fields', 'minItems', 'maxItems']) if (Object.hasOwn(part, k) && part.class !== 'shape') red('invalid-value', `${w}.${k}`, 'only a shape part carries the fields and the item count of a list of items');
+    for (const k of ['fields', 'relations', 'minItems', 'maxItems']) if (Object.hasOwn(part, k) && part.class !== 'shape') red('invalid-value', `${w}.${k}`, 'only a shape part carries the fields and the item count of a list of items');
     if (part.class === 'shape') { shapeShapeReds(part, w, (c, path, d) => red(c, path, d), p.parts.find((/** @type {any} */ x) => isRec(x) && x.class === 'fact') ?? null); return; }
     if (part.class === 'fact') { factShapeReds(part, w, (c, path, d) => red(c, path, d)); return; }
     if (part.class === 'guard') {
@@ -289,8 +289,14 @@ export function listMatchesClose(closeDecl) {
   return { ok: false, error: listNotMatchText(parts.join(' | ')) };
 }
 
-// borrowed-from: bareloop src/rubricstep.js@v0.61.0 (fc56e1f3) (shapeBriefOf and the LIST-line brief of lineBriefs: the lines are the tag's, written by code from the signed shape; the first line of a shape-only or text+list line is fwd's adapted
+// borrowed-from: bareloop src/rubricstep.js@v0.66.0 (57c735ad) (relationBriefOf, shapeBriefOf and the LIST-line brief of lineBriefs, M22 piece B and amendment 1; plainStepGap passes the signed part to the words of a relation's red: the lines are the tag's, written by code from the signed shape; the first line of a shape-only or text+list line is fwd's adapted
 // line, docs/wiki/the-module-ladder.md M19 section 3.6, because fwd's step answers through emit_artifact with done and blocker, not a step file)
+/** the relations between the fields of one item, as the worker is told them (the check row's own words); none for a part with no relations @param {any} sp the shape part @returns {string[]} */
+const relationBriefOf = (sp) => {
+  const rels = (Array.isArray(sp.relations) ? sp.relations : []).filter(isRec);
+  return rels.length === 0 ? [] : ['  Between the fields of ONE item, every item keeps these:', ...rels.map((/** @type {any} */ r) => `    - ${shapeRelationText(r, sp.fields)}`)];
+};
+
 /**
  * FACTS + SHAPE: the extra lines of a fact line's brief when its close also carries an itemShape part (code-written, never model-written): each result also carries the shape fields, in plain words, with ONE example result
  * built by code (the quote and values placeholders, then a legal value for each shape field). Nothing is added for a line with no shape part.
@@ -303,7 +309,8 @@ export function shapeBriefOf(shape, fp) {
   return [
     '  Each result ALSO carries these fields (named exactly as written; a field marked optional may be left out when it does not apply):',
     ...fields.map((/** @type {any} */ f) => `    - ${f.name}: ${shapeFieldSentence(f.spec)}${f.spec.required === true ? '' : ' (optional)'}`),
-    `  One example result: ${JSON.stringify({ quote: '<words copied from the page>', values, ...shapeExampleItem(/** @type {any} */ (fields)) })}`,
+    ...relationBriefOf(shape),
+    `  One example result: ${JSON.stringify({ quote: '<words copied from the page>', values, ...shapeExampleItem(/** @type {any} */ (fields), shape.relations) })}`,
   ];
 }
 
@@ -324,7 +331,8 @@ export function shapeLineBrief(n, shape, alsoText = false) {
       : `Job line ${n} is a LIST line. Call emit_artifact exactly once with this step's result: {"results": [{...}, {...}]} — no "text", no "cites". One object per item: ${count}.`,
     '  Every item has these fields, named exactly as written (a field marked optional may be left out when it does not apply):',
     ...fields.map((/** @type {any} */ f) => `    - ${f.name}: ${shapeFieldSentence(f.spec)}${f.spec.required === true ? '' : ' (optional)'}`),
-    `  One example item: ${JSON.stringify(shapeExampleItem(fields))}`,
+    ...relationBriefOf(shape),
+    `  One example item: ${JSON.stringify(shapeExampleItem(fields, shape.relations))}`,
     '  Write each value as plain text or a plain number or yes/no (true or false) as the field says, never as a sentence about the value.',
   ].join('\n');
 }
@@ -334,6 +342,6 @@ export function shapeLineBrief(n, shape, alsoText = false) {
  * is worded here (fwd's other gaps keep their own words in src/closers.js and src/citedcheck.js).
  * @param {number} step the job line @param {string} _why @param {any} g a bareguard gap @param {any} [_params] @returns {string}
  */
-export function plainStepGap(step, _why, g, _params = null) {
-  return plainShapeGap({ at: `line ${step}`, file: 'the answer' }, g);
+export function plainStepGap(step, _why, g, params = null) {
+  return plainShapeGap({ at: `line ${step}`, file: 'the answer' }, g, params ? shapePartOf(params) : null);
 }

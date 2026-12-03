@@ -119,7 +119,7 @@ export async function closeItemShape(step, artifact) {
     if (res.verdict === 'red') {
       // an answer with no `results` at all reads to bareguard as an empty artifact (`happened`): it is the tag's whole-field gap `missing`
       const gaps = res.gaps.map((/** @type {any} */ g) => (g.check === 'happened' ? { ...g, check: 'itemShape', kind: 'missing', field: SHAPE_FIELD } : g));
-      const reds = gaps.map((/** @type {any} */ g) => plainStepGap(step.fromLine, 'empty', g)).flatMap((/** @type {string} */ t) => t.split('\n'));
+      const reds = gaps.map((/** @type {any} */ g) => plainStepGap(step.fromLine, 'empty', g, { parts: [{ ...step.close.itemShape, class: 'shape' }] })).flatMap((/** @type {string} */ t) => t.split('\n'));
       return { verdict: 'red', red: reds.join('\n'), reds, shapeGaps: gaps };
     }
     return { verdict: 'green', red: null };
