@@ -1248,8 +1248,6 @@ const listWords = (list, last, each = String) => {
   const xs = list.map(each);
   return xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${last} ${xs[xs.length - 1]}`;
 };
-/** a string made safe to splice into a RegExp: the one owner (borrowed-from: bareloop src/refusalwords.js@v0.66.0 (57c735ad) escapeRe) @param {string} s @returns {string} */
-export const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** a number field that reads the number standing right before its unit words (bareguard 0.41 `quantity`): the check row's words (the tag's row 'shape-field-words/quantity') @param {unknown} unit one unit or a list of them */
 export const quantityWordsText = (unit) => `a number followed by ${listWords(unit, 'or')}`;
 /** @param {{field: unknown, op: unknown, to: unknown, kind?: unknown}} f */

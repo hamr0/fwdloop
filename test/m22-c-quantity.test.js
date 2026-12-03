@@ -128,12 +128,10 @@ test('road order: a rule that has a built truth (page fact) check gets no quanti
 
 // ---- fwd's own tests (M22 piece C map assertions) ----
 
-test('fwd: the unit sentence is one named function of the words owner (typed code shape-field-words/quantity); the regex escape is exported there once', async () => {
+test('fwd: the unit sentence is one named function of the words owner (typed code shape-field-words/quantity)', async () => {
   const w = await import('../src/refusalwords.js');
   assert.equal(w.quantityWordsText('US dollars'), 'a number followed by US dollars');
   assert.equal(w.quantityWordsText(['US dollars', 'USD']), 'a number followed by US dollars or USD');
-  assert.equal(w.escapeRe('kWh/100 km (a.b)'), 'kWh/100 km \\(a\\.b\\)');
-  assert.equal(new RegExp(w.escapeRe('a.b')).test('axb'), false);
 });
 
 test('fwd: a unit list on the field is said in full and the example item writes the first unit', () => {

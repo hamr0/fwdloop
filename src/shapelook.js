@@ -1,10 +1,10 @@
-// borrowed-from: bareloop src/shapelook.js@v0.66.0 (57c735ad) -- piece B (7ba35dfd: RELATIONS_TEXT, the `relations` list of the answer form and of the strict parse) and piece C (e1072715 + bc40aacf: QUANTITY_TEXT, namesUnit, the one prompt line after RELATIONS_TEXT), without piece E prompt text and without the tag's `have` and `countFromRule` (fwd has neither); the prompt, the menu lines and the strict parse are otherwise copied unchanged (test/m19-shapelook-strings.test.js holds the tag's text); `runShapeLook` is not copied: fwd's drafter owns the call, the metering and the book (its `makeCallModel`), so `lookAtShape` below takes the same `callModel` seam as `lookAtSheet` and keeps the tag's plumbing (a 429 waited once, a transport failure retried once, an unreadable answer twice is no shape)
+// borrowed-from: bareloop src/shapelook.js@v0.66.0 (57c735ad) -- piece B (7ba35dfd: RELATIONS_TEXT, the `relations` list of the answer form and of the strict parse) and piece C (e1072715 + bc40aacf: QUANTITY_TEXT, namesUnit, the one prompt line after RELATIONS_TEXT; NAMED PORT: namesUnit is written with no RegExp, src/ bans `new RegExp` (M1 signed scope item 6), with the same matches as the tag, test/m22-c-namesunit.test.js), without piece E prompt text and without the tag's `have` and `countFromRule` (fwd has neither); the prompt, the menu lines and the strict parse are otherwise copied unchanged (test/m19-shapelook-strings.test.js holds the tag's text); `runShapeLook` is not copied: fwd's drafter owns the call, the metering and the book (its `makeCallModel`), so `lookAtShape` below takes the same `callModel` seam as `lookAtSheet` and keeps the tag's plumbing (a 429 waited once, a transport failure retried once, an unreadable answer twice is no shape)
 // The shape look (M19 S2): ONE AI call for the whole job that proposes, for the `~` rules still left Not checked, the fields of a list of items. The AI only SUGGESTS; code builds or refuses every field (src/shapebuild.js).
 // Third outcomes: a call that failed, a cut-off answer (unreadable), an unreadable answer twice, the cap reached before the call: each is `{ok: false, reason}` and the caller goes on without a shape (the spend stays booked).
 import { redactSecrets } from './redact.js';
 import { isTransportFailure } from './model-step.js';
 import { isRateLimited, rateLimitWaitMs } from './ratelimit.js';
-import { SHAPE_LOOK_NO_MONEY, lookCallFailedText, lookUnreadableText, escapeRe } from './refusalwords.js';
+import { SHAPE_LOOK_NO_MONEY, lookCallFailedText, lookUnreadableText } from './refusalwords.js';
 import { lineRules } from './pagebits.js';
 import { SHAPE_KINDS, SHAPE_OPTION_VALUES, NAME_MAX_CHARS, COMPARE_OPS, COMPARE_KINDS, WHEN_TRIGGER_KINDS, UNIQUE_MAX_FIELDS } from './shapemenu.js';
 
@@ -45,6 +45,23 @@ export const RELATIONS_TEXT = 'A ~ rule may be about how the fields of ONE item 
 export const QUANTITY_TEXT = 'A number the input writes with a unit or currency in words or letters (kg, cm, US dollars, kWh/100 km): kind number, bounds quantity {"unit": the unit copied exactly as the input writes it, spaces and all}. Never change a written unit into a sign or another spelling: code checks that the unit is written on the input and reads the number right before those exact words, so a unit not copied as written is dropped and not checked. Use kind money only when the input itself writes a sign ($, €, £) next to the number. '
   + 'Example: the rule "each course is in furlongs" is {"name":"course_length","kind":"number","required":true,"bounds":{"quantity":{"unit":"furlongs"}},"fromRule":1}.\n';
 
+/** one code point equal to another ignoring case (the tag's `i` flag with `u`): per code point, never on a whole string, so a final sigma or a longer lower-case form cannot shift the match @param {string} a @param {string} b @returns {boolean} */
+const sameLetter = (a, b) => a === b || a.toLowerCase() === b.toLowerCase() || a.toUpperCase() === b.toUpperCase();
+
+/** is `word` written in `text` right after an ASCII digit (spaces allowed between) and not followed by a letter or digit? (the tag's `\d\s*word(?![\p{L}\d])`, ignoring case, with no RegExp) @param {string} text @param {string[]} word code points @returns {boolean} */
+function followsDigit(text, word) {
+  const cs = Array.from(text);
+  for (let i = 0; i < cs.length; i++) {
+    if (!/^\d$/.test(cs[i])) continue;
+    let j = i + 1;
+    while (j < cs.length && /^\s$/u.test(cs[j])) j++;
+    if (j + word.length > cs.length || !word.every((c, k) => sameLetter(c, cs[j + k]))) continue;
+    const next = cs[j + word.length];
+    if (next === undefined || !/^[\p{L}\d]$/u.test(next)) return true;
+  }
+  return false;
+}
+
 /** does a rule left for shape name a unit the inputs write right after a number? (a word of the rule that follows a digit in an input, or in the rule itself) @param {{n: number, text: string, rule?: string, rules?: string[]}[]} jobLines @param {{line: number, rules: number[]}[]} left @param {Record<string, string>} texts @returns {boolean} */
 function namesUnit(jobLines, left, texts) {
   const inputs = Object.values(texts).join('\n');
@@ -52,7 +69,7 @@ function namesUnit(jobLines, left, texts) {
     const l = jobLines.find((j) => j.n === x.line);
     return l !== undefined && x.rules.some((n) => {
       const rule = lineRules(l)[n - 1] ?? '';
-      return (rule.match(/\p{L}+/gu) ?? []).some((w) => new RegExp(`\\d\\s*${escapeRe(w)}(?![\\p{L}\\d])`, 'iu').test(inputs) || new RegExp(`\\d\\s*${escapeRe(w)}(?![\\p{L}\\d])`, 'iu').test(rule));
+      return (rule.match(/\p{L}+/gu) ?? []).some((w) => followsDigit(inputs, Array.from(w)) || followsDigit(rule, Array.from(w)));
     });
   });
 }
