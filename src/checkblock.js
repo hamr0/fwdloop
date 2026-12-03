@@ -1,7 +1,7 @@
 // borrowed-from: bareloop src/checkblock.js@v0.57.0 (c18df406)
 // borrowed-from: bareloop src/checkblock.js@v0.60.0 (M19 S3: caught up from the earlier port; sheet rows, repo rows, droppable, choiceEntries and lineWordKeys as the tag has them)
 // borrowed-from: bareloop src/checkblock.js@v0.61.0 (fc56e1f3) (M19 S3: the shape rows, setShape and the shape Drops; where a hunk is not taken the line says `fwd keeps`)
-// borrowed-from: bareloop src/checkblock.js@v0.66.0 (57c735ad) (M22 piece B: takesShape, shapeCandidates, the relations of the shape part, 46958a26 and 46684cff only, without piece C or E; and e228dcb1 only: a fact rule's per-fact legality is decided in match() by takeFact/factRed, the build-time refusal flag deleted; as at e228dcb1, the rest of the tag's checkblock is not copied here)
+// borrowed-from: bareloop src/checkblock.js@v0.66.0 (57c735ad) (M22 piece B: takesShape, shapeCandidates, the relations of the shape part, 46958a26 and 46684cff; M22 piece E: 8838fa8c and 7212e3c0 only for buildShapePartOf (a field's `rules`, a dropped rule out of every field it fed) and the held field's offer, without the tag's `default` fields (fwd has none); and e228dcb1 only: a fact rule's per-fact legality is decided in match() by takeFact/factRed, the build-time refusal flag deleted; as at e228dcb1, the rest of the tag's checkblock is not copied here)
 // Where a signed fwd rule stays instead of the tag's line, the line says `fwd keeps` (hamr 2026-11-19: "checks move inside with the same flow we have, don't make unneccessary drift"): the own-words answer to any question (M10 am16), no `$prose` row and no floor row on the card (the card draws neither today), no `corrected` flag, and fwd's own sheet Not-checked words.
 // fwd never sets `repo` (it has no repo job), so the repo rows below are inert here and stay as the tag has them.
 // first ported from: bareloop src/checkblock.js@v0.56.0 (3383cce) + f148028e (M16 am2: an agreed answer's follower row takes its parent's check after the parts are numbered, 4 lines in build())
@@ -428,7 +428,7 @@ export class CheckBlock {
     for (const r of this.rows) if (r.kind === 'shape') r.can = { ok: true, how: 'shape' };
     // S4: an `[agent]` sheet row the person dropped is held out of the close and offered again under Suggested (Add); it is code's own check, already built, so no trial is needed
     // shape jobs: an `[agent]` field the person dropped, or one with no word of the job (R2), is held out of the close and offered under Suggested (Add); it is code's own field, already built, so no trial is needed
-    for (const r of this.rows) if (r.kind === 'shape' && r.by === 'agent') { r.held = r.choice === 'drop' || (r.field?.held === true && r.choice !== 'add'); r.offer = { text: shapeFieldText({ name: r.field.name, spec: fieldSpec(r.field), rule: null }, []) }; }
+    for (const r of this.rows) if (r.kind === 'shape' && r.by === 'agent') { r.held = r.choice === 'drop' || (r.field?.held === true && r.choice !== 'add'); r.offer = { text: shapeFieldText({ name: r.field.name, spec: fieldSpec(r.field), rules: [] }, []) }; }
     for (const r of this.rows) if (r.kind === 'sheet' && r.by === 'agent') { r.held = r.choice === 'drop'; r.offer = { text: sheetPlainText(sheetCheckName(r.check), sheetCheckSentence(r.check), coversWords(this.coverTexts(r))) }; }
   }
 
@@ -772,7 +772,11 @@ export class CheckBlock {
    */
   buildShapePartOf(l, shapeRows, lineParts, lineRows) {
     const b = this.shapeBuilt?.built[l.n];
-    const fields = (b?.fields ?? []).filter((f) => !f.rel && shapeRows.some((r) => (f.by === 'you' && r.kind === 'rule' && r.rule === f.rule) || (f.by === 'agent' && r.key === shapeRowKey(l.n, f.name))));
+    const fields = (b?.fields ?? []).filter((f) => !f.rel && shapeRows.some((r) => (f.by === 'you' && r.kind === 'rule' && f.rules.includes(r.rule)) || (f.by === 'agent' && r.key === shapeRowKey(l.n, f.name)))).map((f) => {
+      // a rule the person dropped is out of EVERY field it fed: a field keeps only the rules that still have a row
+      const live = f.rules.filter((n) => shapeRows.some((r) => r.kind === 'rule' && r.rule === n));
+      return f.by === 'you' && live.length !== f.rules.length ? { ...f, rules: live } : f;
+    });
     // the relations between fields (compare / requiredWhen / uniqueBy) of the rules that took them; a relation stands only with every field it names (a field the person dropped takes the rule back to Not checked)
     const carried = (b?.relations ?? []).filter((x) => shapeRows.some((r) => r.kind === 'rule' && r.rule === x.rule));
     const standing = new Set([...fields.map((f) => f.name), ...(b?.fields ?? []).filter((f) => f.rel).map((f) => f.name)]);
@@ -793,7 +797,7 @@ export class CheckBlock {
       for (const r of shapeRows.filter((x) => x.kind === 'shape' && x.by === 'default')) { r.state = 'not-checked'; r.reason = REASON.itemCountByRule; }
       shapeRows = shapeRows.filter((r) => !(r.kind === 'shape' && r.by === 'default'));
     }
-    const part = buildShapePart({ text: itemsOfLineText(l.n), fields: partFields.map((f) => ({ name: f.name, spec: fieldSpec(f), rule: f.rule, by: f.by, ...(f.rel ? { rel: true } : {}) })), relations, itemCount: ruleCount ?? b.itemCount, countRules: countRows.map((r) => Number(r.rule)) });
+    const part = buildShapePart({ text: itemsOfLineText(l.n), fields: partFields.map((f) => ({ name: f.name, spec: fieldSpec(f), rules: f.rules, by: f.by, ...(f.rel ? { rel: true } : {}) })), relations, itemCount: ruleCount ?? b.itemCount, countRules: countRows.map((r) => Number(r.rule)) });
     const reds = rubricStepShapeReds({ step: l.n, parts: [...lineParts.filter((p) => p.class === 'fact'), part] }, 'trial');
     if (reds.length) { for (const r of shapeRows) { r.state = 'not-checked'; r.reason = noShapePartBuiltText(reds[0]?.detail); } return; }
     lineParts.push(part);

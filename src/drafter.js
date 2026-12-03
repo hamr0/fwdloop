@@ -828,7 +828,7 @@ export async function draft({
       });
       if (!got.ok) log.push({ round: log.length + 1, kind: 'shape-skipped', reason: got.reason, line: shapeLookSkippedLine(got.reason) });
       else if (got.shapes.length > 0) {
-        block.setShape(buildShapes({ lines: blockPlan.jobLines.filter((l) => lineRules(l).length > 0 && !block.isSheetLine(l.n)), labels: block.labels, suggestions: got.shapes, texts: block.texts, relationOnly: left.filter((x) => x.relationOnly === true) }));
+        block.setShape(buildShapes({ lines: blockPlan.jobLines.filter((l) => lineRules(l).length > 0 && !block.isSheetLine(l.n)), labels: block.labels, suggestions: got.shapes, texts: block.texts, relationOnly: left.filter((x) => x.relationOnly === true), candidates: left }));
         block.carryShapeDropped(carriedShapeDropped);
       }
       block.reconcile();

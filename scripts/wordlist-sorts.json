@@ -7426,11 +7426,6 @@
    "owner": "src/refusalwords.js",
    "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
-  "rule {} already has a field": {
-   "cat": "person",
-   "owner": "src/refusalwords.js",
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
   "{}: no limit from your rule": {
    "cat": "person",
    "owner": "src/refusalwords.js",

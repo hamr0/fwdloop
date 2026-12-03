@@ -115,7 +115,7 @@ export function rebuildBlock({ planDir, asks }) {
         shapeSet = true;
         // the rules the draft asked the look about, negating ones marked relation-only (the block holds the same rows the draft held when it asked)
         const left = block.shapeCandidates();
-        block.setShape(buildShapes({ lines: plan.jobLines.filter((l) => lineRules(l).length > 0 && !block.isSheetLine(l.n)), labels: block.labels, suggestions: got.shapes, texts: block.texts, relationOnly: left.filter((x) => x.relationOnly === true) }));
+        block.setShape(buildShapes({ lines: plan.jobLines.filter((l) => lineRules(l).length > 0 && !block.isSheetLine(l.n)), labels: block.labels, suggestions: got.shapes, texts: block.texts, relationOnly: left.filter((x) => x.relationOnly === true), candidates: left }));
         block.reconcile();
       }
       continue;
