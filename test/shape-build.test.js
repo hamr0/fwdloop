@@ -35,7 +35,7 @@ test('the kind menu is named in one place and carries boolean with equals', () =
 test('every ~ rule maps to one field of the right kind and a grounded bound; a suggested extra field is held out', () => {
   const r = buildShapeLine({ line: TRACKER, labels: ['tracker'], suggestion: TRACKER_ANS, nameRules: NR });
   assert.equal(r.ok, true);
-  assert.deepEqual(r.fields.filter((x) => x.by === 'you').map((x) => [x.name, x.kind, x.rule]), [['title', 'text', 1], ['status', 'oneOf', 2], ['summary', 'text', 3]]);
+  assert.deepEqual(r.fields.filter((x) => x.by === 'you').map((x) => [x.name, x.kind, x.rules]), [['title', 'text', [1]], ['status', 'oneOf', [2]], ['summary', 'text', [3]]]);
   assert.deepEqual(fieldSpec(r.fields[0]), { kind: 'text', required: true, minChars: 1 });
   assert.deepEqual(r.fields[1].bounds.values, ['in progress', 'closed', 'finished']);
   assert.equal(r.fields[2].bounds.maxChars, 199, '"under 200" signs 199, whatever the AI sent');
@@ -46,13 +46,16 @@ test('every ~ rule maps to one field of the right kind and a grounded bound; a s
   assert.deepEqual(r.rows.map((x) => x.state), ['built', 'built', 'built']);
 });
 
-test('R1: a bound is grounded only in the field\'s own rule (200 is in rule 3, not in rule 1)', () => {
+test('R1: a bound is grounded in the pointed rule, else only in another candidate rule with no field yet (200 is in rule 3: the field then carries rule 3, never rule 1) (M22 piece E, bareloop v0.66.0)', () => {
   const ans = { fields: [f({ name: 'title', kind: 'text', bounds: { maxChars: 200 }, fromRule: 1 })] };
   const r = buildShapeLine({ line: TRACKER, labels: [], suggestion: ans, nameRules: NR });
-  assert.match(r.refused.map((x) => x.why).join('|'), /The most characters 200 is not in your rule for this field\./);
-  assert.equal(r.fields.length, 0, 'the number is in another rule of the line, so the field has no limit of its own and covers nothing');
+  assert.deepEqual(r.fields.map((x) => [x.name, x.rules]), [['title', [3]]], 'rule 1 says nothing of 200, so it is not shown as checked by this field');
   assert.equal(r.rows[0].state, 'not-checked');
-  assert.equal(r.rows[0].reason, NO_BOUND_WHY);
+  assert.equal(r.rows[2].state, 'built');
+  const none = buildShapeLine({ line: TRACKER, labels: [], suggestion: ans, nameRules: NR, candidates: new Set([1]) });
+  assert.match(none.refused.map((x) => x.why).join('|'), /The most characters 200 is not in your rule for this field\./);
+  assert.equal(none.fields.length, 0, 'rule 3 is no candidate: the number grounds nothing');
+  assert.equal(none.rows[0].reason, NO_BOUND_WHY);
 });
 
 test('R1: an AI-added field gets no grounded bound, even one that is a number in the job line', () => {
@@ -154,9 +157,9 @@ test('the name rules are bareguard\'s own and the reserved-word refusal is ON (w
   assert.equal(r.reservedChecked, true);
 });
 
-test('a rule no field holds is Not checked with the no-pick sentence; two fields for one rule keep the first', () => {
+test('a rule no field holds is Not checked with the no-pick sentence; two fields for one rule both stand (M22 piece E, bareloop v0.66.0)', () => {
   const r = buildShapeLine({ line: TRACKER, labels: [], nameRules: NR, suggestion: { fields: [f({ name: 'title', kind: 'text', bounds: { minChars: 1 }, fromRule: 1 }), f({ name: 'heading', kind: 'text', bounds: { minChars: 1 }, fromRule: 1 })] } });
-  assert.deepEqual(r.fields.map((x) => x.name), ['title']);
+  assert.deepEqual(r.fields.map((x) => x.name), ['title', 'heading']);
   assert.equal(r.rows[1].reason, NO_FIELD_WHY);
 });
 

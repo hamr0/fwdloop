@@ -1,0 +1,4 @@
+Basic plan: 12 US dollars a month
+Pro plan: 29 US dollars a month
+Team plan: 79 US dollars a month
+Storage on every plan: 50 GB
