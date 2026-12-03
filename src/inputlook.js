@@ -1,5 +1,5 @@
 // borrowed-from: bareloop src/inputlook.js@v0.56.0 (3383cce) (renderLookReport only: the look itself is fwd's, src/pagelook.js and src/sheetlook.js)
-import { dropRows } from './pagedropwords.js';
+import { dropRows, lookWhyOf } from './pagedropwords.js';
 
 /** @typedef {{line: number, name: string, shape: string, source: string, label?: string, labelId?: string, value?: string, phrase?: string, example: string, rule?: any, aiProposal?: boolean, forRule?: number, reading?: import('./pagerules.js').Reading,
  *   words?: string[], labels?: string[], unit?: string[], currency?: string[], lang?: string, decimal?: string}} LookFact  `words` / `labels` / `unit` / `currency`: what the page-word map kept (idea A core) */
@@ -42,8 +42,8 @@ export function renderLookReport(report) {
   // NO SILENT DROP: a word, fact or rule the page rules removed is said to the drafter too, so it is never written back as a check
   for (const row of dropRows(report.dropped)) {
     add(row.line, row.full
-      ? `NOT CHECKED${row.rule !== undefined ? ` (rule ${row.rule})` : ''}: "${row.fact}" - ${row.sentences.join(' ')}`
-      : `LEFT OUT of "${row.fact}" (the rest is still checked): ${row.sentences.join(' ')}`);
+      ? `NOT CHECKED${row.rule !== undefined ? ` (rule ${row.rule})` : ''}: "${row.fact}" - ${lookWhyOf(row)}`
+      : `LEFT OUT of "${row.fact}" (the rest is still checked): ${lookWhyOf(row)}`);
   }
   for (const p of report.prose) add(p.line, 'WRITTEN TEXT (not looked up; keep its word/section counts)');
   for (const n of report.notFound) add(n.line, `NOT FOUND${n.rule ? ` (rule ${n.rule})` : ''}: ${n.words ? `${JSON.stringify(n.words)} - ` : ''}${n.why}`);

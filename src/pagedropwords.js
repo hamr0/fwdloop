@@ -10,7 +10,7 @@
 import { FACT_LANGS } from './citedcheck.js';
 import { REASON } from './reasons.js';
 import {
-  dropNotOnPageText, dropNoValueText, dropReadsNoAmountText, dropN2Text, dropR1Text, dropSignTwiceText, dropSignTwiceFirstText, dropR1lText, DROP_S1_NAME, dropS1Text, dropNoLabelText,
+  dropNotOnPageText, dropNoValueText, dropReadsNoAmountText, dropN2Text, dropR1Text, dropSignTwiceText, dropSignTwiceFirstText, dropR1lText, DROP_S1_NAME, dropS1Text, dropS1TwiceText, dropNoLabelText,
   dropLimitCurrencyText, dropLimitUnitText, dropUnitTooLongText, DROP_READS_NO_RESULT, dropReadsNoTimeText, dropLangNotOnPageText, DROP_DECIMAL_NOT_ON_PAGE, dropPhraseNoResultText,
   dropNoColumnText, dropNoFitText, dropColumnTieText, dropWordNotYoursText, DROP_COLUMN_DECLINED, dropNoHeadingText, dropBadShapeText, dropLeftOutText, notCheckedLineText,
 } from './refusalwords.js';
@@ -31,6 +31,7 @@ const WORDS = /** @type {Record<string, (d: Dropped) => string>} */ ({
     : dropR1lText(d.word, d.other),
   's1-name': () => DROP_S1_NAME,
   's1': (d) => dropS1Text(d.fact, d.other),
+  's1-twice': (d) => dropS1TwiceText(d.fact),
   'no-label': (d) => dropNoLabelText(d.fact),
   'limit-currency': (d) => dropLimitCurrencyText(d.word),
   'limit-unit': (d) => dropLimitUnitText(d.word),
@@ -67,8 +68,10 @@ export function dropSentence(d) {
   return f ? f(d) : dropLeftOutText(d.word ?? d.fact);
 }
 
+// borrowed-from: bareloop src/refusalwords.js@v0.66.0 (57c735ad) (dropRows, lookWhyOf, dropLine: a whole-fact drop is one row with its ONE reason; the words it lost are a row of notes)
 /**
- * One row per fact that lost something: the sentences (one per dropped word, then the fact's own), and whether the whole fact went.
+ * The rows of a fact that lost something. A fact's WHOLE-fact drop is one row with its ONE reason (`full`); the words it lost are the notes of a row of their own (`full: false`),
+ * never part of that reason (a reason glued from every note ended '"X" would read the same value as "X"').
  * @param {Dropped[]|undefined|null} dropped
  * @returns {{line: number, rule?: number, fact: string, full: boolean, sentences: string[]}[]}
  */
@@ -76,26 +79,33 @@ export function dropRows(dropped) {
   /** @type {Map<string, {line: number, rule?: number, fact: string, full: boolean, sentences: string[]}>} */
   const rows = new Map();
   for (const d of Array.isArray(dropped) ? dropped : []) {
-    const key = `${d.line}\u0000${d.rule ?? ''}\u0000${d.fact}`;
+    const full = d.word === undefined;
+    const key = `${d.line}\u0000${d.rule ?? ''}\u0000${d.fact}\u0000${full}`;
     let row = rows.get(key);
-    if (!row) { row = { line: d.line, ...(d.rule === undefined ? {} : { rule: d.rule }), fact: d.fact, full: false, sentences: [] }; rows.set(key, row); }
-    if (d.word === undefined) row.full = true;
+    if (!row) { row = { line: d.line, ...(d.rule === undefined ? {} : { rule: d.rule }), fact: d.fact, full, sentences: [] }; rows.set(key, row); }
     const sentence = dropSentence(d);
     if (!row.sentences.includes(sentence)) row.sentences.push(sentence);
   }
-  // a fact's own sentence ("No word ... reads it safely") reads last, after the words that were lost
-  return [...rows.values()].map((r) => ({ ...r, sentences: [...r.sentences.filter((s) => !/^No word on this page reads /.test(s)), ...r.sentences.filter((s) => /^No word on this page reads /.test(s))] }));
+  return [...rows.values()];
 }
 
+// borrowed-from: bareloop src/refusalwords.js@v0.66.0 (57c735ad) (lookWhyOf)
 /**
- * A row as one Not-checked line, in the person's own words: `line N: "<the ~ rule as written, or the fact's name>" — <sentences>`.
- * @param {{line: number, rule?: number, fact: string, sentences: string[]}} row @param {any[]|null|undefined} jobLines @param {(l: any) => string[]} rulesOf
+ * THE one owner of a row's reason (a Not-checked row's "why", the drafter's NOT CHECKED line, the card's line): a whole-fact row says ONE sentence, its first (the fact's own reason).
+ * A row of word notes says them as they are. Nothing else joins drop sentences.
+ * @param {{full: boolean, sentences: string[]}} row @returns {string}
+ */
+export const lookWhyOf = (row) => (row.full ? String(row.sentences[0] ?? '') : row.sentences.join(' '));
+
+/**
+ * A row as one Not-checked line, in the person's own words: `line N: "<the ~ rule as written, or the fact's name>" — <its reason>`.
+ * @param {{line: number, rule?: number, fact: string, full: boolean, sentences: string[]}} row @param {any[]|null|undefined} jobLines @param {(l: any) => string[]} rulesOf
  * @returns {string}
  */
 export function dropLine(row, jobLines, rulesOf) {
   const jl = (jobLines ?? []).find((/** @type {any} */ l) => l && l.n === row.line);
   const rule = row.rule === undefined || !jl ? undefined : rulesOf(jl)[row.rule - 1];
-  return `line ${row.line}: "${rule ?? row.fact}" — ${row.sentences.join(' ')}`;
+  return `line ${row.line}: "${rule ?? row.fact}" — ${lookWhyOf(row)}`;
 }
 
 // HOW THE PAGE WAS READ (M10 am11). // borrowed-from: bareloop src/pagedropwords.js@2d22c0f (isReadNote, splitReadNotes) and @e818c3f (the s1 note with a signed other fact)
@@ -113,6 +123,7 @@ function templateOf(reason, same = false) {
 }
 const WORD_TEMPLATES = [...WORD_REASONS.flatMap((r) => (r === 'r1l' ? [templateOf(r, true), templateOf(r, false)] : [templateOf(r)]))];
 const S1_TEMPLATE = templateOf('s1');
+const S1_TWICE_TEMPLATE = templateOf('s1-twice');
 
 /**
  * Read ONE sentence of `template` at `at` in `text`. Returns where it ended and what each placeholder read, or null.
@@ -148,6 +159,7 @@ function allReadNotes(text, signed) {
     if (!next) {
       const s1 = readSentence(text, pos, S1_TEMPLATE);
       if (s1 && signed.has(s1.got.o)) next = s1; // borrowed-from: bareloop e818c3f - an S1 copy of a SIGNED fact is a note; the other fact unsigned stays Not checked
+      if (!next) { const twice = readSentence(text, pos, S1_TWICE_TEMPLATE); if (twice && signed.has(twice.got.f)) next = twice; }
     }
     if (!next) return false;
     found += 1;

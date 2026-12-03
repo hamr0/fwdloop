@@ -326,6 +326,8 @@ export function applyPageRules(text, mapping, jobLines) {
   // ---- the kept facts, in the POC's order: places, phrases, then values ----
   /** @type {KeptFact[]} */
   const signed = [];
+  /** @type {Map<KeptFact, MapFact>} the map fact each kept fact was made from */
+  const madeFrom = new Map();
   const make = (/** @type {{f: MapFact, kept: string[], cur: string[], uni: string[]}} */ p) => {
     const t = /** @type {{line: number, rule?: number}} */ (ties.get(p.f));
     /** @type {KeptFact} */
@@ -336,6 +338,7 @@ export function applyPageRules(text, mapping, jobLines) {
     }
     if (t.rule !== undefined) out.forRule = t.rule;
     if (validReading(out.shape, p.f.reading)) out.reading = /** @type {Reading} */ ({ ...p.f.reading });
+    madeFrom.set(out, p.f);
     return out;
   };
   for (const kind of ['place', 'phrase', 'value']) {
@@ -358,8 +361,8 @@ export function applyPageRules(text, mapping, jobLines) {
     const key = `${k.shape}\u0000${k.words[0] ?? k.unit?.[0] ?? k.currency?.[0] ?? ''}`;
     const first = seen.get(key);
     if (first === undefined) { seen.set(key, k.name); return true; }
-    const f = /** @type {MapFact} */ (all.find((x) => String(x.name) === k.name));
-    drop(f, undefined, 's1', first);
+    // borrowed-from: bareloop src/pagerules.js@v0.66.0 (57c735ad) - the fact itself (never one found again by NAME: two facts may share a name, and the kept one would be the one dropped); the same name is "listed twice"
+    drop(/** @type {MapFact} */ (madeFrom.get(k)), undefined, first === k.name ? 's1-twice' : 's1', first);
     return false;
   });
   const order = list.map((f) => String(f.name));

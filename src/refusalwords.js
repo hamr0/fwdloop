@@ -1045,6 +1045,9 @@ export const dropR1lText = (word, other) => `"${word}" does not show the same am
 export const DROP_S1_NAME = 'One result is one record; ask for N results instead.';
 /** @param {string|undefined} fact @param {string|undefined} other */
 export const dropS1Text = (fact, other) => `"${fact}" would read the same value as "${other}". The page gives no second label for it.`;
+// borrowed-from: bareloop src/refusalwords.js@v0.66.0 (57c735ad) (the s1-twice sentence)
+/** @param {string|undefined} fact */
+export const dropS1TwiceText = (fact) => `"${fact}" was listed twice; it is checked once.`;
 /** @param {string|undefined} fact */
 export const dropNoLabelText = (fact) => `No word on this page reads "${fact}" safely.`;
 /** @param {string|undefined} word */

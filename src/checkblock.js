@@ -20,7 +20,7 @@ import { globToPrefix } from './globprefix.js';
 import { countExact, countPhrase, isAmountShape, isPhraseShape, isLegalCount } from './pagebits.js';
 import { checkFactWords, keptSetOf } from './factwords.js';
 import { isCountable, keepOrDrop, countCheck, obviousCheck, partOfPick, plainWords } from './blockpick.js';
-import { dropRows, dropSentence } from './pagedropwords.js';
+import { dropRows, dropSentence, lookWhyOf } from './pagedropwords.js';
 import { phraseInNoResult, asSeenOf } from './pagedry.js';
 import { boundInWords, rubricStepShapeReds, stageKeyOf, guardKeyOf, FENCE_KEY, defaultCitedText, defaultNoteText, readLimit, holdsManyBounds, NEGATING_RE, WHY_OTHER_CURRENCY } from './rubricstep.js';
 import { validReading, canReadLimit } from './pagerules.js';
@@ -362,7 +362,7 @@ export class CheckBlock {
     if (Array.isArray(dropped)) this.look = { facts: this.lookFacts, dropped };
     dropped ??= [];
     for (const d of dropRows(dropped.filter((/** @type {any} */ x) => x && x.reason !== 'person-left')).filter((x) => x.full)) {
-      const why = d.sentences.join(' ');
+      const why = lookWhyOf(d);
       const rr = d.rule === undefined ? undefined : this.ruleRows(d.line).find((r) => r.rule === d.rule);
       if (rr) rr.lookWhy = why;
       else this.addRow({ key: `L${d.line}.fact.${norm(d.fact)}`, line: d.line, kind: 'fact', by: 'agent', from: 'look', name: d.fact, shape: 'phrase', words: [], lookWhy: why });
