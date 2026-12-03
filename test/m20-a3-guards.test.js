@@ -571,6 +571,7 @@ test('am8 item 1n amount: only isAmountShape names the fact shapes money and num
     { file: 'pagerules.js', snippet: "const VALUE_SHAPES = ['money', 'time', 'number', 'date']", why: 'the same three value shapes, as a list' },
     { file: 'shapebuild.js', snippet: "kind === 'number' || kind === 'money'", why: "bareguard's shape-field KIND words (a field kind, not a fact shape)" },
     { file: 'shapebuild.js', snippet: "kind !== 'number' && kind !== 'money'", why: "bareguard's shape-field KIND words (a field kind, not a fact shape)" },
+    { file: 'shapebuild.js', snippet: "(kind !== 'money' && kind !== 'number') || texts === null", why: "bareguard's shape-field KIND words (a field kind, not a fact shape): M22 piece C, signsOnInput as at bareloop v0.66.0" },
   ]), []);
 });
 

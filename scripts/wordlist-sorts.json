@@ -5975,6 +5975,14 @@
   "A rule that is not one of these three forms gets no relation.\n": {
    "cat": "prompt",
    "why": "shape look request text sent to the model"
+  },
+  "A number the input writes with a unit or currency in words or letters (kg, cm, US dollars, kWh/100 km): kind number, bounds quantity {\"unit\": the unit copied exactly as the input writes it, spaces and all}. Never change a written unit into a sign or another spelling: code checks that the unit is written on the input and reads the number right before those exact words, so a unit not copied as written is dropped and not checked. Use kind money only when the input itself writes a sign ($, €, £) next to the number. ": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "Example: the rule \"each course is in furlongs\" is {\"name\":\"course_length\",\"kind\":\"number\",\"required\":true,\"bounds\":{\"quantity\":{\"unit\":\"furlongs\"}},\"fromRule\":1}.\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
   }
  },
  "src/shaperows.js": {
