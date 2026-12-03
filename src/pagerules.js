@@ -4,7 +4,7 @@
 // NUM string they were built from is deleted; (3) the Dropped typedef is written out here (it has `other`), not imported from refusalwords.js.
 // IDEA A CORE (docs/product/ITEM33-BUILD.md "Addendum 2026-10-18 — Idea A core: build spec", section 4.2): the plain code rules that
 // keep or drop each page word the AI's map named. The AI never grades: it names words, code keeps only what the saved page proves.
-// Pure - no I/O, no clock, no model. The rule bodies are PORTED from the frozen POC (.claude/scratch/idea-a-v2/rules.mjs and
+// Pure - no I/O, no clock, no model. The rule bodies are PORTED from the frozen POC (scratch idea-a-v2/rules.mjs and
 // rules-v3-candidate.mjs; sha256 recorded in commit 0bcc5fe), with the OUT branches (R2, R2a, R2b, R2c, R3, R3U, V4, pageClaims) deleted.
 
 import { isRec } from './isrec.js';
