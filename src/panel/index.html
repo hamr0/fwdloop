@@ -6559,10 +6559,12 @@
       var rows = readRows(runInputsEl);
       var firstWait = runWaitEl.value.trim() || "1h";
       var pk = runPickChoice();
+      // M22 am4: a When choice the person changed goes with the new job as its Schedule (the one reader whenTriggerFromBoxes); a choice left as it was starts the new job at By hand
+      var whenPick = whenChanged() ? whenTriggerFromBoxes() : null;
       setMode("new");
       setVal("jf-name", reuseRunOf ? f.flow : newNameEl.value.trim()); setVal("jf-job", jobBoxEl.value); setVal("jf-cap-money", runCapEl.value.trim());
       setVal("jf-dest-folder", runDestEl.value.trim()); setVal("jf-inputs", rows.map(function(r){ return r.role + ": " + r.path; }).join("\n")); setVal("jf-ask-wait", firstWait);
-      setFlow(runFlowTypeEl.value, runFlowTypeEl.value === "plain" ? "" : runMcpEl.value);   // M13 am4: the Reuse box's picks (unchanged = the job's own)
+      setFlow(runFlowTypeEl.value, runFlowTypeEl.value === "plain" ? "" : runMcpEl.value, whenPick);   // M13 am4: the Reuse box's picks (unchanged = the job's own)
       if(pk.provider !== "") setModelPick(pk.provider, pk.model);
       editBannerEl.textContent = reuseRunOf
         ? "Reusing \u201c" + f.flow + "\u201d after a failed run. Draft a new plan, read it, then sign: it becomes the next run of \u201c" + f.flow + "\u201d, which is not changed."
