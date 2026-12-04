@@ -91,6 +91,7 @@ test('the draft keeps the schedule on its card, so a page reload shows what will
   const w = await tWorld();
   const { id } = await greenDraft(w, ticketCard(w, { schedule: { kind: 'daily', hour: 7, minute: 5 } }));
   const j = (await w.get(`/api/author/${id}`)).json();
-  assert.deepEqual(j.card.schedule, { kind: 'daily', hour: 7, minute: 5 });
+  // M22 am3 item 2: an old day kind also carries the ticks it stands for, so the page opens it on the tick boxes (display only; card.json below keeps what was saved)
+  assert.deepEqual(j.card.schedule, { kind: 'daily', hour: 7, minute: 5, days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] });
   assert.equal(readFileSync(path.join(w.dir(id), 'card.json'), 'utf8').includes('"daily"'), true);
 });

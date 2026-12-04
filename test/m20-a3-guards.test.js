@@ -362,7 +362,8 @@ test('am5 item 1: one list of schedule choices and one shape check', () => {
 
 // M20 am7 item 2: a statement wrapped over several lines is still one statement: the matcher reads up to the next `;` or brace, not only to the end of the line
 const together = (...kinds) => new RegExp(kinds.map((k) => `['"\`]${k}['"\`]`).join('[^;{}]*'));
-const CLOCK_TOGETHER = together('daily', 'weekdays', 'weekly');
+// M22 am3 item 3 (signed): the clock kinds are now five (daily, weekdays, weekly, days, every-minutes), the three of M20 am6 and two more
+const CLOCK_TOGETHER = together('daily', 'weekdays', 'weekly', 'days', 'every-minutes');
 const FILE_TOGETHER = together('file-updated', 'new-file');
 const FILE_TOGETHER_REV = together('new-file', 'file-updated');
 const filesAndPage = () => {
@@ -393,12 +394,10 @@ const copies = (files, re, owner, allowed) => {
   return out;
 };
 
-// M20 am6 item 1: "is this schedule kind daily, weekdays or weekly" has one owner (isClockKind / CLOCK_KINDS in src/trigger-clock.js); no other file names the three together in one statement
+// M20 am6 item 1 (five kinds since M22 am3 item 3): "is this schedule kind a clock kind" has one owner (isClockKind / CLOCK_KINDS in src/trigger-clock.js); no other file names the five together in one statement
 const CLOCK_KINDS_OWNER = 'trigger-clock.js'; // CLOCK_KINDS and isClockKind: the one owner
-const CLOCK_ALLOWED = [
-  { file: 'schedule-choices.js', snippet: "const PLAIN = Object.freeze(['hand', 'daily'", why: 'PLAIN: the choices a card OFFERS (By hand and the file kinds sit in it too), not the question "is this a clock kind"' },
-];
-test('am6 item 1: only src/trigger-clock.js names daily, weekdays and weekly together in code (page script included)', () => {
+const CLOCK_ALLOWED = [];
+test('am6 item 1: only src/trigger-clock.js names daily, weekdays, weekly, days and every-minutes together in code (page script included)', () => {
   assert.deepEqual(copies(filesAndPage(), CLOCK_TOGETHER, CLOCK_KINDS_OWNER, CLOCK_ALLOWED), []);
 });
 
@@ -406,8 +405,7 @@ test('am6 item 1: only src/trigger-clock.js names daily, weekdays and weekly tog
 const FILE_KINDS_OWNER = 'trigger-files.js'; // FILE_KINDS and isFileKind: the one owner
 const FILE_ANY = new RegExp(`${FILE_TOGETHER.source}|${FILE_TOGETHER_REV.source}`);
 const FILE_ALLOWED = [
-  { file: 'schedule-choices.js', snippet: "const PLAIN = Object.freeze(['hand', 'daily'", why: 'PLAIN: the choices a card OFFERS, not the question "is this a file kind"' },
-  { file: 'schedule-choices.js', snippet: "'file-updated': 'When <file> is updated'", why: 'LABELS: the words a card shows per kind, not the question "is this a file kind"' },
+  { file: 'schedule-choices.js', snippet: "plain: Object.freeze([...COMMON, 'file-updated', 'new-file'])", why: 'BY_TYPE: the choices a plain job is OFFERED, not the question "is this a file kind"' },
 ];
 test('am7 item 1: only src/trigger-files.js names file-updated and new-file together in code (page script included)', () => {
   assert.deepEqual(copies(filesAndPage(), FILE_ANY, FILE_KINDS_OWNER, FILE_ALLOWED), []);
@@ -426,7 +424,7 @@ const planted = (name, extra) => { const files = filesAndPage(); files[name] += 
 test('am7 item 3: a copy planted in schedule-shape.js (file kinds) and in schedule-choices.js (clock kinds) is reported', () => {
   const f = planted('schedule-shape.js', "if (t.kind === 'file-updated' || t.kind === 'new-file') {}");
   assert.notDeepEqual(copies(f, FILE_ANY, FILE_KINDS_OWNER, FILE_ALLOWED), [], 'file-kind copy in schedule-shape.js');
-  const c = planted('schedule-choices.js', "const X = ['daily', 'weekdays', 'weekly'];");
+  const c = planted('schedule-choices.js', "const X = ['daily', 'weekdays', 'weekly', 'days', 'every-minutes'];");
   assert.notDeepEqual(copies(c, CLOCK_TOGETHER, CLOCK_KINDS_OWNER, CLOCK_ALLOWED), [], 'clock-kind copy in schedule-choices.js');
 });
 
