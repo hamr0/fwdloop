@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "flow": "saved-daily",
+  "trigger": {
+    "kind": "daily",
+    "hour": 10,
+    "minute": 0
+  },
+  "flowSignatureHash": "d00c167a8a1dd1cfa874319f13a51d010a20b7e1e0890d14d29e6f98f4aa48a0",
+  "bound": "6a06fb626a5b2277681722e246b42a9ab67a00d1ff5c8cc688996f44c1c7d250",
+  "sig": "5d74748979c1dc53a862d60e7fd308aa36b0a4233d81237189fb1a0c735a6cb9",
+  "signedBy": "hamr",
+  "signedAt": "2026-11-27T08:54:33.448Z",
+  "model": null,
+  "destination": null,
+  "inputs": null,
+  "plan": null,
+  "from": "run-1"
+}
