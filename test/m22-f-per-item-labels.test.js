@@ -9,7 +9,7 @@ import { applyPageRules } from '../src/pagerules.js';
 import { dryReadMoney } from '../src/pagedry.js';
 import { lookFactOf } from '../src/pagelook.js';
 import { CheckBlock } from '../src/checkblock.js';
-import { checkCited } from '../src/citedcheck.js';
+import { checkCited, FACT_PART_FIELDS } from '../src/citedcheck.js';
 
 const textOf = (/** @type {string} */ n) => readFileSync(new URL(`./fixtures/m22-f-per-item/${n}`, import.meta.url), 'utf8');
 const jobOf = (/** @type {string} */ sign) => [{ n: 1, text: 'List the 3 plans with their prices', rules: [`each price is under ${sign}100`] }];
@@ -33,7 +33,9 @@ async function closeFor(/** @type {string} */ file, /** @type {string[]} */ word
 async function grade(/** @type {string} */ file, /** @type {any} */ close, /** @type {any[]} */ results) {
   const part = close.parts.find((/** @type {any} */ p) => p.class === 'fact');
   assert.ok(part, 'the close has a fact part to check');
-  return checkCited({ part, text: textOf(file), results });
+  // the part the run checks is the close's part cut to the fields a fact part owns (the close also carries its text and rule numbers)
+  const own = Object.fromEntries(Object.entries(part).filter(([k]) => FACT_PART_FIELDS.includes(k)));
+  return checkCited({ part: own, text: textOf(file), results });
 }
 
 for (const [file, sign] of [['plans-usd.txt', '$'], ['plans-eur.txt', '€']]) {
@@ -155,11 +157,11 @@ test('F map 3: rule 1 is built only WITH item labels; the same label-less fact w
   assert.notEqual(one.state, 'built', 'one item label is a lone label, not a per-item reading');
 });
 
-test('M20 am9g (euro flights fixture): a label-less link with item labels and a "$" bound on a euro page stays Not checked; the other-currency verdict wins', () => {
+test('M20 am9g (euro flights fixture): a label-less link with item labels (words the page holds, so the sibling fact is legal) and a "$" bound on a euro page stays Not checked; the other-currency verdict wins', () => {
   const text = readFileSync(new URL('./fixtures/m16-block/flights-eur/flights-madrid-rome-eur.txt', import.meta.url), 'utf8');
   const b = new CheckBlock({ texts: { flights: text }, labels: ['flights'], asks: false });
   b.fromJob([{ n: 1, text: 'Read the flights page', rules: [] }, { n: 2, text: 'list 3 flights from Madrid to Rome', rules: ['under $150'] }]);
-  b.addLook([{ line: 2, name: 'price', shape: 'money', source: 'flights', words: [], itemLabels: WORDS, unit: ['euros'], currency: ['€'], forRule: 1, reading: { op: 'lt', value: 150 } }], []);
+  b.addLook([{ line: 2, name: 'price', shape: 'money', source: 'flights', words: [], itemLabels: ['Iberia', 'Nonstop'], unit: ['euros'], currency: ['€'], forRule: 1, reading: { op: 'lt', value: 150 } }], []);
   const close = b.reconcile();
   const row = b.rows.find((r) => r.kind === 'rule' && r.line === 2);
   assert.notEqual(row?.state, 'built');

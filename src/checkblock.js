@@ -377,7 +377,7 @@ export class CheckBlock {
       // a fact the look tied to a COUNTING `~` rule stays a fact of its own: the pick path owns that rule (R10, hamr 2026-11-09), so the rule uses no link
       const tied = Number.isInteger(f.forRule) ? this.ruleRows(f.line).find((r) => r.rule === f.forRule) : undefined;
       const row = tied && !isCountable(tied.text) ? tied : undefined;
-      const carried = { name: f.name, shape: f.shape, words: [...(f.words ?? [])], unit: f.unit, currency: f.currency, decimal: f.decimal, lang: f.lang, source: f.source };
+      const carried = { name: f.name, shape: f.shape, words: [...(f.words ?? [])], unit: f.unit, currency: f.currency, decimal: f.decimal, lang: f.lang, source: f.source, itemLabels: f.itemLabels };
       if (row) { (row.links ??= []).push({ ...carried, reading: f.reading }); continue; }
       this.addRow({ key: `L${f.line}.fact.${norm(f.name)}`, line: f.line, kind: 'fact', by: 'agent', from: 'look', ...carried });
     }
@@ -519,7 +519,8 @@ export class CheckBlock {
     const negated = NEGATING_RE.test(r.text);
     const isPhrase = (/** @type {any} */ l) => isPhraseShape(l.shape);
     if (negated && (r.links ?? []).length && (r.links ?? []).every(isPhrase)) { r.can = { ok: false, why: REASON.negated }; return; }
-    const links = (r.links ?? []).filter((/** @type {any} */ l) => !(negated && isPhrase(l)) && l.words.some((/** @type {string} */ w) => proved(this.textOf(l.source), w)));
+    // borrowed-from: bareloop src/checkblock.js@v0.66.0 (57c735ad) (M22 F, adef4e90): a label-less money link is the per-item reading only (src/pagerules.js `itemLabels`); any other empty-label link is Not checked
+    const links = (r.links ?? []).filter((/** @type {any} */ l) => !(negated && isPhrase(l)) && (l.words.some((/** @type {string} */ w) => proved(this.textOf(l.source), w)) || (l.shape === 'money' && l.words.length === 0 && l.itemLabels?.length > 1)));
     const said = this.said(r.line);
     let ownWhy = null;
     let otherCurrency = false;
@@ -814,7 +815,7 @@ export class CheckBlock {
     const src = base.source ?? this.labels[0] ?? '';
     const mk = (/** @type {string} */ name, /** @type {any} */ extra) => ({ name: cleanName(name), ...extra });
     const kindFields = (/** @type {any} */ f, /** @type {string} */ anchor, /** @type {any} */ extra) => mk(f.name, {
-      shape: f.shape, anchor, ...(f.unit ? { unit: f.unit } : {}), ...(f.currency ? { currency: f.currency } : {}),
+      shape: f.shape, ...(anchor !== undefined ? { anchor } : {}), ...(f.unit ? { unit: f.unit } : {}), ...(f.currency ? { currency: f.currency } : {}),
       ...(f.decimal && isAmountShape(f.shape) ? { decimal: f.decimal } : {}), ...(f.lang && f.shape === 'date' ? { lang: f.lang } : {}), ...extra,
     });
     /** @type {any[]} */ let fs;
@@ -822,7 +823,9 @@ export class CheckBlock {
       const w = base.words.find((/** @type {string} */ x) => proved(this.textOf(src), x)) ?? base.words[0];
       fs = r.can.strips ? placeFacts(base.name, r.can.strips, mk)
         : base.shape === 'phrase' ? [mk(base.name, phraseSigned(base.words.filter((/** @type {string} */ x) => proved(this.textOf(src), x)), w))]
-        : [kindFields(base, w, { ...(r.can.reading ? { rule: r.can.reading } : {}), ...(r.can.aiProposal ? { aiProposal: true } : {}) })];
+        : [kindFields(base, w, { ...(r.can.reading ? { rule: r.can.reading } : {}), ...(r.can.aiProposal ? { aiProposal: true } : {}) }),
+          // per-item money (bareloop adef4e90): no label is signed, so the quote must hold one of the item labels (one any-of phrase fact beside the money fact); a bare "$12 a month" or another price on the page is red
+          ...(base.itemLabels?.length > 1 ? [mk(`${base.name} item`, phraseSigned(base.itemLabels.map((/** @type {string} */ x) => x.replace(/^[^\p{L}\p{Nd}]+|[^\p{L}\p{Nd}]+$/gu, '')), base.itemLabels[0]))] : [])];
     } else if (r.can.how === 'place') fs = placeFacts(r.name ?? 'phrase', r.can.strips, mk);
     else if (r.shape === 'phrase' || r.kind === 'phrase') fs = [mk(r.name ?? `phrase ${r.words[0]}`, phraseSigned((r.words ?? []).filter((/** @type {string} */ x) => proved(this.textOf(src), x)), r.can.word))];
     else fs = [kindFields(r, r.can.word, {})];
