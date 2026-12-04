@@ -497,7 +497,7 @@ export function checkCard(card, { root, keys = [], home, runOf }) {
     else if (sched.kind === 'hand') no('schedule', PICK_WHEN_IT_RUNS);
     else if (sched.kind === 'ticks') {
       const made = clockTriggerOfTicks(sched.days, sched.hour, sched.minute);
-      if (!made.ok) no('schedule', scheduleDaysText(made.why));
+      if (!made.ok) no('schedule', `${scheduleDaysText(made.why)}.`);
     } else if (!allowsTrigger(flow, sched)) no('schedule', PICK_WHEN_IT_RUNS);
     else if (isClockKind(sched.kind)) {
       try { validateSchedule(sched); } catch { no('schedule', sched.kind === 'every-minutes' ? PICK_WHEN_IT_RUNS : TIME_BAD); }

@@ -67,9 +67,9 @@ test('shapeOf (the one shape check): a ticks body is mapped by the ONE owner (7 
   assert.deepEqual(ok({ kind: 'ticks', days: ['wed', 'mon'], hour: 7, minute: 5 }), { kind: 'days', days: ['mon', 'wed'], hour: 7, minute: 5 });
   assert.deepEqual(ok({ kind: 'every-minutes', minutes: 30 }), { kind: 'every-minutes', minutes: 30 });
   const no = (body) => { const r = shapeOf(body, []); assert.equal(r.ok, false, JSON.stringify(body)); return r.say; };
-  assert.match(no({ kind: 'ticks', days: [], hour: 9, minute: 0 }), /^Tick at least one day\.? Nothing was changed\.$/);
+  assert.match(no({ kind: 'ticks', days: [], hour: 9, minute: 0 }), /^Tick at least one day\. Nothing was changed\.$/);
   assert.match(no({ kind: 'ticks', days: ['mon', 'funday'], hour: 9, minute: 0 }), /not days of the week/);
-  assert.match(no({ kind: 'ticks', days: ['mon', 'wed'], hour: 25, minute: 0 }), /whole hour 0-23 and minute 0-59|hour 0-23/);
+  assert.match(no({ kind: 'ticks', days: ['mon', 'wed'], hour: 25, minute: 0 }), /^The time must be a whole hour 0-23 and minute 0-59\. Nothing was changed\.$/);
   assert.match(no({ kind: 'every-minutes', minutes: 20 }), /minutes/);
   assert.match(no({ kind: 'hourly', minute: 5 }), /hourly/);
   // a hand-made `days` that is another kind is refused (the owner decides)

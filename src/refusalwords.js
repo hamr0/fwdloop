@@ -1928,7 +1928,7 @@ export const scheduleTriggerTakesText = (kind, where, extra) => `A "${kind}" tri
 /** @param {string} role @param {string[]} roles the inputs the job takes */
 export const scheduleNoInputNamedText = (role, roles) => `This job has no input named "${role}" (it takes: ${roles.join(', ') || 'none'}). Pick one of those. Nothing was changed.`;
 /** M22 piece I: why ticked days make no schedule (`clockTriggerOfTicks`, src/trigger-clock.js), by its code. Bareloop's words (`SCHEDULE_DAYS_SAY`@v0.66.0). @param {'none'|'bad'|'time'} why */
-export const scheduleDaysText = (why) => (why === 'none' ? 'Tick at least one day.' : why === 'bad' ? 'The days ticked are not days of the week.' : TIME_BAD);
+export const scheduleDaysText = (why) => (why === 'none' ? 'Tick at least one day' : why === 'bad' ? 'The days ticked are not days of the week' : 'The time must be a whole hour 0-23 and minute 0-59');
 /** @param {string} kind @param {string} field the field that is not allowed */
 export const scheduleExtraFieldText = (kind, field) => `A ${kind} schedule takes no "${field}". Nothing was changed.`;
 /** @param {string} where 'folder' or 'path' */

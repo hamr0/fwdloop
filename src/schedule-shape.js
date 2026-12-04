@@ -44,7 +44,7 @@ export function shapeOf(t, roles) {
     const extra = Object.keys(o).filter((k) => !['kind', 'days', 'hour', 'minute'].includes(k));
     if (extra.length > 0) return { ok: false, say: scheduleExtraFieldText('ticks', extra[0]) };
     const made = clockTriggerOfTicks(o.days, o.hour, o.minute);
-    return made.ok ? { ok: true, trigger: made.trigger } : { ok: false, say: nothingChangedText(scheduleDaysText(made.why)) };
+    return made.ok ? { ok: true, trigger: made.trigger } : { ok: false, say: nothingChangedText(`${scheduleDaysText(made.why)}.`) };
   }
   try { return { ok: true, trigger: validateSchedule(t) }; } catch (e) { return { ok: false, say: nothingChangedText(`${/** @type {Error} */ (e).message}.`) }; }
 }
