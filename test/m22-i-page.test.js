@@ -124,8 +124,9 @@ for (const width of [1280, 390, 320]) {
     const spill = await chrome.ev(SPILL);
     assert.ok(spill.scrollW <= spill.vw, `${JSON.stringify(spill)}`);
     for (const b of await inside(chrome, 'jf-when-field')) assert.ok(b.left >= 0 && b.right <= b.vw, `${b.id} stays inside the screen at ${width}`);
+    assert.ok(await chrome.waitFor('document.getElementById("chat-main-btn").textContent === "Sign schedule" && document.getElementById("chat-main-btn").disabled === false'));
     await chrome.ev('document.getElementById("chat-main-btn").click()');
-    assert.ok(await chrome.waitFor('document.getElementById("chat-main-btn").textContent === "Confirm: every 30 minutes"'), await chrome.ev('document.getElementById("chat-main-btn").textContent'));
+    assert.ok(await chrome.waitFor('document.getElementById("chat-main-btn").textContent === "Confirm: every 30 minutes"'), await chrome.ev('document.getElementById("chat-main-btn").textContent + " / " + document.getElementById("jf-err-when").textContent'));
     await chrome.ev('document.getElementById("chat-main-btn").click()');
     assert.ok(await chrome.waitFor('document.getElementById("jf-run-flow").value === ""', 6000));
     const { readSchedule } = await import('../src/schedule.js');

@@ -362,6 +362,11 @@
   .when-sub{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
   .when-sub > *{flex:1 1 120px;min-width:0;}
   .when-sub[hidden]{display:none;}
+  /* M22 piece I (borrowed-from: bareloop src/panel/index.html@v0.66.0 (57c735ad)): the day tick boxes and the 15 / 30 / 60 radios of the two schedule cards */
+  .day-ticks{display:flex;flex-wrap:wrap;gap:6px 12px;flex:1 1 100%;}
+  .day-ticks[hidden]{display:none;}
+  .day-tick{display:inline-flex;align-items:center;gap:4px;min-height:44px;}
+  .when-sub .day-tick input{flex:0 0 auto;width:auto;min-height:0;}
   .summary-box{position:relative;border:1px solid var(--border-strong);padding:16px 12px 12px;margin-top:16px;background:var(--panel2);font-size:12px;}
   .summary-box.red{border-color:var(--red);}
   .summary-box.green{border-color:var(--green);}
@@ -1286,11 +1291,11 @@
                 <label for="jf-sched">Schedule</label>
                 <select id="jf-sched" data-testid="jf-sched" aria-label="Schedule"></select>
                 <div class="when-sub" id="jf-sched-clock" hidden>
-                  <select id="jf-sched-day" data-testid="jf-sched-day" aria-label="Day of the week">
-                    <option value="mon">Monday</option><option value="tue">Tuesday</option><option value="wed">Wednesday</option><option value="thu">Thursday</option>
-                    <option value="fri">Friday</option><option value="sat">Saturday</option><option value="sun">Sunday</option>
-                  </select>
+                  <div class="day-ticks" id="jf-sched-days" data-testid="jf-sched-days" hidden></div>
                   <input id="jf-sched-time" type="time" value="09:00" data-testid="jf-sched-time" aria-label="Time, HH:MM">
+                </div>
+                <div class="when-sub" id="jf-sched-minbox" hidden>
+                  <div class="day-ticks" id="jf-sched-mins" data-testid="jf-sched-mins"></div>
                 </div>
                 <div class="when-sub" id="jf-sched-filebox" hidden>
                   <select id="jf-sched-role" data-testid="jf-sched-role" aria-label="Which of the job's inputs"></select>
@@ -1382,11 +1387,11 @@
                 <label for="jf-when">When</label>
                 <select id="jf-when" data-testid="jf-when" aria-label="When this job runs"></select>
                 <div class="when-sub" id="jf-when-clock" hidden>
-                  <select id="jf-when-day" data-testid="jf-when-day" aria-label="Day of the week">
-                    <option value="mon">Monday</option><option value="tue">Tuesday</option><option value="wed">Wednesday</option><option value="thu">Thursday</option>
-                    <option value="fri">Friday</option><option value="sat">Saturday</option><option value="sun">Sunday</option>
-                  </select>
+                  <div class="day-ticks" id="jf-when-days" data-testid="jf-when-days" hidden></div>
                   <input id="jf-when-time" type="time" value="09:00" data-testid="jf-when-time" aria-label="Time, HH:MM">
+                </div>
+                <div class="when-sub" id="jf-when-minbox" hidden>
+                  <div class="day-ticks" id="jf-when-mins" data-testid="jf-when-mins"></div>
                 </div>
                 <div class="when-sub" id="jf-when-filebox" hidden>
                   <select id="jf-when-role" data-testid="jf-when-role" aria-label="Which of the job's inputs"></select>
@@ -1679,6 +1684,9 @@
   var PLAN_CHECK_RULES = __FWDLOOP_PLAN_CHECK_RULES__;
   // M20 am5 item 1: the one list of schedule choices per flow type (src/schedule-choices.js); the New job card's Schedule and the Run card's When both fill from it
   var SCHEDULE_CHOICES = __FWDLOOP_SCHEDULE_CHOICES__;
+  // M22 piece I: the day tick boxes (`[["mon","Mon"],...]`, week order) and the 15 / 30 / 60 radios (the last, 60, is the default), both from the server's one list (src/schedule-choices.js); the page lists no day and no minute
+  var SCHED_DAYS = __FWDLOOP_SCHED_DAYS__;
+  var SCHED_MINUTES = __FWDLOOP_SCHED_MINUTES__;
   // M20 am8a item 1: the origin tag words, the decisions that need a reason and the draft phases (a revise or redraft running; red or stopped) come from their owners (src/page-words.js); the page asks this list, never spells them
   var PAGE_WORDS = __FWDLOOP_PAGE_WORDS__;
   // M21 am12 9f: the page's own sentences come from the server (src/page-words.js pageSay, from src/refusalwords.js); the page types none. A `{}` in one is where the page puts the one fact it holds.
@@ -1688,6 +1696,10 @@
   // M20 am6: "is this a clock kind" is answered by the server (isClockKind in src/trigger-clock.js), carried on every choice as `clock`
   function isClockKind(kind){
     return Object.keys(SCHEDULE_CHOICES).some(function(t){ return SCHEDULE_CHOICES[t].some(function(c){ return c.kind === kind && c.clock; }); });
+  }
+  // M22 piece I: "does this choice take the 15 / 30 / 60 radios" is answered by the server too, carried on every choice as `minutes`
+  function isMinutesKind(kind){
+    return Object.keys(SCHEDULE_CHOICES).some(function(t){ return SCHEDULE_CHOICES[t].some(function(c){ return c.kind === kind && c.minutes; }); });
   }
   // M20 am7: "is this a file kind" is answered by the server (isFileKind in src/trigger-files.js), carried on every choice as `file`
   function isFileKind(kind){
@@ -1701,6 +1713,42 @@
     list.forEach(function(c){ var o = document.createElement("option"); o.value = c.kind; o.textContent = newCard ? c.newCardLabel : c.label; sel.appendChild(o); });
     if(keep && list.some(function(c){ return c.kind === keep; })) sel.value = keep;
   }
+  // M22 piece I: which choice (by its id) stands for a stored trigger kind: the id itself, or a kind the choice stands for (the day ticks stand for daily, weekdays, weekly, days; the page-only `ticks` too)
+  function choiceIdOf(flowType, kind){
+    var hit = SCHEDULE_CHOICES[flowTypeOr(flowType)].filter(function(c){ return c.kind === kind || (c.kinds || []).indexOf(kind) !== -1; })[0];
+    return hit ? hit.kind : (kind === "ticks" ? "days" : "hand");
+  }
+  // borrowed-from: bareloop src/panel/index.html@v0.66.0 (57c735ad) paintDayTicks / ticksRead / ticksWrite / paintMinuteRadios / minutesRead / minutesWrite (ids and markup as the tag's)
+  function paintDayTicks(boxId, prefix, onChange){
+    var box = document.getElementById(boxId);
+    box.innerHTML = "";
+    SCHED_DAYS.forEach(function(d){
+      var lab = document.createElement("label"); lab.className = "day-tick";
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.id = prefix + d[0]; cb.checked = true; cb.setAttribute("data-testid", prefix + d[0]);
+      if(onChange) cb.addEventListener("change", onChange);
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(" " + d[1]));
+      box.appendChild(lab);
+    });
+  }
+  // the ticked days, in week order (what the page sends; the server maps them to the stored kind)
+  function ticksRead(prefix){ return SCHED_DAYS.map(function(d){ return d[0]; }).filter(function(d){ return document.getElementById(prefix + d).checked === true; }); }
+  function ticksWrite(prefix, days){ SCHED_DAYS.forEach(function(d){ document.getElementById(prefix + d[0]).checked = !!days && days.indexOf(d[0]) !== -1; }); }
+  function ticksDisable(prefix, on){ SCHED_DAYS.forEach(function(d){ document.getElementById(prefix + d[0]).disabled = on; }); }
+  function paintMinuteRadios(boxId, prefix, onChange){
+    var box = document.getElementById(boxId);
+    box.innerHTML = "";
+    SCHED_MINUTES.forEach(function(m){
+      var lab = document.createElement("label"); lab.className = "day-tick";
+      var rb = document.createElement("input"); rb.type = "radio"; rb.name = prefix + "radio"; rb.id = prefix + m; rb.value = String(m); rb.checked = m === SCHED_MINUTES[SCHED_MINUTES.length - 1];
+      rb.setAttribute("data-testid", prefix + m);
+      if(onChange) rb.addEventListener("change", onChange);
+      lab.appendChild(rb); lab.appendChild(document.createTextNode(" " + m));
+      box.appendChild(lab);
+    });
+  }
+  function minutesRead(prefix){ var got = SCHED_MINUTES.filter(function(m){ return document.getElementById(prefix + m).checked === true; })[0]; return got === undefined ? NaN : got; }
+  function minutesWrite(prefix, minutes){ var want = SCHED_MINUTES.indexOf(minutes) === -1 ? SCHED_MINUTES[SCHED_MINUTES.length - 1] : minutes; SCHED_MINUTES.forEach(function(m){ document.getElementById(prefix + m).checked = m === want; }); }
+  function minutesDisable(prefix, on){ SCHED_MINUTES.forEach(function(m){ document.getElementById(prefix + m).disabled = on; }); }
   // No token, no cookie (M4e amendment 4 item 8): the panel is local and trusted; the server checks Host and, on a POST, Origin.
   document.getElementById("host-line").textContent = "127.0.0.1:" + PORT;
 
@@ -5695,6 +5743,9 @@
     var flowTypeEl = document.getElementById("jf-flowtype");     // M13 p4: Flow type (plain | MCP | Tickets), signed with the job
     var schedEl = document.getElementById("jf-sched");           // M13 p5: Schedule (By hand | When a new ticket arrives | Every day at HH:MM), signed with the job; off until the first green run
     var schedTimeEl = document.getElementById("jf-sched-time");
+    // M22 piece I: the Schedule's day ticks and minute radios, painted from the server's list before the first card lock reads them
+    paintDayTicks("jf-sched-days", "jf-sched-day-", function(){ byId("jf-err-schedule").textContent = ""; });
+    paintMinuteRadios("jf-sched-mins", "jf-sched-min-", function(){ byId("jf-err-schedule").textContent = ""; });
     var mcpEl = document.getElementById("jf-mcp");               // M13 p4: the MCP pick, shown for the last two
     var mcpFieldEl = document.getElementById("jf-mcp-field");
     var runFlowTypeEl = document.getElementById("jf-run-flowtype");   // M13 am4: the Reuse box's own Flow type and MCP picks (new ids; same options and MCP list)
@@ -6164,8 +6215,10 @@
       roleSel.innerHTML = "";
       roles.forEach(function(r){ var o = document.createElement("option"); o.value = r; o.textContent = r; roleSel.appendChild(o); });
       if(roles.indexOf(keep) >= 0) roleSel.value = keep;
-      byId("jf-sched-clock").hidden = !isClockKind(kind);
-      byId("jf-sched-day").hidden = kind !== "weekly";
+      var minutes = isMinutesKind(kind);
+      byId("jf-sched-clock").hidden = !isClockKind(kind) || minutes;
+      byId("jf-sched-days").hidden = !isClockKind(kind) || minutes;
+      byId("jf-sched-minbox").hidden = !minutes;
       byId("jf-sched-filebox").hidden = !isFileKind(kind);
       byId("jf-sched-path").placeholder = kind === "new-file" ? "/full/path/to/folder" : "/full/path/to/file";
       byId("jf-sched-hint").hidden = kind === "hand";
@@ -6189,10 +6242,10 @@
         q[kind === "new-file" ? "folder" : "path"] = byId("jf-sched-path").value.trim();
         return q;
       }
+      if(isMinutesKind(kind)) return {kind: kind, minutes: minutesRead("jf-sched-min-")};
+      // the day ticks: the page sends the ticked days; the server maps them to the stored kind (7 = daily, Monday to Friday = weekdays, one = weekly, else days)
       var t = /^(\d{2}):(\d{2})$/.exec(schedTimeEl.value || "");
-      var o = {kind: kind, hour: t ? Number(t[1]) : NaN, minute: t ? Number(t[2]) : NaN};
-      if(kind === "weekly") o.day = byId("jf-sched-day").value;
-      return o;
+      return {kind: "ticks", days: ticksRead("jf-sched-day-"), hour: t ? Number(t[1]) : NaN, minute: t ? Number(t[2]) : NaN};
     }
     function paintFlowType(){
       var generic = flowTypeEl.value === "mcp", tickets = flowTypeEl.value === "tickets";
@@ -6211,9 +6264,11 @@
       flowTypeEl.value = flowTypeOr(type);
       paintMcpOptions(server || "");
       fillScheduleOptions(schedEl, flowTypeEl.value, true);
-      schedEl.value = sched && schedEl.querySelector('option[value="' + sched.kind + '"]') ? sched.kind : "hand";
+      var pickId = sched ? choiceIdOf(flowTypeEl.value, sched.kind) : "hand";
+      schedEl.value = schedEl.querySelector('option[value="' + pickId + '"]') ? pickId : "hand";
       if(sched && Number.isInteger(sched.hour) && Number.isInteger(sched.minute)) schedTimeEl.value = ("0" + sched.hour).slice(-2) + ":" + ("0" + sched.minute).slice(-2);
-      if(sched && sched.day) byId("jf-sched-day").value = sched.day;
+      if(sched && sched.days) ticksWrite("jf-sched-day-", sched.days);   // the server sends the days an old kind ticks (a day kind carries `days`)
+      if(sched && sched.minutes) minutesWrite("jf-sched-min-", sched.minutes);
       if(sched && sched.path !== undefined) byId("jf-sched-path").value = sched.path;
       if(sched && sched.folder !== undefined) byId("jf-sched-path").value = sched.folder;
       paintFlowType();
@@ -6229,7 +6284,7 @@
     flowTypeEl.addEventListener("change", function(){ paintFlowType(); byId("jf-err-flowType").textContent = ""; refreshStartEnabled(); });
     schedEl.addEventListener("change", function(){ paintSchedule(); byId("jf-err-schedule").textContent = ""; });
     schedTimeEl.addEventListener("input", function(){ byId("jf-err-schedule").textContent = ""; });
-    ["jf-sched-day", "jf-sched-role"].forEach(function(id){ byId(id).addEventListener("change", function(){ byId("jf-err-schedule").textContent = ""; }); });
+    ["jf-sched-role"].forEach(function(id){ byId(id).addEventListener("change", function(){ byId("jf-err-schedule").textContent = ""; }); });
     byId("jf-sched-path").addEventListener("input", function(){ byId("jf-err-schedule").textContent = ""; });
     inputsBox.addEventListener("input", paintSchedule);   // the file choices follow the Inputs lines
     runFlowTypeEl.addEventListener("change", function(){ runMcpFieldEl.hidden = runFlowTypeEl.value === "plain"; });
@@ -6409,7 +6464,7 @@
       var on = cardLocked();
       whenSyncButton();
       card.querySelectorAll("input[type=text], textarea").forEach(function(el){ el.readOnly = on || el.hasAttribute("data-page"); el.classList.toggle("locked", on); });   // M10: a web-page row is always read-only
-      flowTypeEl.disabled = on; mcpEl.disabled = on; schedEl.disabled = on; schedTimeEl.disabled = on; byId("jf-sched-day").disabled = on; byId("jf-sched-role").disabled = on; byId("jf-sched-path").disabled = on;
+      flowTypeEl.disabled = on; mcpEl.disabled = on; schedEl.disabled = on; schedTimeEl.disabled = on; ticksDisable("jf-sched-day-", on); minutesDisable("jf-sched-min-", on); byId("jf-sched-role").disabled = on; byId("jf-sched-path").disabled = on;
       flowTypeEl.classList.toggle("locked", on); mcpEl.classList.toggle("locked", on); schedEl.classList.toggle("locked", on); schedTimeEl.classList.toggle("locked", on);
       runFlowTypeEl.disabled = on; runMcpEl.disabled = on;
       runFlowSel.disabled = on;
@@ -6570,18 +6625,22 @@
     var whenLocked = false;   // ~1.5 s after a successful sign the main button is disabled, so a fast extra click cannot start a run
     var whenReady = false;   // the lock sync can run before this block has
     fillScheduleOptions(document.getElementById("jf-when"), "plain", false);   // the list before a flow is picked; paintWhen fills it again for the picked flow's type
+    paintDayTicks("jf-when-days", "jf-when-day-", whenEdited);   // M22 piece I: the Run card's day ticks and minute radios, painted from the server's list before paintWhen reads them
+    paintMinuteRadios("jf-when-mins", "jf-when-min-", whenEdited);
     function whenCanon(t){
       if(t !== null && t.kind === "new-ticket") t = {kind: t.kind, role: t.role};   // M12: the list, server and tool are filled by the server from the signed job
+      // M22 piece I: the day kinds (daily, weekdays, weekly, days) and the ticked days are ONE spelling, the ticks: a signed daily opened with all seven ticked reads as unchanged
+      if(t !== null && t.days !== undefined) t = {kind: "ticks", days: t.days.slice().sort().join(), hour: t.hour, minute: t.minute};
       return t === null ? "null" : JSON.stringify(Object.keys(t).sort().map(function(k){ return [k, t[k]]; }));
     }
     function whenTriggerFromBoxes(){
       var kind = byId("jf-when").value;
       if(kind === "hand") return null;
+      if(isMinutesKind(kind)) return {kind: kind, minutes: minutesRead("jf-when-min-")};
       if(isClockKind(kind)){
         var m = /^(\d{2}):(\d{2})$/.exec(byId("jf-when-time").value);
-        var o = m ? {kind: kind, hour: Number(m[1]), minute: Number(m[2])} : {kind: kind};   // an empty time goes to the server, which says so
-        if(kind === "weekly") o.day = byId("jf-when-day").value;
-        return o;
+        // the page sends the ticked days; the server maps them to the stored kind. An empty time goes to the server, which says so
+        return {kind: "ticks", days: ticksRead("jf-when-day-"), hour: m ? Number(m[1]) : NaN, minute: m ? Number(m[2]) : NaN};
       }
       if(kind === "new-ticket") return {kind: kind, role: byId("jf-when-role").value};   // M12: the person picks the input; the server fills the rest
       var q = {kind: kind, role: byId("jf-when-role").value};
@@ -6590,8 +6649,10 @@
     }
     function whenShowSubs(){
       var kind = byId("jf-when").value;
-      byId("jf-when-clock").hidden = !isClockKind(kind);
-      byId("jf-when-day").hidden = kind !== "weekly";
+      var minutes = isMinutesKind(kind);
+      byId("jf-when-clock").hidden = !isClockKind(kind) || minutes;
+      byId("jf-when-days").hidden = !isClockKind(kind) || minutes;
+      byId("jf-when-minbox").hidden = !minutes;
       byId("jf-when-filebox").hidden = !(isFileKind(kind) || kind === "new-ticket");
       byId("jf-when-path").hidden = kind === "new-ticket";
       byId("jf-when-path").placeholder = kind === "new-file" ? "/full/path/to/folder" : "/full/path/to/file";
@@ -6633,20 +6694,23 @@
       var tk = byId("jf-when").querySelector('option[value="new-ticket"]'); if(tk) tk.hidden = tk.disabled = ticketRoles.length === 0;   // M12: only a Tickets job with a ticket-list input offers it
       var t = c ? c.trigger : null;
       sel.querySelector('option[value="hand"]').textContent = t ? "Cancel schedule" : "By hand";   // M9 am5: on a scheduled job, By hand reads Cancel schedule
-      sel.value = t ? t.kind : "hand";
+      sel.value = t ? choiceIdOf(f ? f.flowType : "plain", t.kind) : "hand";
       whenFillRoles();
       if(t && t.hour !== undefined){ byId("jf-when-time").value = ("0" + t.hour).slice(-2) + ":" + ("0" + t.minute).slice(-2); }
-      if(t && t.day) byId("jf-when-day").value = t.day;
+      // a schedule signed before opens on the ticks it stands for (the server sends them as `days`); a new pick starts all seven ticked and 60 minutes
+      ticksWrite("jf-when-day-", t && t.days ? t.days : SCHED_DAYS.map(function(d){ return d[0]; }));
+      minutesWrite("jf-when-min-", t && t.minutes ? t.minutes : NaN);
       if(t && t.role) roleSel.value = t.role;
       byId("jf-when-path").value = t ? (t.path || t.folder || "") : "";
       var refused = !f || !c || !!c.refusal;
       sel.disabled = refused;
-      byId("jf-when-day").disabled = byId("jf-when-time").disabled = roleSel.disabled = byId("jf-when-path").disabled = refused;
+      byId("jf-when-time").disabled = roleSel.disabled = byId("jf-when-path").disabled = refused;
+      ticksDisable("jf-when-day-", refused); minutesDisable("jf-when-min-", refused);
       byId("jf-when-now").textContent = !c ? "" : (c.refusal ? c.refusal : (c.waitingSay ? c.waitingSay : (c.words ? "Now: " + c.words : "")));   // M13 p5: a schedule signed with the job says its grey words until the first green run
       whenShowSubs(); whenSyncButton();
     }
     function whenEdited(){ whenHash = null; byId("jf-err-when").textContent = ""; if(this && this.id === "jf-when") whenFillRoles(); whenShowSubs(); whenSyncButton(); }
-    ["jf-when", "jf-when-day", "jf-when-time", "jf-when-role"].forEach(function(id){ document.getElementById(id).addEventListener("change", whenEdited); });
+    ["jf-when", "jf-when-time", "jf-when-role"].forEach(function(id){ document.getElementById(id).addEventListener("change", whenEdited); });
     document.getElementById("jf-when-path").addEventListener("input", whenEdited);
     function doWhenSign(){
       var f = selectedFlow();
