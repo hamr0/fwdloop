@@ -5635,3 +5635,12 @@ Everything else in M21 "Done when" stands as built; this note signs no other cha
 > 2. This replaces, for Tickets MCP only, the file choices M20 amendment 5 item 1 gave Tickets "as the Run card has them today". Every other part of M20 amendment 5 and M22 amendment 3 stands.
 >
 > **Must fail when:** either card offers a Tickets MCP job a file choice, or any door accepts one.
+
+**M22 amendment 4 — SIGNED by hamr 2026-12-04 ("sign m22 am4"), the text exactly as shown (.claude/scratch/m22-reuse/am4-draft.md, sha256 2d368f862339…).** Why: hamr's live walk, new-shape2-2: a schedule picked on Reuse was dropped at Draft (startReuseDraft calls setFlow with no schedule; pre-existing, not from piece I); hamr picked 1, reset unless changed on purpose.
+
+> **M22 amendment 4 — a schedule picked on Reuse goes with the new job (live: new-shape2-2, 2026-12-04).**
+>
+> 1. On Reuse, when the job is changed and the person has changed the When choice, the new job's draft carries that choice as its Schedule, exactly as if picked on the New job card: off until the first green run, signed with the job. When the When choice is left as it was, the new job starts at By hand; the old job's schedule is never copied on its own (hamr's pick 2026-12-04: "it should reset to avoid mistakes unless intentionally changed").
+> 2. The old job's own schedule is not changed by this.
+>
+> **Must fail when:** a When choice changed on Reuse is missing from the new job's draft or from its schedule after the first green run; a new job made by Reuse with the When choice untouched gets a schedule; the old job's schedule changes.
