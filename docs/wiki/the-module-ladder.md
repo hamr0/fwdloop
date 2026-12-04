@@ -5616,3 +5616,13 @@ Everything else in M21 "Done when" stands as built; this note signs no other cha
 > 2. This replaces M19 amendment 7 item 5 ("Two `~` rules that one check took make one row ... the second rule's text shows under JOB LINES, not as a row of its own") and that amendment's Must fail clause "a second rule taken by one check gets its own row", for these rules only. Every other part of M19 amendment 7 stands.
 >
 > **Must fail when:** a `~` rule that feeds a shape field has no row of its own; two rules share one row; a rule's row names another rule's words.
+
+**M22 amendment 3 — SIGNED by hamr 2026-12-04 ("sign m22 am3"), the text exactly as shown (.claude/scratch/m22-i/am3-draft.md, sha256 78bd328df0d5…).** Why: piece I map found bareloop offers every job type the full schedule list, against the MCP list of M13 item 5 / PRD line 572 and the M20 am6 three-kind guard; hamr's M22 ruling "map loop" on a clash.
+
+> **M22 amendment 3 — piece I's schedule list as bareloop v0.66.0 `scheduleChoicesOf`.**
+>
+> 1. Every job type (plain, MCP, Tickets MCP) is offered By hand, Every 15 / 30 / 60 minutes, and the day tick boxes with a time: seven days ticked is every day, Monday to Friday is weekdays, one day is weekly, any other set is those days. A plain job keeps the two file choices; a Tickets MCP job keeps "a new ticket". fwd has no Check type, so every fwd job takes bareloop's list for a rubric job.
+> 2. The tick boxes replace the Every day, Weekdays and Every <day> options. A schedule already signed with one of those kinds keeps its file, its hash and its firing, and opens on the tick boxes.
+> 3. This replaces the MCP list "By hand, or Every day" (M13 item 5, PRD line 572) and the three clock kinds of the M20 amendment 6 guard (now five: daily, weekdays, weekly, days, every-minutes), for these choices only.
+>
+> **Must fail when:** a job type is offered, or any door accepts, a choice outside its list; a schedule signed before this changes its shape, hash or firing; a 15, 30 or 60 minute schedule fires before the job's first green run.
