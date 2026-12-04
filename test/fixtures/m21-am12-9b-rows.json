@@ -911,11 +911,6 @@
  },
  {
   "file": "src/shapebuild.js",
-  "line": 192,
-  "text": "rule {} already has a field"
- },
- {
-  "file": "src/shapebuild.js",
   "line": 200,
   "text": "{}: no limit from your rule"
  },
