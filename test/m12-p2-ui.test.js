@@ -60,5 +60,5 @@ test('a ticket-list input offers the ticket choice (its own inputs only); file c
 test('a job without a ticket list does not offer the ticket choice', { skip: SKIP && 'no browser' }, async (t) => {
   const o = await open(true);
   if (!o) { t.skip('no chromium installed'); return; }
-  assert.deepEqual(await opts(o.chrome), ['hand', 'daily', 'weekdays', 'weekly', 'file-updated', 'new-file']);
+  assert.deepEqual(await opts(o.chrome), ['hand', 'every-minutes', 'days', 'file-updated', 'new-file']);
 });

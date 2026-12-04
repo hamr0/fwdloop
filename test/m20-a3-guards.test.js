@@ -413,7 +413,7 @@ test('am7 item 1: only src/trigger-files.js names file-updated and new-file toge
 
 // M20 am7 item 2: both guards see the kinds wrapped over more than one line
 test('am7 item 2: the clock and file-kind guards go red on kinds wrapped over two lines', () => {
-  assert.ok(CLOCK_TOGETHER.test(code("const k = ['daily', 'weekdays',\n  'weekly'];")), 'clock kinds wrapped over two lines');
+  assert.ok(CLOCK_TOGETHER.test(code("const k = ['daily', 'weekdays', 'weekly',\n  'days', 'every-minutes'];")), 'clock kinds wrapped over two lines');
   assert.ok(FILE_TOGETHER.test(code("const a = kind === 'file-updated' ||\n  kind === 'new-file';")), 'file kinds wrapped over two lines');
   assert.ok(FILE_TOGETHER_REV.test(code("if (k === 'new-file' ||\n k === 'file-updated') {")), 'file kinds wrapped, other order');
   assert.ok(!FILE_TOGETHER.test(code("const a = 'file-updated';\nconst b = 'new-file';")), 'two statements are not one');

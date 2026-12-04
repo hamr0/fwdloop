@@ -84,7 +84,7 @@ test('clockTriggerOfTicks: all 7 = daily, Mon-Fri = weekdays, one = weekly, any 
   assert.equal(clock.clockTriggerOfTicks(['mon'], 9, 60).ok, false);
 });
 
-test('ticksOfTrigger is the inverse: old kinds read back as their ticks, others as none; withTicks adds them for display only', () => {
+test('ticksOfTrigger is the inverse: old kinds read back as their ticks, others as none', () => {
   assert.deepEqual(clock.ticksOfTrigger({ kind: 'daily', hour: 9, minute: 0 }), ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
   assert.deepEqual(clock.ticksOfTrigger({ kind: 'weekdays', hour: 9, minute: 0 }), ['mon', 'tue', 'wed', 'thu', 'fri']);
   assert.deepEqual(clock.ticksOfTrigger({ kind: 'weekly', day: 'sun', hour: 9, minute: 0 }), ['sun']);
@@ -94,8 +94,6 @@ test('ticksOfTrigger is the inverse: old kinds read back as their ticks, others 
   for (const t of [{ kind: 'daily', hour: 1, minute: 2 }, { kind: 'weekdays', hour: 1, minute: 2 }, { kind: 'weekly', day: 'sat', hour: 1, minute: 2 }, { kind: 'days', days: ['tue', 'thu'], hour: 1, minute: 2 }]) {
     assert.deepEqual(clock.clockTriggerOfTicks(clock.ticksOfTrigger(t), t.hour, t.minute), { ok: true, trigger: t }, t.kind);
   }
-  assert.deepEqual(clock.withTicks({ kind: 'weekdays', hour: 9, minute: 0 }), { kind: 'weekdays', hour: 9, minute: 0, days: ['mon', 'tue', 'wed', 'thu', 'fri'] });
-  assert.deepEqual(clock.withTicks({ kind: 'every-minutes', minutes: 30 }), { kind: 'every-minutes', minutes: 30 }, 'a kind with no days is returned as it is');
 });
 
 test('validateSchedule: days is validated; one that equals daily, weekdays or weekly (the owner decides) is refused', () => {

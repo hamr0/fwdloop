@@ -40,9 +40,9 @@ const opts = (chrome) => chrome.ev(`Array.prototype.map.call(${WHEN}.options, fu
 test('a job with only page inputs offers the clock options only; a mixed job lists only its file roles for a file trigger', { skip: SKIP && 'no browser' }, async (t) => {
   const only = await open((w) => `jd: ${LONG}`);
   if (!only) { t.skip('no chromium installed'); return; }
-  assert.deepEqual(await opts(only.chrome), ['hand', 'daily', 'weekdays', 'weekly']);
+  assert.deepEqual(await opts(only.chrome), ['hand', 'every-minutes', 'days']);
   const mixed = await open((w) => `resume: ${path.join(w.inDir, 'resume.md')}\njd: ${LONG}`);
-  assert.deepEqual(await opts(mixed.chrome), ['hand', 'daily', 'weekdays', 'weekly', 'file-updated', 'new-file']);
+  assert.deepEqual(await opts(mixed.chrome), ['hand', 'every-minutes', 'days', 'file-updated', 'new-file']);
   assert.deepEqual(await mixed.chrome.ev('Array.prototype.map.call(document.getElementById("jf-when-role").options, function(o){ return o.value; })'), ['resume']);
 });
 

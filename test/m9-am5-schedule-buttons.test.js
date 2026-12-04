@@ -53,7 +53,7 @@ test('the By hand option reads Cancel schedule only on a scheduled job', { skip:
   const sch = await open({ scheduled: true });
   await pickJob(sch.chrome);
   assert.equal(await sch.chrome.ev(`${WHEN}.querySelector('option[value="hand"]').textContent`), 'Cancel schedule');
-  assert.equal(await sch.chrome.ev(`${WHEN}.value`), 'daily');
+  assert.equal(await sch.chrome.ev(`${WHEN}.value`), 'days', 'a schedule signed as daily opens on the day ticks (M22 am3 item 2)');
   assert.match(await label(sch.chrome), /^Run now — spends up to \$/);
 });
 
@@ -62,7 +62,7 @@ test('Sign schedule: click 1 makes the button read Confirm: <words>; click 2 sig
   if (!o) { t.skip('no chromium installed'); return; }
   const { chrome, w } = o;
   await pickJob(chrome);
-  await pick(chrome, 'daily');
+  await pick(chrome, 'days');
   await chrome.ev('(function(){ var t = document.getElementById("jf-when-time"); t.value = "13:15"; t.dispatchEvent(new Event("change", {bubbles: true})); })()');
   assert.equal(await label(chrome), 'Sign schedule');
   await chrome.ev(`${BTN}.click()`);
@@ -114,7 +114,7 @@ test('a scheduled job Run tab has Cancel / modify schedule next to Run again and
   assert.equal(await chrome.ev('document.querySelector("[data-testid=run-cancel-schedule]").textContent'), 'Cancel / modify schedule');
   assert.equal(await chrome.ev('document.querySelector("[data-testid=run-again]").nextElementSibling === document.querySelector("[data-testid=run-cancel-schedule]")'), true, 'next to Run again');
   await chrome.ev('document.querySelector("[data-testid=run-cancel-schedule]").click()');
-  assert.ok(await chrome.waitFor(`${WHEN} && !${WHEN}.disabled && ${WHEN}.value === "daily"`), 'the Run card shows the schedule');
+  assert.ok(await chrome.waitFor(`${WHEN} && !${WHEN}.disabled && ${WHEN}.value === "days"`), 'the Run card shows the schedule');
   assert.match(await chrome.ev('document.getElementById("jf-run-flow").value'), /^job2/);
 });
 

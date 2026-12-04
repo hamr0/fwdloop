@@ -28,7 +28,7 @@
 // write pid.json, no await between), so two requests that arrive together run one after the other and the second
 // sees the first's live child and is refused. A dead child never blocks (its pid is read, never assumed).
 import { isRec } from '../isrec.js';
-import { withTicks } from '../trigger-clock.js';
+import { ticksOfTrigger } from '../trigger-clock.js';
 import { LOOK, ncRowsOf } from '../checklook.js';
 import { planCard } from '../checkrows.js';
 import { randomBytes } from 'node:crypto';
@@ -334,8 +334,9 @@ export function createAuthor(opts) {
     // a first plan that asked questions did not end red, it ended by asking (open or answered): its plan-checks line is never the red one (am15 item 3)
     const firstQs = firstQsRead ?? readQuestions(join(dir, 'draft')); // the first plan's questions, read once per poll
     const asked = firstQs.questions.length > 0;
-    // M22 piece I: a draft whose Schedule was saved as an old day kind (daily, weekdays, weekly) also carries the ticks it stands for, so the page opens it on the tick boxes (display only; the saved card is not touched)
-    const shared = { ...base, card: card?.schedule ? { ...card, schedule: withTicks(card.schedule) } : card, revises, revisesLeft, stepList: asked ? stepListOf(dir, 'draft', keys, true) : (first.stepList ?? null) };
+    // M22 piece I: a draft whose Schedule was saved as an old day kind (daily, weekdays, weekly) also tells the ticks it stands for, so the page opens it on the tick boxes (display only, a field of its own: the saved card is not touched)
+    const scheduleTicks = card?.schedule ? ticksOfTrigger(card.schedule) : null;
+    const shared = { ...base, card, ...(scheduleTicks ? { scheduleTicks } : {}), revises, revisesLeft, stepList: asked ? stepListOf(dir, 'draft', keys, true) : (first.stepList ?? null) };
     const rel = newest > 0 ? `draft-${newest}` : 'draft';
     if (cur.phase === 'running') return { ...shared, phase: cur.kind === 'answers' ? 'redrafting' : 'revising' };
     if (cur.phase === 'stopped') return { ...shared, phase: 'stopped', say: cur.say, refusal: cur.refusal ?? null };

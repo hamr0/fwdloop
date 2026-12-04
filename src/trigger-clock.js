@@ -1,6 +1,6 @@
 // M9 piece 1 (docs/wiki/the-module-ladder.md, "M9" items 1 and 3, amendment 2 item 1): the clock trigger.
 // Pure schedule maths plus an append-only ledger. Proven first in poc/m9 (ported, not imported).
-// M22 piece I (item 2 I, amendment 3): the kinds `days` and `every-minutes`, `clockTriggerOfTicks`, `ticksOfTrigger` and `withTicks`.
+// M22 piece I (item 2 I, amendment 3): the kinds `days` and `every-minutes`, `clockTriggerOfTicks` and `ticksOfTrigger`.
 // borrowed-from: bareloop src/triggerclock.js@v0.66.0 (57c735ad), ported into fwd's ledger (src/jsonl-append.js, no withoutReleased) and shape; bareloop's `skipsWhenBusy` is NOT copied:
 // fwd records a due slot before the start for every kind (M9 item 4), so a slot that finds the job busy is consumed already.
 //
@@ -70,15 +70,6 @@ export function ticksOfTrigger(t) {
   if (o.kind === 'weekly' && typeof o.day === 'string') return [o.day];
   if (o.kind === 'days' && Array.isArray(o.days)) return [...o.days];
   return null;
-}
-
-/**
- * A stored trigger as the page reads it: a day kind (daily, weekdays, weekly, days) also carries the `days` it ticks, so a signed old schedule opens on the same ticks. Display only, never stored.
- * @template T @param {T} t @returns {T}
- */
-export function withTicks(t) {
-  const d = ticksOfTrigger(t);
-  return d ? { ...t, days: d } : t;
 }
 
 /**

@@ -36,7 +36,7 @@ import { canFlowRun, willNotRunSay } from '../canrun.js';
 import { FLOW_FILES, checkFlowName, listFlowNames, listRunIds, planForReuse, sameJob, readRunJobCopy, readSignedFlow, realRootOrNull, resolveRunDir, signedHashOf } from '../flow.js';
 import { readFileInside } from '../inside.js';
 import { SCHEDULE_WAITING_SAY, scheduleHead, scheduledWords } from '../summary-words.js';
-import { armTrigger, isClockKind, nextSlot, validateSchedule, withTicks } from '../trigger-clock.js';
+import { armTrigger, isClockKind, nextSlot, validateSchedule, ticksOfTrigger } from '../trigger-clock.js';
 import { createFileTrigger, fileTriggerWhy, isFileKind } from '../trigger-files.js';
 import { shapeOf } from '../schedule-shape.js';
 import { allowsTrigger } from '../schedule-choices.js';
@@ -668,8 +668,8 @@ export function createTriggerDoor(opts) {
       const r = this.read(flow);
       if (r === null) return null;
       return {
-        // M22 piece I: a day kind also carries the ticks it stands for, so a schedule signed before opens on the tick boxes (display only, never stored)
-        trigger: r.trigger === null ? null : withTicks(r.trigger), words: scheduledWords(r.trigger), armed: r.armed, hasGreenRun: r.hasGreenRun,
+        // M22 piece I: a day kind's `ticks` are the days it stands for, so a schedule signed before opens on the tick boxes (display only, never stored; its own field: `trigger` is what was signed)
+        trigger: r.trigger, ticks: ticksOfTrigger(r.trigger), words: scheduledWords(r.trigger), armed: r.armed, hasGreenRun: r.hasGreenRun,
         // M13 piece 5: a schedule signed with the job waits for a green run; the card can still Cancel it, and says so in the signed grey words
         refusal: r.hasGreenRun || r.waiting ? null : NO_GREEN_SAY,
         ...(r.waiting ? { waitingSay: SCHEDULE_WAITING_SAY } : {}),

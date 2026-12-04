@@ -49,17 +49,17 @@ for (const width of [1280, 390, 320]) {
     const c = o.chrome;
     assert.equal(await c.ev('document.querySelector("label[for=jf-sched]").textContent'), 'Schedule');
     assert.equal(await c.ev('document.getElementById("jf-sched").value'), 'hand');
-    assert.deepEqual(await optionsOf(c), ['By hand', 'Every day at HH:MM', 'Weekdays at HH:MM', 'Every <day> at HH:MM'], 'plain (M20 am5: the Run card\'s list; no file input, so no file choice)');
+    assert.deepEqual(await optionsOf(c), ['By hand', 'Every … minutes', 'Every … at'], 'plain (M20 am5: the Run card\'s list; M22 am3: By hand, Every … minutes, Every … at; no file input, so no file choice)');
     assert.equal(await shown(c, 'jf-sched-hint'), false, 'By hand has no hint');
     await setSel(c, 'jf-flowtype', 'mcp');
-    assert.deepEqual(await optionsOf(c), ['By hand', 'Every day at HH:MM'], 'MCP');
+    assert.deepEqual(await optionsOf(c), ['By hand', 'Every … minutes', 'Every … at'], 'MCP (M22 am3: the same three as every job type)');
     await setSel(c, 'jf-flowtype', 'tickets');
-    assert.deepEqual(await optionsOf(c), [...['By hand', 'Every day at HH:MM', 'Weekdays at HH:MM', 'Every <day> at HH:MM'], 'When a new ticket arrives'], 'Tickets MCP');
+    assert.deepEqual(await optionsOf(c), [...['By hand', 'Every … minutes', 'Every … at'], 'When a new ticket arrives'], 'Tickets MCP');
     await setSel(c, 'jf-sched', 'new-ticket');
     assert.equal(await c.ev('document.getElementById("jf-sched-hint").textContent'), 'off until the first green run, then turns on');
     assert.equal(await c.ev('document.getElementById("jf-sched-ticket-hint").textContent'), 'the first run reads the newest ticket at the time it starts; older tickets never run');
     assert.deepEqual([await shown(c, 'jf-sched-hint'), await shown(c, 'jf-sched-ticket-hint'), await shown(c, 'jf-sched-clock')], [true, true, false]);
-    await setSel(c, 'jf-sched', 'daily');
+    await setSel(c, 'jf-sched', 'days');
     assert.deepEqual([await shown(c, 'jf-sched-hint'), await shown(c, 'jf-sched-ticket-hint'), await shown(c, 'jf-sched-clock')], [true, false, true]);
     const spill = await c.ev(SPILL);
     assert.ok(spill.scrollW <= spill.vw, `Schedule at ${width}: ${JSON.stringify(spill)}`);
@@ -69,11 +69,11 @@ for (const width of [1280, 390, 320]) {
     await setSel(c, 'jf-sched', 'new-ticket');
     await setSel(c, 'jf-flowtype', 'plain');
     assert.equal(await c.ev('document.getElementById("jf-sched").value'), 'hand');
-    assert.deepEqual(await optionsOf(c), ['By hand', 'Every day at HH:MM', 'Weekdays at HH:MM', 'Every <day> at HH:MM']);
+    assert.deepEqual(await optionsOf(c), ['By hand', 'Every … minutes', 'Every … at']);
   });
 }
 
-test('the card sends the schedule it shows: Every day at 07:05 is {kind daily, hour 7, minute 5}; By hand sends none; a wiped time is refused under the Schedule box', { skip: SKIP && 'no browser' }, async (t) => {
+test('the card sends the schedule it shows: Every … at 07:05 with all days ticked is {kind ticks, the seven days, hour 7, minute 5}; By hand sends none; a wiped time is refused under the Schedule box', { skip: SKIP && 'no browser' }, async (t) => {
   const o = await open(1280);
   if (!o) { t.skip('no chromium installed'); return; }
   const c = o.chrome;
@@ -84,12 +84,12 @@ test('the card sends the schedule it shows: Every day at 07:05 is {kind daily, h
   await set('jf-inputs', 'resume: /full/path/to/resume.md');
   await set('jf-dest-folder', tmp('dest'));
   await set('jf-cap-money', '0.25');
-  await setSel(c, 'jf-sched', 'daily');
+  await setSel(c, 'jf-sched', 'days');   // M22 am3: Every … at, all seven day ticks on: sent as the ticks, stored as a daily schedule
   await set('jf-sched-time', '07:05');
   assert.ok(await c.waitFor('document.getElementById("chat-main-btn").disabled === false'));
   await c.ev('document.getElementById("chat-main-btn").click()');
   assert.ok(await c.waitFor('window.__bodies.length === 1'));
-  assert.deepEqual(JSON.parse(await c.ev('window.__bodies[0]')).schedule, { kind: 'daily', hour: 7, minute: 5 });
+  assert.deepEqual(JSON.parse(await c.ev('window.__bodies[0]')).schedule, { kind: 'ticks', days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], hour: 7, minute: 5 });
   // a wiped time box is refused by the server under the Schedule box
   await set('jf-sched-time', '');
   assert.ok(await c.waitFor('document.getElementById("chat-main-btn").disabled === false'));
