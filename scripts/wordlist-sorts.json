@@ -3696,10 +3696,6 @@
    "cat": "label",
    "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
-  "Day of the week": {
-   "cat": "label",
-   "why": "static heading, field label, button or aria-label in the page markup"
-  },
   "Which of the job's inputs": {
    "cat": "label",
    "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
@@ -5860,18 +5856,6 @@
    "cat": "label",
    "why": "schedule choice label in the card menu"
   },
-  "Every day at HH:MM": {
-   "cat": "label",
-   "why": "schedule choice label in the card menu"
-  },
-  "Weekdays at HH:MM": {
-   "cat": "label",
-   "why": "schedule choice label in the card menu"
-  },
-  "Every <day> at HH:MM": {
-   "cat": "label",
-   "why": "schedule choice label in the card menu"
-  },
   "When <file> is updated": {
    "cat": "label",
    "why": "schedule choice label in the card menu"
@@ -6525,6 +6509,26 @@
   "recordFire needs a due result with fire true": {
    "cat": "dev",
    "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "schedule minutes must be 15, 30 or 60": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "schedule days must be a list of days from {}": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "schedule days are not valid ({})": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "schedule days {} is a {} schedule: store it as {}": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "schedule days must be listed in week order, Monday first": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
   }
  },
  "src/trigger-files.js": {
@@ -6553,6 +6557,14 @@
   "guardrail: trigger {} {}": {
    "cat": "dev",
    "why": "9a dev-record: the trigger line the code writes into the signed job file and parses back"
+  },
+  "guardrail: trigger days {} {}": {
+   "cat": "dev",
+   "why": "9a dev-record: the trigger line the code writes for the row and reason words (describe); the parser never reads it back"
+  },
+  "guardrail: trigger every-minutes {}": {
+   "cat": "dev",
+   "why": "9a dev-record: the trigger line the code writes for the row and reason words (describe); the parser never reads it back"
   }
  },
  "src/try-checks.js": {

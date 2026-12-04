@@ -49,9 +49,11 @@ export function parseTrigger(text) {
 
 /** The signed-text line for a trigger. @param {Trigger} t */
 export function triggerLine(t) {
-  const hhmm = (/** @type {Schedule} */ s) => `${String(s.hour).padStart(2, '0')}:${String(s.minute).padStart(2, '0')}`;
+  const hhmm = (/** @type {{hour: number, minute: number}} */ s) => `${String(s.hour).padStart(2, '0')}:${String(s.minute).padStart(2, '0')}`;
   if (t.kind === 'daily' || t.kind === 'weekdays') return `guardrail: trigger ${t.kind} ${hhmm(t)}`;
   if (t.kind === 'weekly') return `guardrail: trigger weekly ${t.day} ${hhmm(t)}`;
+  if (t.kind === 'days') return `guardrail: trigger days ${t.days.join(',')} ${hhmm(t)}`;   // M22 piece I: written only for the row/reason words (describe); the parser never reads it back
+  if (t.kind === 'every-minutes') return `guardrail: trigger every-minutes ${t.minutes}`;
   if (t.kind === 'file-updated') return `guardrail: trigger file-updated ${t.role} = file:${t.path}`;
   if (t.kind === 'new-ticket') return `guardrail: trigger new-ticket ${t.role} = tickets:${t.list}`;   // M12: written only for the row/reason words; the parser above never reads it back
   const f = /** @type {{role: string, folder: string}} */ (t);
