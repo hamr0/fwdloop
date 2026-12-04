@@ -5626,3 +5626,12 @@ Everything else in M21 "Done when" stands as built; this note signs no other cha
 > 3. This replaces the MCP list "By hand, or Every day" (M13 item 5, PRD line 572) and the three clock kinds of the M20 amendment 6 guard (now five: daily, weekdays, weekly, days, every-minutes), for these choices only.
 >
 > **Must fail when:** a job type is offered, or any door accepts, a choice outside its list; a schedule signed before this changes its shape, hash or firing; a 15, 30 or 60 minute schedule fires before the job's first green run.
+
+**M22 amendment 3a — SIGNED by hamr 2026-12-04 ("sign m22 am3a"), the text exactly as shown (.claude/scratch/m22-i/am3a-draft.md, sha256 1e40e43a8df8…).** Why: piece I build read am3 item 1 as dropping Tickets' file choices, which M20 am5 item 1 gives Tickets (test/m12-p2-ui.test.js red); hamr picked 2 ("a ticket starts its run, not a local file").
+
+> **M22 amendment 3a — a Tickets MCP job has no file choices.**
+>
+> 1. A Tickets MCP job is offered By hand, Every 15 / 30 / 60 minutes, the day tick boxes with a time, and "a new ticket", on both cards. It is not offered "When <file> is updated" or "When a new file arrives in <folder>": a ticket starts its run, not a local file (hamr's pick 2026-12-04, "2").
+> 2. This replaces, for Tickets MCP only, the file choices M20 amendment 5 item 1 gave Tickets "as the Run card has them today". Every other part of M20 amendment 5 and M22 amendment 3 stands.
+>
+> **Must fail when:** either card offers a Tickets MCP job a file choice, or any door accepts one.
