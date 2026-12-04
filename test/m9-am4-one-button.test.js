@@ -48,7 +48,7 @@ test('browser: changing When turns the main button into Sign schedule; click 1 d
   const { chrome, w } = o;
   const label = () => chrome.ev('document.getElementById("chat-main-btn").textContent');
   assert.match(await label(), /^Run now — spends up to \$/, 'unchanged When: the main button runs');
-  await chrome.ev('(function(){ var s = document.getElementById("jf-when"); s.value = "daily"; s.dispatchEvent(new Event("change", {bubbles: true})); })()');
+  await chrome.ev('(function(){ var s = document.getElementById("jf-when"); s.value = "days"; s.dispatchEvent(new Event("change", {bubbles: true})); })()');
   assert.equal(await label(), 'Sign schedule');
   const btn = 'document.getElementById("chat-main-btn")';
   assert.equal(await chrome.ev(`(function(){ ${btn}.click(); return ${btn}.disabled; })()`), true, 'dimmed at once on click 1');
@@ -65,7 +65,7 @@ test('browser: changing When back to the signed value returns Run now and drops 
   const o = await open(390);
   if (!o) { t.skip('no chromium installed'); return; }
   const { chrome, w } = o;
-  await chrome.ev('(function(){ var s = document.getElementById("jf-when"); s.value = "daily"; s.dispatchEvent(new Event("change", {bubbles: true})); })()');
+  await chrome.ev('(function(){ var s = document.getElementById("jf-when"); s.value = "days"; s.dispatchEvent(new Event("change", {bubbles: true})); })()');
   await chrome.ev('document.getElementById("chat-main-btn").click()');
   assert.ok(await chrome.waitFor('window.__posts.some(function(p){ return p.indexOf("trigger-prepare") !== -1; })'));
   await chrome.ev('(function(){ var s = document.getElementById("jf-when"); s.value = "hand"; s.dispatchEvent(new Event("change", {bubbles: true})); })()');

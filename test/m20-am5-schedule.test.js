@@ -53,19 +53,21 @@ test('am5 item 1 (server): the card check offers each flow type its kinds from t
   writeFileSync(path.join(dir, 'resume.md'), 'x');
   const reds = (card) => { const r = checkCard(cardFields(card), { root: dir, home: dir, keys: [] }); return r.ok ? [] : r.refusals.filter((x) => x.field === 'schedule').map((x) => x.say); };
   for (const kind of scheduleKindsOf('plain').filter((k) => k !== 'hand')) {
-    const spec = kind === 'daily' || kind === 'weekdays' ? { kind, hour: 7, minute: 5 } : kind === 'weekly' ? { kind, day: 'mon', hour: 7, minute: 5 } : kind === 'file-updated' ? { kind, role: 'resume', path: path.join(dir, 'resume.md') } : { kind, role: 'resume', folder: dir };
+    // M22 am3: the list is By hand, Every … minutes, the day ticks (sent as `ticks`) and the two file choices
+    const spec = kind === 'every-minutes' ? { kind, minutes: 15 } : kind === 'days' ? { kind: 'ticks', days: ['mon', 'wed'], hour: 7, minute: 5 } : kind === 'file-updated' ? { kind, role: 'resume', path: path.join(dir, 'resume.md') } : { kind, role: 'resume', folder: dir };
     assert.deepEqual(reds({ ...base, schedule: spec }), [], `${kind} is offered to a plain job`);
   }
   assert.equal(reds({ ...base, schedule: { kind: 'new-file', role: 'resume', folder: path.join(dir, 'nope') } }).length, 1, 'a missing folder is refused');
   assert.equal(reds({ ...base, schedule: { kind: 'file-updated', role: 'resume', path: path.join(dir, 'nope', 'x.md') } }).length, 1, 'a file whose folder is missing is refused');
-  assert.equal(reds({ ...base, flowType: 'mcp', mcp: 'github', schedule: { kind: 'weekdays', hour: 7, minute: 5 } }).length, 1, 'a generic MCP job offers By hand and every day only');
+  assert.equal(reds({ ...base, flowType: 'mcp', mcp: 'github', schedule: { kind: 'new-file', role: 'resume', folder: dir } }).length, 1, 'a generic MCP job offers By hand, Every … minutes and the day ticks (M22 am3), not the file choices');
+  assert.deepEqual(reds({ ...base, flowType: 'mcp', mcp: 'github', schedule: { kind: 'every-minutes', minutes: 30 } }), [], 'an MCP job is offered Every … minutes');
 });
 
 test('am5 item 1 (server): the card\'s sign checks its choice with the Run card\'s own shape check and writes the trigger the Run card writes for it', () => {
   const dir = tmp('am5-sign');
   const door = createTriggerDoor({ root: dir, flowsDoor: {}, starter: {}, loadEnv: () => ({ ok: true, env: {}, keyNames: [] }), monthlyClaim: () => null, modelRefusal: () => [] });
   const plan = { arbiter: { sources: [{ role: 'resume', kind: 'file', path: path.join(dir, 'resume.md') }] }, declaration: {} };
-  for (const spec of [{ kind: 'daily', hour: 7, minute: 5 }, { kind: 'weekdays', hour: 7, minute: 5 }, { kind: 'weekly', day: 'fri', hour: 7, minute: 5 }, { kind: 'file-updated', role: 'resume', path: path.join(dir, 'resume.md') }, { kind: 'new-file', role: 'resume', folder: dir }]) {
+  for (const spec of [{ kind: 'daily', hour: 7, minute: 5 }, { kind: 'weekdays', hour: 7, minute: 5 }, { kind: 'weekly', day: 'fri', hour: 7, minute: 5 }, { kind: 'every-minutes', minutes: 30 }, { kind: 'ticks', days: ['mon', 'wed'], hour: 7, minute: 5 }, { kind: 'file-updated', role: 'resume', path: path.join(dir, 'resume.md') }, { kind: 'new-file', role: 'resume', folder: dir }]) {
     const planned = door.cardSchedule(spec, plan);
     assert.equal(planned.ok, true, JSON.stringify(planned));
     assert.deepEqual(planned.trigger, shapeOf(spec, ['resume']).trigger, `${spec.kind}: the same trigger the Run card's door builds`);
@@ -91,7 +93,7 @@ for (const width of [1280, 390, 320]) {
     assert.deepEqual(await optionsOf(c), expect('tickets', true, true), 'Tickets: plain\'s and a new ticket');
     await setSel(c, 'jf-flowtype', 'plain');
     // each pick shows its boxes, inside the screen
-    const BOXES_OF = { daily: ['jf-sched-time'], weekdays: ['jf-sched-time'], weekly: ['jf-sched-day', 'jf-sched-time'], 'file-updated': ['jf-sched-role', 'jf-sched-path'], 'new-file': ['jf-sched-role', 'jf-sched-path'] };
+    const BOXES_OF = { 'every-minutes': ['jf-sched-min-60'], days: ['jf-sched-day-mon', 'jf-sched-time'], 'file-updated': ['jf-sched-role', 'jf-sched-path'], 'new-file': ['jf-sched-role', 'jf-sched-path'] };
     for (const [kind, ids] of Object.entries(BOXES_OF)) {
       await setSel(c, 'jf-sched', kind);
       for (const id of ids) assert.equal(await c.ev(`document.getElementById(${JSON.stringify(id)}).offsetParent !== null`), true, `${kind}: ${id} shows`);
@@ -106,8 +108,9 @@ for (const width of [1280, 390, 320]) {
     await setIn(c, 'jf-dest-folder', tmp('dest'));
     await setIn(c, 'jf-cap-money', '0.25');
     const sent = [
-      ['weekdays', async () => { await setIn(c, 'jf-sched-time', '07:05'); }, { kind: 'weekdays', hour: 7, minute: 5 }],
-      ['weekly', async () => { await setSel(c, 'jf-sched-day', 'fri'); await setIn(c, 'jf-sched-time', '07:05'); }, { kind: 'weekly', day: 'fri', hour: 7, minute: 5 }],
+      // M22 am3: the day ticks are sent as `ticks`, mapped to weekdays / weekly / days by the one owner at the server; Every … minutes sends its radio
+      ['days', async () => { for (const d of ['sat', 'sun']) await c.ev(`document.getElementById("jf-sched-day-${d}").click()`); await setIn(c, 'jf-sched-time', '07:05'); }, { kind: 'ticks', days: ['mon', 'tue', 'wed', 'thu', 'fri'], hour: 7, minute: 5 }],
+      ['every-minutes', async () => { await c.ev('document.getElementById("jf-sched-min-30").click()'); }, { kind: 'every-minutes', minutes: 30 }],
       ['file-updated', async () => { await setIn(c, 'jf-sched-path', '/full/path/to/resume.md'); }, { kind: 'file-updated', role: 'resume', path: '/full/path/to/resume.md' }],
       ['new-file', async () => { await setIn(c, 'jf-sched-path', '/full/path/to/inbox'); }, { kind: 'new-file', role: 'resume', folder: '/full/path/to/inbox' }],
     ];

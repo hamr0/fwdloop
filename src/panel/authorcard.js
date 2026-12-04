@@ -29,14 +29,14 @@ import {
   ASK_WAIT_BAD, ASK_FORM_BAD, jobHasHeadingText, CAP_NOT_ABOVE_ZERO,
   TILDE_NO_STEP_ABOVE, TILDE_ALONE, ASK_WAIT_ZERO, ASK_NO_QUESTION, CARD_HAS_NO_BOX, inputPathProblemText, INPUT_NO_COLON, INPUT_ROW_EMPTY, INPUT_NO_ROLE, inputRoleFormText, inputRoleTwiceText,
   inputNoPathText, inputPathControlText, inputAddressFormText, inputPathNotFullText, DESTINATION_CONTROL_CHAR, flowNameFormText, flowNameTakenText, JOB_EMPTY, DESTINATION_EMPTY, FLOW_TYPE_BAD,
-  PICK_AN_MCP, mcpNotStartableText, TICKETS_NEED_LIST, NEW_TICKET_ONLY_TICKETS, PICK_WHEN_IT_RUNS, TIME_BAD, BOX_HAS_KEY,
+  PICK_AN_MCP, mcpNotStartableText, TICKETS_NEED_LIST, NEW_TICKET_ONLY_TICKETS, PICK_WHEN_IT_RUNS, TIME_BAD, scheduleDaysText, BOX_HAS_KEY,
 } from '../refusalwords.js';
 import { capTooSmallText } from '../draftspend.js';
 import { startableMcpServers, mcpConfigFor } from '../mcp-sources.js';
 import { mcpPickFor } from '../mcp-pick.js';
 import { isTicketListUrl } from '../ticket-draft.js';
-import { isClockKind, validateSchedule } from '../trigger-clock.js';
-import { scheduleKindsOf } from '../schedule-choices.js';
+import { clockTriggerOfTicks, isClockKind, validateSchedule } from '../trigger-clock.js';
+import { allowsTrigger } from '../schedule-choices.js';
 import { shapeOf } from '../schedule-shape.js';
 import { fileTriggerWhy, isFileKind } from '../trigger-files.js';
 import { remoteRefusal } from '../ticket-mcp.js';
@@ -275,7 +275,7 @@ export function cardFields(body) {
     ...(isRec(b.schedule)
       ? { schedule: b.schedule.kind === 'new-ticket' ? { kind: 'new-ticket' } : {
         // only the typed fields the page sent, so a file choice carries no time and a clock choice no file (`shapeOf` refuses a field the kind does not take)
-        kind: b.schedule.kind, ...Object.fromEntries(['hour', 'minute', 'day', 'role', 'path', 'folder'].filter((k) => b.schedule[k] !== undefined).map((k) => [k, b.schedule[k]])),
+        kind: b.schedule.kind, ...Object.fromEntries(['hour', 'minute', 'minutes', 'days', 'day', 'role', 'path', 'folder'].filter((k) => b.schedule[k] !== undefined).map((k) => [k, b.schedule[k]])),
       } } : {}),
   };
 }
@@ -492,10 +492,15 @@ export function checkCard(card, { root, keys = [], home, runOf }) {
   const sched = /** @type {any} */ (card).schedule;
   if (sched !== undefined) {
     // M20 am5 item 1: the kinds a flow type offers are the one list (src/schedule-choices.js); a file or folder choice is checked as the Run card checks it (src/schedule-shape.js)
+    // M22 piece I (amendment 3): the page sends the ticked days as `{kind:'ticks', ...}`, mapped by the ONE owner; then ONE check, `allowsTrigger`, asks the flow type's list
     if (sched.kind === 'new-ticket' && flow !== 'tickets') no('schedule', NEW_TICKET_ONLY_TICKETS);
-    else if (sched.kind === 'hand' || !scheduleKindsOf(flow).includes(sched.kind)) no('schedule', PICK_WHEN_IT_RUNS);
+    else if (sched.kind === 'hand') no('schedule', PICK_WHEN_IT_RUNS);
+    else if (sched.kind === 'ticks') {
+      const made = clockTriggerOfTicks(sched.days, sched.hour, sched.minute);
+      if (!made.ok) no('schedule', `${scheduleDaysText(made.why)}.`);
+    } else if (!allowsTrigger(flow, sched)) no('schedule', PICK_WHEN_IT_RUNS);
     else if (isClockKind(sched.kind)) {
-      try { validateSchedule(sched); } catch { no('schedule', TIME_BAD); }
+      try { validateSchedule(sched); } catch { no('schedule', sched.kind === 'every-minutes' ? PICK_WHEN_IT_RUNS : TIME_BAD); }
     } else if (isFileKind(sched.kind)) {
       const shaped = shapeOf(sched, parseInputLines(card.inputs).filter((i) => !isWebUrl(i.path)).map((i) => i.role));
       if (!shaped.ok) no('schedule', shaped.say.replace(/ Nothing was changed\.$/, ''));

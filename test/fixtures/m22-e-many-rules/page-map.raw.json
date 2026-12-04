@@ -1,0 +1,5 @@
+{
+ "session": "smx61zusocao9",
+ "label": "page-map",
+ "raw": "{\"facts\":[{\"name\":\"US dollar price under 100\",\"from\":\"line 1\",\"shape\":\"money\",\"words\":[\"Basic plan\",\"Pro plan\",\"Team plan\"],\"why\":\"Each plan's amount is written in US dollars and each value listed is below 100.\",\"currency\":[\"US dollars\"],\"unit\":[\"a month\"],\"lang\":\"en\"},{\"name\":\"US dollar price under 100\",\"from\":\"line 1 rule 1\",\"shape\":\"money\",\"words\":[\"Basic plan\",\"Pro plan\",\"Team plan\"],\"why\":\"The amounts are followed by 'US dollars', so each price is in US dollars.\",\"currency\":[\"US dollars\"],\"unit\":[\"a month\"],\"lang\":\"en\"}],\"cannot\":[{\"from\":\"line 1 rule 2\",\"why\":\"The page states each price but no page words themselves carry the 'under 100' limit; that is a comparison on the numbers, not wording a result contains.\"}]}"
+}

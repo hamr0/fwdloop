@@ -93,6 +93,8 @@ export function lookFactOf(k, source) {
   if (k.unit) out.unit = [...k.unit];
   if (k.currency) out.currency = [...k.currency];
   if (k.forRule !== undefined) out.forRule = k.forRule;
+  // borrowed-from: bareloop src/inputlook.js@v0.66.0 (57c735ad) (M22 F, adef4e90): per-item money, the labels of the item lines (src/pagerules.js `itemLabels`)
+  if (k.itemLabels) out.itemLabels = [...k.itemLabels];
   if (k.reading) out.reading = { ...k.reading };
   return out;
 }

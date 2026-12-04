@@ -46,10 +46,15 @@ const plain = (x) => JSON.parse(JSON.stringify(x));
 const AM9D_PATHS = [/^\.rows\.(\d+)\.can\.proposal\.value$/, /^\.open\.(\d+)\.proposal\.value$/];
 const AM9D_UNDER = /\b(?:fewer than|less than|under|below)\s+(\d+)\s*words?\b/i;
 const AM9D_OVER = /\b(?:more than|over)\s+(\d+)\s*words?\b/i;
+// M22 piece G is the fifth deliberate difference (hamr's ruling 2026-12-03, option 1; bareloop v0.66.0 26010bf2, F309): a Not-checked row gives ONE reason. ONE narrow allowance: only the path
+// `.rows.1.lookWhy` (the flights job's price row), only when fwd's text is the vendor's text with its leading read-note sentence(s) removed (fwd's value is the vendor's LAST sentence). Anything else still fails.
+const M22G_PATH = /^\.rows\.1\.lookWhy$/;
+const m22gExplains = (/** @type {any} */ a, /** @type {any} */ b) => typeof a === 'string' && typeof b === 'string' && a !== '' && b.length > a.length && b.endsWith(` ${a}`);
 /** every leaf where fwd (a) and the vendor (b) differ and the am9d edge does not explain it @param {any} a @param {any} b @param {string} [at] @returns {string[]} */
 export function unexplained(a, b, at = '', root = a) {
   if (JSON.stringify(a) === JSON.stringify(b)) return [];
   if (a && b && typeof a === 'object' && typeof b === 'object') return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => unexplained(a[k], b[k], `${at}.${k}`, root));
+  if (M22G_PATH.test(at) && m22gExplains(a, b)) return [];
   const m = AM9D_PATHS.map((re) => re.exec(at)).find(Boolean);
   if (m) {
     const text = at.startsWith('.rows') ? root.rows[Number(m[1])]?.text : root.open[Number(m[1])]?.ruleText;

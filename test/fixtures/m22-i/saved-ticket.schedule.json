@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "flow": "saved-ticket",
+  "trigger": {
+    "kind": "new-ticket",
+    "role": "issues",
+    "list": "https://github.com/example/repo/issues",
+    "server": "github",
+    "tool": "list_issues",
+    "watch": [
+      "state"
+    ]
+  },
+  "flowSignatureHash": "55d98fd1d459054d335fff7fbe03bcb7dbe2e8df3780aef2415dbb933ded6a2d",
+  "bound": "492c43bed40f3436643dd9fee9e9ac071c41ce5d9fefd218ffa6f69835f782c0",
+  "sig": "9ebce9c720f4b485302bf393619d070719f384c46333e2f602c44e10d42d6aa2",
+  "signedBy": "hamr",
+  "signedAt": "2026-11-01T16:20:38.755Z",
+  "model": null,
+  "destination": null,
+  "inputs": null,
+  "plan": null,
+  "from": "run-1"
+}

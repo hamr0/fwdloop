@@ -1,0 +1,7 @@
+Order log, November 2026
+
+Order A-101 for Lena Park was placed on 2026-11-02 and shipped on 2026-11-04. Status: paid.
+Order A-102 for Omar Haddad was placed on 2026-11-03 and shipped on 2026-11-07. Status: refunded. Refund amount: 24.50.
+Order A-103 for Mia Rossi was placed on 2026-11-05 and shipped on 2026-11-06. Status: paid.
+Order A-104 for Jonas Weber was placed on 2026-11-08 and shipped on 2026-11-12. Status: refunded. Refund amount: 18.00.
+Order A-105 for Aiko Tanaka was placed on 2026-11-10 and shipped on 2026-11-11. Status: open.

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SHAPE_LOOK_NO_MONEY, lookCallFailedText } from '../src/refusalwords.js';
-import { lookAtShape, SHAPE_SYSTEM, shapeLookPrompt, shapeMenuLines } from '../src/shapelook.js';
+import { lookAtShape, SHAPE_SYSTEM, shapeLookPrompt, shapeMenuLines, QUANTITY_TEXT } from '../src/shapelook.js';
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures/m19-shapelook-tag.json', import.meta.url), 'utf8'));
 const mine = readFileSync(new URL('../src/shapelook.js', import.meta.url), 'utf8');
@@ -28,4 +28,15 @@ test('the look\'s failure words are the tag\'s: the cap, the failed call, the un
   assert.equal(capped.reason, "the AI's look at the shape of the answer was not made: the money for this draft was used up");
   const failed = await lookAtShape({ texts: { t: 'y' }, jobLines: job, lineNums: [1], callModel: async () => ({ error: 'boom' }) });
   assert.equal(failed.reason, 'the call about the shape of the answer failed: boom');
+});
+
+// M22 piece C (hamr's ruling 2026-12-03 for the pin: re-baseline to each copied tag hunk): the quantity sentence is gated by `namesUnit`, so the pin holds the sentence itself and both sides of the gate.
+test('the quantity sentence is the tag\'s text (held in the pin) and is told only when a rule left names a unit the inputs write after a number', () => {
+  const lit = fx.core.slice(fx.core.indexOf('export const QUANTITY_TEXT = '), fx.core.indexOf('\n\n/** does a rule left for shape name a unit'));
+  assert.ok(lit.includes('copied exactly as the input writes it, spaces and all}. Never change a written unit into a sign or another spelling'));
+  assert.ok(mine.includes(lit), 'src/shapelook.js holds the pinned QUANTITY_TEXT');
+  const o = { jobLines: [{ n: 1, text: 'List the prices', rules: ['each price is in US dollars'] }], lineNums: [1], texts: { p: 'Basic: 12 US dollars a month\n' }, left: [{ line: 1, rules: [1] }] };
+  assert.ok(shapeLookPrompt(o).includes(QUANTITY_TEXT), 'unit rule left: the sentence is told');
+  assert.equal(shapeLookPrompt({ ...o, left: [] }).includes(QUANTITY_TEXT), false, 'no rule left: no sentence');
+  assert.equal(shapeLookPrompt({ ...o, texts: { p: 'Basic: twelve\n' } }).includes(QUANTITY_TEXT), false, 'the inputs write no unit after a number: no sentence');
 });

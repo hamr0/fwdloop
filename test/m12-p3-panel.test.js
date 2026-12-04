@@ -7,6 +7,7 @@ import path from 'node:path';
 
 import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { createPanelServer } from '../src/panel/server.js';
+import { remember } from '../scripts/panel-fixtures/panel-auth.mjs';
 import { skippedWorld } from './m12-p3-world.mjs';
 
 const OUT = process.env.FWDLOOP_WALK_OUT || null;
@@ -19,7 +20,7 @@ async function open(t, width, extra = {}) {
   const chrome = await launchChrome();
   if (!chrome) return null;
   CLOSERS.push(async () => chrome.close());
-  const h = await createPanelServer({ port: 0, root: w.root, settings: { home: path.join(w.home, 'cfg'), env: {} }, scheduler: { intervalMs: 0 }, ...extra });
+  const h = remember(await createPanelServer({ port: 0, root: w.root, settings: { home: path.join(w.home, 'cfg'), env: {} }, scheduler: { intervalMs: 0 }, ...extra }));
   CLOSERS.push(async () => h.close());
   await chrome.send('Page.enable');
   await chrome.open(`http://127.0.0.1:${h.port}/`, width);
@@ -180,15 +181,15 @@ for (const width of [390, 320]) {
 // ---- M13 piece 4 (signed item 5/6): the Run card's schedule options follow the flow type ----
 const WHEN_OPTIONS = 'Array.from(document.getElementById("jf-when").options).filter(function(o){ return !o.hidden && !o.disabled; }).map(function(o){ return o.value; })';
 
-test('M13 p4: schedule options by flow type: MCP offers By hand and Every day only; Tickets adds a new ticket arrives; plain offers no ticket option', { skip: SKIP && 'no browser' }, async (t) => {
+test('M13 p4 (M22 am3: By hand, Every … minutes and the day ticks for every type): schedule options by flow type: MCP offers those three only; Tickets adds a new ticket arrives; plain offers no ticket option', { skip: SKIP && 'no browser' }, async (t) => {
   const g = await openRunCard(1280, { flowType: 'mcp' });
   if (!g) { t.skip('no chromium installed'); return; }
-  assert.deepEqual(await g.chrome.ev(WHEN_OPTIONS), ['hand', 'daily']);
+  assert.deepEqual(await g.chrome.ev(WHEN_OPTIONS), ['hand', 'every-minutes', 'days']);
   const k = await openRunCard(1280);
   const tickets = await k.chrome.ev(WHEN_OPTIONS);
-  assert.ok(tickets.includes('new-ticket') && tickets.includes('hand') && tickets.includes('daily'), JSON.stringify(tickets));
+  assert.ok(tickets.includes('new-ticket') && tickets.includes('hand') && tickets.includes('days'), JSON.stringify(tickets));
   const p = await openRunCard(1280, { fileJd: true });
   const plain = await p.chrome.ev(WHEN_OPTIONS);
   assert.equal(plain.includes('new-ticket'), false, JSON.stringify(plain));
-  assert.ok(plain.includes('daily'));
+  assert.ok(plain.includes('days'));
 });

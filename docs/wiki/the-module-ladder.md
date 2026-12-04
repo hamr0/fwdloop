@@ -5571,3 +5571,104 @@ Everything else in M21 "Done when" stands as built; this note signs no other cha
 6. The tests that pin the old 640 px text (test/audit-one-line.test.js) and the 1280 px desktop schedule row (test/m9-am9-am11.test.js) are updated to these widths.
 
 **Built after signing — not signed text (2026-12-02), M21 am12, am13 and am13c to am13g (branch `m21-am12-cleanup`).** Facts from the branch's commits; the signed blocks above are the spec. am12: the person-facing sentences of batches 9a to 9f moved into `src/refusalwords.js` (same words; the word list follows each move; the item 1 guard `test/m21-item1-guard.test.js` was red first with the old literals standing, then green with 7 raw-checker files and `bin/fwdloop` allow-listed, each with its reason). am13 item 1 and am13d: a Stop is a row of its own in the Grouped Audit; a step with a Stop is one fold per leg, the divider at the top level between folds (`splitAtStops`, `auditGroupOf`, `diariesWithin` in `src/panel/data.js`; the server hands the legs, the page draws them). am13 items 2 and 13c: the Audit group names the step by its job line goal; the step's top bar ends with its AI call and action totals and the Rounds table names each action through one table in `src/refusalwords.js`; `toolsLineText` was removed. am13 item 3: `stepSaysNotDoneText` adds its closing full stop only when the blocker has none (F301). am13 item 4 and am13a: see the note above (`deniedRunPaths`, `src/runnames.js`). am13e: a run's time is its working time, one owner `src/worktime.js` `runWorkMs(runDir, auditRows)` (borrowed from bareloop v0.65.0 `legsWallMs`); the Run tab `took`, the Audit summary, the runs grid, the Reuse average and the history row's `wallMs` read it; a run whose leg has no row of its own, or that has no `pids.jsonl`, reads "time not recorded" (null, never 0); a run that drafted again shows its own `setup.jsonl` in its run folder. am13f: a continued `cap-halt` splits the step into one fold per leg like a Stop, the capped fold and the divider carry `money cap reached (<spent>)` (`moneyCapReachedReason`); the cut asks `isResumableEnding`; 15 dead POC scripts were deleted (F305). am13g (F307): one switch point for the Audit's one-line layout, up to 810 px and 900 to 1440 px; the desktop schedule-row checks in `test/m9-am9-am11.test.js` moved to 1600 px, above the signed 1440; `test/m21-f307-fold-spill.test.js` sweeps every 10 px from 320 to 1920.
+
+**M22 scope — SIGNED by hamr 2026-12-03 ("sign m22"), the text exactly as shown (.claude/scratch/loop-v066/scope-draft.md with the number filled in = m22-body.md, sha256 5a6754262ec1…); the number M22 is hamr's pick.** hamr's ruling with the signature (not signed text): "if you are confused about any part, or contradicts older one, we will mostly sign and map loop". Why: hamr 2026-12-03 "take all now" of bareloop v0.66.0 items A-J; file map in this session (J already in fwd).
+
+## M22 scope
+> **M22 — copy bareloop v0.66.0: bareguard 0.41, shape relations, quantity, money signs, several rules per field, item labels, one Not checked reason, the Result column, one schedule list.**
+>
+> 1. **Copied, not built.** fwdloop copies items A-I below from bareloop's released tag v0.66.0 (merge 57c735ad), each changed file with a `// borrowed-from: bareloop <path>@v0.66.0 (57c735ad)` header, never an import, ported as M19 item 1 ports. Where a fwd signed rule differs (the Ask, Accept, send, the typed `done`, M20 am9g's other-currency verdict), fwd's rule stays and the port is named in the build notes.
+> 2. **The items** (hamr's pick 2026-12-03, "take all now"):
+>    - A. bareguard `^0.37.0` → `^0.41.0`, with the closed Gate defaults: every step's Gate gets an action allow-list, and `net.allowDomains ["*"]` only on MCP steps (as bareloop's `mcpAllowlist`).
+>    - B. itemShape relations (compare, requiredWhen, uniqueBy); a negating rule passes only through a kept relation; a requiredWhen target is presence-only.
+>    - C. A number with a unit in words (quantity: unit and decimal), the unit copied as the input writes it.
+>    - D. A money sign or unit only when the input writes it; one owner for "this rule has a working check" (`truthRefused` deleted).
+>    - E. One shape field may carry several `~` rules; links go both ways; one row per rule.
+>    - F. Per-item money labels: a price check without a label only with signed item labels.
+>    - G. A Not checked row gives one reason.
+>    - H. The Result tab's field names share one column; Not checked text wraps.
+>    - I. One schedule list: day tick boxes and every 15 / 30 / 60 minutes, the choices filtered by job type.
+>    - J is not copied: fwd already sums each audit row once and ends a leg's time before a later Accept.
+> 3. **Order**, each piece after its own pre-registered $0 POC on the real path: A; G and H; fwd's page money reading brought to bareloop's at the tag (needed by D and F); D; B; C; E; F. I is independent and may go at any point.
+> 4. **Known gaps carried from the tag.** bareloop's F422 gap A (a page writing "US dollars" gets no unit check), F422 gap B (a "US dollars" price rule can show checked while a wrong currency passes) and F424 (a "$12 a month" page garbles the readout of a price rule) come with D-F. They are written in fwd's FINDINGS when copied and fixed only by copying bareloop's fix from its next release tag, never patched here. F and the quantity part of C are test-proven only at bareloop.
+> 5. **What this replaces.** Where this copy and an earlier signed text disagree (M19 item 5 and its Must fail "the shape prompt or a copied screen word differs from the tag" now read tag v0.66.0; M19's R1 "a bound grounded only in the field's own rule" becomes "in a rule the field carries"; M19's Out of scope "conditional required" is now in; the M9 / M20 am5 schedule list gains the new choices), the copy wins for these items only; every other signed text stands.
+>
+> **Done when:** each piece's POC is run and recorded; every copied file diffs clean against the tag except the named ports; hamr's walk on the real panel greens a money page job, a list-of-items job with a relation and a quantity, and a job on an every-15-minutes schedule; the full suite is green.
+>
+> **Must fail when:** a step uses an action its Gate does not allow; a non-MCP step gets an open network; a money field gets a sign the input does not write; a negating rule takes a shape field except through a kept relation; a schedule choice outside its job type's list is accepted; a copied file differs from the tag outside a named port.
+>
+> **Out of scope:** bareloop's shape/money redesign after v0.66.0 (copied from its next tag, a later amendment); J; anything bareloop changes after v0.66.0; old runs are not repaired.
+
+**M22 amendment 1 — SIGNED by hamr 2026-12-03 ("sign m22 am1"), the text exactly as shown (.claude/scratch/m22-b/am1-draft.md, sha256 878190271772…).** Why: piece B map found bareloop tells the step its relations (src/rubricstep.js `relationBriefOf`), against M19 amendment B; hamr's M22 ruling "map loop" on a clash.
+
+> **M22 amendment 1 — a shape step is also told its relations (bareloop v0.66.0 `relationBriefOf`).**
+>
+> 1. A step whose shape part keeps a relation (compare, requiredWhen, uniqueBy) is also told, by code, before its first try, each kept relation in the check row's own words, under the line `Between the fields of ONE item, every item keeps these:` (bareloop src/rubricstep.js `relationBriefOf` at v0.66.0, copied unchanged). It is told the relation's words only, never a verdict and never a check's result.
+> 2. This widens M19 amendment B ("told the fields only ... never its other guardrails") for kept relations only. Every other guardrail stays untold; a step whose shape keeps no relation gets the brief it gets today.
+>
+> **Must fail when:** a step is told a relation its shape does not keep; a step is told a verdict, a check's result, or a guardrail that is neither a field nor a kept relation of its shape; a shape step with no kept relation gets a changed brief.
+
+**M22 amendment 2 — SIGNED by hamr 2026-12-03 ("sign it", in reply to the shown text), the text exactly as shown (.claude/scratch/m22-e/am2-draft.md, sha256 fde99293712e…).** Why: piece E map found bareloop gives each `~` rule feeding one shape field its own row, against M19 amendment 7 item 5; hamr's M22 ruling "map loop" on a clash.
+
+> **M22 amendment 2 — piece E's one row per rule replaces M19 amendment 7 item 5 (bareloop v0.66.0).**
+>
+> 1. When several `~` rules feed one shape field (M22 item E), each rule keeps its own row, as bareloop v0.66.0 shows them; the rows share the field's check and each names its own rule.
+> 2. This replaces M19 amendment 7 item 5 ("Two `~` rules that one check took make one row ... the second rule's text shows under JOB LINES, not as a row of its own") and that amendment's Must fail clause "a second rule taken by one check gets its own row", for these rules only. Every other part of M19 amendment 7 stands.
+>
+> **Must fail when:** a `~` rule that feeds a shape field has no row of its own; two rules share one row; a rule's row names another rule's words.
+
+**M22 amendment 3 — SIGNED by hamr 2026-12-04 ("sign m22 am3"), the text exactly as shown (.claude/scratch/m22-i/am3-draft.md, sha256 78bd328df0d5…).** Why: piece I map found bareloop offers every job type the full schedule list, against the MCP list of M13 item 5 / PRD line 572 and the M20 am6 three-kind guard; hamr's M22 ruling "map loop" on a clash.
+
+> **M22 amendment 3 — piece I's schedule list as bareloop v0.66.0 `scheduleChoicesOf`.**
+>
+> 1. Every job type (plain, MCP, Tickets MCP) is offered By hand, Every 15 / 30 / 60 minutes, and the day tick boxes with a time: seven days ticked is every day, Monday to Friday is weekdays, one day is weekly, any other set is those days. A plain job keeps the two file choices; a Tickets MCP job keeps "a new ticket". fwd has no Check type, so every fwd job takes bareloop's list for a rubric job.
+> 2. The tick boxes replace the Every day, Weekdays and Every <day> options. A schedule already signed with one of those kinds keeps its file, its hash and its firing, and opens on the tick boxes.
+> 3. This replaces the MCP list "By hand, or Every day" (M13 item 5, PRD line 572) and the three clock kinds of the M20 amendment 6 guard (now five: daily, weekdays, weekly, days, every-minutes), for these choices only.
+>
+> **Must fail when:** a job type is offered, or any door accepts, a choice outside its list; a schedule signed before this changes its shape, hash or firing; a 15, 30 or 60 minute schedule fires before the job's first green run.
+
+**M22 amendment 3a — SIGNED by hamr 2026-12-04 ("sign m22 am3a"), the text exactly as shown (.claude/scratch/m22-i/am3a-draft.md, sha256 1e40e43a8df8…).** Why: piece I build read am3 item 1 as dropping Tickets' file choices, which M20 am5 item 1 gives Tickets (test/m12-p2-ui.test.js red); hamr picked 2 ("a ticket starts its run, not a local file").
+
+> **M22 amendment 3a — a Tickets MCP job has no file choices.**
+>
+> 1. A Tickets MCP job is offered By hand, Every 15 / 30 / 60 minutes, the day tick boxes with a time, and "a new ticket", on both cards. It is not offered "When <file> is updated" or "When a new file arrives in <folder>": a ticket starts its run, not a local file (hamr's pick 2026-12-04, "2").
+> 2. This replaces, for Tickets MCP only, the file choices M20 amendment 5 item 1 gave Tickets "as the Run card has them today". Every other part of M20 amendment 5 and M22 amendment 3 stands.
+>
+> **Must fail when:** either card offers a Tickets MCP job a file choice, or any door accepts one.
+
+**M22 amendment 4 — SIGNED by hamr 2026-12-04 ("sign m22 am4"), the text exactly as shown (.claude/scratch/m22-reuse/am4-draft.md, sha256 2d368f862339…).** Why: hamr's live walk, new-shape2-2: a schedule picked on Reuse was dropped at Draft (startReuseDraft calls setFlow with no schedule; pre-existing, not from piece I); hamr picked 1, reset unless changed on purpose.
+
+> **M22 amendment 4 — a schedule picked on Reuse goes with the new job (live: new-shape2-2, 2026-12-04).**
+>
+> 1. On Reuse, when the job is changed and the person has changed the When choice, the new job's draft carries that choice as its Schedule, exactly as if picked on the New job card: off until the first green run, signed with the job. When the When choice is left as it was, the new job starts at By hand; the old job's schedule is never copied on its own (hamr's pick 2026-12-04: "it should reset to avoid mistakes unless intentionally changed").
+> 2. The old job's own schedule is not changed by this.
+>
+> **Must fail when:** a When choice changed on Reuse is missing from the new job's draft or from its schedule after the first green run; a new job made by Reuse with the When choice untouched gets a schedule; the old job's schedule changes.
+
+**Built after signing — not signed text (2026-12-04), M22 amendment 4 (branch `m22-copy-loop-v066`).** Facts from the branch commits; the signed block above is the spec. Red test 1db77a74, `test/m22-am4-reuse-schedule.test.js` (4 tests: a, b and d were red before the fix, c passed). Fix dfc833be, `src/panel/index.html` `startReuseDraft` passes `whenChanged() ? whenTriggerFromBoxes() : null` to the existing `setFlow(type, mcp, sched)`; test c (When untouched gives By hand) was proven able to fail by removing `whenChanged() ?` temporarily. Full suite at dfc833be: 6155 tests, 6149 pass, 0 fail, 6 skipped. hamr walked it on his real panel 2026-12-04 and it passed: Reuse with When changed to every 15 minutes carries it into the draft's Schedule; When untouched gives By hand. Unchecked: the Must-fail clause "missing ... from its schedule after the first green run" was not walked live (same path as the New card's schedule, not exercised for a Reuse job).
+
+**Built after signing — not signed text (2026-12-04), M22 named ports (branch `m22-copy-loop-v066`).** Facts from a diff of every M22 copied file against bareloop v0.66.0 (the signed scope's "diffs clean against the tag except the named ports"); the signed block above is the spec. Where fwd differs from the tag on purpose, and why:
+- `src/rowresults.js` and `src/shaperesult.js`: the tag's shape `cite` branch, `citeGaps` loop and `citedItemsMarkdown` are not copied; fwd has no `cite` on a shape part (named already in the `src/shaperows.js` header: "no `cite`"; the cite forms are retired, "The old cell cite retires", M10 item 8). `shapeItemRecordsOf` (the tag's F399 report-only `shape-items` spine record) is not copied: M22 items A-I do not name F399 and fwd has no writer of that record, so it would have no caller (to be ruled by hamr if he wants F399 taken).
+- `src/shapebuild.js` `says()` (item count "per / each <label>"): a sticky `/s?\b/y` loop for the tag's `new RegExp`; same matches; M1 signed scope item 6 (no `new RegExp` in src/).
+- `src/shaperows.js` `itemCountOf` (M19 am11 item 1) is fwd's: the rule's own item count is read by code from its words. Because of it the tag's AI-pointed `countFromRule` / `atLeast` item count (the tag's `count.min` "at least N" `[default]` line, `shapeCountWords` and `takesShape`'s `itemCount?.rule` clause in `src/checkblock.js`) is not copied: M19 am11 items 1 and 2 make that rule the line's one count on its own `[you]` row (named already in the `src/shapelook.js` header: "without the tag's `countFromRule`").
+- `src/checkblock.js` `shapeCandidates` has `!r.can?.final`: M20 am9g's other-currency verdict, which the signed M22 item 1 names as a fwd rule that stays. `factsFor` signs a phrase fact's words from the row (`r.words` that are proved on the page), not the tag's `r.can.words`: M19 am5 (5998345d, "a second deliberate difference").
+- `src/refusalwords.js` `scheduleDaysText`: resolved on hamr's word 2026-12-04 ("yes to both"), 4eec366f: it now says the tag's `SCHEDULE_DAYS_SAY` words exactly (no full stops; the time word is `The time must be a whole hour 0-23 and minute 0-59`, no longer `TIME_BAD`, which the card's time box still uses). The tag's callers add one `.` (`${f.say}.`); fwd's two callers (`src/schedule-shape.js`, `src/panel/authorcard.js`) add that same `.`, nothing more. Not signed text.
+- `src/trigger-clock.js`: the tag's `withTicks` is not copied (deleted unused in 1a3f7384: the Run card reads an old day kind's ticks from `card.ticks`, the trigger stays as signed); the tag's header sentence "Missed slots collapse to ONE catch-up" is not in the header; `due()` carries it (its own doc line, unchanged since M9). Ledger and `skipsWhenBusy` were named before.
+- `src/schedule-choices.js`: the tag's `newCardChoices` (a list per Flow and Check type) and `triggerSignProblem` are not copied: fwd has no Check type (`scheduleChoices()` is the per-flow-type list the page gets) and no repo job; fwd's sign checks are `allowsTrigger` (one list) with `checkTarget` in `src/trigger-files.js` (M20 am5, M22 amendment 3).
+- Copied now (item 3, fwd's page money reading to the tag's): `src/pagedry.js` reads a money fact that signs `decimal: ","` in its form (`AFTER_LABEL_COMMA`, `numberAtEndComma`, the canonical amount). Named port: `AFTER_LABEL_COMMA` is a literal (the tag builds it with `new RegExp` from `NUM_COMMA`; M1 item 6), and `signedOf` adds the decimal after `factsOfLook` (fwd's `factsOfLook` does not carry it). Red test 7b84644f (`test/m22-f-comma-decimal.test.js`, 3 of 4 red), fix 7163bca3. Also: `shapeFieldBody` (fwd-only, unused anywhere) deleted; the per-item test's `/result 3, fact "price"/` assertion restored to the tag's (it passes).
+- `MAX_SHAPE_FIELDS` (fwd-only, unused, dropped at the tag): resolved on hamr's word 2026-12-04 ("yes to both"), 1079a651: deleted from `src/shapelook.js`; `test/fixtures/m19-shapelook-tag.json` re-baselined, exactly its doc line and export line out of `core`.
+
+**M22 exit note — SIGNED by hamr 2026-12-04 ("sign m22 exit note."), the text exactly as shown (.claude/scratch/m22-reuse/m22-exit-draft.md, sha256 306853664ac8…).**
+
+**M22 exit note (DRAFT, for hamr to sign; not a signature).**
+
+M22 "Done when" reads: "each piece's POC is run and recorded; every copied file diffs clean against the tag except the named ports; hamr's walk on the real panel greens a money page job, a list-of-items job with a relation and a quantity, and a job on an every-15-minutes schedule; the full suite is green."
+
+1. **POCs run and recorded** in docs/logs/FINDINGS.md: A F308, G F309, H F310, piece 3 F311, D F312, B F313, C F314, E F315, F F316, I F317. F312 is FAIL on the letter of bar 1, not rescored: the 18 differing paths are all refusal text from fwd's signed word owner (M21 am8 item 6), ruled from signed text (M22 item 1); D proceeds.
+2. **Copied files against the tag v0.66.0.** Every file with a `borrowed-from: bareloop ...@v0.66.0` header was diffed against the tag (2026-12-04). What differs is either copied now (the comma-decimal money reading, 7b84644f red, 7163bca3 green; the per-item labels test assertion restored; `shapeFieldBody`, `MAX_SHAPE_FIELDS` deleted, 1079a651; the day-tick words made the tag's, 4eec366f) or named as a port with the fwd signed rule that keeps it, in the "Built after signing" note at the end of the M22 block (8ada8827, 24a3200c). Not copied and not in items A-I: the tag's F399 `shapeItemRecordsOf` spine record (no writer in fwd).
+3. **hamr's walk** on the real panel (port 4800), 2026-12-04: new-shape1 (money page) green; new-shape2 (laptops: relation, quantity, one row per rule) green; new-shape3 (every 15 minutes) armed at its first green run and fired run-2 on the quarter hour. The M22 am4 walk (Reuse carries a changed When; an untouched When gives By hand) passed.
+4. **Full suite** at 24a3200c: 6159 tests, 6152 pass, 6 skipped, 1 fail. The fail was test/m13-p5-ui.test.js pinning the old time sentence that hamr's ruling (4eec366f, bareloop's words) replaced; the test now pins the new sentence (78f3f573, test file only, rerun 6 of 6 pass). No src changed after that run.
+
+Open, not closed by this note: M22 am4's Must-fail clause "missing ... from its schedule after the first green run" is test-proven on the draft only, not walked live.
+
+Everything else in M22 and its amendments 1-4 stands as signed; this note signs no other change.

@@ -6,7 +6,7 @@
 // No limits, no counts, no pass bar: only "can it read". No I/O, no clock, no model. The caller is src/pagelook.js `lookAtPage`.
 
 import { checkCited, factsOfLook } from './citedcheck.js';
-import { linesOf, numberAtEnd } from './pagerules.js';
+import { linesOf, numberAtEnd, numberAtEndComma } from './pagerules.js';
 import { asList } from './pagebits.js';
 import { redactSecrets } from './redact.js';
 
@@ -14,18 +14,29 @@ import { redactSecrets } from './redact.js';
 
 /** a number as the page writes it, thousands commas allowed: \d[\d,]*(?:\.\d+)?  (written out as literals - this repo bans dynamic patterns in src/) */
 const AFTER_LABEL = /^\s*(?:[$€£]\s*)?(\d[\d,]*(?:\.\d+)?)/;
+// borrowed-from: bareloop src/pagedry.js@v0.66.0 (57c735ad) (AFTER_LABEL_COMMA; NAMED PORT: the tag builds it with `new RegExp` from NUM_COMMA, written out as a literal, src/ bans a built pattern)
+/** the same, for a page that writes the decimal mark as a comma: groups of three joined by "." or a space (NUM_COMMA in src/pagerules.js) */
+const AFTER_LABEL_COMMA = /^\s*(?:[$€£]\s*)?(\d{1,3}(?:[. ]\d{3})+(?:,\d+)?|\d+(?:,\d+)?)/;
+/** the symbols a currency may be; one right before a number reads the number after it (M22 F: borrowed-from bareloop src/pagedry.js@v0.66.0 (57c735ad), `SIGNS`, F249 ae6428e8) */
+const SIGNS = ['$', '€', '£'];
 /** the name every dry-read claim is made under (the checker only needs one name; the fact's own is not read) */
 const CLAIM = 'price';
 const SOURCE = 'page';
 
 /**
  * The result lines of a kept money fact: with a label, every page line where a kept label is followed by a number (one sign between allowed);
- * with no label (U1 moved it to a unit, e.g. "€533 total"), every line where a number is followed by a kept unit.
+ * with no label (U1 moved it to a unit, e.g. "€533 total", or a sign alone), every line where a number sits right before a kept unit or sign, or right after a kept sign.
  * @param {string} text @param {KeptFact} k @returns {{quote: string, value: string}[]}
  */
 export function moneyResultLines(text, k) {
   const raw = text.split('\n');
   const squashed = linesOf(text);
+  // M22 item 3 (bareloop v0.66.0): a fact that signs `decimal: ","` is read in that form, and the value is always the canonical amount ("1057.65")
+  const comma = k.decimal === ',';
+  const afterLabel = comma ? AFTER_LABEL_COMMA : AFTER_LABEL;
+  const endNumber = comma ? numberAtEndComma : numberAtEnd;
+  /** the page's amount as a canonical decimal string */
+  const canon = (/** @type {string} */ a) => (comma ? a.replace(/[. ]/g, '').replace(',', '.') : a.replace(/,/g, ''));
   /** @type {{quote: string, value: string}[]} */
   const out = [];
   squashed.forEach((ln, i) => {
@@ -33,25 +44,30 @@ export function moneyResultLines(text, k) {
     let amount;
     if (k.words.length) {
       for (const w of k.words) {
-        for (let at = ln.indexOf(w); at !== -1 && amount === undefined; at = ln.indexOf(w, at + w.length)) amount = AFTER_LABEL.exec(ln.slice(at + w.length))?.[1];
+        for (let at = ln.indexOf(w); at !== -1 && amount === undefined; at = ln.indexOf(w, at + w.length)) amount = afterLabel.exec(ln.slice(at + w.length))?.[1];
         if (amount !== undefined) break;
       }
     } else {
-      for (const u of k.unit ?? []) {
-        for (let at = ln.indexOf(u); at !== -1 && amount === undefined; at = ln.indexOf(u, at + u.length)) amount = numberAtEnd(ln.slice(0, at));
+      // M22 F (bareloop v0.66.0, F249): with no label a number before a kept unit or sign, or after a kept sign, is the amount (per-item labels keep no label)
+      for (const u of [...(k.unit ?? []), ...(k.currency ?? [])]) {
+        for (let at = ln.indexOf(u); at !== -1 && amount === undefined; at = ln.indexOf(u, at + u.length)) {
+          amount = endNumber(ln.slice(0, at));
+          if (amount === undefined && SIGNS.includes(u)) amount = afterLabel.exec(ln.slice(at + u.length))?.[1];
+        }
         if (amount !== undefined) break;
       }
     }
-    if (amount !== undefined) out.push({ quote: raw[i].trim(), value: amount.replace(/,/g, '') });
+    if (amount !== undefined) out.push({ quote: raw[i].trim(), value: canon(amount) });
   });
   return out;
 }
 
 /**
  * The fact as the drafter would sign it (same function: `factsOfLook`), under the one claim name, with no number rule: only "can it read".
+ * M22 item 3 (bareloop v0.66.0 `signedOf`): it also carries the decimal mark it signs; `factsOfLook` does not, so it is added here (checkblock's `factsFor` signs it the same way).
  * @param {KeptFact} k @returns {Record<string, any>}
  */
-const signedOf = (k) => factsOfLook({ name: CLAIM, shape: k.shape, words: k.words, ...(k.unit ? { unit: k.unit } : {}), ...(k.currency ? { currency: k.currency } : {}) })[0];
+const signedOf = (k) => ({ ...factsOfLook({ name: CLAIM, shape: k.shape, words: k.words, ...(k.unit ? { unit: k.unit } : {}), ...(k.currency ? { currency: k.currency } : {}) })[0], ...(k.decimal === undefined ? {} : { decimal: k.decimal }) });
 
 /**
  * Dry-read every kept money fact; drop (as `reads-no-result`) the ones whose forms read no result line. Other facts pass through untouched.

@@ -1045,6 +1045,9 @@ export const dropR1lText = (word, other) => `"${word}" does not show the same am
 export const DROP_S1_NAME = 'One result is one record; ask for N results instead.';
 /** @param {string|undefined} fact @param {string|undefined} other */
 export const dropS1Text = (fact, other) => `"${fact}" would read the same value as "${other}". The page gives no second label for it.`;
+// borrowed-from: bareloop src/refusalwords.js@v0.66.0 (57c735ad) (the s1-twice sentence)
+/** @param {string|undefined} fact */
+export const dropS1TwiceText = (fact) => `"${fact}" was listed twice; it is checked once.`;
 /** @param {string|undefined} fact */
 export const dropNoLabelText = (fact) => `No word on this page reads "${fact}" safely.`;
 /** @param {string|undefined} word */
@@ -1101,8 +1104,6 @@ export const shapeNameUsedTwiceText = (name) => `the name "${name}" is used twic
 export const SHAPE_NESTED_NOT_OFFERED = 'a nested object field is not offered yet';
 /** @param {string} kind */
 export const shapeKindNotOnMenuText = (kind) => `${kind} is not a field kind on the menu`;
-/** @param {number} rule */
-export const shapeRuleHasFieldText = (rule) => `rule ${rule} already has a field`;
 /** @param {string} name */
 export const shapeNoLimitText = (name) => `${name}: no limit from your rule`;
 /** @param {string} quoted the labels, each in quotes, comma-joined */
@@ -1148,6 +1149,7 @@ export const shapeNameIsFactKeyText = (name) => `"${name}" is a key of the fact 
 /** @param {string[]} kinds */
 export const shapeKindOneOfText = (kinds) => `one of ${kinds.join(' | ')}`;
 export const SHAPE_RULE_NUMBER_BAD = 'the number of the ~ rule the field comes from (an integer, 1 or more)';
+export const SHAPE_RULES_BAD = 'the numbers of the ~ rules the field comes from (two or more integers, 1 or more; one rule is `rule`)';
 export const SHAPE_ROW_BAD = '"agent" (the tag of a field code made its own row) or absent';
 export const SHAPE_ITEMS_WHOLE = 'a whole number of items';
 /** @param {string} at @param {number|string} n @param {string} unit @param {string} bound */
@@ -1222,6 +1224,81 @@ export const gapCountOverText = (at, f, measured, limit) => `${at}: ${f} lists $
 export const gapMoreProblemsText = (at, more) => `${at}: and ${more} more problem(s) in the items`;
 /** @param {string} at @param {string} kind */
 export const gapCannotCheckText = (at, kind) => `${at}: the items cannot be checked (${kind})`;
+
+// -- the three relations between the fields of one item (M22 piece B; bareloop v0.66.0 `shape-relation/*` and `shape-item/*` rows, bareguard compare / requiredWhen / uniqueBy): the check row as the person reads it, and the red as one sentence.
+// src/shaperows.js writes the row, src/shapewords.js reads the red and picks the sentence.
+/** how each compare op reads, as [when it holds, when it fails]: numbers and money; dates and times say `is after`, `is before`. ONE table for the check row, the worker's brief and the red */
+const COMPARE_WORDS = Object.freeze({
+  '=': ['equals', 'does not equal'], '!=': ['differs from', 'is the same as'], '<': ['is less than', 'is not less than'], '<=': ['is at most', 'is not at most'], '>': ['is more than', 'is not more than'], '>=': ['is at least', 'is not at least'],
+});
+const COMPARE_WHEN_WORDS = Object.freeze({
+  ...COMPARE_WORDS, '<': ['is before', 'is not before'], '<=': ['is on or before', 'is not on or before'], '>': ['is after', 'is not after'], '>=': ['is on or after', 'is not on or after'],
+});
+/** @param {unknown} op @param {unknown} kind the kind of the compared fields @param {boolean} failed @returns {string} one compare op as words (an op this table does not know is printed as it came) */
+const compareWords = (op, kind, failed) => {
+  const t = /** @type {Record<string, string[]>} */ (kind === 'date' || kind === 'time' ? COMPARE_WHEN_WORDS : COMPARE_WORDS);
+  return Object.hasOwn(t, String(op)) ? t[String(op)][failed ? 1 : 0] : failed ? `does not satisfy "${op}" with` : String(op);
+};
+/** @param {unknown} name @returns {string} a field's name as a person says it: `end_km` is `end km` */
+const fieldWords = (name) => String(name).replace(/[_-]+/g, ' ');
+/** @param {unknown} list names or values @param {string} last `and` / `or` @param {(x: unknown) => string} [each] @returns {string} `a`, `a and b`, `a, b and c` (a string is kept as it came) */
+const listWords = (list, last, each = String) => {
+  if (!Array.isArray(list)) return each(list);
+  const xs = list.map(each);
+  return xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${last} ${xs[xs.length - 1]}`;
+};
+/** a number field that reads the number standing right before its unit words (bareguard 0.41 `quantity`): the check row's words (the tag's row 'shape-field-words/quantity') @param {unknown} unit one unit or a list of them */
+export const quantityWordsText = (unit) => `a number followed by ${listWords(unit, 'or')}`;
+/** @param {{field: unknown, op: unknown, to: unknown, kind?: unknown}} f */
+export const relationCompareText = (f) => `${fieldWords(f.field)} ${compareWords(f.op, f.kind, false)} ${fieldWords(f.to)}`;
+/** @param {{trigger: unknown, values: unknown, target: unknown}} f */
+export const relationRequiredWhenText = (f) => `if ${fieldWords(f.trigger)} is ${listWords(f.values, 'or')}, ${fieldWords(f.target)} is given`;
+/** @param {{fields: unknown}} f */
+export const relationUniqueText = (f) => `no two items share ${listWords(f.fields, 'and', fieldWords)}`;
+/** @param {string} at @param {unknown} field @param {unknown} op @param {unknown} to @param {unknown} kind */
+export const itemCompareFailedText = (at, field, op, to, kind) => `${at}: ${fieldWords(field)} ${compareWords(op, kind, true)} ${fieldWords(to)}`;
+/** @param {string} at @param {unknown} field @param {unknown} [to] undefined when the red does not name the other field */
+export const itemCompareUnlikeText = (at, field, to) => (to === undefined ? `${at}: ${fieldWords(field)} is read in a different currency than the field it is compared with` : `${at}: ${fieldWords(field)} and ${fieldWords(to)} use different currencies`);
+/** @param {string} at @param {unknown} field @param {unknown} trigger @param {unknown} [values] undefined when the signed part is not at hand */
+export const itemMissingWhenText = (at, field, trigger, values) => `${at}: ${fieldWords(field)} is missing (${values === undefined ? `${fieldWords(trigger)} says it is needed` : `${fieldWords(trigger)} is ${listWords(values, 'or')}`})`;
+/** @param {string} at @param {number} first the first holder's item number, 1-based @param {unknown} [fields] undefined when the signed part is not at hand */
+export const itemDuplicateOfText = (at, first, fields) => (fields === undefined ? `${at} has the same values as item ${first} in the fields that must differ` : `${at} has the same ${listWords(fields, 'and', fieldWords)} as item ${first}`);
+/** why a rule a relation carries is Not checked when the person dropped a field the relation names */
+export const RELATION_FIELD_DROPPED_WHY = 'A field this check needs was dropped, so it is Not checked and you judge it at Accept.';
+/** the reds of a shape part's relations and of a field only a relation names (src/shaperows.js shapeShapeReds): part-shape details, named by their path */
+export const SHAPE_REL_BAD = 'true (a field only a relation names, which has no row or rule of its own) or absent';
+export const SHAPE_RELATIONS_BAD = 'a list of {rule, kind, ...} relations or absent';
+export const SHAPE_RELATION_RULE_BAD = 'the number of the ~ rule the relation comes from (an integer, 1 or more)';
+/** @param {readonly string[]} kinds */
+export const shapeRelationFormText = (kinds) => `{rule, kind: ${kinds.join(' | ')}, ...}`;
+/** the red of a shape part whose relation names a field the part does not hold @param {string} names */
+export const relationFieldAbsentText = (names) => `a relation names ${names}, which the shape does not hold`;
+/** the sentence a rule's own row says when its relation was refused @param {string} why */
+export const relationRefusedText = (why) => `The check it asks for could not be built (${why}), so you judge it at Accept.`;
+/** the plain reasons code refuses a relation for (bareloop `shape-build/relation-*`) */
+export const RELATION_ONLY_RULE_WHY = 'this rule says what is not wanted, so it can be checked only as a relation between fields, not as a field of its own';
+export const RELATION_NOT_OBJECT = 'a relation is not an object';
+export const RELATION_NO_RULE = 'a relation names no rule of this line';
+/** @param {string} kind */
+export const relationKindText = (kind) => `${kind} is not a relation between fields that can be checked`;
+/** @param {string} names */
+export const relationFieldText = (names) => `${names} cannot be used as a field here`;
+/** @param {string} field */
+export const relationSelfText = (field) => `${field} is compared with itself`;
+/** @param {string} op */
+export const relationOpText = (op) => `${op} is not a way to compare`;
+/** @param {string} field @param {string} to */
+export const relationKindsText = (field, to) => `${field} and ${to} are not both numbers, amounts of money, dates or times of one kind`;
+/** @param {string} field */
+export const relationSameFieldText = (field) => `${field} is both the field to give and the field that decides`;
+/** @param {string} field @param {string} kind */
+export const relationTriggerText = (field, kind) => `${field} is a ${kind} field, not text or one of a list`;
+/** @param {string} field */
+export const relationValuesText = (field) => `a value to wait for is not in your rule or in the values of ${field}`;
+/** @param {number} max @param {string} names */
+export const relationKeyCountText = (max, names) => `a key needs 1 to ${max} different fields (${names})`;
+/** @param {string} message */
+export const relationUnsignableText = (message) => `it cannot be signed: ${message}`;
 
 // -- the sheet checks' words and the ticket list's (src/sheetblock.js, sheetclaims.js, sheetfind.js, sheetrun.js, ticket-shape.js)
 export const SHEET_CHECK_NAME_FALLBACK = 'a check';
@@ -1850,6 +1927,10 @@ export const PICK_WHEN_TYPED_TEXT_SAY = `${PICK_WHEN_IT_RUNS} A schedule is not 
 export const scheduleTriggerTakesText = (kind, where, extra) => `A "${kind}" trigger takes a kind, a role and a ${where}, not "${extra}". Nothing was changed.`;
 /** @param {string} role @param {string[]} roles the inputs the job takes */
 export const scheduleNoInputNamedText = (role, roles) => `This job has no input named "${role}" (it takes: ${roles.join(', ') || 'none'}). Pick one of those. Nothing was changed.`;
+/** M22 piece I: why ticked days make no schedule (`clockTriggerOfTicks`, src/trigger-clock.js), by its code. Bareloop's words (`SCHEDULE_DAYS_SAY`@v0.66.0). @param {'none'|'bad'|'time'} why */
+export const scheduleDaysText = (why) => (why === 'none' ? 'Tick at least one day' : why === 'bad' ? 'The days ticked are not days of the week' : 'The time must be a whole hour 0-23 and minute 0-59');
+/** @param {string} kind @param {string} field the field that is not allowed */
+export const scheduleExtraFieldText = (kind, field) => `A ${kind} schedule takes no "${field}". Nothing was changed.`;
 /** @param {string} where 'folder' or 'path' */
 export const scheduleFullPathText = (where) => `The ${where} must be a full path on one line, like /home/you/inbox. Nothing was changed.`;
 /** @param {string} extra */

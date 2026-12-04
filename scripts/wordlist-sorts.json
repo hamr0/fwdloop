@@ -751,6 +751,10 @@
   "no reason given": {
    "cat": "prompt",
    "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
+  },
+  "checkblock: {} reached build() with a per-fact red that match() should have refused: {}": {
+   "cat": "dev",
+   "why": "bareloop v0.66.0 e228dcb1: a developer error thrown if a rule reaches build() with a per-fact red, which match() refuses first; never reached by a person"
   }
  },
  "src/checked.js": {
@@ -1980,11 +1984,6 @@
    "batch": 4,
    "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
   },
-  "{}: \"{}\" is not a field of a list-of-items check (fields, minItems, maxItems)": {
-   "cat": "person",
-   "batch": 4,
-   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
-  },
   "{}: this step's check is \"{}\", which is not the class its line earns": {
    "cat": "person",
    "batch": 4,
@@ -2574,6 +2573,11 @@
    "cat": "person",
    "batch": 4,
    "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "{}: \"{}\" is not a field of a list-of-items check (fields, relations, minItems, maxItems)": {
+   "cat": "person",
+   "batch": 4,
+   "why": "declaration red: fed to the drafter AND returned as phase red reds shown on the card / CLI draft RED (author.js:290, 750)"
   }
  },
  "src/draft-steps.js": {
@@ -3691,10 +3695,6 @@
   "manage in Settings &gt; MCP": {
    "cat": "label",
    "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
-  },
-  "Day of the week": {
-   "cat": "label",
-   "why": "static heading, field label, button or aria-label in the page markup"
   },
   "Which of the job's inputs": {
    "cat": "label",
@@ -5707,6 +5707,10 @@
    "cat": "person",
    "batch": 3,
    "why": "subject of a shape gap sentence (plainShapeGap) shown as the try error on Audit"
+  },
+  "  Between the fields of ONE item, every item keeps these:": {
+   "cat": "prompt",
+   "why": "step brief / emit_artifact request text told to the model"
   }
  },
  "src/runner.js": {
@@ -5852,18 +5856,6 @@
    "cat": "label",
    "why": "schedule choice label in the card menu"
   },
-  "Every day at HH:MM": {
-   "cat": "label",
-   "why": "schedule choice label in the card menu"
-  },
-  "Weekdays at HH:MM": {
-   "cat": "label",
-   "why": "schedule choice label in the card menu"
-  },
-  "Every <day> at HH:MM": {
-   "cat": "label",
-   "why": "schedule choice label in the card menu"
-  },
   "When <file> is updated": {
    "cat": "label",
    "why": "schedule choice label in the card menu"
@@ -5933,6 +5925,46 @@
    "why": "shape look request text sent to the model"
   },
   "Return ONLY a JSON object, no prose, no code fence, with \"shapes\" empty when no line is a list of items:\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "A ~ rule may be about how the fields of ONE item relate. Put such a rule in \"relations\" (its \"fromRule\" is the rule's number on the line) and give every field it names in \"extraFields\" (fromRule null, with its kind). Only these three forms exist:\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "- {\"fromRule\":N,\"kind\":\"compare\",\"field\":\"a\",\"op\":\">=\",\"to\":\"b\"}: field a is {} field b of the same item; both fields are of the same kind: {}. ": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "Example: the rule \"the finish lap is greater than the start lap\" is {\"fromRule\":1,\"kind\":\"compare\",\"field\":\"finish_lap\",\"op\":\">\",\"to\":\"start_lap\"}.\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "- {\"fromRule\":N,\"kind\":\"requiredWhen\",\"target\":\"x\",\"field\":\"t\",\"in\":[\"v\"]}: field x must be given only when field t holds one of the values the rule names; t is kind {}. ": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "Example: the rule \"if the type is express, give the courier\" is {\"fromRule\":1,\"kind\":\"requiredWhen\",\"target\":\"courier\",\"field\":\"type\",\"in\":[\"express\"]}.\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "- {\"fromRule\":N,\"kind\":\"uniqueBy\",\"fields\":[\"a\",\"b\"]}: no two items hold the same value in all these fields together (at most {} fields). ": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "Example: the rule \"no seat is sold twice for one show\" is {\"fromRule\":1,\"kind\":\"uniqueBy\",\"fields\":[\"show\",\"seat\"]}.\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "A rule that is not one of these three forms gets no relation.\n": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "A number the input writes with a unit or currency in words or letters (kg, cm, US dollars, kWh/100 km): kind number, bounds quantity {\"unit\": the unit copied exactly as the input writes it, spaces and all}. Never change a written unit into a sign or another spelling: code checks that the unit is written on the input and reads the number right before those exact words, so a unit not copied as written is dropped and not checked. Use kind money only when the input itself writes a sign ($, €, £) next to the number. ": {
+   "cat": "prompt",
+   "why": "shape look request text sent to the model"
+  },
+  "Example: the rule \"each course is in furlongs\" is {\"name\":\"course_length\",\"kind\":\"number\",\"required\":true,\"bounds\":{\"quantity\":{\"unit\":\"furlongs\"}},\"fromRule\":1}.\n": {
    "cat": "prompt",
    "why": "shape look request text sent to the model"
   }
@@ -6477,6 +6509,26 @@
   "recordFire needs a due result with fire true": {
    "cat": "dev",
    "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "schedule minutes must be 15, 30 or 60": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "schedule days must be a list of days from {}": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "schedule days are not valid ({})": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "schedule days {} is a {} schedule: store it as {}": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
+  },
+  "schedule days must be listed in week order, Monday first": {
+   "cat": "dev",
+   "why": "schedule guard thrown on a malformed schedule object that schedule-shape already refused; code bug only"
   }
  },
  "src/trigger-files.js": {
@@ -6505,6 +6557,14 @@
   "guardrail: trigger {} {}": {
    "cat": "dev",
    "why": "9a dev-record: the trigger line the code writes into the signed job file and parses back"
+  },
+  "guardrail: trigger days {} {}": {
+   "cat": "dev",
+   "why": "9a dev-record: the trigger line the code writes for the row and reason words (describe); the parser never reads it back"
+  },
+  "guardrail: trigger every-minutes {}": {
+   "cat": "dev",
+   "why": "9a dev-record: the trigger line the code writes for the row and reason words (describe); the parser never reads it back"
   }
  },
  "src/try-checks.js": {
@@ -7374,11 +7434,6 @@
    "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
   },
   "{} is not a field kind on the menu": {
-   "cat": "person",
-   "owner": "src/refusalwords.js",
-   "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"
-  },
-  "rule {} already has a field": {
    "cat": "person",
    "owner": "src/refusalwords.js",
    "why": "unsure: row-edit / shape suggestion refusal shown under the check row on the card; refusals go to refusedFor/refused[] (sheetbuild.js:57) and I did not find the render site that prints them, only the drafter reject block; leaning person"

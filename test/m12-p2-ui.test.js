@@ -38,27 +38,24 @@ async function open(fileJd, width = 1280) {
 const opts = (chrome) => chrome.ev(`Array.prototype.map.call(${WHEN}.options, function(o){ return o.hidden || o.disabled ? "" : o.value; }).filter(Boolean)`);
 
 
-test('a ticket-list input offers the ticket choice (its own inputs only); file choices keep the file inputs; the path box is hidden for tickets; nothing spills at 390 and 320', { skip: SKIP && 'no browser' }, async (t) => {
+test('a ticket-list input offers the ticket choice (its own inputs only); no file choices (M22 am3a); the path box is hidden for tickets; nothing spills at 390 and 320', { skip: SKIP && 'no browser' }, async (t) => {
   for (const width of [1280, 390, 320]) {
     // eslint-disable-next-line no-await-in-loop
     const o = await open(false, width);
     if (!o) { t.skip('no chromium installed'); return; }
     const { chrome } = o;
-    assert.deepEqual(await opts(chrome), ['hand', 'daily', 'weekdays', 'weekly', 'file-updated', 'new-file', 'new-ticket']);
+    assert.deepEqual(await opts(chrome), ['hand', 'every-minutes', 'days', 'new-ticket'], 'M22 am3a: no file choices for a Tickets job');
     const roles = () => chrome.ev('Array.prototype.map.call(document.getElementById("jf-when-role").options, function(o){ return o.value; })');
     await chrome.ev(`${WHEN}.value = "new-ticket"; ${WHEN}.dispatchEvent(new Event("change", {bubbles: true}))`);
     assert.deepEqual(await roles(), ['jd']);
     assert.equal(await chrome.ev('document.getElementById("jf-when-path").hidden'), true);
     assert.equal(await chrome.ev('document.getElementById("jf-when-filebox").hidden'), false);
     assert.equal(await chrome.ev('document.documentElement.scrollWidth <= window.innerWidth'), true, `page spill at ${width}`);
-    await chrome.ev(`${WHEN}.value = "new-file"; ${WHEN}.dispatchEvent(new Event("change", {bubbles: true}))`);
-    assert.deepEqual(await roles(), ['resume']);
-    assert.equal(await chrome.ev('document.getElementById("jf-when-path").hidden'), false);
   }
 });
 
 test('a job without a ticket list does not offer the ticket choice', { skip: SKIP && 'no browser' }, async (t) => {
   const o = await open(true);
   if (!o) { t.skip('no chromium installed'); return; }
-  assert.deepEqual(await opts(o.chrome), ['hand', 'daily', 'weekdays', 'weekly', 'file-updated', 'new-file']);
+  assert.deepEqual(await opts(o.chrome), ['hand', 'every-minutes', 'days'], 'still a Tickets MCP job: no new ticket (no ticket list), and no file choices (M22 am3a)');
 });

@@ -1,0 +1,6 @@
+{
+ "session": "smx66u9tuq0mt",
+ "job": "new-shape4",
+ "label": "page-map",
+ "raw": "{\"facts\":[{\"name\":\"monthly price currency\",\"from\":\"line 1 rule 1\",\"shape\":\"money\",\"words\":[\"Basic plan:\",\"Pro plan:\",\"Team plan:\"],\"currency\":[\"US dollars\"],\"unit\":[\"a month\"],\"why\":\"Each plan line writes its amount in US dollars, so a result carries the dollar currency.\"},{\"name\":\"monthly price under 100\",\"from\":\"line 1 rule 2\",\"shape\":\"money\",\"words\":[\"Basic plan:\",\"Pro plan:\",\"Team plan:\"],\"currency\":[\"US dollars\"],\"unit\":[\"a month\"],\"why\":\"Each plan line's amount is followed by US dollars a month, and the page amounts are all under 100.\"}],\"cannot\":[]}"
+}

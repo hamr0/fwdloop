@@ -86,7 +86,7 @@ export function assembleFromBlock({ declaration, block, lines, lineSet, askLines
       close.cited = { source: fact.source, facts: fact.facts, ...(isRec(fact.count) ? { count: fact.count } : {}), ...(isRec(fact.asSeen) ? { asSeen: fact.asSeen } : {}) };
     } else close.class = sheet ? 'green' : shape ? /** @type {'green'} */ (shapeOnlyClass) : picks.length ? 'softgreen' : 'hitl';
     // the list-of-items check is its own close key, never `close.shape` (amendment E): the signed fields and the item count of the part
-    if (shape) close.itemShape = { fields: shape.fields, ...(Number.isInteger(shape.minItems) ? { minItems: shape.minItems } : {}), ...(Number.isInteger(shape.maxItems) ? { maxItems: shape.maxItems } : {}) };
+    if (shape) close.itemShape = { fields: shape.fields, ...(Array.isArray(shape.relations) && shape.relations.length > 0 ? { relations: shape.relations } : {}), ...(Number.isInteger(shape.minItems) ? { minItems: shape.minItems } : {}), ...(Number.isInteger(shape.maxItems) ? { maxItems: shape.maxItems } : {}) };
     if (picks.length) {
       const checks = picks.map(pickedOf);
       if (close.class === 'green') { close.picked = checks; pickedLines.add(n); } else close.shape = { picked: checks };

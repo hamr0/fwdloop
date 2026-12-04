@@ -14,6 +14,7 @@ import { homedir } from 'node:os';
 import { basename } from 'node:path';
 import { isFileKind } from './trigger-files.js';
 import { TICKET_LOOK_MS } from './trigger-tickets.js';
+import { DAYS } from './trigger-clock.js';
 
 /** @typedef {import('./trigger-line.js').Trigger} Trigger */
 
@@ -44,6 +45,9 @@ export function scheduledWords(t, home) {
   if (t.kind === 'daily') return `Every day at ${hhmm(t)}`;
   if (t.kind === 'weekdays') return `Weekdays at ${hhmm(t)}`;
   if (t.kind === 'weekly') return `${DAY_PLURAL[/** @type {keyof typeof DAY_PLURAL} */ (t.day)] ?? t.day} at ${hhmm(t)}`;
+  // M22 piece I (bareloop src/refusalwords.js scheduledWords@v0.66.0): "Every N minutes", "Every Mon, Wed, Fri at 09:00"
+  if (t.kind === 'every-minutes') return `Every ${t.minutes} minutes`;
+  if (t.kind === 'days') return `Every ${t.days.map((/** @type {string} */ d) => DAY_SHORT[DAYS.indexOf(d)] ?? d).join(', ')} at ${hhmm(t)}`;
   if (t.kind === 'file-updated') return `When ${basename(t.path)} is updated`;
   if (t.kind === 'new-ticket') return `When a new ticket arrives in ${t.role}`;
   const folder = tilde(/** @type {{folder: string}} */ (t).folder, home);

@@ -1,0 +1,5 @@
+{
+ "session": "smx61zusocao9",
+ "label": "shape-map",
+ "raw": "{\"shapes\":[{\"line\":1,\"fields\":[{\"name\":\"plan\",\"kind\":\"text\",\"required\":true,\"bounds\":{\"minChars\":1},\"fromRule\":null},{\"name\":\"monthly_price\",\"kind\":\"number\",\"required\":true,\"bounds\":{\"quantity\":{\"unit\":\"US dollars\"},\"lt\":100},\"fromRule\":1}],\"extraFields\":[],\"relations\":[],\"itemCountFrom\":[],\"countFromRule\":null}]}"
+}

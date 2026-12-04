@@ -371,10 +371,15 @@ export function resolvePrimitives(catalogue, grantedVerbs, ctx) {
   let gate;
   try {
     // M4d am29 item 3 / M21 am13 item 4: the job's own files and the diaries are denied to the model (bareloop's `fs.deny`; the one list is src/diary.js)
-    // M13 item 5: an allowlist is exclusive for EVERY action (F116 measured it denying fs too), so with signed MCP tools it lists the step's verbs as well as their names
+    // M13 item 5: an allowlist is exclusive for EVERY action (F116 measured it denying fs too), so it lists the step's verbs as well as the signed MCP tool names
+    // M22 piece A (bareguard 0.41 closes the Gate by default): EVERY step gets the allow-list, and only an MCP step opens the network (any domain, for its bridge); every other step opens nothing.
+    // borrowed-from: bareloop src/planrun.js@v0.66.0 (57c735ad) (tools.allowlist on every step, net.allowDomains ['*'] on MCP steps only, the terminate humanChannel)
+    // named port (M22 item 1): the list holds fwd's verb names, not bareloop's action types, because bareguard matches `action.tool ?? action.type` and fwd's gate actions carry `tool` = the verb (F308).
     gate = new Gate({
       fs: { readScope, writeScope: [outDir], deny: deniedRunPaths(runDir) },
-      ...(mcp ? { tools: { allowlist: [...(grantedVerbs ?? []), ...mcp.tools.map((t) => mcpToolName(mcp.server, t))] } } : {}),
+      tools: { allowlist: [...(grantedVerbs ?? []), ...(mcp ? mcp.tools.map((t) => mcpToolName(mcp.server, t)) : [])] },
+      ...(mcp ? { net: { allowDomains: ['*'] } } : {}),
+      humanChannel: async () => ({ decision: 'terminate' }),
     });
   } catch (err) {
     return { tools: {}, reds: [fileScopeBadText(err.message)] };

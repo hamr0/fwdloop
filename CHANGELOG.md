@@ -5,6 +5,59 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.43.0] - 2026-12-05
+
+M22: a copy of bareloop v0.66.0 (items A-I). bareguard moves to ^0.41.0 with closed Gate defaults; a list-of-items job
+can keep relations between the fields of one item and read a quantity with its unit; a money field takes a sign or
+unit only when the input writes it; several `~` rules can feed one shape field, one row each; the Not checked row
+gives one reason; and every job type gets one schedule list with day tick boxes and every 15 / 30 / 60 minutes. The
+POCs behind it (F308-F317) are in `docs/logs/FINDINGS.md`.
+
+### Added
+- Relations between the fields of one item in a list-of-items job: compare, requiredWhen and uniqueBy. A negating rule
+  passes only through a kept relation, and a requiredWhen target is checked for presence only. The step is told each
+  kept relation in the check row's own words, under `Between the fields of ONE item, every item keeps these:`, and
+  never a verdict or a check's result (M22 item B, amendment 1).
+- A number with a unit in words (quantity: unit and decimal), the unit copied as the input writes it (M22 item C).
+- Several `~` rules can feed one shape field. Each rule keeps its own row; the rows share the field's check and each
+  names its own rule. Dropping a rule leaves every field it fed (M22 item E, amendment 2).
+- Per-item money labels: a price check without a label is allowed only with signed item labels, and a label-less money
+  fact is read by its sign on each item line (M22 item F).
+- One schedule list for every job type (plain, MCP, Tickets MCP): By hand, every 15 / 30 / 60 minutes, and day tick
+  boxes with a time. Seven days ticked is every day, Monday to Friday is weekdays, one day is weekly, any other set is
+  those days. A plain job keeps its two file choices; a Tickets MCP job keeps "a new ticket" and has no file choices.
+  The choices are filtered by job type at all three doors. A schedule signed before keeps its file, hash and firing and
+  opens on the ticks it stands for. An every-minutes schedule does not fire before the job's first green run (M22 item
+  I, amendments 3 and 3a).
+- Money pages that write a decimal comma (for example `1.057,65 €`) are read in their form by the dry read.
+
+### Changed
+- bareguard `^0.37.0` to `^0.41.0`. Every step's Gate gets an action allow-list, and the network opens
+  (`net.allowDomains ["*"]`) only on MCP steps (M22 item A).
+- A money field takes a sign or unit only when the input writes it; one owner decides whether a rule has a working
+  check (M22 item D).
+- The page money reading is brought to bareloop v0.66.0 (`src/pagerules.js`); a `reads-no-amount` drop is shown as a
+  read note.
+- A Not checked row gives one reason, in the check block, the drafter's NOT CHECKED line and the drop line. Two facts
+  of one name read `was listed twice; it is checked once` (M22 item G).
+- The Result tab's shape field names share one column as wide as the longest name, and Not checked text wraps (M22
+  item H).
+- The day tick time refusal says bareloop's words: `The time must be a whole hour 0-23 and minute 0-59`.
+- A When choice changed on Reuse goes with the new job as its Schedule (off until the first green run, signed with the
+  job). A When choice left untouched gives the new job By hand; the old job's schedule is never copied and is not
+  changed (M22 amendment 4).
+
+### Known gaps carried from bareloop v0.66.0
+- A page that writes "US dollars" gets no unit check (bareloop F422 gap A), a "US dollars" price rule can show checked
+  while a wrong currency passes (F422 gap B), and a "$12 a month" page garbles the readout of a price rule (F424).
+  They are fixed only by copying bareloop's fix from its next release tag.
+
+### Development only (not in the package)
+- Test-only fix: a test panel's close ends its keep-alive connections first, so a polling headless chromium can't
+  deadlock teardown. Nothing in `src/`.
+- The M22 named ports (what differs from the tag on purpose, and why) are recorded in
+  `docs/wiki/the-module-ladder.md`.
+
 ## [0.42.0] - 2026-12-02
 
 M21 continued: every person-facing sentence now lives in one owner file (no wording change), and the Audit is reshaped

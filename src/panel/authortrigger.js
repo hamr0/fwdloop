@@ -19,7 +19,7 @@ import {
   monthlyUnreadableText, TOOLS_UNREADABLE, SHOWN_CARD_CHANGED, TAIL, FLOWS_FOLDER_MISSING, notSignedFlowText, inputNeededText, inputNotTakenText,
   NO_GREEN_SAY, ticketInputNotListText, NO_MCP_SERVER_SAY, NEW_TICKET_ONLY_TICKETS_UNCHANGED, ticketLookToolMissingText, nothingChangedText, fileTriggerPageChangedText, fileTriggerPageSignedText,
   NO_SEND_STEP_SAY, notARunNameChangedText, redNothingChangedText, planKeptUnreadableText, planNoLongerSignedText, noEarlierRunInputText, inputNotThereText, NO_MODEL_RECORDED_SAY,
-  scheduleNotSignedText, MONTH_NO_ROOM_SAY, RUN_DID_NOT_START, RUN_DID_NOT_START_SAY, ticketStartedNowText, ONE_TICKET_LIST_SAY, PICK_WHEN_IT_RUNS_SIGNED, startedByTriggerText,
+  scheduleNotSignedText, MONTH_NO_ROOM_SAY, RUN_DID_NOT_START, RUN_DID_NOT_START_SAY, ticketStartedNowText, ONE_TICKET_LIST_SAY, PICK_WHEN_IT_RUNS_SIGNED, PICK_WHEN_IT_RUNS, NEW_TICKET_ONLY_TICKETS, startedByTriggerText,
 } from '../refusalwords.js';
 import { realpathSync } from 'node:fs';
 import { sha256Hex } from '../sha256.js';
@@ -36,9 +36,10 @@ import { canFlowRun, willNotRunSay } from '../canrun.js';
 import { FLOW_FILES, checkFlowName, listFlowNames, listRunIds, planForReuse, sameJob, readRunJobCopy, readSignedFlow, realRootOrNull, resolveRunDir, signedHashOf } from '../flow.js';
 import { readFileInside } from '../inside.js';
 import { SCHEDULE_WAITING_SAY, scheduleHead, scheduledWords } from '../summary-words.js';
-import { armTrigger, isClockKind, nextSlot, validateSchedule } from '../trigger-clock.js';
+import { armTrigger, isClockKind, nextSlot, validateSchedule, ticksOfTrigger } from '../trigger-clock.js';
 import { createFileTrigger, fileTriggerWhy, isFileKind } from '../trigger-files.js';
 import { shapeOf } from '../schedule-shape.js';
+import { allowsTrigger } from '../schedule-choices.js';
 import { lookProblemOf } from '../trigger-tickets.js';
 import { WATCHABLE, ticketListsOf } from '../ticket-shape.js';
 import { LOOK_TOOL } from '../ticket-draft.js';
@@ -203,6 +204,8 @@ export function createTriggerDoor(opts) {
     const shaped = shapeOf(body?.trigger === undefined ? 'missing' : body.trigger, roles);
     if (!shaped.ok) return reply(400, { refused: 'bad-trigger', say: shaped.say });
     let { trigger } = shaped;
+    // M22 am3 Must fail: a choice outside the job type's list is refused here too (a new ticket has its own words, `newTicketTrigger`)
+    if (trigger !== null && trigger.kind !== 'new-ticket' && !allowsTrigger(flowTypeOf(read.declaration), trigger)) return reply(400, { refused: 'bad-trigger', say: nothingChangedText(PICK_WHEN_IT_RUNS) });
     if (trigger !== null && trigger.kind === 'new-ticket') {
       const filled = newTicketTrigger(read, trigger);
       if (!filled.ok) return reply(400, { refused: 'bad-trigger', say: filled.say });
@@ -483,6 +486,7 @@ export function createTriggerDoor(opts) {
       const roles = (plan.arbiter.sources ?? []).map((/** @type {any} */ s) => s.role);
       const unsigned = (/** @type {string} */ say) => ({ ok: /** @type {false} */ (false), say: say.replace(/ Nothing was changed\.$/, ` ${TAIL.signed}`) });
       if (spec.kind === 'new-ticket') {
+        if (!allowsTrigger(flowTypeOf(plan.declaration), spec)) return { ok: false, say: `${NEW_TICKET_ONLY_TICKETS} ${TAIL.signed}` };
         const lists = Object.keys(ticketListsOf(plan.arbiter));
         if (lists.length !== 1) return { ok: false, say: ONE_TICKET_LIST_SAY };
         return newTicketTrigger(plan, { role: lists[0] });
@@ -490,6 +494,7 @@ export function createTriggerDoor(opts) {
       const shaped = shapeOf(spec, roles);
       if (!shaped.ok) return unsigned(shaped.say);
       const trigger = shaped.trigger;
+      if (trigger !== null && !allowsTrigger(flowTypeOf(plan.declaration), trigger)) return { ok: false, say: PICK_WHEN_IT_RUNS_SIGNED };
       if (trigger !== null && isFileKind(trigger.kind)) {
         const fileTrigger = /** @type {FileTrigger} */ (trigger);
         if (Object.hasOwn(pageAddressesOf(plan.arbiter), fileTrigger.role)) return { ok: false, say: fileTriggerPageSignedText(fileTrigger.role) };
@@ -663,7 +668,8 @@ export function createTriggerDoor(opts) {
       const r = this.read(flow);
       if (r === null) return null;
       return {
-        trigger: r.trigger, words: scheduledWords(r.trigger), armed: r.armed, hasGreenRun: r.hasGreenRun,
+        // M22 piece I: a day kind's `ticks` are the days it stands for, so a schedule signed before opens on the tick boxes (display only, never stored; its own field: `trigger` is what was signed)
+        trigger: r.trigger, ticks: ticksOfTrigger(r.trigger), words: scheduledWords(r.trigger), armed: r.armed, hasGreenRun: r.hasGreenRun,
         // M13 piece 5: a schedule signed with the job waits for a green run; the card can still Cancel it, and says so in the signed grey words
         refusal: r.hasGreenRun || r.waiting ? null : NO_GREEN_SAY,
         ...(r.waiting ? { waitingSay: SCHEDULE_WAITING_SAY } : {}),

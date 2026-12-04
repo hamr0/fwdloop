@@ -564,7 +564,7 @@ function checkItemShapeKey(step, label, effectiveClass, reds) {
   const at = `declaration: ${label}.close.itemShape`;
   const part = step.close.itemShape;
   if (!isRec(part)) { reds.push(`${at} must be an object {fields, minItems, maxItems}`); return; }
-  for (const k of Object.keys(part)) if (!['fields', 'minItems', 'maxItems'].includes(k)) reds.push(`${at}: "${k}" is not a field of a list-of-items check (fields, minItems, maxItems)`);
+  for (const k of Object.keys(part)) if (!['fields', 'relations', 'minItems', 'maxItems'].includes(k)) reds.push(`${at}: "${k}" is not a field of a list-of-items check (fields, relations, minItems, maxItems)`);
   if (step.close.class !== effectiveClass) reds.push(`${at}: this step's check is "${step.close.class ?? effectiveClass}", which is not the class its line earns`);
   if (step.close.class === 'hitl') reds.push(`${at} is for a step whose answer is checked; this step's check is "hitl"`);
   const fact = isRec(step.close.cited) ? step.close.cited : null;

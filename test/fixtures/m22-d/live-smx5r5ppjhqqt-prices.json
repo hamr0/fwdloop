@@ -1,0 +1,36 @@
+{
+ "session": "smx5r5ppjhqqt",
+ "run": "mx5r6zvm",
+ "jobLines": [
+  {
+   "n": 1,
+   "text": "List each plan with its monthly price.",
+   "rules": [
+    "each price is in US dollars",
+    "each price is under 100 US dollars"
+   ]
+  }
+ ],
+ "prices": "Basic plan: 12 US dollars a month\nPro plan: 29 US dollars a month\nTeam plan: 79 US dollars a month\nStorage on every plan: 50 GB\n",
+ "pageMapRaw": "{\"facts\":[{\"name\":\"plan price\",\"from\":\"line 1\",\"shape\":\"money\",\"words\":[\"Basic plan:\",\"Pro plan:\",\"Team plan:\"],\"why\":\"each result's amount right after a plan name is that plan's monthly price\",\"currency\":[\"US dollars\"],\"unit\":[\"US dollars\",\"a month\"],\"lang\":\"en\"}],\"cannot\":[{\"from\":\"line 1 rule 1\",\"why\":\"the page writes the currency as 'US dollars' in words, so dollar amounts are already US dollars and no separate page word carries that check\"}]}",
+ "shapeMapRaw": "{\"shapes\":[{\"line\":1,\"fields\":[{\"name\":\"plan\",\"kind\":\"text\",\"required\":true,\"bounds\":{},\"fromRule\":null},{\"name\":\"price\",\"kind\":\"money\",\"required\":true,\"bounds\":{\"currency\":\"$\",\"max\":99.99},\"fromRule\":2}],\"extraFields\":[],\"relations\":[],\"itemCountFrom\":[],\"countFromRule\":null}]}",
+ "authorEdit": {
+  "op": "reading",
+  "line": 1,
+  "rules": [
+   2
+  ],
+  "fact": "plan price",
+  "reading": {
+   "op": "lt",
+   "value": 100
+  }
+ },
+ "countEdit": {
+  "op": "add",
+  "kind": "count",
+  "line": 1,
+  "min": 3,
+  "max": 3
+ }
+}
