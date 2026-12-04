@@ -95,7 +95,8 @@ test('the card sends the schedule it shows: Every … at 07:05 with all days tic
   assert.ok(await c.waitFor('document.getElementById("chat-main-btn").disabled === false'));
   await c.ev('document.getElementById("chat-main-btn").click()');
   assert.ok(await c.waitFor('window.__bodies.length === 2'));
-  assert.ok(await c.waitFor('document.getElementById("jf-err-schedule").textContent.indexOf("The time must be an hour 0-23 and a minute 0-59, like 09:00.") !== -1'), 'the refusal sits under the Schedule box');
+  // M22: bareloop v0.66.0 SCHEDULE_DAYS_SAY words, hamr's ruling 2026-12-04
+  assert.ok(await c.waitFor('document.getElementById("jf-err-schedule").textContent.indexOf("The time must be a whole hour 0-23 and minute 0-59.") !== -1'), 'the refusal sits under the Schedule box');
   // By hand: no schedule in the body
   await setSel(c, 'jf-sched', 'hand');
   assert.ok(await c.waitFor('document.getElementById("chat-main-btn").disabled === false'));
