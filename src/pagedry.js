@@ -14,13 +14,15 @@ import { redactSecrets } from './redact.js';
 
 /** a number as the page writes it, thousands commas allowed: \d[\d,]*(?:\.\d+)?  (written out as literals - this repo bans dynamic patterns in src/) */
 const AFTER_LABEL = /^\s*(?:[$€£]\s*)?(\d[\d,]*(?:\.\d+)?)/;
+/** the symbols a currency may be; one right before a number reads the number after it (M22 F: borrowed-from bareloop src/pagedry.js@v0.66.0 (57c735ad), `SIGNS`, F249 ae6428e8) */
+const SIGNS = ['$', '€', '£'];
 /** the name every dry-read claim is made under (the checker only needs one name; the fact's own is not read) */
 const CLAIM = 'price';
 const SOURCE = 'page';
 
 /**
  * The result lines of a kept money fact: with a label, every page line where a kept label is followed by a number (one sign between allowed);
- * with no label (U1 moved it to a unit, e.g. "€533 total"), every line where a number is followed by a kept unit.
+ * with no label (U1 moved it to a unit, e.g. "€533 total", or a sign alone), every line where a number sits right before a kept unit or sign, or right after a kept sign.
  * @param {string} text @param {KeptFact} k @returns {{quote: string, value: string}[]}
  */
 export function moneyResultLines(text, k) {
@@ -37,8 +39,12 @@ export function moneyResultLines(text, k) {
         if (amount !== undefined) break;
       }
     } else {
-      for (const u of k.unit ?? []) {
-        for (let at = ln.indexOf(u); at !== -1 && amount === undefined; at = ln.indexOf(u, at + u.length)) amount = numberAtEnd(ln.slice(0, at));
+      // M22 F (bareloop v0.66.0, F249): with no label a number before a kept unit or sign, or after a kept sign, is the amount (per-item labels keep no label)
+      for (const u of [...(k.unit ?? []), ...(k.currency ?? [])]) {
+        for (let at = ln.indexOf(u); at !== -1 && amount === undefined; at = ln.indexOf(u, at + u.length)) {
+          amount = numberAtEnd(ln.slice(0, at));
+          if (amount === undefined && SIGNS.includes(u)) amount = AFTER_LABEL.exec(ln.slice(at + u.length))?.[1];
+        }
         if (amount !== undefined) break;
       }
     }
