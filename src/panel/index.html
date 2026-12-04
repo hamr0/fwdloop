@@ -5813,6 +5813,7 @@
     var sessionId = null;        // the draft's id (GET /api/author/<id>)
     var sessionLive = false;     // a draft exists that is not abandoned or signed
     var lastState = null;        // the draft as the server last described it
+    var draftScheduleTicks = null;   // M22 piece I: the days an old day kind on the draft's saved card stands for (a field of the draft's state, display only)
     var signInfo = null;         // the first Sign click's reply: { hash, flowName, capUsd, runId, split }
     var signClickedOnce = false;
     var reviseOpen = false;      // amendment 14 item 2: Revise was pressed on a green plan, so every card field is open (ONE writer: setReviseOpen)
@@ -7078,7 +7079,7 @@
       else refusalEl.textContent = r.words;
     }
     function renderActions(state){
-      lastState = state;
+      lastState = state; draftScheduleTicks = state.scheduleTicks || null;
       renderQuestion(state);
       renderExtras(state);
       // a newer plan than the one the first Sign click showed (a change came back, or another tab): the first click is void; sign re-checks on the server too
@@ -7455,17 +7456,18 @@
     // If one exists, this tab takes it over as if it had started it: the card filled from the draft's own copy, the poll loop, the
     // progress list, the readout and the main button. A signed or abandoned draft never comes back (empty card).
     // ONE writer of the New-job boxes from a draft's card (attach, and Revise opening on the newest card)
-    function fillCardFields(c, ticks){
+    function fillCardFields(c){
       setVal("jf-name", c.flowName); setVal("jf-job", c.job); setVal("jf-cap-money", c.capUsd);
       setModelPick(c.provider || "", c.model || ""); thinkingEl.checked = c.thinking === true && !thinkingNone;
       refreshCapNote();
       setVal("jf-dest-folder", typeof c.destination === "string" ? c.destination : ""); setVal("jf-inputs", typeof c.inputs === "string" ? c.inputs : ""); setVal("jf-ask-wait", c.askWait || "1h");
-      setFlow(c.flowType, c.mcp, c.schedule && ticks ? Object.assign({}, c.schedule, {days: ticks}) : c.schedule);   // an old day kind opens on the ticks the server says it stands for
+      setFlow(c.flowType, c.mcp, c.schedule && draftScheduleTicks ? Object.assign({}, c.schedule, {days: draftScheduleTicks}) : c.schedule);   // an old day kind opens on the ticks the server says it stands for
     }
     function attachSession(d){
       openNewCard();
       setMode("new");
-      fillCardFields(d.card || {}, d.scheduleTicks);
+      draftScheduleTicks = d.scheduleTicks || null;
+      fillCardFields(d.card || {});
       sessionId = d.draftId;
       sessionLive = CLIENT_TERMINAL_PHASES.indexOf(d.phase) === -1;
       renderThread(d);
@@ -7499,7 +7501,7 @@
       resetCard();
     });
     // Revise (amendment 14 item 2): opens every card field, filled as last submitted; nothing is sent
-    reviseBtn.addEventListener("click", function(){ if(reviseBtn.disabled) return; if(lastState && lastState.card) fillCardFields(lastState.card, lastState.scheduleTicks); reviseOpen = true; refreshStartEnabled(); fitCardBoxes(); });
+    reviseBtn.addEventListener("click", function(){ if(reviseBtn.disabled) return; if(lastState && lastState.card) fillCardFields(lastState.card); reviseOpen = true; refreshStartEnabled(); fitCardBoxes(); });
     // Start over (amendment 14 item 3): the same draft call as Draft, from the card as it is now; the old draft's files stay (a new draft id, 2 new revises)
     startOverBtn.addEventListener("click", function(){ if(!startOverBtn.disabled) doDraft(sessionId); });
     qSend.addEventListener("click", function(){ doAnswer("rule"); });
