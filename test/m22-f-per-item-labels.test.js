@@ -56,7 +56,7 @@ for (const [file, sign] of [['plans-usd.txt', '$'], ['plans-eur.txt', '€']]) {
     const big = [good[0], good[1], { quote: q('Team plan', 129), values: { price: '129' } }];
     const over = await grade(file.replace('.txt', '-over.txt'), close, big); // the same plan priced at 129 on the page itself
     assert.equal(over.verdict, 'red', 'a value over the limit');
-    assert.match(over.gapLines.join('\n'), /price/);
+    assert.match(over.gapLines.join('\n'), /result 3, fact "price"/);
     const wrong = [good[0], { quote: good[1].quote, values: { price: '12' } }, good[2]];
     assert.equal((await grade(file, close, wrong)).verdict, 'red', 'the value of another plan');
     const nosign = [good[0], good[1], { quote: 'Team plan: 79 a month', values: { price: '79' } }];
