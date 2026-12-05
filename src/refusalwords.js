@@ -310,7 +310,8 @@ export const checkUnknownText = (kind) => `This step has an unknown kind of chec
 export const stepNotDoneText = (goal) => `Step "${goal}" did not say whether it finished.`;
 /** M21 am13c item 3: the plain phrase for each tool a step can call, shown in the Rounds table's Action column; a tool not on this table (an MCP tool) keeps its own name. The one table; the page holds none. */
 const ACTION_WORDS = Object.freeze({
-  read: 'read a file', grep: 'searched a file', write: 'wrote a file', edit: 'changed a file', readDocx: 'read a Word file', addressCells: 'read as a sheet',
+  // borrowed-from: bareloop src/refusalwords.js@v0.67.0 (ee2bf367) (M23 piece H: a0ac918d, the read tool is `read`, because it also lists folders; fwd's tool name is `read`, the tag's second key `shell_read` is bareloop's name and no fwd row carries it)
+  read: 'read', grep: 'searched a file', write: 'wrote a file', edit: 'changed a file', readDocx: 'read a Word file', addressCells: 'read as a sheet',
   recall: 'searched the files', get: 'read back a part', impact: 'found what uses it', related: 'found linked files', recent: 'listed recent changes',
   compress: 'read a function\'s outline', stash: 'set text aside', peek: 'glanced at set-aside text',
 });

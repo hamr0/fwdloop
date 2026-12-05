@@ -49,7 +49,7 @@ test('D2: the step fold has the tally, a line per try with its checks and output
   assert.deepEqual(f.tries[1].checks.map((c) => c.ok), [true, true, true, true, true]);
   // Round, Try, Action, Path, Decision in call order; a check row has no round; rounds count on across tries
   assert.deepEqual(f.rows.slice(0, 6).map((r) => [r.round, r.try, r.action, r.path, r.decision.replace(/^\$.*$/, '$')]), [
-    [1, 1, 'model call', null, '$'], [1, 1, 'read a file', 'inputs/jd.md', 'allow'], [1, 1, 'read a file', 'diary.jsonl', 'deny (fs.deny)'],
+    [1, 1, 'model call', null, '$'], [1, 1, 'read', 'inputs/jd.md', 'allow'], [1, 1, 'read', 'diary.jsonl', 'deny (fs.deny)'],
     [2, 1, 'model call', null, '$'], [3, 1, 'model call', null, '$'], [null, 1, 'check', 'artifacts/resume-summary.json', '✗ #4 #5 failed'],
   ]);
   assert.deepEqual(f.rows.filter((r) => r.round !== null).map((r) => r.round).filter((x, i, all) => i === 0 || x >= all[i - 1]).length, f.rows.filter((r) => r.round !== null).length, 'rounds never go back');
