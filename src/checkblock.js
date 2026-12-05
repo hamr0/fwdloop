@@ -3,6 +3,7 @@
 // borrowed-from: bareloop src/checkblock.js@v0.61.0 (fc56e1f3) (M19 S3: the shape rows, setShape and the shape Drops; where a hunk is not taken the line says `fwd keeps`)
 // borrowed-from: bareloop src/checkblock.js@v0.66.0 (57c735ad) (M22 piece B: takesShape, shapeCandidates, the relations of the shape part, 46958a26 and 46684cff; M22 piece E: 8838fa8c and 7212e3c0 only for buildShapePartOf (a field's `rules`, a dropped rule out of every field it fed) and the held field's offer, without the tag's `default` fields (fwd has none); and e228dcb1 only: a fact rule's per-fact legality is decided in match() by takeFact/factRed, the build-time refusal flag deleted; as at e228dcb1, the rest of the tag's checkblock is not copied here)
 // borrowed-from: bareloop src/checkblock.js@v0.67.0 (ee2bf367) (M23 piece E: cc141a6f, a nameless suggested check reads without an empty `count ""`; the sentence is suggestedNotBuiltText in src/refusalwords.js, the word owner)
+// borrowed-from: bareloop src/checkblock.js@v0.67.0 (ee2bf367) (M23 piece D: 74a2eb10, linkOfLookFact, the one owner of look fact -> link)
 // Where a signed fwd rule stays instead of the tag's line, the line says `fwd keeps` (hamr 2026-11-19: "checks move inside with the same flow we have, don't make unneccessary drift"): the own-words answer to any question (M10 am16), no `$prose` row and no floor row on the card (the card draws neither today), no `corrected` flag, and fwd's own sheet Not-checked words.
 // fwd never sets `repo` (it has no repo job), so the repo rows below are inert here and stay as the tag has them.
 // first ported from: bareloop src/checkblock.js@v0.56.0 (3383cce) + f148028e (M16 am2: an agreed answer's follower row takes its parent's check after the parts are numbered, 4 lines in build())
@@ -116,6 +117,15 @@ function placeFacts(name, strips, mk) {
   const base = String(name).replace(/\b(?:version|date|and)\b/gi, ' ').replace(/\s+/g, ' ').trim();
   const nm = (/** @type {string} */ sfx) => (base === '' ? sfx : `${base.slice(0, 64 - sfx.length - 1).trimEnd()} ${sfx}`);
   return strips.map((s) => mk(nm(s.kind), { shape: 'phrase', phrase: s.value, place: s.rule }));
+}
+
+/**
+ * The ONE owner of "look fact -> link" (a `~` rule's tied look fact, or the row a look fact becomes): every field a link or a row reads - name, shape, words, unit, currency, decimal, lang,
+ * source, itemLabels (per-item money, src/pagerules.js). A second hand-built copy once dropped `itemLabels`, and a label-less money link then read nothing (run mx8lt6p8, hamr 2026-12-04).
+ * @param {any} f a look fact (src/inputlook.js `LookFact`) @returns {any}
+ */
+function linkOfLookFact(f) {
+  return { name: f.name, shape: f.shape, words: [...(f.words ?? [])], unit: f.unit, currency: f.currency, decimal: f.decimal, lang: f.lang, source: f.source, itemLabels: f.itemLabels };
 }
 
 /**
@@ -378,7 +388,7 @@ export class CheckBlock {
       // a fact the look tied to a COUNTING `~` rule stays a fact of its own: the pick path owns that rule (R10, hamr 2026-11-09), so the rule uses no link
       const tied = Number.isInteger(f.forRule) ? this.ruleRows(f.line).find((r) => r.rule === f.forRule) : undefined;
       const row = tied && !isCountable(tied.text) ? tied : undefined;
-      const carried = { name: f.name, shape: f.shape, words: [...(f.words ?? [])], unit: f.unit, currency: f.currency, decimal: f.decimal, lang: f.lang, source: f.source, itemLabels: f.itemLabels };
+      const carried = linkOfLookFact(f);
       if (row) { (row.links ??= []).push({ ...carried, reading: f.reading }); continue; }
       this.addRow({ key: `L${f.line}.fact.${norm(f.name)}`, line: f.line, kind: 'fact', by: 'agent', from: 'look', ...carried });
     }
@@ -1247,7 +1257,7 @@ export class CheckBlock {
     if (!open.length) return { refusedBecause: 'already on the list: the look or an earlier reading already reads that rule' };
     for (const r of open) {
       r.aiReading = { fact: fact.name, reading: e.reading };
-      if (!r.links?.length) (r.links ??= []).push({ name: fact.name, shape: fact.shape, words: [...(fact.words ?? [])], unit: fact.unit, currency: fact.currency, decimal: fact.decimal, lang: fact.lang, source: fact.source });
+      if (!r.links?.length) (r.links ??= []).push(linkOfLookFact(fact));
     }
     return { accepted: true, landedKey: open[0].key };
   }
