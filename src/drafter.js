@@ -18,7 +18,7 @@
 // fwd: isRec from src/isrec.js (M21 item 13)
 import {
   NO_PRICE_TO_HOLD, actionFlagBadText, PAGE_NEEDS_FOLDER, DRAFT_MONEY_USED_UP, DRAFT_ANSWER_CUT_OFF, DRAFT_ANSWER_IN_TEXT, draftAnswerNotJsonText, providerFailedText, toolsListUnreadableText,
-  capLeftTooSmallText, atLeastText, CANT_CHECK_READING, tooManyAsksSpentText, shapeLookSkippedLine, draftRoundWhy, sheetLineUnplacedWhy,
+  capLeftTooSmallText, atLeastText, tooManyAsksSpentText, shapeLookSkippedLine, draftRoundWhy, sheetLineUnplacedWhy,
   carriedFieldsRed, CARRIED_SHEET_RED, notCheckedLineText,
 } from './refusalwords.js';
 import { isRec } from './isrec.js';
@@ -801,7 +801,8 @@ export async function draft({
     if (asks.length > 0) {
       const m = sumMeterings(meterings);
       const spent = m.costUsd === null || unmetered > 0 ? (m.costUsd === null ? 'unknown' : atLeastText(usdText(m.costUsd))) : usdText(m.costUsd);
-      const counted = [...lookAsks, ...blockShape.filter((a) => a.counted).map((a) => ({ ...a, reading: CANT_CHECK_READING }))];
+      // M23 A: a counted check ask is the AI-read-it-the-other-way ask (src/blockasks.js); it keeps its own reading in the stop words, as the tag's askRounds does (no remap). The can't-check reading is the no-check ask's (src/checkpick.js checkAsks)
+      const counted = [...lookAsks, ...blockShape.filter((a) => a.counted)];
       const tooMany = counted.length > MAX_LOOK_ASKS;
       if (tooMany && pageSources.length) removeFrozenPages(/** @type {string} */ (draftDir), Object.values(pages).map((q) => q.entry.frozen)); // a refused draft keeps no page copy
       return withAction({

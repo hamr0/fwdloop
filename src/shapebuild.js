@@ -1,4 +1,5 @@
 // borrowed-from: bareloop src/shapebuild.js@v0.66.0 (57c735ad)
+// borrowed-from: bareloop src/shapebuild.js@v0.67.0 (ee2bf367) (M23 piece A: abf94a95, boundGrounded reads a words bound only the way the rule's words point)
 // borrowed-from: bareloop src/shapebuild.js@v0.67.0 (ee2bf367) (M23 piece B: 0843d610 the unit and currency trim in signsOnInput, d3eb28c4 writesNoNumber and the hollow `minChars: 1` in hasRealBound, ground and buildShapeLine; copied as the tag has it)
 // Named ports (fwd differs from the tag): signsOnInput and the `texts` parameter as at the tag (c238269a + 5edc39ee + M22 piece C: e1072715, the quantity branch, `hasRealBound(bounds, ruleText)`; the `pageDecimal`, `linesOf` and `CURRENCY_SYMBOLS` imports come from fwd's src/pagerules.js); M22 piece B (relations: buildRelations, the `relationOnly` rules) with piece E (8838fa8c, 7212e3c0: a field's `rules`, `others`, `groundedIn`, `candidates`, no `rule-has-field` refusal) but without the tag's `defaultFields` and `countFromRule`; the tag's second signsOnInput call site (a field only a relation names) is in `resolve` below, as at the tag; the sentences are named functions of src/refusalwords.js, not the tag's `refusalWords('shape-build', ...)` rows
 // SHAPE JOBS (itemShape), docs/product/ITEM33-BUILD.md "Addendum 2026-11-18: shape jobs (itemShape)", clause 2 "Build or refuse" and the code rules R1-R5 of "POC results and code rules": the ONE builder of the shape
@@ -20,7 +21,7 @@ import { isRec } from './isrec.js';
 import { createRubric } from 'bareguard';
 import { lineRules, wordsSaidOn, asList } from './pagebits.js';
 import { isWritten, pageDecimal, linesOf, CURRENCY_SYMBOLS } from './pagerules.js';
-import { underNumbers, atMostNumbers } from './blockpick.js';
+import { underNumbers, atMostNumbers, wordBoundNumbers } from './blockpick.js';
 import { SHAPE_KINDS, ENTRY_KINDS, GROUNDED_BOUNDS, UPPER_BOUNDS, COUNT_BOUNDS, RELATION_KINDS, COMPARE_OPS, COMPARE_KINDS, UNIQUE_MAX_FIELDS, WHEN_TRIGGER_KINDS, nameWhy, shapeNameRules } from './shapemenu.js';
 import { shapeItemCheck } from './shaperows.js';
 import {
@@ -77,6 +78,10 @@ export function boundGrounded(key, v, text, required = false) {
   if (numeric) {
     const n = typeof v === 'number' ? v : Number(String(v).replace(',', '.').match(/-?\d+(?:\.\d+)?/)?.[0]);
     if (!Number.isFinite(n)) return false;
+    if (key === 'minWords' || key === 'maxWords') { // a words bound is grounded only when the rule's words point THAT way (wordBoundNumbers, one owner); "under N" sent as N and "at most N" sent as N-1 stay, lawOfWords signs them
+      const named = wordBoundNumbers(key, text);
+      return named.includes(n) || (key === 'maxWords' && ((underNumbers(text).includes(n) && named.includes(n - 1)) || (atMostNumbers(text).includes(n + 1) && named.includes(n + 1))));
+    }
     const cands = UPPER_BOUNDS.includes(key) ? [n, n + 1, Math.ceil(n)] : [n];
     const said = new Set((t.match(/\d+(?:[.,]\d+)?/g) ?? []).map((x) => Number(x.replace(',', '.'))));
     return cands.some((c) => said.has(c));

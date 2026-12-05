@@ -12,7 +12,7 @@ import { isCellsPath } from './closers.js';
 import { plainWords, OFFERED } from './checkwords.js';
 
 export { plainWords, OFFERED };
-import { isCountable, keepOrDrop, countCheck } from './blockpick.js';
+import { isCountable, keepOrDrop, countCheck, wordsSaid } from './blockpick.js';
 import { HOW_TO_ANSWER } from './pageask.js';
 import { CANT_CHECK_WORDS, NO_ENTRY_WHY, cantCheckQuestionText, proposeQuestionText } from './refusalwords.js';
 
@@ -119,9 +119,9 @@ export const SUGGEST_SCHEMA = Object.freeze({
 
 /**
  * What the call's answer comes to, one row per scoped guardrail: the check kept (or null) and why it was dropped. A guardrail the answer never mentions is
- * dropped as `no entry`; an entry for a guardrail that was not sent is ignored.
+ * dropped as `no entry`; an entry for a guardrail that was not sent is ignored. `aiOther`: the AI's words pick when it read the rule the other way than code (M23 A).
  * @param {{line: number, rule: number, text: string}[]} scoped @param {any} args the tool call's arguments
- * @returns {{line: number, rule: number, text: string, check: Record<string, any>|null, why: string|null}[]}
+ * @returns {{line: number, rule: number, text: string, check: Record<string, any>|null, why: string|null, aiOther?: Record<string, any>}[]}
  */
 export function rowsFromAnswer(scoped, args) {
   const entries = Array.isArray(args?.checks) ? args.checks : [];
@@ -131,7 +131,10 @@ export function rowsFromAnswer(scoped, args) {
     if (res.kept) return { ...s, check: res.check, why: null };
     // M10 am27 (3): a count rule is never "I can't check this"; with nothing kept from the call, CODE proposes the check its own readers name
     const own = countCheck(s.text);
-    return { ...s, check: own, why: own ? null : res.why };
+    // borrowed-from: bareloop src/checkpick.js@v0.67.0 (ee2bf367) (e70c5ddf, 60804e47): a words rule the AI read the OTHER way is kept beside code's reading, so the person is told (the question counts toward the 3)
+    const isWords = (/** @type {any} */ c) => c?.rule === 'minWords' || c?.rule === 'maxWords';
+    const aiOther = e !== undefined && isWords(e) && isWords(own) && wordsSaid(s.text) && e.rule !== own?.rule ? { rule: e.rule, value: e.value } : null;
+    return { ...s, check: own, why: own ? null : res.why, ...(aiOther ? { aiOther } : {}) };
   });
 }
 

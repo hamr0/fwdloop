@@ -3,6 +3,7 @@
 // borrowed-from: bareloop src/checkblock.js@v0.61.0 (fc56e1f3) (M19 S3: the shape rows, setShape and the shape Drops; where a hunk is not taken the line says `fwd keeps`)
 // borrowed-from: bareloop src/checkblock.js@v0.66.0 (57c735ad) (M22 piece B: takesShape, shapeCandidates, the relations of the shape part, 46958a26 and 46684cff; M22 piece E: 8838fa8c and 7212e3c0 only for buildShapePartOf (a field's `rules`, a dropped rule out of every field it fed) and the held field's offer, without the tag's `default` fields (fwd has none); and e228dcb1 only: a fact rule's per-fact legality is decided in match() by takeFact/factRed, the build-time refusal flag deleted; as at e228dcb1, the rest of the tag's checkblock is not copied here)
 // borrowed-from: bareloop src/checkblock.js@v0.67.0 (ee2bf367) (M23 piece E: cc141a6f, a nameless suggested check reads without an empty `count ""`; the sentence is suggestedNotBuiltText in src/refusalwords.js, the word owner)
+// borrowed-from: bareloop src/checkblock.js@v0.67.0 (ee2bf367) (M23 piece A: e70c5ddf, `disagreed` on the check ask and `aiOther` on the row)
 // borrowed-from: bareloop src/checkblock.js@v0.67.0 (ee2bf367) (M23 piece D: 74a2eb10, linkOfLookFact, the one owner of look fact -> link)
 // Where a signed fwd rule stays instead of the tag's line, the line says `fwd keeps` (hamr 2026-11-19: "checks move inside with the same flow we have, don't make unneccessary drift"): the own-words answer to any question (M10 am16), no `$prose` row and no floor row on the card (the card draws neither today), no `corrected` flag, and fwd's own sheet Not-checked words.
 // fwd never sets `repo` (it has no repo job), so the repo rows below are inert here and stay as the tag has them.
@@ -606,7 +607,7 @@ export class CheckBlock {
     }
     const proposal = r.pickProposal ?? countCheck(r.text);
     if (!this.asks) r.can = { ok: false, why: REASON.noPick };
-    else if (proposal) r.can = { ok: false, ask: 'check', proposal, why: REASON.waitingPick };
+    else if (proposal) r.can = { ok: false, ask: 'check', proposal, ...(r.aiOther && r.pickProposal ? { disagreed: r.aiOther } : {}), why: REASON.waitingPick };
     // borrowed-from: bareloop src/checkblock.js@v0.61.0 (fc56e1f3) (M19 am3: no count proposal is Not checked at once, never asked)
     else r.can = { ok: false, why: REASON.noPick };
   }
@@ -1082,7 +1083,7 @@ export class CheckBlock {
     this.open = [];
     for (const r of this.rows) {
       if (!r.can?.ask) continue;
-      this.open.push({ key: `${r.key}:${r.can.ask}`, rowKey: r.key, line: r.line, ruleText: r.text, ask: r.can.ask, proposal: r.can.proposal ?? null, ...(typeof r.can.question === 'string' ? { question: r.can.question } : {}), ...(Array.isArray(r.can.columns) ? { columns: r.can.columns, readings: r.can.readings } : {}), offers: { agree: r.can.proposal != null, drop: true } });
+      this.open.push({ key: `${r.key}:${r.can.ask}`, rowKey: r.key, line: r.line, ruleText: r.text, ask: r.can.ask, proposal: r.can.proposal ?? null, ...(r.can.disagreed ? { disagreed: r.can.disagreed } : {}), ...(typeof r.can.question === 'string' ? { question: r.can.question } : {}), ...(Array.isArray(r.can.columns) ? { columns: r.can.columns, readings: r.can.readings } : {}), offers: { agree: r.can.proposal != null, drop: true } });
     }
     return this.open;
   }
@@ -1269,6 +1270,7 @@ export class CheckBlock {
     const res = keepOrDrop(r.text, /** @type {any} */ ({ ...e.check }));
     if (!res.kept) return { refusedBecause: String(res.why) };
     r.pickProposal = res.check;
+    if (e.aiOther) r.aiOther = e.aiOther; // the AI read this words rule the other way (rowsFromAnswer): the ask says so
     return { accepted: true, landedKey: r.key };
   }
 

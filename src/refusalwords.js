@@ -800,6 +800,9 @@ export const CANT_CHECK_READING = "I can't check this";
 export const CANT_CHECK_WORDS = "I can't check this. Your own words, or Not checked?";
 /** @param {number} line @param {string} rule @param {string} how */
 export const cantCheckQuestionText = (line, rule, how) => `Line ${line}, guardrail "${rule}": ${CANT_CHECK_WORDS} ${how}`;
+// borrowed-from: bareloop src/refusalwords.js@v0.67.0 (ee2bf367) (M23 piece A: e70c5ddf, wordsDisagreeQuestion; the words are the tag's)
+/** @param {number} n @param {string} rule @param {string} codeWords @param {string} aiWords a words rule the AI read the other way (bareloop wordsDisagreeQuestion): both readings, said plainly */
+export const wordsDisagreeQuestion = (n, rule, codeWords, aiWords) => `Line ${n}, rule "${rule}": I read this as ${codeWords}; the AI read it as ${aiWords}.`;
 export const NO_ENTRY_WHY = 'no entry';
 /** M17 am5 item 2 (D3): the reason a `~` rule on a signed Ask line is Not checked, the signed words */
 export const ASK_LINE_REASON = 'you judge it at the Ask';
@@ -812,6 +815,9 @@ export const pickNotTakenText = (rule, k) => `${rule} does not take ${k}`;
 export const pickNotWholeText = (k, v, floor) => `${k} ${JSON.stringify(v)} is not a whole number >= ${floor}`;
 /** @param {string} k @param {unknown} v @param {number[]} named */
 export const pickNumberNotNamedText = (k, v, named) => `${k} ${v} is not a number the guardrail names (${named.join(', ') || 'it names none'})`;
+// borrowed-from: bareloop src/refusalwords.js@v0.67.0 (ee2bf367) (M23 piece A: ab96edef, `check-drop/wrong-way`; the words are the tag's)
+/** @param {string} k @param {unknown} v @param {string} asks the check the guardrail's own words ask for, in plain words (bareloop 'check-drop/wrong-way') */
+export const pickWrongWayText = (k, v, asks) => `${k} ${v} points the wrong way: the guardrail asks for ${asks}`;
 /** @param {string} k */
 export const pickNotWordsText = (k) => `${k} is not a list of words`;
 /** @param {string} k @param {string} s */
