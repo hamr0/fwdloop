@@ -5672,3 +5672,34 @@ M22 "Done when" reads: "each piece's POC is run and recorded; every copied file 
 Open, not closed by this note: M22 am4's Must-fail clause "missing ... from its schedule after the first green run" is test-proven on the draft only, not walked live.
 
 Everything else in M22 and its amendments 1-4 stands as signed; this note signs no other change.
+
+**M23 scope — SIGNED by hamr 2026-12-05 ("sign m23 scope"), the text exactly as shown (.claude/scratch/v0.67.0/m23-scope-draft.md, sha256 19cec955d9e2…); the number M23 is hamr's pick.** hamr's ask with the signature (not signed text): "look at schedule, we need maybe to copy what loop did, they read it once stored, read last read if nothing has changed" — a later amendment.
+
+## M23 scope
+> **M23 — copy bareloop v0.67.0: word bounds read the right way, money and unit fixes, "List N" means at least 1, a refused queued file waits before it tries again, "read".**
+>
+> 1. **Copied, not built.** fwdloop copies items A-E, G and H below from bareloop's released tag v0.67.0 (merge ee2bf367), each changed file with a `// borrowed-from: bareloop <path>@v0.67.0 (ee2bf367)` header, never an import, ported as M22 item 1 ports. Where a fwd signed rule differs (the Ask, Accept, send, the typed `done`, M21's one owner for words in src/refusalwords.js), fwd's rule stays and the port is named in the build notes. F is fwd's own, shaped on bareloop's back-off (item F says what is kept and what is left out).
+> 2. **The items** (hamr's pick 2026-12-05, "B", "take it"):
+>    - A. Word bounds read the right way (ffe87081, ab96edef, abf94a95, cb491bb8, e70c5ddf, 60804e47, e6d9bc14): "under 100 words" reads at most 99, "500 words minimum" and "no less than 100 words" read at least; when the AI reads a word rule the other way from the code, the draft asks the person, with Agree / Drop it / the box, and that question counts toward the 3 asks.
+>    - B. Money: a unit or currency form is trimmed before it is checked (0843d610); "has some text" carries a rule only when the rule writes no number (d3eb28c4).
+>    - C. Units: the job's own unit words win ("US dollars a month") (69140dba).
+>    - D. One owner for a look fact's link (`linkOfLookFact`, 74a2eb10), so a reading edit keeps per-item labels.
+>    - E. A suggested check with no name reads "A suggested count check was not built: <why>", never `count ""` (cc141a6f; the sentence lives in src/refusalwords.js).
+>    - F. A refused queued file waits before it tries again: when a queued file or ticket is refused before its run starts, the same file waits 1, 2, 3, 5, 8, 13, then 21 minutes between tries, and stays at 21 after that. The wait is per file (its sha); another file starts at 1 minute. The wait lives in memory, in the scheduler only. Busy, the monthly limit, clock schedules and the 15-minute ticket look are unchanged. No give-up, no pause, no new row, no new screen word: the existing told-once row says why. bareloop's give-up after 60 minutes, its paused state, its resume and its "Check" pill are not copied.
+>    - G. "List N" means at least 1 (73eff9ba, 5016ec26) and the count row's one key (`shapeCountRowKey`, 0c06d0da): the count is read by code from the line's own words ("List 3 flights" = at least 1 result; "exactly N" = N; "at least / at most / under N" keep their reading); the AI's own count row is no longer built; the card shows the count in the tag's words ("at least 1 item").
+>    - H. The Audit's action word for the read tool is "read", not "read a file" (a0ac918d), because the same tool also lists folders.
+>    - Not copied: the spine and ledger stamp cache (no spine in fwd; fwd's ledgers are at most 8.7 KB and are not read in an idle tick: it would save 0 today); the drafting "call N" rows and `check: unknown` (fwd has neither); the stale-token reload (fwd has no token).
+> 3. **Order**, each piece after its own pre-registered $0 POC on the real path: E; D; B; C; A (after a $0 rescan of every saved job's `~` word rules, tabling which read differently); G (after a $0 rescan of every saved run's list lines, tabling which would change pass or red); H; F (after a $0 POC on a scratch root with a door that always refuses, counting tries and file reads over a set time).
+> 4. **What this replaces.** Where this copy and an earlier signed text disagree, the copy wins for these items only; every other signed text stands:
+>    - M10 am16 (5) "only `I can't check this` asks count toward am1's 3": A's question counts too; M10 am16 (3)'s `I propose …` form does not bind A's question, which keeps the tag's words.
+>    - M20 am9d's word edges: each reads as the tag reads it (for example "Min. 100 words"), as tabled by the A rescan.
+>    - The check list's "\"List 3 …\" is the count: 3 results.", the card's "result count 3-3", M19 am12's "the answer lists exactly N items" and M20 am4's Add on an AI `!` count row: read as G.
+>    - M21 am13c item 3: `read` → `read a file` becomes `read` → `read`.
+>    - M9 am17: "the file stays queued and tries again next turn" becomes "the file stays queued and tries again after its wait (item F)".
+>    - M19 item 5 and its Must fail "a copied screen word differs from the tag", and M22's Out of scope "anything bareloop changes after v0.66.0": read tag v0.67.0 for these items.
+>
+> **Done when:** each piece's POC is run and recorded; every copied file diffs clean against the tag except the named ports; hamr's walk on the real panel greens a job with an "under N words" rule, a "List 3" job whose answer lists 2, and a money page job with "US dollars a month"; the full suite is green; CI on main is green after the merge.
+>
+> **Must fail when:** "under 100 words" signs at least 100; the AI and the code disagree on a word rule's direction and the draft does not ask; a "List 3" answer listing 2 is red; an AI count row is built; a refused queued file is tried again before its wait ends, or a second file inherits the first file's wait; a busy, monthly-limit or clock-schedule start waits; F adds a row, a file or a screen word; a copied file differs from the tag outside a named port.
+>
+> **Out of scope:** the stamp cache; bareloop's give-up, pause and "Check" pill; the drafting "call N" rows; the stale-token reload; anything bareloop changes after v0.67.0; old runs are not repaired.
