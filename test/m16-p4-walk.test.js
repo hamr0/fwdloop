@@ -105,6 +105,13 @@ for (const width of [1280, 390, 320]) {
     assert.equal(await chrome.ev('document.querySelector("[data-testid=audit-checks-body]").hidden'), true, 'folded on open');
     await chrome.ev('document.querySelector("[data-testid=audit-checks-toggle]").click()');
     assert.equal(await chrome.ev('document.querySelector("[data-testid=audit-checks-body]").hidden'), false);
+    // the head is role=button tabindex=0: Enter and Space toggle it as a click does (real key events, focus on the head)
+    await chrome.ev('document.querySelector("[data-testid=audit-checks-toggle]").focus()');
+    for (const [key, code, vk, hiddenAfter] of [['Enter', 'Enter', 13, true], [' ', 'Space', 32, false], [' ', 'Space', 32, true], ['Enter', 'Enter', 13, false]]) {
+      await chrome.send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: vk });
+      await chrome.send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk });
+      assert.equal(await chrome.ev('document.querySelector("[data-testid=audit-checks-body]").hidden'), hiddenAfter, `${code} toggles the Checks fold`);
+    }
     const shown = await chrome.ev('Array.from(document.querySelectorAll("[data-testid=audit-check-row]")).map(function(r){ return {text: r.textContent.replace(/\\s+/g, " ").trim(), tags: r.querySelectorAll(".by").length, by: Array.from(r.querySelectorAll(".by")).map(function(x){return x.getAttribute("data-by");}), result: r.getAttribute("data-result")}; })');
     // M17 am5 (D3): the job's Ask line carries a ~ rule, one Not checked row [you] with the signed reason; every other row is a default check that passed
     const notRows = shown.filter((r) => r.result === 'not-checked');
