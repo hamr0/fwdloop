@@ -55,7 +55,7 @@ export function setUpBlock({ texts, jobLines, look, kept, fresh, asks, countScop
   return block;
 }
 
-/** the `pick` pre-edits of the one suggest call: a kept check on a block line, as the block's own edit (R1; bareloop authorjob.js@v0.56.0) @param {{line: number, rule: number, check: Record<string, any>|null}[]} rows @param {Set<number>} blockLines */
+/** the `pick` pre-edits of the one suggest call: a kept check on a block line, as the block's own edit (R1; bareloop authorjob.js@v0.56.0) @param {{line: number, rule: number, check: Record<string, any>|null, aiOther?: Record<string, any>}[]} rows @param {Set<number>} blockLines */
 export const pickEdits = (rows, blockLines) => rows.filter((r) => r.check && blockLines.has(r.line)).map((r) => ({ op: 'pick', line: r.line, rules: [r.rule], check: r.check, ...(r.aiOther ? { aiOther: r.aiOther } : {}) }));
 
 /** the `add` pre-edits of the ledger-suggest call (bareloop authorjob.js@v0.56.0: a count or a phrase; anything else is not an edit) @param {any[]} extra */
