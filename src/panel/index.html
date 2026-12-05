@@ -4413,7 +4413,7 @@
       }
       wrap.appendChild(table);
       // M4c-fix amendment 2 (j): a step with exactly one try opens that try's detail with the group, closes with it
-      // (the same `.open` tap-detail the row's own tap toggles; only the phone layout shows it).
+      // (the same `.open` tap-detail the row's own tap toggles; only the one-line layout shows it: 810 and below, 900-1440).
       function syncSingleRow(open){
         if(rows.length !== 1) return;
         var only = tbody.firstChild;

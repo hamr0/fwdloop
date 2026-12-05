@@ -112,6 +112,30 @@ test('page: a run with no record shows no box', { skip: SKIP && 'no browser' }, 
   assert.equal(await o.chrome.ev('document.getElementById("audit-learnings").hidden'), true);
 });
 
+// the header is role=button tabindex=0: Enter and Space must toggle it as a click does (real key events over CDP, focus on the head)
+test('page: the learnings head opens and folds from the keyboard (Enter, then Space)', { skip: SKIP && 'no browser' }, async (t) => {
+  const o = await openAudit(1280, record(handed()));
+  if (!o) { t.skip('no chromium installed'); return; }
+  const q = (/** @type {string} */ e) => o.chrome.ev(e);
+  assert.ok(await o.chrome.waitFor(`!!document.querySelector("${BOX}")`, 15000));
+  const press = async (/** @type {string} */ key, /** @type {string} */ code, /** @type {number} */ vk) => {
+    await o.chrome.send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: vk });
+    await o.chrome.send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk });
+  };
+  const hidden = () => q(`document.querySelector("${BOX} [data-testid=audit-learnings-list]").hidden`);
+  await q(`${HEAD}.focus()`);
+  assert.equal(await q(`document.activeElement === ${HEAD}`), true, 'the head takes focus');
+  assert.equal(await hidden(), true, 'folded on open');
+  await press('Enter', 'Enter', 13);
+  assert.equal(await hidden(), false, 'Enter opens it');
+  await press(' ', 'Space', 32);
+  assert.equal(await hidden(), true, 'Space folds it');
+  await press(' ', 'Space', 32);
+  assert.equal(await hidden(), false, 'Space opens it');
+  await press('Enter', 'Enter', 13);
+  assert.equal(await hidden(), true, 'Enter folds it');
+});
+
 test('page: the hint text is escaped (<script> in a hint is text, never markup), and every id on the page is unique', { skip: SKIP && 'no browser' }, async (t) => {
   const h = handed((r) => { r.sample = { ...r.sample, said: ['<script>window.__x=1</script><img src=x onerror="window.__x=2">'] }; return r; });
   assert.ok(h.text.includes('<script>'), 'the fixture carries the markup');

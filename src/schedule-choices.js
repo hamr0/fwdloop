@@ -31,8 +31,6 @@ const BY_TYPE = Object.freeze({
 export const SCHEDULE_MINUTE_CHOICES = Object.freeze([15, 30, 60]);
 /** the day tick boxes of "Every … at", in week order, `[stored day, words]`. Both cards paint them from this list. */
 export const SCHEDULE_DAY_TICKS = Object.freeze([['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri'], ['sat', 'Sat'], ['sun', 'Sun']]);
-/** the words beside the time box of the day ticks */
-export const SCHEDULE_TIME_WORDS = 'Time, HH:MM';
 
 /** @param {unknown} flowType @returns {'plain'|'mcp'|'tickets'} */
 const typeOf = (flowType) => (isFlowType(flowType) ? /** @type {'plain'|'mcp'|'tickets'} */ (flowType) : 'plain');

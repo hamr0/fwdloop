@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.43.1] - 2026-12-05
+
+No user-visible behaviour change. A security bump of `ws` in the lock file, plus test and cleanup fixes.
+
+### Security
+- `ws` 8.22.0 to 8.23.1 in `package-lock.json` (pulled in through barebrowse; GHSA-37g9-w4hg-h9qr). `npm audit` reports
+  0 vulnerabilities. The lock file is not shipped in the package, so an install picks `ws` by barebrowse's own range.
+
+### Changed
+- Internal cleanup, no behaviour change: the dead export `SCHEDULE_TIME_WORDS` is removed, and a refusal row's `wallMs`
+  is written as `null` directly (the same value as before).
+
+### Development only (not in the package)
+- New panel tests: keyboard Enter and Space on the learnings and checks fold heads, and the Audit's full-table layout
+  at 850 and 1500 px. The park-resume test now requires a recorded `wallMs` number, and the one-line layout test builds
+  its media query from the constant.
+- Docs: a bareloop upstream ask is recorded in `docs/product/UPSTREAM-ASKS.md` (the words-direction reading,
+  `wordsCheck`; fixed in bareloop's next tag).
+
 ## [0.43.0] - 2026-12-05
 
 M22: a copy of bareloop v0.66.0 (items A-I). bareguard moves to ^0.41.0 with closed Gate defaults; a list-of-items job

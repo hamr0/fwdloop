@@ -110,6 +110,19 @@ it · the fix (upstream commit/PR) · the version fwdloop consumed.**
   installed package after.
   - *Status 2026-11-29: shipped in bare-agent 0.62.0 as `createShellTools({ decode: 'utf8-else-1252' })` for shell_read, shell_grep and shell_edit (shell_write stays UTF-8; shell_edit writes a 1252 file back in 1252). Validated by F290 on the branch and the installed package (11/11). Used in fwdloop at 0e33d594 (src/primitives.js), proven by F293 (test/m21-am3-shell-decode.test.js). The 8th reader of M21 am3 is closed.*
 
+- **bareloop · a words count rule reads "more than" / "over" anywhere in the line as the words
+  direction** (asked 2026-12-05, fixed upstream, waiting for the tag). *Facts:* reproduced at $0
+  by fwdloop 2026-12-05 on fwd's copy `src/blockpick.js` `wordsCheck` (borrowed from bareloop
+  `src/checkpick.js`@v0.57.0). Present at bareloop tag v0.66.0 `src/checkpick.js:267`
+  (`countCheck`) and `:67-69` (`wordsCheck`), per the loop session. Repro:
+  `countCheck('under 100 words, with more than 3 sources')` gives `{minWords,100}`;
+  `'no more than 100 words, over 3 sources'` gives `minWords`; `'not under 100 words'` gives
+  `{maxWords,100}`. *Effect:* a correct 80-word answer goes red and the `[default]` row states
+  the wrong direction. *Status:* told the loop session 2026-12-05; hamr ruled there to fix it on
+  bareloop branch `fix/money-shape`, in bareloop's next release tag. fwdloop does not patch its
+  copy: it copies the fix from that tag, then runs a $0 POC on the real path. The ledger bullet
+  on `src/blockpick.js` stays open until then.
+
 ## Watch list (not asks — becomes one only when a run proves it)
 
 - **bare-agent · `response_format` / JSON-schema pass-through in the OpenAI provider.** The

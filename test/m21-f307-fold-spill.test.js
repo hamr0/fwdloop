@@ -104,3 +104,17 @@ for (const width of [1000, 1280]) {
     assert.match(detail, /result:[\s\S]*action:[\s\S]*close:[\s\S]*cost:[\s\S]*time:/, `the opened detail carries the row's own lines: ${JSON.stringify(detail)}`);
   });
 }
+
+// the switch point: the full try table (a real table) is in force just outside the one-line ranges (811-899 and 1441-1920), the one-line layout (display:block table, flex rows, hidden thead) inside them
+for (const [width, full] of [[810, false], [850, true], [1000, false], [1440, false], [1500, true]]) {
+  test(`F307 at ${width}: the ${full ? 'full table' : 'one-line'} layout is in force`, { skip: SKIP && 'no browser' }, async (t) => {
+    const chrome = await launchChrome();
+    if (!chrome) { t.skip('no chromium installed'); return; }
+    CLOSERS.push(async () => chrome.close());
+    await openAudit(chrome, width);
+    const L = JSON.parse(await chrome.ev(`JSON.stringify((function(){ var g = document.querySelector(".audit-group.audit-fold table"), tr = g.querySelector("tr.audit-tap");
+      return { table: getComputedStyle(g).display, row: getComputedStyle(tr).display, theadW: g.querySelector("thead").getBoundingClientRect().width }; })())`));
+    if (full) { assert.equal(L.table, 'table', JSON.stringify(L)); assert.equal(L.row, 'table-row', JSON.stringify(L)); assert.ok(L.theadW > 100, `the table head shows: ${JSON.stringify(L)}`); }
+    else { assert.equal(L.table, 'block', JSON.stringify(L)); assert.equal(L.row, 'flex', JSON.stringify(L)); assert.ok(L.theadW <= 1, `the table head is hidden: ${JSON.stringify(L)}`); }
+  });
+}

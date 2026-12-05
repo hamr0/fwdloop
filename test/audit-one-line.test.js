@@ -46,7 +46,8 @@ test('every audit row carries the short phone cells (glyph, cost, HH:MM) that de
 // (rows 49-607 px tall, 710 px wide in a 485 px page), and a row could wrap onto a second line when its content or the
 // system font grew. Real-browser numbers are in the commit message; these pin the two causes.
 test('the one-line layout covers the whole phone/narrow range (up to 810 px, and 900-1440 px), not just 480', () => {
-  assert.match(html, /@media \(max-width: 810px\), \(min-width: 900px\) and \(max-width: 1440px\)\{\s*(?:\/\*[^*]*\*\/\s*)?\[data-testid="audit-table"\], \.audit-group table\{display:block;width:100%/);
+  const narrowRe = NARROW.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  assert.match(html, new RegExp(narrowRe + '\\s*(?:\\/\\*[^*]*\\*\\/\\s*)?\\[data-testid="audit-table"\\], \\.audit-group table\\{display:block;width:100%'));
   assert.doesNotMatch(html, /@media \(max-width: 480px\)/, 'no audit rule is left that stops at 480 px');
 });
 
