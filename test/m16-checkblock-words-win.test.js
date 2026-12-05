@@ -28,7 +28,7 @@ test('(b) the look\'s time window differs from the person\'s words: the person\'
 test('(c) an AI reading edit that disagrees with readable words is refused alone; an identical one and other edits stay', () => {
   const edits = [
     { op: 'reading', line: 1, rules: [1], fact: 'price', reading: { op: 'lte', value: 450 } },
-    { op: 'add', line: 1, kind: 'count', min: 2, max: 2 },
+    { op: 'add', line: 1, kind: 'phrase', name: 'airport', words: ['Boston'], source: 'flights' },
   ];
   const { rec, f } = build('under $450', price(), edits);
   assert.equal(rec?.edits[0].accepted, false);

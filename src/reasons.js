@@ -16,6 +16,8 @@ export const REASON = Object.freeze({
   afterLast: 'no more tries: Start over (rows are never changed by the AI after the last try)',
   noPick: 'No check was picked for it, so you judge it at Accept.',
   itemCountByRule: 'your rule on this line sets the item count',
+  // borrowed-from: bareloop src/refusalwords.js@v0.67.0 (ee2bf367) (M23 piece G: 73eff9ba, `block-reason/item-count-by-input`; the words are the tag's)
+  itemCountByInput: 'the inputs on this line set the item count',
   negated: 'it says what is not needed, so there is nothing to check',
   dropped: 'You dropped it.',
   suggested: 'Suggested: not in your job, so it is not checked unless you add it.',

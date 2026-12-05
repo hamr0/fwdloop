@@ -1,4 +1,5 @@
 // borrowed-from: bareloop src/rowresults.js@v0.66.0 (57c735ad)
+// borrowed-from: bareloop src/rowresults.js@v0.67.0 (ee2bf367) (M23 piece G: 0c06d0da, a shape line's count gap lands on the row shapeCountRowKey names)
 // Named ports (fwd differs from the tag): M22 piece B only (relationRulesOf and the owners of a relation's red); M22 piece E (`fieldRulesOf`: the count rule and the owners of an item red read a field's rules); fwd's count change below (M19 am11 item 4) also leaves out the rules a relation carries
 // fwd's imports: `plainFactItem` is in src/citedcheck.js. One change, marked below by whole-line comments (M19 am11 item 4): a count gap lands on the row of the rule that set the count.
 // PER-ROW RESULTS of the one check list (Addendum 2026-11-14 (c) piece 4, hamr's pick b): each row of a rubric line gets its OWN pass or fail, from bareguard's own structured gaps for that line's step
@@ -16,7 +17,7 @@ import { isRec } from './isrec.js';
 import { plainFactItem } from './citedcheck.js';
 import { plainStepGap } from './rubricstep.js';
 import { plainShapeItem, itemFieldOf, parseShapeItem } from './shapewords.js';
-import { fieldRulesOf, shapePartOf, shapeRowKey, shapeDefaultKey, relationFieldNames } from './shaperows.js';
+import { fieldRulesOf, shapePartOf, shapeRowKey, shapeCountRowKey, relationFieldNames } from './shaperows.js';
 
 
 /** the check kinds a row may be, for the rows a step file is judged by */
@@ -74,7 +75,8 @@ export function rowResultsOf(list, params, graded) {
     // count) or an item red with no field lands on the line's `[default]` row, the one that says "the answer is a list of items"
     if (g.check === 'itemShape') {
       const shape = shapePartOf(params);
-      const defaults = rows.filter((r) => r.kind === 'shape' && r.key === shapeDefaultKey(n));
+      const countKey = shapeCountRowKey(rows, n, Array.isArray(params.parts) ? params.parts.indexOf(shape) : -1);
+      const defaults = rows.filter((r) => (r.kind === 'shape' || r.kind === 'count') && r.key === countKey);
       const raw = g.kind === 'item-shape' && Array.isArray(g.items) ? g.items : null;
       // fwd's change (M19 am11 item 4, loop takes it): a count gap (`count-under`, `count-over`) is on the row of the `~` rule that set that bound: a rule row that points at the shape part and is no field's rule. With several
       // such rules the bound the gap names (`limit`) picks the one whose own bound it is (`graded.ruleCounts`, rule number -> {min?, max?}); a gap no rule owns is never put on a guessed row.

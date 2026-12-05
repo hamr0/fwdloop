@@ -881,6 +881,8 @@ export const quoteSourceKindText = (role, file) => `input "${role}": a quote can
 export const NOT_YET_MATCHED = 'not yet matched';
 /** @param {number} line @param {number} rule */
 export const ruleAlreadySaysNumberText = (line, rule) => `a ~ rule already says it: line ${line} rule ${rule} names the number`;
+// borrowed-from: bareloop src/refusalwords.js@v0.67.0 (ee2bf367) (M23 piece G: 73eff9ba, `check-edit/count-not-said`; the words are the tag's)
+export const countNotSaidText = () => 'the job line says no number of results, so there is no count to add';
 export const BOUND_NOT_OWN_WORDS = 'a bound in the rule is not written in your own words';
 export const OTHER_CURRENCY_WHY = 'the amount in your rule is in another currency than the page\'s prices, so it is not checked.';
 /** @param {string|undefined|null} ownWhy */

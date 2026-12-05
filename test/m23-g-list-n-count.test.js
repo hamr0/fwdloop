@@ -1,6 +1,5 @@
 // borrowed-from: bareloop tests/list-n-count.test.js@v0.67.0 (ee2bf367) (73eff9ba) -- bodies as the tag has them. Named ports: jobLineCount lives in fwd's src/blockpick.js (the tag's checkpick.js);
-// the fact part is graded by fwd's checkCited (src/citedcheck.js; the tag's gradeStep is not in fwd); fwd's renderCard draws no words (the plan reader does), so the card words are asserted on countWords itself
-// and on the signed fact part's countSentence. M23 piece G. $0, no model.
+// the fact part is graded by fwd's checkCited (src/citedcheck.js; the tag's gradeStep is not in fwd); fwd's renderCard draws no words (the plan reader does), so the card words are asserted on the signed fact part's countSentence and on shapeDefaultWords. M23 piece G. $0, no model.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRubric, checkStep } from 'bareguard';
@@ -9,10 +8,11 @@ import * as CB from '../src/checkblock.js';
 import { buildShapes } from '../src/shapebuild.js';
 import { shapeItemCheck } from '../src/shaperows.js';
 import { checkCited, countSentence } from '../src/citedcheck.js';
+import { REASON } from '../src/reasons.js';
+import { shapeDefaultWords } from '../src/shaperows.js';
 
 // read at call time, so a missing owner is one red test, not a failed import
 const jobLineCount = (/** @type {any[]} */ ...a) => /** @type {any} */ (CP).jobLineCount(...a);
-const countWords = (/** @type {any[]} */ ...a) => /** @type {any} */ (CB).countWords(...a);
 
 const HAZARDS = /** @type {[string, {min: number, max?: number}|null][]} */ ([
   ['List 3 flights under 200 dollars', { min: 1 }], ['List 3-day trips', null], ['List the top 10 hotels', { min: 1 }],
@@ -30,11 +30,13 @@ test('the lines of the real archived runs read as the POC hand-read them', () =>
   for (const line of ['List each plan with its monthly price.', 'List every order with its order id, order date, ship date, status and refund amount.', 'State whether the ticket is open or closed, as written']) assert.equal(jobLineCount(line), null, line);
 });
 
-test('the card says the count in plain words', () => {
-  assert.equal(countWords({ min: 1 }), 'at least 1 item');
-  assert.equal(countWords({ min: 1, max: 3 }), 'between 1 and 3 items');
-  assert.equal(countWords({ min: 3, max: 3 }), 'exactly 3 items');
-  assert.equal(countWords({ min: 3 }), 'at least 3 items');
+// Named port: fwd's card draws no words in renderCard (the plan reader writes them). The fact road's words are countSentence (below, "at least 1 result"); the shape road's `[default]` row is shapeDefaultWords,
+// which now says the tag's "at least N items" (the tag's countWords has no consumer in fwd and is not copied).
+test('the shape road says the count in plain words: exactly N, at least N; a count with a maximum draws no [default] row', () => {
+  assert.equal(shapeDefaultWords({ min: 3, max: 3 }), 'the answer lists exactly 3 items');
+  assert.equal(shapeDefaultWords({ min: 1 }), 'the answer lists at least 1 item');
+  assert.equal(shapeDefaultWords({ min: 3 }), 'the answer lists at least 3 items');
+  assert.equal(shapeDefaultWords({ min: 1, max: 3 }), null);
 });
 
 // ---- a line with a fact part: the count is the fact part's `count` ----
@@ -116,7 +118,7 @@ test('a shape line whose `~` rule sets the count keeps that count; the line\'s o
   const x = shapeBlock('List 3 plans', ['the blurb is under 60 words', 'exactly 4 list items']);
   assert.deepEqual([x.part.minItems, x.part.maxItems], [4, 4]);
   const row = x.b.rows.find((r) => r.kind === 'count');
-  assert.deepEqual([row?.state, row?.reason], ['not-checked', CB.REASON.itemCountByRule]);
+  assert.deepEqual([row?.state, row?.reason], ['not-checked', REASON.itemCountByRule]);
 });
 
 test('a line with no results list at all: its count is Not checked, as before', () => {
@@ -124,5 +126,5 @@ test('a line with no results list at all: its count is Not checked, as before', 
   b.fromJob([{ n: 1, text: 'List 3 plans', rules: [] }]);
   b.reconcile();
   const row = b.rows.find((r) => r.kind === 'count');
-  assert.deepEqual([row?.state, row?.reason], ['not-checked', CB.REASON.countNeedsFact]);
+  assert.deepEqual([row?.state, row?.reason], ['not-checked', REASON.countNeedsFact]);
 });

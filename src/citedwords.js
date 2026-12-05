@@ -13,6 +13,7 @@
 import { plural } from './plural.js';
 import { asList, boundInWords, countExact, countPhrase, isAmountShape, normLabel, wordsSaidOn } from './pagebits.js';
 import { validReading } from './pagerules.js';
+import { jobLineCount } from './blockpick.js';
 import { ruleWords } from './pageask.js';
 import { dropSentence } from './pagedropwords.js';
 import { factsOfLook } from './citedcheck.js';
@@ -160,8 +161,10 @@ export function countReds({ part, jobLine, added }) {
   const said = numbersSaid(text).bare;
   for (const w of text.toLowerCase().split(/[^\p{L}\p{N}]+/u)) { const n = NUMBER_WORDS[/** @type {'one'} */ (w)]; if (n !== undefined) said.add(n); }
   const c = part.count && typeof part.count === 'object' ? part.count : {};
+  // M23 G: the line's count is also what code reads from the line's own words (jobLineCount: "List 3" is at least 1), so a number it reads is the person's words too
+  const own = jobLineCount(jobLine.text) ?? {};
   for (const k of ['min', 'max']) {
-    if (c[k] === undefined || said.has(c[k]) || added?.has(`${jobLine.n}:${k}:${c[k]}`)) continue;
+    if (c[k] === undefined || said.has(c[k]) || added?.has(`${jobLine.n}:${k}:${c[k]}`) || own[k] === c[k]) continue;
     reds.push({ code: 'count-unsigned', detail: `line ${jobLine.n}: the result count has the number ${c[k]}, but ${c[k]} is not in your words on line ${jobLine.n}. The count is the number you asked for ("List 3" is 3 results); say it on the line, or leave the count out.` });
   }
   return reds;

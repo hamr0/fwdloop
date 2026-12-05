@@ -1,4 +1,5 @@
 // borrowed-from: bareloop src/checkpick.js@v0.57.0 (c18df406)
+// borrowed-from: bareloop src/checkpick.js@v0.67.0 (ee2bf367) (M23 piece G: 73eff9ba, jobLineCount and what it reads, the one owner of what count a job line says; copied as the tag has it)
 // borrowed-from: bareloop src/checkpick.js@v0.67.0 (ee2bf367) (M23 piece A: ffe87081 ab96edef abf94a95 cb491bb8 60804e47 e6d9bc14, WORD_DIRECTION through wordBoundNumbers, wordsRead/wordsSaid, the wrong-way drop in keepOrDrop; fwd keeps its global MORE_THAN / FEWER_THAN list regexes (hasBound/firstBound) and the tag's `OVER` is gone with the tag's)
 // fwd changed (M20 am8 item 2): guardrailItemCount keeps fwd's lookbehind (a number right after $ € £ . , is not an item count), and these readers are the one copy fwd's src/declaration.js re-exports.
 // first ported from: bareloop src/checkpick.js@v0.56.0 (3383cce) (isCountable, keepOrDrop, countCheck, partOfPick, sameRuleWords and what they call; HOW_TO_ANSWER and CANT_CHECK_WORDS are fwd's own, src/checkpick.js, the same words)
@@ -221,6 +222,52 @@ export function countCheck(text) {
   if (built === null) return null;
   const res = keepOrDrop(text, built);
   return res.kept ? res.check : null;
+}
+
+// ---- what count a job LINE says (hamr 2026-12-03: "List 3" = at least 1, no maximum; code reads it, never the AI) ----------------------------------------------------------
+const LINE_NUM = '\\d+(?:[:/.,]\\d+)*|one|two|three|four|five|six|seven|eight|nine|ten';
+/** a range ("3 to 5", "between 3 and 5") is no single count */
+const LINE_RANGE = new RegExp(`\\b(?:${LINE_NUM})\\s*(?:to|-|–|or)\\s*(?:${LINE_NUM})\\b|\\bbetween\\s+(?:${LINE_NUM})\\s+and\\s+(?:${LINE_NUM})\\b`, 'i');
+/** what a number counts when it is not a result: money, a measure, a time span or a percent right after it */
+const NOT_RESULTS = /^(?:dollars?|usd|eur|euros?|pounds?|gbp|cents?|stars?|days?|nights?|hours?|minutes?|miles?|km|kg|words?|characters?|years?|months?|weeks?|am|pm|percent|%)(?![A-Za-z])/i;
+/** the plural-looking words a number word must NOT be followed by ("one this") */
+const NOT_PLURAL = /^(?:this|thus|plus|has|was|its|his|yes)$/i;
+/** the words right before a number that change what it counts; each is read by {@link countCheck}, except the exact ones */
+const LINE_QUALIFIER = /(?<![A-Za-z])(exactly|precisely|at\s+least|at\s+most|up\s+to|(?:no|not)\s+more\s+than|(?:no|not)\s+fewer\s+than|fewer\s+than|less\s+than|more\s+than|under|below|over|(?:minimum|maximum)(?:\s+of)?|min|max)\s*$/i;
+/** is the word after a number word a plural noun ("three flights", not "one entry each" or "one this")? @param {string} after */
+const pluralFollows = (after) => { const m = /^\s+([A-Za-z]{3,})(?![A-Za-z])/.exec(after); return m !== null && /s$/i.test(m[1]) && !/ss$/i.test(m[1]) && !NOT_PLURAL.test(m[1]); };
+
+/**
+ * The ONE reader of "what count does this job line say": `{min, max?}` (min is at least 1), or null when the line says none. A bare number ("List 3 flights", "top 10", "three stays") is at least 1 and has no maximum;
+ * "exactly N" is N to N; "at least N" is min N; "at most / up to / no more than N" is 1 to N; "under / fewer than N" is 1 to N-1 (the qualifier words are {@link countCheck}'s, the am9d edges). A number word (one..ten) counts only
+ * right before a plural noun. "3-day", money ("under 200 dollars"), a range ("3 to 5"), a year and two numbers in one line ("2 plans and 3 add-ons") say no count. The AI's own count is never used.
+ * @param {unknown} text a job line (its `~` rules are read by {@link countCheck}, not here) @returns {{min: number, max?: number}|null}
+ */
+export function jobLineCount(text) {
+  const line = String(text ?? '');
+  if (LINE_RANGE.test(line)) return null;
+  /** @type {{n: number, before: string}[]} */
+  const found = [];
+  for (const m of line.matchAll(new RegExp(`(?<![\\w$€£.,:/-])(${LINE_NUM})(?![\\w.,:/]*\\w)`, 'gi'))) {
+    const at = m.index ?? 0;
+    const before = line.slice(0, at);
+    const after = line.slice(at + m[1].length);
+    if (/[$€£]\s*$/.test(before) || /^-\s*[A-Za-z]/.test(after) || NOT_RESULTS.test(after.trimStart()) || /[:/.,]/.test(m[1])) continue;
+    const isDigits = /^\d+$/.test(m[1]);
+    if (!isDigits && !pluralFollows(after)) continue;
+    const n = isDigits ? Number(m[1]) : NUMBER_WORDS[m[1].toLowerCase()];
+    if (n >= 1900 && n <= 2100) continue;
+    found.push({ n, before });
+  }
+  if (found.length !== 1 || found[0].n < 1) return null;
+  const { n, before } = found[0];
+  const q = LINE_QUALIFIER.exec(before)?.[1].toLowerCase().replace(/\s+/g, ' ');
+  if (q === undefined) return { min: 1 };
+  if (q === 'exactly' || q === 'precisely') return { min: n, max: n };
+  const c = /** @type {any} */ (countCheck(`${q} ${n} items`));
+  if (c?.rule === 'minListItems') return { min: c.value };
+  if (c?.rule === 'maxListItems' && c.value >= 1) return { min: 1, max: c.value };
+  return null;
 }
 
 /** a part of a rubric-step stage, from a pick: the check's own fields, the rule's words, and the `~` rule numbers it carries out @param {Record<string, any>} check @param {string} text @param {number[]} rules */
