@@ -892,7 +892,8 @@ test('M21 am13e: history wallMs is the working time (the 5-minute pause is not i
   const row = history[history.length - 1];
   assert.equal(row.outcome, 'complete');
   assert.equal(row.wallMs, runWorkMs(parked.runDir, readAudit(parked.runDir)), 'the row carries the owner\'s figure');
-  assert.ok(row.wallMs === null || row.wallMs < PAUSE_MS, `wallMs (${row.wallMs}) must not carry the ${PAUSE_MS}ms pause`);
+  assert.equal(typeof row.wallMs, 'number', 'the run wrote a pids.jsonl leg, so a working time is recorded (null would make the line below pass on nothing)');
+  assert.ok(row.wallMs < PAUSE_MS, `wallMs (${row.wallMs}) must not carry the ${PAUSE_MS}ms pause`);
 });
 
 // ---------------------------------------------------------------------------

@@ -1373,7 +1373,7 @@ export async function runFlow({
     // otherwise forbids) — stated explicitly per the brief's own note.
     mkdirSync(flowDir, { recursive: true });
     appendHistory(flowDir, {
-      runId, at: now(), outcome: 'refused', spentUsd: 0, spendComplete: true, capUsd: null, wallMs: runWorkMs(runIdCheck.runDir, []), signatureHash: null,
+      runId, at: now(), outcome: 'refused', spentUsd: 0, spendComplete: true, capUsd: null, wallMs: null, signatureHash: null,
     });
     return { outcome: 'refused', red: read.reds[0], reds: read.reds };
   }
