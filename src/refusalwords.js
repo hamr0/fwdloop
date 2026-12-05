@@ -913,7 +913,7 @@ export const alreadyTiedToRuleText = (word, rule, line) => `already on the list:
 export const alreadySaidByRuleText = (line, rule) => `already on the list: a ~ rule says it (line ${line} rule ${rule})`;
 export const ALREADY_ON_LIST = 'already on the list';
 /** @param {string} kind @param {string} words @param {string} reason */
-export const suggestedNotBuiltText = (kind, words, reason) => `A suggested check was not built (${kind} ${words}): ${reason}`;
+export const suggestedNotBuiltText = (kind, words, reason) => (words ? `A suggested check was not built (${kind} ${words}): ${reason}` : `A suggested ${kind} check was not built: ${reason}`);
 export const NO_SUCH_CHECK = 'there is no such check on the list';
 export const CHECK_ALREADY_ON_CARD = 'that check is already on the card';
 export const CHECK_ALREADY_DROPPED = 'that check is already dropped';

@@ -2,6 +2,7 @@
 // borrowed-from: bareloop src/checkblock.js@v0.60.0 (M19 S3: caught up from the earlier port; sheet rows, repo rows, droppable, choiceEntries and lineWordKeys as the tag has them)
 // borrowed-from: bareloop src/checkblock.js@v0.61.0 (fc56e1f3) (M19 S3: the shape rows, setShape and the shape Drops; where a hunk is not taken the line says `fwd keeps`)
 // borrowed-from: bareloop src/checkblock.js@v0.66.0 (57c735ad) (M22 piece B: takesShape, shapeCandidates, the relations of the shape part, 46958a26 and 46684cff; M22 piece E: 8838fa8c and 7212e3c0 only for buildShapePartOf (a field's `rules`, a dropped rule out of every field it fed) and the held field's offer, without the tag's `default` fields (fwd has none); and e228dcb1 only: a fact rule's per-fact legality is decided in match() by takeFact/factRed, the build-time refusal flag deleted; as at e228dcb1, the rest of the tag's checkblock is not copied here)
+// borrowed-from: bareloop src/checkblock.js@v0.67.0 (ee2bf367) (M23 piece E: cc141a6f, a nameless suggested check reads without an empty `count ""`; the sentence is suggestedNotBuiltText in src/refusalwords.js, the word owner)
 // Where a signed fwd rule stays instead of the tag's line, the line says `fwd keeps` (hamr 2026-11-19: "checks move inside with the same flow we have, don't make unneccessary drift"): the own-words answer to any question (M10 am16), no `$prose` row and no floor row on the card (the card draws neither today), no `corrected` flag, and fwd's own sheet Not-checked words.
 // fwd never sets `repo` (it has no repo job), so the repo rows below are inert here and stay as the tag has them.
 // first ported from: bareloop src/checkblock.js@v0.56.0 (3383cce) + f148028e (M16 am2: an agreed answer's follower row takes its parent's check after the parts are numbered, 4 lines in build())
@@ -1349,7 +1350,7 @@ export class CheckBlock {
   /** the suggestions code could not build, in one plain sentence each: the Audit's draft lines (never the card) */
   unbuiltSuggestions() {
     return this.rows.filter((r) => r.hidden === true).map((r) => ({
-      line: r.line, text: suggestedNotBuiltText(r.kind, (r.words ?? []).length ? (r.words ?? []).map((/** @type {string} */ w) => `"${w}"`).join(', ') : `"${r.name ?? ''}"`, String(r.reason ?? NOT_CHECKED_WORDS).replace(/^code could not build a legal check from it: /, '').replace(/\s*Nothing was signed\.\s*$/, '')),
+      line: r.line, text: suggestedNotBuiltText(r.kind, (r.words ?? []).length ? (r.words ?? []).map((/** @type {string} */ w) => `"${w}"`).join(', ') : r.name ? `"${r.name}"` : '', String(r.reason ?? NOT_CHECKED_WORDS).replace(/^code could not build a legal check from it: /, '').replace(/\s*Nothing was signed\.\s*$/, '')),
     }));
   }
 
