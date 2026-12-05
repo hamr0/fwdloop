@@ -5703,3 +5703,14 @@ Everything else in M22 and its amendments 1-4 stands as signed; this note signs 
 > **Must fail when:** "under 100 words" signs at least 100; the AI and the code disagree on a word rule's direction and the draft does not ask; a "List 3" answer listing 2 is red; an AI count row is built; a refused queued file is tried again before its wait ends, or a second file inherits the first file's wait; a busy, monthly-limit or clock-schedule start waits; F adds a row, a file or a screen word; a copied file differs from the tag outside a named port.
 >
 > **Out of scope:** the stamp cache; bareloop's give-up, pause and "Check" pill; the drafting "call N" rows; the stale-token reload; anything bareloop changes after v0.67.0; old runs are not repaired.
+
+**M23 amendment 1 — SIGNED by hamr 2026-12-05 ("sign m23 am1."), the text exactly as shown (.claude/scratch/v0.67.0/m23-am1-draft.md, sha256 7031a66713a9…).** Why: hamr's ask with the M23 signature (look at the schedule); the $0 map (.claude/scratch/v0.67.0/cache/map.md) found the idle load is the 3x scan, not the ledgers; hamr picked A (one pass, no cache).
+
+**M23 amendment 1 — the scheduler reads each job once per tick.**
+Live: hamr's panel idles at 7.4% CPU (30-second sample, 2026-12-05). Every 500 ms tick, retire, arm and scan each read all 112 job folders: `readSchedule` up to 4 times per job and `readSignedFlow` 3 times per scheduled job (.claude/scratch/v0.67.0/cache/map.md). A $0 measure on the real jobs: one pass per tick costs about 12 ms instead of 33-45 ms, so the idle panel drops to about 2.4%. bareloop's stamp cache alone, with the 3 reads kept, measured no drop (7.7-8.4%): its stamp is a file look of its own.
+
+1. Each tick reads each job's schedule, signed job, armed state and first green run once, and retire, arm and scan share what was read. The order stays retire, then arm, then scan (as M13's build notes record: `armWaiting` is "called at the top of every scheduler tick"). A job that retire or arm changed in this tick is read again before scan uses it.
+2. Nothing is kept from one tick to the next: each tick starts by reading again. The stamp cache stays out of scope, as M23 signed.
+3. What the scheduler does is unchanged: the same runs start, the same rows are written, the same words show.
+
+**Must fail when:** a tick reads a job's schedule or signed job more than once (except a job that retire or arm changed in this tick); a change to schedule.json or the signed job between two ticks is missed by the next tick; the order retire, arm, scan changes; any started run, written row or shown word differs from before.
