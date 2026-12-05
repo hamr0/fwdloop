@@ -1,4 +1,5 @@
 // borrowed-from: bareloop src/pagerules.js@v0.66.0 (57c735ad)
+// borrowed-from: bareloop src/pagerules.js@v0.67.0 (ee2bf367) (M23 piece C: 69140dba, ownPhraseOf and the own-words step in applyPageRules; copied as the tag has it)
 // Copy of bareloop's file at the tag (M22 piece 3, F311). Named ports, the only lines that differ: (1) the imports point at fwdloop's src/pagebits.js and src/isrec.js (the local isRec is dropped);
 // (2) the patterns the tag builds with a RegExp constructor (plainNumber, numberAtEndComma, AFTER, AFTER_CUR) are literals (src/ bans a built pattern, test/signed-text.test.js) and the
 // NUM string they were built from is deleted; (3) the Dropped typedef is written out here (it has `other`), not imported from refusalwords.js.
@@ -36,6 +37,27 @@ export function tieOf(from, jobLines) {
   const out = { line: line ?? first };
   if (rule !== undefined && lineRules(jobLines.find((l) => l.n === out.line)).length >= rule) return { ...out, rule };
   return out;
+}
+
+/**
+ * The job's own unit words win (hamr 2026-12-04): the words the person's rule writes right after a unit ("US dollars" + "a month"), taken as written (stop before a number, after a
+ * punctuation-ended word, at most 4 words), longest first, make ONE form with the unit when the page writes that phrase right after a number. No such phrase = the unit as it was. No word list.
+ * @param {string} u the unit @param {string} ownWords the person's own words (the rule) @param {string} text the page @param {string[]} lines the page's lines @returns {string}
+ */
+function ownPhraseOf(u, ownWords, text, lines) {
+  for (let at = ownWords.indexOf(u); at !== -1; at = ownWords.indexOf(u, at + u.length)) {
+    /** @type {string[]} */ const ext = [];
+    for (const tok of ownWords.slice(at + u.length).split(/\s+/).filter((t) => t !== '').slice(0, 4)) {
+      if (/\d/.test(tok)) break;
+      ext.push(tok.replace(/[.,;:!?]+$/, ''));
+      if (/[.,;:!?]$/.test(tok)) break;
+    }
+    for (let n = ext.length; n >= 1; n -= 1) {
+      const phrase = `${u} ${ext.slice(0, n).join(' ')}`;
+      if (isWritten(text, phrase) && unitSet(lines, phrase).size > 0) return phrase;
+    }
+  }
+  return u;
 }
 
 /** the one question "can CODE read a limit from the person's words for this fact shape" (money or time: `readLimit` reads those two) (fwdloop v0.39.0 am8 item 1n) @param {unknown} shape @returns {shape is 'money'|'time'} */
@@ -430,11 +452,17 @@ export function applyPageRules(text, mapping, jobLines) {
         }
         // a WORD listed in both boxes is one form, said once (a record of the double listing is kept, as R1L always said it)
         for (const w of new Set(plainCurrencies.filter((c) => plainUnits.includes(c)))) drop(f, w, 'r1l', w);
-        const units = [...new Set([...moved, ...plainUnits, ...plainCurrencies, ...signUni])].filter((u) => {
+        let units = [...new Set([...moved, ...plainUnits, ...plainCurrencies, ...signUni])].filter((u) => {
           if (isWritten(text, u) || isWritten(ruleText, u)) return true;
           drop(f, u, 'not-on-page');
           return false;
         });
+        // hamr 2026-12-04: the job's own unit words win. A unit the person's rule writes WITH the words after it ("US dollars a month") is ONE form when the page writes that phrase right
+        // after its numbers. The rule the fact names counts even when the look contests it (the person wrote it either way); no rule named = the job line's own words.
+        const own = tieOf(f.from, jobLines);
+        const ownLine = jobLines.find((l) => l.n === own.line);
+        const ownWords = own.rule === undefined ? [ownLine?.text ?? '', ...lineRules(ownLine)].join(' ') : (lineRules(ownLine)[own.rule - 1] ?? '');
+        units = [...new Set(units.map((u) => ownPhraseOf(u, ownWords, text, lines)))];
         const curs = [...new Set(signCur)].filter((c) => {
           if (isWritten(text, c) || isWritten(ruleText, c)) return true;
           drop(f, c, 'not-on-page');
