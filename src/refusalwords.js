@@ -796,8 +796,6 @@ export const SIGNATURE_ITSELF_CHANGED = 'the files match the saved copy; the sig
 // -- the check pick and its Ask (src/checkpick.js, blockasks.js, blockpick.js, blockassemble.js)
 /** @param {number} line @param {string} rule @param {string} words @param {string} how */
 export const proposeQuestionText = (line, rule, words, how) => `Line ${line}, guardrail "${rule}": I propose ${words}. ${how}`;
-/** the can't-check ask, as the signed words say it */
-export const CANT_CHECK_READING = "I can't check this";
 export const CANT_CHECK_WORDS = "I can't check this. Your own words, or Not checked?";
 /** @param {number} line @param {string} rule @param {string} how */
 export const cantCheckQuestionText = (line, rule, how) => `Line ${line}, guardrail "${rule}": ${CANT_CHECK_WORDS} ${how}`;
