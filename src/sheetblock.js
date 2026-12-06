@@ -114,7 +114,7 @@ export function sheetLineBlocks({ declaration, lines, csvRoles = [], record }) {
           const f = sheetFoundWords(shared[i], newest.claims);
           e.found = f === null ? `${name} checked` : `${name} checked — ${f}`;
         } else {
-          const gap = typeof res.result === 'string' ? res.result.split('\n').map((/** @type {string} */ x) => x.trim().replace(`${e.id}: `, '')).filter(Boolean).join('; ') : '';
+          const gap = typeof res.result === 'string' ? res.result.split('\n').map((/** @type {string} */ x) => x.trim().replaceAll(`${e.id}: `, '')).filter(Boolean).join('; ') : '';
           e.found = `${name} — ${gap || SHEET_GAP_FALLBACK}`;
         }
       }
