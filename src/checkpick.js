@@ -131,9 +131,9 @@ export function rowsFromAnswer(scoped, args) {
     if (res.kept) return { ...s, check: res.check, why: null };
     // M10 am27 (3): a count rule is never "I can't check this"; with nothing kept from the call, CODE proposes the check its own readers name
     const own = countCheck(s.text);
-    // borrowed-from: bareloop src/checkpick.js@v0.67.0 (ee2bf367) (e70c5ddf, 60804e47): a words rule the AI read the OTHER way is kept beside code's reading, so the person is told (the question counts toward the 3)
+    // borrowed-from: bareloop src/checkpick.js@v0.67.1 (f87fc10a) (e70c5ddf, 60804e47, M24 piece A 5a10977e): a words rule the AI read the OTHER way is kept beside code's reading, so the person is told (the question counts toward the 3); the AI's reading is kept only when its number is a whole number above 0
     const isWords = (/** @type {any} */ c) => c?.rule === 'minWords' || c?.rule === 'maxWords';
-    const aiOther = e !== undefined && isWords(e) && isWords(own) && wordsSaid(s.text) && e.rule !== own?.rule ? { rule: e.rule, value: e.value } : null;
+    const aiOther = e !== undefined && isWords(e) && isWords(own) && wordsSaid(s.text) && e.rule !== own?.rule && Number.isInteger(e.value) && e.value > 0 ? { rule: e.rule, value: e.value } : null;
     return { ...s, check: own, why: own ? null : res.why, ...(aiOther ? { aiOther } : {}) };
   });
 }
