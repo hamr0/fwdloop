@@ -55,7 +55,7 @@ test('M16 item 5: the list builds the facts from the look and the rules, and the
   assert.equal(r.revisions, 0);
   const cited = r.declaration.steps[0].close.cited;
   assert.deepEqual(cited.facts.map((f) => f.name), NAMES);
-  assert.equal(cited.count, undefined, 'the AI\'s {min: 3, max: 3} is a check it wrote; no row of the list carries it');
+  assert.deepEqual(cited.count, { min: 1 }, 'the AI\'s {min: 3, max: 3} is a check it wrote and is refused; the count is code\'s reading of the job line ("List 3" is at least 1, M23 G)');
   const [line1] = checkedLines(r.declaration, { askLines: [2] });
   assert.ok(line1.sentences.some((s) => s.startsWith('fact · origin airport — phrase, must say "Leaves Amsterdam Airport Schiphol", quoted from "flights"')), line1.sentences.join('\n'));
   assert.ok(line1.sentences.some((s) => s.startsWith('fact · price — money in US dollars, under 150 US dollars, after "From", quoted from "flights"')));

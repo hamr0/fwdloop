@@ -133,7 +133,6 @@ const PAIRS = [
   [W.NO_MODEL_ID_WORD, 'the AI'],
   [W.REPLY_BROKEN_RETRY_OUTCOME, 'the reply came back broken; one free retry'],
   [W.capLeftTooSmallText(0.5, 0.2, 0.3, 'm1', 0.4), "Cap $0.50 less $0.20 already spent on drafting leaves $0.30, below one drafting round's worst case for m1, $0.4000. Raise Cap $ or pick another model."],
-  [W.CANT_CHECK_READING, "I can't check this"],
   [W.CANT_CHECK_WORDS, "I can't check this. Your own words, or Not checked?"],
   [W.tooManyAsksSpentText('S.', '$0.01'), 'S. Spent so far: $0.01.'],
   [W.shapeLookSkippedLine('x'), 'the shape look did not complete: x; going on without a shape'],

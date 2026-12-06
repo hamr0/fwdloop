@@ -77,7 +77,8 @@ for (const width of [1280, 390, 320]) {
       assert.ok(b.left >= 0 && b.right <= b.vw, `${b.id} stays inside the screen at ${width}`);
     }
     // the card sends the choice it shows
-    await c.ev('window.__bodies = []; var of = window.fetch; window.fetch = function(u, op){ if(String(u).indexOf("/api/author/draft") !== -1) window.__bodies.push(op.body); return of.apply(this, arguments); }');
+    // the draft answer is held 0.8 s so the card stays locked a moment: without the unlock wait below the day ticks are clicked while disabled and this goes red
+    await c.ev('window.__bodies = []; var of = window.fetch; window.fetch = function(u, op){ if(String(u).indexOf("/api/author/draft") !== -1) window.__bodies.push(op.body); var r = of.apply(this, arguments); if(window.__SLOW) return new Promise(function(res){ setTimeout(function(){ res(r); }, 800); }); return r; }; window.__SLOW = true');
     await setIn(c, 'jf-name', 'sched-card');
     await setIn(c, 'jf-job', 'Read what comes in\nWrite it out');
     await setIn(c, 'jf-dest-folder', path.join(o.w.work, 'dest'));
@@ -88,6 +89,8 @@ for (const width of [1280, 390, 320]) {
     ];
     let n = 0;
     for (const [pickId, fill, want] of sent) {
+      // the first click starts a draft that locks the card (syncCardLock disables the ticks and radios); a person cannot click a disabled box, so wait for the unlock before picking
+      assert.ok(await c.waitFor('!document.getElementById("jf-sched").disabled && !document.getElementById("jf-sched-day-mon").disabled && !document.getElementById("jf-sched-min-15").disabled', 15000), 'the card unlocks');
       await setSel(c, 'jf-sched', pickId);
       await fill();
       assert.ok(await c.waitFor('document.getElementById("chat-main-btn").disabled === false'));

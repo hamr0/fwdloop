@@ -2,7 +2,7 @@
 // the `tools: ` line is gone; the Rounds table's Action column reads one plain phrase per tool (one table in src/refusalwords.js, handed by the server) and its Path header reads `File`.
 // Through the real panel doors on a saved run (resume-text: addressCells once and read 3 times in 2 model calls), then the real page at 1280, 390 and 320. $0.
 // Must fail when: the group row and the card do not both end `· 2 AI calls · 4 actions`; any Audit or card text reads `addressCells`, `tools: ` or `model · `; the Action cells are not
-// `read as a sheet` / `read a file`, or the header is not `File`; a human step or a step with no rows shows a count; a stored row changes; the page holds a phrase.
+// `read as a sheet` / `read` (M23 H: was `read a file`), or the header is not `File`; a human step or a step with no rows shows a count; a stored row changes; the page holds a phrase.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -46,7 +46,7 @@ test('am13c: the server hands the counts and the plain action phrases; a human s
   assert.equal(g.fold.countsText, '2 AI calls · 4 actions');
   assert.equal(detail.steps.find((s) => s.emits === 'resume-text').countsText, '2 AI calls · 4 actions');
   assert.equal(g.fold.rows.some((r) => r.action === 'read as a sheet'), true);
-  assert.equal(g.fold.rows.some((r) => r.action === 'read a file'), true);
+  assert.equal(g.fold.rows.some((r) => r.action === 'read'), true);
   assert.equal(g.fold.rows.some((r) => /^model · /.test(r.action)), false);
   assert.equal(JSON.stringify([audit, detail]).replace(/inputs\/sheet\.csv/g, '').includes('addressCells'), false, 'no raw tool name in the Audit or card data');
   assert.equal(JSON.stringify([audit, detail]).includes('tools: '), false);
@@ -58,7 +58,7 @@ test('am13c: the server hands the counts and the plain action phrases; a human s
 
 test('am13c: the page source holds no action phrase and no `tools: ` words (the server owns them)', () => {
   const src = readFileSync(path.join(HERE, '..', 'src', 'panel', 'index.html'), 'utf8');
-  for (const p of ['read as a sheet', 'read a file', 'searched a file', 'wrote a file', 'changed a file', 'read a Word file', 'set text aside']) assert.equal(src.includes(p), false, p);
+  for (const p of ['read as a sheet', 'searched a file', 'wrote a file', 'changed a file', 'read a Word file', 'set text aside']) assert.equal(src.includes(p), false, p);
   assert.equal(src.includes('"tools: "'), false);
   assert.equal(/AI calls\b|AI call["'`]/.test(src), false, 'no AI call string literal');
 });
@@ -89,7 +89,7 @@ for (const width of [1280, 390, 320]) {
     const heads = await chrome.ev('Array.from(document.querySelectorAll("#audit-group-resume-text .rounds-table th")).map(function(e){return e.textContent;})');
     assert.deepEqual(heads, ['Round', 'Try', 'Action', 'File', 'Decision', 'Time']);
     const acts = await chrome.ev('Array.from(document.querySelectorAll("#audit-group-resume-text .rounds-table tbody tr")).map(function(r){return r.children[2].textContent;})');
-    assert.ok(acts.includes('read as a sheet') && acts.includes('read a file') && acts.includes('model call'), acts.join('|'));
+    assert.ok(acts.includes('read as a sheet') && acts.includes('read') && acts.includes('model call'), acts.join('|'));
     const text = await chrome.ev('document.getElementById("panel-audit").innerText');
     assert.equal(/addressCells|tools: |model · /.test(text), false, 'the Audit reads no raw tool word');
     const spill = await chrome.ev('document.documentElement.scrollWidth - document.documentElement.clientWidth');

@@ -53,8 +53,21 @@ test('a Drop or an Add keeps the draft\'s ledger rows in its new log (am8 item 1
   const log = JSON.parse(read(w, id, `${after.plan}/log.json`));
   const decl = JSON.parse(read(w, id, `${after.plan}/declaration.json`));
   const want = decl.checkList.filter((/** @type {any} */ x) => x.state === 'not-checked' && x.kind !== 'floor' && x.kind !== 'ticket').map((/** @type {any} */ x) => x.key).sort();
-  const got = [...new Set(log.log.filter((/** @type {any} */ x) => x.kind === 'ledger').map((/** @type {any} */ x) => x.key))].sort();
+  // M23 G: the Add puts a fact on line 3, so the line's count row (Not checked in the first draft, "needs a fact to count") is built now; the log is append-only, so its first-draft ledger row stays, and the last row per key
+  // is what counts: the keys the rebuilt plan holds built are left out
+  const built = new Set(decl.checkList.filter((/** @type {any} */ x) => x.state === 'built').map((/** @type {any} */ x) => x.key));
+  const got = [...new Set(log.log.filter((/** @type {any} */ x) => x.kind === 'ledger' && !built.has(x.key)).map((/** @type {any} */ x) => x.key))].sort();
   assert.deepEqual(got, want, 'break: rebuild saves no ledger rows and this reds');
+});
+
+// M23 am2: `count "$count"` is shown nowhere a person reads (the card's Not checked list, the readout, the Audit fold, the Job tab, the draft log) and is in no file of the plan folder
+test('M23 am2: no file of the plan folder holds `count "$count"` (the key `L<n>.$count` stays a machine key)', async () => {
+  const { w, id, g } = await greenPlan();
+  const dir = path.join(w.dir(id), g.plan);
+  const files = readdirSync(dir).filter((f) => /\.(json|txt|md)$/.test(f));
+  assert.ok(files.length > 3, files.join());
+  for (const f of files) assert.doesNotMatch(readFileSync(path.join(dir, f), 'utf8'), /count \\?"\$count\\?"/, f);
+  assert.match(readFileSync(path.join(dir, 'readout.txt'), 'utf8'), /result count at least 1 item/);
 });
 
 test('a saved draft whose card holds the old words is drawn in the plan\'s words (am6: rebuilt from the signed plan)', async () => {

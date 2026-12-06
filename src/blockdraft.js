@@ -1,5 +1,6 @@
 // M16 (docs/wiki/the-module-ladder.md, "M16"): the pieces of the drafter that touch the check block, in one place. src/drafter.js calls them in bareloop's order (authorjob.js@v0.56.0:
 // build the block after the look, carry the last picks, the AI's pre-edits, the asks; then authorflow.js@v0.56.0: the row-edit turn, a revise only when an edit was refused, at most twice).
+// borrowed-from: bareloop src/authorjob.js@v0.67.0 (ee2bf367) (M23 piece A: e70c5ddf, the pick edit carries the AI's other words reading `aiOther`)
 // borrowed-from: bareloop src/authorflow.js@v0.56.0 (3383cce) (renderRejectBlock, 'edits' kind only; MAX_REVISIONS; the plan-red words)
 // fwd: isRec from src/isrec.js (M21 item 13)
 import { isRec } from './isrec.js';
@@ -54,8 +55,8 @@ export function setUpBlock({ texts, jobLines, look, kept, fresh, asks, countScop
   return block;
 }
 
-/** the `pick` pre-edits of the one suggest call: a kept check on a block line, as the block's own edit (R1; bareloop authorjob.js@v0.56.0) @param {{line: number, rule: number, check: Record<string, any>|null}[]} rows @param {Set<number>} blockLines */
-export const pickEdits = (rows, blockLines) => rows.filter((r) => r.check && blockLines.has(r.line)).map((r) => ({ op: 'pick', line: r.line, rules: [r.rule], check: r.check }));
+/** the `pick` pre-edits of the one suggest call: a kept check on a block line, as the block's own edit (R1; bareloop authorjob.js@v0.56.0) @param {{line: number, rule: number, check: Record<string, any>|null, aiOther?: Record<string, any>}[]} rows @param {Set<number>} blockLines */
+export const pickEdits = (rows, blockLines) => rows.filter((r) => r.check && blockLines.has(r.line)).map((r) => ({ op: 'pick', line: r.line, rules: [r.rule], check: r.check, ...(r.aiOther ? { aiOther: r.aiOther } : {}) }));
 
 /** the `add` pre-edits of the ledger-suggest call (bareloop authorjob.js@v0.56.0: a count or a phrase; anything else is not an edit) @param {any[]} extra */
 export function ledgerEdits(extra) {

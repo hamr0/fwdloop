@@ -1,3 +1,4 @@
+// borrowed-from: bareloop src/rubricstep.js@v0.67.0 (ee2bf367) (M23 piece G: 0c06d0da, checksOfClose hands the signed list to shapeRowsOf)
 // borrowed-from: bareloop src/rubricstep.js@v0.61.0 (checksOfClose, listRowName, ruleNotCheckedItems, DEFAULT_ROW_WORDS, refusedOf, cardOfClose), src/draftspend.js@v0.61.0 (readDraftLedger), src/checklist.js@v0.61.0 (ledgerRecord), shape of the walk; the words are fwd's own writers
 // M19 am6 to am9 (docs/wiki/the-module-ladder.md): the ONE reader of the plan card's rows. Every check row on the card, the readout and the Job tab takes its words and tag from the SIGNED PLAN through this file,
 // never from a row copy: one row per signed check part, words from fwd's own sentence writers (src/citedcheck.js, src/shaperows.js, src/checkwords.js), the tag and key from the signed list row that built the part.
@@ -62,6 +63,8 @@ export function notCheckedName(r, ruleText, words) {
   if (r.kind === 'rule') return ruleText !== undefined ? `line ${r.line}: "${ruleText}" — ${reason}` : `line ${r.line}: rule ${r.rule} — ${reason}`;
   if (r.kind === 'prose' || r.kind === 'stage') return `line ${r.line}: ${reason}`;
   if (r.kind in DEFAULT_ROW_WORDS) return DEFAULT_ROW_WORDS[/** @type {'cited'|'numbers'|'note'} */ (r.kind)];
+  // M23 am2: a result count row code read from the line is named in the card's words (src/refusalwords.js countRowWords), never by its key
+  if (r.kind === 'count' && Array.isArray(words) && words.length) return String(words[0]);
   const tail = String(r.key).replace(/^L\d+\.(?:[^.]*\.)?/, '').trim();
   const w = Array.isArray(words) && words.length ? words : [tail || r.key];
   return `${r.kind} ${w.map((x) => `"${x}"`).join(', ')}`;
@@ -106,8 +109,9 @@ export function stepRowsOf({ declaration, st, lines, kept = [], idx = 0 }) {
     idx += 1;
   }
   if (isRec(close.itemShape)) {
-    const shim = { stages: [{ kind: 'rubric-step', params: { step: line, parts: [{ ...close.itemShape, class: 'shape' }] } }] };
-    for (const x of shapeRowsOf(shim, lines.map((l) => ({ n: l.n, text: l.text, rules: rulesOfLine(l) })))) {
+    // the shim holds the shape part at its own index in the line's parts (`idx`), so the signed count row that points at it is found (shapeCountRowKey, M23 G)
+    const shim = { stages: [{ kind: 'rubric-step', params: { step: line, parts: [...Array.from({ length: idx }, () => null), { ...close.itemShape, class: 'shape' }] } }] };
+    for (const x of shapeRowsOf(shim, lines.map((l) => ({ n: l.n, text: l.text, rules: rulesOfLine(l) })), list)) {
       const signed = list.find((r) => r.key === x.key);
       if (x.by === 'default' && !signed) continue;
       out.push({ line, key: x.key, by: signed?.by ?? x.by, state: 'built', kind: kindOfCheck({ key: x.key, shape: true }), text: x.text, reason: null, idx, part: `L${line}:shape:${/** @type {any} */ (x).name ?? '$'}` });

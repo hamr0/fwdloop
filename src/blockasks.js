@@ -1,3 +1,4 @@
+// borrowed-from: bareloop src/blockasks.js@v0.67.0 (ee2bf367) (M23 piece A: e70c5ddf, a disagreeing words ask is counted and says both readings; the agreeing ask keeps fwd's propose words)
 // borrowed-from: bareloop src/blockasks.js@v0.57.0 (c18df406)
 // borrowed-from: bareloop src/blockasks.js@v0.56.0 (3383cce)
 // The questions of the check block, as the answer gate reads them (`answerQuestions`, src/questionbox.js): ONE spelling of the question words, written by code from a row that
@@ -5,12 +6,12 @@
 import { readingQuestion } from './pageask.js';
 import { plainWords } from './checkpick.js';
 import { HOW_TO_ANSWER } from './pageask.js';
-import { proposeQuestionText } from './refusalwords.js';
+import { proposeQuestionText, wordsDisagreeQuestion } from './refusalwords.js';
 
 /** @typedef {{key: string, rowKey: string, line: number, rule: number, source: 'look', ask: 'reading'|'check', ruleText: string, question: string, counted: boolean, reading?: string, check?: Record<string, any>}} BlockAsk */
 
 /**
- * The questions the block has open, in the order the person meets them: the look's readings, then the pick path's proposals (a proposal is not counted toward the 3-ask cap).
+ * The questions the block has open, in the order the person meets them: the look's readings, then the pick path's proposals (a proposal is not counted toward the 3-ask cap, unless the AI read its words rule the other way).
  * M19 am3: a rule no check can settle is no longer asked, so `block.open` holds only `reading` and `check` asks; any other kind is a bug and throws.
  * @param {import('./checkblock.js').CheckBlock} block @returns {BlockAsk[]}
  */
@@ -23,7 +24,7 @@ export function questionsOfBlock(block) {
     if (q.ask === 'reading') return { ...base, ask: /** @type {'reading'} */ ('reading'), counted: true, reading: String(q.proposal), question: readingQuestion(q.line, String(q.ruleText), String(q.proposal)) };
     if (q.ask === 'check') {
       const words = plainWords(q.proposal);
-      return { ...base, ask: /** @type {'check'} */ ('check'), counted: false, reading: words, check: q.proposal, question: proposeQuestionText(q.line, q.ruleText, words, HOW_TO_ANSWER(q.line, true)) };
+      return { ...base, ask: /** @type {'check'} */ ('check'), ...(q.disagreed ? { counted: true, question: wordsDisagreeQuestion(q.line, String(q.ruleText), words, plainWords(q.disagreed)) } : { counted: false, question: proposeQuestionText(q.line, q.ruleText, words, HOW_TO_ANSWER(q.line, true)) }), reading: words, check: q.proposal };
     }
     throw new Error(`questionsOfBlock: unexpected ask kind "${q.ask}" on row ${q.rowKey}`);
   }).sort((a, b) => rank[a.ask] - rank[b.ask]);

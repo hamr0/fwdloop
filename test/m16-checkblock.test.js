@@ -67,7 +67,8 @@ test('POC bars over 10 committed real cases: every agreed checkable row built, n
     built += b.rows.filter((/** @type {any} */ r) => r.state === 'built' && r.kind !== 'floor').length;
     // the golden: the POC's own verdict per row (key, kind, by, state) for the same inputs, deltas and answers
     // one rule in, one rule out (hamr 2026-11-14): an agreed answer REPLACES the asked rule, so there is no extra row: the rows are exactly the golden rows
-    assert.deepEqual(b.rows.map((/** @type {any} */ r) => ({ key: r.key, kind: r.kind, by: r.by, state: r.state })), c.golden, c.id);
+    // the saved goldens hold the AI's own count rows; the count is now code's reading of the job line (jobLineCount), so count rows are left out of both sides (bareloop v0.67.0 tests/checkblock.test.js)
+    assert.deepEqual(b.rows.filter((/** @type {any} */ r) => r.kind !== 'count').map((/** @type {any} */ r) => ({ key: r.key, kind: r.kind, by: r.by, state: r.state })), c.golden.filter((/** @type {any} */ r) => r.kind !== 'count'), c.id);
   }
   assert.ok(built >= 10, `the bars are not vacuous: ${built} built rows`);
 });

@@ -310,7 +310,8 @@ export const checkUnknownText = (kind) => `This step has an unknown kind of chec
 export const stepNotDoneText = (goal) => `Step "${goal}" did not say whether it finished.`;
 /** M21 am13c item 3: the plain phrase for each tool a step can call, shown in the Rounds table's Action column; a tool not on this table (an MCP tool) keeps its own name. The one table; the page holds none. */
 const ACTION_WORDS = Object.freeze({
-  read: 'read a file', grep: 'searched a file', write: 'wrote a file', edit: 'changed a file', readDocx: 'read a Word file', addressCells: 'read as a sheet',
+  // borrowed-from: bareloop src/refusalwords.js@v0.67.0 (ee2bf367) (M23 piece H: a0ac918d, the read tool is `read`, because it also lists folders; fwd's tool name is `read`, the tag's second key `shell_read` is bareloop's name and no fwd row carries it)
+  read: 'read', grep: 'searched a file', write: 'wrote a file', edit: 'changed a file', readDocx: 'read a Word file', addressCells: 'read as a sheet',
   recall: 'searched the files', get: 'read back a part', impact: 'found what uses it', related: 'found linked files', recent: 'listed recent changes',
   compress: 'read a function\'s outline', stash: 'set text aside', peek: 'glanced at set-aside text',
 });
@@ -795,11 +796,12 @@ export const SIGNATURE_ITSELF_CHANGED = 'the files match the saved copy; the sig
 // -- the check pick and its Ask (src/checkpick.js, blockasks.js, blockpick.js, blockassemble.js)
 /** @param {number} line @param {string} rule @param {string} words @param {string} how */
 export const proposeQuestionText = (line, rule, words, how) => `Line ${line}, guardrail "${rule}": I propose ${words}. ${how}`;
-/** the can't-check ask, as the signed words say it */
-export const CANT_CHECK_READING = "I can't check this";
 export const CANT_CHECK_WORDS = "I can't check this. Your own words, or Not checked?";
 /** @param {number} line @param {string} rule @param {string} how */
 export const cantCheckQuestionText = (line, rule, how) => `Line ${line}, guardrail "${rule}": ${CANT_CHECK_WORDS} ${how}`;
+// borrowed-from: bareloop src/refusalwords.js@v0.67.0 (ee2bf367) (M23 piece A: e70c5ddf, wordsDisagreeQuestion; the words are the tag's)
+/** @param {number} n @param {string} rule @param {string} codeWords @param {string} aiWords a words rule the AI read the other way (bareloop wordsDisagreeQuestion): both readings, said plainly */
+export const wordsDisagreeQuestion = (n, rule, codeWords, aiWords) => `Line ${n}, rule "${rule}": I read this as ${codeWords}; the AI read it as ${aiWords}.`;
 export const NO_ENTRY_WHY = 'no entry';
 /** M17 am5 item 2 (D3): the reason a `~` rule on a signed Ask line is Not checked, the signed words */
 export const ASK_LINE_REASON = 'you judge it at the Ask';
@@ -812,6 +814,9 @@ export const pickNotTakenText = (rule, k) => `${rule} does not take ${k}`;
 export const pickNotWholeText = (k, v, floor) => `${k} ${JSON.stringify(v)} is not a whole number >= ${floor}`;
 /** @param {string} k @param {unknown} v @param {number[]} named */
 export const pickNumberNotNamedText = (k, v, named) => `${k} ${v} is not a number the guardrail names (${named.join(', ') || 'it names none'})`;
+// borrowed-from: bareloop src/refusalwords.js@v0.67.0 (ee2bf367) (M23 piece A: ab96edef, `check-drop/wrong-way`; the words are the tag's)
+/** @param {string} k @param {unknown} v @param {string} asks the check the guardrail's own words ask for, in plain words (bareloop 'check-drop/wrong-way') */
+export const pickWrongWayText = (k, v, asks) => `${k} ${v} points the wrong way: the guardrail asks for ${asks}`;
 /** @param {string} k */
 export const pickNotWordsText = (k) => `${k} is not a list of words`;
 /** @param {string} k @param {string} s */
@@ -875,6 +880,17 @@ export const quoteSourceKindText = (role, file) => `input "${role}": a quote can
 export const NOT_YET_MATCHED = 'not yet matched';
 /** @param {number} line @param {number} rule */
 export const ruleAlreadySaysNumberText = (line, rule) => `a ~ rule already says it: line ${line} rule ${rule} names the number`;
+// borrowed-from: bareloop src/refusalwords.js@v0.67.0 (ee2bf367) (M23 piece G: 73eff9ba, `card-count`, the tag's checkblock.js `countWords`; the words are the tag's)
+/** a line's result count in plain words, the ONE spelling the card reads ("at least 1 item", "between 1 and 3 items", "exactly 3 items", "at most 5 items") @param {{min?: number, max?: number}} c */
+export const countWords = (c) => {
+  const items = (/** @type {number} */ n) => plural(n, 'item', 'items');
+  if (c.min !== undefined && c.max !== undefined) return c.min === c.max ? `exactly ${items(c.min)}` : `between ${c.min} and ${items(c.max)}`;
+  return c.min !== undefined ? `at least ${items(c.min)}` : `at most ${items(Number(c.max))}`;
+};
+/** M23 am2: the words of a result count row everywhere a person reads it (the card, Not checked, the Audit's Checks fold, the Job tab): the tag's card words `result count at least 1 item` @param {{min?: number, max?: number}} c */
+export const countRowWords = (c) => `result count ${countWords(c)}`;
+// borrowed-from: bareloop src/refusalwords.js@v0.67.0 (ee2bf367) (M23 piece G: 73eff9ba, `check-edit/count-not-said`; the words are the tag's)
+export const countNotSaidText = () => 'the job line says no number of results, so there is no count to add';
 export const BOUND_NOT_OWN_WORDS = 'a bound in the rule is not written in your own words';
 export const OTHER_CURRENCY_WHY = 'the amount in your rule is in another currency than the page\'s prices, so it is not checked.';
 /** @param {string|undefined|null} ownWhy */
@@ -913,7 +929,7 @@ export const alreadyTiedToRuleText = (word, rule, line) => `already on the list:
 export const alreadySaidByRuleText = (line, rule) => `already on the list: a ~ rule says it (line ${line} rule ${rule})`;
 export const ALREADY_ON_LIST = 'already on the list';
 /** @param {string} kind @param {string} words @param {string} reason */
-export const suggestedNotBuiltText = (kind, words, reason) => `A suggested check was not built (${kind} ${words}): ${reason}`;
+export const suggestedNotBuiltText = (kind, words, reason) => (words ? `A suggested check was not built (${kind} ${words}): ${reason}` : `A suggested ${kind} check was not built: ${reason}`);
 export const NO_SUCH_CHECK = 'there is no such check on the list';
 export const CHECK_ALREADY_ON_CARD = 'that check is already on the card';
 export const CHECK_ALREADY_DROPPED = 'that check is already dropped';

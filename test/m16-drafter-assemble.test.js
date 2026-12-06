@@ -70,7 +70,7 @@ test('(S6) the AI\'s own close checks on the list lines are dropped: the plan ca
   assert.deepEqual(r.declaration.guardrailClasses, { 3: 'softgreen', 5: 'softgreen' });
   assert.ok(Array.isArray(r.declaration.checkList) && r.declaration.checkList.some((/** @type {any} */ x) => x.key === 'L3.~1' && x.state === 'built' && x.part.part === 0));
   assert.deepEqual(checkListReds(r.declaration), []);
-  assert.equal(r.log.at(-1).args.steps[2].close.cited.facts[0].phrase, 'the AI wrote this', 'the AI\'s own reply is kept in the log as sent');
+  assert.equal(r.log.filter((/** @type {any} */ e) => e.kind !== 'ledger').at(-1).args.steps[2].close.cited.facts[0].phrase, 'the AI wrote this', 'the AI\'s own reply is kept in the log as sent');
 });
 
 test('(S6) the plan with the list passes the validator and is refused when a check is not on the list: at sign and at run start (the same gate), $0, naming the line', async (t) => {

@@ -1,4 +1,5 @@
 // borrowed-from: bareloop src/shaperows.js@v0.66.0 (57c735ad)
+// borrowed-from: bareloop src/shaperows.js@v0.67.0 (ee2bf367) (M23 piece G: 0c06d0da shapeCountRowKey and its use in shapeRowsOf; the `at least N items` branch of shapeDefaultWords)
 // Named ports (fwd differs from the tag): M22 piece B only (relations: relationFieldNames, shapeRelationText, the relation rows, shapeItemCheck's compare / uniqueBy / requiredWhen, shapeExampleItem's compare steps); M22 piece C (e1072715: shapeFieldSentence's number case and shapeExampleItem's number case write the unit); M22 piece E (8838fa8c, 7212e3c0, dfa769ea, c102f2a4: `fieldRulesOf`, a field's `rules`, `shapeRuleRowText`, one row per rule in `shapeRowsOf`, the `rules` validator), without the tag's `default` fields; no `[default]` fields or `cite` (fwd has no source defaults); the sentences are named functions of src/refusalwords.js
 // SHAPE JOBS (itemShape), docs/product/ITEM33-BUILD.md "Addendum 2026-11-18: shape jobs", clause 8 "Views" (and the rows' words of clause 4): the WORDS of the shape rows of the one list and the pure readers of a signed close's shape part.
 // Modelled on src/sheetrows.js. The ROWS themselves live in the one owner, src/checkblock.js (`setShape`, `rowChoice`); this file only names them and reads them back, so the confirm card, the signed card, the Job tab, the
@@ -28,9 +29,22 @@ export const shapeRowKey = (line, name) => `L${line}.shape.${name}`;
 /** @param {number} line */
 export const shapeDefaultKey = (line) => `L${line}.$shape`;
 
+// borrowed-from: bareloop src/shaperows.js@v0.67.0 (ee2bf367) (M23 piece G: 0c06d0da, shapeCountRowKey, the one owner of the key of a shape part's `[default]` item-count row)
+/**
+ * The key of the signed row that is a shape part's `[default]` item-count row: the line's own count row (`L<n>.$count`, kind count, built, pointing at this part) when the count came from the job line's words
+ * (jobLineCount), else `L<n>.$shape`. ONE owner: the plan card, the Job tab and the Audit (shapeRowsOf) and the Result tab (rowresults.js) read it, so the row cannot be signed under one key and looked up under another.
+ * @param {any[]|null} list the signed close's list @param {number} line @param {number} partIndex the index of the shape part in its step's parts @returns {string}
+ */
+export function shapeCountRowKey(list, line, partIndex) {
+  const own = (list ?? []).find((/** @type {any} */ x) => isRec(x) && x.line === line && x.kind === 'count' && x.state === 'built' && isRec(x.part) && x.part.part === partIndex);
+  return own ? String(own.key) : shapeDefaultKey(line);
+}
+
 /** the words of the `[default]` row of a shape line, drawn only when the person's words gave an item count (hamr 2026-11-18: the card's `$` row is the Not checked line): `exactly 2 items` @param {{min?: number, max?: number}|null} [count] @returns {string|null} */
 export function shapeDefaultWords(count = null) {
   if (count && Number.isInteger(count.min) && count.min === count.max) return shapeListsExactlyText(plural(/** @type {number} */ (count.min), 'item', 'items'));
+  // borrowed-from: bareloop src/shaperows.js@v0.67.0 (ee2bf367) (M23 piece G: "List N" is at least N, so the line's count has a min and no max; the words are the tag's)
+  if (count && Number.isInteger(count.min) && count.max === undefined) return shapeListsText(atLeastText(plural(/** @type {number} */ (count.min), 'item', 'items')));
   return null;
 }
 
@@ -185,10 +199,10 @@ export function shapeRuleRowText(fs, rules, rel, rule) {
 /**
  * The shape rows of a signed close, read from its shape parts: one per field (a `[you]` rule row's, an `[agent]` row's), then the line's `[default]` row. A close with no shape part has none.
  * `rule` is the rule a `[you]` row is. Text is code's (never a model's).
- * @param {any} closeDecl @param {any[]|null} [jobLines] the person's numbered lines
+ * @param {any} closeDecl @param {any[]|null} [jobLines] the person's numbered lines @param {any[]|null} [signedList] the signed list, when the caller holds it apart from `closeDecl` (the row key of the line's count, shapeCountRowKey)
  * @returns {{line: number, key: string, by: 'you'|'agent'|'default', text: string, name?: string, rule?: number}[]}
  */
-export function shapeRowsOf(closeDecl, jobLines = null) {
+export function shapeRowsOf(closeDecl, jobLines = null, signedList = null) {
   const stages = isRec(closeDecl) && Array.isArray(closeDecl.stages) ? closeDecl.stages : [];
   /** @type {{line: number, key: string, by: 'you'|'agent'|'default', text: string, name?: string, rule?: number, shape: true}[]} */
   const out = [];
@@ -216,7 +230,7 @@ export function shapeRowsOf(closeDecl, jobLines = null) {
     const fieldRules = new Set(part.fields.filter(isRec).flatMap((/** @type {any} */ f) => fieldRulesOf(f)));
     for (const r of [...new Set(rels.map((x) => x.rule))].filter((r) => !fieldRules.has(r))) out.push({ line: n, key: `L${n}.~${r}`, by: 'you', text: relText(r), rule: r, shape: true });
     const dw = shapeDefaultWords(Number.isInteger(part.minItems) ? { min: part.minItems, max: part.maxItems } : null);
-    if (dw !== null) out.push({ line: n, key: shapeDefaultKey(n), by: 'default', text: dw, shape: true });
+    if (dw !== null) out.push({ line: n, key: shapeCountRowKey(Array.isArray(isRec(closeDecl) ? closeDecl.list : null) ? closeDecl.list : signedList, n, Array.isArray(st.params.parts) ? st.params.parts.indexOf(part) : -1), by: 'default', text: dw, shape: true });
   }
   return out;
 }

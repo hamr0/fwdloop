@@ -41,7 +41,7 @@ test('A1 rows: a ~ rule is by you, a look fact by the agent, the word proof leav
   assert.equal(new Set(b.rows.map((r) => r.key)).size, b.rows.length);
 });
 
-test('A1 extra proposals as edits: a count has no words; a phrase must be in the input; a ~ rule that names the number wins; a cited or an unknown input is refused alone', () => {
+test('A1 extra proposals as edits: the job line own words set the count, never the AI; a phrase must be in the input; a cited or an unknown input is refused alone', () => {
   const b = made({ look: { facts: [] } });
   const rec = b.applyDelta({ edits: [
     { op: 'add', kind: 'cited', line: 1, source: 'Changelog' },
@@ -51,19 +51,13 @@ test('A1 extra proposals as edits: a count has no words; a phrase must be in the
     { op: 'add', kind: 'phrase', line: 1, name: 'other', source: 'Nope', words: ['### Fixed'] },
   ] });
   b.reconcile();
-  assert.deepEqual(rec.edits.map((e) => e.accepted), [false, true, true, false, false]);
+  assert.deepEqual(rec.edits.map((e) => e.accepted), [false, false, true, false, false]);
   assert.match(rec.edits[0].refusedBecause, /an add is a fact, a phrase or a count/);
   assert.match(rec.edits[3].refusedBecause, /not in the input/);
   assert.match(rec.edits[4].refusedBecause, /not one of the inputs/);
-  assert.equal(b.rows.find((r) => r.kind === 'count')?.state, 'built');
+  assert.match(rec.edits[1].refusedBecause, /says no number of results/);
+  assert.equal(b.rows.some((r) => r.kind === 'count'), false);
   assert.equal(b.rows.find((r) => r.kind === 'phrase')?.state, 'built');
-  // a `~` rule that names the number wins over a count row that repeats it
-  const c = made({ look: { facts: [] } });
-  c.applyDelta({ edits: [{ op: 'add', kind: 'count', line: 1, max: 3 }] });
-  c.reconcile();
-  const count = c.rows.find((r) => r.kind === 'count');
-  assert.equal(count?.state, 'not-checked');
-  assert.match(String(count?.reason), /a ~ rule already says it/);
 });
 
 test('an add whose input label is not one of the job inputs is refused ALONE and never reaches the draft gate as a red on code\'s own plan (fail-first: before this guard the plan stopped on rubric-part-source)', () => {
@@ -148,8 +142,6 @@ test('A9 an empty list (only the floor) is logged as ONE explicit record; a list
 
 test('A9 every row ends built or Not checked with a plain reason (no row is dropped, none is left half-way), and the record has one object per row', () => {
   const b = made();
-  b.applyDelta({ edits: [{ op: 'add', kind: 'count', line: 1, min: 1, max: 1 }] });
-  b.reconcile();
   for (const r of b.rows) {
     assert.ok(['built', 'not-checked'].includes(r.state), r.key);
     assert.ok(r.state === 'built' || (typeof r.reason === 'string' && r.reason !== ''), r.key);
@@ -158,19 +150,17 @@ test('A9 every row ends built or Not checked with a plain reason (no row is drop
   assert.equal(rec.length, b.rows.length + (isEmptyList(/** @type {any} */ (b.rows)) ? 1 : 0));
   assert.ok(rec.every((r) => r.rowKind && r.key && r.by && r.from && r.state));
   // a result count with no fact on its line has nothing to count: Not checked, said plainly
-  const c = made({ look: { facts: [] } });
-  c.applyDelta({ edits: [{ op: 'add', kind: 'count', line: 1, min: 2 }] });
-  c.reconcile();
+  const c = made({ jobLines: [{ n: 1, text: 'List 3 releases', rules: [] }], look: { facts: [] } });
   assert.equal(c.rows.find((r) => r.kind === 'count')?.reason, REASON.countNeedsFact);
 });
 
 // ---- the draft gate's own word checks run per fact on the block (src/factwords.js checkFactWords): a word the gate would refuse makes THIS row Not checked in the gate's plain words, never a red on code's whole plan ----
 // Fail-first: before this pre-check each case below was a `plan-red` stop (a code-built plan refused by checkDeclarationWords), e.g. the real run mwdhma1l "12 results returned." counted once for 3 results.
 const PAGE = 'Flights\nLeaves Boston at 9 AM. Price: $389 US dollars\nLeaves Boston at 10 AM. Price: $431 US dollars\nLeaves Boston at 11 AM. Price: $512 US dollars\n12 results returned.\n';
-function wordBlock(/** @type {any[]} */ edits, /** @type {any} */ look = { facts: [] }) {
+function wordBlock(/** @type {any[]} */ edits, /** @type {any} */ look = { facts: [] }, line = 'List 3 flights') {
   const b = new CheckBlock({ texts: { flights: PAGE }, labels: ['flights'], asks: false });
   // F251: the line has a ~ rule of the person's, so the adds below are signable checks
-  b.fromJob([{ n: 1, text: 'List 3 flights', rule: 'must name the flights', rules: ['must name the flights'] }]);
+  b.fromJob([{ n: 1, text: line, rule: 'must name the flights', rules: ['must name the flights'] }]);
   b.addLook(look.facts, look.dropped);
   b.applyDelta({ edits });
   b.reconcile();
@@ -179,7 +169,7 @@ function wordBlock(/** @type {any[]} */ edits, /** @type {any} */ look = { facts
 const add = (/** @type {any} */ o) => ({ op: 'add', kind: 'fact', line: 1, source: 'flights', ...o });
 
 test('words found fewer times than the line\'s result count: the fact is Not checked in the gate\'s words (M4/M1), the count and the other facts stay', () => {
-  const b = wordBlock([add({ kind: 'phrase', name: 'results returned', words: ['12 results returned.'] }), add({ kind: 'phrase', name: 'leaves', words: ['Leaves Boston'] }), { op: 'add', kind: 'count', line: 1, min: 3, max: 3 }]);
+  const b = wordBlock([add({ kind: 'phrase', name: 'results returned', words: ['12 results returned.'] }), add({ kind: 'phrase', name: 'leaves', words: ['Leaves Boston'] })], { facts: [] }, 'List exactly 3 flights');
   const row = (/** @type {string} */ n) => b.rows.find((r) => r.name === n);
   assert.equal(row('results returned')?.state, 'not-checked');
   assert.match(String(row('results returned')?.reason), /only 1 time, but this line asks for 3 results/);

@@ -1,6 +1,6 @@
 // M20 am4 (docs/wiki/the-module-ladder.md): a suggested count the person Adds is theirs. The fixture is hamr's draft d-00mwxqfzaw-3c6d (draft-2, 2026-11-26): the card offered
 // `[agent] fact · results — 1 to 4 results` on line 4 and Add was refused ("the result count has the number 1, but 1 is not in your words on line 4").
-// A count the drafter wrote on its own (not Added) is still refused. The fixture's paths are rewritten into a temp dir, so nothing depends on this machine.
+// (Replaced by M23 G for the first test below.) A count the drafter wrote on its own (not Added) is still refused. The fixture's paths are rewritten into a temp dir, so nothing depends on this machine.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cpSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -8,10 +8,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
-import { rowEditPlan } from '../src/planrebuild.js';
+import { rowEditPlan, REBUILD_CHANGED_SAY } from '../src/planrebuild.js';
 import { countReds } from '../src/citedwords.js';
-import { addedCountsOf } from '../src/pickrecord.js';
-import { parseSignedText } from '../src/signed-text.js';
 
 const FIX = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'm20-am4-count-add');
 
@@ -28,20 +26,15 @@ function plan() {
   return { dir, planDir: path.join(dir, 'plan') };
 }
 
-test('am4: Add of the suggested `[agent]` count (1 to 4 results) is taken: the new plan holds the count under CHECKED (red on the old count check)', () => {
+// M23 G (bareloop v0.67.0 73eff9ba): the AI's own count row is never built, so there is no `[agent]` count to Add. The saved plan of this fixture holds that AI count (1 to 4 results on line 4); read again today
+// its block builds no count there, so the plan no longer matches what it was drafted with and a row edit is refused in the plan's own words (nothing is changed: the person drafts again). The count the person's own
+// words say (`L<n>.$count`) is code's and is not offered for Add or Drop (test/m23-g-list-n-count.test.js).
+test('am4 (replaced by M23 G): the AI\'s `[agent]` count is no longer built, so the saved plan that held it is refused for a row edit and nothing is changed', () => {
   const { dir, planDir } = plan();
   try {
     const made = rowEditPlan({ planDir, op: 'add', key: 'L4.count.1-4', asks: true });
-    assert.equal(made.ok, true, made.ok ? '' : made.say);
-    const card = JSON.parse(made.files['log.json']).checkCard;
-    const row = card.rows.find((r) => r.key === 'L4.count.1-4');
-    assert.ok(row, 'the count is a row of the new plan\'s card');
-    assert.ok(!card.suggested.some((r) => r.key === 'L4.count.1-4'), 'it is no longer under SUGGESTED');
-    // the new plan's record carries the Add, so the sign-time check (which reads the record) reads the count as said
-    const lines = parseSignedText(readFileSync(path.join(planDir, 'prose.txt'), 'utf8')).lines;
-    const added = addedCountsOf(JSON.parse(made.files['picks-record.json']).rowChoices, lines);
-    assert.ok(added.has('4:min:1') && added.has('4:max:4'), [...added].join());
-    assert.equal(JSON.parse(made.files['declaration.json']).steps.some((s) => s.close?.facts?.some?.((p) => p.count) || JSON.stringify(s.close ?? {}).includes('"count"')), true, 'the count is in the signed checks');
+    assert.equal(made.ok, false);
+    assert.equal(made.ok ? '' : made.say, REBUILD_CHANGED_SAY);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
