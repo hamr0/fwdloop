@@ -44,7 +44,7 @@ export function tieOf(from, jobLines) {
  * punctuation-ended word, at most 4 words), longest first, make ONE form with the unit when the page writes that phrase right after a number. No such phrase = the unit as it was. No word list.
  * @param {string} u the unit @param {string} ownWords the person's own words (the rule) @param {string} text the page @param {string[]} lines the page's lines @returns {string}
  */
-function ownPhraseOf(u, ownWords, text, lines) {
+export function ownPhraseOf(u, ownWords, text, lines) {
   for (let at = ownWords.indexOf(u); at !== -1; at = ownWords.indexOf(u, at + u.length)) {
     /** @type {string[]} */ const ext = [];
     for (const tok of ownWords.slice(at + u.length).split(/\s+/).filter((t) => t !== '').slice(0, 4)) {

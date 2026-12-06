@@ -1,7 +1,7 @@
 // borrowed-from: bareloop src/shapebuild.js@v0.66.0 (57c735ad)
 // borrowed-from: bareloop src/shapebuild.js@v0.67.0 (ee2bf367) (M23 piece A: abf94a95, boundGrounded reads a words bound only the way the rule's words point)
 // borrowed-from: bareloop src/shapebuild.js@v0.67.0 (ee2bf367) (M23 piece B: 0843d610 the unit and currency trim in signsOnInput, d3eb28c4 writesNoNumber and the hollow `minChars: 1` in hasRealBound, ground and buildShapeLine; copied as the tag has it)
-// Named ports (fwd differs from the tag): signsOnInput and the `texts` parameter as at the tag (c238269a + 5edc39ee + M22 piece C: e1072715, the quantity branch, `hasRealBound(bounds, ruleText)`; the `pageDecimal`, `linesOf` and `CURRENCY_SYMBOLS` imports come from fwd's src/pagerules.js); M22 piece B (relations: buildRelations, the `relationOnly` rules) with piece E (8838fa8c, 7212e3c0: a field's `rules`, `others`, `groundedIn`, `candidates`, no `rule-has-field` refusal) but without the tag's `defaultFields` and `countFromRule`; the tag's second signsOnInput call site (a field only a relation names) is in `resolve` below, as at the tag; the sentences are named functions of src/refusalwords.js, not the tag's `refusalWords('shape-build', ...)` rows
+// Named ports (fwd differs from the tag): M23 am3 (fwd only, signed): `unitAfterNumbers`, the unit the input writes when a money sign is dropped; signsOnInput and the `texts` parameter as at the tag (c238269a + 5edc39ee + M22 piece C: e1072715, the quantity branch, `hasRealBound(bounds, ruleText)`; the `pageDecimal`, `linesOf` and `CURRENCY_SYMBOLS` imports come from fwd's src/pagerules.js); M22 piece B (relations: buildRelations, the `relationOnly` rules) with piece E (8838fa8c, 7212e3c0: a field's `rules`, `others`, `groundedIn`, `candidates`, no `rule-has-field` refusal) but without the tag's `defaultFields` and `countFromRule`; the tag's second signsOnInput call site (a field only a relation names) is in `resolve` below, as at the tag; the sentences are named functions of src/refusalwords.js, not the tag's `refusalWords('shape-build', ...)` rows
 // SHAPE JOBS (itemShape), docs/product/ITEM33-BUILD.md "Addendum 2026-11-18: shape jobs (itemShape)", clause 2 "Build or refuse" and the code rules R1-R5 of "POC results and code rules": the ONE builder of the shape
 // of a job line. The AI never writes the signed shape: what it sends in the row-edit reply's `itemShape` is read here only as a typed SUGGESTION, and code builds or refuses every field.
 //   menu check      the kind is on the menu (src/shapemenu.js), the bound is one the kind lists, a bound has the right type, the name is legal (no `. : [ ]`, <= 128 characters, not one of bareguard's own reason
@@ -20,7 +20,7 @@
 import { isRec } from './isrec.js';
 import { createRubric } from 'bareguard';
 import { lineRules, wordsSaidOn, asList } from './pagebits.js';
-import { isWritten, pageDecimal, linesOf, CURRENCY_SYMBOLS } from './pagerules.js';
+import { isWritten, pageDecimal, linesOf, CURRENCY_SYMBOLS, ownPhraseOf } from './pagerules.js';
 import { underNumbers, atMostNumbers, wordBoundNumbers } from './blockpick.js';
 import { SHAPE_KINDS, ENTRY_KINDS, GROUNDED_BOUNDS, UPPER_BOUNDS, COUNT_BOUNDS, RELATION_KINDS, COMPARE_OPS, COMPARE_KINDS, UNIQUE_MAX_FIELDS, WHEN_TRIGGER_KINDS, nameWhy, shapeNameRules } from './shapemenu.js';
 import { shapeItemCheck } from './shaperows.js';
@@ -128,6 +128,34 @@ function lawOfWords(kind, out, text) {
 }
 
 /**
+ * M23 am3: the unit the input writes right after its numbers, as the job's own words take it (item C's `ownPhraseOf`). The words after each number ("US dollars a month") are read as written, at most 4 words;
+ * the unit is their longest common start (the rule's own words win when it writes one: "US dollars a" -> "US dollars a month"). No number followed by a word = none. No word list.
+ * @param {string} all the inputs @param {string} ruleText the person's own rule @returns {string[]} one unit, or none
+ */
+function unitAfterNumbers(all, ruleText) {
+  const lines = linesOf(all);
+  /** @type {string[][]} */ const trails = [];
+  for (const l of lines) {
+    for (const m of l.matchAll(/\d[\d.,]*\s+([^\d]*)/gu)) {
+      /** @type {string[]} */ const words = [];
+      for (const tok of m[1].split(/\s+/).filter((t) => t !== '').slice(0, 4)) {
+        const w = tok.replace(/[.,;:!?]+$/, '');
+        if (!/^\p{L}[\p{L}/]*$/u.test(w)) break;
+        words.push(w);
+        if (w !== tok) break;
+      }
+      if (words.length) trails.push(words);
+    }
+  }
+  if (trails.length === 0) return [];
+  const common = trails[0].filter((w, i) => trails.every((t) => t[i] === w));
+  const prefix = (/** @type {number} */ n) => common.slice(0, n).join(' ');
+  let n = common.length;
+  while (n > 0 && !isWritten(ruleText, prefix(n))) n -= 1; // only a start the rule itself writes stands as the unit
+  return n === 0 ? [] : [ownPhraseOf(prefix(n), ruleText, all, lines)];
+}
+
+/**
  * hamr 2026-12-01 (nothing is added): a money or number field keeps a currency or unit only when the input (or the person's own rule) writes it (the page money facts' own test, `isWritten`).
  * A currency SIGN written stays a money field. A unit or currency written in WORDS ("US dollars", "kWh/100 km") is a number with bareguard's `quantity: {unit}` (0.41, ruling #87): bareguard reads the number standing right before those exact words.
  * The decimal mark is CODE's pick (`pageDecimal`, the one reader the page money facts use), never the AI's. Nothing written: a number read from text. No `texts` = not known, left as it is.
@@ -163,7 +191,10 @@ function signsOnInput(kind, bounds, texts, ruleText) {
     if (decimal !== undefined) out.decimal = decimal;
     return { kind, bounds: out };
   }
-  return asQuantity([...cur, ...uni].slice(0, 1).map(String)); // words only: the first form the input writes
+  const words = [...cur, ...uni].slice(0, 1).map(String);
+  // M23 am3: every sign the AI named is one the input does not write (none kept): the unit the input writes after its numbers stands in
+  const droppedSign = [...asList(currency), ...asList(unit)].some((x) => CURRENCY_SYMBOLS.includes(String(x)));
+  return asQuantity(words.length === 0 && droppedSign ? unitAfterNumbers(all, ruleText ?? '') : words); // words only: the first form the input writes
 }
 
 /**
