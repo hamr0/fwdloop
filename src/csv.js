@@ -30,8 +30,29 @@ export function parseCellRef(cell) {
   return { col: m[1], row: Number(m[2]) };
 }
 
+// borrowed-from: bareloop src/csv.js@v0.67.1 (f87fc10a) (M24 piece B: 2b1d4f66, separatorOf and the one `sep` condition in records; the rest of this file is fwd's own)
 /**
- * Split CSV text into records (RFC 4180): a cell may be quoted ("1,200.50" is one cell, "" inside quotes is one quote, a comma or a line break inside quotes
+ * The separator of a sheet, read once from its FIRST record (the header line): `;` when it has more `;` than `,` outside quotes, else `,` (European Excel/LibreOffice
+ * exports write `;` because `,` is their decimal mark). The one owner: `records` calls it, no caller passes a separator. A header with neither stays `,`.
+ * @param {string} text with its byte-order mark already dropped @returns {',' | ';'}
+ */
+function separatorOf(text) {
+  let semi = 0;
+  let comma = 0;
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === '"') inQuotes = !inQuotes;
+    else if (!inQuotes) {
+      if (ch === '\n') break;
+      if (ch === ';') semi += 1; else if (ch === ',') comma += 1;
+    }
+  }
+  return semi > comma ? ';' : ',';
+}
+
+/**
+ * Split CSV text into records (RFC 4180): a cell may be quoted ("1,200.50" is one cell, "" inside quotes is one quote, a separator or a line break inside quotes
  * stays in the cell); LF and CRLF both end a record. Each record carries `line`, the 1-based line of the text it starts on, so a line break inside a quoted
  * cell still counts. A leading byte-order mark is dropped. A blank line (nothing, not even quotes) is no record, but its line is counted. A quote inside an unquoted cell is just a character.
  * @param {string} text @returns {{line: number, fields: string[]}[]}
@@ -40,6 +61,7 @@ function records(text) {
   if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1); // Excel "CSV UTF-8" starts with a byte-order mark; it is not part of the first cell (the one place it is dropped)
   /** @type {{line: number, fields: string[]}[]} */
   const out = [];
+  const sep = separatorOf(text);
   let line = 1;
   let startLine = 1;
   /** @type {string[]} */ let fields = [];
@@ -63,7 +85,7 @@ function records(text) {
         cell += ch;
       }
     } else if (ch === '"' && cell === '') { inQuotes = true; quoted = true; }
-    else if (ch === ',') endCell();
+    else if (ch === sep) endCell();
     else if (ch === '\n' || (ch === '\r' && text[i + 1] === '\n')) {
       if (ch === '\r') i += 1;
       endRecord();
