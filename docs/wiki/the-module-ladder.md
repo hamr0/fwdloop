@@ -5725,3 +5725,14 @@ Live: the M23 G build (2026-12-06) found that bareloop v0.67.0, run from its tag
 3. This differs from the tag for this item only. bareloop is told, and can copy it from fwd's released tag.
 
 **Must fail when:** `count "$count"` shows on any screen or in any saved record a person reads; a result count row's Not checked words differ from its card words; the reason changes.
+
+**M23 amendment 3 — SIGNED by hamr 2026-12-06 ("sign m23 am3."), the text exactly as shown (.claude/scratch/v0.67.0/m23-am3-draft.md, sha256 b642ba35a0b7…).** Why: hamr's walk draft m23-money left the unit rule Not checked; the $0 replay (.claude/scratch/v0.67.0/money-walk/) showed it is older behaviour, same on v0.43.1 and bareloop v0.67.0; hamr picked "fix it here".
+
+**M23 amendment 3 — a money field whose sign the input does not write is read by the unit the input writes.**
+Live: hamr's walk draft `m23-money` (2026-12-06, d-00mxbu2m5p-e739). The input writes "12 US dollars a month", never "$". The AI answered the shape as money with currency "$". Code dropped the "$" (the input does not write it), found no bound, refused the field ("price: no limit from your rule"), and the rule `~ each price is in US dollars a month` went Not checked. The same AI answers give the same result on v0.43.1 and on bareloop v0.67.0. When the AI answered "number with unit US dollars a month", the rule was checked (practice walk).
+
+1. When the AI answers a shape field as money and code drops every sign it names because the input does not write it, code reads the field as a number with a unit instead, if the input writes a unit word right after its numbers (for example "US dollars"). The unit is taken as the input writes it, with the job's own unit words winning as item C reads them ("US dollars a month").
+2. Code only: no new AI call, no new question, no new screen word. A field whose input writes no unit word either is refused as today.
+3. A sign the input does write is kept as today; this changes nothing for a page or file that writes "$", "€" or "£".
+
+**Must fail when:** a sign the input does not write is checked or shown; a field gets a unit the input does not write; a money field whose input writes its sign changes; the m23-money answers above still leave `~ each price is in US dollars a month` Not checked; a "99 US dollars a year" item passes a "US dollars a month" check.
