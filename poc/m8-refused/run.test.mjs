@@ -75,8 +75,8 @@ test('B carries the block on every request, A on none; interleaved A,B; counts a
   assert.equal(p.calls.filter((c) => !c.list && !c.system.includes(HINT_HEADER)).length, records.filter((r) => r.arm === 'A').reduce((s, r) => s + r.requests.drafterCalls, 0));
   const A = records.filter((r) => r.arm === 'A');
   const B = records.filter((r) => r.arm === 'B');
-  // M16: the list's two turns (ledger-suggest, row-edit) are not drafts' rounds
-  const draftRounds = (r) => r.roundLog.filter((e) => e.kind !== 'ledger-suggest' && e.kind !== 'row-edit').length;
+  // M16: the list's two turns (ledger-suggest, row-edit) are not drafts' rounds; M23 G: the draft's Not-checked `ledger` entry is a record, not a round
+  const draftRounds = (r) => r.roundLog.filter((e) => e.kind !== 'ledger-suggest' && e.kind !== 'row-edit' && e.kind !== 'ledger').length;
   assert.ok(A.every((r) => r.refusalRounds === 1 && draftRounds(r) === 2));
   assert.ok(B.every((r) => r.refusalRounds === 0 && draftRounds(r) === 1));
   assert.equal(summary.verdict, 'HELPS');
