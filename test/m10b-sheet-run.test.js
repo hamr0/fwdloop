@@ -17,7 +17,7 @@ import { loadCatalogue } from '../src/catalogue.js';
 import { readAudit, readHistory } from '../src/books.js';
 import { parseCsv, sheetTable } from '../src/csv.js';
 import { readRunSheets, sheetRolesOf } from '../src/sheetrun.js';
-import { sheetClaims, sheetAnswerProps, sheetBrief } from '../src/sheetclaims.js';
+import { sheetClaims, sheetAnswerProps, sheetBrief, ROW_MATH_OPS } from '../src/sheetclaims.js';
 import { buildEmitArtifactSchema, makeLiveModelStep } from '../src/model-step.js';
 import { parseSignedText } from '../src/signed-text.js';
 import { sandboxSend } from './send-sandbox.js';
@@ -134,33 +134,46 @@ test('honest claims (rows over 500 and their count, computed here) are green; th
   } finally { rmSync(run, { recursive: true, force: true }); }
 });
 
-test('a wrong count is red and names the claim; the wrong row list names the missing row; a red goes through the retry path, and the books balance', async () => {
-  const wrongCount = { over: { rows: OVER }, count: { value: OVER.length + 1 } };
+test('a wrong row list names the missing row, and a red goes through the retry path, and the books balance (M24 am1: a wrong AI count with the right rows is no longer graded, so the old wrong-count first try is gone from this retry chain)', async () => {
   const missing = { over: { rows: OVER.slice(1) }, count: { value: OVER.length } };
   const good = { over: { rows: OVER }, count: { value: OVER.length } };
-  const one = await runStep(EXPENSES, 'expenses', EXP_CHECKS(), [wrongCount, missing, good]);
+  const one = await runStep(EXPENSES, 'expenses', EXP_CHECKS(), [missing, good]);
   try {
     assert.equal(one.out.ok, true, one.out.red);
-    assert.deepEqual(one.rows.map((r) => r.verdict), ['red', 'red', 'green']);
-    assert.match(one.rows[0].gap, /c_count: /);
-    assert.ok(one.rows[0].gap.includes(`(${OVER.length + 1})`), `bareguard shows the claimed figure: ${one.rows[0].gap}`);
-    assert.match(one.rows[1].gap, new RegExp(`c_over: .*rows: ${OVER[0]}\\b`));
+    assert.deepEqual(one.rows.map((r) => r.verdict), ['red', 'green']);
+    assert.match(one.rows[0].gap, new RegExp(`c_over: .*rows: ${OVER[0]}\\b`));
     assert.equal(one.rows[0].gap.includes('Office'), false, 'no cell text');
     const sum = one.rows.reduce((a, r) => a + r.usd, 0);
     assert.ok(Math.abs(sum - one.spent.value) < 1e-9, `audit ${sum} vs spent ${one.spent.value}`);
     const rec = lastRecord(one.run);
-    assert.deepEqual(rec.map((l) => [l.try, l.passed]), [[1, false], [2, false], [3, true]]);
+    assert.deepEqual(rec.map((l) => [l.try, l.passed]), [[1, false], [2, true]]);
     const cr = checksRows(one.run);
-    assert.deepEqual(cr[0].checks.filter((c) => c.n >= 3).map((c) => c.ok), [true, false]);
+    assert.deepEqual(cr[0].checks.filter((c) => c.n >= 3).map((c) => c.ok), [false, false], 'the countIf row takes its mark from the graded rows check of its condition');
   } finally { rmSync(one.run, { recursive: true, force: true }); }
 });
 
-test('a number given as a string is red claim-malformed, not green', async () => {
-  const r = await runStep(EXPENSES, 'expenses', EXP_CHECKS(), [{ over: { rows: OVER }, count: { value: String(OVER.length) } }], {});
+test('M24 am1 item 9 (2): a wrong AI count with the right rows is green on try 1, the AI\'s own number is never graded (was: red naming c_count)', async () => {
+  const wrongCount = { over: { rows: OVER }, count: { value: OVER.length + 1 } };
+  const one = await runStep(EXPENSES, 'expenses', EXP_CHECKS(), [wrongCount]);
+  try {
+    assert.equal(one.out.ok, true, one.out.red);
+    assert.deepEqual(one.rows.map((r) => r.verdict), ['green']);
+    assert.equal(one.calls(), 1);
+  } finally { rmSync(one.run, { recursive: true, force: true }); }
+});
+
+test('a number given as a string is red claim-malformed, not green (moved from a countIf to a plain count op, which keeps the AI\'s own number); rows given as strings are red too', async () => {
+  const checks = [EXP_CHECKS()[0], { id: 'c_count', rule: 'cells', table: 'expenses', claim: 'count', op: 'count', column: 'Amount' }];
+  const r = await runStep(EXPENSES, 'expenses', checks, [{ over: { rows: OVER }, count: { value: String(linesOf(EXPENSES).length - 1) } }], {});
   try {
     assert.equal(r.rows[0].verdict, 'red');
     assert.match(r.rows[0].gap, /c_count: claim is malformed/);
   } finally { rmSync(r.run, { recursive: true, force: true }); }
+  const q = await runStep(EXPENSES, 'expenses', EXP_CHECKS(), [{ over: { rows: OVER.map(String) } }], {});
+  try {
+    assert.equal(q.rows[0].verdict, 'red');
+    assert.match(q.rows[0].gap, /c_over: claim is malformed/);
+  } finally { rmSync(q.run, { recursive: true, force: true }); }
 });
 
 test('an Excel "CSV UTF-8" sheet (BOM, quoted first header) is read as the same table: the check on its first column still runs and is green', async () => {
@@ -300,14 +313,17 @@ test('the box per op is generated from bareguard\'s worked example: required key
     const claim = d.example.check.claim;
     const checks = [{ ...d.example.check, table: 't' }];
     const { properties, required } = sheetAnswerProps(checks);
+    // M24 am1: a sumIf / countIf is answered in bareguard's rows box (code adds them up), so its box is the rows example's, not its own
+    const out = ROW_MATH_OPS.includes(op) ? ops.rows.example.output[ops.rows.example.check.claim] : d.example.output[claim];
     assert.deepEqual(required, [claim], op);
-    assert.ok(typeOk(properties[claim], d.example.output[claim]), `${op}: ${JSON.stringify(properties[claim])} vs ${JSON.stringify(d.example.output[claim])}`);
-    assert.deepEqual(sheetBrief(checks).fields[claim], d.example.output[claim], `${op}: the step is told the example, as bareguard has it`);
+    assert.ok(typeOk(properties[claim], out), `${op}: ${JSON.stringify(properties[claim])} vs ${JSON.stringify(out)}`);
+    assert.deepEqual(sheetBrief(checks).fields[claim], out, `${op}: the step is told the example, as bareguard has it`);
     n += 1;
   }
   assert.ok(n >= 20, `${n} ops`);
   // a wrong-typed claim does not fit its box
-  assert.equal(typeOk(sheetAnswerProps(EXP_CHECKS()).properties.count, { value: '18' }), false);
+  // M24 am1: the countIf has no number box of its own now; a plain `count` op keeps the AI's number, so the wrong-typed number is tried on that box
+  assert.equal(typeOk(sheetAnswerProps([{ id: 'c_count', rule: 'cells', table: 'expenses', claim: 'count', op: 'count', column: 'Amount' }]).properties.count, { value: '18' }), false);
   assert.equal(typeOk(sheetAnswerProps(EXP_CHECKS()).properties.over, { rows: [2.5] }), false);
 });
 
@@ -331,9 +347,12 @@ test('the request of a sheet step carries the claim names and shapes and nothing
     const step = makeLiveModelStep({ spendPath: path.join(d, 'spend.jsonl'), provider, rates: { in: 0.001, out: 0.002 }, modelId: 'deepseek-flash' });
     await step({ goal: 'Count the expenses over 500', primitives: [], reads: {}, gap: null }, {}, { class: 'green', cited: null, sheet: [...EXP_CHECKS(), ...AGING_CHECKS()] });
     assert.ok(first.includes('Count the expenses over 500'), 'the goal is the signed line');
-    for (const claim of ['over', 'count', 'days', 'bands']) assert.ok(first.includes(`\\"${claim}\\"`) || first.includes(`"${claim}"`), claim);
+    for (const claim of ['over', 'days', 'bands']) assert.ok(first.includes(`\\"${claim}\\"`) || first.includes(`"${claim}"`), claim);
     assert.ok(first.includes(JSON.stringify(rubricVocabulary.rules.cells.ops.rows.example.output.answer).replaceAll('"', '\\"')), 'the rows example is told as bareguard has it');
     assert.ok(first.includes('never a cell reference and never a formula'));
+    // M24 am1: the countIf's own count box is gone; the step is told the tag's sentence under codeAdds instead
+    assert.equal(first.includes('\\"count\\":{') || first.includes('"count":{'), false, 'no count box');
+    assert.ok(first.includes('codeAdds') && first.includes('Do not write a total or a count for the rows you name'));
     for (const secret of ['c_over', 'c_count', 'c_days', 'c_bands', 'c_dup', 'countIf', 'daysSince', 'noDuplicates', 'where', 'cmp', 'Amount', 'Due date', 'Invoice #', 'asOf', '2026-10-11', 'dateFormats', 'lte', 'rule', 'daysBetween']) {
       assert.equal(first.includes(secret), false, `the request carries "${secret}"`);
     }
