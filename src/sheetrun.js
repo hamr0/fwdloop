@@ -93,7 +93,7 @@ export async function closeSheet(checks, artifact, sheet) {
     const gaps = res.verdict === 'red' ? res.gaps : [];
     const shared = sharedChecks(checks);
     const rows = checks.map((c, i) => {
-      // M24 am1 items 4-5 (DRAFT, POC prototype): a sumIf / countIf row takes its mark from the graded rows check of its condition, its found words from the shared rows box, and its gap words under its own id (hamr: never the shared check's name)
+      // M24 am1 items 4-5: a sumIf / countIf row takes its mark from the graded rows check of its condition, its found words from the shared rows box, and its gap words under its own id (hamr: never the shared check's name)
       const gid = gradedIdOf(checks, c);
       const mine = gaps.filter((g) => g.id === gid);
       // M10b piece 4: the Audit / Checked row is `<short name> — <plain words>`, with what the step claimed (green) or bareguard's gap words (red) as its result

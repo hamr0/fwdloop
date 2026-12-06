@@ -54,7 +54,7 @@ export function sheetBrief(checks) {
   return {
     answer: 'Answer with one field for each name in "fields", in the shape shown for it. Give the values themselves, worked out from the input - never a cell reference and never a formula. The values shown only illustrate the shape; use the real ones from the input and the job line.',
     fields: Object.fromEntries(sheetClaims(checks).map(({ claim, example }) => [claim, example])),
-    // M24 am1 item 1 (DRAFT, POC prototype): the tag's sentence (bareloop src/rubricstep.js:201 at v0.67.1), only when the step has a sumIf or countIf (the tag's `math`)
+    // M24 am1 item 1: the tag's sentence (bareloop src/rubricstep.js:201 at v0.67.1), only when the step has a sumIf or countIf (the tag's `math`)
     ...((Array.isArray(checks) ? checks : []).some((c) => isRec(c) && ROW_MATH_OPS.includes(c.op)) ? { codeAdds: CODE_ADDS } : {}),
   };
 }
@@ -62,7 +62,7 @@ export function sheetBrief(checks) {
 /** the tag's exact sentence (bareloop src/rubricstep.js:201 at v0.67.1, fe2a38a9), for the AI only */
 const CODE_ADDS = 'Do not write a total or a count for the rows you name, and do not add up their amounts yourself: code adds them up from the rows you name, because amounts can be in different currencies or number styles and adding them by hand can mix them. Write only the rows and their values.';
 
-// borrowed-from: bareloop src/sheetclaims.js@v0.67.1 (f87fc10a) (sortedJson, conditionKey, rowsCheckOf, gradedChecks). M24 am1 item 3 named port (DRAFT, POC prototype): the tag shares the claim when it
+// borrowed-from: bareloop src/sheetclaims.js@v0.67.1 (f87fc10a) (sortedJson, conditionKey, rowsCheckOf, gradedChecks). M24 am1 item 3 named port: the tag shares the claim when it
 // builds the part (`buildSheetPart`); fwd's signed plans keep one claim per check and are never rewritten, so the sharing is done here, when the signed checks are read: a sumIf / countIf takes the claim of the
 // rows check of the same condition; one with no such rows check keeps its own claim.
 const sortedJson = (/** @type {unknown} */ v) => JSON.stringify(v, (_k, x) => (isRec(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));

@@ -95,7 +95,7 @@ export function sheetLineBlocks({ declaration, lines, csvRoles = [], record }) {
     const covered = new Set();
     const tried = Array.isArray(record?.lines) ? record.lines.filter((/** @type {any} */ l) => isRec(l) && l.n === st.fromLine && Number.isInteger(l.try)) : [];
     const newest = tried.reduce((/** @type {any} */ m, /** @type {any} */ l) => (m === null || l.try >= m.try ? l : m), null);
-    // M24 am1 item 5 (DRAFT, POC prototype): a sumIf / countIf reads its found words from the rows box it shares (sheetclaims.js sharedChecks)
+    // M24 am1 item 5: a sumIf / countIf reads its found words from the rows box it shares (sheetclaims.js sharedChecks)
     const shared = hasSheet ? sharedChecks(st.close.sheet) : [];
     const checked = (hasSheet ? st.close.sheet : []).map((/** @type {any} */ c, /** @type {number} */ i) => {
       const nums = Array.isArray(c.covers) ? c.covers.filter((/** @type {unknown} */ x) => Number.isInteger(x) && /** @type {number} */ (x) >= 1 && /** @type {number} */ (x) <= guardrails.length) : [];
