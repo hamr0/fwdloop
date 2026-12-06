@@ -123,6 +123,25 @@ it · the fix (upstream commit/PR) · the version fwdloop consumed.**
   copy: it copies the fix from that tag, then runs a $0 POC on the real path. The ledger bullet
   on `src/blockpick.js` stays open until then.
 
+- **bareguard · cell numbers with a decimal comma are read as no number** (drafted 2026-12-06,
+  not yet asked). *Facts:* installed bareguard 0.41.0, src/primitives/rubric-cells.js:41 `NUM_RE
+  = /^[+-]?[$€£]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/` and :44 `readCellNumber` read dot style
+  only. Reproduced at $0 by fwdloop F332 (2026-12-06) through fwd's real draft and run path on
+  `Item;Amount` / `Tea;12,50` / `Rent;1.234,50` / `Milk;8,00`: every Amount cell is unreadable,
+  the honest answer is red on all three tries (`c_rows: unreadable cells: 2:Amount, 3:Amount,
+  4:Amount; c_rows: claim names rows that do not qualify: 2, 3; ...`), and an `allNumbers` table
+  check is red on the input. A three-digit decimal comma (`12,500`, `8,000`) is read as
+  thousands (F333 O2). *Effect:* any number check on a European (decimal-comma) column (a
+  `where` compare, rows, countIf, sumIf, sum, min, max, band, allNumbers) is red or, for
+  three-digit decimals, wrong; a European sheet job cannot run green. *Ask:* a way for a caller
+  to say a table's or a column's decimal mark is `,` (for example an opt-in `decimal: ','` on
+  the table or the check), so that `12,50` reads 12.5, `1.234,50` reads 1234.5 and `12,500`
+  reads 12.5; the default stays dot style, unchanged. *Who:* hamr, when he signs M24 amendment
+  2; recorded here then, and the guard session is told FYI. *Status:* M24 amendment 2 ships the
+  `;` separator half only; B (2)-(4) wait for this. fwdloop validates with a pre-registered $0
+  POC (F332's sheets and bars) on guard's branch before release and on the installed package
+  after; no shim in fwd.
+
 ## Watch list (not asks — becomes one only when a run proves it)
 
 - **bare-agent · `response_format` / JSON-schema pass-through in the OpenAI provider.** The
