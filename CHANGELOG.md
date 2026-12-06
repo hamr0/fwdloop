@@ -5,6 +5,54 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.44.0] - 2026-12-06
+
+M23: a copy of bareloop v0.67.0 (items A-H), plus three amendments. Word bounds read the right way, "List N" means at
+least 1, money and unit reading is fixed, a refused queued file waits before it tries again, the scheduler reads each
+job once per tick, and the Audit says "read" for the read tool. The POCs behind it (F318-F329) are in
+`docs/logs/FINDINGS.md`.
+
+### Added
+- When the AI reads a word rule the other way from the code (for example "under 100 words"), the draft asks the person
+  and says both readings: `Line N, rule "...": I read this as ...; the AI read it as ...`. The person answers with
+  Agree / Drop it / the box, and the question counts toward the 3 asks (M23 item A).
+- A result count row that code reads from the job line is shown in plain words under Not checked, in the Audit's
+  Checks fold and on the Job tab: `result count at least 1 item` (or "exactly N items", "at most N items"), never
+  `count "$count"` (M23 item G, amendment 2).
+
+### Changed
+- Word bounds read the right way: "under 100 words" reads at most 99, "500 words minimum" and "no less than 100 words"
+  read at least. A bound the AI signed the wrong way is dropped, and a words bound counts as grounded only the way
+  the rule's words point (M23 item A).
+- "List N" means at least 1 result, not exactly N; "exactly N" is N, and "at least / at most / under N" keep their
+  reading. Code reads the count from the job line; the AI's own count row is no longer built, and its `add count` edit
+  is refused with `the job line says no number of results, so there is no count to add`. A shape line whose item count
+  a `~` rule or the inputs already set shows its count row Not checked with that reason. A plan signed before keeps
+  its saved count (M23 item G).
+- Money: a unit or currency form is trimmed before it is checked, and "has some text" carries a rule only when the
+  rule writes no number (M23 item B). The job's own unit words win, so "US dollars a month" is one form (M23 item C).
+  One owner (`linkOfLookFact`) links a look fact to its field, so a reading edit keeps per-item labels (M23 item D).
+- A money rule whose sign the input does not write (the input says "12 US dollars a month", never "$") is now checked
+  by the unit the input writes, when the AI ties the price field to the rule. Known gap (F329): in about 1 draft in
+  12 the AI does not tie the field to the rule; the rule then stays Not checked, as before, and is judged at Accept.
+  No new AI call and no new screen word (M23 amendment 3).
+- A suggested check with no name reads `A suggested count check was not built: <why>`, never `count ""` (M23 item E).
+- A queued file or ticket that is refused before its run starts waits 1, 2, 3, 5, 8, 13, then 21 minutes between
+  tries, and stays at 21 after that. The wait is per file; another file starts at 1 minute. It lives in the scheduler's
+  memory only. Busy, the monthly limit, clock schedules and the 15-minute ticket look do not wait (M23 item F).
+- The scheduler reads each job once per tick; retire, arm and scan share the one pass, and nothing is kept from one
+  tick to the next. What it starts and writes is unchanged (M23 amendment 1).
+- The Audit's action word for the read tool is `read`, not `read a file`, because the same tool also lists folders
+  (M23 item H).
+
+### Development only (not in the package)
+- Internal cleanup, no behaviour change: the dead export `CANT_CHECK_READING` is removed (its sentence stays pinned
+  through `CANT_CHECK_WORDS`).
+- New tests per piece, each red on the old code; the M16 vendor-parity and block-snapshot tests were re-baselined for
+  the count row, one narrow allowance each. Two M9 tests wait the signed minute, and `test/m22-i-page.test.js` waits
+  for the card to unlock before each schedule pick (a race).
+- Docs: F318-F329 in `docs/logs/FINDINGS.md`; M23 and its amendments in `docs/wiki/the-module-ladder.md`.
+
 ## [0.43.1] - 2026-12-05
 
 No user-visible behaviour change. A security bump of `ws` in the lock file, plus test and cleanup fixes.
