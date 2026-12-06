@@ -45,7 +45,7 @@ async function world(t, { trigger = null } = {}) {
   for (let i = 0; i < 4; i++) sched.tick();   // the folder's starting point (empty)
   return { w, clock, inbox, s, door, sched, drop, run };
 }
-const round = (a) => a.map((x) => Math.round(x * 100) / 100);
+const round = (a) => a.map((x) => Math.round(x * 10) / 10);   // the first try lands on a 500 ms tick, the rest on 10 s ones
 
 test('F (1): a refused queued file is tried again only after its wait: 1, 2, 3, 5, 8, 13, then 21 minutes held', async (t) => {
   const f = await world(t);
@@ -75,6 +75,7 @@ test('F (2): a second file does not inherit the first file\'s wait: it starts at
 test('F (3): a busy, monthly-limit or clock-schedule start does not wait', async (t) => {
   // busy: told, the file waits for the job, and the very next free tick starts it (no ladder in the way)
   const g = await world(t);
+  g.s.reason = null;   // every other check passes: only the job being busy holds the file
   g.s.busy = 'a run is working';
   g.drop('a.md');
   g.run(30_000, 500);
@@ -83,6 +84,7 @@ test('F (3): a busy, monthly-limit or clock-schedule start does not wait', async
   assert.equal(g.s.starts.length, 1, 'busy cleared: the file starts at once');
   // the monthly limit: the same
   const m = await world(t);
+  m.s.reason = null;
   m.s.monthly = { ok: false, room: { leftUsd: 0, needUsd: 1 } };
   m.drop('a.md');
   m.run(30_000, 500);
@@ -110,5 +112,5 @@ test('F (4): nothing new is written: one told-once row, the same ledger kinds, t
   assert.deepEqual([rows[0].outcome, rows[0].why], ['refused', REASON]);
   assert.deepEqual(readTriggerLedger(ledgerOf(f.w.flowDir), readSchedule(f.w.flowDir).sig).map((r) => r.kind), ['armed', 'arrived']);
   assert.deepEqual(readdirSync(f.w.flowDir).sort(), before);
-  assert.deepEqual(before.filter((n) => !['runs', 'prose.txt', 'declaration.json', 'signature.json'].includes(n)).sort(), ['schedule-ledger.jsonl', 'schedule.json', 'triggers.jsonl']);
+  assert.deepEqual(before, ['declaration.json', 'history.jsonl', 'model.json', 'prose.txt', 'runs', 'schedule-ledger.jsonl', 'schedule.json', 'signature.json', 'signed', 'triggers.jsonl'], 'the files a refused queued file leaves are the ones today leaves');
 });
