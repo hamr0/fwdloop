@@ -17,6 +17,7 @@ import { isColumnChoiceRule } from './sheetoffer.js';
 import { REASON } from './reasons.js';
 import { SHEET_CHECK_NAME_FALLBACK, SHEET_GAP_FALLBACK } from './refusalwords.js';
 import { isRec } from './isrec.js';
+import { sharedChecks } from './sheetclaims.js';
 
 /** the short plain name of each bareguard op (the ONE table; a test fails when bareguard gains an op this table does not name). `noDuplicates` and `noEmpty` add the column. */
 export const SHEET_OP_NAMES = Object.freeze({
@@ -94,7 +95,9 @@ export function sheetLineBlocks({ declaration, lines, csvRoles = [], record }) {
     const covered = new Set();
     const tried = Array.isArray(record?.lines) ? record.lines.filter((/** @type {any} */ l) => isRec(l) && l.n === st.fromLine && Number.isInteger(l.try)) : [];
     const newest = tried.reduce((/** @type {any} */ m, /** @type {any} */ l) => (m === null || l.try >= m.try ? l : m), null);
-    const checked = (hasSheet ? st.close.sheet : []).map((/** @type {any} */ c) => {
+    // M24 am1 item 5 (DRAFT, POC prototype): a sumIf / countIf reads its found words from the rows box it shares (sheetclaims.js sharedChecks)
+    const shared = hasSheet ? sharedChecks(st.close.sheet) : [];
+    const checked = (hasSheet ? st.close.sheet : []).map((/** @type {any} */ c, /** @type {number} */ i) => {
       const nums = Array.isArray(c.covers) ? c.covers.filter((/** @type {unknown} */ x) => Number.isInteger(x) && /** @type {number} */ (x) >= 1 && /** @type {number} */ (x) <= guardrails.length) : [];
       for (const x of nums) covered.add(x);
       const rules = [...new Set(nums)].sort((a, b) => a - b).map((x) => guardrails[x - 1]);
@@ -108,7 +111,7 @@ export function sheetLineBlocks({ declaration, lines, csvRoles = [], record }) {
       if (isRec(res) && typeof res.ok === 'boolean') {
         e.ok = res.ok;
         if (res.ok) {
-          const f = sheetFoundWords(c, newest.claims);
+          const f = sheetFoundWords(shared[i], newest.claims);
           e.found = f === null ? `${name} checked` : `${name} checked — ${f}`;
         } else {
           const gap = typeof res.result === 'string' ? res.result.split('\n').map((/** @type {string} */ x) => x.trim().replace(`${e.id}: `, '')).filter(Boolean).join('; ') : '';

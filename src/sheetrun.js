@@ -11,6 +11,7 @@ import { decodeInputBytes, readBytesInside } from './inside.js';
 import { readRunInputs, frozenRel } from './runfile.js';
 import { sheetCheckSentence, bareguardChecks } from './sheetchecks.js';
 import { sheetCheckName, sheetFoundWords } from './sheetblock.js';
+import { gradedChecks, sharedChecks, gradedIdOf } from './sheetclaims.js';
 import { isRec } from './isrec.js';
 import {
   inputsNotSavedText, inputUnknownText, inputTableMissingText, inputMissingText, inputsChangedText, CHECK_NO_SHEET, checkStoppedText, checkNotFinishedText,
@@ -79,7 +80,7 @@ export async function closeSheet(checks, artifact, sheet) {
       return /** @type {any} */ ({ verdict: 'unparseable', red });
     }
     if (!isRec(artifact)) return /** @type {any} */ ({ verdict: 'unparseable', red: SHEET_STEP_NEEDS_OBJECT });
-    const rubric = createRubric({ schema: 1, goal: 'sheet', inputs: sheet.inputs, checkpoints: { sheet: { gating: true, checks: bareguardChecks(checks) } }, maxReds: 3 });
+    const rubric = createRubric({ schema: 1, goal: 'sheet', inputs: sheet.inputs, checkpoints: { sheet: { gating: true, checks: gradedChecks(checks) } }, maxReds: 3 });
     const res = await checkStep(rubric, 'sheet', artifact, { tables: sheet.tables });
     if (res.verdict === 'stopped') {
       const moved = sheet.inputs.filter((i) => tableSha(sheet.tables[i.name]) !== i.sha256).map((i) => i.name);
@@ -90,10 +91,13 @@ export async function closeSheet(checks, artifact, sheet) {
       return /** @type {any} */ ({ verdict: 'crash', red: checkStoppedText(fault?.id ?? 'sheet', fault?.kind ?? NO_DETAIL, fault?.detail) });
     }
     const gaps = res.verdict === 'red' ? res.gaps : [];
-    const rows = checks.map((c) => {
-      const mine = gaps.filter((g) => g.id === c.id);
+    const shared = sharedChecks(checks);
+    const rows = checks.map((c, i) => {
+      // M24 am1 items 4-5 (DRAFT, POC prototype): a sumIf / countIf row takes its mark from the graded rows check of its condition, its found words from the shared rows box, and its gap words under its own id (hamr: never the shared check's name)
+      const gid = gradedIdOf(checks, c);
+      const mine = gaps.filter((g) => g.id === gid);
       // M10b piece 4: the Audit / Checked row is `<short name> — <plain words>`, with what the step claimed (green) or bareguard's gap words (red) as its result
-      return { id: c.id, text: `${sheetCheckName(c)} \u2014 ${sheetCheckSentence(c)}`, ok: mine.length === 0, result: mine.length === 0 ? sheetFoundWords(c, artifact) : renderGaps(mine) };
+      return { id: c.id, text: `${sheetCheckName(c)} \u2014 ${sheetCheckSentence(c)}`, ok: mine.length === 0, result: mine.length === 0 ? sheetFoundWords(shared[i], artifact) : renderGaps(gid === c.id ? mine : mine.map((g) => ({ ...g, id: c.id }))) };
     });
     const sheetRecord = { inputs: sheet.inputs, claims: artifact, checks: rows.map((r) => ({ id: r.id, text: r.text, ok: r.ok, result: r.ok ? null : r.result })) };
     if (res.verdict === 'red') {

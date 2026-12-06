@@ -118,15 +118,24 @@ test('(5) sheetLineBlocks reads a countIf\'s found words from the shared rows bo
 });
 
 test('(6) a red sumIf or countIf row shows bareguard\'s gap words under its own check\'s name, never the shared rows check\'s', async () => {
-  const closed = await closeSheet(CHECKS(), { l2a2: { rows: [2, 3] } }, sheetOf());
+  const closed = await closeSheet(CHECKS(), { l2a2: { rows: [2, 3, 4] } }, sheetOf());
   assert.equal(closed.verdict, 'red');
   const by = Object.fromEntries(closed.checks.map((r) => [r.id, r]));
   for (const id of ['l2r1', 'l2a1']) {
     assert.equal(by[id].ok, false, id);
     assert.match(by[id].result, /\b3\b/, id);
-    assert.ok(!by[id].result.includes('l2a2') && !by[id].result.includes('l2r1') && !by[id].result.includes('l2a1'), `${id}: ${by[id].result}`);
+    const others = ['l2a2', 'l2r1', 'l2a1'].filter((x) => x !== id);
+    assert.ok(others.every((x) => !by[id].result.includes(x)), `${id}: ${by[id].result}`); // each gap carries its own check's id (as the rows row does), never another's
+  }
+  // the Checked list strips the row's own id (sheetLineBlocks): the words read `count — claim ...`, no id at all
+  const declaration = { steps: [{ fromLine: 2, close: { class: 'green', sheet: CHECKS() } }] };
+  const record = { lines: [{ n: 2, try: 1, claims: {}, results: closed.sheetRecord.checks.map((c) => ({ id: c.id, ok: c.ok, result: c.result })) }] };
+  const [b] = sheetLineBlocks({ declaration, lines: [{ n: 2, rules: ['Amount over 500'] }], csvRoles: ['exp'], record });
+  for (const id of ['l2r1', 'l2a1']) {
+    const found = b.checked.find((c) => c.id === id).found;
+    assert.ok(!/l2[ar]\d/.test(found), found);
+    assert.match(found, /^(count|sum) — claim /);
   }
   // the same gap words as the rows row of the condition
   assert.equal(by.l2r1.result, by.l2a2.result.replaceAll('l2a2', 'l2r1'));
-  assert.ok(closed.sheetRecord.checks.filter((c) => !c.ok).every((c) => !/l2a2/.test(c.result.replace(/^l2a2:\s*/, '')) || c.id === 'l2a2'));
 });
