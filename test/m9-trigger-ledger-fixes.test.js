@@ -44,6 +44,7 @@ test('a queued file refused for a NEW reason is told again; the same reason over
   f.polls(); f.polls();
   assert.deepEqual(f.rows().map((r) => r.why), ['Base URL is not set.'], 'same reason: one row');
   f.ctl.model = [{ say: 'The model is not ticked in Settings.' }];
+  f.clock.t += 61_000;   // M23 item F: the refused file waits a minute before it tries again
   f.polls(); f.polls();
   assert.deepEqual(f.rows().map((r) => r.why), ['Base URL is not set.', 'The model is not ticked in Settings.'], 'a different reason is a new row');
   assert.equal(f.ctl.starts, 0);

@@ -237,6 +237,9 @@ test('F4 a file whose job has no model record stays queued (no ran row), is told
   assert.equal(led.some((r) => r.kind === 'arrived'), true);
   writeFileSync(path.join(f.flowDir, 'model.json'), rec);
   pollFiles(f);
+  assert.deepEqual(f.w.starts(), [], 'M23 item F: the refused file waits a minute before it tries again');
+  f.clock.t += 61_000;
+  pollFiles(f);
   assert.equal(f.rows().at(-1).outcome, 'started');
 });
 
