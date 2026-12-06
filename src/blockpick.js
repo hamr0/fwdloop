@@ -225,9 +225,9 @@ export function countCheck(text) {
 }
 
 // ---- what count a job LINE says (hamr 2026-12-03: "List 3" = at least 1, no maximum; code reads it, never the AI) ----------------------------------------------------------
-const LINE_NUM = '\\d+(?:[:/.,]\\d+)*|one|two|three|four|five|six|seven|eight|nine|ten';
+// LINE_NUM, written out in each literal below (fwd's no-dynamic-RegExp guard; bareloop v0.67.0 built these with new RegExp): \d+(?:[:/.,]\d+)*|one|two|three|four|five|six|seven|eight|nine|ten
 /** a range ("3 to 5", "between 3 and 5") is no single count */
-const LINE_RANGE = new RegExp(`\\b(?:${LINE_NUM})\\s*(?:to|-|–|or)\\s*(?:${LINE_NUM})\\b|\\bbetween\\s+(?:${LINE_NUM})\\s+and\\s+(?:${LINE_NUM})\\b`, 'i');
+const LINE_RANGE = /\b(?:\d+(?:[:/.,]\d+)*|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:to|-|–|or)\s*(?:\d+(?:[:/.,]\d+)*|one|two|three|four|five|six|seven|eight|nine|ten)\b|\bbetween\s+(?:\d+(?:[:/.,]\d+)*|one|two|three|four|five|six|seven|eight|nine|ten)\s+and\s+(?:\d+(?:[:/.,]\d+)*|one|two|three|four|five|six|seven|eight|nine|ten)\b/i;
 /** what a number counts when it is not a result: money, a measure, a time span or a percent right after it */
 const NOT_RESULTS = /^(?:dollars?|usd|eur|euros?|pounds?|gbp|cents?|stars?|days?|nights?|hours?|minutes?|miles?|km|kg|words?|characters?|years?|months?|weeks?|am|pm|percent|%)(?![A-Za-z])/i;
 /** the plural-looking words a number word must NOT be followed by ("one this") */
@@ -248,7 +248,7 @@ export function jobLineCount(text) {
   if (LINE_RANGE.test(line)) return null;
   /** @type {{n: number, before: string}[]} */
   const found = [];
-  for (const m of line.matchAll(new RegExp(`(?<![\\w$€£.,:/-])(${LINE_NUM})(?![\\w.,:/]*\\w)`, 'gi'))) {
+  for (const m of line.matchAll(/(?<![\w$€£.,:/-])(\d+(?:[:/.,]\d+)*|one|two|three|four|five|six|seven|eight|nine|ten)(?![\w.,:/]*\w)/gi)) {
     const at = m.index ?? 0;
     const before = line.slice(0, at);
     const after = line.slice(at + m[1].length);
