@@ -13,7 +13,7 @@ const tableOf = (cells) => ({ t: { header: ['Amount'], rows: cells.map((c, i) =>
 const claimsOf = (cells) => ({ r: { rows: cells.map((_, i) => i + 2) }, n: { value: 999 }, v: { value: 123456 } });
 const totalOf = (cells) => sheetTotalLines(checks(), claimsOf(cells), tableOf(cells)).find((l) => l.startsWith('Total'));
 
-test('the rows come from the rows check of the same where, in fwd\'s separate boxes; the AI\'s count and total are never read', () => {
+test('the report lines: the rows come from the rows check of the same where, in fwd\'s separate boxes; the AI\'s count and total are never read', () => {
   const out = sheetTotalLines(checks(), claimsOf(['600', '1,200.50']), tableOf(['600', '1,200.50']));
   assert.deepEqual(out, ['Count of rows 2, 3: 2 (computed by code from the rows named)', 'Total of rows 2, 3: 1,800.50 (computed by code from the rows named)']);
 });
@@ -24,7 +24,7 @@ test('rows from a check with a different where are not used: no Count and no Tot
 test('no rows check on the line: neither line', () => {
   assert.deepEqual(sheetTotalLines(checks().filter((c) => c.op !== 'rows'), claimsOf(['600']), tableOf(['600'])), []);
 });
-test('a sumIf\'s own box holding rows is not read either (only the rows check)', () => {
+test('the report lines do not read a sumIf\'s own box holding rows either (only the rows check)', () => {
   const noRows = checks().filter((c) => c.op !== 'rows');
   assert.deepEqual(sheetTotalLines(noRows, { n: { rows: [2] }, v: { rows: [2] } }, tableOf(['600'])), []);
 });
