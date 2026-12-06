@@ -54,6 +54,8 @@ import { triggerHash, triggerLine } from '../trigger-line.js';
 /** @typedef {import('../trigger-line.js').Trigger} Trigger */
 /** @typedef {import('../schedule.js').Schedule} Schedule */
 /** @typedef {Extract<Trigger, {kind: 'file-updated' | 'new-file'}>} FileTrigger */
+/** M23 am1: one job's reads in a tick's pass (`armed` is read when first asked). @typedef {{flow: string, flowDir: string, sc: Schedule, read: any, armed: boolean|undefined}} PassJob */
+/** M23 am1: what one scheduler tick has read. @typedef {{realRoot: string|null, flows: string[], jobs: Map<string, PassJob|null>}} Pass */
 
 /** A trigger in the words a row and a run reason use: `daily 09:00`, `new-file jd = file:/home/you/inbox`. @param {Trigger} t */
 const describe = (t) => triggerLine(t).replace('guardrail: trigger ', '');
@@ -287,11 +289,37 @@ export function createTriggerDoor(opts) {
 
   /**
    * The schedule of this job as it counts NOW: its `schedule.json`, read and checked, and only while it was set for THIS job as it is (an Edit signs a new job,
-   * M9 am1: the job is By hand again; the scheduler cancels the stale file with Cancel's own words). `null` = By hand. @param {string} flowDir @param {string} jobHash
+   * M9 am1: the job is By hand again; the scheduler cancels the stale file with Cancel's own words). `null` = By hand. `sc`: the schedule already read (M23 am1: a tick's pass). @param {string} flowDir @param {string} jobHash @param {Schedule|null} [sc]
    */
-  function liveSchedule(flowDir, jobHash) {
-    const sc = readSchedule(flowDir);
+  function liveSchedule(flowDir, jobHash, sc = readSchedule(flowDir)) {
     return sc !== null && sc.flowSignatureHash === jobHash ? sc : null;
+  }
+
+  /**
+   * M23 am1: what ONE scheduler tick has read: the flow folders and, per job with a schedule, its schedule, its signed job and its armed state, each read at most once.
+   * `retireStale`, `armWaiting` and `scan` share it; a job one of them changed (cancel, arm) is dropped from it and read again by the next. It lives for one tick: the
+   * scheduler asks for a new one at the top of every tick, and a call with none (a card, a test) makes its own. @returns {Pass}
+   */
+  function readPass() {
+    const realRoot = realRootOrNull(root);
+    return { realRoot, flows: realRoot === null ? [] : listFlowNames(realRoot), jobs: new Map() };
+  }
+
+  /** The one read of a job's schedule, signed job and armed state in this pass; `null` = no valid schedule (By hand). @param {Pass} pass @param {string} flow */
+  function passJob(pass, flow) {
+    if (!pass.jobs.has(flow)) {
+      const realRoot = /** @type {string} */ (pass.realRoot);
+      const flowDir = join(realRoot, flow);
+      const sc = readSchedule(flowDir);
+      pass.jobs.set(flow, sc === null ? null : { flow, flowDir, sc, read: readSignedFlow(realRoot, flow), armed: undefined });
+    }
+    return pass.jobs.get(flow) ?? null;
+  }
+
+  /** @param {PassJob} j */
+  function passArmed(j) {
+    j.armed ??= isArmed(j.flowDir, j.sc.sig);
+    return j.armed;
   }
 
   /**
@@ -417,17 +445,13 @@ export function createTriggerDoor(opts) {
     },
 
     /** Every job with a live schedule, as the scheduler needs it: `{flow, flowDir, read, schedule, trigger, sig}`. Reads each job the way the CLI will (signature verified). */
-    scan() {
-      const realRoot = realRootOrNull(root);
-      if (realRoot === null) return [];
+    scan(pass = readPass()) {
       const jobs = [];
-      for (const flow of listFlowNames(realRoot)) {
-        const flowDir = join(realRoot, flow);
-        if (readSchedule(flowDir) === null) continue;   // the cheap test first: most jobs have none
-        const read = readSignedFlow(realRoot, flow);
-        if (!read.ok) continue;
-        const schedule = liveSchedule(flowDir, read.signature.flow);
-        if (schedule !== null && isArmed(flowDir, schedule.sig)) jobs.push({ flow, flowDir, read, schedule, trigger: schedule.trigger, sig: schedule.sig });
+      for (const flow of pass.flows) {
+        const j = passJob(pass, flow);   // the cheap test first: most jobs have no schedule
+        if (j === null || !j.read.ok) continue;
+        const schedule = liveSchedule(j.flowDir, j.read.signature.flow, j.sc);
+        if (schedule !== null && passArmed(j)) jobs.push({ flow, flowDir: j.flowDir, read: j.read, schedule, trigger: schedule.trigger, sig: schedule.sig });
       }
       return jobs;
     },
@@ -462,17 +486,16 @@ export function createTriggerDoor(opts) {
     },
 
     /** A schedule whose job was Edited since (M9 am1: By hand again) is cancelled the way Cancel does it, once. Called at the top of every scheduler tick. */
-    retireStale() {
-      const realRoot = realRootOrNull(root);
-      if (realRoot === null) return;
-      for (const flow of listFlowNames(realRoot)) {
-        const flowDir = join(realRoot, flow);
-        const sc = readSchedule(flowDir);
-        if (sc === null) continue;
-        const read = readSignedFlow(realRoot, flow);
-        if (read.ok && sc.flowSignatureHash !== read.signature.flow) cancelSchedule(flow, flowDir, sc);
+    retireStale(pass = readPass()) {
+      for (const flow of pass.flows) {
+        const j = passJob(pass, flow);
+        if (j === null) continue;
+        if (j.read.ok && j.sc.flowSignatureHash !== j.read.signature.flow) { cancelSchedule(flow, j.flowDir, j.sc); pass.jobs.delete(flow); }
       }
     },
+
+    /** M23 am1: a new pass for one scheduler tick: pass it to `retireStale`, `armWaiting` and `scan`, in that order. */
+    readPass,
 
     /**
      * M13 piece 5 (signed item 7), the $0 check of the New job card's Schedule row, before anything is signed: the trigger it becomes, built from the plan that is about to be
@@ -521,14 +544,11 @@ export function createTriggerDoor(opts) {
      * run does not); the panel's next check then writes its one `armed` row through `armFor`. A ticket schedule keeps the ticket number that run read (`ticketN`), so its first
      * look baselines only tickets up to it and a ticket that came in during the wait still runs (F114f). Called at the top of every scheduler tick; idempotent.
      */
-    armWaiting() {
-      const realRoot = realRootOrNull(root);
-      if (realRoot === null) return;
-      for (const flow of listFlowNames(realRoot)) {
-        const flowDir = join(realRoot, flow);
-        const sc = readSchedule(flowDir);
-        if (sc === null || isArmed(flowDir, sc.sig)) continue;
-        const read = readSignedFlow(realRoot, flow);
+    armWaiting(pass = readPass()) {
+      for (const flow of pass.flows) {
+        const j = passJob(pass, flow);
+        if (j === null || passArmed(j)) continue;
+        const { flowDir, sc, read } = j;
         if (!read.ok || sc.flowSignatureHash !== read.signature.flow) continue;   // an Edited job's schedule is retired, not turned on
         const green = firstGreenRunFor(flowDir);
         if (green === null) continue;
@@ -539,6 +559,7 @@ export function createTriggerDoor(opts) {
           if (Number.isInteger(n)) ticketN = n;
         }
         try { armFor(flowDir, sc, now(), { ticketN }); } catch { /* the target is not usable now; tried again next tick */ }
+        pass.jobs.delete(flow);   // armed (or tried): `scan` reads it again
       }
     },
 

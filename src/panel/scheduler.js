@@ -122,9 +122,10 @@ export function createScheduler(opts) {
   function tick() {
     const nowMs = now();
     const live = new Set();
-    try { door.retireStale(); } catch { /* one job's files never stop the others; tried again next tick */ }
-    try { door.armWaiting?.(); } catch { /* M13 piece 5: a schedule signed with the job turns on after its first green run; tried again next tick */ }
-    for (const job of door.scan()) {
+    const pass = door.readPass?.();   // M23 am1: what this tick reads, once; retire, arm and scan share it; nothing is kept for the next tick
+    try { door.retireStale(pass); } catch { /* one job's files never stop the others; tried again next tick */ }
+    try { door.armWaiting?.(pass); } catch { /* M13 piece 5: a schedule signed with the job turns on after its first green run; tried again next tick */ }
+    for (const job of door.scan(pass)) {
       const { sig } = job;
       const key = `${job.flow}|${sig}`;
       live.add(key);
