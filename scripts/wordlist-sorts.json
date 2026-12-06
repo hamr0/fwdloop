@@ -3660,7 +3660,7 @@
    "cat": "label",
    "why": "static heading, field label, button or aria-label in the page markup"
   },
-  "Read my resume&#10;~keep it under 600 words&#10;Ask: check it with me&#10;Write it out": {
+  "Read my resume&#10;~keep it under 600 words&#10;Ask: check it with me&#10;Write it out&#10;(~ rules say what to check, not what to avoid)": {
    "cat": "label",
    "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
