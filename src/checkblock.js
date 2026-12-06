@@ -42,7 +42,7 @@ import { shapeRowKey, shapeDefaultKey, shapeFieldText, buildShapePart, itemCount
 import { fieldSpec } from './shapebuild.js';
 import { REASON } from './reasons.js';
 import {
-  NOT_YET_MATCHED, countNotSaidText, BOUND_NOT_OWN_WORDS, OTHER_CURRENCY_WHY, lookNoLimitText, wordsNotInInputText, ruleSaysNotNeededText, NOT_CHECKED_WORDS, pickNotLegalText,
+  NOT_YET_MATCHED, countNotSaidText, countRowWords, BOUND_NOT_OWN_WORDS, OTHER_CURRENCY_WHY, lookNoLimitText, wordsNotInInputText, ruleSaysNotNeededText, NOT_CHECKED_WORDS, pickNotLegalText,
   noLegalCheckBuiltText, noFactPartBuiltText, noShapePartBuiltText, RELATION_FIELD_DROPPED_WHY, sheetChecksOfLineText, itemsOfLineText, nameUsedTwiceOnLineText, NUMBERS_IN_CHECKED_QUOTE, noteAskFailedText,
   ANSWER_OUT_OF_DATE, CARD_CHOICE_NOT_OFFERED, NOT_A_COLUMN_OFFERED, ANSWER_NEEDED, NOT_ONE_OF_CHOICES, editUnreadableText, alreadyTiedToRuleText, alreadySaidByRuleText, ALREADY_ON_LIST,
   suggestedNotBuiltText, NO_SUCH_CHECK, CHECK_ALREADY_ON_CARD, CHECK_ALREADY_DROPPED, CHECK_FROM_YOUR_RULE, CHECK_IS_CODES_OWN, ONLY_ON_CARD_CAN_DROP, ONLY_DROPPED_CAN_ADD_BACK,
@@ -360,7 +360,7 @@ export class CheckBlock {
       if (this.repo === null) this.addRow({ key: `L${l.n}.$floor`, line: l.n, kind: 'floor', by: 'default', from: 'default', state: 'built', reason: null, text: "the file exists and its text is not empty (code's own floor)" });
       // M23 G: the line's result count is CODE's reading of the line's own words (jobLineCount, the one owner); the AI's count is never used
       const count = this.repo === null ? jobLineCount(l.text) : null;
-      if (count !== null) this.addRow({ key: `L${l.n}.$count`, line: l.n, kind: 'count', by: 'default', from: 'default', ...count });
+      if (count !== null) this.addRow({ key: `L${l.n}.$count`, line: l.n, kind: 'count', by: 'default', from: 'default', ...count, words: [countRowWords(count)] });
     }
   }
 

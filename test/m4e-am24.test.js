@@ -76,7 +76,7 @@ test('A4: try 3 keeps a question on a line try 2 failed on; drops a missing line
   assert.deepEqual(r.questions, [{ line: 3, question: 'What does "all under 600 words" cover?' }, { line: 3, question: 'second kept' }]);
   assert.deepEqual(r.droppedQuestions.map((d) => d.reason), [
     "line 9 is not a line try 2's checks failed on", "line 1 is not a line try 2's checks failed on", 'no line', 'third question']);
-  const logged = r.log.at(-1).droppedQuestions;
+  const logged = r.log.filter((e) => e.kind !== 'ledger').at(-1).droppedQuestions; // M23 G: the count row's ledger entry ends the log
   assert.equal(logged.length, 4, 'the draft log carries every drop');
   assert.ok(logged.every((d) => typeof d.reason === 'string' && d.reason !== ''));
   assert.equal(r.declaration.questions, undefined, 'questions are stripped before validateDeclaration');
@@ -96,7 +96,7 @@ test('A6 (M17 am4, C1): the AI is offered no notChecked; one it sends is strippe
   const p = recProvider([toolReply({ ...validArgs(), notChecked: ['tone', '  ', 7, ' wording '] })]);
   const r = await run(p);
   assert.equal(r.ok, true, JSON.stringify(r.reds));
-  assert.deepEqual(r.notChecked.filter((x) => !x.endsWith('you judge it at the Ask')), []);
+  assert.deepEqual(r.notChecked.filter((x) => !x.endsWith('you judge it at the Ask')), ['line 3: result count at least 1 item']); // M23 G am2: only the line's own count row
   assert.equal(r.declaration.notChecked, undefined);
   assert.equal(p.schemas[0].properties.notChecked, undefined);
 });
@@ -360,7 +360,7 @@ test('C4: a green plan carries Checked and Not checked (labelled) in its state a
   assert.equal(g.phase, 'green', JSON.stringify(g));
   assert.equal(g.notChecked.label, 'Not checked');
   // M17 am4 (C1): the AI's note is dropped (the child still sends it); M17 am5 (D3): the Ask line's ~ rule is the list's one Not checked line
-  assert.deepEqual(g.notChecked.items, ['not checked \u00b7 "nothing goes out before I accept" \u2014 you judge it at the Ask']);
+  assert.deepEqual(g.notChecked.items, ['line 3: result count at least 1 item', 'not checked \u00b7 "nothing goes out before I accept" \u2014 you judge it at the Ask']); // M23 G am2: line 3 says "3 sections"
   assert.deepEqual(g.notChecked.readNotes, [], 'no code note on this plan: the list is there and empty');
   assert.equal(g.checked.length, 5, 'one entry per step');
   assert.ok(g.checked.every((c) => c.sentences.length > 0));
@@ -383,7 +383,7 @@ test('C4: a green plan carries Checked and Not checked (labelled) in its state a
   const w2 = await world();
   const id2 = (await w2.post('/api/author/draft', w2.card())).json().draftId;
   const g2 = await settleOn(w2, id2, ['green', 'red', 'stopped']);
-  assert.deepEqual(g2.notChecked, { label: 'Not checked', notCheckedWord: 'you judge these at Accept', items: ['not checked \u00b7 "nothing goes out before I accept" \u2014 you judge it at the Ask'], by: { ['not checked \u00b7 "nothing goes out before I accept" \u2014 you judge it at the Ask']: 'you' }, readNotes: [], rows: [{ line: 0, text: 'nothing goes out before I accept', why: 'you judge it at the Ask', by: 'you' }] }); // M19 S6: the split rows of the look; M21 am9a 3e: notCheckedWord, the one string the Not checked groups read
+  assert.deepEqual(g2.notChecked, { label: 'Not checked', notCheckedWord: 'you judge these at Accept', items: ['line 3: result count at least 1 item', 'not checked \u00b7 "nothing goes out before I accept" \u2014 you judge it at the Ask'], by: { 'line 3: result count at least 1 item': 'default', ['not checked \u00b7 "nothing goes out before I accept" \u2014 you judge it at the Ask']: 'you' }, readNotes: [], rows: [{ line: 3, text: 'result count at least 1 item', by: 'default' }, { line: 0, text: 'nothing goes out before I accept', why: 'you judge it at the Ask', by: 'you' }] }); // M19 S6: the split rows of the look; M21 am9a 3e: notCheckedWord, the one string the Not checked groups read
 });
 
 // ---- Piece 4: the panel page (source-level like test/m4e-revise-page.test.js; the real browser walk is separate) -----------------------------

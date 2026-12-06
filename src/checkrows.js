@@ -63,6 +63,8 @@ export function notCheckedName(r, ruleText, words) {
   if (r.kind === 'rule') return ruleText !== undefined ? `line ${r.line}: "${ruleText}" — ${reason}` : `line ${r.line}: rule ${r.rule} — ${reason}`;
   if (r.kind === 'prose' || r.kind === 'stage') return `line ${r.line}: ${reason}`;
   if (r.kind in DEFAULT_ROW_WORDS) return DEFAULT_ROW_WORDS[/** @type {'cited'|'numbers'|'note'} */ (r.kind)];
+  // M23 am2: a result count row code read from the line is named in the card's words (src/refusalwords.js countRowWords), never by its key
+  if (r.kind === 'count' && Array.isArray(words) && words.length) return String(words[0]);
   const tail = String(r.key).replace(/^L\d+\.(?:[^.]*\.)?/, '').trim();
   const w = Array.isArray(words) && words.length ? words : [tail || r.key];
   return `${r.kind} ${w.map((x) => `"${x}"`).join(', ')}`;

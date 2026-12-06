@@ -225,7 +225,7 @@ test('(f1) a structure retry after a validator revision keeps the validator reds
   const p = fakeProvider([toolReply(bad), textReply(), toolReply(validArgs())]);
   const r = await run(p);
   assert.equal(r.ok, true, JSON.stringify(r.reds));
-  assert.deepEqual(r.log.map((e) => e.kind), [...BLOCK_KINDS, 'first', 'revision', 'structure-retry']);
+  assert.deepEqual(r.log.map((e) => e.kind), [...BLOCK_KINDS, 'first', 'revision', 'structure-retry', 'ledger']); // M23 G: line 3 says "3 sections", so its count row is Not checked and the draft log ends with that ledger row
   const retryUser = p.calls[2].messages.find((m) => m.role === 'user').content;
   assert.match(retryUser, /not a usable tool call/);
   assert.match(retryUser, /"forget"/, 'the validator red is still in the retry prompt');
@@ -236,7 +236,7 @@ test('(f2) a structure retry with no prior validator reds carries none, and a re
   bad.steps[2].primitives = ['forget'];
   const p = fakeProvider([textReply(), toolReply(bad), toolReply(validArgs())]);
   const r = await run(p);
-  assert.deepEqual(r.log.map((e) => e.kind), [...BLOCK_KINDS, 'first', 'structure-retry', 'revision']);
+  assert.deepEqual(r.log.map((e) => e.kind), [...BLOCK_KINDS, 'first', 'structure-retry', 'revision', 'ledger']); // M23 G: the count row's ledger entry ends the log
   const retryUser = p.calls[1].messages.find((m) => m.role === 'user').content;
   assert.ok(!/refused by the validator/.test(retryUser));
 });

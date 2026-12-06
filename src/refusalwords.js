@@ -882,6 +882,15 @@ export const quoteSourceKindText = (role, file) => `input "${role}": a quote can
 export const NOT_YET_MATCHED = 'not yet matched';
 /** @param {number} line @param {number} rule */
 export const ruleAlreadySaysNumberText = (line, rule) => `a ~ rule already says it: line ${line} rule ${rule} names the number`;
+// borrowed-from: bareloop src/refusalwords.js@v0.67.0 (ee2bf367) (M23 piece G: 73eff9ba, `card-count`, the tag's checkblock.js `countWords`; the words are the tag's)
+/** a line's result count in plain words, the ONE spelling the card reads ("at least 1 item", "between 1 and 3 items", "exactly 3 items", "at most 5 items") @param {{min?: number, max?: number}} c */
+export const countWords = (c) => {
+  const items = (/** @type {number} */ n) => plural(n, 'item', 'items');
+  if (c.min !== undefined && c.max !== undefined) return c.min === c.max ? `exactly ${items(c.min)}` : `between ${c.min} and ${items(c.max)}`;
+  return c.min !== undefined ? `at least ${items(c.min)}` : `at most ${items(Number(c.max))}`;
+};
+/** M23 am2: the words of a result count row everywhere a person reads it (the card, Not checked, the Audit's Checks fold, the Job tab): the tag's card words `result count at least 1 item` @param {{min?: number, max?: number}} c */
+export const countRowWords = (c) => `result count ${countWords(c)}`;
 // borrowed-from: bareloop src/refusalwords.js@v0.67.0 (ee2bf367) (M23 piece G: 73eff9ba, `check-edit/count-not-said`; the words are the tag's)
 export const countNotSaidText = () => 'the job line says no number of results, so there is no count to add';
 export const BOUND_NOT_OWN_WORDS = 'a bound in the rule is not written in your own words';
