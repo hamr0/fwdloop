@@ -6232,6 +6232,10 @@
   "Answer with one field for each name in \"fields\", in the shape shown for it. Give the values themselves, worked out from the input - never a cell reference and never a formula. The values shown only illustrate the shape; use the real ones from the input and the job line.": {
    "cat": "prompt",
    "why": "answer instruction in the sheet step request"
+  },
+  "Do not write a total or a count for the rows you name, and do not add up their amounts yourself: code adds them up from the rows you name, because amounts can be in different currencies or number styles and adding them by hand can mix them. Write only the rows and their values.": {
+   "cat": "prompt",
+   "why": "answer instruction in the sheet step request (M24 am1 item 1, the tag's sentence)"
   }
  },
  "src/sheetlook.js": {
