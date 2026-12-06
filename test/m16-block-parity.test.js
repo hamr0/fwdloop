@@ -50,10 +50,16 @@ const AM9D_OVER = /\b(?:more than|over)\s+(\d+)\s*words?\b/i;
 // `.rows.1.lookWhy` (the flights job's price row), only when fwd's text is the vendor's text with its leading read-note sentence(s) removed (fwd's value is the vendor's LAST sentence). Anything else still fails.
 const M22G_PATH = /^\.rows\.1\.lookWhy$/;
 const m22gExplains = (/** @type {any} */ a, /** @type {any} */ b) => typeof a === 'string' && typeof b === 'string' && a !== '' && b.length > a.length && b.endsWith(` ${a}`);
+// M23 G am2 (hamr 2026-12-06, 'yes rebaseline'): where a line has a fact, code's `$count` row rides the fact part: fwd's part holds `count {min:1}` and the close map names `L<n>.$count`; the vendor has neither.
+// ONE narrow allowance: only these three leaf shapes, only exactly that value (a part's count of {min:1}; a map row that is exactly a `L<n>.$count` key) against nothing. Anything else still fails.
+const M23G_COUNT_PARTS = /^\.close\.(?:stages\.\d+\.params\.parts|parts)\.\d+\.count$/;
+const M23G_COUNT_MAP = /^\.close\.map\.\d+\.rows\.\d+$/;
+const m23gExplains = (/** @type {string} */ at, /** @type {any} */ a, /** @type {any} */ b) => b === undefined && ((M23G_COUNT_PARTS.test(at) && JSON.stringify(a) === '{"min":1}') || (M23G_COUNT_MAP.test(at) && typeof a === 'string' && /^L\d+\.\$count$/.test(a)));
 /** every leaf where fwd (a) and the vendor (b) differ and the am9d edge does not explain it @param {any} a @param {any} b @param {string} [at] @returns {string[]} */
 export function unexplained(a, b, at = '', root = a) {
   if (JSON.stringify(a) === JSON.stringify(b)) return [];
   if (a && b && typeof a === 'object' && typeof b === 'object') return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => unexplained(a[k], b[k], `${at}.${k}`, root));
+  if (m23gExplains(at, a, b)) return [];
   if (M22G_PATH.test(at) && m22gExplains(a, b)) return [];
   const m = AM9D_PATHS.map((re) => re.exec(at)).find(Boolean);
   if (m) {
@@ -68,6 +74,8 @@ export function unexplained(a, b, at = '', root = a) {
 
 // M19 am6 item 4 is the third deliberate difference: a row holds no copy of words (`after`, `grown`, `oneOf`); the vendor's rows do. The parity compares the rows without them.
 const noCopy = ({ after: _a, grown: _g, oneOf: _o, ...r }) => r;
+// M23 G (hamr 2026-12-06, 'yes rebaseline'): the count is code's reading of the job line (a `$count` row, kind count); the vendor v0.56.0 copy has none and holds the AI's own count rows, so count rows are left out of both sides (bareloop v0.67.0 tests/checkblock.test.js does the same)
+const noCount = (/** @type {any[]} */ rows) => rows.filter((r) => r.kind !== 'count');
 
 function run(Block, j) {
   const b = new Block({ texts: j.texts, labels: Object.keys(j.texts), asks: true, split: true });
@@ -76,9 +84,9 @@ function run(Block, j) {
   // fwd's signed R2c (M10 am7 item 2; M17 am4 B3) is the one deliberate difference from the vendor: a grown place's phrases are held by the row and the part. The parity runs on the look without them; the R2c test below holds the rest.
   b.addLook(lk.facts.map((/** @type {any} */ f) => { const { phrases: _p, ...rest } = f; return rest.shape === 'phrase' && rest.words?.length > 1 ? { ...rest, words: [rest.words[0]] } : rest; }), lk.dropped);
   // M19 am5 is the second deliberate difference: a plain phrase fact with several words keeps all of them (any one passes); the vendor keeps the first. The parity runs on the first word; test/m19-am5-phrase-anyof.test.js holds the rest.
-  const before = { close: plain(b.reconcile()), rows: plain(b.rows).map(noCopy), open: plain(b.open) };
+  const before = { close: plain(b.reconcile()), rows: noCount(plain(b.rows)).map(noCopy), open: plain(b.open) };
   b.drive({ answer: (q) => (q.offers.agree ? { choice: 'agree' } : null) });
-  const after = { close: plain(b.reconcile()), rows: plain(b.rows).map(noCopy), open: plain(b.open), signed: plain(b.signedRows()) };
+  const after = { close: plain(b.reconcile()), rows: noCount(plain(b.rows)).map(noCopy), open: plain(b.open), signed: plain(b.signedRows()) };
   return { before, after };
 }
 
