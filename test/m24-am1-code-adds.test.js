@@ -139,3 +139,22 @@ test('(6) a red sumIf or countIf row shows bareguard\'s gap words under its own 
   // the same gap words as the rows row of the condition
   assert.equal(by.l2r1.result, by.l2a2.result.replaceAll('l2a2', 'l2r1'));
 });
+
+test('(6b) a row with two gaps (a missing row and a row that does not qualify) shows no internal id anywhere in the Checked words, for a countIf, a sumIf and a plain rows row; the gap words are otherwise the same', async () => {
+  // row 2 (600) is dropped, row 3 (100) does not qualify and is added: two gaps in one claim
+  const closed = await closeSheet(CHECKS(), { l2a2: { rows: [3, 4] } }, sheetOf());
+  assert.equal(closed.verdict, 'red');
+  const declaration = { steps: [{ fromLine: 2, close: { class: 'green', sheet: CHECKS() } }] };
+  const record = { lines: [{ n: 2, try: 1, claims: {}, results: closed.sheetRecord.checks.map((c) => ({ id: c.id, ok: c.ok, result: c.result })) }] };
+  const [b] = sheetLineBlocks({ declaration, lines: [{ n: 2, rules: ['Amount over 500'] }], csvRoles: ['exp'], record });
+  const words = {};
+  for (const c of b.checked) {
+    assert.ok(!/l\d+[ar]\d+: /.test(c.found), `an id leaks: ${c.found}`);
+    assert.match(c.found, /;/, `${c.id} has two gaps: ${c.found}`);
+    words[c.id] = c.found.slice(c.found.indexOf(' — ') + 3);
+  }
+  // the same gap words under every row's name, none changed but the ids
+  assert.equal(words.l2r1, words.l2a2);
+  assert.equal(words.l2a1, words.l2a2);
+  assert.match(words.l2a2, /^claim omits rows: 2; claim names rows that do not qualify: 3$/);
+});
