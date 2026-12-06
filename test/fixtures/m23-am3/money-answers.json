@@ -1,0 +1,6 @@
+{
+ "note": "hamr m23-money walk draft 2026-12-06: the AI shape-map answer as saved, the job lines, the 3-line prices input",
+ "shapeMapRaw": "{\"shapes\":[{\"line\":1,\"fields\":[{\"name\":\"plan\",\"kind\":\"text\",\"required\":true,\"bounds\":{\"minChars\":1},\"fromRule\":null},{\"name\":\"price\",\"kind\":\"money\",\"required\":true,\"bounds\":{\"currency\":\"$\"},\"fromRule\":1}],\"extraFields\":[],\"relations\":[],\"itemCountFrom\":[]}]}",
+ "job": "1. List each plan and its price from the prices file\n   guardrail: each price is in US dollars a month\n2. Write it out",
+ "prices": "Basic plan: 12 US dollars a month\nBasic yearly: 99 US dollars a year\nPro plan: 29 US dollars a month\n"
+}
