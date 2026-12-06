@@ -5714,3 +5714,14 @@ Live: hamr's panel idles at 7.4% CPU (30-second sample, 2026-12-05). Every 500 m
 3. What the scheduler does is unchanged: the same runs start, the same rows are written, the same words show.
 
 **Must fail when:** a tick reads a job's schedule or signed job more than once (except a job that retire or arm changed in this tick); a change to schedule.json or the signed job between two ticks is missed by the next tick; the order retire, arm, scan changes; any started run, written row or shown word differs from before.
+
+**M23 amendment 2 — SIGNED by hamr 2026-12-06 ("sign m23 am2 and B"), the text exactly as shown (.claude/scratch/v0.67.0/m23-am2-draft.md, sha256 361e7ac8048a…).** Why: the G build found the tag names a Not checked result count row `count "$count"` (run from the tag source, .claude/scratch/v0.67.0/poc/tag/src); hamr picked B (plain words) and asked loop to fix it upstream.
+
+**M23 amendment 2 — a result count row is named in words under Not checked.**
+Live: the M23 G build (2026-12-06) found that bareloop v0.67.0, run from its tag, names a Not checked result count row by its key: `line 1: count "$count" — a result count needs a fact to count; this line has none`. The card shows the same row as `result count at least 1 item`.
+
+1. Under Not checked, in the Audit's Checks fold and on the Job tab, a result count row that code read from the line (`$count`) is named in the card's words: `line N: result count at least 1 item — <reason>` (for "exactly N", "at most N" and the rest, the same words the card uses). The reason is unchanged.
+2. The words come from one owner in src/refusalwords.js (the copied `countWords`). The one place that names a Not checked row (`notCheckedName`, src/checkrows.js) uses it for a `$count` row.
+3. This differs from the tag for this item only. bareloop is told, and can copy it from fwd's released tag.
+
+**Must fail when:** `count "$count"` shows on any screen or in any saved record a person reads; a result count row's Not checked words differ from its card words; the reason changes.
