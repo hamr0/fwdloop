@@ -188,7 +188,7 @@ for (const failing of [2, 1]) {
     const subs = await chrome.ev(`Array.from(${G}.querySelectorAll("tr.step-sub .sub-line")).map(function(l){ return l.innerText.replace(/\\s+/g, " "); })`);
     assert.equal(subs.length, 2);
     assert.match(subs[0], failing === 1 ? /^1 the output exists and isn't empty ✗✓✓$/ : /^1 the output exists and isn't empty ✓✓✓$/);
-    assert.match(subs[1], failing === 2 ? /^2 the model said done: true ✗✓✓$/ : /^2 the model said done: true ✓✓✓$/);
+    assert.match(subs[1], failing === 2 ? /^2 the step said it finished ✗✓✓$/ : /^2 the step said it finished ✓✓✓$/);
     await chrome.ev(`${G}.querySelector("button[data-every]").click()`);
     assert.equal(await chrome.ev(`${G}.querySelector("tr.step-sub").hidden`), true, 'a second click folds them');
   });

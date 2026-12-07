@@ -66,7 +66,7 @@ test('item 4: checkWordsOf is the one reader of a stored row: n 2 on `every step
 test('item 3 (old saved run): the Result tab, the Audit card and fold, and the runs grid show the new words for a run saved with the old ones', async () => {
   const w = await oldWorld();
   // the saved run really holds the old sentences
-  assert.match(readFileSync(path.join(RUN(w)('run-1'), 'diary.jsonl'), 'utf8'), /the model said done: true[^]*it said done: false/);
+  assert.match(readFileSync(path.join(w.runDir('run-1'), 'diary.jsonl'), 'utf8'), /the model said done: true[^]*it said done: false/);
   const result = await w.get(`${FLOW}/run-1/result`);
   const l2 = result.lines.find((l) => l.n === 2);
   assert.deepEqual(l2.checks, [{ ok: false, text: 'the step said it finished', result: 'it said it did not finish' }]);

@@ -4096,10 +4096,6 @@
    "cat": "label",
    "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
-  "<div class=\"rs-warn\" data-testid=\"result-gap\">The check said: ": {
-   "cat": "label",
-   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
-  },
   "<div class=\"job-card\"><h4>Not checked</h4>": {
    "cat": "label",
    "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
@@ -6580,7 +6576,7 @@
    "cat": "label",
    "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
-  "the model said done: true": {
+  "the step said it finished": {
    "cat": "label",
    "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
@@ -6588,13 +6584,21 @@
    "cat": "label",
    "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
-  "it said done: false": {
+  "it said it did not finish": {
    "cat": "label",
    "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
-  "no true/false done": {
+  "it gave no yes or no": {
    "cat": "label",
    "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
+  },
+  "it said done: false": {
+   "cat": "label",
+   "why": "M24 am5 legacy-word: the sentence older saved runs hold for this reason, matched whole in the one owner and read as its new words; never drawn"
+  },
+  "no true/false done": {
+   "cat": "label",
+   "why": "M24 am5 legacy-word: the sentence older saved runs hold for this reason, matched whole in the one owner and read as its new words; never drawn"
   },
   "the close could run": {
    "cat": "label",
