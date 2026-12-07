@@ -81,14 +81,14 @@ test('item 3 (old saved run): the Result tab, the Audit card and fold, and the r
   none(audit.groups, 'audit try rows');
   none(audit.auditChecks, 'audit checks card');
   const grid = await w.get(`${FLOW}/run-1/grid`);
-  assert.ok(grid.groups.flatMap((g) => g.rows).some((r) => r.lines.some((x) => x.includes('the step said it finished (it said it did not finish)'))));
+  assert.ok(grid.groups.flatMap((g) => g.rows).some((r) => r.lines.some((x) => x.endsWith(': ' + 'the step said it did not finish'))));
   none(grid, 'grid');
 });
 
 test('item 3 (jobgrid): checkCells words a failed done check through the owner', () => {
   const diary = [{ kind: 'checks', step: 's', try: 1, checks: [{ n: 1, text: "the output exists and isn't empty", ok: true, result: '9 B', source: 'every step' }, { n: 2, text: 'the model said done: true', ok: false, result: 'no true/false done', source: 'every step' }] }];
   const r = checkCells({ diary, steps: [{ emits: 's', goal: 'Do it' }], ended: true, red: true, skipped: false });
-  assert.deepEqual(r.lines, ['step 1 Do it: the step said it finished (it gave no yes or no)']);
+  assert.deepEqual(r.lines, ['step 1 Do it: the step did not say whether it finished']);
 });
 
 // ---- item 1 / 2: the note and its line ----

@@ -6,7 +6,7 @@
 // outcome reader. What it throws away: any diary field but a check's `n`, `text`, `ok`, `result` and `source`; a run's money is only the history row's total, or the
 // priced spend rows when the run has no history row yet.
 import { GROUP_OF, TICKET_GROUPS } from './tickets.js';
-import { EVERY_STEP, checkWordsOf } from '../try-checks.js';
+import { EVERY_STEP, checkWordsOf, doneRowOf } from '../try-checks.js';
 import { compareNatural } from '../natural.js';
 import { newestChecksOf } from '../diary.js';
 import { durationText } from '../timewords.js';
@@ -78,7 +78,7 @@ export function checkCells({ diary, steps, ended, red, skipped }) {
     const every = t.checks.filter((c) => c.source === EVERY_STEP || c.n === 1 || c.n === 2);
     const closes = t.checks.filter((c) => !every.includes(c));
     const badEvery = every.find((c) => !c.ok);
-    if (badEvery) { exBad = true; lines.push(`${name}: ${badEvery.text}${badEvery.result ? ` (${badEvery.result})` : ''}`); } else lines.push(`${name}: exists, done`);
+    if (badEvery) { exBad = true; lines.push(`${name}: ${doneRowOf(badEvery) ?? `${badEvery.text}${badEvery.result ? ` (${badEvery.result})` : ''}`}`); } else lines.push(`${name}: exists, done`);
     for (const c of closes) {
       ojAny = true;
       if (!c.ok) ojBad = true;

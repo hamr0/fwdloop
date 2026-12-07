@@ -90,3 +90,15 @@ test('item 2: as a rule (Audit checks card, Always checked) the check stays "the
   assert.equal(always[1].text, ROW.passed);
   assert.equal(always[1].result, 'failed');
 });
+
+test('hamr ruled A (Tickets grid line follows am5a Must-fail): the grid line for a failed done check reads its row, old sentences too, no bracket; other lines unchanged', async () => {
+  const { checkCells } = await import('../src/panel/jobgrid.js');
+  const steps = [{ emits: 's', goal: 'Do it' }];
+  const lines = (checks) => checkCells({ diary: [{ kind: 'checks', step: 's', try: 1, checks }], steps, ended: true, red: true, skipped: false }).lines;
+  const one = { n: 1, text: "the output exists and isn't empty", ok: true, result: '9 B', source: 'every step' };
+  assert.deepEqual(lines([one, done(false, 'it said done: false', { text: 'the model said done: true' })]), [`step 1 Do it: ${ROW.said}`]);
+  assert.deepEqual(lines([one, done(false, 'it gave no yes or no')]), [`step 1 Do it: ${ROW.none}`]);
+  assert.deepEqual(lines([one, done(false, 'odd reason')]), ['step 1 Do it: the step said it finished (odd reason)'], 'outside the table: as stored');
+  assert.deepEqual(lines([{ ...one, ok: false, result: 'is empty' }]), ["step 1 Do it: the output exists and isn't empty (is empty)"]);
+  assert.deepEqual(lines([one, done(true, null)]), ['step 1 Do it: exists, done']);
+});
