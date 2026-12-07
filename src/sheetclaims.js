@@ -4,7 +4,8 @@
 // check: no op, no condition, no bound, no column ever reaches it (the construction test in test/m10b-sheet-run.test.js proves the request carries none).
 // Throws away: a check with no claim (a `table` check judges the sheet itself) adds no box; two checks with the same claim name share one box.
 import { rubricVocabulary, claimSchema } from 'bareguard';
-import { bareguardChecks } from './sheetchecks.js';
+import { bareguardChecks, withDecimals } from './sheetchecks.js';
+import { columnNumbers } from './sheetfind.js';
 import { isRec } from './isrec.js';
 import { claimRowsText, countOfText, totalOfText, totalNotComputedText } from './refusalwords.js';
 
@@ -87,7 +88,7 @@ function rowsCheckOf(c) {
  * The checks bareguard GRADES for a list of signed sheet checks: cleaned of `covers` / `row`, and a `sumIf` / `countIf` becomes bareguard's `rows` check of its condition (with the shared claim). A derived check
  * equal to a `rows` check already in the list (same claim, same condition) is not added twice. Every other check is graded as signed. @param {any[]} checks @returns {any[]}
  */
-export function gradedChecks(checks) {
+export function gradedChecks(checks, tables) {
   const clean = bareguardChecks(sharedChecks(checks).filter(isRec));
   const seen = new Set(clean.filter((c) => c.rule === 'cells' && c.op === 'rows').map((c) => `${c.claim}\u0000${conditionKey(c)}`));
   /** @type {any[]} */
@@ -101,7 +102,7 @@ export function gradedChecks(checks) {
       out.push(d);
     } else out.push(c);
   }
-  return out;
+  return tables === undefined ? out : withDecimals(out, tables);
 }
 
 /** the id of the graded check that judges one signed check: a sumIf / countIf is judged by the graded rows check of its condition and shared claim; any other check by itself @param {any[]} checks @param {any} c @returns {unknown} */
@@ -117,6 +118,8 @@ export const ROW_MATH_OPS = Object.freeze(['sumIf', 'countIf']);
 /** A strict plain number: optional sign, digits (commas only as thousands groups of three), optional decimals. `12,50`, `1e3`, `0x10` are not numbers. */
 const PLAIN_CELL_NUMBER = /^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
 const fmt = (/** @type {number} */ n, /** @type {number} */ d) => Number(n.toFixed(d)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+/** @param {number} n @param {number} d @returns {string} n in a comma column's own style: `.` thousands, `,` decimals (`1.239,50`) */
+const fmtComma = (n, d) => fmt(n, d).replace(/[.,]/g, (m) => (m === ',' ? '.' : ','));
 const sameWhere = (/** @type {any} */ a, /** @type {any} */ b) => a.table === b.table && JSON.stringify(a.where ?? null) === JSON.stringify(b.where ?? null);
 
 /**
@@ -141,6 +144,9 @@ export function sheetTotalLines(checks, claims, tables) {
     const list = claimRowsText(rows);
     if (c.op === 'countIf') { out.push(countOfText(list, rows.length)); continue; }
     const col = table.header.indexOf(c.column);
+    const read = columnNumbers(table.rows.map((r) => String(r.cells[col] ?? '')));
+    const valueOf = new Map(table.rows.map((r, i) => [r.rowNumber, read.values[i]]));
+    const mark = read.style === 'comma' ? ',' : '.';
     let sum = 0;
     let decimals = 0;
     /** @type {number|null} */
@@ -148,12 +154,13 @@ export function sheetTotalLines(checks, claims, tables) {
     for (const n of rows) {
       const cell = String(byRow.get(n)?.cells[col] ?? '').trim();
       if (cell === '') continue;
-      if (!PLAIN_CELL_NUMBER.test(cell)) { bad = n; break; }
-      sum += Number(cell.replaceAll(',', ''));
-      decimals = Math.max(decimals, (cell.split('.')[1] ?? '').length);
+      const v = valueOf.get(n) ?? null;
+      if (v === null) { bad = n; break; }
+      sum += v;
+      decimals = Math.max(decimals, (cell.split(mark)[1] ?? '').length);
     }
     out.push(bad === null
-      ? totalOfText(list, fmt(sum, Math.min(decimals, 6)))
+      ? totalOfText(list, (read.style === 'comma' ? fmtComma : fmt)(sum, Math.min(decimals, 6)))
       : totalNotComputedText(list, bad, c.column));
   }
   return out;
