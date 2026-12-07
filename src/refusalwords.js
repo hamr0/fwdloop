@@ -1566,6 +1566,8 @@ export const resumeExitedText = (code, sig) => `the resume exited (code ${code}$
 // -- the Result tab's file and cited-record words (src/panel/result.js)
 export const RESULT_FILE_GONE = 'the saved file is gone';
 export const RESULT_FILE_CHANGED = 'the saved file changed after the run';
+/** M24 am5 item 2: the head of a failed run's note on the Result tab (the page types none of it; the note's <line> part is the check's own first gap) */
+export const RESULT_WHY_HEAD = 'Why it failed:';
 export const RESULT_NO_SUCH_FILE = 'this run saved no such file';
 export const CITED_LINE_NEEDS_FIELDS = 'a line needs an integer "n" and a "source"';
 /** @param {number} n */

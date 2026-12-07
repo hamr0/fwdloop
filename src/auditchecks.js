@@ -7,7 +7,7 @@ import { listLinesOf } from './checklistsign.js';
 import { tagOf } from './checkwords.js';
 import { newestChecksOf } from './diary.js';
 import { listPartRows, notCheckedView } from './checked.js';
-import { EVERY_STEP, EVERY_STEP_TEXTS } from './try-checks.js';
+import { EVERY_STEP, EVERY_STEP_TEXTS, checkWordsOf } from './try-checks.js';
 import { sheetRowsOf } from './sheetrows.js';
 import { LOOK, splitNotChecked, ncRowsOf } from './checklook.js';
 import { toneOf } from './books.js';
@@ -35,7 +35,10 @@ export function auditChecksOf(declaration, diary, notChecked, { lines: jobLines 
   /** @type {{line: number, row: AuditCheckRow}[]} */
   const owned = [];
   // a failed row's reason is the words its check recorded (the diary's `result`); a row that passed or has no record carries none
-  const whyOf = (/** @type {any} */ got) => (got !== undefined && !got.ok && typeof got.result === 'string' && got.result !== '' ? { why: got.result } : {});
+  const whyOf = (/** @type {any} */ got) => {
+    const why = got === undefined ? null : checkWordsOf(got).result; // M24 am5: the done check's reason in its one owner's words, whatever the run saved
+    return got !== undefined && !got.ok && typeof why === 'string' && why !== '' ? { why } : {};
+  };
   for (const st of steps) {
     const rec = lastTry(st);
     for (const r of listPartRows(declaration, st, { lines: Array.isArray(jobLines) ? jobLines : [] })) {
@@ -67,13 +70,14 @@ export function auditChecksOf(declaration, diary, notChecked, { lines: jobLines 
   /** @type {AuditCheckRow[]} */
   const notRows = view.items.map((t) => ({ ...splitNotChecked(t), by: tagOf(by[t]) !== '' ? /** @type {'you'|'agent'|'default'} */ (by[t]) : null, result: 'not-checked' }));
   // the two checks every step has (src/try-checks.js #1 and #2): passed when every step that ran them passed, failed when one did not
-  const every = (/** @type {string} */ text) => {
-    const seen = (Array.isArray(diary) ? diary : []).flatMap((d) => (Array.isArray(d.checks) ? d.checks : []).filter((/** @type {any} */ c) => c.source === EVERY_STEP && c.text === text));
+  // read by number (#1, #2), never by the words a run saved: older runs saved other words for #2 (M24 am5)
+  const every = (/** @type {number} */ n) => {
+    const seen = (Array.isArray(diary) ? diary : []).flatMap((d) => (Array.isArray(d.checks) ? d.checks : []).filter((/** @type {any} */ c) => c.source === EVERY_STEP && c.n === n));
     return seen.length === 0 ? 'none' : seen.every((/** @type {any} */ c) => c.ok) ? 'passed' : 'failed';
   };
-  const everyWhy = (/** @type {string} */ text) => whyOf((Array.isArray(diary) ? diary : []).flatMap((d) => (Array.isArray(d.checks) ? d.checks : []).filter((/** @type {any} */ c) => c.source === EVERY_STEP && c.text === text)).find((/** @type {any} */ c) => !c.ok));
+  const everyWhy = (/** @type {number} */ n) => whyOf((Array.isArray(diary) ? diary : []).flatMap((d) => (Array.isArray(d.checks) ? d.checks : []).filter((/** @type {any} */ c) => c.source === EVERY_STEP && c.n === n)).find((/** @type {any} */ c) => !c.ok));
   /** @type {AuditCheckRow[]} */
-  const always = EVERY_STEP_TEXTS.map((text) => ({ text, kind: 'file', by: /** @type {'default'} */ ('default'), result: every(text), ...everyWhy(text) }));
+  const always = EVERY_STEP_TEXTS.map((text, i) => ({ text, kind: 'file', by: /** @type {'default'} */ ('default'), result: every(i + 1), ...everyWhy(i + 1) }));
   // M19 S7: one block per job line (its checks, its Not checked rows) and the Not checked rows no line owns; the two every-step rows are the page's "Every line" block (a one-line job's Line 1 block)
   // a row owned by a line the job text does not carry would be lost from the blocks: then no blocks (`lines` empty) and the page draws the flat groups
   const known = new Set(jobLines.map((/** @type {any} */ l) => l.n));

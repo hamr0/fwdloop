@@ -6,7 +6,7 @@
 // outcome reader. What it throws away: any diary field but a check's `n`, `text`, `ok`, `result` and `source`; a run's money is only the history row's total, or the
 // priced spend rows when the run has no history row yet.
 import { GROUP_OF, TICKET_GROUPS } from './tickets.js';
-import { EVERY_STEP } from '../try-checks.js';
+import { EVERY_STEP, checkWordsOf } from '../try-checks.js';
 import { compareNatural } from '../natural.js';
 import { newestChecksOf } from '../diary.js';
 import { durationText } from '../timewords.js';
@@ -52,7 +52,7 @@ function newestTries(diary) {
   return steps.map((step) => /** @type {any} */ (newestChecksOf(diary, step))).map((r) => ({
     step: r.step,
     checks: r.checks.filter((c) => c && typeof c.text === 'string' && typeof c.ok === 'boolean')
-      .map((c) => ({ n: c.n, text: c.text, ok: c.ok, result: typeof c.result === 'string' ? c.result : null, source: typeof c.source === 'string' ? c.source : null })),
+      .map((c) => { const w = checkWordsOf(c); return { n: c.n, text: w.text, ok: c.ok, result: typeof w.result === 'string' ? w.result : null, source: typeof c.source === 'string' ? c.source : null }; }),
   }));
 }
 

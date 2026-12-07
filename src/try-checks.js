@@ -1,5 +1,5 @@
 // M4d am29 item 2: what one try saves about its checks. The runner runs the checks (done, happened, the close); this module only words them
-// and records the output they judged. Numbers are identities, not run order: #1 the output exists, #2 the model said done, #3 and up the close's
+// and records the output they judged. Numbers are identities, not run order: #1 the output exists, #2 the step said it finished, #3 and up the close's
 // checks. A check that did not run (the done check halts before the others) is not listed. A hitl close has no mechanical check, so it adds none.
 import { plural } from './plural.js';
 import { sha256Hex } from './sha256.js';
@@ -14,8 +14,28 @@ import { itemCountOf } from './shaperows.js';
 import { rulesOfLine } from './sheetblock.js';
 
 export const EVERY_STEP = 'every step';
+/** M24 am5 item 3: the words of check #2 */
+export const DONE_TEXT = 'the step said it finished';
 /** the words of the two checks every step has (#1 and #2 below): the Audit's "Always checked" rows, the plan card's and the Job tab's "Always checked" fold */
-export const EVERY_STEP_TEXTS = Object.freeze(["the output exists and isn't empty", 'the model said done: true']);
+export const EVERY_STEP_TEXTS = Object.freeze(["the output exists and isn't empty", DONE_TEXT]);
+
+/** M24 am5 item 3: the done check's reason, by typed code, in its words; the second list of each is every sentence a saved run may hold for it (whole-value match, n:2 rows only) */
+const DONE_REASONS = Object.freeze({
+  'said-false': { words: 'it said it did not finish', stored: ['it said done: false'] },
+  'no-boolean': { words: 'it gave no yes or no', stored: ['no true/false done'] },
+});
+
+/**
+ * M24 am5 items 3 and 4: the ONE owner of how a stored check row reads. Row #2 of every step (n 2, source `every step`) is the done check: its text and its
+ * reason are the words above, whatever a run saved (`model said done: true`, `it said done: false`, `no true/false done` are what older runs hold). A reason outside the
+ * table shows exactly as stored, never guessed; every other row reads as stored.
+ * @param {{n?: unknown, source?: unknown, text?: unknown, result?: unknown}} c @returns {{text: any, result: any}}
+ */
+export function checkWordsOf(c) {
+  if (c?.n !== 2 || c.source !== EVERY_STEP) return { text: c?.text, result: c?.result };
+  const hit = Object.values(DONE_REASONS).find((r) => c.result === r.words || r.stored.includes(/** @type {string} */ (c.result)));
+  return { text: DONE_TEXT, result: hit ? hit.words : c.result };
+}
 
 /** The size words of a byte count: `412 B`, `7.9 KB`, `1.2 MB`. @param {number} n */
 export function sizeWords(n) {
@@ -31,7 +51,7 @@ export const lineSource = (step) => (Number.isInteger(step?.fromLine) ? `line ${
 export function doneRecord(doneCheck, artifact) {
   const said = /** @type {any} */ (artifact)?.done;
   return {
-    n: 2, text: 'the model said done: true', ok: doneCheck.verdict === 'done', result: doneCheck.verdict === 'done' ? null : (typeof said === 'boolean' ? 'it said done: false' : 'no true/false done'), source: EVERY_STEP,
+    n: 2, text: DONE_TEXT, ok: doneCheck.verdict === 'done', result: doneCheck.verdict === 'done' ? null : DONE_REASONS[typeof said === 'boolean' ? 'said-false' : 'no-boolean'].words, source: EVERY_STEP,
   };
 }
 

@@ -18,6 +18,7 @@ import {
   readAudit, readHistory, readLog, endRow, isTryVerdict, isRedTry, isNoiseEnding, isNotRunEnd,
 } from './books.js';
 import { readChecks } from './diary.js';
+import { checkWordsOf } from './try-checks.js';
 import { readRunInputs } from './runfile.js';
 import { listFlowNames, listRunIds, readRunJobCopy } from './flow.js';
 import { readFileInside, readdirInside } from './inside.js';
@@ -240,7 +241,7 @@ export function eventsOfRun(runDir, workflow) {
     if (made.has(`${a.step}.json`)) push({ type: 'attempt-diff', files: [{ path: `artifacts/${a.step}.json`, diff: diff.slice(0, 4096), truncated: diff.length > 4096 }], binary: [], truncated: false });
     if (isRedTry(a.verdict) && typeof a.gap === 'string' && a.gap !== '') {
       const f = checks.find((c) => c.step === a.step && c.try === a.attempt)?.checks?.find((/** @type {any} */ x) => !x.ok);
-      if (f && !questions.has(name)) questions.set(name, String(f.text));
+      if (f && !questions.has(name)) questions.set(name, String(checkWordsOf(f).text));
       push({ type: 'exit-eval', step: a.step, results: [{ type: name, pass: false, detail: a.gap }] });
     } else {
       push({ type: 'exit-eval', step: a.step, results: [{ type: name, pass: true }] });

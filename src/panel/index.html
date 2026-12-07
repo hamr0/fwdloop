@@ -2901,14 +2901,22 @@
       h += '<p class="tg-stats" data-testid="shape-stats"><b>' + escapeXml(String(detail.flow || "")) + '</b> \u00B7 ' + escapeXml(String(detail.runId || "")) + ' \u00B7 <b>' + m.total + '</b> items \u00B7 <b>' + m.passed + '</b> passed \u00B7 <b>' + m.failed + '</b> failed</p>';
       h += shapeFoldHtml(m);
     }
-    return h + resultNotChecked("Not checked", line.notChecked, "result-line-notchecked") + '</div>';
+    return h + resultGapFor(line) + resultNotChecked("Not checked", line.notChecked, "result-line-notchecked") + '</div>';
   }
   // `own` = the Result tab read 2+ pages, so this line's box shows its own page
+  // M24 am5: a failed run's note, drawn inside the box of the line whose step failed (server: gap.forLine) or, when no line is named, under the boxes. The words are the server's (gap.head).
+  function resultGapNote(g){
+    return '<div class="rs-warn" data-testid="result-gap">' + escapeXml(g.head) + ' ' + escapeXml(g.line) + (g.moreText ? ' ' + escapeXml(g.moreText) : "") + '</div>';
+  }
+  function resultGapFor(line){
+    var g = resultData && resultData.gap;
+    return g && g.forLine === line.n ? resultGapNote(g) : "";
+  }
   function resultLineCard(line, own, note){
     if(line.kind === "shape") return shapeResultCard(line, resultDetail || {}, !!(resultData && (resultData.lines || []).length > 1));
     return '<div class="job-card" data-testid="result-line"><h4>Line ' + escapeXml(String(line.n)) + '</h4>' + resultLineBox(line) +
       (own ? resultPageLink(line.page, note, "result-page-line") : "") +
-      (line.kind === "facts" ? resultFactsLine(line) : resultTextLine(line)) + (line.sheet ? resultSheetBlock(line.sheet) : resultChecksList(line)) +
+      (line.kind === "facts" ? resultFactsLine(line) : resultTextLine(line)) + (line.sheet ? resultSheetBlock(line.sheet) : resultChecksList(line)) + resultGapFor(line) +
       resultNotChecked("Not checked", line.notChecked, "result-line-notchecked") + '</div>';
   }
   // ---- M13 piece 6 (item 8): the job's ONE Result grid (mock docs/product/m13-setup-mock.html Part 3, variant B). It replaces M12's ticket list (the same four
@@ -3048,9 +3056,7 @@
       ((data.pages || []).length === 1 ? resultPageLink(data.pages[0], data.pageNote, "result-page-top") : "") + resultFileLinks(data) + '</div>';
     var ownPages = (data.pages || []).length >= 2;
     (data.lines || []).forEach(function(line){ h += resultLineCard(line, ownPages, data.pageNote); });
-    if(data.gap){
-      h += '<div class="rs-warn" data-testid="result-gap">The check said: ' + escapeXml(data.gap.line) + (data.gap.moreText ? ' ' + escapeXml(data.gap.moreText) : "") + '</div>';
-    }
+    if(data.gap && typeof data.gap.forLine !== "number") h += resultGapNote(data.gap);
     if((data.notChecked || []).length){
       h += '<div class="job-card"><h4>Not checked</h4>' + resultNotChecked(data.notCheckedLabel, data.notChecked, "result-notchecked") + '</div>';
     }
