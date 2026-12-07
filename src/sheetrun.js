@@ -9,7 +9,7 @@ import { createRubric, checkStep, runTableChecks, renderGaps, tableSha } from 'b
 import { parseCsv, sheetTable } from './csv.js';
 import { decodeInputBytes, readBytesInside } from './inside.js';
 import { readRunInputs, frozenRel } from './runfile.js';
-import { sheetCheckSentence, bareguardChecks } from './sheetchecks.js';
+import { sheetCheckSentence, bareguardChecks, withDecimals } from './sheetchecks.js';
 import { sheetCheckName, sheetFoundWords } from './sheetblock.js';
 import { gradedChecks, sharedChecks, gradedIdOf } from './sheetclaims.js';
 import { isRec } from './isrec.js';
@@ -80,7 +80,7 @@ export async function closeSheet(checks, artifact, sheet) {
       return /** @type {any} */ ({ verdict: 'unparseable', red });
     }
     if (!isRec(artifact)) return /** @type {any} */ ({ verdict: 'unparseable', red: SHEET_STEP_NEEDS_OBJECT });
-    const rubric = createRubric({ schema: 1, goal: 'sheet', inputs: sheet.inputs, checkpoints: { sheet: { gating: true, checks: gradedChecks(checks) } }, maxReds: 3 });
+    const rubric = createRubric({ schema: 1, goal: 'sheet', inputs: sheet.inputs, checkpoints: { sheet: { gating: true, checks: gradedChecks(checks, sheet.tables) } }, maxReds: 3 });
     const res = await checkStep(rubric, 'sheet', artifact, { tables: sheet.tables });
     if (res.verdict === 'stopped') {
       const moved = sheet.inputs.filter((i) => tableSha(sheet.tables[i.name]) !== i.sha256).map((i) => i.name);
@@ -128,7 +128,7 @@ export async function tableChecksFailingOnInput(declaration, tables) {
       if (sha === null) continue; // bareguard cannot read the sheet as a table: the draft's own sheet look has said so
       let row;
       try {
-        const rubric = createRubric({ schema: 1, goal: 'sheet', inputs: [{ name: c.table, sha256: sha }], checkpoints: { sheet: { gating: true, checks: bareguardChecks([c]) } }, maxReds: 3 });
+        const rubric = createRubric({ schema: 1, goal: 'sheet', inputs: [{ name: c.table, sha256: sha }], checkpoints: { sheet: { gating: true, checks: withDecimals(bareguardChecks([c]), tables) } }, maxReds: 3 });
         row = runTableChecks(rubric, 'sheet', { [c.table]: tables[c.table] }).find((r) => r.id === c.id);
       } catch { continue; }
       if (!row || row.verdict !== 'red') continue;
