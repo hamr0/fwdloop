@@ -62,7 +62,7 @@ import { launcherMain } from '../src/launcher.js';
 import { isInteractive, confirmTypedName, NEEDS_TTY } from '../src/sign-confirm.js';
 import { draftToDir, draftKeyRefusal, signDraft, SIGN_LINE, questionsRefusal, readTargetName } from '../src/authoring.js';
 import { minRuleRefusal } from '../src/minrule.js';
-import { readRecordFile, readRowChoices, readSheetDropped, readShapeDropped, readColumns } from '../src/pickrecord.js';
+import { readRecordFile, readRowChoices, readSheetDropped, readShapeDropped, readColumns, readSheetLooks } from '../src/pickrecord.js';
 import { userInfo } from 'node:os';
 import { pageAddressesOf, pageAddressRefusal } from '../src/pagefetch.js';
 import { ticketListsOf, isTicketNumber, TICKET_NUMBER_WORDS } from '../src/ticket-shape.js';
@@ -888,6 +888,8 @@ async function cmdDraft(rest) {
       // M10 piece 3: the rules the person left Not checked ("drop it"), as `<line>.<rule>` pairs, e.g. `1.2,3.1` (the panel passes this to the redraft after the answers)
       left: { type: 'string' },
       columns: { type: 'string' },
+      // F339b: the column offers tied to a `~` rule that the person took, as JSON `[{line, rule, word, column}]` (the panel passes this to the redraft after the answers)
+      agreed: { type: 'string' },
       // M10 am16: the checks the person picked and the answers that were not a pick, as JSON (the panel passes this to the redraft after the answers)
       picks: { type: 'string' },
       // M10 am17: the record file of the plan this draft follows (a Revise, or the redraft after the answers); its kept picks skip the suggestion and the asks
@@ -944,10 +946,16 @@ async function cmdDraft(rest) {
   /** @type {any[]|undefined} */
   let carriedShapeDropped;
   let carriedColumns;
+  /** @type {any[]} */
+  let agreedColumns = [];
+  if (values.agreed !== undefined) {
+    try { agreedColumns = JSON.parse(values.agreed); } catch { agreedColumns = []; }
+  }
+  let carriedSheetLooks;
   if (values.carry !== undefined) {
     const abs = resolve(values.carry);
     const g = readFileInside(dirname(abs), basename(abs), 'named');
-    if (g.ok) { carriedPicks = readRecordFile(abs) ?? undefined; carriedChoices = readRowChoices(abs) ?? undefined; carriedSheetDropped = readSheetDropped(abs) ?? undefined; carriedShapeDropped = readShapeDropped(abs) ?? undefined; carriedColumns = readColumns(abs) ?? undefined; } // a missing or unreadable record is no record: every guardrail is asked, as before
+    if (g.ok) { carriedPicks = readRecordFile(abs) ?? undefined; carriedChoices = readRowChoices(abs) ?? undefined; carriedSheetDropped = readSheetDropped(abs) ?? undefined; carriedShapeDropped = readShapeDropped(abs) ?? undefined; carriedColumns = readColumns(abs) ?? undefined; carriedSheetLooks = readSheetLooks(abs) ?? undefined; } // a missing or unreadable record is no record: every guardrail is asked, as before
   }
 
   let injected = {};
@@ -1025,6 +1033,8 @@ async function cmdDraft(rest) {
     ...(carriedSheetDropped === undefined ? {} : { carriedSheetDropped }),
     ...(carriedShapeDropped === undefined ? {} : { carriedShapeDropped }),
     ...(carriedColumns === undefined ? {} : { carriedColumns }),
+    ...(agreedColumns.length ? { agreedColumns } : {}),
+    ...(carriedSheetLooks === undefined ? {} : { carriedSheetLooks }),
     draftThinking: values.thinking === true ? 'on' : 'off',
     flowType,
     ...(values.mcp ? { mcpServer: values.mcp } : {}),

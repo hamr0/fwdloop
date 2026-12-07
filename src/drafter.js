@@ -56,6 +56,7 @@ import { questionsOfBlock } from './blockasks.js';
 import { NOTE_KIND, NOTE_TOOL, NOTE_SYSTEM, NOTE_SCHEMA, notePrompt, noteAnswers } from './noteask.js';
 import { ledgerRecord, LEDGER_SYSTEM, LEDGER_SCHEMA, LEDGER_TOOL, ledgerUserText } from './checklist.js';
 import { ROW_EDIT_SYSTEM, ROW_EDIT_REVISE, rowEditUserText, rowEditChannel, editsOf, ticketFilterBlock } from './rowedit.js';
+import { sha256Hex } from './sha256.js';
 import { matchRecord, entriesFromAnswers, columnEntries, columnsOnLines, addedCountsOf } from './pickrecord.js';
 import { MAP_SYSTEM, mapPrompt } from './pagemap.js';
 import { tooManyAsksText, MAX_LOOK_ASKS } from './pageask.js';
@@ -374,7 +375,7 @@ function reviseMessage(reds) {
 export async function draft({
   proseText, slot, model, provider: injected, rates: injectedRates, modelId: injectedModelId, env,
   priorSpend = /** @type {((ceilingUsd: number) => number)|null} */ (null), skills = DRAFT_SKILLS, makeProviderFn = makeProvider, onBook, offerQuestions = true, draftThinking = /** @type {'on'|'off'} */ ('off'),
-  draftDir = /** @type {string|null} */ (null), fetchPage = undefined, leftRules = /** @type {{line: number, rule: number}[]} */ ([]), columnAnswers = /** @type {{line: number, word: string, column: string}[]} */ ([]), carriedColumns = /** @type {any[]} */ ([]), onColumns = /** @type {(rec: any[]) => void} */ (() => {}),
+  draftDir = /** @type {string|null} */ (null), fetchPage = undefined, leftRules = /** @type {{line: number, rule: number}[]} */ ([]), columnAnswers = /** @type {{line: number, word: string, column: string}[]} */ ([]), carriedColumns = /** @type {any[]} */ ([]), carriedSheetLooks = /** @type {any[]} */ ([]), agreedColumns = /** @type {{line: number, rule: number, word: string, column: string}[]} */ ([]), onColumns = /** @type {(rec: any[]) => void} */ (() => {}),
   checkPicks = /** @type {import('./checkpick.js').Pick[]} */ ([]),
   // M10 am17/am18: the picks of the plan this one follows (src/pickrecord.js entries), and a callback that is handed this draft's record (kept + newly answered) for the one writer
   carriedPicks = /** @type {import('./pickrecord.js').Entry[]} */ ([]), carriedChoices = /** @type {any[]|null} */ (null), carriedSheetDropped = /** @type {any[]} */ ([]), onSheetDropped = /** @type {(rec: any[]) => void} */ (() => {}), carriedShapeDropped = /** @type {any[]} */ ([]), onShapeDropped = /** @type {(rec: any[]) => void} */ (() => {}), onChoices = /** @type {(rec: any[]) => void} */ (() => {}), onPickRecord = /** @type {((r: {picks: import('./pickrecord.js').Entry[], kept: {line: number, rule: number, ruleText: string, check: Record<string, any>|null}[]}) => void)|null} */ (null),
@@ -705,9 +706,28 @@ export async function draft({
     const headings = docxRoles.includes(role) ? facts.inputFacts[role] : undefined;
     const text = headings === undefined ? facts.sheets[role] : '';
     const spentBefore = meterings.reduce((sum, ev) => sum + (ev.costUsd ?? roundCeiling), 0);
-    const hold = ceilingCostUsd(rates, sheetPrompt({ jobLines: sheetJobLines, label: role, text, headings }).length + MAP_SYSTEM.length);
-    if (spentBefore + hold > budgetUsd && meterings.length === 0 && calls === 0) { removeFrozenPages(/** @type {string} */ (draftDir), Object.values(pages).map((q) => q.entry.frozen)); return fail([tooSmall(hold)], { box: 'capUsd' }); }
-    const got = await lookAtSheet({ label: role, text, headings, jobLines: sheetJobLines, callModel: makeCallModel('sheet-map') });
+    // F339 option A: the sheet's key is the sha256 of what the look read (the CSV text, or the document's headings); the redraft after the answers reuses the carried look of the same role and key (what the person was shown), else looks afresh
+    const sheetKey = sha256Hex(headings === undefined ? text : headings.join('\n'));
+    const carriedLook = offerQuestions ? undefined : carriedSheetLooks.find((c) => c.role === role && c.key === sheetKey);
+    /** @type {any} */
+    let got;
+    if (carriedLook !== undefined) {
+      // F339b: each carried offer the person was shown is settled by what they answered. Taken (typed agree / column pick, `agreedColumns`): the rule reads with the column (a fact, as a fresh look on the rewritten rule would make) and it is no ask. Left ("drop it", `leftRules`): stays an ask, so the lines below decline it. Neither (the person's own words replaced the rule): void, never declined, and the facts carried for that rule are the old words' and go too. An ask tied to no rule (the job's prose) stays as it was: taken only through `effColumns`.
+      const sameWord = (/** @type {any} */ g, /** @type {any} */ a) => g.line === a.line && g.rule === a.rule && String(g.word).toLowerCase() === String(a.word).toLowerCase();
+      const takenAsks = carriedLook.asks.filter((/** @type {any} */ a) => a.rule !== null && agreedColumns.some((g) => sameWord(g, a)));
+      const voidAsks = carriedLook.asks.filter((/** @type {any} */ a) => a.rule !== null && !takenAsks.includes(a) && !leftRules.some((l) => l.line === a.line && l.rule === a.rule));
+      const settled = [...takenAsks, ...voidAsks];
+      const takenFacts = takenAsks.map((/** @type {any} */ a) => { const g = /** @type {any} */ (agreedColumns.find((x) => sameWord(x, a))); return { line: a.line, forRule: a.rule, name: g.column, shape: 'column', column: g.column, words: [g.column], source: role }; });
+      got = {
+        ok: true, attempts: carriedLook.attempts,
+        facts: [...carriedLook.facts.filter((/** @type {any} */ f) => !voidAsks.some((/** @type {any} */ a) => a.line === f.line && a.rule === f.forRule)), ...takenFacts],
+        asks: carriedLook.asks.filter((/** @type {any} */ a) => !settled.includes(a)), dropped: carriedLook.dropped.filter((/** @type {any} */ d) => d.reason !== 'column-declined'),
+      };
+    } else {
+      const hold = ceilingCostUsd(rates, sheetPrompt({ jobLines: sheetJobLines, label: role, text, headings }).length + MAP_SYSTEM.length);
+      if (spentBefore + hold > budgetUsd && meterings.length === 0 && calls === 0) { removeFrozenPages(/** @type {string} */ (draftDir), Object.values(pages).map((q) => q.entry.frozen)); return fail([tooSmall(hold)], { box: 'capUsd' }); }
+      got = await lookAtSheet({ label: role, text, headings, jobLines: sheetJobLines, callModel: makeCallModel('sheet-map') });
+    }
     if (!got.ok) {
       const m = sumMeterings(meterings);
       return {
@@ -720,7 +740,7 @@ export async function draft({
     const dropped = [...got.dropped, ...declined];
     sheetAsks.push(...asksNow); // asked only when the asks block below is open (offerQuestions)
     sheetFacts.push(...got.facts);
-    sheetLooks.push({ role, attempts: got.attempts, facts: got.facts, asks: asksNow.map((a) => ({ line: a.line, rule: a.rule, word: a.word, column: a.column })), dropped });
+    sheetLooks.push({ role, key: sheetKey, attempts: got.attempts, facts: got.facts, asks: asksNow.map((a) => ({ line: a.line, rule: a.rule, word: a.word, column: a.column })), dropped });
     const lost = dropRows(dropped).map((row) => dropLine(row, jobLines, lineRules));
     for (const l of lost) if (!pageNotChecked.includes(l)) pageNotChecked.push(l);
     pageInfo.push(

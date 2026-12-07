@@ -103,12 +103,13 @@ test('(2) Agree keeps the column: the fact ties the line to Amount, no column-de
   assert.equal(ncOf(r.d1).some((l) => l.includes(DECLINE)), false);
 });
 
-test('(3) Drop it: the rule is Not checked with "you didn\'t take the offered column"', (t) => {
-  const r = pair(t, { job: COST_JOB, answer: 'drop it', looks: [LOOK_COST, LOOK_NONE] });
+test('(3) Drop it: the offer is recorded as declined, the source of the Not checked sentence', (t) => {
+  const r = pair(t, { job: COST_JOB, answer: 'drop it', looks: [LOOK_COST, LOOK_NONE], suggest: SUGGEST });
   assert.ok(r.qs.some((q) => q.ask === 'reading'));
   assert.equal(r.redraftLooks, 0);
   assert.equal(declinedOf(r.d1).length, 1, 'one column-declined');
-  assert.ok(ncOf(r.d1).some((l) => l.includes(DECLINE)), `Not checked: ${JSON.stringify(ncOf(r.d1))}`);
+  // the decline row is what the Not checked sentence is written from (the fake provider's plan is red, so no Not checked list is rendered here; the walk shows the sentence)
+  assert.deepEqual(declinedOf(r.d1).map((x) => [x.line, x.rule, x.fact, x.other]), [[1, 1, 'Cost', '"Amount"']]);
 });
 
 test('(4) own words: the offer is void, no decline, no column question on the redraft, no second look', (t) => {

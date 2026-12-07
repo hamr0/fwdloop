@@ -129,6 +129,16 @@ export function readShapeDropped(file) {
 }
 
 /**
+ * F339 option A: the sheet looks the carried plan saved beside its record (`page-look.json` `sheets`: `{role, key, attempts, facts, asks, dropped}`), so the redraft after the answers
+ * reuses the look the person was shown. An entry saved before `key` existed carries none and is never reused. A missing or unreadable file is no look.
+ * @param {string} file @returns {{role: string, key: string, attempts: number, facts: any[], asks: any[], dropped: any[]}[]|null}
+ */
+export function readSheetLooks(file) {
+  const j = readJsonFile(path.dirname(file), 'page-look.json');
+  return Array.isArray(j?.sheets) ? j.sheets.filter((/** @type {any} */ e) => e && typeof e.role === 'string' && typeof e.key === 'string' && Array.isArray(e.facts) && Array.isArray(e.asks) && Array.isArray(e.dropped)) : null;
+}
+
+/**
  * The sheet checks the person dropped from a plan (hamr 2026-11-14: a Revise keeps a sheet Drop), carried like the page-row choices: the record's `sheetDropped` entries, each `{key, line, index, check, text}`;
  * the next draft drops a new check with the same id again. Read through readFileInside; a missing or unreadable record is no record.
  * @param {string} file @returns {{key: string, line: number, index: number, check: Record<string, any>, text: string}[]|null}
