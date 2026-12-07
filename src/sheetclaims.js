@@ -86,7 +86,7 @@ function rowsCheckOf(c) {
 
 /**
  * The checks bareguard GRADES for a list of signed sheet checks: cleaned of `covers` / `row`, and a `sumIf` / `countIf` becomes bareguard's `rows` check of its condition (with the shared claim). A derived check
- * equal to a `rows` check already in the list (same claim, same condition) is not added twice. Every other check is graded as signed. @param {any[]} checks @returns {any[]}
+ * equal to a `rows` check already in the list (same claim, same condition) is not added twice. Every other check is graded as signed. @param {any[]} checks @param {Record<string, {header: string[], rows: {cells: string[]}[]}>} [tables] M24 am4: the sheet's tables by input label; given, a decimal-comma column's checks carry `decimals` (withDecimals) @returns {any[]}
  */
 export function gradedChecks(checks, tables) {
   const clean = bareguardChecks(sharedChecks(checks).filter(isRec));
@@ -112,11 +112,9 @@ export function gradedIdOf(checks, c) {
   return gradedChecks(checks).find((g) => g.rule === 'cells' && g.op === 'rows' && g.claim === s.claim && conditionKey(g) === conditionKey(s))?.id;
 }
 
-// borrowed-from: bareloop src/sheetclaims.js@v0.60.0 (sheetTotalLines, PLAIN_CELL_NUMBER, ROW_MATH_OPS, fmt; the F356 strict number test). Adapted (M15 am3a): fwd's boxes are separate, so the rows come from the line's `rows` check of the same table and `where`.
+// borrowed-from: bareloop src/sheetclaims.js@v0.60.0 (sheetTotalLines, ROW_MATH_OPS, fmt; the F356 strict number test, now read by `columnNumbers`, M24 am4: the tag v0.67.1's fmtComma and its sheetTotalLines lines through columnNumbers, 1b76e35a). Adapted (M15 am3a): fwd's boxes are separate, so the rows come from the line's `rows` check of the same table and `where`.
 export const ROW_MATH_OPS = Object.freeze(['sumIf', 'countIf']);
 
-/** A strict plain number: optional sign, digits (commas only as thousands groups of three), optional decimals. `12,50`, `1e3`, `0x10` are not numbers. */
-const PLAIN_CELL_NUMBER = /^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
 const fmt = (/** @type {number} */ n, /** @type {number} */ d) => Number(n.toFixed(d)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 /** @param {number} n @param {number} d @returns {string} n in a comma column's own style: `.` thousands, `,` decimals (`1.239,50`) */
 const fmtComma = (n, d) => fmt(n, d).replace(/[.,]/g, (m) => (m === ',' ? '.' : ','));
