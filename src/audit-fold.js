@@ -6,7 +6,7 @@ import { costText, actionWords, actionTotalsText } from './refusalwords.js';
 import { durationText } from './timewords.js';
 import { readCalls, readTools, readChecks, newestChecksOf } from './diary.js';
 import { isStopNote, isHumanNo, isAskRow, toneOf } from './books.js';
-import { checkWordsOf } from './try-checks.js';
+import { checkWordsOf, doneRowOf } from './try-checks.js';
 
 /** A Stop's notes are not tries: the asked/not-honoured rows, and a `stopped` row that cut no try (no attempt number). @param {any} r */
 export function isTryRow(r) {
@@ -120,7 +120,7 @@ export function deriveFold(group, d, info = {}) {
       const alike = tryRows.filter((t) => t.attempt === r.attempt).length;
       const rec = saved.length === alike ? saved[k] : null;
       tries.push({
-        n: r.attempt, at: r.at ?? null, mark: group.tryMarks[i] ?? '·', thinking: r.thinkingPhrase ?? null, gap: r.gap || null, answer: null, about: null, checks: (rec?.checks ?? []).map((c) => ({ ...c, ...checkWordsOf(c) })), output: rec?.output ?? null,
+        n: r.attempt, at: r.at ?? null, mark: group.tryMarks[i] ?? '·', thinking: r.thinkingPhrase ?? null, gap: r.gap || null, answer: null, about: null, checks: (rec?.checks ?? []).map((c) => ({ ...c, ...checkWordsOf(c), ...(doneRowOf(c) === null ? {} : { row: doneRowOf(c) }) })), output: rec?.output ?? null,
         // M8 am7 item 4: the exact text this try was handed, from its own audit row (`hints` count + `hintsText`); null (no line) when nothing was handed
         hints: typeof r.hintsText === 'string' && r.hintsText !== '' && Number.isInteger(r.hints) ? { n: r.hints, text: r.hintsText } : null,
         // M14 item 7: the exact memo text (what happened so far in this run) this try was handed, from its own audit row (`memoText`); null (no button) when none was

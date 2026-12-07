@@ -69,7 +69,7 @@ test('item 3 (old saved run): the Result tab, the Audit card and fold, and the r
   assert.match(readFileSync(path.join(w.runDir('run-1'), 'diary.jsonl'), 'utf8'), /the model said done: true[^]*it said done: false/);
   const result = await w.get(`${FLOW}/run-1/result`);
   const l2 = result.lines.find((l) => l.n === 2);
-  assert.deepEqual(l2.checks, [{ ok: false, text: 'the step said it finished', result: 'it said it did not finish' }]);
+  assert.deepEqual(l2.checks, [{ ok: false, text: 'the step said it did not finish', result: null }]); // M24 am5a item 1
   assert.equal(result.lines.find((l) => l.n === 1).checks[1].text, 'the step said it finished');
   none(result, 'result');
   const audit = await w.get(`${FLOW}/run-1/audit`);

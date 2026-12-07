@@ -6568,19 +6568,37 @@
   }
  },
  "src/try-checks.js": {
-  "every step": {
-   "cat": "label",
-   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
-  },
   "the output exists and isn't empty": {
    "cat": "label",
    "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
-  "the step said it finished": {
+  "the step's guardrail": {
    "cat": "label",
    "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
-  "the step's guardrail": {
+  "the close could run": {
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
+  },
+  "every result is quoted from the saved copy and passes its rules": {
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
+  },
+  "every cited field matches its source": {
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
+  },
+  "no result": {
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
+  }
+ },
+ "src/donewords.js": {
+  "every step": {
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
+  },
+  "the step said it finished": {
    "cat": "label",
    "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
@@ -6600,21 +6618,13 @@
    "cat": "label",
    "why": "M24 am5 legacy-word: the sentence older saved runs hold for this reason, matched whole in the one owner and read as its new words; never drawn"
   },
-  "the close could run": {
+  "the step said it did not finish": {
    "cat": "label",
-   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
+   "why": "M24 am5a check-row-word: the done check read as one try's result, no facts in it"
   },
-  "every result is quoted from the saved copy and passes its rules": {
+  "the step did not say whether it finished": {
    "cat": "label",
-   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
-  },
-  "every cited field matches its source": {
-   "cat": "label",
-   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
-  },
-  "no result": {
-   "cat": "label",
-   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
+   "why": "M24 am5a check-row-word: the done check read as one try's result, no facts in it"
   }
  },
  "src/whole-job.js": {

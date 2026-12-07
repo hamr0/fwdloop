@@ -3805,7 +3805,7 @@
         var cell = { name: String(c.n), n: c.n, question: c.text + (c.by ? " " + tagWordOf(c.by) : ""), source: c.source, status: c.ok ? "pass" : "fail", number: c.ok && c.result ? c.result : null };
         if(!c.ok && !out.red){
           var lines = gridGapLines(t.gap);
-          out.red = { lines: lines.length ? lines : [c.text] };
+          out.red = { lines: lines.length ? lines : [c.row || c.text] };
         }
         out.cells[cell.name] = cell;
         out.order.push(cell.name);

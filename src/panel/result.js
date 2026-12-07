@@ -24,7 +24,7 @@ import { isAgree, readingOfQuestion } from '../pageask.js';
 import { lineRules } from '../pagebits.js';
 import { readLineSection } from '../line-checks.js';
 import { readChecks, newestChecksOf } from '../diary.js';
-import { checkWordsOf } from '../try-checks.js';
+import { checkWordsOf, doneRowOf } from '../try-checks.js';
 import { sheetLineBlocks, csvRolesOf } from '../sheetblock.js';
 import { readSheetChecks } from '../sheet-record.js';
 import { tagged } from '../checkwords.js';
@@ -230,7 +230,7 @@ function checksOfLine(stepsOfLine, diary) {
   const out = [];
   for (const st of stepsOfLine) {
     const newest = newestChecksOf(diary, st.emits);
-    for (const c of newest ? newest.checks : []) if (c && isStr(c.text) && typeof c.ok === 'boolean') { const w = checkWordsOf(c); out.push({ ok: c.ok, text: tagged(w.text, c.by), result: isStr(w.result) ? w.result : null }); } // hamr 2026-11-14: a check the plan's list built carries the tag of its row
+    for (const c of newest ? newest.checks : []) if (c && isStr(c.text) && typeof c.ok === 'boolean') { const w = checkWordsOf(c); const row = doneRowOf(c); out.push(row !== null ? { ok: c.ok, text: row, result: null } : { ok: c.ok, text: tagged(w.text, c.by), result: isStr(w.result) ? w.result : null }); } // hamr 2026-11-14: a check the plan's list built carries the tag of its row
   }
   return out;
 }

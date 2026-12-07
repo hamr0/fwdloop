@@ -13,8 +13,8 @@ import { stepRowsOf } from './checkrows.js';
 import { itemCountOf } from './shaperows.js';
 import { rulesOfLine } from './sheetblock.js';
 
-import { EVERY_STEP, DONE_TEXT, DONE_REASONS, checkWordsOf } from './donewords.js';
-export { EVERY_STEP, DONE_TEXT, checkWordsOf };
+import { EVERY_STEP, DONE_TEXT, DONE_REASONS, checkWordsOf, doneRowOf } from './donewords.js';
+export { EVERY_STEP, DONE_TEXT, checkWordsOf, doneRowOf };
 /** the words of the two checks every step has (#1 and #2 below): the Audit's "Always checked" rows, the plan card's and the Job tab's "Always checked" fold */
 export const EVERY_STEP_TEXTS = Object.freeze(["the output exists and isn't empty", DONE_TEXT]);
 
