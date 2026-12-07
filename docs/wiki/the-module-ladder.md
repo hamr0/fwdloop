@@ -5874,3 +5874,21 @@ Done when, Walk and Must fail: the M24 lines amendment 2 replaced go back to the
 Your walk: a `;` sheet with comma money, job "List every expense over 500, with how many there are and their total" with `~ Cost over 500` → offered Amount → Agree → run → green, Total in comma style (like `1.247,00`). The same job on a `,` sheet greens as before.
 
 Out of scope: words for bareguard's new gaps (`too-many-entries`, `bad-number`): they show today's general sentence until a live run shows one; telling the checks in item 5's list about commas; bareloop.
+
+**M24 amendment 5 — SIGNED by hamr 2026-12-07 ("sign m24 am5."), the text exactly as shown, below (.claude/scratch/v0.67.1/m24-am5-shown.md, sha256 9543669592cd…). Not signed text: the text mockup shown before the signature (the note keeps its colour and size, only its place and first words change).**
+
+M24 amendment 5: on the Result tab, the reason a run failed sits in its line's box, in plain words.
+
+Why: hamr's walk 2026-12-07, am3-notes (run-1): the done check read "the model said done: true (it said done: false)" and the reason sat outside every box. hamr: "rephrase to be clear and add the note below it to the box".
+
+1. The note moves into the box. On a failed run, the note goes inside the box of the job line whose step failed, under "The checks". If no line can be named, it stays under the line boxes, as today.
+2. The note's words. "The check said: <line> (+N more)" becomes "Why it failed: <line> (+N more)". The <line> part is unchanged.
+3. The done check's words. Everywhere this check shows (plan card, readout, Job tab, Audit, Result), "the model said done: true" becomes "the step said it finished". When it fails, its note "(it said done: false)" becomes "(it said it did not finish)", and "(no true/false done)" becomes "(it gave no yes or no)".
+4. One owner. Each of these sentences has one owner, as M21; every surface reads it from there.
+5. Nothing else changes: no other words, no new file, and the check itself works as today.
+
+Done when: a test for each item fails on today's code first; the old sentences appear nowhere on screen; old saved runs show the new words; the full suite is green. Your walk: a run that fails on a step (the notes job with only the expenses sheet as input) shows "Why it failed: ..." inside line 1's box, and "✗ the step said it finished (it said it did not finish)".
+
+Must fail when: the note sits outside the box when its line is known; "The check said", "the model said done: true", "it said done: false" or "no true/false done" shows anywhere on screen; a passed run shows a "Why it failed" note.
+
+Out of scope: bareloop (told after, with the exact change); any other Result tab wording.
