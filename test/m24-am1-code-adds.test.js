@@ -91,7 +91,7 @@ test('(4) the graded checks hold no sumIf or countIf and the signed plan is unch
 
 test('(5) the read sites take their checks from src/sheetclaims.js and nowhere else', () => {
   const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
-  assert.match(src('sheetrun.js'), /checks: gradedChecks\(checks\)/);
+  assert.match(src('sheetrun.js'), /checks: gradedChecks\(checks, sheet\.tables\)/);
   assert.ok(!/checks: bareguardChecks\(checks\)/.test(src('sheetrun.js')), 'closeSheet no longer hands the signed checks to bareguard as signed');
   assert.match(src('sheetrun.js'), /import \{[^}]*gradedChecks[^}]*\} from '\.\/sheetclaims\.js'/);
   assert.match(src('sheetblock.js'), /import \{ sharedChecks \} from '\.\/sheetclaims\.js'/);
