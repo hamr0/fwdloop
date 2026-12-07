@@ -5856,6 +5856,8 @@ Must fail when: the redraft looks again at an unchanged sheet; an offer you neve
 
 Out of scope: the AI offering a column for the word "words" (its own finding); the web-page and shape looks; bareloop.
 
+**Built after signing — not signed text (2026-12-07), M24 amendment 3 (branch `copy-loop-v0671`).** Facts from the branch commits and the F339c result; the signed block above is the spec. Built in 0395af1f (red tests; cases 1-4 red on the old code, cases 5-7 pins, proven able to fail by temporary breaks), d03dc9b8 (one sheet look per draft, the redraft reuses it with the typed answers) and 398c34e9 (typecheck fix, applyAnswers return type); tests in `test/m24-am3-one-sheet-look.test.js`. Known risk, from F339c (`docs/logs/FINDINGS.md`): "(d-green) FAIL on the letter: new green 7, old green 9". One new red came after an Agree to the first look's own `words` -> `Amount` offer, so the redraft can stop with a `close.columns` red. Not fixed here. hamr's walk passed (am3-cost kept `Amount over 500`; the am3-notes draft kept `at least 100 words` with no "you didn't take the offered column"). The am3-notes run-1 red was a walk-sheet fault (no notes input), not am3.
+
 **M24 amendment 4 — SIGNED by hamr 2026-12-07 ("sign m24 am4"), the text exactly as shown, below (.claude/scratch/v0.67.1/m24-am4-shown.md, sha256 98218b0fee5d…).**
 
 M24 amendment 4: the comma-money half comes back, on this branch, with bareguard 0.43.0.
@@ -5875,6 +5877,8 @@ Your walk: a `;` sheet with comma money, job "List every expense over 500, with 
 
 Out of scope: words for bareguard's new gaps (`too-many-entries`, `bad-number`): they show today's general sentence until a live run shows one; telling the checks in item 5's list about commas; bareloop.
 
+**Built after signing — not signed text (2026-12-07), M24 amendment 4 (branch `copy-loop-v0671`).** Facts from the branch commits; the signed block above is the spec. bareguard ^0.43.0 in a7f8dabc; the port commits are 36d740f9 (sheetfind.js), 78d55942 (sheetchecks.js), b5143906 (sheetclaims.js), ea52f344 (sheetrun.js), then 9b3a02d4 and 3ab63d63; red-first tests 9d47244a, tests in `test/m24-b-comma.test.js`; F340 is the POC. The lock bump was proven in a clean `npm ci` copy on 2026-12-07 at ece0b69a: bareguard 0.43.0 installed, `test/m24-b-comma.test.js` and `test/m15-am3a-total.test.js` 19 pass, 0 fail. hamr's words "update tests to match new reality" (2026-12-07) re-baselined `test/m15-am3a-total.test.js` (12,50 is a number only in a comma-style column; 1e3 and 0x10 unchanged) and the source pin in `test/m24-am1-code-adds.test.js` (`gradedChecks(checks, sheet.tables)`): commit 5e36f09f. Named differences from the tag: the COMMA_NUMBER literal (src bans `new RegExp`; pinned equal to NUM_COMMA); `withDecimals` is fwd's own. Observed, same as bareloop's tag, not fixed: a column mixing `10.00` and `12,50` writes "not computed (row 2 has no number in the column ...)" even when row 2 is `10.00`. hamr's walk: am4-comma run-2 on deepseek-flash, green, 17 rows, `Total: 12.719,59` (run-1 was drafted and run on claude-sonnet-5-5 by the panel's default Model box, so it does not count as the walk).
+
 **M24 amendment 5 — SIGNED by hamr 2026-12-07 ("sign m24 am5."), the text exactly as shown, below (.claude/scratch/v0.67.1/m24-am5-shown.md, sha256 9543669592cd…). Not signed text: the text mockup shown before the signature (the note keeps its colour and size, only its place and first words change).**
 
 M24 amendment 5: on the Result tab, the reason a run failed sits in its line's box, in plain words.
@@ -5892,6 +5896,8 @@ Done when: a test for each item fails on today's code first; the old sentences a
 Must fail when: the note sits outside the box when its line is known; "The check said", "the model said done: true", "it said done: false" or "no true/false done" shows anywhere on screen; a passed run shows a "Why it failed" note.
 
 Out of scope: bareloop (told after, with the exact change); any other Result tab wording.
+
+**Built after signing — not signed text (2026-12-07), M24 amendment 5 (branch `copy-loop-v0671`).** Facts from the branch commits; the signed block above is the spec. Built in 4e15950f (red tests), 963bacb4 and 88972088 (expectations and snapshot fixtures re-baselined, only the done check's text changed); F341 is the POC (40 of 41 failed runs name a line; hash-csv run-1 has none, so its note stays under the boxes). The orchestrator's call (not hamr's): old saved runs read the new words through a closed whole-value table in the one owner (`src/donewords.js`). hamr's words 2026-12-07, choosing "A": a plan signed before am5 keeps its saved `readout.txt` with the old sentence "the model said done: true", because that file is hash-bound signed text; only new drafts get the new words. Follow-up fix 94043006: the words moved to the leaf `src/donewords.js` so the run-end note code reaches no provider (guard test `test/m8-runend-note.test.js`).
 
 **M24 amendment 5a — SIGNED by hamr 2026-12-07 ("sign m24 am5a"), the text exactly as shown, below (.claude/scratch/v0.67.1/m24-am5a-shown.md, sha256 e5d91399a736…).**
 
@@ -5911,3 +5917,5 @@ Why: hamr's walk 2026-12-07, am3-notes (run-1): "✗ the step said it finished (
 Done when: a test for each row form fails on today's code first; the full suite is green. Your walk: am3-notes (run-1), Result tab, shows "✗ the step said it did not finish" with no bracket note.
 
 Must fail when: a failed done row reads "the step said it finished"; a note in brackets follows a done row; the Audit grid's row text changes per try.
+
+**Built after signing — not signed text (2026-12-07), M24 amendment 5a (branch `copy-loop-v0671`).** Facts from the branch commits; the signed block above is the spec. Built in 00f34c5b (red tests) and 1208ea7b. hamr chose "A" 2026-12-07: the Tickets grid step line follows am5a's Must-fail line, so it reads "the step said it did not finish" or "the step did not say whether it finished" with no bracket (d35181b7). The test expectation fix is ece0b69a. hamr's walk passed: am3-notes run-1 Result tab shows "✗ the step said it did not finish" with "Why it failed: ..." inside the LINE 1 box. Full suite at ece0b69a: 6346 tests, 6340 pass, 0 fail, 6 skipped (/self-review). The wordlist check is clean after 854e9804.
