@@ -1232,6 +1232,9 @@ export const gapUnreadableText = (at, f, file) => `${at}: ${f} in ${file} could 
 export const gapNotAListText = (at, f, file, measured) => `${at}: ${f} in ${file} is not a list (it is ${measured}) — give a list of items`;
 /** @param {string} at @param {string} f @param {unknown} measured @param {unknown} limit */
 export const gapTooManyText = (at, f, measured, limit) => `${at}: ${f} lists too many items to check (${measured} against a limit of ${limit})`;
+// borrowed-from: bareloop src/refusalwords.js@v0.68.0 (94765b43) (NAMED PORT: the tag's row 'shape-gap/too-many-entries' of refusalWords, here a named function like gapTooManyText)
+/** @param {string} at @param {string} f @param {unknown} measured @param {unknown} limit */
+export const gapTooManyEntriesText = (at, f, measured, limit) => `${at}: ${f} holds too many list entries to check (${measured} against a limit of ${limit})`;
 /** @param {string} at @param {string} f @param {unknown} measured @param {unknown} limit */
 export const gapCountUnderText = (at, f, measured, limit) => `${at}: ${f} lists ${measured} item(s), ${AT_LEAST} ${limit} are required`;
 /** @param {string} at @param {string} f @param {unknown} measured @param {unknown} limit */
