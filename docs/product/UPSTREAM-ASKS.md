@@ -141,6 +141,7 @@ it · the fix (upstream commit/PR) · the version fwdloop consumed.**
   `;` separator half only; B (2)-(4) wait for this. fwdloop validates with a pre-registered $0
   POC (F332's sheets and bars) on guard's branch before release and on the installed package
   after; no shim in fwd.
+  - *Status 2026-12-07: shipped in bareguard 0.43.0 (per-column `decimals`). Validated by F340 (all bars PASS on 0.43.0). Used in fwdloop by M24 amendment 4 (package.json `^0.43.0`; src/sheetchecks.js `withDecimals`, src/sheetfind.js `columnNumbers`). The "not yet asked" and "B (2)-(4) wait for this" above are stale.*
 
 ## Watch list (not asks — becomes one only when a run proves it)
 
