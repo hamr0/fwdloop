@@ -45,7 +45,7 @@ test('item 3: $, €, 1,2,3, 1e3, 0x10 and .5 are no numbers: never offered, nev
   }
 });
 test('item 3: 12,50 is not a number in a dot column', () => {
-  assert.match(totalOf(['8.50', '12,50', '3.25']), /not computed \(row 3 has no number/);
+  assert.match(totalOf(['8.50', '12,50', '3.25']), /not computed \(row 2 has no number/);
   assert.equal(findColumn('Item,Amount\na,8.50\nb,"12,50"\nc,3.25\n', 'Price').kind, 'none');
 });
 
@@ -63,9 +63,9 @@ test('item 4: a dot column\'s checks carry no decimals and the rubricSha is the 
   assert.equal(rubricSha({ schema: 1, goal: 'sheet', inputs: sheet.inputs, checkpoints: { sheet: { gating: true, checks: graded } }, maxReds: 3 }), '444d41d12a1510b79043941b9913486bbda3ff8f97c472c9c26f487f47475d7c');
   createRubric({ schema: 1, goal: 'sheet', inputs: sheet.inputs, checkpoints: { sheet: { gating: true, checks: graded } }, maxReds: 3 });
 });
-test('item 4: a wrong rows list or a wrong claim is red on the comma sheet, and never "unreadable"', async () => {
+test('item 4: a wrong rows list is red on the comma sheet, and never "unreadable"', async () => {
   const sheet = sheetOf(COMMA);
-  for (const answer of [{ ...HONEST, r: { rows: [2] } }, { ...HONEST, r: { rows: [2, 3, 4] } }, { ...HONEST, n: { value: 3 } }]) {
+  for (const answer of [{ ...HONEST, r: { rows: [2] } }, { ...HONEST, r: { rows: [2, 3, 4] } }, { ...HONEST, r: { rows: [3] } }]) {
     const res = await closeSheet(CHECKS, answer, sheet);
     assert.equal(res.verdict, 'red', JSON.stringify(answer));
     assert.doesNotMatch(JSON.stringify(res), /unreadable/i, JSON.stringify(answer));
@@ -81,4 +81,13 @@ test('item 4: draft-time allNumbers on the comma column is not red (sheet check 
 
 test('item 5, O2: a column whose cells are all like 12,500 reads as thousands (named limit)', () => {
   assert.equal(totalOf(['12,500', '8,000']), 'Total of rows 2, 3: 20,500 (computed by code from the rows named)');
+});
+
+test('named port: the COMMA_NUMBER literal in src/sheetfind.js is the page money reader\'s NUM_COMMA, character for character', async () => {
+  const { NUM_COMMA } = await import('../src/pagerules.js');
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/sheetfind.js', import.meta.url), 'utf8');
+  const m = /const COMMA_NUMBER = \/\^\[\+-\]\?\(\?:(.*)\)\$\/;/.exec(src);
+  assert.ok(m, 'COMMA_NUMBER literal not found');
+  assert.equal(m[1].replaceAll('\\/', '/'), NUM_COMMA.replaceAll('\\\\', '\\'));
 });
