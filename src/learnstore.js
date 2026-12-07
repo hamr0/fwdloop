@@ -18,7 +18,7 @@ import {
   readAudit, readHistory, readLog, endRow, isTryVerdict, isRedTry, isNoiseEnding, isNotRunEnd,
 } from './books.js';
 import { readChecks } from './diary.js';
-import { checkWordsOf } from './try-checks.js';
+import { checkWordsOf } from './donewords.js';
 import { readRunInputs } from './runfile.js';
 import { listFlowNames, listRunIds, readRunJobCopy } from './flow.js';
 import { readFileInside, readdirInside } from './inside.js';

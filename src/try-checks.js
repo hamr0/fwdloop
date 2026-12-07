@@ -13,29 +13,10 @@ import { stepRowsOf } from './checkrows.js';
 import { itemCountOf } from './shaperows.js';
 import { rulesOfLine } from './sheetblock.js';
 
-export const EVERY_STEP = 'every step';
-/** M24 am5 item 3: the words of check #2 */
-export const DONE_TEXT = 'the step said it finished';
+import { EVERY_STEP, DONE_TEXT, DONE_REASONS, checkWordsOf } from './donewords.js';
+export { EVERY_STEP, DONE_TEXT, checkWordsOf };
 /** the words of the two checks every step has (#1 and #2 below): the Audit's "Always checked" rows, the plan card's and the Job tab's "Always checked" fold */
 export const EVERY_STEP_TEXTS = Object.freeze(["the output exists and isn't empty", DONE_TEXT]);
-
-/** M24 am5 item 3: the done check's reason, by typed code, in its words; the second list of each is every sentence a saved run may hold for it (whole-value match, n:2 rows only) */
-const DONE_REASONS = Object.freeze({
-  'said-false': { words: 'it said it did not finish', stored: ['it said done: false'] },
-  'no-boolean': { words: 'it gave no yes or no', stored: ['no true/false done'] },
-});
-
-/**
- * M24 am5 items 3 and 4: the ONE owner of how a stored check row reads. Row #2 of every step (n 2, source `every step`) is the done check: its text and its
- * reason are the words above, whatever a run saved (`model said done: true`, `it said done: false`, `no true/false done` are what older runs hold). A reason outside the
- * table shows exactly as stored, never guessed; every other row reads as stored.
- * @param {{n?: unknown, source?: unknown, text?: unknown, result?: unknown}} c @returns {{text: any, result: any}}
- */
-export function checkWordsOf(c) {
-  if (c?.n !== 2 || c.source !== EVERY_STEP) return { text: c?.text, result: c?.result };
-  const hit = Object.values(DONE_REASONS).find((r) => c.result === r.words || r.stored.includes(/** @type {string} */ (c.result)));
-  return { text: DONE_TEXT, result: hit ? hit.words : c.result };
-}
 
 /** The size words of a byte count: `412 B`, `7.9 KB`, `1.2 MB`. @param {number} n */
 export function sizeWords(n) {

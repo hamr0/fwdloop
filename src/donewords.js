@@ -1,0 +1,23 @@
+// M24 am5 items 3 and 4: the ONE owner of how the done check (#2 of every step) reads. A leaf: it imports nothing, so the run-end note code (src/learnstore.js)
+// can read check rows without reaching a provider (test/m8-runend-note.test.js). src/try-checks.js re-exports it.
+export const EVERY_STEP = 'every step';
+/** the words of check #2 */
+export const DONE_TEXT = 'the step said it finished';
+
+/** the done check's reason, by typed code, in its words; the second list of each is every sentence a saved run may hold for it (whole-value match, n:2 rows only) */
+export const DONE_REASONS = Object.freeze({
+  'said-false': { words: 'it said it did not finish', stored: ['it said done: false'] },
+  'no-boolean': { words: 'it gave no yes or no', stored: ['no true/false done'] },
+});
+
+/**
+ * How a stored check row reads. Row #2 of every step (n 2, source `every step`) is the done check: its text and its reason are the words above, whatever a run saved
+ * (`model said done: true`, `it said done: false`, `no true/false done` are what older runs hold). A reason outside the table shows exactly as stored, never guessed;
+ * every other row reads as stored.
+ * @param {{n?: unknown, source?: unknown, text?: unknown, result?: unknown}} c @returns {{text: any, result: any}}
+ */
+export function checkWordsOf(c) {
+  if (c?.n !== 2 || c.source !== EVERY_STEP) return { text: c?.text, result: c?.result };
+  const hit = Object.values(DONE_REASONS).find((r) => c.result === r.words || r.stored.includes(/** @type {string} */ (c.result)));
+  return { text: DONE_TEXT, result: hit ? hit.words : c.result };
+}
