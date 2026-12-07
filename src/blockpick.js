@@ -1,6 +1,7 @@
 // borrowed-from: bareloop src/checkpick.js@v0.57.0 (c18df406)
 // borrowed-from: bareloop src/checkpick.js@v0.67.0 (ee2bf367) (M23 piece G: 73eff9ba, jobLineCount and what it reads, the one owner of what count a job line says; copied as the tag has it)
 // borrowed-from: bareloop src/checkpick.js@v0.67.0 (ee2bf367) (M23 piece A: ffe87081 ab96edef abf94a95 cb491bb8 60804e47 e6d9bc14, WORD_DIRECTION through wordBoundNumbers, wordsRead/wordsSaid, the wrong-way drop in keepOrDrop; fwd keeps its global MORE_THAN / FEWER_THAN list regexes (hasBound/firstBound) and the tag's `OVER` is gone with the tag's)
+// borrowed-from: bareloop src/checkpick.js@v0.67.1 (f87fc10a) (M24 piece A: ce5391a7 523fe238 ac3389a3, the WORD_DIRECTION rows as the tag has them: above, no / not shorter than, shorter than, not above, no / not longer than, or longer)
 // fwd changed (M20 am8 item 2): guardrailItemCount keeps fwd's lookbehind (a number right after $ € £ . , is not an item count), and these readers are the one copy fwd's src/declaration.js re-exports.
 // first ported from: bareloop src/checkpick.js@v0.56.0 (3383cce) (isCountable, keepOrDrop, countCheck, partOfPick, sameRuleWords and what they call; HOW_TO_ANSWER and CANT_CHECK_WORDS are fwd's own, src/checkpick.js, the same words)
 // This file is bareloop's checkpick.js. fwd's src/checkpick.js (the M10 am16 pick path) calls THESE keepOrDrop and countCheck (M20 am8 item 3: its own two are gone), as does the check block.
@@ -73,11 +74,11 @@ const firstBound = (re, text) => String(text).matchAll(re).next().value;
 /** the ONE table of words-direction phrases, each a row [side, rule, offset from N, phrases as word arrays]: a phrase right BEFORE "N words" ("under N words") or right AFTER it ("N words minimum"). Longer phrases come in earlier rows than the shorter ones they end with ("no more than" before "more than") */
 /** @type {['before'|'after', 'maxWords'|'minWords', number, string[][]][]} */
 const WORD_DIRECTION = [
-  ['before', 'maxWords', 0, [['no', 'more', 'than'], ['not', 'more', 'than'], ['not', 'over'], ['at', 'most'], ['up', 'to'], ['max'], ['maximum'], ['maximum', 'of']]],
-  ['before', 'minWords', 0, [['no', 'fewer', 'than'], ['no', 'less', 'than'], ['not', 'fewer', 'than'], ['not', 'less', 'than'], ['not', 'under'], ['not', 'below'], ['at', 'least'], ['min'], ['min', 'of'], ['minimum'], ['minimum', 'of']]],
-  ['before', 'maxWords', -1, [['under'], ['fewer', 'than'], ['less', 'than'], ['below']]],
-  ['before', 'minWords', 1, [['more', 'than'], ['over']]],
-  ['after', 'minWords', 0, [['minimum'], ['min'], ['at', 'least'], ['or', 'more'], ['or', 'above'], ['or', 'over']]],
+  ['before', 'maxWords', 0, [['no', 'more', 'than'], ['not', 'more', 'than'], ['not', 'over'], ['not', 'above'], ['not', 'longer', 'than'], ['no', 'longer', 'than'], ['at', 'most'], ['up', 'to'], ['max'], ['maximum'], ['maximum', 'of']]],
+  ['before', 'minWords', 0, [['no', 'fewer', 'than'], ['no', 'less', 'than'], ['no', 'shorter', 'than'], ['not', 'shorter', 'than'], ['not', 'fewer', 'than'], ['not', 'less', 'than'], ['not', 'under'], ['not', 'below'], ['at', 'least'], ['min'], ['min', 'of'], ['minimum'], ['minimum', 'of']]],
+  ['before', 'maxWords', -1, [['under'], ['fewer', 'than'], ['less', 'than'], ['shorter', 'than'], ['below']]],
+  ['before', 'minWords', 1, [['more', 'than'], ['over'], ['above']]],
+  ['after', 'minWords', 0, [['minimum'], ['min'], ['at', 'least'], ['or', 'more'], ['or', 'above'], ['or', 'over'], ['or', 'longer']]],
   ['after', 'maxWords', 0, [['maximum'], ['max'], ['at', 'most'], ['or', 'fewer'], ['or', 'less'], ['or', 'under']]],
 ];
 /** an after-phrase counts only when it ENDS its clause ("100 words or more." yes, "100 words or more sources" no) */

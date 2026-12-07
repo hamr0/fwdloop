@@ -9,6 +9,7 @@ import { getRunAudit, getRunDetail } from '../src/panel/data.js';
 import { readAudit } from '../src/books.js';
 import { readChecks, readCalls } from '../src/diary.js';
 import { deriveFold } from '../src/audit-fold.js';
+import { doneRowOf } from '../src/donewords.js';
 
 const audit = (w) => getRunAudit({ root: w.root, flow: 'job2', runId: 'run-1', catalogue: CAT });
 const STEP = 'resume-summary';
@@ -31,7 +32,9 @@ test('A2: each try shows its OWN checks and output (matched by number, not by or
   const saved = readChecks(w.runDir).filter((c) => c.step === STEP);
   for (const t of f.tries) {
     const rec = saved.find((c) => c.try === t.n);
-    assert.deepEqual(t.checks, rec.checks, `try ${t.n} checks`);
+    // every saved field of every check, in order; M24 am5a adds only `row`, and only on the done check (doneRowOf of the saved check)
+    assert.deepEqual(t.checks.map(({ row, ...c }) => c), rec.checks, `try ${t.n} checks`);
+    assert.deepEqual(t.checks.map((c) => c.row ?? null), rec.checks.map((c) => doneRowOf(c)), `try ${t.n} rows: only the done check has one`);
     assert.deepEqual(t.output, rec.output, `try ${t.n} output`);
   }
   assert.ok(f.tries[0].checks.some((c) => !c.ok), 'try 1 failed a check');

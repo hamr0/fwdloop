@@ -84,7 +84,7 @@ test('B3: a plain read step lists exactly the two checks every step has, both fr
 test('B4: the model said done: false - only the done check ran, and it is the only one listed; no output was judged', async () => {
   const { rows } = await runJob2(async (ctx) => plain(ctx) ?? reply({ text: 'x', done: false, blocker: 'no data' }));
   const rec = rows.find((r) => r.step === 'resume-summary');
-  assert.deepEqual(rec.checks.map((c) => [c.n, c.ok, c.result]), [[2, false, 'it said done: false']]);
+  assert.deepEqual(rec.checks.map((c) => [c.n, c.ok, c.result]), [[2, false, 'it said it did not finish']]);
   assert.equal(rec.output, null);
   assert.ok(!JSON.stringify(rec).includes('no data'), 'the blocker is model text and is not saved');
 });

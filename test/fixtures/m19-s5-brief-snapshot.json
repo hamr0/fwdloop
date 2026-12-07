@@ -2058,7 +2058,7 @@
   ]
  },
  "m15-walk-w1/run-1/job/declaration.json#1": {
-  "user": "{\"goal\":\"List every expense over 500, with how many there are and their total\",\"reads\":{\"page\":{\"kind\":\"text\",\"text\":\"the saved page\"}},\"gap\":null,\"answering\":{\"answer\":\"Answer with one field for each name in \\\"fields\\\", in the shape shown for it. Give the values themselves, worked out from the input - never a cell reference and never a formula. The values shown only illustrate the shape; use the real ones from the input and the job line.\",\"fields\":{\"l2r1\":{\"rows\":[2,3]},\"l2a1\":{\"value\":2},\"l2a2\":{\"value\":900}}}}",
+  "user": "{\"goal\":\"List every expense over 500, with how many there are and their total\",\"reads\":{\"page\":{\"kind\":\"text\",\"text\":\"the saved page\"}},\"gap\":null,\"answering\":{\"answer\":\"Answer with one field for each name in \\\"fields\\\", in the shape shown for it. Give the values themselves, worked out from the input - never a cell reference and never a formula. The values shown only illustrate the shape; use the real ones from the input and the job line.\",\"fields\":{\"l2r1\":{\"rows\":[2,3]}},\"codeAdds\":\"Do not write a total or a count for the rows you name, and do not add up their amounts yourself: code adds them up from the rows you name, because amounts can be in different currencies or number styles and adding them by hand can mix them. Write only the rows and their values.\"}}",
   "system": "You are executing one step of a signed, human-authored automation. Call emit_artifact exactly once with this step's result. Ground every value in the reads you were handed or the tools you were granted — never invent a figure.",
   "tools": [
    {
@@ -2083,30 +2083,6 @@
        ],
        "additionalProperties": false
       },
-      "l2a1": {
-       "type": "object",
-       "properties": {
-        "value": {
-         "type": "integer"
-        }
-       },
-       "required": [
-        "value"
-       ],
-       "additionalProperties": false
-      },
-      "l2a2": {
-       "type": "object",
-       "properties": {
-        "value": {
-         "type": "number"
-        }
-       },
-       "required": [
-        "value"
-       ],
-       "additionalProperties": false
-      },
       "done": {
        "type": "boolean",
        "description": "true only if this step's goal was actually accomplished with real data; false if anything blocked it"
@@ -2121,8 +2097,6 @@
      },
      "required": [
       "l2r1",
-      "l2a1",
-      "l2a2",
       "done"
      ],
      "additionalProperties": false

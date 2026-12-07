@@ -180,7 +180,7 @@ export function replaceRuleOnJob(job, line, oldText, newText) {
  * rule (a drafter question, a sheet column ask) is still added word for word as a new `~` line (`appendAnswersToJob`). Picks and left rules are numbered as the asks carried them; a pick carries
  * no `added` words, because its rule's words ARE the answer. A rule-about answer whose rule is no longer on the job line is not applied (the caller sees the count and refuses).
  * @param {string} job @param {{line: number, rule: string|null, left: boolean, check?: Record<string, any>|null, own?: boolean, ruleNo?: number, ruleText?: string, ask?: string, proposal?: string|null}[]} all
- * @returns {{job: string, added: number, picks: {line: number, rule: number|undefined, check: Record<string, any>|null, own?: boolean}[], left: {line: number, rule: number|undefined}[], columns: {line: number, word: string, column: string}[]}}
+ * @returns {{job: string, added: number, picks: {line: number, rule: number|undefined, check: Record<string, any>|null, own?: boolean}[], left: {line: number, rule: number|undefined}[], columns: {line: number, word: string, column: string}[], agreed: {line: number, rule: number, word: string, column: string}[]}}
  */
 export function applyAnswers(job, all) {
   let out = job;
@@ -189,6 +189,9 @@ export function applyAnswers(job, all) {
   const appends = [];
   /** @type {{line: number, word: string, column: string}[]} */
   const columns = [];
+  // F339b: the column offers tied to a `~` rule that the person took (typed agree, or a column picked from a tie), read from the typed answer (the question's proposal and the rule the choice wrote), never from the rewritten prose
+  /** @type {{line: number, rule: number, word: string, column: string}[]} */
+  const agreed = [];
   for (const x of all) {
     if (x.rule === null) continue;
     // M17 ruling 1: a column ask tied to one of the person's `~` rules rewrites THAT rule in place - agreed, the job's word is swapped for the column ("Price over 500" -> "Amount over 500"); the
@@ -201,14 +204,14 @@ export function applyAnswers(job, all) {
     if (proseCol) { columns.push({ line: x.line, word: proseCol.word, column: proseCol.column }); continue; }
     if (x.ask !== undefined && Number.isInteger(x.ruleNo)) {
       const r = replaceRuleOnJob(out, x.line, String(x.ruleText ?? ''), swapped ?? x.rule);
-      if (r.replaced) { out = r.job; done += 1; }
+      if (r.replaced) { out = r.job; done += 1; if (parts) agreed.push({ line: x.line, rule: /** @type {number} */ (x.ruleNo), word: parts.word, column: parts.column }); }
     } else appends.push({ line: x.line, answer: x.rule });
   }
   const grown = appendAnswersToJob(out, appends);
   const picks = all.filter((x) => isShapeAsk(x.ask) && !x.left)
     .map((x) => ({ line: x.line, rule: x.ruleNo, check: x.check ?? null, ...(x.own ? { own: true } : {}) }));
   const left = all.filter((x) => x.left).map((x) => ({ line: x.line, rule: x.ruleNo }));
-  return { job: grown.job, added: grown.added + done + columns.length, picks, left, columns };
+  return { job: grown.job, added: grown.added + done + columns.length, picks, left, columns, agreed };
 }
 
 /**

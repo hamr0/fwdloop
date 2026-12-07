@@ -13,7 +13,7 @@ import { sha256Hex } from '../sha256.js';
 import { basename, join } from 'node:path';
 
 import { readFileInside } from '../inside.js';
-import { isFailedEnding, redWhyOf } from '../books.js';
+import { isFailedEnding, redWhyOf, redStepOf } from '../books.js';
 import { isCellsPath } from '../closers.js';
 import { readAcceptedHashesByEmits } from '../ask.js';
 import { notCheckedLabelOf } from '../checked.js';
@@ -24,6 +24,7 @@ import { isAgree, readingOfQuestion } from '../pageask.js';
 import { lineRules } from '../pagebits.js';
 import { readLineSection } from '../line-checks.js';
 import { readChecks, newestChecksOf } from '../diary.js';
+import { checkWordsOf, doneRowOf } from '../try-checks.js';
 import { sheetLineBlocks, csvRolesOf } from '../sheetblock.js';
 import { readSheetChecks } from '../sheet-record.js';
 import { tagged } from '../checkwords.js';
@@ -32,7 +33,7 @@ import { shapeItemOfPlain } from '../shapewords.js';
 import { SHAPE_TRUTH_WORDS } from '../shaperows.js';
 import { lineRulesOf } from '../whole-job.js';
 import {
-  RESULT_FILE_GONE, RESULT_FILE_CHANGED, RESULT_NO_SUCH_FILE, CITED_LINE_NEEDS_FIELDS, citedPassedNotBoolText, citedFactsNotListText, citedFactNeedsNameText, citedFactKindBadText,
+  RESULT_FILE_GONE, RESULT_FILE_CHANGED, RESULT_WHY_HEAD, RESULT_NO_SUCH_FILE, CITED_LINE_NEEDS_FIELDS, citedPassedNotBoolText, citedFactsNotListText, citedFactNeedsNameText, citedFactKindBadText,
   citedRowsNotListText, citedRowNeedsFieldsText, citedCellsText,
 } from '../refusalwords.js';
 import { LINE_CHECKS_FILE } from '../runnames.js';
@@ -229,7 +230,7 @@ function checksOfLine(stepsOfLine, diary) {
   const out = [];
   for (const st of stepsOfLine) {
     const newest = newestChecksOf(diary, st.emits);
-    for (const c of newest ? newest.checks : []) if (c && isStr(c.text) && typeof c.ok === 'boolean') out.push({ ok: c.ok, text: tagged(c.text, c.by), result: isStr(c.result) ? c.result : null }); // hamr 2026-11-14: a check the plan's list built carries the tag of its row
+    for (const c of newest ? newest.checks : []) if (c && isStr(c.text) && typeof c.ok === 'boolean') { const w = checkWordsOf(c); const row = doneRowOf(c); out.push(row !== null ? { ok: c.ok, text: row, result: null } : { ok: c.ok, text: tagged(w.text, c.by), result: isStr(w.result) ? w.result : null }); } // hamr 2026-11-14: a check the plan's list built carries the tag of its row
   }
   return out;
 }
@@ -330,6 +331,10 @@ export function buildResult({
   let gap = null;
   if (historyRow && isFailedEnding(historyRow.outcome)) {
     gap = gapOf(redWhyOf(logJson, auditRows));
+    // M24 am5 item 1: the job line whose step failed, when a saved record names it and that line has a box; else null and the note stays under the boxes
+    const step = redStepOf(logJson, auditRows);
+    const forLine = (declaration?.steps ?? []).find((/** @type {any} */ st) => step !== null && st?.emits === step)?.fromLine;
+    if (gap) gap = { ...gap, head: RESULT_WHY_HEAD, forLine: lines.some((l) => l.n === forLine) ? forLine : null };
   }
   const pages = [...new Set(urls.values())];
   return {

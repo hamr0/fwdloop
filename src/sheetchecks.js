@@ -13,6 +13,7 @@ import { plural } from './plural.js';
 import { checkTables, tableSha, groundedLiterals, rubricVocabulary } from 'bareguard';
 import { wordsSaidOn, lineRules } from './pagebits.js';
 import { isRec } from './isrec.js';
+import { columnNumbers } from './sheetfind.js';
 
 /** the bareguard rules a sheet check may use (`diff` is out of scope for M10b) */
 export const SHEET_RULES = Object.freeze(['cells', 'table']);
@@ -98,6 +99,26 @@ export function bareguardChecks(checks) {
   return checks.map((c) => { if (!isRec(c) || !('covers' in c || 'row' in c)) return c; const { covers: _kept, row: _row, ...rest } = c; return rest; });
 }
 
+const NUMBER_CMP = ['gt', 'gte', 'lt', 'lte', 'eq', 'between'];
+const NUMBER_COLUMN_OPS = ['sum', 'sumIf', 'average', 'averageIf', 'median', 'min', 'max', 'topN', 'groupTotals', 'percentOfTotal', 'allNumbers'];
+/**
+ * M24 decimal-comma half: each check that reads a column as a number whose decimal mark `columnNumbers` decided is `,` signs `decimals: [{column, decimal: ','}]` for it (bareguard 0.43.0).
+ * A dot column, a mixed column and any other check are returned as they are (no `decimals`, so their rubricSha stays).
+ * @param {any[]} checks bareguard-clean checks @param {Record<string, {header: string[], rows: {cells: string[]}[]}>} tables by input label @returns {any[]}
+ */
+export function withDecimals(checks, tables) {
+  return checks.map((c) => {
+    if (!isRec(c) || (c.rule !== 'cells' && c.rule !== 'table') || typeof c.table !== 'string' || !isRec(tables[c.table])) return c;
+    const t = tables[c.table];
+    const used = new Set();
+    if (Array.isArray(c.where)) for (const w of c.where) if (isRec(w) && NUMBER_CMP.includes(w.cmp)) used.add(w.column);
+    if (NUMBER_COLUMN_OPS.includes(c.op)) used.add(c.column);
+    const decimals = [...used].filter((name) => typeof name === 'string' && t.header.includes(name)
+      && columnNumbers(t.rows.map((r) => String(r.cells[t.header.indexOf(name)] ?? ''))).style === 'comma').map((column) => ({ column, decimal: ',' }));
+    return decimals.length === 0 ? c : { ...c, decimals };
+  });
+}
+
 /**
  * M10b piece 4: `covers`, when a check has it, is a list of rule numbers of its job line (counted from 1 over the line's `~` rules). A check without it is fine (an old draft).
  * @param {any[]} checks @param {{n: number, rule?: string, rules?: string[]}} jobLine @returns {string[]} reds, each naming the line and the check
@@ -133,7 +154,7 @@ export function sheetCheckReds(checks, line, tables) {
   const shas = new Map();
   for (const c of checks) if (isRec(c) && typeof c.table === 'string' && !shas.has(c.table)) shas.set(c.table, (tables[c.table] ? tableSha(tables[c.table]) : null) ?? '0'.repeat(64));
   const inputs = [...shas].map(([name, sha256]) => ({ name, sha256 }));
-  const problems = checkTables({ schema: 1, goal: `line ${line}`, inputs, checkpoints: { sheet: { gating: true, checks: bareguardChecks(checks) } }, maxReds: 3 }, tables);
+  const problems = checkTables({ schema: 1, goal: `line ${line}`, inputs, checkpoints: { sheet: { gating: true, checks: withDecimals(bareguardChecks(checks), tables) } }, maxReds: 3 }, tables);
   const reds = [];
   const seen = new Set();
   /** @param {string} name @param {string} table */

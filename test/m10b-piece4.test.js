@@ -235,11 +235,11 @@ test('Result after a green run: ✓ count checked — N, with the step\'s own cl
     const res = result(run, expDecl(), expJob);
     const line = res.lines.find((l) => l.n === 2);
     assert.deepEqual(line.sheet.checked.map((c) => c.ok), [true, true, true]);
-    assert.deepEqual(line.sheet.checked.map((c) => c.found), [`rows checked — ${over.length} rows`, `count checked — ${over.length}`, `sum checked — ${total}`]);
+    assert.deepEqual(line.sheet.checked.map((c) => c.found), [`rows checked — ${over.length} rows`, `count checked — ${over.length} rows`, `sum checked — ${over.length} rows`]);
     assert.equal(line.sheet.notChecked, 'none');
     // the Audit's try line carries the same words (`name \u2014 words`, what was claimed as its result); the saved record keeps no result for a green check
     assert.deepEqual(closed.checks.map((c) => [c.text, c.ok, c.result]), [
-      ['rows \u2014 rows where Amount > 500', true, `${over.length} rows`], ['count \u2014 count of rows where Amount > 500', true, String(over.length)], ['sum \u2014 sum of Amount where Amount > 500', true, String(total)],
+      ['rows \u2014 rows where Amount > 500', true, `${over.length} rows`], ['count \u2014 count of rows where Amount > 500', true, `${over.length} rows`], ['sum \u2014 sum of Amount where Amount > 500', true, `${over.length} rows`],
     ]);
     assert.ok(readSheetChecks(run).lines[0].results.every((r) => r.ok && r.result === null));
     assert.ok(line.sheet.checked.every((c) => c.words && c.coversWords.startsWith('covers "')), 'the plain words and covers ride along');

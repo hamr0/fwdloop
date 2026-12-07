@@ -433,6 +433,19 @@ export function redWhyOf(logJson, auditRows) {
   const row = auditRows.findLast((r) => isRedTry(r.verdict));
   return row ? `${row.step}: ${row.gap}` : null;
 }
+/**
+ * M24 am5 item 1: the step a red run failed at, from the same source `redWhyOf` reads: when the log carries a red, the step of the log's LAST blocked attempt; else the step of the
+ * LAST red audit row. `null` when no saved record names one (a run that ended before any attempt).
+ * @param {any} logJson @param {any[]} auditRows @returns {string|null}
+ */
+export function redStepOf(logJson, auditRows) {
+  if (typeof logJson?.red === 'string' && logJson.red.length > 0) {
+    const a = (Array.isArray(logJson.attempts) ? logJson.attempts : []).findLast((/** @type {any} */ t) => isBlockedEnding(t?.verdict));
+    return typeof a?.step === 'string' ? a.step : null;
+  }
+  const row = auditRows.findLast((r) => isRedTry(r.verdict));
+  return row && typeof row.step === 'string' ? row.step : null;
+}
 export const isTryVerdict = (/** @type {unknown} */ w) => endingHas(w, 'tryVerdict');
 export const isSpendFloorEnding = (/** @type {unknown} */ w) => endingHas(w, 'spendFloor');
 export const isDraftRowVerdict = (/** @type {unknown} */ w) => endingHas(w, 'draftRow');

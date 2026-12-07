@@ -1,6 +1,6 @@
 {
   "name": "fwdloop",
-  "version": "0.44.0",
+  "version": "0.45.0",
   "description": "Describe a job as steps and guardrails; an agent builds the workflow, pauses for humans where you said, checks every step happened, and reruns it under budgets it cannot touch.",
   "type": "module",
   "main": "./src/index.js",
@@ -51,7 +51,7 @@
   "dependencies": {
     "bare-agent": "^0.62.0",
     "barebrowse": "^0.31.0",
-    "bareguard": "^0.41.0",
+    "bareguard": "^0.43.0",
     "litectx": "^0.32.0"
   },
   "devDependencies": {

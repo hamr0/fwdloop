@@ -243,7 +243,7 @@ test('am9: a sheet/doc job line lists every check of its step\'s newest try, ✓
   const l1 = r.lines.find((l) => l.n === 1);
   assert.deepEqual(l1.checks, [
     { ok: true, text: 'the output exists and isn\'t empty', result: '27 B' },
-    { ok: true, text: 'the model said done: true', result: null },
+    { ok: true, text: 'the step said it finished', result: null },
   ]);
   const l3 = r.lines.find((l) => l.n === 3);
   assert.equal(l3.checks.length, 5, 'try 3 only, not the three tries together');

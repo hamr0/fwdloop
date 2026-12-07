@@ -12,8 +12,8 @@ import { shapeResultModel, shapeMarkdown } from '../src/shaperesult.js';
 const PAGE = readFileSync(fileURLToPath(new URL('../src/panel/index.html', import.meta.url)), 'utf8');
 const fnSrc = (name) => { const start = PAGE.indexOf(`function ${name}(`); assert.ok(start !== -1, name); let depth = 0; let i = PAGE.indexOf('{', start); for (; i < PAGE.length; i += 1) { if (PAGE[i] === '{') depth += 1; else if (PAGE[i] === '}') { depth -= 1; if (depth === 0) break; } } return PAGE.slice(start, i + 1); };
 const escapeXml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const names = ['gridGlyph', 'gridMarkOf', 'resultField', 'resultNotChecked', 'shapeFoldHtml', 'shapeResultCard'];
-const { shapeResultCard } = new Function('escapeXml', `var RESULT_NONE = "no saved result to show";\n${names.map(fnSrc).join('\n')}\nreturn { shapeResultCard };`)(escapeXml);
+const names = ['gridGlyph', 'gridMarkOf', 'resultField', 'resultNotChecked', 'resultGapNote', 'resultGapFor', 'shapeFoldHtml', 'shapeResultCard'];
+const { shapeResultCard } = new Function('escapeXml', `var RESULT_NONE = "no saved result to show"; var resultData = null;\n${names.map(fnSrc).join('\n')}\nreturn { shapeResultCard };`)(escapeXml);
 const draw = (m, detail = { flow: 'j', runId: 'run-1' }, notChecked = [], many = false, n = 1) => shapeResultCard({ n, kind: 'shape', shape: m, notChecked }, detail, many);
 
 test('the view model: marks per cell from the item reds, short values, the red words name the worker\'s own value, the Failed list', () => {

@@ -5,6 +5,46 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.45.0] - 2026-12-07
+
+M24: a copy of bareloop v0.67.1 (word phrases, the `;` separator, the job box line), plus five amendments: sumIf /
+countIf graded as a rows check, one sheet look per draft, decimal-comma sheets on bareguard 0.43.0, and the done check
+and the failure note in plain words. The POCs behind it (F330-F341) are in `docs/logs/FINDINGS.md`.
+
+### Added
+- A CSV whose header line uses `;` between columns (European exports) is read as columns, and its columns are offered
+  as before. A `,` inside quotes stays in its cell; every `,` file reads as before (M24 piece B, amendment 2).
+- A decimal-comma column (`12,50`, `1.234,56`) is read as numbers by the sheet look, the sheet claims and the sheet
+  run, so such a sheet can be added up and checked. Dot-style columns read as before (M24 amendment 4).
+- The failure note of a failed run sits inside the box of the line that failed, headed `Why it failed:` (M24
+  amendment 5).
+
+### Changed
+- The word table reads more phrases: "above" and "more than" as a minimum, "shorter than" as a maximum, and "not
+  above", "no longer than" / "not longer than", "no shorter than" / "not shorter than" and "or longer" with their
+  bounds. An AI words reading is shown only for a whole number above 0 (M24 item A).
+- The job box sample ends with the line `(~ rules say what to check, not what to avoid)` (M24 item D).
+- A sumIf / countIf row of a sheet step is graded as bareguard's rows check of its condition: the AI names the rows
+  only and is told that code adds them up; rows with the same condition share one claim, and a red row's words use the
+  row's own name (M24 amendment 1).
+- A draft makes one sheet look; the redraft after the person's answers reuses it with the typed answers, so what the
+  person was shown stays what is checked (M24 amendment 3).
+- The done check (check 2 of every step) reads `the step said it finished` as a rule. Shown with one try's result, the
+  Result tab's line box, the Audit's try rows and the Tickets grid line read `the step said it finished`,
+  `the step said it did not finish` or `the step did not say whether it finished`, with no note in brackets. Saved runs read the same way (M24 amendments 5 and 5a).
+- bareguard is now `^0.43.0` (decimals).
+
+### Fixed
+- A Checked row with two gaps no longer shows the second internal id: every own-id prefix is removed from a stored
+  sheet result's gap words (M24 amendment 1).
+
+### Development only (not in the package)
+- New tests per piece, each red on the old code; six old-way test pins and the brief snapshot fixture were
+  re-baselined, each diff read line by line. Dead `PLAIN_CELL_NUMBER` removed. A word-list row was dropped or re-keyed
+  where its sentence moved.
+- Docs: F330-F341 in `docs/logs/FINDINGS.md`; M24 and its amendments in `docs/wiki/the-module-ladder.md`; the
+  decimal-comma ask in `docs/product/UPSTREAM-ASKS.md`.
+
 ## [0.44.0] - 2026-12-06
 
 M23: a copy of bareloop v0.67.0 (items A-H), plus three amendments. Word bounds read the right way, "List N" means at

@@ -712,10 +712,6 @@
    "cat": "prompt",
    "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
-  "no legal number given": {
-   "cat": "prompt",
-   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
-  },
   "already on the list: this line has a result count": {
    "cat": "prompt",
    "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
@@ -3660,7 +3656,7 @@
    "cat": "label",
    "why": "static heading, field label, button or aria-label in the page markup"
   },
-  "Read my resume&#10;~keep it under 600 words&#10;Ask: check it with me&#10;Write it out": {
+  "Read my resume&#10;~keep it under 600 words&#10;Ask: check it with me&#10;Write it out&#10;(~ rules say what to check, not what to avoid)": {
    "cat": "label",
    "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
@@ -4093,10 +4089,6 @@
    "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
   "<div class=\"hint\">newest first inside each bucket</div></div>": {
-   "cat": "label",
-   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
-  },
-  "<div class=\"rs-warn\" data-testid=\"result-gap\">The check said: ": {
    "cat": "label",
    "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
@@ -6232,6 +6224,10 @@
   "Answer with one field for each name in \"fields\", in the shape shown for it. Give the values themselves, worked out from the input - never a cell reference and never a formula. The values shown only illustrate the shape; use the real ones from the input and the job line.": {
    "cat": "prompt",
    "why": "answer instruction in the sheet step request"
+  },
+  "Do not write a total or a count for the rows you name, and do not add up their amounts yourself: code adds them up from the rows you name, because amounts can be in different currencies or number styles and adding them by hand can mix them. Write only the rows and their values.": {
+   "cat": "prompt",
+   "why": "answer instruction in the sheet step request (M24 am1 item 1, the tag's sentence)"
   }
  },
  "src/sheetlook.js": {
@@ -6568,27 +6564,11 @@
   }
  },
  "src/try-checks.js": {
-  "every step": {
-   "cat": "label",
-   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
-  },
   "the output exists and isn't empty": {
    "cat": "label",
    "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
-  "the model said done: true": {
-   "cat": "label",
-   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
-  },
   "the step's guardrail": {
-   "cat": "label",
-   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
-  },
-  "it said done: false": {
-   "cat": "label",
-   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
-  },
-  "no true/false done": {
    "cat": "label",
    "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
   },
@@ -6607,6 +6587,40 @@
   "no result": {
    "cat": "label",
    "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
+  }
+ },
+ "src/donewords.js": {
+  "every step": {
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
+  },
+  "the step said it finished": {
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
+  },
+  "it said it did not finish": {
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
+  },
+  "it gave no yes or no": {
+   "cat": "label",
+   "why": "9a check-row-word: fixed text of a Try check row or its result, no facts in it"
+  },
+  "it said done: false": {
+   "cat": "label",
+   "why": "M24 am5 legacy-word: the sentence older saved runs hold for this reason, matched whole in the one owner and read as its new words; never drawn"
+  },
+  "no true/false done": {
+   "cat": "label",
+   "why": "M24 am5 legacy-word: the sentence older saved runs hold for this reason, matched whole in the one owner and read as its new words; never drawn"
+  },
+  "the step said it did not finish": {
+   "cat": "label",
+   "why": "M24 am5a check-row-word: the done check read as one try's result, no facts in it"
+  },
+  "the step did not say whether it finished": {
+   "cat": "label",
+   "why": "M24 am5a check-row-word: the done check read as one try's result, no facts in it"
   }
  },
  "src/whole-job.js": {

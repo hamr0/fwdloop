@@ -87,7 +87,7 @@ test('(b) a one-line job has no "Every line" block: the rows no line owns join i
   assert.equal(count(h, 'data-testid="audit-job-level"'), 0, 'break: always draw the rest block and this reds');
   assert.ok(!text(h).includes('Every line'));
   const t = text(h);
-  for (const w of ['at most 80 words', 'exactly 3 list items', "the output exists and isn't empty", 'the model said done: true', 'overall']) assert.ok(t.includes(w), `Line 1 holds ${w}: ${t}`);
+  for (const w of ['at most 80 words', 'exactly 3 list items', "the output exists and isn't empty", 'the step said it finished', 'overall']) assert.ok(t.includes(w), `Line 1 holds ${w}: ${t}`);
 });
 
 test('(c) a line\'s output-file check reads kind `file` (a row of the "Every line" block and of a one-line job\'s Line 1), a line\'s own checks stay `truth`', () => {
@@ -117,7 +117,7 @@ test('(e) an old run with no per-line data keeps the flat groups: no job text, o
   const h = drawn(none);
   assert.equal(count(h, 'data-testid="audit-line"'), 0);
   const t = text(h);
-  for (const w of ['at most 80 words', 'exactly 3 list items', "the output exists and isn't empty", 'the model said done: true', 'tone', 'overall']) assert.ok(t.includes(w), `${w} kept: ${t}`);
+  for (const w of ['at most 80 words', 'exactly 3 list items', "the output exists and isn't empty", 'the step said it finished', 'tone', 'overall']) assert.ok(t.includes(w), `${w} kept: ${t}`);
   assert.match(t, /CHECKED · 4/);
   assert.match(t, /NOT CHECKED · 2/);
   // job text that lacks line 2: its checks have no block, so the flat groups are drawn

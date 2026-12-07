@@ -1,5 +1,5 @@
 // M4d am29 item 2: what one try saves about its checks. The runner runs the checks (done, happened, the close); this module only words them
-// and records the output they judged. Numbers are identities, not run order: #1 the output exists, #2 the model said done, #3 and up the close's
+// and records the output they judged. Numbers are identities, not run order: #1 the output exists, #2 the step said it finished, #3 and up the close's
 // checks. A check that did not run (the done check halts before the others) is not listed. A hitl close has no mechanical check, so it adds none.
 import { plural } from './plural.js';
 import { sha256Hex } from './sha256.js';
@@ -13,9 +13,10 @@ import { stepRowsOf } from './checkrows.js';
 import { itemCountOf } from './shaperows.js';
 import { rulesOfLine } from './sheetblock.js';
 
-export const EVERY_STEP = 'every step';
+import { EVERY_STEP, DONE_TEXT, DONE_REASONS, checkWordsOf, doneRowOf } from './donewords.js';
+export { EVERY_STEP, DONE_TEXT, checkWordsOf, doneRowOf };
 /** the words of the two checks every step has (#1 and #2 below): the Audit's "Always checked" rows, the plan card's and the Job tab's "Always checked" fold */
-export const EVERY_STEP_TEXTS = Object.freeze(["the output exists and isn't empty", 'the model said done: true']);
+export const EVERY_STEP_TEXTS = Object.freeze(["the output exists and isn't empty", DONE_TEXT]);
 
 /** The size words of a byte count: `412 B`, `7.9 KB`, `1.2 MB`. @param {number} n */
 export function sizeWords(n) {
@@ -31,7 +32,7 @@ export const lineSource = (step) => (Number.isInteger(step?.fromLine) ? `line ${
 export function doneRecord(doneCheck, artifact) {
   const said = /** @type {any} */ (artifact)?.done;
   return {
-    n: 2, text: 'the model said done: true', ok: doneCheck.verdict === 'done', result: doneCheck.verdict === 'done' ? null : (typeof said === 'boolean' ? 'it said done: false' : 'no true/false done'), source: EVERY_STEP,
+    n: 2, text: DONE_TEXT, ok: doneCheck.verdict === 'done', result: doneCheck.verdict === 'done' ? null : DONE_REASONS[typeof said === 'boolean' ? 'said-false' : 'no-boolean'].words, source: EVERY_STEP,
   };
 }
 
