@@ -712,10 +712,6 @@
    "cat": "prompt",
    "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
   },
-  "no legal number given": {
-   "cat": "prompt",
-   "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
-  },
   "already on the list: this line has a result count": {
    "cat": "prompt",
    "why": "`refusedBecause` goes into the edit record (blockdraft.js:79, log.json) and renderRejectBlock back to the drafter (drafter.js:870); no page or CLI site renders it (grep: 0 hits)"
