@@ -5834,3 +5834,24 @@ Live: F332's run (2026-12-06, $0, the real draft and run path): a `;` sheet with
 **Must fail when (this amendment):** src/csv.js differs from the tag's 2b1d4f66 outside `separatorOf`, its one `sep` condition and the borrowed-from header; any line of src/sheetfind.js or src/sheetclaims.js changes for M24 B; the `F356 strict number` test (test/m15-am3a-total.test.js lines 31-32) changes; a saved sheet of F334's 100 reads differently; a `;` dot sheet is not offered its column or does not green; a new screen word appears.
 
 ---
+
+**M24 amendment 3 — SIGNED by hamr 2026-12-07 ("sign m24 am3"), the text exactly as shown, below (.claude/scratch/v0.67.1/m24-am3-shown.md, sha256 f1e82a1cf632…). Not signed text: the longer technical draft, .claude/scratch/v0.67.1/m24-am3-draft.md Part A (sha256 d7254ce9ee97…), is the builder's detail and must agree with the signed text; Why: F338, F339b, F339c; hamr 2026-12-07: "go with the fix".**
+
+M24 amendment 3: one sheet look per draft; the redraft reuses it with your answers.
+
+1. One look. The first draft looks at each sheet once, as today. Its column offers are the questions you see, as today.
+2. The redraft reuses it. The redraft after your answers doesn't look at the sheet again. It reuses the first look, saved with a fingerprint of the sheet's text. If the sheet changed in between, or the first look's record is missing or broken, the redraft looks once more, as today.
+3. Your answers are applied to the reused look. They're read from the button you clicked, never guessed from your words:
+   - Agree, or picking one of two columns: the column is taken, and the rule is rewritten as today.
+   - Drop it: Not checked, "you didn't take the offered column", as today.
+   - Your own words: the offer is cancelled, neither taken nor dropped. The new rule gets no column question and goes through the normal checks.
+4. "You didn't take the offered column" is written only for an offer you were shown and dropped.
+5. No new screen words and no new file.
+
+Done when: each case has a test that fails on today's code first. The full suite is green. Your walk:
+- "Cost over 500" → offered Amount → Agree → the plan keeps Amount.
+- The notes job on the expenses sheet → Agree → no "you didn't take the offered column".
+
+Must fail when: the redraft looks again at an unchanged sheet; an offer you never saw is marked as your no; an agreed column is dropped; a dropped offer isn't Not checked; a job without a sheet rule looks at all; new screen words appear.
+
+Out of scope: the AI offering a column for the word "words" (its own finding); the web-page and shape looks; bareloop.
