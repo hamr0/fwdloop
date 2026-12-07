@@ -5855,3 +5855,22 @@ Done when: each case has a test that fails on today's code first. The full suite
 Must fail when: the redraft looks again at an unchanged sheet; an offer you never saw is marked as your no; an agreed column is dropped; a dropped offer isn't Not checked; a job without a sheet rule looks at all; new screen words appear.
 
 Out of scope: the AI offering a column for the word "words" (its own finding); the web-page and shape looks; bareloop.
+
+**M24 amendment 4 — SIGNED by hamr 2026-12-07 ("sign m24 am4"), the text exactly as shown, below (.claude/scratch/v0.67.1/m24-am4-shown.md, sha256 98218b0fee5d…).**
+
+M24 amendment 4: the comma-money half comes back, on this branch, with bareguard 0.43.0.
+
+Why: bareguard 0.43.0 is on npm and reads a decimal comma when told to (`decimals`). F340 ($0, the installed package): a `;` sheet with `12,50` / `1.234,50` / `8,00` greens with `Total of rows 2, 3: 1.247,00`; wrong answers stay red; all your saved sheet jobs and results come out the same. hamr 2026-12-07: "bareguard this branch".
+
+1. This branch. Amendment 2's "it is not built on this branch" no longer holds. The half is built here, before the release.
+2. bareguard goes to `^0.43.0`.
+3. M24 B (2), (3) and (4) come back as first signed: one number reader for finding and totalling a column; a decimal-comma column is offered and totalled in its own style (`1.247,00`); the mark is decided once per column; a column mixing both styles is not offered or totalled; `$`, `€`, `1,2,3`, `1e3`, `0x10`, `.5` are no numbers.
+4. On a decimal-comma column, bareguard's sums, averages, min/max, row lists, number compares (`where`) and "all numbers" check are told so (`decimals`, ","). A dot column is told nothing, so it checks exactly as today.
+5. Named limits. O1 is gone. O2 stays: a column whose cells are all like `12,500` reads as thousands. A check not told about commas (a lookup, a band, row math, a count of different values) reads that column as today: a cell like `12,50` is red there.
+6. No new screen words and no new file.
+
+Done when, Walk and Must fail: the M24 lines amendment 2 replaced go back to their first signed words (a `;` CSV with a decimal-comma Amount column offers the column and greens with its Total in the comma style; a decimal-comma column offered but "not computed", or totalled as a dot number, fails). Plus: a test for each item above fails on today's code first; the full suite is green.
+
+Your walk: a `;` sheet with comma money, job "List every expense over 500, with how many there are and their total" with `~ Cost over 500` → offered Amount → Agree → run → green, Total in comma style (like `1.247,00`). The same job on a `,` sheet greens as before.
+
+Out of scope: words for bareguard's new gaps (`too-many-entries`, `bad-number`): they show today's general sentence until a live run shows one; telling the checks in item 5's list about commas; bareloop.
