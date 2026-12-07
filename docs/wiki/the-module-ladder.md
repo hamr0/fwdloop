@@ -5892,3 +5892,22 @@ Done when: a test for each item fails on today's code first; the old sentences a
 Must fail when: the note sits outside the box when its line is known; "The check said", "the model said done: true", "it said done: false" or "no true/false done" shows anywhere on screen; a passed run shows a "Why it failed" note.
 
 Out of scope: bareloop (told after, with the exact change); any other Result tab wording.
+
+**M24 amendment 5a — SIGNED by hamr 2026-12-07 ("sign m24 am5a"), the text exactly as shown, below (.claude/scratch/v0.67.1/m24-am5a-shown.md, sha256 e5d91399a736…).**
+
+M24 amendment 5a: the done check's row says what happened.
+
+Why: hamr's walk 2026-12-07, am3-notes (run-1): "✗ the step said it finished (it said it did not finish)" still reads as a contradiction. hamr: "yes" to a row that says what happened.
+
+1. Where the done check is shown with one try's result and its note (the Result tab's line box, the Audit's try rows), the row reads:
+   - passed: "✓ the step said it finished"
+   - said not done: "✗ the step said it did not finish"
+   - gave no yes or no: "✗ the step did not say whether it finished"
+   No note in brackets follows it.
+2. Where the check is shown as a rule, before or across tries (plan card, readout, Job tab, the Audit grid with a ✓/✗ per try), it stays "the step said it finished", as amendment 5.
+3. Old saved runs read the same way, through amendment 5's closed table. One owner, as amendment 5 item 4.
+4. This replaces amendment 5 item 3's two notes in brackets. Nothing else changes.
+
+Done when: a test for each row form fails on today's code first; the full suite is green. Your walk: am3-notes (run-1), Result tab, shows "✗ the step said it did not finish" with no bracket note.
+
+Must fail when: a failed done row reads "the step said it finished"; a note in brackets follows a done row; the Audit grid's row text changes per try.
