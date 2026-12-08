@@ -12,17 +12,17 @@ import { readArtifactResult } from '../src/runner.js';
 
 const FIX = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'm25-am1d', 'run');
 const RULE = 'on each row, Total is Amount times Qty';
-const JOB_LINES = [{ n: 1, text: 'Read the sheet and check all 4 rows', guardrail: RULE }, { n: 2, text: 'Write it out' }];
+const jobLines = (/** @type {string} */ rule) => [{ n: 1, text: 'Read the sheet and check all 4 rows', guardrail: rule }, { n: 2, text: 'Write it out' }];
 
-/** the written body of a copy of the saved run; `edit(declaration, lineChecks)` may change the copy's plan and record first @param {(d: any, lc: any) => void} [edit] */
-function written(edit) {
+/** the written body of a copy of the saved run; `edit(declaration, lineChecks)` may change the copy's plan and record first @param {(d: any, lc: any) => void} [edit] @param {string} [rule] the line's `~` rules joined with "; " */
+function written(edit, rule = RULE) {
   const runDir = mkdtempSync(join(tmpdir(), 'm25-am1d-'));
   cpSync(FIX, runDir, { recursive: true });
   const decl = JSON.parse(readFileSync(join(runDir, 'job', 'declaration.json'), 'utf8'));
   const lc = JSON.parse(readFileSync(join(runDir, 'line-checks.json'), 'utf8'));
   if (edit) { edit(decl, lc); writeFileSync(join(runDir, 'line-checks.json'), JSON.stringify(lc)); }
   const steps = decl.steps;
-  const context = reportContextOf({ runDir, steps, jobLines: JOB_LINES, checkList: decl.checkList });
+  const context = reportContextOf({ runDir, steps, jobLines: jobLines(rule), checkList: decl.checkList });
   const r = wholeJobText({ steps, askLines: new Map(), lastAskIndex: 1, readResult: (id) => readArtifactResult(runDir, id), context });
   assert.ok(r.ok, r.ok ? '' : r.red);
   return r.value.text;
@@ -54,4 +54,12 @@ test('(b) an [agent] file check is not listed (its real shape covers nothing; th
 test('(c) a file check that did not pass is not listed as checked', () => {
   const body = written((_d, lc) => { for (const r of lc.sheet.lines[0].results) if (r.id === 'l1r1') r.ok = false; });
   assert.ok(!body.includes('✓'), body);
+});
+
+test('(d) a file check that covers two rules is one line, the rules\' own words in covers order joined by "; "', () => {
+  const body = written((d, lc) => {
+    for (const c of [...d.steps[0].close.sheet, ...lc.sheet.lines[0].checks]) if (c.id === 'l1r1') c.covers = [1, 2];
+  }, `${RULE}; no blank Total`);
+  const lines = body.split('\n').filter((l) => l.includes('checked on all'));
+  assert.deepEqual(lines, [`- ${RULE}; no blank Total: checked on all 4 rows \u2713`]);
 });
