@@ -6328,7 +6328,7 @@
    "cat": "prompt",
    "why": "sheet offer text told to the drafter model"
   },
-  "- A \"cells\" check names \"claim\", any short name (code renames it); the step is told only the shape of the answer, never the check. A \"table\" check has no claim and judges the input sheet itself, so it must already hold on that sheet; to check what a step gives, use a cells check. If every check of a step is a table check the step has nothing to answer: suggest at least one cells check too.": {
+  "- A \"cells\" check names \"claim\", any short name (code renames it); the step is told only the shape of the answer, never the check. A \"table\" check has no claim and judges the input sheet itself, so it must already hold on that sheet; to check what a step gives, use a cells check. If every check of a step is a table check, code adds one count of its own for the step to answer; you add none.": {
    "cat": "prompt",
    "why": "sheet offer text told to the drafter model"
   },
