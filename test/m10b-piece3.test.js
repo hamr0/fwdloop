@@ -50,8 +50,6 @@ const decl = (sheet) => ({
   unjudgeable: {},
   refused: [],
 });
-// M17 am7: a table check never holds a `~` rule, so rule 1 (its only check is the noDuplicates table check) is Not checked with the no-pick words
-const R1_NOPICK = 'line 2: "every invoice appears exactly once" \u2014 No check was picked for it, so you judge it at Accept.';
 const reply = (text) => ({ ...textReply(text), usage: { inputTokens: 1000, outputTokens: 200 } });
 const NO_WORDS = reply(JSON.stringify({ facts: [] })); // the one sheet-word call: the job names no column word
 const run = (sheet, guard, extra = {}) => {
@@ -134,17 +132,17 @@ test('the AI is told every op with its worked example, generated from the vocabu
   ]) assert.ok(sys.includes(w), w);
 });
 
-test('valid checks draft, KEEP covers (signed), and show one plan-card row per check; only the rule a table check alone named is Not checked (M17 am7)', async () => {
+test('valid checks draft, KEEP covers (signed), and show one plan-card row per check; a table check that names a rule holds it (M25 am1 replaces M17 am7 item 1)', async () => {
   const { r } = await run(CHECKS());
   assert.equal(r.ok, true, r.reds.join('\n'));
   const sheet = r.declaration.steps[1].close.sheet;
   assert.equal(sheet.length, 3);
   // M17 am2/am3: code builds and names every check (a cells check before a table check); a rule row's check covers its rule, an [agent] row's covers none
-  assert.deepEqual(sheet.map((c) => [c.id, c.covers]), [['l2r2', [2]], ['l2a1', []], ['l2a2', []]], 'M10b piece 4: covers is kept on the check, so it is signed');
+  assert.deepEqual(sheet.map((c) => [c.id, c.covers]), [['l2r2', [2]], ['l2r1', [1]], ['l2a1', []]], 'M10b piece 4: covers is kept on the check, so it is signed');
   const rows = checkedLines(r.declaration).find((x) => x.line === 2).sentences;
   for (const c of sheet) assert.ok(rows.includes(`${sheetCheckSentence(c)} [agent]`), sheetCheckSentence(c));
   assert.equal(rows.length, 1 + sheet.length, 'a lead sentence, then one row per check');
-  assert.deepEqual(r.notChecked, [R1_NOPICK]);
+  assert.deepEqual(r.notChecked, []);
 });
 
 // M17 am2: a suggestion carrying a number the person never wrote is refused by code (bareguard's groundedLiterals) at build: no red, the rule is Not checked with the refusal
@@ -153,11 +151,11 @@ test('a number in a check that is not in the job line or its guardrail is refuse
   const { r } = await run(c);
   assert.equal(r.ok, true, r.reds.join('\n'));
   assert.equal(r.declaration.steps[1].close.sheet.some((x) => JSON.stringify(x).includes('700')), false, 'the check with 700 is not in the plan');
-  assert.deepEqual(r.notChecked, [R1_NOPICK, 'line 2: "flag amounts over 500" \u2014 number 700 is not in your words.']);
+  assert.deepEqual(r.notChecked, ['line 2: "flag amounts over 500" \u2014 number 700 is not in your words.']);
   const said = CHECKS(); said[1].where[0].value = 30; // 30 sits inside "1-30": a number the person wrote
-  assert.deepEqual((await run(said)).r.notChecked, [R1_NOPICK]);
+  assert.deepEqual((await run(said)).r.notChecked, []);
   const part = CHECKS(); part[1].where[0].value = 50; // 50 only sits inside "500": not said
-  assert.equal((await run(part)).r.notChecked.length, 2);
+  assert.equal((await run(part)).r.notChecked.length, 1);
 });
 
 test('an asOf (or a date value) not written in the job is refused by code (M17 am2): the check is not built, the refusal is in the round log or on the rule it covers', async () => {
@@ -169,7 +167,7 @@ test('an asOf (or a date value) not written in the job is refused by code (M17 a
   const d = CHECKS(); d[1].where = [{ column: 'Due date', cmp: 'before', value: '2026-09-09' }]; d[1].dateFormats = ISO;
   const dd = await run(d);
   assert.equal(dd.r.ok, true, dd.r.reds.join('\n'));
-  assert.deepEqual(dd.r.notChecked, [R1_NOPICK, 'line 2: "flag amounts over 500" \u2014 date "2026-09-09" is not in your words.']);
+  assert.deepEqual(dd.r.notChecked, ['line 2: "flag amounts over 500" \u2014 date "2026-09-09" is not in your words.']);
 });
 
 // M25 am1 item 2 + am1a (replaces the M10b piece 3 refusal): a step whose sheet checks are all table checks is not refused; code adds its own `$` count check so the step answers one number
