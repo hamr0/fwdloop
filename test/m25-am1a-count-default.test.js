@@ -61,3 +61,17 @@ test('(e) the validator does not refuse a step whose sheet checks are all table 
   const r = validateDeclaration(d, { arbiter: parsed.arbiter, lines: parsed.lines, catalogue: cat.primitives, wired: WIRED_VERBS, verbatimGoals: true, fitJobLine: true });
   assert.equal((r.reds ?? []).some((x) => x.includes('table check')), false, JSON.stringify(r.reds));
 });
+
+// M25 am1a self-review: bareguard `count` counts non-blank cells, so the count column is the first column the first file check reads that has no blank cell on the draft-time sheet
+const BLANK = { sales: sheetTable(parseCsv('Item,Amount,Qty,Total\na,,2,0.00\nb,5.00,3,15.00\nc,4.00,1,4.00\n')) };
+const buildBlank = (suggestions) => buildSheetLine({ line: LINE, tables: BLANK, suggestions });
+
+test('(f) rowMath on Amount/Qty/Total with one blank Amount: the count is on Qty, the first column with no blank', async () => {
+  const r = await buildBlank([{ ...MATH, allowEmpty: true }]);
+  assert.equal(r.checks.find((c) => c.row === 'default').column, 'Qty');
+});
+
+test('(g) a file check reading one column that has a blank keeps that column (every column blank: today\'s pick, the first)', async () => {
+  const r = await buildBlank([{ rule: 'table', table: 'sales', op: 'noDuplicates', column: 'Amount', covers: [1] }]);
+  assert.equal(r.checks.find((c) => c.row === 'default').column, 'Amount');
+});
