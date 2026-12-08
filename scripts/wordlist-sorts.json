@@ -6209,11 +6209,6 @@
    "batch": 4,
    "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
   },
-  "declaration: line {}: every sheet check on this step is a table check, which judges the sheet itself and leaves the step nothing to answer. Pair it with at least one cells check that has a claim (for example rows, countIf, sumIf or band).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
-  },
   "declaration: line {}:": {
    "cat": "person",
    "batch": 4,

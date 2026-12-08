@@ -41,3 +41,23 @@ test('(d) the sheet block reads the default check as `default`, tagged [default]
   assert.deepEqual(b.checked.map((e) => e.by), ['you', 'default']);
   assert.equal(b.codeBuilt, true);
 });
+
+// M25 am1 item 2: the validator no longer refuses a close.sheet made only of table checks (the M10b piece 3 refusal is gone); the step's answer is the default count (am1a), checked by bareguard
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseSignedText } from '../src/signed-text.js';
+import { validateDeclaration } from '../src/declaration.js';
+import { WIRED_VERBS } from '../src/primitives.js';
+import { loadCatalogue } from '../src/catalogue.js';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const parsed = parseSignedText(readFileSync(path.join(HERE, 'fixtures', 'm4d-am8.aging.signed.txt'), 'utf8'));
+const cat = loadCatalogue();
+test('(e) the validator does not refuse a step whose sheet checks are all table checks', () => {
+  const d = JSON.parse(readFileSync(path.join(HERE, 'fixtures', 'm4d-am8.aging.declaration.json'), 'utf8'));
+  d.steps[1].reads = ['aging']; d.steps[2].reads = ['bucket_assignment'];
+  d.steps[1].close = { class: 'green', sheet: [{ id: 'dups', rule: 'table', table: 'aging', op: 'noDuplicates', column: 'Invoice #', covers: [1] }] };
+  const r = validateDeclaration(d, { arbiter: parsed.arbiter, lines: parsed.lines, catalogue: cat.primitives, wired: WIRED_VERBS, verbatimGoals: true, fitJobLine: true });
+  assert.equal((r.reds ?? []).some((x) => x.includes('table check')), false, JSON.stringify(r.reds));
+});

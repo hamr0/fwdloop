@@ -172,10 +172,11 @@ test('an asOf (or a date value) not written in the job is refused by code (M17 a
   assert.deepEqual(dd.r.notChecked, [R1_NOPICK, 'line 2: "flag amounts over 500" \u2014 date "2026-09-09" is not in your words.']);
 });
 
-test('a step whose sheet checks are all table checks has nothing to answer: refused at the line, and the drafter was told', async () => {
+// M25 am1 item 2 + am1a (replaces the M10b piece 3 refusal): a step whose sheet checks are all table checks is not refused; code adds its own `$` count check so the step answers one number
+test('a step whose sheet checks are all table checks is not refused (M25 am1 item 2): code adds a default count check the step answers (am1a)', async () => {
   const { r } = await run([CHECKS()[0], { id: 'nn', rule: 'table', table: 'aging', op: 'noEmpty', column: 'Amount', covers: [2] }]);
-  assert.equal(r.ok, false);
-  assert.ok(r.reds.some((x) => x.includes('line 2') && x.includes('every sheet check on this step is a table check')), r.reds.join('\n'));
+  assert.equal(r.ok, true, r.reds.join('\n'));
+  assert.deepEqual(r.declaration.steps[1].close.sheet.map((x) => [x.rule, x.op, x.row]), [['table', 'noDuplicates', undefined], ['table', 'noEmpty', undefined], ['cells', 'count', 'default']]);
 });
 
 test('covers that names a rule the line does not have covers none (M17 am2): the check is built as an [agent] row, and the rule it did not hold is Not checked', async () => {

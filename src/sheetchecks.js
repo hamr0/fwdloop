@@ -230,11 +230,3 @@ export function sheetCheckWordReds(checks, jobLine) {
   return reds;
 }
 
-/**
- * M10b piece 3: a step whose sheet checks are ALL `table` checks has nothing to answer (a table check judges the sheet itself and carries no claim), so the
- * step would be asked for nothing. Refused at $0, naming the line. @param {any[]} checks @param {number} line @returns {string[]}
- */
-export function sheetNoClaimReds(checks, line) {
-  if (checks.length === 0 || !checks.every((c) => isRec(c) && c.rule === 'table')) return [];
-  return [`declaration: line ${line}: every sheet check on this step is a table check, which judges the sheet itself and leaves the step nothing to answer. Pair it with at least one cells check that has a claim (for example rows, countIf, sumIf or band).`];
-}
