@@ -4,8 +4,9 @@
 //   refusals (each by bareguard, in this order): the vocabulary (rule, op), the line's sheets, the schema (a field of the rule), `columnAt` (a column of the sheet's header), `checkTables`
 //   (and its problems), `groundedLiterals` (a number or date in the person's own words), `claimSchema` (an answer box), and for a `table` check `runTableChecks` on the sheet frozen at draft time.
 //   placement (am3 item 1): every suggestion that passes all of them is BUILT. A cells (answer) check is placed before a table check, then in the order sent. A cells check is a RULE ROW's check when none of the
-//   rules it covers is held by an earlier rule row, else (or when it covers no rule) its own `[agent]` row. M17 am7: a `table` check reads only the input sheet, so it is never a rule row: it is always
-//   its own `[agent]` row, on by default, and covers no rule (a rule only a table check named is Not checked). Nothing is hidden; nothing sits beside a rule's row.
+//   rules it covers is held by an earlier rule row, else (or when it covers no rule) its own `[agent]` row. M25 am1 item 1 (replaces M17 am7 item 1 for a table check a rule's `covers` names): a `table` check
+//   (a file check: row math, every cell a number, no blanks, row count, no duplicates) is placed by the same rule, so the `~` rule it covers is checked by code on the input sheet and shown as the person's `[you]` row.
+//   A `table` check that covers no rule (or only rules an earlier row holds) is still its own `[agent]` row, on by default, covering nothing (M17 am7). Nothing is hidden; nothing sits beside a rule's row.
 // One writer per field: `id`, `claim`, `covers` and `table` (when absent and the line reads one sheet) are assigned here. A rule row's id is `l<line>r<rules>`, an agent row's `l<line>a<k>`; the claim is the id.
 // What this throws away: a suggestion's `id`, `claim`, `text` (and its `covers`: an agent row's is only the rule no rule row holds); a refused suggestion's check (only its reason is kept, on the rules it named).
 // Third outcomes, named: a suggestion that is not an object, names no rule or op bareguard has, a table it cannot read, a column that is no header: refused with that helper's words; a rule that no
@@ -91,7 +92,7 @@ export async function buildSheetLine({ line, tables, suggestions }) {
   /** @type {Placed[]} */
   const agentRows = [];
   for (const b of order) {
-    const asRule = b.fields.rule !== 'table' && b.nums.length > 0 && b.nums.every((n) => !held.has(n) && !coveredByAgent.has(n));
+    const asRule = b.nums.length > 0 && b.nums.every((n) => !held.has(n) && !coveredByAgent.has(n));
     const id = asRule ? `l${line.n}r${b.nums.join('_')}` : `l${line.n}a${agentRows.length + 1}`;
     // an [agent] row shows only a rule no rule row holds and no earlier [agent] row shows (F195's rule: never shown nowhere, never two rows); `row: 'agent'` is the tag's own typed field (src/sheetblock.js)
     const shown = asRule ? b.nums : b.fields.rule === 'table' ? [] : b.nums.filter((n) => !held.has(n) && !coveredByAgent.has(n));
