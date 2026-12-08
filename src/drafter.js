@@ -898,7 +898,7 @@ export async function draft({
     if (sheetTurn && sheetTables) {
       sheetBuilt = await buildSheetChecks({ lines: lines.filter((l) => sheetLineNums.includes(l.n)), tables: sheetTables, suggestions: sheetSuggested });
       // M25 am1b: a file check your rule holds that fails on the draft's sheet stops the draft ($0 more, no try can change the sheet), naming the line, the rule and the rows
-      if (sheetBuilt.ruleFails.length > 0) return earlyStop(sheetBuilt.ruleFails.map((f) => ruleFileCheckFailsText(f.line, f.text, f.table, f.what)), 'sheet-rule-fails');
+      if (sheetBuilt.ruleFails.length > 0) return earlyStop(sheetBuilt.ruleFails.map((f) => ruleFileCheckFailsText(f.line, f.text, f.table, f.what, f.rows)), 'sheet-rule-fails');
       block.setSheet(sheetBuilt);
       block.carrySheetDropped(carriedSheetDropped);
       onSheetDropped(block.sheetDroppedRecord());
