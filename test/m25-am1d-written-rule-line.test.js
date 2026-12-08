@@ -39,13 +39,16 @@ test('(a) the saved m25-walk-good run: the rule line is written and the Count li
   ].join('\n'));
 });
 
-test('(b) an [agent] file check is not listed', () => {
-  const body = written((d, lc) => {
-    for (const c of [...d.steps[0].close.sheet, ...lc.sheet.lines[0].checks]) if (c.id === 'l1r1') { c.covers = []; c.row = 'agent'; c.id = 'l1a1'; }
+test('(b) an [agent] file check is not listed (its real shape covers nothing; the row tag alone also keeps it out)', () => {
+  const asAgent = (/** @type {boolean} */ keepCovers) => (/** @type {any} */ d, /** @type {any} */ lc) => {
+    for (const c of [...d.steps[0].close.sheet, ...lc.sheet.lines[0].checks]) if (c.id === 'l1r1') { if (!keepCovers) c.covers = []; c.row = 'agent'; c.id = 'l1a1'; }
     for (const r of lc.sheet.lines[0].results) if (r.id === 'l1r1') r.id = 'l1a1';
-  });
-  assert.ok(!body.includes('checked on all'), body);
-  assert.ok(body.includes('- Count of Amount: 4'));
+  };
+  for (const keep of [false, true]) {
+    const body = written(asAgent(keep));
+    assert.ok(!body.includes('checked on all'), body);
+    assert.ok(body.includes('- Count of Amount: 4'));
+  }
 });
 
 test('(c) a file check that did not pass is not listed as checked', () => {

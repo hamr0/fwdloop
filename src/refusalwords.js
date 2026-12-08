@@ -1340,6 +1340,8 @@ export const ruleFileCheckFailsText = (line, rule, table, what, rows) => {
 };
 /** the rows a claim names, in words @param {number[]} rows */
 export const claimRowsText = (rows) => (rows.length > 0 ? `rows ${rows.join(', ')}` : 'no rows');
+/** M25 am1d: the written result's line for a passed file check that holds your rule @param {string} rule @param {number} n the sheet's data rows */
+export const ruleCheckedOnAllRowsText = (rule, n) => `${rule}: checked on all ${n} rows \u2713`;
 /** @param {string} list @param {number} n */
 export const countOfText = (list, n) => `Count of ${list}: ${n} (computed by code from the rows named)`;
 /** @param {string} list @param {string} sum */

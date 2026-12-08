@@ -11,7 +11,7 @@ import { sheetTotalLines, ROW_MATH_OPS } from './sheetclaims.js';
 import { isRec } from './isrec.js';
 import { lineRules } from './pagebits.js';
 import { shapeResultModel, shapeMarkdown } from './shaperesult.js';
-import { askLineAcceptedText, reportRenamedText } from './refusalwords.js';
+import { askLineAcceptedText, reportRenamedText, ruleCheckedOnAllRowsText } from './refusalwords.js';
 
 const SCALAR = ['string', 'number', 'boolean'];
 
@@ -125,10 +125,10 @@ export const reportFileText = (job, runNo, now, body) => `${reportHead(job, runN
 
 /**
  * One line's section parts: `checked` blocks (`#### Result k` blocks and the bullets) and `answer`, the AI's own text, or null.
- * @param {{artifact: unknown, checks: any[], okIds: Set<string>|null, tables: Record<string, any>}} o
+ * @param {{artifact: unknown, checks: any[], okIds: Set<string>|null, tables: Record<string, any>, rules?: string[]}} o
  * @returns {{checked: string[], answer: string|null}|null}
  */
-function stepSection({ artifact, checks, okIds, tables }) {
+function stepSection({ artifact, checks, okIds, tables, rules = [] }) {
   if (!isRec(artifact)) return null;
   const a = /** @type {Record<string, any>} */ (artifact);
   const hasText = typeof a.text === 'string';
@@ -146,7 +146,10 @@ function stepSection({ artifact, checks, okIds, tables }) {
   const claims = Object.fromEntries(Object.entries(a).filter(([k]) => claimIds.has(k)));
   // Count then Total, whatever the order of the signed checks
   const counted = sheetTotalLines(sheet, claims, tables).sort((x, y) => Number(y.startsWith('Count of')) - Number(x.startsWith('Count of')));
-  const bullets = [...claimLines(claims, claimWordsOf(sheet, okIds)), ...counted.map(reportBullet)];
+  // M25 am1d: a passed file check (`rule: 'table'`) that holds one `~` rule (a rule row: `covers` names it, never `row: 'agent'`) is one line, after the count and total lines; `okIds` must hold it (no record = not listed)
+  const fileLines = checks.filter((c) => isRec(c) && c.rule === 'table' && c.row !== 'agent' && Array.isArray(c.covers) && c.covers.length === 1 && okIds !== null && okIds.has(c.id) && isRec(tables[c.table]) && typeof rules[c.covers[0] - 1] === 'string')
+    .map((c) => `- ${ruleCheckedOnAllRowsText(rules[c.covers[0] - 1], tables[c.table].rows.length)}`);
+  const bullets = [...claimLines(claims, claimWordsOf(sheet, okIds)), ...counted.map(reportBullet), ...fileLines];
   if (bullets.length) checked.push(bullets.join('\n'));
   const answer = hasText && /** @type {string} */ (a.text).trim() !== '' ? /** @type {string} */ (a.text) : null;
   return checked.length === 0 && answer === null ? null : { checked, answer };
@@ -175,7 +178,7 @@ export function renderReportBody(lines, tables) {
       sections.push([head, shapeMarkdown(shapeResultModel({ part: l.shape, results, rules }))].join('\n\n'));
       continue;
     }
-    const sec = stepSection({ artifact: l.artifact, checks: l.checks ?? [], okIds: l.okIds ?? null, tables });
+    const sec = stepSection({ artifact: l.artifact, checks: l.checks ?? [], okIds: l.okIds ?? null, tables, rules: lineRules({ rules: l.rules }) });
     if (sec === null) continue;
     const parts = [[`## ${l.n}. ${l.text}`, ...lineRules({ rules: l.rules }).map((r) => `Rule: ${r}`)].join('\n')];
     if (sec.checked.length) parts.push(['### Checked by code', sec.checked.join('\n\n')].join('\n'));
