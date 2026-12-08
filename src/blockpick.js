@@ -77,7 +77,7 @@ const WORD_DIRECTION = [
   ['before', 'maxWords', 0, [['no', 'more', 'than'], ['not', 'more', 'than'], ['not', 'over'], ['not', 'above'], ['not', 'longer', 'than'], ['no', 'longer', 'than'], ['at', 'most'], ['up', 'to'], ['max'], ['maximum'], ['maximum', 'of']]],
   ['before', 'minWords', 0, [['no', 'fewer', 'than'], ['no', 'less', 'than'], ['no', 'shorter', 'than'], ['not', 'shorter', 'than'], ['not', 'fewer', 'than'], ['not', 'less', 'than'], ['not', 'under'], ['not', 'below'], ['at', 'least'], ['min'], ['min', 'of'], ['minimum'], ['minimum', 'of']]],
   ['before', 'maxWords', -1, [['under'], ['fewer', 'than'], ['less', 'than'], ['shorter', 'than'], ['below']]],
-  ['before', 'minWords', 1, [['more', 'than'], ['over'], ['above']]],
+  ['before', 'minWords', 1, [['more', 'than'], ['longer', 'than'], ['over'], ['above']]],
   ['after', 'minWords', 0, [['minimum'], ['min'], ['at', 'least'], ['or', 'more'], ['or', 'above'], ['or', 'over'], ['or', 'longer']]],
   ['after', 'maxWords', 0, [['maximum'], ['max'], ['at', 'most'], ['or', 'fewer'], ['or', 'less'], ['or', 'under']]],
 ];
