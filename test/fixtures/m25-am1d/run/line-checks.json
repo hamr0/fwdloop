@@ -1,0 +1,62 @@
+{
+  "sheet": {
+    "lines": [
+      {
+        "n": 1,
+        "try": 1,
+        "passed": true,
+        "tables": [
+          {
+            "name": "sheet",
+            "tableSha": "9012b1b1b2e5a7d436f85bca8c245bd75ccb9d0dd35f285bc498af844e3d9888"
+          }
+        ],
+        "checks": [
+          {
+            "id": "l1r1",
+            "rule": "table",
+            "table": "sheet",
+            "op": "rowMath",
+            "fn": "mul",
+            "a": "Amount",
+            "b": "Qty",
+            "result": "Total",
+            "covers": [
+              1
+            ]
+          },
+          {
+            "id": "l1d1",
+            "rule": "cells",
+            "table": "sheet",
+            "claim": "l1d1",
+            "op": "count",
+            "column": "Amount",
+            "covers": [],
+            "row": "default"
+          }
+        ],
+        "claims": {
+          "l1d1": {
+            "value": 4
+          }
+        },
+        "results": [
+          {
+            "id": "l1r1",
+            "text": "row math — table rowMath",
+            "ok": true,
+            "result": null
+          },
+          {
+            "id": "l1d1",
+            "text": "count — count of Amount",
+            "ok": true,
+            "result": null
+          }
+        ],
+        "red": null
+      }
+    ]
+  }
+}
