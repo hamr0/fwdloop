@@ -75,5 +75,5 @@ test('through the real draft path: the bad table check is refused by code at bui
   const only = await draft({ proseText: prose, provider: fakeProvider([NO_WORDS, toolReply(decl([BAD, { ...CELLS, covers: [2] }]))]), rates: RATES, modelId: MODEL, offerQuestions: false });
   assert.equal(only.ok, false);
   assert.equal(only.stop, 'sheet-rule-fails');
-  assert.deepEqual(only.reds, ['line 2: your rule "every customer appears exactly once" is a file check, and it already fails on the sheet "aging" (rows sharing a value: 2, 3, 4, 5, 6, 7). Fix the sheet and draft again.']);
+  assert.deepEqual(only.reds, ['Rows 2, 3, 4, 5, 6 and 7 break your rule "every customer appears exactly once" (line 2). Fix rows 2, 3, 4, 5, 6 and 7 in the sheet and draft again.']);
 });

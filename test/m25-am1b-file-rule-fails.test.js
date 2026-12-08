@@ -18,7 +18,7 @@ const tablesOf = (file) => ({ sales: sheetTable(parseCsv(readFileSync(file, 'utf
 const RULE = 'Total is Amount times Qty';
 const LINE = { n: 1, text: 'Read the sheet and check all 4 rows', rules: [RULE] };
 const MATH = { rule: 'table', table: 'sales', op: 'rowMath', fn: 'mul', a: 'Amount', b: 'Qty', result: 'Total', covers: [1] };
-const SENTENCE = `line 1: your rule "${RULE}" is a file check, and it already fails on the sheet "sales" (rows where the result is wrong: 3). Fix the sheet and draft again.`;
+const SENTENCE = `Row 3 breaks your rule "${RULE}" (line 1). Fix row 3 in the sheet and draft again.`;
 
 test('(a1) the builder: a file check your rule holds that fails on the sheet is listed as a failing rule with its rows', async () => {
   const r = await buildSheetChecks({ lines: [LINE], tables: tablesOf(WRONG_CSV), suggestions: [{ ...MATH, line: 1 }] });
