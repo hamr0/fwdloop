@@ -41,7 +41,7 @@ export function sheetRowsOf({ declaration, lines, csvRoles }) {
       const key = sheetRowKey(st.fromLine, e.id);
       const nums = Array.isArray(st.close.sheet[j]?.covers) ? st.close.sheet[j].covers.filter((/** @type {unknown} */ x) => Number.isInteger(x) && /** @type {number} */ (x) >= 1 && /** @type {number} */ (x) <= block.guardrails.length) : [];
       signed.push({
-        line: st.fromLine, key, from: by === 'you' ? 'rule' : by === 'default' ? 'default' : 'agent', by, kind: 'sheet', state: 'built',
+        line: st.fromLine, key, from: by === 'you' ? 'rule' : by, by, kind: 'sheet', state: 'built',
         ...(by === 'you' ? { rule: Math.min(...nums) } : {}), part: { line: st.fromLine, part: before + own + j },
       });
       card.push({ key, line: st.fromLine, by, state: 'built', text: sheetPlainText(e.name, e.words, e.coversWords), reason: null, drop: by === 'agent' });
