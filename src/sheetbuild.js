@@ -61,7 +61,8 @@ export async function buildSheetLine({ line, tables, suggestions }) {
     const role = typeof f.table === 'string' ? f.table : roles.length === 1 ? roles[0] : null;
     if (role === null || !roles.includes(role)) { refuse('tables', sheetNotOneOfText(String(f.table))); continue; }
     // `line` is the reply's own routing field (src/sheetoffer.js `sheetSuggestProp`), read by buildSheetChecks, never part of a check
-    const { line: _line, ...own } = f;
+    // `decimals` is code's alone (M25 E): an AI-sent one is dropped, `withDecimals` puts on exactly the comma columns
+    const { line: _line, decimals: _own, ...own } = f;
     const check = { ...own, table: role };
     const bad = Object.keys(check).filter((k) => k !== 'rule' && !Object.hasOwn(V.rules[f.rule].fields, k));
     if (bad.length > 0) { refuse('schema', notFieldOfCheckText(bad.join(', '), f.rule)); continue; }

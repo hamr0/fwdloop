@@ -99,23 +99,50 @@ export function bareguardChecks(checks) {
   return checks.map((c) => { if (!isRec(c) || !('covers' in c || 'row' in c)) return c; const { covers: _kept, row: _row, ...rest } = c; return rest; });
 }
 
-const NUMBER_CMP = ['gt', 'gte', 'lt', 'lte', 'eq', 'between'];
-const NUMBER_COLUMN_OPS = ['sum', 'sumIf', 'average', 'averageIf', 'median', 'min', 'max', 'topN', 'groupTotals', 'percentOfTotal', 'allNumbers'];
+// borrowed-from: bareloop src/sheetchecks.js@v0.68.0 (94765b43) (M25 E: NUMBER_COLUMN_OPS, KIND_COLUMN_OPS, commaNumberColumns. NAMED PORTS: NUMBER_COLUMN_OPS keeps fwd's 'sumIf' (M25 item 4: sum, sumIf and countIf as built), so a signed sumIf here keeps the
+// summed column's decimals where the tag's does not, and fwd's graded rows check (src/sheetclaims.js rowsCheckOf) already drops `column`; the decimals are put on at hand-over by `withDecimals`, not stored in the signed check as the tag's builder does)
+/** the ops whose `column` bareguard reads as numbers */
+const NUMBER_COLUMN_OPS = Object.freeze(['sum', 'sumIf', 'average', 'averageIf', 'median', 'min', 'max', 'percentOfTotal', 'groupTotals', 'topN', 'allNumbers']);
+/** the ops whose `column` is read as numbers only with valueKind 'number' */
+const KIND_COLUMN_OPS = Object.freeze(['found', 'lookup', 'uniqueCount']);
+
 /**
- * M24 decimal-comma half: each check that reads a column as a number whose decimal mark `columnNumbers` decided is `,` signs `decimals: [{column, decimal: ','}]` for it (bareguard 0.43.0).
- * A dot column, a mixed column and any other check are returned as they are (no `decimals`, so their rubricSha stays).
+ * THE ONE decision of which columns of a check bareguard reads as numbers while the sheet writes them with a decimal comma (`columnNumbers(...).style === 'comma'`, src/sheetfind.js), once each, in reading order.
+ * Number columns: the op's own column (NUMBER_COLUMN_OPS; found / lookup / uniqueCount with valueKind number; a band with no asOf), a row-math a / b / result, a `rows` keyColumn with valueKind number, and a `where` column under a number cmp.
+ * @param {any} check @param {{header: string[], rows: {cells: string[]}[]}} table @returns {string[]}
+ */
+export function commaNumberColumns(check, table) {
+  if (!isRec(check) || !isRec(table)) return [];
+  /** @type {string[]} */
+  const read = [];
+  if (NUMBER_COLUMN_OPS.includes(check.op)) read.push(check.column);
+  if (KIND_COLUMN_OPS.includes(check.op) && check.valueKind === 'number') read.push(check.column);
+  if (check.op === 'band' && !check.asOf) read.push(check.column);
+  if (check.op === 'rows' && check.valueKind === 'number') read.push(check.keyColumn);
+  if (check.op === 'rowMath') read.push(check.a, check.b, check.result);
+  const numberCmps = V.rules[check.rule]?.fields?.where?.cmpKinds?.number ?? [];
+  if (Array.isArray(check.where)) for (const w of check.where) if (isRec(w) && numberCmps.includes(w.cmp)) read.push(w.column);
+  /** @type {string[]} */
+  const out = [];
+  for (const name of read) {
+    const at = typeof name === 'string' ? table.header.indexOf(name) : -1;
+    if (at !== -1 && !out.includes(name) && columnNumbers(table.rows.map((r) => String(r.cells[at] ?? ''))).style === 'comma') out.push(name);
+  }
+  return out;
+}
+
+/**
+ * M24 decimal-comma half, M25 E: each check that reads a column as a number whose decimal mark `columnNumbers` decided is `,` signs `decimals: [{column, decimal: ','}]` for exactly those columns (bareguard 0.43.0, `commaNumberColumns`).
+ * A `decimals` the check already carries (an AI-sent one) is dropped first: code's alone. A dot column, a mixed column and any other check are returned as they are (no `decimals`, so their rubricSha stays).
  * @param {any[]} checks bareguard-clean checks @param {Record<string, {header: string[], rows: {cells: string[]}[]}>} tables by input label @returns {any[]}
  */
 export function withDecimals(checks, tables) {
   return checks.map((c) => {
-    if (!isRec(c) || (c.rule !== 'cells' && c.rule !== 'table') || typeof c.table !== 'string' || !isRec(tables[c.table])) return c;
-    const t = tables[c.table];
-    const used = new Set();
-    if (Array.isArray(c.where)) for (const w of c.where) if (isRec(w) && NUMBER_CMP.includes(w.cmp)) used.add(w.column);
-    if (NUMBER_COLUMN_OPS.includes(c.op)) used.add(c.column);
-    const decimals = [...used].filter((name) => typeof name === 'string' && t.header.includes(name)
-      && columnNumbers(t.rows.map((r) => String(r.cells[t.header.indexOf(name)] ?? ''))).style === 'comma').map((column) => ({ column, decimal: ',' }));
-    return decimals.length === 0 ? c : { ...c, decimals };
+    if (!isRec(c) || (c.rule !== 'cells' && c.rule !== 'table')) return c;
+    const { decimals: _own, ...own } = c;
+    if (typeof c.table !== 'string' || !isRec(tables[c.table])) return own;
+    const cols = commaNumberColumns(own, tables[c.table]);
+    return cols.length === 0 ? own : { ...own, decimals: cols.map((column) => ({ column, decimal: ',' })) };
   });
 }
 
