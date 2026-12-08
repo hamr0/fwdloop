@@ -146,9 +146,9 @@ function stepSection({ artifact, checks, okIds, tables, rules = [] }) {
   const claims = Object.fromEntries(Object.entries(a).filter(([k]) => claimIds.has(k)));
   // Count then Total, whatever the order of the signed checks
   const counted = sheetTotalLines(sheet, claims, tables).sort((x, y) => Number(y.startsWith('Count of')) - Number(x.startsWith('Count of')));
-  // M25 am1d: a passed file check (`rule: 'table'`) that holds one `~` rule (a rule row: `covers` names it, never `row: 'agent'`) is one line, after the count and total lines; `okIds` must hold it (no record = not listed)
-  const fileLines = checks.filter((c) => isRec(c) && c.rule === 'table' && c.row !== 'agent' && Array.isArray(c.covers) && c.covers.length === 1 && okIds !== null && okIds.has(c.id) && isRec(tables[c.table]) && typeof rules[c.covers[0] - 1] === 'string')
-    .map((c) => `- ${ruleCheckedOnAllRowsText(rules[c.covers[0] - 1], tables[c.table].rows.length)}`);
+  // M25 am1d: a passed file check (`rule: 'table'`) that holds `~` rules (a rule row: `covers` names them, never `row: 'agent'`) is one line, the rules' words in `covers` order joined by "; ", after the count and total lines; `okIds` must hold it (no record = not listed)
+  const fileLines = checks.filter((c) => isRec(c) && c.rule === 'table' && c.row !== 'agent' && Array.isArray(c.covers) && c.covers.length > 0 && okIds !== null && okIds.has(c.id) && isRec(tables[c.table]) && c.covers.every((/** @type {number} */ n) => typeof rules[n - 1] === 'string'))
+    .map((c) => `- ${ruleCheckedOnAllRowsText(c.covers.map((/** @type {number} */ n) => rules[n - 1]).join('; '), tables[c.table].rows.length)}`);
   const bullets = [...claimLines(claims, claimWordsOf(sheet, okIds)), ...counted.map(reportBullet), ...fileLines];
   if (bullets.length) checked.push(bullets.join('\n'));
   const answer = hasText && /** @type {string} */ (a.text).trim() !== '' ? /** @type {string} */ (a.text) : null;
