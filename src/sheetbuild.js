@@ -123,7 +123,11 @@ export async function buildSheetLine({ line, tables, suggestions }) {
   // The count is always prepared (M25 am1a self-review): src/checkblock.js `buildSheetPartOf` adds it exactly when the checks that stand after Drop / Add hold no cells check. `checks` carries it only when every check built is a file check.
   if (all.length > 0) {
     const id = `l${line.n}d1`;
-    defaultRows.push({ check: { id, rule: 'cells', table: all[0].table, claim: id, op: 'count', column: sheetCheckColumns(all[0])[0] ?? tables[all[0].table].header[0], covers: [], row: 'default' }, covers: [] });
+    const t = tables[all[0].table];
+    // bareguard `count` counts non-blank cells: among the columns the first file check reads, the first with no blank cell counts every row; none such (or none read) keeps the first column
+    const cols = sheetCheckColumns(all[0]);
+    const full = cols.find((c) => { const i = t.header.indexOf(c); return i >= 0 && t.rows.every((r) => String(r.cells[i] ?? '').trim() !== ''); });
+    defaultRows.push({ check: { id, rule: 'cells', table: all[0].table, claim: id, op: 'count', column: full ?? cols[0] ?? t.header[0], covers: [], row: 'default' }, covers: [] });
   }
   return { rows, ruleRows, agentRows, defaultRows, checks: [...all, ...(all.every((c) => c.rule === 'table') ? defaultRows.map((p) => p.check) : [])], refused, ruleFails };
 }
