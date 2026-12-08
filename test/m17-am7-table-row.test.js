@@ -1,3 +1,4 @@
+// M25 am1 (the ladder, "M25 am1" item 1) replaces item 1 of this am7 for a table check a rule's `covers` names: that check is the rule's row. The rest (a table check covering no rule is an [agent] row, the no-pick sentence) stands.
 // M17 am7 (docs/wiki/the-module-ladder.md "M17 am7"): a check that reads only the input sheet (a `table` check) never sits on a `~` rule's row, and a `~` rule no check holds
 // reads "No check was picked for it, so you judge it at Accept." (never "no sheet check covers it"). Fake providers, the synthetic sheet test/fixtures/m10b-sheets/aging.csv, $0.
 import assert from 'node:assert/strict';
@@ -21,8 +22,16 @@ const ROWCOUNT = { rule: 'table', table: 'aging', op: 'rowCount', n: 8, covers: 
 const OVER = { rule: 'cells', table: 'aging', claim: 'over', op: 'rows', where: [{ column: 'Amount', cmp: 'gt', value: 500 }], covers: [2] };
 const build = (suggestions) => buildSheetLine({ line: LINE, tables: TABLES, suggestions });
 
-test('(a) a rule whose only suggestion is a table check: the check is an [agent] row that covers no rule, and the rule is Not checked', async () => {
+// M25 am1 item 1 replaces M17 am7 item 1 for a table check a rule's `covers` names: it is that rule's row. A table check that covers no rule stays an [agent] row (second test below).
+test('(a) a rule whose only suggestion is a table check that covers it: the check is that rule\'s row, and the other rule is Not checked (M25 am1)', async () => {
   const r = await build([ROWCOUNT]);
+  assert.deepEqual(r.ruleRows.map((x) => [x.check.rule, x.check.row, x.check.covers]), [['table', undefined, [1]]]);
+  assert.deepEqual(r.agentRows, []);
+  assert.deepEqual(r.rows.map((x) => [x.rule, x.state]), [[1, 'built'], [2, 'not-checked']]);
+});
+
+test('(a2) a table check that covers no rule stays its own [agent] row, covers nothing, and no rule is held by it', async () => {
+  const r = await build([{ ...ROWCOUNT, covers: [] }]);
   assert.deepEqual(r.ruleRows, []);
   assert.deepEqual(r.agentRows.map((x) => [x.check.rule, x.check.row, x.check.covers]), [['table', 'agent', []]]);
   assert.deepEqual(r.rows.map((x) => [x.rule, x.state]), [[1, 'not-checked'], [2, 'not-checked']]);
@@ -30,8 +39,8 @@ test('(a) a rule whose only suggestion is a table check: the check is an [agent]
 
 test('(d) a cells check still sits on its rule\'s row', async () => {
   const r = await build([ROWCOUNT, OVER]);
-  assert.deepEqual(r.ruleRows.map((x) => [x.check.rule, x.check.covers]), [['cells', [2]]]);
-  assert.deepEqual(r.rows.map((x) => x.state), ['not-checked', 'built']);
+  assert.deepEqual(r.ruleRows.map((x) => [x.check.rule, x.check.covers]), [['cells', [2]], ['table', [1]]]);
+  assert.deepEqual(r.rows.map((x) => x.state), ['built', 'built']);
 });
 
 const prose = `1. Read the aging report
@@ -57,13 +66,21 @@ const decl = (sheet) => ({
 const reply = (text) => ({ ...textReply(text), usage: { inputTokens: 1000, outputTokens: 200 } });
 const run = (sheet) => draft({ proseText: prose, provider: fakeProvider([reply(JSON.stringify({ facts: [] })), toolReply(decl(sheet))]), rates: RATES, modelId: MODEL }).then((r) => r);
 
-test('(b) through the real drafter: the Not checked line is the no-pick sentence and no card text says "no sheet check covers it"', async () => {
-  const r = await run([ROWCOUNT, OVER]);
+test('(b) through the real drafter, a table check that covers no rule: the Not checked line is the no-pick sentence and no card text says "no sheet check covers it"', async () => {
+  const r = await run([{ ...ROWCOUNT, covers: [] }, OVER]);
   assert.equal(r.ok, true, JSON.stringify(r.reds));
   assert.deepEqual(r.notChecked.filter((t) => t.startsWith('line 2:')), [`${R1} — ${NO_PICK}`]);
   assert.equal(JSON.stringify(r).includes('no sheet check covers it'), false);
   const tbl = r.declaration.steps[1].close.sheet.find((c) => c.rule === 'table');
   assert.deepEqual([tbl.row, tbl.covers], ['agent', []]);
+});
+
+test('(b2) through the real drafter (M25 am1): a table check whose covers names rule 1 holds it: the rule is not in Not checked, and the signed check covers it', async () => {
+  const r = await run([ROWCOUNT, OVER]);
+  assert.equal(r.ok, true, JSON.stringify(r.reds));
+  assert.deepEqual(r.notChecked.filter((t) => t.startsWith('line 2:')), []);
+  const tbl = r.declaration.steps[1].close.sheet.find((c) => c.rule === 'table');
+  assert.deepEqual([tbl.row, tbl.covers], [undefined, [1]]);
 });
 
 test('(c) a rule whose check was refused keeps the refusal as its reason', async () => {
