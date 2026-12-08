@@ -59,10 +59,10 @@ export function sheetFoundWords(check, claims) {
 }
 
 /** M17 am2: a check code built has code's own name: `l<line>r<rules>` (a rule row's) or `l<line>a<k>` (an `[agent]` row's); a plan whose checks all have one is an M17 plan (its card shows the list only) @param {unknown} id */
-export const isCodeBuiltId = (id) => typeof id === 'string' && /^l\d+[ra]\d+(_\d+)*$/.test(id);
+export const isCodeBuiltId = (id) => typeof id === 'string' && /^l\d+[rad]\d+(_\d+)*$/.test(id);
 
-/** M17 am3: who a sheet check comes from: code's `row: 'agent'` (a second check on a rule, its own `[agent]` row) is `agent` whatever it shows; else the one rule (`sheetByOf`) @param {any} c @param {string[]} rules */
-export const sheetByCheck = (c, rules) => (c?.row === 'agent' ? 'agent' : sheetByOf(rules));
+/** M17 am3: who a sheet check comes from: code's `row: 'agent'` (a second check on a rule, its own `[agent]` row) is `agent` whatever it shows, M25 am1a's `row: 'default'` (the count code adds to a file-only step) is `default`; else the one rule (`sheetByOf`) @param {any} c @param {string[]} rules */
+export const sheetByCheck = (c, rules) => (c?.row === 'agent' ? 'agent' : c?.row === 'default' ? 'default' : sheetByOf(rules));
 
 /** @param {any} l a job line `{rules?, guardrail?, rule?}` @returns {string[]} its `~` rules, numbered from 1 by position */
 export const rulesOfLine = (l) => lineRules({ ...(Array.isArray(l?.rules) ? { rules: l.rules } : {}), rule: l?.guardrail ?? l?.rule });
@@ -78,7 +78,7 @@ export const coversWords = (rules) => rules.map((r) => `covers "${r}"`).join(' Â
  * older `close.columns` / `close.cited` check (then every guardrail is Not checked).
  * @param {{declaration: any, lines: Array<{n: number, rules?: string[], guardrail?: string, rule?: string}>, csvRoles?: string[], record?: any}} o
  *   `record` = the `sheet` section of `line-checks.json` (`{lines: [...]}`), only after a run
- * @returns {Array<{line: number, codeBuilt: boolean, guardrails: string[], checked: Array<{id: string, name: string, words: string, covers: string[], coversWords: string, by: 'you'|'agent', text: string, ok?: boolean, found?: string}>, notChecked: string[]|'none'}>}
+ * @returns {Array<{line: number, codeBuilt: boolean, guardrails: string[], checked: Array<{id: string, name: string, words: string, covers: string[], coversWords: string, by: 'you'|'agent'|'default', text: string, ok?: boolean, found?: string}>, notChecked: string[]|'none'}>}
  */
 export function sheetLineBlocks({ declaration, lines, csvRoles = [], record }) {
   const out = [];

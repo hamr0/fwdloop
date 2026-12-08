@@ -41,7 +41,7 @@ export function toSuggestion(ai) {
  * @typedef {{check: any, covers: number[]}} Placed
  * @typedef {{rule: number, text: string, state: 'built'|'column'|'agent-row'|'not-checked', reason: string|null, id: string|null}} RuleState
  * @param {{line: {n: number, text?: string, rules?: string[], guardrail?: string, rule?: string}, tables: Record<string, {header: string[], rows: any[]}>, suggestions: any[]}} o
- * @returns {Promise<{rows: RuleState[], ruleRows: Placed[], agentRows: Placed[], checks: any[], refused: {helper: string, why: string}[]}>}
+ * @returns {Promise<{rows: RuleState[], ruleRows: Placed[], agentRows: Placed[], defaultRows: Placed[], checks: any[], refused: {helper: string, why: string}[]}>}
  */
 export async function buildSheetLine({ line, tables, suggestions }) {
   const rules = rulesOfLine(line);
@@ -107,7 +107,16 @@ export async function buildSheetLine({ line, tables, suggestions }) {
     if (coveredByAgent.has(n)) return { rule: n, text, state: 'agent-row', reason: null, id: /** @type {string} */ (coveredByAgent.get(n)) };
     return { rule: n, text, state: 'not-checked', reason: refusedFor.get(n) ?? REASON.noPick, id: null };
   });
-  return { rows, ruleRows, agentRows, checks: [...ruleRows, ...agentRows].map((p) => p.check), refused };
+  // M25 am1a: a step whose only checks are file (`table`) checks answers nothing, so code adds its own `$` count check (bareguard `count`) on one column the first file check reads (else the sheet's first column).
+  // It is no rule row and no [agent] row (so no Drop): its `row: 'default'` is the tag's typed field (src/sheetblock.js), the AI answers it in the claim box and code checks it.
+  const all = [...ruleRows, ...agentRows].map((p) => p.check);
+  /** @type {Placed[]} */
+  const defaultRows = [];
+  if (all.length > 0 && all.every((c) => c.rule === 'table')) {
+    const id = `l${line.n}d1`;
+    defaultRows.push({ check: { id, rule: 'cells', table: all[0].table, claim: id, op: 'count', column: sheetCheckColumns(all[0])[0] ?? tables[all[0].table].header[0], covers: [], row: 'default' }, covers: [] });
+  }
+  return { rows, ruleRows, agentRows, defaultRows, checks: [...all, ...defaultRows.map((p) => p.check)], refused };
 }
 
 // borrowed-from: bareloop src/sheetbuild.js@v0.60.0 (`buildSheetChecks`: the suggestions and the sheet lines in, one result per line out; the check block (`setSheet`) holds the rows. fwd's own `buildSheetChecks` rewrote a declaration's

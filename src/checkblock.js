@@ -757,6 +757,8 @@ export class CheckBlock {
     const b = this.sheetBuilt?.built[l.n];
     const held = new Set(this.rows.filter((r) => r.kind === 'sheet' && r.line === l.n && r.held).map((r) => r.check.id));
     const checks = b ? [...b.ruleRows.map((p) => p.check), ...b.agentRows.map((p) => p.check).filter((c) => !held.has(c.id))] : [];
+    // M25 am1a: the `$` count code added to a file-only step (no row, no Drop) stays while a file check stands
+    if (b && checks.length > 0) checks.push(...(b.defaultRows ?? []).map((p) => p.check));
     if (checks.length === 0) { for (const r of sheetRows) { r.state = 'dropped'; r.reason = null; } return; }
     const rules = [...new Set(sheetRows.filter((r) => r.kind === 'rule').map((r) => Number(r.rule)))].sort((x, y) => x - y);
     // fwd keeps: the checks stay exactly as built (the tag's `buildSheetPart` shares one claim between a sum and a count of one condition for bareloop's worker; fwd's close.sheet keeps them apart, M15 am3a), and the part is

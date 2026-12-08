@@ -87,7 +87,7 @@ function factRecords(step, artifact, closed, partBy = undefined, checkList = und
     // hamr 2026-11-14: a plan whose list has the sheet's rows draws each check with the `by` of its row (`~` = you, `!` = agent); an older plan keeps `[agent]`
     return closed.checks.map((c, i) => {
       const row = Array.isArray(checkList) ? checkList.find((/** @type {any} */ r) => r?.kind === 'sheet' && r.key === sheetRowKey(step.fromLine, String(c.id))) : undefined;
-      if (row && (row.by === 'you' || row.by === 'agent')) return { n: 3 + i, text: c.text, ok: c.ok, result: c.result, source, by: row.by, part: row.part.part };
+      if (row && (row.by === 'you' || row.by === 'agent' || row.by === 'default')) return { n: 3 + i, text: c.text, ok: c.ok, result: c.result, source, by: row.by, part: row.part.part };
       return { n: 3 + i, text: labelled(c.text, 'agent'), ok: c.ok, result: c.result, source };
     });
   }

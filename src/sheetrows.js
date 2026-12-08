@@ -1,6 +1,6 @@
 // M16 am4 (docs/wiki/the-module-ladder.md, "M16 amendment 4" (2)): a sheet line's checks (`close.sheet`) are rows on the plan's list, beside every other check.
 // The AI writes the sheet checks (M10b); code only READS them as rows: this file is the ONE writer of a sheet row, of its tag and of its card text.
-//   tag     a check whose `covers` names one of the person's `~` rules is `[you]`; a check that covers none (the AI added it) is `[agent]`. (A `[default]` sheet check does not exist: no code adds one.)
+//   tag     a check whose `covers` names one of the person's `~` rules is `[you]`; a check that covers none (the AI added it) is `[agent]`. M25 am1a: the one `[default]` sheet check is the count code adds to a step whose only checks are file checks (`row: 'default'`, no Drop).
 //   Drop    only an `[agent]` row, and only the check block drops it (src/checkblock.js `rowChoice`, M19 S3): the check leaves `close.sheet` and the block's `sheetDroppedRecord` keeps it in the picks record (`sheetDropped`). A `[you]` row has no Drop.
 //   Add     the block puts a dropped check back.
 // Words are fwd's existing sheet-check words (src/sheetblock.js `sheetPlainText`); nothing here words a check. What this throws away: the check's fields (id, claim, range ...); a row keeps its line, tag, part and key.
@@ -21,7 +21,7 @@ export const isSheetKey = (key) => typeof key === 'string' && key.startsWith('L'
 /**
  * The sheet rows of a declaration, read from its steps' `close.sheet`: the signed rows (for `declaration.checkList`) and the card rows (words, tag, whether a Drop is offered).
  * @param {{declaration: any, lines: any[], csvRoles: string[]}} o
- * @returns {{signed: Record<string, any>[], card: {key: string, line: number, by: 'you'|'agent', state: 'built', text: string, reason: null, drop: boolean}[]}}
+ * @returns {{signed: Record<string, any>[], card: {key: string, line: number, by: 'you'|'agent'|'default', state: 'built', text: string, reason: null, drop: boolean}[]}}
  */
 export function sheetRowsOf({ declaration, lines, csvRoles }) {
   /** @type {Record<string, any>[]} */
@@ -37,11 +37,11 @@ export function sheetRowsOf({ declaration, lines, csvRoles }) {
     const block = sheetLineBlocks({ declaration: { steps: [st] }, lines, csvRoles })[0];
     if (!block) return;
     block.checked.forEach((e, j) => {
-      const by = /** @type {'you'|'agent'} */ (e.by);
+      const by = /** @type {'you'|'agent'|'default'} */ (e.by);
       const key = sheetRowKey(st.fromLine, e.id);
       const nums = Array.isArray(st.close.sheet[j]?.covers) ? st.close.sheet[j].covers.filter((/** @type {unknown} */ x) => Number.isInteger(x) && /** @type {number} */ (x) >= 1 && /** @type {number} */ (x) <= block.guardrails.length) : [];
       signed.push({
-        line: st.fromLine, key, from: by === 'you' ? 'rule' : 'agent', by, kind: 'sheet', state: 'built',
+        line: st.fromLine, key, from: by === 'you' ? 'rule' : by === 'default' ? 'default' : 'agent', by, kind: 'sheet', state: 'built',
         ...(by === 'you' ? { rule: Math.min(...nums) } : {}), part: { line: st.fromLine, part: before + own + j },
       });
       card.push({ key, line: st.fromLine, by, state: 'built', text: sheetPlainText(e.name, e.words, e.coversWords), reason: null, drop: by === 'agent' });
