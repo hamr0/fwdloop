@@ -107,12 +107,12 @@ const NUMBER_COLUMN_OPS = Object.freeze(['sum', 'sumIf', 'average', 'averageIf',
 const KIND_COLUMN_OPS = Object.freeze(['found', 'lookup', 'uniqueCount']);
 
 /**
- * THE ONE decision of which columns of a check bareguard reads as numbers while the sheet writes them with a decimal comma (`columnNumbers(...).style === 'comma'`, src/sheetfind.js), once each, in reading order.
+ * THE ONE list of the columns a check makes bareguard read as numbers, in reading order (M25 E; M25 am1c reads it too).
  * Number columns: the op's own column (NUMBER_COLUMN_OPS; found / lookup / uniqueCount with valueKind number; a band with no asOf), a row-math a / b / result, a `rows` keyColumn with valueKind number, and a `where` column under a number cmp.
- * @param {any} check @param {{header: string[], rows: {cells: string[]}[]}} table @returns {string[]}
+ * @param {any} check @returns {string[]} a name the check carries (not checked against a header)
  */
-export function commaNumberColumns(check, table) {
-  if (!isRec(check) || !isRec(table)) return [];
+export function numberReadColumns(check) {
+  if (!isRec(check)) return [];
   /** @type {string[]} */
   const read = [];
   if (NUMBER_COLUMN_OPS.includes(check.op)) read.push(check.column);
@@ -122,13 +122,43 @@ export function commaNumberColumns(check, table) {
   if (check.op === 'rowMath') read.push(check.a, check.b, check.result);
   const numberCmps = V.rules[check.rule]?.fields?.where?.cmpKinds?.number ?? [];
   if (Array.isArray(check.where)) for (const w of check.where) if (isRec(w) && numberCmps.includes(w.cmp)) read.push(w.column);
+  return read.filter((n) => typeof n === 'string');
+}
+
+/**
+ * THE ONE decision of which columns of a check bareguard reads as numbers while the sheet writes them with a decimal comma (`columnNumbers(...).style === 'comma'`, src/sheetfind.js), once each, in reading order.
+ * @param {any} check @param {{header: string[], rows: {cells: string[]}[]}} table @returns {string[]}
+ */
+export function commaNumberColumns(check, table) {
+  if (!isRec(check) || !isRec(table)) return [];
   /** @type {string[]} */
   const out = [];
-  for (const name of read) {
-    const at = typeof name === 'string' ? table.header.indexOf(name) : -1;
+  for (const name of numberReadColumns(check)) {
+    const at = table.header.indexOf(name);
     if (at !== -1 && !out.includes(name) && columnNumbers(table.rows.map((r) => String(r.cells[at] ?? ''))).style === 'comma') out.push(name);
   }
   return out;
+}
+
+/**
+ * M25 am1c: the first column a check reads as numbers that `columnNumbers` (the one reader) says is no number column (style null: only unclear cells like `1,250`, or both styles mixed), with the first cell that is not clear.
+ * An unclear cell is one `columnNumbers` alone calls style null. A column that is null only because clear cells of both styles meet has no such cell: the first cell whose style differs from the first clear cell's is named.
+ * @param {any} check @param {{header: string[], rows: {cells: string[]}[]}} table @returns {{column: string, cell: string}|null}
+ */
+export function unclearNumberColumn(check, table) {
+  if (!isRec(table)) return null;
+  for (const name of numberReadColumns(check)) {
+    const at = table.header.indexOf(name);
+    if (at === -1) continue;
+    const cells = table.rows.map((r) => String(r.cells[at] ?? '').trim());
+    if (columnNumbers(cells).style !== null) continue;
+    const unclear = cells.find((c) => columnNumbers([c]).style === null);
+    if (unclear !== undefined) return { column: name, cell: unclear };
+    const clear = cells.filter((c) => columnNumbers([c]).values[0] !== null);
+    const first = clear.length > 0 ? columnNumbers([clear[0]]).style : null;
+    return { column: name, cell: clear.find((c) => columnNumbers([c]).style !== first) ?? clear[0] ?? '' };
+  }
+  return null;
 }
 
 /**

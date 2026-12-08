@@ -2,7 +2,7 @@
 // M17 am2 + am3 (docs/wiki/the-module-ladder.md "M17 am2", "M17 am3"): the ONE builder of the sheet checks of a line. The AI never writes a sheet check: what it sends on the row-edit reply (`sheetChecks`) is read here only as a typed SUGGESTION (bareguard's rule fields plus the `covers` numbers); code refuses or builds every one on bareguard's shapes and writes the check itself.
 // Ported from poc/f195-agentrows/build.mjs (F195 PASS, $0); no class code, no send-back loop, no word-to-column guess, no per-case validator patch.
 //   refusals (each by bareguard, in this order): the vocabulary (rule, op), the line's sheets, the schema (a field of the rule), `columnAt` (a column of the sheet's header), `checkTables`
-//   (and its problems), `groundedLiterals` (a number or date in the person's own words), `claimSchema` (an answer box), and for a `table` check `runTableChecks` on the sheet frozen at draft time.
+//   (and its problems), `groundedLiterals` (a number or date in the person's own words), `claimSchema` (an answer box), `unclearNumbers` (M25 am1c: a column read as numbers that `columnNumbers` says is no number column; code's own, not bareguard's), and for a `table` check `runTableChecks` on the sheet frozen at draft time.
 //   placement (am3 item 1): every suggestion that passes all of them is BUILT. A cells (answer) check is placed before a table check, then in the order sent. A cells check is a RULE ROW's check when none of the
 //   rules it covers is held by an earlier rule row, else (or when it covers no rule) its own `[agent]` row. M25 am1 item 1 (replaces M17 am7 item 1 for a table check a rule's `covers` names): a `table` check
 //   (a file check: row math, every cell a number, no blanks, row count, no duplicates) is placed by the same rule, so the `~` rule it covers is checked by code on the input sheet and shown as the person's `[you]` row.
@@ -14,13 +14,13 @@
 // fwd: isRec from src/isrec.js (M21 item 13)
 import { isRec } from './isrec.js';
 import { rubricVocabulary, claimSchema, groundedLiterals } from 'bareguard';
-import { SHEET_RULES, sheetCheckColumns, sheetCheckReds, bareguardChecks } from './sheetchecks.js';
+import { SHEET_RULES, sheetCheckColumns, sheetCheckReds, bareguardChecks, unclearNumberColumn } from './sheetchecks.js';
 import { tableCheckWhatFailsOnInput } from './sheetrun.js';
 import { isColumnChoiceRule } from './sheetoffer.js';
 import { rulesOfLine } from './sheetblock.js';
 import { wordsSaidOn } from './pagebits.js';
 import { REASON } from './reasons.js';
-import { sheetNotOneOfText, notFieldOfCheckText, notColumnOfText, notInYourWordsText, NO_ANSWER_BOX, TABLE_CHECK_FAILS, SUGGESTION_NOT_OBJECT, notASheetLineText } from './refusalwords.js';
+import { sheetNotOneOfText, notFieldOfCheckText, notColumnOfText, notInYourWordsText, NO_ANSWER_BOX, TABLE_CHECK_FAILS, unclearNumbersText, SUGGESTION_NOT_OBJECT, notASheetLineText } from './refusalwords.js';
 
 const V = /** @type {any} */ (rubricVocabulary);
 
@@ -78,6 +78,9 @@ export async function buildSheetLine({ line, tables, suggestions }) {
     const miss = groundedLiterals(bareguardChecks([probe])[0], words).missing;
     if (miss.length > 0) { refuse('groundedLiterals', notInYourWordsText(miss[0].kind, JSON.stringify(miss[0].value))); continue; }
     if (f.rule === 'cells' && claimSchema(bareguardChecks([probe])[0]) === null) { refuse('claimSchema', NO_ANSWER_BOX); continue; }
+    // M25 am1c: a check that reads a column as numbers is refused when `columnNumbers` (the one reader) says the column is no number column (unclear cells like `1,250`, or both styles mixed)
+    const unclear = unclearNumberColumn(probe, tables[role]);
+    if (unclear !== null) { refuse('unclearNumbers', unclearNumbersText(unclear.column, unclear.cell)); continue; }
     if (f.rule === 'table') {
       const what = tableCheckWhatFailsOnInput(probe, tables);
       // M25 am1b: a file check a `~` rule holds that fails on the draft's sheet is no Not checked: the draft is stopped, naming the rule and the rows (src/drafter.js). With no rule it is refused as before (M10b am5).
