@@ -20,9 +20,8 @@ const LINE = { n: 1, text: 'Read the sheet and check all 4 rows', rules: [RULE] 
 const MATH = { rule: 'table', table: 'sales', op: 'rowMath', fn: 'mul', a: 'Amount', b: 'Qty', result: 'Total', covers: [1] };
 const SENTENCE = `line 1: your rule "${RULE}" is a file check, and it already fails on the sheet "sales" (rows where the result is wrong: 3). Fix the sheet and draft again.`;
 
-test('(a1) the builder: a file check your rule holds that fails on the sheet is not Not checked; it is listed as a failing rule with its rows', async () => {
+test('(a1) the builder: a file check your rule holds that fails on the sheet is listed as a failing rule with its rows', async () => {
   const r = await buildSheetChecks({ lines: [LINE], tables: tablesOf(WRONG_CSV), suggestions: [{ ...MATH, line: 1 }] });
-  assert.deepEqual(r.notChecked, {});
   assert.deepEqual(r.ruleFails.map((f) => [f.line, f.rule, f.text, f.table, f.what]), [[1, 1, RULE, 'sales', 'rows where the result is wrong: 3']]);
 });
 

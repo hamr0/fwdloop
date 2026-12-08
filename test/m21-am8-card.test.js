@@ -639,7 +639,8 @@ rtest('item 6: a sheet check refused reads its reason alone, in plain words (no 
   exactly((await why({ ...ROWS, where: [{ column: 'Amount', cmp: 'gt', value: 777 }], covers: [2] })).reason, 'number 777 is not in your words.');
   inSrc('src/sheetbuild.js', 'This check has no answer box.', ['no answer box for this check']);
   const dup = { aging: sheetTable(parseCsv('Invoice #,Customer,Due date,Amount\nINV-1,A,2026-01-01,5\nINV-2,A,2026-01-02,6\n')) };
-  exactly((await why({ rule: 'table', table: 'aging', op: 'noDuplicates', column: 'Customer', covers: [2] }, dup)).reason, 'The table check already fails on the sheet.');
+  // M25 am1b: a table check no rule holds is refused with this sentence; one a rule holds stops the draft instead
+  exactly((await why({ rule: 'table', table: 'aging', op: 'noDuplicates', column: 'Customer', covers: [] }, dup)).refused, 'The table check already fails on the sheet.');
   // the vocabulary reason is a plain sentence of the check's own names, with no helper frame
   const v = await why({ rule: 'cells', table: 'aging', op: 'nope', covers: [2] });
   if (/suggestion refused|vocabulary:/.test(v.reason)) MISS.push(`\n  still framed: ${v.reason}`);

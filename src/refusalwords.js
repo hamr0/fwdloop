@@ -1326,6 +1326,8 @@ export const SHEET_STEP_NEEDS_OBJECT = 'a sheet step must answer with an object,
 export const SHEET_CHECK_FAILED = 'a sheet check failed';
 /** @param {number} line @param {string} name @param {string} table @param {string} what */
 export const tableCheckFailsOnInputText = (line, name, table, what) => `line ${line}: the table check "${name}" already fails on the input "${table}" (${what}), so this step could never pass. A table check judges the input sheet itself; to check what the step gives, use a cells check.`;
+/** M25 am1b: a file check your rule holds already fails on the sheet the draft was made with; `what` is bareguard's words with the failing rows @param {number} line @param {string} rule @param {string} table @param {string} what */
+export const ruleFileCheckFailsText = (line, rule, table, what) => `line ${line}: your rule "${rule}" is a file check, and it already fails on the sheet "${table}" (${what}). Fix the sheet and draft again.`;
 /** the rows a claim names, in words @param {number[]} rows */
 export const claimRowsText = (rows) => (rows.length > 0 ? `rows ${rows.join(', ')}` : 'no rows');
 /** @param {string} list @param {number} n */

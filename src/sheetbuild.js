@@ -15,7 +15,7 @@
 import { isRec } from './isrec.js';
 import { rubricVocabulary, claimSchema, groundedLiterals } from 'bareguard';
 import { SHEET_RULES, sheetCheckColumns, sheetCheckReds, bareguardChecks } from './sheetchecks.js';
-import { tableChecksFailingOnInput } from './sheetrun.js';
+import { tableCheckWhatFailsOnInput } from './sheetrun.js';
 import { isColumnChoiceRule } from './sheetoffer.js';
 import { rulesOfLine } from './sheetblock.js';
 import { wordsSaidOn } from './pagebits.js';
@@ -39,9 +39,10 @@ export function toSuggestion(ai) {
 
 /**
  * @typedef {{check: any, covers: number[]}} Placed
+ * @typedef {{line: number, rule: number, text: string, table: string, what: string}} RuleFail a file check the rule holds that already fails on the draft's sheet (M25 am1b)
  * @typedef {{rule: number, text: string, state: 'built'|'column'|'agent-row'|'not-checked', reason: string|null, id: string|null}} RuleState
  * @param {{line: {n: number, text?: string, rules?: string[], guardrail?: string, rule?: string}, tables: Record<string, {header: string[], rows: any[]}>, suggestions: any[]}} o
- * @returns {Promise<{rows: RuleState[], ruleRows: Placed[], agentRows: Placed[], defaultRows: Placed[], checks: any[], refused: {helper: string, why: string}[]}>}
+ * @returns {Promise<{rows: RuleState[], ruleRows: Placed[], agentRows: Placed[], defaultRows: Placed[], checks: any[], refused: {helper: string, why: string}[], ruleFails: RuleFail[]}>}
  */
 export async function buildSheetLine({ line, tables, suggestions }) {
   const rules = rulesOfLine(line);
@@ -51,6 +52,8 @@ export async function buildSheetLine({ line, tables, suggestions }) {
   const refused = [];
   /** @type {Map<number, string>} */
   const refusedFor = new Map();
+  /** @type {RuleFail[]} */
+  const ruleFails = [];
   /** @type {{nums: number[], fields: Record<string, any>}[]} */
   const buildable = [];
   for (const src of suggestions) {
@@ -76,8 +79,10 @@ export async function buildSheetLine({ line, tables, suggestions }) {
     if (miss.length > 0) { refuse('groundedLiterals', notInYourWordsText(miss[0].kind, JSON.stringify(miss[0].value))); continue; }
     if (f.rule === 'cells' && claimSchema(bareguardChecks([probe])[0]) === null) { refuse('claimSchema', NO_ANSWER_BOX); continue; }
     if (f.rule === 'table') {
-      const fails = await tableChecksFailingOnInput({ steps: [{ fromLine: line.n, close: { class: 'green', sheet: [probe] } }] }, tables);
-      if (fails.length > 0) { refuse('runTableChecks', TABLE_CHECK_FAILS); continue; }
+      const what = tableCheckWhatFailsOnInput(probe, tables);
+      // M25 am1b: a file check a `~` rule holds that fails on the draft's sheet is no Not checked: the draft is stopped, naming the rule and the rows (src/drafter.js). With no rule it is refused as before (M10b am5).
+      if (what !== null && nums.length > 0) { for (const n of nums) ruleFails.push({ line: line.n, rule: n, text: rules[n - 1], table: role, what }); continue; }
+      if (what !== null) { refuse('runTableChecks', TABLE_CHECK_FAILS); continue; }
     }
     buildable.push({ nums, fields: check });
   }
@@ -116,7 +121,7 @@ export async function buildSheetLine({ line, tables, suggestions }) {
     const id = `l${line.n}d1`;
     defaultRows.push({ check: { id, rule: 'cells', table: all[0].table, claim: id, op: 'count', column: sheetCheckColumns(all[0])[0] ?? tables[all[0].table].header[0], covers: [], row: 'default' }, covers: [] });
   }
-  return { rows, ruleRows, agentRows, defaultRows, checks: [...all, ...defaultRows.map((p) => p.check)], refused };
+  return { rows, ruleRows, agentRows, defaultRows, checks: [...all, ...defaultRows.map((p) => p.check)], refused, ruleFails };
 }
 
 // borrowed-from: bareloop src/sheetbuild.js@v0.60.0 (`buildSheetChecks`: the suggestions and the sheet lines in, one result per line out; the check block (`setSheet`) holds the rows. fwd's own `buildSheetChecks` rewrote a declaration's
@@ -125,8 +130,8 @@ export async function buildSheetLine({ line, tables, suggestions }) {
  * Build the checks of every sheet line from the reply's suggestions, each routed to its job line by its own `line`. Every sheet line in `lines` gets a result, a line with no suggestion included (its rules are
  * then Not checked with the no-pick sentence, never silently nothing). A suggestion that names no sheet line, or is not an object, is refused and listed with its helper.
  * @param {{lines: {n: number, text?: string, rules?: string[], guardrail?: string, rule?: string}[], tables: Record<string, {header: string[], rows: any[]}>, suggestions: any[]}} o
- * @returns {Promise<{built: Record<number, Awaited<ReturnType<typeof buildSheetLine>>>, checks: any[], notChecked: Record<string, string>, refused: {line: number|null, helper: string, why: string}[]}>}
- * `notChecked`: `line N: "rule"` -> the refusal that named it (or `REASON.noPick`), for each rule of a sheet line that no check holds
+ * @returns {Promise<{built: Record<number, Awaited<ReturnType<typeof buildSheetLine>>>, checks: any[], notChecked: Record<string, string>, refused: {line: number|null, helper: string, why: string}[], ruleFails: RuleFail[]}>}
+ * `ruleFails` (M25 am1b): a rule's file check that fails on the draft's sheet, one per rule it covers; the drafter stops the draft on any. `notChecked`: `line N: "rule"` -> the refusal that named it (or `REASON.noPick`), for each rule of a sheet line that no check holds
  */
 export async function buildSheetChecks({ lines, tables, suggestions }) {
   /** @type {Record<number, Awaited<ReturnType<typeof buildSheetLine>>>} */
@@ -135,6 +140,8 @@ export async function buildSheetChecks({ lines, tables, suggestions }) {
   const notChecked = {};
   /** @type {{line: number|null, helper: string, why: string}[]} */
   const refused = [];
+  /** @type {RuleFail[]} */
+  const ruleFails = [];
   /** @type {Map<number, any[]>} */
   const byLine = new Map(lines.map((l) => [l.n, []]));
   for (const s of suggestions) {
@@ -147,9 +154,10 @@ export async function buildSheetChecks({ lines, tables, suggestions }) {
     const r = await buildSheetLine({ line, tables, suggestions: byLine.get(line.n) ?? [] });
     built[line.n] = r;
     for (const x of r.refused) refused.push({ line: line.n, ...x });
+    ruleFails.push(...r.ruleFails);
     for (const row of r.rows) if (row.state === 'not-checked') notChecked[`line ${line.n}: "${row.text}"`] = /** @type {string} */ (row.reason);
   }
-  return { built, checks: lines.flatMap((l) => built[l.n].checks), notChecked, refused };
+  return { built, checks: lines.flatMap((l) => built[l.n].checks), notChecked, refused, ruleFails };
 }
 
 /**

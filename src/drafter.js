@@ -19,7 +19,7 @@
 import {
   NO_PRICE_TO_HOLD, actionFlagBadText, PAGE_NEEDS_FOLDER, DRAFT_MONEY_USED_UP, DRAFT_ANSWER_CUT_OFF, DRAFT_ANSWER_IN_TEXT, draftAnswerNotJsonText, providerFailedText, toolsListUnreadableText,
   capLeftTooSmallText, atLeastText, tooManyAsksSpentText, shapeLookSkippedLine, draftRoundWhy, sheetLineUnplacedWhy,
-  carriedFieldsRed, CARRIED_SHEET_RED, notCheckedLineText,
+  carriedFieldsRed, CARRIED_SHEET_RED, notCheckedLineText, ruleFileCheckFailsText,
 } from './refusalwords.js';
 import { isRec } from './isrec.js';
 import { Loop, HaltError } from 'bare-agent';
@@ -897,6 +897,8 @@ export async function draft({
     // M19 S3 (bareloop's order): the sheet checks code built from the reply's suggestions become the block's own rows after the AI's edits; a Revise keeps a Drop of the very same check
     if (sheetTurn && sheetTables) {
       sheetBuilt = await buildSheetChecks({ lines: lines.filter((l) => sheetLineNums.includes(l.n)), tables: sheetTables, suggestions: sheetSuggested });
+      // M25 am1b: a file check your rule holds that fails on the draft's sheet stops the draft ($0 more, no try can change the sheet), naming the line, the rule and the rows
+      if (sheetBuilt.ruleFails.length > 0) return earlyStop(sheetBuilt.ruleFails.map((f) => ruleFileCheckFailsText(f.line, f.text, f.table, f.what)), 'sheet-rule-fails');
       block.setSheet(sheetBuilt);
       block.carrySheetDropped(carriedSheetDropped);
       onSheetDropped(block.sheetDroppedRecord());

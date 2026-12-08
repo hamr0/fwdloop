@@ -83,11 +83,10 @@ test('(b2) through the real drafter (M25 am1): a table check whose covers names 
   assert.deepEqual([tbl.row, tbl.covers], [undefined, [1]]);
 });
 
-test('(c) a rule whose check was refused keeps the refusal as its reason', async () => {
-  const bad = { ...ROWCOUNT, n: 99, covers: [1] }; // 99 is not in the person's words
-  const r = await run([bad, OVER]);
-  assert.equal(r.ok, true, JSON.stringify(r.reds));
-  const line = r.notChecked.find((t) => t.startsWith(R1));
-  assert.ok(line && line.endsWith(' — The table check already fails on the sheet.'), String(line));
-  assert.equal(line.includes(NO_PICK), false);
+// M25 am1b: a table check whose covers names rule 1 that fails on the sheet (here 99 rows, the sheet has 8) stops the draft, naming the rule and the failing check's words
+test('(c) a table check that holds a rule and already fails on the sheet stops the draft (M25 am1b)', async () => {
+  const r = await run([{ ...ROWCOUNT, n: 99 }, OVER]);
+  assert.equal(r.ok, false);
+  assert.equal(r.stop, 'sheet-rule-fails');
+  assert.ok(r.reds[0].startsWith(`line 2: your rule "every invoice appears exactly once, all 8 of them" is a file check, and it already fails on the sheet "aging"`), r.reds[0]);
 });

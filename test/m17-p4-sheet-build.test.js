@@ -66,16 +66,21 @@ test('am2 must-fail: a suggestion bareguard refuses is never built; its rule is 
     [{ ...ROWS, table: 'elsewhere', covers: [2] }, 'tables', '"elsewhere" is not one of the line\'s sheets.'],
     [{ ...ROWS, where: [{ column: 'Price', cmp: 'gt', value: 500 }], covers: [2] }, 'columnAt', "'Price' is not a column of \"aging\"."],
     [{ ...ROWS, where: [{ column: 'Amount', cmp: 'gt', value: 777 }], covers: [2] }, 'groundedLiterals', 'number 777 is not in your words.'],
-    [{ rule: 'table', table: 'aging', op: 'noDuplicates', column: 'Customer', covers: [2] }, 'runTableChecks', 'The table check already fails on the sheet.'],
   ];
-  const dup = { aging: sheetTable(parseCsv('Invoice #,Customer,Due date,Amount\nINV-1,A,2026-01-01,5\nINV-2,A,2026-01-02,6\n')) };
   for (const [s, helper, say] of cases) {
-    const r = await buildSheetLine({ line: LINE, tables: helper === 'runTableChecks' ? dup : TABLES, suggestions: [s] });
+    const r = await buildSheetLine({ line: LINE, tables: TABLES, suggestions: [s] });
     assert.equal(r.checks.length, 0, helper);
     assert.equal(r.refused[0].helper, helper);
     assert.equal(r.rows[1].state, 'not-checked');
     assert.equal(r.rows[1].reason, say, helper);
   }
+  // a table check that covers no rule and already fails on the sheet is refused as before (M10b am5); one a rule holds stops the draft (M25 am1b), see test/m25-am1b-file-rule-fails.test.js
+  const dup = { aging: sheetTable(parseCsv('Invoice #,Customer,Due date,Amount\nINV-1,A,2026-01-01,5\nINV-2,A,2026-01-02,6\n')) };
+  const noDup = { rule: 'table', table: 'aging', op: 'noDuplicates', column: 'Customer' };
+  const none = await buildSheetLine({ line: LINE, tables: dup, suggestions: [{ ...noDup, covers: [] }] });
+  assert.deepEqual([none.checks.length, none.refused[0].helper, none.refused[0].why, none.ruleFails], [0, 'runTableChecks', 'The table check already fails on the sheet.', []]);
+  const held = await buildSheetLine({ line: LINE, tables: dup, suggestions: [{ ...noDup, covers: [2] }] });
+  assert.deepEqual([held.checks.length, held.refused, held.ruleFails.map((f) => f.rule)], [0, [], [2]]);
 });
 
 test('am2 must-fail: the AI writes no sheet check: its id, claim and text are dropped; the plan holds only what code built', async () => {

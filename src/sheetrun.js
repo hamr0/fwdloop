@@ -123,19 +123,28 @@ export async function tableChecksFailingOnInput(declaration, tables) {
   for (const s of Array.isArray(declaration?.steps) ? declaration.steps : []) {
     const list = s?.close?.class === 'green' && Array.isArray(s.close.sheet) ? s.close.sheet : [];
     for (const c of list) {
-      if (!isRec(c) || c.rule !== 'table' || typeof c.table !== 'string' || !isRec(tables[c.table])) continue;
-      const sha = tableSha(tables[c.table]);
-      if (sha === null) continue; // bareguard cannot read the sheet as a table: the draft's own sheet look has said so
-      let row;
-      try {
-        const rubric = createRubric({ schema: 1, goal: 'sheet', inputs: [{ name: c.table, sha256: sha }], checkpoints: { sheet: { gating: true, checks: withDecimals(bareguardChecks([c]), tables) } }, maxReds: 3 });
-        row = runTableChecks(rubric, 'sheet', { [c.table]: tables[c.table] }).find((r) => r.id === c.id);
-      } catch { continue; }
-      if (!row || row.verdict !== 'red') continue;
-      const gaps = renderGaps(row.gaps);
-      const what = gaps.startsWith(`${c.id}: `) ? gaps.slice(c.id.length + 2) : gaps;
-      reds.push(tableCheckFailsOnInputText(s.fromLine, sheetCheckName(c), c.table, what));
+      const what = tableCheckWhatFailsOnInput(c, tables);
+      if (what !== null) reds.push(tableCheckFailsOnInputText(s.fromLine, sheetCheckName(c), c.table, what));
     }
   }
   return reds;
+}
+
+/**
+ * M25 am1b: the one place a `table` check is run on the draft-time sheet (M10b am5): what failed in bareguard's words (for a rowMath: `rows where the result is wrong: 3`, the sheet's own row numbers), or null when it
+ * passes, is no table check, or cannot be run (a `stopped` check, a rubric or sheet bareguard cannot read: the draft's own sheet look has said so). Bareguard names the failing rows only, not their cells.
+ * @param {any} c one sheet check @param {Record<string, {header: string[], rows: any[]}>} tables @returns {string|null}
+ */
+export function tableCheckWhatFailsOnInput(c, tables) {
+  if (!isRec(c) || c.rule !== 'table' || typeof c.table !== 'string' || !isRec(tables[c.table])) return null;
+  const sha = tableSha(tables[c.table]);
+  if (sha === null) return null;
+  let row;
+  try {
+    const rubric = createRubric({ schema: 1, goal: 'sheet', inputs: [{ name: c.table, sha256: sha }], checkpoints: { sheet: { gating: true, checks: withDecimals(bareguardChecks([c]), tables) } }, maxReds: 3 });
+    row = runTableChecks(rubric, 'sheet', { [c.table]: tables[c.table] }).find((r) => r.id === c.id);
+  } catch { return null; }
+  if (!row || row.verdict !== 'red') return null;
+  const gaps = renderGaps(row.gaps);
+  return gaps.startsWith(`${c.id}: `) ? gaps.slice(c.id.length + 2) : gaps;
 }
