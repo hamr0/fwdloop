@@ -5963,3 +5963,15 @@ M25 am1 — a file rule is checked and shown as yours, and a step with only file
 Done when: M25 walk step (1), the rule alone, drafts and runs green on hamr's real panel with the rule shown ✓ `[you]`; the same sheet with one wrong Total drafts the same and runs red naming that row; on the saved runs of F194/F195/F344 no other line's verdict changes.
 
 Must fail when: a file rule shows "you judge it at Accept" while a file check holds it; a file check no rule names covers a rule; a step with only file checks is refused at $0; a wrong row runs green.
+
+**M25 am1a — SIGNED by hamr 2026-12-08 ("sign m25 am1a."), the text exactly as shown, below (.claude/scratch/v0.68.0/m25-am1a-shown.md, sha256 dc0b142b…).** Why: building am1 item 2 found a file-only step answers only `done`, so the signed happened check reds it every try (src/runner.js:398); hamr picked A, the AI answers one count that code checks.
+
+M25 am1a — a step with only file rules answers one count, and code checks it.
+
+1. When a step's only sheet checks are file checks (M25 am1 item 2), code adds its own `$` `[default]` count check (bareguard `count`) on one column the first file check reads. The AI answers that count; code checks it against the input sheet. It cannot be dropped.
+2. The step's answer is then never empty, so the signed happened check (the answer exists and is non-empty) stays as it is, with no exception.
+3. The step is green only when the count is right and every file check passes; a failing file check names the row.
+
+Done when: M25 walk step (1), the rule alone, drafts and runs green on hamr's real panel, with the rule ✓ `[you]` and the count ✓ `[default]`; the same sheet with one wrong Total runs red naming that row; a wrong count runs red.
+
+Must fail when: a file-only step goes green with an empty answer; the happened check gets an exception; a wrong count runs green; the count check can be dropped.
