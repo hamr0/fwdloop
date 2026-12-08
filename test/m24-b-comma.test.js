@@ -79,8 +79,8 @@ test('item 4: draft-time allNumbers on the comma column is not red (sheet check 
   assert.deepEqual(await tableChecksFailingOnInput({ steps: [step] }, { money: t }), []);
 });
 
-test('item 5, O2: a column whose cells are all like 12,500 reads as thousands (named limit)', () => {
-  assert.equal(totalOf(['12,500', '8,000']), 'Total of rows 2, 3: 20,500 (computed by code from the rows named)');
+test('item 5, O2: a column whose cells are all like 12,500 is not a number column (M25 C replaces the named limit)', () => {
+  assert.match(totalOf(['12,500', '8,000']), /not computed/);
 });
 
 test('named port: the COMMA_NUMBER literal in src/sheetfind.js is the page money reader\'s NUM_COMMA, character for character', async () => {
