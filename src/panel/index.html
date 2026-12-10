@@ -4098,7 +4098,7 @@
   var auditExpanded = {}; // step -> true/false once a human toggled it; reset when the run changes
   var auditExpandedRun = null;
   // M8 item 6: cross-run learnings, READ-ONLY: what the drafter was handed from earlier runs. ONE fold at the top of the Audit tab, in both views, hidden when the run was handed nothing.
-  // borrowed-from: bareloop src/panel/index.html@v0.47.1 (417e80c, the learnings fold arrow; the rest as @v0.46.0 :2843-2931: learnRow, learnHintLabel, renderAuditLearnings), drawn in fwdloop's own fold (the schedule section's header and body shape)
+  // borrowed-from: bareloop src/panel/index.html@v0.47.1 (417e80c, the learnings fold arrow; the rest as @8b3d8156 :2843-2931: learnRow, learnHintLabel, renderAuditLearnings), drawn in fwdloop's own fold (the schedule section's header and body shape)
   // instead of bareloop's .audit-part button. The fields come from the server (learn.js parseHintBlock, the one reader of the block) - this page never splits the prose. No edit, no button but the fold.
   function learnRow(tbody, testid, label, lines){
     var tr = document.createElement("tr");
