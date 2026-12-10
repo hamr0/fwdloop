@@ -77,7 +77,7 @@ const WORD_DIRECTION = [
   ['before', 'maxWords', 0, [['no', 'more', 'than'], ['not', 'more', 'than'], ['not', 'over'], ['not', 'above'], ['not', 'longer', 'than'], ['no', 'longer', 'than'], ['at', 'most'], ['up', 'to'], ['max'], ['maximum'], ['maximum', 'of']]],
   ['before', 'minWords', 0, [['no', 'fewer', 'than'], ['no', 'less', 'than'], ['no', 'shorter', 'than'], ['not', 'shorter', 'than'], ['not', 'fewer', 'than'], ['not', 'less', 'than'], ['not', 'under'], ['not', 'below'], ['at', 'least'], ['min'], ['min', 'of'], ['minimum'], ['minimum', 'of']]],
   ['before', 'maxWords', -1, [['under'], ['fewer', 'than'], ['less', 'than'], ['shorter', 'than'], ['below']]],
-  ['before', 'minWords', 1, [['more', 'than'], ['over'], ['above']]],
+  ['before', 'minWords', 1, [['more', 'than'], ['longer', 'than'], ['over'], ['above']]],
   ['after', 'minWords', 0, [['minimum'], ['min'], ['at', 'least'], ['or', 'more'], ['or', 'above'], ['or', 'over'], ['or', 'longer']]],
   ['after', 'maxWords', 0, [['maximum'], ['max'], ['at', 'most'], ['or', 'fewer'], ['or', 'less'], ['or', 'under']]],
 ];
@@ -227,8 +227,9 @@ export function countCheck(text) {
 
 // ---- what count a job LINE says (hamr 2026-12-03: "List 3" = at least 1, no maximum; code reads it, never the AI) ----------------------------------------------------------
 // LINE_NUM, written out in each literal below (fwd's no-dynamic-RegExp guard; bareloop v0.67.0 built these with new RegExp): \d+(?:[:/.,]\d+)*|one|two|three|four|five|six|seven|eight|nine|ten
-/** a range ("3 to 5", "between 3 and 5") is no single count */
-const LINE_RANGE = /\b(?:\d+(?:[:/.,]\d+)*|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:to|-|–|or)\s*(?:\d+(?:[:/.,]\d+)*|one|two|three|four|five|six|seven|eight|nine|ten)\b|\bbetween\s+(?:\d+(?:[:/.,]\d+)*|one|two|three|four|five|six|seven|eight|nine|ten)\s+and\s+(?:\d+(?:[:/.,]\d+)*|one|two|three|four|five|six|seven|eight|nine|ten)\b/i;
+// borrowed-from: bareloop src/checkpick.js@v0.68.0 (94765b43)
+/** a range ("3 to 5", "between 3 and 5") is no single count. A range number is ONE digit group (\d+|number words): "1.2-3" holds the range "2-3" from the group after the dot, and a group-run regex retried every group at every start (quadratic) */
+const LINE_RANGE = /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:to|-|–|or)\s*(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b|\bbetween\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+and\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/i;
 /** what a number counts when it is not a result: money, a measure, a time span or a percent right after it */
 const NOT_RESULTS = /^(?:dollars?|usd|eur|euros?|pounds?|gbp|cents?|stars?|days?|nights?|hours?|minutes?|miles?|km|kg|words?|characters?|years?|months?|weeks?|am|pm|percent|%)(?![A-Za-z])/i;
 /** the plural-looking words a number word must NOT be followed by ("one this") */
@@ -247,22 +248,24 @@ const pluralFollows = (after) => { const m = /^\s+([A-Za-z]{3,})(?![A-Za-z])/.ex
 export function jobLineCount(text) {
   const line = String(text ?? '');
   if (LINE_RANGE.test(line)) return null;
-  /** @type {{n: number, before: string}[]} */
+  /** @type {{n: number, at: number}[]} */
   const found = [];
-  for (const m of line.matchAll(/(?<![\w$€£.,:/-])(\d+(?:[:/.,]\d+)*|one|two|three|four|five|six|seven|eight|nine|ten)(?![\w.,:/]*\w)/gi)) {
+  // borrowed-from: bareloop src/checkpick.js@v0.68.0 (94765b43)
+  for (const m of line.matchAll(/(?<![\w$€£.,:/-])(\d+(?:[:/.,]\d+)*|one|two|three|four|five|six|seven|eight|nine|ten)(?![.,:/]*\w)/gi)) {
     const at = m.index ?? 0;
-    const before = line.slice(0, at);
+    let back = at; // the last non-space char before the number: a money sign there makes it a price
+    while (back > 0 && /\s/.test(line[back - 1])) back--;
     const after = line.slice(at + m[1].length);
-    if (/[$€£]\s*$/.test(before) || /^-\s*[A-Za-z]/.test(after) || NOT_RESULTS.test(after.trimStart()) || /[:/.,]/.test(m[1])) continue;
+    if ((back > 0 && '$€£'.includes(line[back - 1])) || /^-\s*[A-Za-z]/.test(after) || NOT_RESULTS.test(after.trimStart()) || /[:/.,]/.test(m[1])) continue;
     const isDigits = /^\d+$/.test(m[1]);
     if (!isDigits && !pluralFollows(after)) continue;
     const n = isDigits ? Number(m[1]) : NUMBER_WORDS[m[1].toLowerCase()];
     if (n >= 1900 && n <= 2100) continue;
-    found.push({ n, before });
+    found.push({ n, at });
   }
   if (found.length !== 1 || found[0].n < 1) return null;
-  const { n, before } = found[0];
-  const q = LINE_QUALIFIER.exec(before)?.[1].toLowerCase().replace(/\s+/g, ' ');
+  const { n, at } = found[0];
+  const q = LINE_QUALIFIER.exec(line.slice(0, at))?.[1].toLowerCase().replace(/\s+/g, ' ');
   if (q === undefined) return { min: 1 };
   if (q === 'exactly' || q === 'precisely') return { min: n, max: n };
   const c = /** @type {any} */ (countCheck(`${q} ${n} items`));

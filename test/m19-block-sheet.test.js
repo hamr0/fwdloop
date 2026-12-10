@@ -12,12 +12,13 @@ const LINE = { n: 2, text: 'Put each invoice in its bucket as of 2026-10-11', gu
 const ROWS = { rule: 'cells', table: 'aging', claim: 'x', op: 'rows', where: [{ column: 'Amount', cmp: 'gt', value: 500 }] };
 const NODUP = { rule: 'table', table: 'aging', op: 'noDuplicates', column: 'Invoice #' };
 
-async function sheetBlock() {
+// M25 am1: a table check whose covers names a rule is that rule's [you] row, so the [agent] table row these tests drop is one that covers none (`nodupCovers` [] by default)
+async function sheetBlock(nodupCovers = []) {
   const b = new CheckBlock({ texts: {}, labels: ['aging'], asks: true, split: true, cited: false });
   b.setSheetLines([2]);
   b.fromJob([{ n: 1, text: 'Read the report', rules: [] }, { n: 2, text: LINE.text, rules: ['every invoice appears exactly once', 'flag amounts over 500'] }]);
   b.reconcile();
-  b.setSheet(await buildSheetChecks({ lines: [LINE], tables: TABLES, suggestions: [{ line: 2, ...NODUP, covers: [1] }, { line: 2, ...ROWS, covers: [2] }] }));
+  b.setSheet(await buildSheetChecks({ lines: [LINE], tables: TABLES, suggestions: [{ line: 2, ...NODUP, covers: nodupCovers }, { line: 2, ...ROWS, covers: [2] }] }));
   return b;
 }
 
@@ -34,6 +35,10 @@ test('before the sheet is built a sheet line asks nothing and says it has no pic
   assert.deepEqual(done.rows.filter((r) => r.kind === 'sheet').map((r) => [r.by, r.state]), [['agent', 'built']]);
   assert.ok(!done.rows.some((r) => r.kind === 'sheet' && r.by === 'default'), 'fwd keeps: no `[default]` sheet row (M16 am4)');
   assert.ok(!done.rows.some((r) => r.kind === 'prose'), 'fwd keeps: no `$prose` row');
+  // M25 am1: the same table check with covers [1] holds rule 1 (a [you] rule row), and leaves no [agent] sheet row
+  const tied = await sheetBlock([1]);
+  assert.equal(tied.rows.find((r) => r.key === 'L2.~1').state, 'built');
+  assert.deepEqual(tied.rows.filter((r) => r.kind === 'sheet'), []);
 });
 
 test('Drop on the [agent] sheet row: the check leaves the sheet part, the row is a suggestion with Add, the record is fwd\'s shape; Add puts it back; a [you] row has no Drop', async () => {

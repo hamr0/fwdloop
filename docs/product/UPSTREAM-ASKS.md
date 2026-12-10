@@ -143,6 +143,23 @@ it · the fix (upstream commit/PR) · the version fwdloop consumed.**
   after; no shim in fwd.
   - *Status 2026-12-07: shipped in bareguard 0.43.0 (per-column `decimals`). Validated by F340 (all bars PASS on 0.43.0). Used in fwdloop by M24 amendment 4 (package.json `^0.43.0`; src/sheetchecks.js `withDecimals`, src/sheetfind.js `columnNumbers`). The "not yet asked" and "B (2)-(4) wait for this" above are stale.*
 
+- **bareguard · a count of rows the step answers, with no column** (asked 2026-12-08 by hamr).
+  *Facts:* installed bareguard 0.43.0: a `cells` `count` needs a column ("column is required
+  for cells op count") and counts that column's non-blank cells
+  (src/primitives/rubric-cells.js:917); `countIf` needs 1-20 `where` conditions; `rowCount` is
+  a `table` check with no claim. fwdloop M25 am1a gives a step whose only sheet checks are file
+  checks one `$` count the step answers, so it must pick a column. A blank cell in that column
+  makes the honest row count red: self-review round 2 (2026-12-08) reproduced it at $0 on
+  `Id,Name / ,x / 2,y` with a rowCount-only line (count on `Id`; the true answer 2 is red
+  `l2d1: claimed value does not match (2)` every try). The pick is also made on the draft-time
+  sheet only, so a later file with a blank in that column reds a right count.
+  *Ask:* a claim check whose value is the number of data rows of a table (for example `count`
+  with no `column`), so the step answers "how many rows" and no column or blank is involved.
+  *Who:* hamr 2026-12-08 ("ask bareguard"); the guard session is told.
+  *Status:* fwdloop releases with the column pick as built (ledger bullets on
+  src/sheetbuild.js stay open). When it ships: a pre-registered $0 POC on the installed
+  package, then a signed fwd amendment switches the am1a count to it.
+
 ## Watch list (not asks — becomes one only when a run proves it)
 
 - **bare-agent · `response_format` / JSON-schema pass-through in the OpenAI provider.** The

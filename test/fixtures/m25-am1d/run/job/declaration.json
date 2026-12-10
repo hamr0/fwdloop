@@ -1,0 +1,106 @@
+{
+  "steps": [
+    {
+      "primitives": [
+        "addressCells"
+      ],
+      "reads": [
+        "sheet"
+      ],
+      "emits": "row_checks",
+      "fromLine": 1,
+      "close": {
+        "class": "green",
+        "columns": [
+          {
+            "source": "sheet",
+            "column": "Total"
+          },
+          {
+            "source": "sheet",
+            "column": "Amount"
+          },
+          {
+            "source": "sheet",
+            "column": "Qty"
+          }
+        ],
+        "sheet": [
+          {
+            "id": "l1r1",
+            "rule": "table",
+            "table": "sheet",
+            "op": "rowMath",
+            "fn": "mul",
+            "a": "Amount",
+            "b": "Qty",
+            "result": "Total",
+            "covers": [
+              1
+            ]
+          },
+          {
+            "id": "l1d1",
+            "rule": "cells",
+            "table": "sheet",
+            "claim": "l1d1",
+            "op": "count",
+            "column": "Amount",
+            "covers": [],
+            "row": "default"
+          }
+        ]
+      },
+      "goal": "Read the sheet and check all 4 rows"
+    },
+    {
+      "primitives": [
+        "write"
+      ],
+      "reads": [
+        "row_checks"
+      ],
+      "emits": "written_output",
+      "fromLine": 2,
+      "close": {
+        "class": "hitl"
+      },
+      "goal": "Write it out"
+    }
+  ],
+  "guardrailClasses": {
+    "1": "green"
+  },
+  "refused": [],
+  "inputFacts": {
+    "sheet": []
+  },
+  "flowType": "plain",
+  "checkList": [
+    {
+      "line": 1,
+      "key": "L1.sheet.l1r1",
+      "from": "rule",
+      "by": "you",
+      "kind": "sheet",
+      "state": "built",
+      "rule": 1,
+      "part": {
+        "line": 1,
+        "part": 0
+      }
+    },
+    {
+      "line": 1,
+      "key": "L1.sheet.l1d1",
+      "from": "default",
+      "by": "default",
+      "kind": "sheet",
+      "state": "built",
+      "part": {
+        "line": 1,
+        "part": 1
+      }
+    }
+  ]
+}

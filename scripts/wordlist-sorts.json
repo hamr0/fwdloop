@@ -6209,11 +6209,6 @@
    "batch": 4,
    "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
   },
-  "declaration: line {}: every sheet check on this step is a table check, which judges the sheet itself and leaves the step nothing to answer. Pair it with at least one cells check that has a claim (for example rows, countIf, sumIf or band).": {
-   "cat": "person",
-   "batch": 4,
-   "why": "sheet check declaration red: fed to the drafter AND shown as draft refusal reds"
-  },
   "declaration: line {}:": {
    "cat": "person",
    "batch": 4,
@@ -6333,7 +6328,7 @@
    "cat": "prompt",
    "why": "sheet offer text told to the drafter model"
   },
-  "- A \"cells\" check names \"claim\", any short name (code renames it); the step is told only the shape of the answer, never the check. A \"table\" check has no claim and judges the input sheet itself, so it must already hold on that sheet; to check what a step gives, use a cells check. If every check of a step is a table check the step has nothing to answer: suggest at least one cells check too.": {
+  "- A \"cells\" check names \"claim\", any short name (code renames it); the step is told only the shape of the answer, never the check. A \"table\" check has no claim and judges the input sheet itself, so it must already hold on that sheet; to check what a step gives, use a cells check. If every check of a step is a table check, code adds one count of its own for the step to answer; you add none.": {
    "cat": "prompt",
    "why": "sheet offer text told to the drafter model"
   },

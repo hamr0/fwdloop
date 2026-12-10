@@ -1,0 +1,17 @@
+{
+  "model": {
+    "slot": "DEEPSEEK_API_KEY",
+    "model": "deepseek-flash"
+  },
+  "thinking": false,
+  "inputs": [
+    {
+      "id": "sheet",
+      "source": "/walks/rowmath-comma.csv",
+      "frozen": "/flow/runs/run-2/inputs/sheet.csv",
+      "sha256": "f92702848fd16109a634e956022bd9f6530a2e2ad5831e75279bbae591baf8b0",
+      "bytes": 105,
+      "tableSha": "9012b1b1b2e5a7d436f85bca8c245bd75ccb9d0dd35f285bc498af844e3d9888"
+    }
+  ]
+}

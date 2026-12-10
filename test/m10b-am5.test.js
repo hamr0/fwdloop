@@ -63,7 +63,7 @@ const draftCalls = (p) => p.calls.filter((c) => c.tools[0] === 'emit_declaration
 
 // M17 am2: the table check that already fails on the sheet is no longer a red sent back to the AI; code refuses that suggestion at build (runTableChecks) and its rule is Not checked with the reason
 test('through the real draft path: the bad table check is refused by code at build, never in the plan; its rule is Not checked with the reason, and nothing is sent back', async () => {
-  const stuck = fakeProvider([NO_WORDS, toolReply(decl([BAD, CELLS]))]);
+  const stuck = fakeProvider([NO_WORDS, toolReply(decl([{ ...BAD, covers: [] }, CELLS]))]);
   const r = await draft({ proseText: prose, provider: stuck, rates: RATES, modelId: MODEL, offerQuestions: false });
   assert.equal(r.ok, true, JSON.stringify(r.reds));
   assert.deepEqual(r.declaration.steps[1].close.sheet.map((c) => c.op), ['uniqueCount'], 'only the cells check is built');
@@ -71,7 +71,9 @@ test('through the real draft path: the bad table check is refused by code at bui
   assert.deepEqual(r.log.find((e) => e.sheetRefused)?.sheetRefused, [{ line: 2, helper: 'runTableChecks', why: 'The table check already fails on the sheet.' }], 'the refusal is in the round log');
   // the cells check holds rule 1; the table check's refusal names only rule 1, which is held, so the one Not checked rule is rule 2, as before
   assert.deepEqual(r.notChecked, ['line 2: "total the balance due" \u2014 No check was picked for it, so you judge it at Accept.']);
-  // a rule whose only suggestion is the bad table check shows it with the reason
+  // M25 am1b: a failing file check a `~` rule holds is no Not checked: the draft is stopped at once, naming the line, the rule and the rows
   const only = await draft({ proseText: prose, provider: fakeProvider([NO_WORDS, toolReply(decl([BAD, { ...CELLS, covers: [2] }]))]), rates: RATES, modelId: MODEL, offerQuestions: false });
-  assert.deepEqual(only.notChecked, ['line 2: "every customer appears exactly once" \u2014 The table check already fails on the sheet.']);
+  assert.equal(only.ok, false);
+  assert.equal(only.stop, 'sheet-rule-fails');
+  assert.deepEqual(only.reds, ['Rows 2, 3, 4, 5, 6 and 7 break your rule "every customer appears exactly once" (line 2). Fix rows 2, 3, 4, 5, 6 and 7 in the sheet and draft again.']);
 });

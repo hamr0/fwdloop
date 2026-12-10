@@ -11,7 +11,7 @@
 
 import {
   AT_MOST, MEASURED_WORDS, MEASURED_SOMETHING_ELSE, SHAPE_ITEM_TAILS, itemNotObjectText, itemUnreadableText, itemUnknownFieldText, itemFieldTooLongText, itemFieldTooShortText, itemEntriesAtMostText,
-  itemEntriesAtLeastText, itemTooManyText, itemFieldUnknownText, itemFieldTailText, itemReasonText, itemFieldReasonText, gapMissingText, gapUnreadableText, gapNotAListText, gapTooManyText,
+  itemEntriesAtLeastText, itemTooManyText, itemFieldUnknownText, itemFieldTailText, itemReasonText, itemFieldReasonText, gapMissingText, gapUnreadableText, gapNotAListText, gapTooManyText, gapTooManyEntriesText,
   gapCountUnderText, gapCountOverText, gapMoreProblemsText, gapCannotCheckText, itemCompareFailedText, itemCompareUnlikeText, itemMissingWhenText, itemDuplicateOfText,
 } from './refusalwords.js';
 export { MEASURED_WORDS };
@@ -106,6 +106,7 @@ export function plainShapeGap({ at, file, field = 'results' }, g, part = null) {
     case 'unreadable': return gapUnreadableText(at, f, file);
     case 'not-a-list': return gapNotAListText(at, f, file, measuredWords(g.measured));
     case 'too-many': return gapTooManyText(at, f, g.measured, g.limit);
+    case 'too-many-entries': return gapTooManyEntriesText(at, f, g.measured, g.limit);
     case 'count-under': return gapCountUnderText(at, f, g.measured, g.limit);
     case 'count-over': return gapCountOverText(at, f, g.measured, g.limit);
     case 'item-shape': {

@@ -1232,6 +1232,9 @@ export const gapUnreadableText = (at, f, file) => `${at}: ${f} in ${file} could 
 export const gapNotAListText = (at, f, file, measured) => `${at}: ${f} in ${file} is not a list (it is ${measured}) — give a list of items`;
 /** @param {string} at @param {string} f @param {unknown} measured @param {unknown} limit */
 export const gapTooManyText = (at, f, measured, limit) => `${at}: ${f} lists too many items to check (${measured} against a limit of ${limit})`;
+// borrowed-from: bareloop src/refusalwords.js@v0.68.0 (94765b43) (NAMED PORT: the tag's row 'shape-gap/too-many-entries' of refusalWords, here a named function like gapTooManyText)
+/** @param {string} at @param {string} f @param {unknown} measured @param {unknown} limit */
+export const gapTooManyEntriesText = (at, f, measured, limit) => `${at}: ${f} holds too many list entries to check (${measured} against a limit of ${limit})`;
 /** @param {string} at @param {string} f @param {unknown} measured @param {unknown} limit */
 export const gapCountUnderText = (at, f, measured, limit) => `${at}: ${f} lists ${measured} item(s), ${AT_LEAST} ${limit} are required`;
 /** @param {string} at @param {string} f @param {unknown} measured @param {unknown} limit */
@@ -1323,8 +1326,22 @@ export const SHEET_STEP_NEEDS_OBJECT = 'a sheet step must answer with an object,
 export const SHEET_CHECK_FAILED = 'a sheet check failed';
 /** @param {number} line @param {string} name @param {string} table @param {string} what */
 export const tableCheckFailsOnInputText = (line, name, table, what) => `line ${line}: the table check "${name}" already fails on the input "${table}" (${what}), so this step could never pass. A table check judges the input sheet itself; to check what the step gives, use a cells check.`;
+/** M25 am1c item 1: a check that reads a column as numbers, and the column's cells do not say which mark is the decimal (or mix both) @param {string} column @param {string} cell the first cell that is not clear */
+export const unclearNumbersText = (column, cell) => `The ${column} column has numbers like "${cell}" that could mean 1250 or 1.25, so code can't check it as numbers. Write them without the mark (1250) or with decimals (1,250.00 or 1.250,00), then draft again.`;
+/**
+ * M25 am1b, am1c item 2: a file check your rule holds already fails on the sheet the draft was made with. `rows` are the sheet's own row numbers (header = row 1): `Row 3 breaks your rule "..." (line 1). Fix row 3 in the sheet and draft again.`
+ * With no row (a row count has none) the sentence keeps bareguard's words, `what`.
+ * @param {number} line @param {string} rule @param {string} table @param {string} what @param {number[]} rows
+ */
+export const ruleFileCheckFailsText = (line, rule, table, what, rows) => {
+  if (rows.length === 0) return `line ${line}: your rule "${rule}" is a file check, and it already fails on the sheet "${table}" (${what}). Fix the sheet and draft again.`;
+  const at = `${rows.length === 1 ? 'row' : 'rows'} ${listWords(rows, 'and')}`;
+  return `${rows.length === 1 ? 'Row' : 'Rows'} ${listWords(rows, 'and')} ${rows.length === 1 ? 'breaks' : 'break'} your rule "${rule}" (line ${line}). Fix ${at} in the sheet and draft again.`;
+};
 /** the rows a claim names, in words @param {number[]} rows */
 export const claimRowsText = (rows) => (rows.length > 0 ? `rows ${rows.join(', ')}` : 'no rows');
+/** M25 am1d: the written result's line for a passed file check that holds your rule @param {string} rule @param {number} n the sheet's data rows */
+export const ruleCheckedOnAllRowsText = (rule, n) => `${rule}: checked on all ${n} rows \u2713`;
 /** @param {string} list @param {number} n */
 export const countOfText = (list, n) => `Count of ${list}: ${n} (computed by code from the rows named)`;
 /** @param {string} list @param {string} sum */

@@ -5,6 +5,63 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.46.0] - 2026-12-08
+
+M25: a copy of bareloop v0.68.0 (items A-E) and its v0.68.1 word-bound fix, plus five amendments: a file rule of yours
+(row math, every cell a number, no blanks, row count) is checked by code and shown as your `[you]` row, a step with
+only file rules runs, and the draft and the written result say plainly what code checked. The POCs behind it
+(F342-F346) are in `docs/logs/FINDINGS.md`.
+
+### Added
+- A `~` rule that a file check holds (such as "Total is Amount times Qty") is shown as your `[you]` row with its
+  result, tied to the rule the way a cells check is; a file check no rule names stays its own `[agent]` row (M25
+  amendment 1).
+- A step whose only sheet checks are file checks is no longer refused at draft time. Code adds a `$` `[default]` count
+  check (bareguard `count`) on a column the first file check reads; the step answers that count and code checks it
+  against the input sheet. It cannot be dropped. The count is also added after a Drop leaves a line with file checks
+  only (M25 amendment 1a).
+- A file rule of yours that already fails on the draft's sheet stops the draft, naming the line, your rule and the rows:
+  `Row 3 breaks your rule "on each row, Total is Amount times Qty" (line 1). Fix row 3 in the sheet and draft again.`
+  (`Rows 3 and 5 break ...` for more). The rule is not moved to Not checked (M25 amendments 1b and 1c).
+- A number check on a column of unclear numbers (`1,250` / `2,500`, or both styles mixed) is refused at draft time:
+  `The Amount column has numbers like "1,250" that could mean 1250 or 1.25, so code can't check it as numbers. ...`
+  (M25 amendment 1c).
+- The written result lists each passed file check that holds your rule under Checked by code:
+  `- on each row, Total is Amount times Qty: checked on all 4 rows ✓`. An `[agent]` file check is not listed; a file
+  check covering several rules is one line with their words joined by `; ` (M25 amendment 1d).
+
+### Changed
+- A column whose number cells are all unclear (`1,250`, `1.250`: one mark, three digits after it, no other clue) is not
+  a number column: not offered and not totalled, as a column mixing both styles. A column of plain numbers without a
+  mark stays dot style (M25 item C, bareloop v0.68.0).
+- A decimal-comma column is read as numbers by every number check, not only sum, sumIf and countIf: one owner
+  (`commaNumberColumns`, `src/sheetchecks.js`) lists the columns, and the check is handed over with
+  `decimals: [{column, decimal: ','}]` for exactly those. A dot column gets nothing, so its checks keep their bytes
+  and signed hash; a `decimals` the AI sends is dropped (M25 item E).
+- The too-many-entries gap of bareguard 0.43 reads `<at>: <field> holds too many list entries to check (<measured>
+  against a limit of <limit>)` (M25 item D).
+- "longer than N words" reads as at least N+1 words (bareloop v0.68.1).
+
+### Fixed
+- The unit-after-numbers reader and the job-line count no longer take seconds on a very long line (50,000 digits or
+  `1.1.1.1.` repeated): the unit reader starts a match only at the first digit of a number, the count reads a range
+  number as one digit group. Same answers as before (M25 items A and B, F342).
+- The `$` count column of a file-only step skips a column with a blank cell, because bareguard `count` counts non-blank
+  cells (M25 amendment 1a).
+
+### Known gap
+- The `$` count of a file-only step can still be put on a column with a blank: a rule that reads no column (such as a
+  row count), or a sheet whose read columns are all blank, keeps the first column. The honest row count can then go
+  red, and the pick is made on the draft-time sheet only. bareguard has been asked for a count of rows that needs no
+  column (`docs/product/UPSTREAM-ASKS.md`).
+
+### Development only (not in the package)
+- New tests per piece, each red on the old code; expectations changed where the amendments change the behaviour
+  (`m10b-am5`, `m17-am7-table-row`, `m24-b-comma` and others), each diff read.
+- Docs: F342-F346 in `docs/logs/FINDINGS.md`; M25 and amendments 1 to 1d in `docs/wiki/the-module-ladder.md`; the PRD
+  parks the shared number reader, R3, T1b, and ".xlsx sheets and a new column the AI fills in"; the row-count ask in
+  `docs/product/UPSTREAM-ASKS.md`.
+
 ## [0.45.0] - 2026-12-07
 
 M24: a copy of bareloop v0.67.1 (word phrases, the `;` separator, the job box line), plus five amendments: sumIf /

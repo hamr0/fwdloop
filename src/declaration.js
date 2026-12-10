@@ -44,7 +44,7 @@ import { buildSoftgreenRubric, isCellsPath } from './closers.js';
 import { factPartReds } from './citedcheck.js';
 import { shapeShapeReds } from './shaperows.js';
 import { numberRuleReds, countReds, citedWordReds } from './citedwords.js';
-import { SHEET_RULES, MAX_SHEET_CHECKS, sheetCheckColumns, sheetCheckReds, sheetCheckWordReds, sheetNoClaimReds, sheetCoversReds } from './sheetchecks.js';
+import { SHEET_RULES, MAX_SHEET_CHECKS, sheetCheckColumns, sheetCheckReds, sheetCheckWordReds, sheetCoversReds } from './sheetchecks.js';
 import { lineRules } from './pagebits.js';
 import { OFFERED as OFFERED_RULES } from './checkwords.js';
 import { isColumnChoiceRule } from './sheetoffer.js';
@@ -689,7 +689,6 @@ function checkSheetKey(step, label, c, reds) {
   if (shapeOk && c.fitJobLine === true && Number.isInteger(step.fromLine)) {
     const jobLine = (c.lines ?? []).find((l) => l.n === step.fromLine);
     if (jobLine) for (const r of sheetCheckWordReds(list, { n: jobLine.n, text: jobLine.text, ...(jobLine.guardrail ? { rule: jobLine.guardrail } : {}) })) reds.push(r);
-    for (const r of sheetNoClaimReds(list, step.fromLine)) reds.push(r);
   }
   const tables = c.sheetWords?.tables;
   if (!shapeOk || !tables || !Number.isInteger(step.fromLine)) return;

@@ -25,7 +25,7 @@ export const tagged = (text, by) => (tagOf(by) === '' ? text : `${text} ${tagOf(
 
 /**
  * hamr 2026-11-14: ~ = [you], ! = [agent], $ = [default]. Where a SHEET check comes from, the ONE rule (the plan card's rows, the Job tab, the Audit, the Result tab and the signed readout all read it):
- * a check whose `covers` names one of the person's `~` rules is `you`, a check that covers none (the AI added it) is `agent`; no code adds a `default` sheet check.
+ * a check whose `covers` names one of the person's `~` rules is `you`, a check that covers none (the AI added it) is `agent`; the one `default` sheet check is the count code adds to a file-only step (M25 am1a, typed `row: 'default'`, src/sheetblock.js `sheetByCheck`).
  * @param {unknown[]} covers the person's rules the check covers @returns {'you'|'agent'}
  */
 export const sheetByOf = (covers) => (Array.isArray(covers) && covers.length > 0 ? 'you' : 'agent');

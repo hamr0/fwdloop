@@ -23,7 +23,7 @@ const COMMA_NUMBER = /^[+-]?(?:\d{1,3}(?:[. ]\d{3})+(?:,\d+)?|\d+(?:,\d+)?)$/;
  * The ONE number reader for a sheet column (column find and totals): the decimal mark is decided once per COLUMN from its cells (spec-sheet-decimal, hamr 2026-12-05).
  *   A cell with a comma and 1-2 digits after it (`12,50`), or both marks with the comma last (`1.234,50`), is a COMMA cell; a cell with a dot and 1-2 digits after it (`8.50`), or both marks with the dot last
  *   (`1,234.50`), is a DOT cell; any other plain number (`12`, `1,250`, `1.250`) is unclear on its own. Only COMMA (+ unclear) cells: comma style; only DOT (+ unclear): dot style; both: not a number column
- *   (style null, no cell reads); only unclear: dot style (no signal, code never guesses a country). Dot style is the strict plain reader (F356). Comma style reads `.` or a space as thousands.
+ *   (style null, no cell reads); only unclear (at least one, `1,250` `1.250`, and no clear cell): NOT a number column, the same as mixed (hamr 2026-12-06: read what is clear, never guess a country); a column of plain no-mark numbers (`640`, `12`) is dot style. Dot style is the strict plain reader (F356). Comma style reads `.` or a space as thousands.
  * A currency sign (`$10`, `€10`), `1e3`, `0x10` and `.5` are never numbers. One reader, so the column a person is asked about is always one the total can add (F356).
  * @param {string[]} cells the column's cells, every row @returns {{style: 'comma'|'dot'|null, values: (number|null)[]}} each cell's value, or null when it is not a number in the column's style
  */
@@ -31,6 +31,7 @@ export function columnNumbers(cells) {
   const t = cells.map((c) => String(c ?? '').trim());
   let comma = 0;
   let dot = 0;
+  let unclear = 0;
   for (const c of t) {
     const asComma = COMMA_NUMBER.test(c);
     const asDot = DOT_NUMBER.test(c);
@@ -40,7 +41,11 @@ export function columnNumbers(cells) {
     if (asComma && at !== -1 && (c.length - at - 1 <= 2 || /[. ]/.test(c.slice(0, at)))) comma += 1;
     // a dot cell: only the dot shape reads it, and it has a decimal dot (1-2 digits after it, or a comma group before it)
     else if (asDot && dotAt !== -1 && (c.length - dotAt - 1 <= 2 || c.slice(0, dotAt).includes(','))) dot += 1;
+    // borrowed-from: bareloop src/sheetfind.js@v0.68.0 (94765b43)
+    // an unclear cell: a plain number with a mark but no signal which mark is the decimal
+    else if ((asComma || asDot) && (at !== -1 || dotAt !== -1)) unclear += 1;
   }
+  if (comma === 0 && dot === 0 && unclear > 0) return { style: null, values: t.map(() => null) };
   if (comma > 0 && dot > 0) return { style: null, values: t.map(() => null) };
   if (comma > 0) return { style: 'comma', values: t.map((c) => (COMMA_NUMBER.test(c) ? Number(c.replace(/[. ]/g, '').replace(',', '.')) : null)) };
   return { style: 'dot', values: t.map((c) => (DOT_NUMBER.test(c) ? Number(c.replace(/,/g, '')) : null)) };
