@@ -205,7 +205,8 @@ test('CSV: the sheet line stays on the sheet path (same close.sheet and close.co
   const on = await go(mk(), prose, { checkPicks: [] });
   assert.equal(on.ok, true, JSON.stringify(on.reds));
   const typed = (/** @type {any} */ c) => { const { id: _i, claim: _c, covers: _v, ...rest } = c; return rest; };
-  assert.deepEqual(on.declaration.steps.map((/** @type {any} */ s) => [s.fromLine, s.close.class, s.close.columns, (s.close.sheet ?? []).map(typed)]), decl.steps.map((/** @type {any} */ s) => [s.fromLine, s.close.class, s.close.columns, (s.close.sheet ?? []).map(typed)]), 'the same closes as the signed job (the sheet checks as code built them), the sheet line untouched');
+  const noEmpty = (/** @type {string} */ table) => ({ rule: 'table', table, op: 'noEmptyRows', row: 'default' });
+  assert.deepEqual(on.declaration.steps.map((/** @type {any} */ s) => [s.fromLine, s.close.class, s.close.columns, (s.close.sheet ?? []).map(typed)]), decl.steps.map((/** @type {any} */ s) => [s.fromLine, s.close.class, s.close.columns, (s.close.sheet ?? []).map(typed).concat(s.close.sheet?.length ? [noEmpty(s.close.sheet[0].table)] : [])]), 'the same closes as the signed job (the sheet checks as code built them, plus code\'s own no empty rows, M25 am1e), the sheet line untouched');
   // M16 am4 (2) (was: the sheet line has no row): the sheet line's only rows are its sheet rows, one per close.sheet check; the block gives it none
   assert.ok(on.declaration.checkList.filter((/** @type {any} */ x) => x.line === 2).every((/** @type {any} */ x) => x.kind === 'sheet'), 'the sheet line has only sheet rows');
   assert.equal(on.declaration.checkList.filter((/** @type {any} */ x) => x.line === 2).length, on.declaration.steps.find((/** @type {any} */ st) => st.fromLine === 2).close.sheet.length);

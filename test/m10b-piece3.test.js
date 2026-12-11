@@ -136,9 +136,9 @@ test('valid checks draft, KEEP covers (signed), and show one plan-card row per c
   const { r } = await run(CHECKS());
   assert.equal(r.ok, true, r.reds.join('\n'));
   const sheet = r.declaration.steps[1].close.sheet;
-  assert.equal(sheet.length, 3);
+  assert.equal(sheet.length, 4, 'three built checks and code\'s own no empty rows (M25 am1e)');
   // M17 am2/am3: code builds and names every check (a cells check before a table check); a rule row's check covers its rule, an [agent] row's covers none
-  assert.deepEqual(sheet.map((c) => [c.id, c.covers]), [['l2r2', [2]], ['l2r1', [1]], ['l2a1', []]], 'M10b piece 4: covers is kept on the check, so it is signed');
+  assert.deepEqual(sheet.map((c) => [c.id, c.covers]), [['l2r2', [2]], ['l2r1', [1]], ['l2a1', []], ['l2d2', []]], 'M10b piece 4: covers is kept on the check, so it is signed');
   const rows = checkedLines(r.declaration).find((x) => x.line === 2).sentences;
   for (const c of sheet) assert.ok(rows.includes(`${sheetCheckSentence(c)} [agent]`), sheetCheckSentence(c));
   assert.equal(rows.length, 1 + sheet.length, 'a lead sentence, then one row per check');
@@ -171,10 +171,10 @@ test('an asOf (or a date value) not written in the job is refused by code (M17 a
 });
 
 // M25 am1 item 2 + am1a (replaces the M10b piece 3 refusal): a step whose sheet checks are all table checks is not refused; code adds its own `$` count check so the step answers one number
-test('a step whose sheet checks are all table checks is not refused (M25 am1 item 2): code adds a default count check the step answers (am1a)', async () => {
+test('a step whose sheet checks are all table checks is not refused (M25 am1 item 2): code adds a default row count (am1a, am1e) and no empty rows', async () => {
   const { r } = await run([CHECKS()[0], { id: 'nn', rule: 'table', table: 'aging', op: 'noEmpty', column: 'Amount', covers: [2] }]);
   assert.equal(r.ok, true, r.reds.join('\n'));
-  assert.deepEqual(r.declaration.steps[1].close.sheet.map((x) => [x.rule, x.op, x.row]), [['table', 'noDuplicates', undefined], ['table', 'noEmpty', undefined], ['cells', 'count', 'default']]);
+  assert.deepEqual(r.declaration.steps[1].close.sheet.map((x) => [x.rule, x.op, x.row]), [['table', 'noDuplicates', undefined], ['table', 'noEmpty', undefined], ['cells', 'rowCount', 'default'], ['table', 'noEmptyRows', 'default']]);
 });
 
 test('covers that names a rule the line does not have covers none (M17 am2): the check is built as an [agent] row, and the rule it did not hold is Not checked', async () => {

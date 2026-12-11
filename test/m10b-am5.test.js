@@ -66,7 +66,7 @@ test('through the real draft path: the bad table check is refused by code at bui
   const stuck = fakeProvider([NO_WORDS, toolReply(decl([{ ...BAD, covers: [] }, CELLS]))]);
   const r = await draft({ proseText: prose, provider: stuck, rates: RATES, modelId: MODEL, offerQuestions: false });
   assert.equal(r.ok, true, JSON.stringify(r.reds));
-  assert.deepEqual(r.declaration.steps[1].close.sheet.map((c) => c.op), ['uniqueCount'], 'only the cells check is built');
+  assert.deepEqual(r.declaration.steps[1].close.sheet.map((c) => c.op), ['uniqueCount', 'noEmptyRows'], 'only the cells check is built, and code\'s own no empty rows (M25 am1e)');
   assert.equal(draftCalls(stuck).length, 1, 'no second try: a refused suggestion is no red');
   assert.deepEqual(r.log.find((e) => e.sheetRefused)?.sheetRefused, [{ line: 2, helper: 'runTableChecks', why: 'The table check already fails on the sheet.' }], 'the refusal is in the round log');
   // the cells check holds rule 1; the table check's refusal names only rule 1, which is held, so the one Not checked rule is rule 2, as before
