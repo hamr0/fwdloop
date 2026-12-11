@@ -130,8 +130,15 @@ export function parseCsv(text) {
  * @returns {{header: string[], rows: {rowNumber: number, cells: string[]}[]}}
  */
 export function sheetTable(sheet) {
-  return {
-    header: [...sheet.header],
-    rows: sheet.rows.map((r) => ({ rowNumber: r.rowNumber, cells: [...r.raw] })),
-  };
+  // M25 am1e item 3: `parseCsv` skips a blank line (its `rowNumber` keeps the real line), so a blank line between rows shows only as a gap in the numbers. Code's own `no empty rows` check must see it: each skipped line that
+  // has a data row after it becomes an all-blank row at its own number (none after the last row); no other row's `rowNumber` changes. The ONE builder of the table bareguard reads (draft time and run time); the AI's read tools use `parseCsv` as before.
+  /** @type {{rowNumber: number, cells: string[]}[]} */
+  const rows = [];
+  let last = 1;
+  for (const r of sheet.rows) {
+    for (let n = last + 1; n < r.rowNumber; n += 1) rows.push({ rowNumber: n, cells: sheet.header.map(() => '') });
+    rows.push({ rowNumber: r.rowNumber, cells: [...r.raw] });
+    last = r.rowNumber;
+  }
+  return { header: [...sheet.header], rows };
 }
