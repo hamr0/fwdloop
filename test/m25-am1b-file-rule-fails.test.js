@@ -98,3 +98,10 @@ test('(f, d) through the real drafter: no empty row and a wrong Total still give
   const r = await run(WRONG_CSV, [MATH]);
   assert.deepEqual(r.reds, [SENTENCE]);
 });
+
+test('(g, d) through the real drafter: an empty row stops the draft even when the rule itself passes on the sheet', async () => {
+  const DUP = { rule: 'table', table: 'sales', op: 'noDuplicates', column: 'Item', covers: [1] };
+  const r = await run(EMPTY_CSV, [DUP]);
+  assert.equal(r.ok, false, 'drafted green');
+  assert.deepEqual(r.reds, [emptyRowsText([3])]);
+});

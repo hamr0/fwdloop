@@ -899,8 +899,8 @@ export async function draft({
     if (sheetTurn && sheetTables) {
       sheetBuilt = await buildSheetChecks({ lines: lines.filter((l) => sheetLineNums.includes(l.n)), tables: sheetTables, suggestions: sheetSuggested });
       // M25 am1b: a file check your rule holds that fails on the draft's sheet stops the draft ($0 more, no try can change the sheet), naming the line, the rule and the rows
-      // M25 am1f: an empty row is looked for first; when the `$` no-empty-rows check fails on a sheet, the draft stops with the empty-row sentence only (the rule's rows may fail only because of it)
-      const emptyRows = [...new Set(sheetBuilt.ruleFails.map((f) => f.table))].map((t) => tableCheckFailsOnInput({ id: 'noEmptyRows', rule: 'table', table: t, op: 'noEmptyRows' }, sheetTables)?.what).filter((w) => typeof w === 'string');
+      // M25 am1f: an empty row is looked for first, on every sheet the draft reads, whatever the rules say; when the `$` no-empty-rows check fails on a sheet, the draft stops with the empty-row sentence only (the rule's rows may fail only because of it)
+      const emptyRows = Object.keys(sheetTables).map((t) => tableCheckFailsOnInput({ id: 'noEmptyRows', rule: 'table', table: t, op: 'noEmptyRows' }, sheetTables)?.what).filter((w) => typeof w === 'string');
       if (emptyRows.length > 0) return earlyStop(emptyRows, 'sheet-rule-fails');
       if (sheetBuilt.ruleFails.length > 0) return earlyStop(sheetBuilt.ruleFails.map((f) => ruleFileCheckFailsText(f.line, f.text, f.table, f.what, f.rows)), 'sheet-rule-fails');
       block.setSheet(sheetBuilt);
