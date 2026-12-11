@@ -6071,6 +6071,10 @@
   "row math": {
    "cat": "label",
    "why": "sheet check kind name shown as a row label on the card"
+  },
+  "no empty rows": {
+   "cat": "label",
+   "why": "sheet check kind name shown as a row label on the card"
   }
  },
  "src/sheetchecks.js": {
@@ -6213,6 +6217,16 @@
    "cat": "person",
    "batch": 4,
    "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
+  },
+  "count of rows": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
+  },
+  "no empty rows": {
+   "cat": "person",
+   "batch": 5,
+   "why": "sheet check row words shown on the card and Audit"
   }
  },
  "src/sheetclaims.js": {
