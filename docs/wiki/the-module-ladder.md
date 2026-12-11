@@ -6032,3 +6032,14 @@ Must fail when: a passed file check that holds your rule is missing from the wri
 Done when: the sheet `Id,Name / ,x / 2,y` runs green on a row count of 2 and red on 1, at $0; a sheet with a `,,` row and a sheet with a blank line between rows are both red naming that row, at $0; M25 walk step (1) drafts and runs green on hamr's real panel with both `[default]` checks ✓; the full suite is green on bareguard ^0.44.0.
 
 Must fail when: a blank cell makes the right count red; a wrong count runs green; an empty row or blank line between rows runs green; either check can be dropped; an existing signed plan's check changes its hash.
+
+**M25 am1f — SIGNED by hamr 2026-12-11 ("sign m25 am1f."), the text exactly as shown, below (.claude/scratch/bg-rowcount/m25-am1f-shown.md, sha256 ec7a751b…).** Why: F348 found bareguard 0.44.0 has no sentence for the `empty-rows` red (raw tuple shown) and `sheetCheckSentence` reads the cells `rowCount` as "the sheet has undefined rows"; fwd words both.
+
+**M25 am1f — words for the two am1e checks.**
+
+1. The row count reads `count of rows`; the empty-row check reads `no empty rows`.
+2. An empty row in the sheet reads: `Row 3 of the sheet is empty, and a sheet holds one table. Delete the empty row, or put the second table on its own sheet.` More than one: `Rows 3 and 5 of the sheet are empty, …` (same tail). The same sentence shows at draft time and at run time.
+
+Done when: the card, the Audit and the red show these words, never raw code or "undefined".
+
+Must fail when: an empty-row red shows raw code; a row count line reads "undefined".
