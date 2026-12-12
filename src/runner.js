@@ -77,7 +77,7 @@ import { configHome, configDoorHome } from './config.js';
 import { closeByClass, isCellsPath } from './closers.js';
 import { readRunSource } from './cited-source.js';
 import { citedLineOf, writeCitedLine, quotesOfLines } from './cited-record.js';
-import { sheetRolesOf, tableShaOfFrozen, readRunSheets } from './sheetrun.js';
+import { sheetRolesOf, tableShaOfFrozen, readRunSheets, tableCheckFailsOnInput } from './sheetrun.js';
 import { writeSheetLine } from './sheet-record.js';
 import { runWorkMs } from './worktime.js';
 import { appendAudit, appendHistory, readAudit, readHistory, endRow, readHaltRecord, readLog, readRunState, readSavedAnswer, nextHaltConsumedName, isNotRunEnd, isSpendFloorEnding, isResumableEnding, isGoodEnding, isStopNote } from './books.js';
@@ -1004,6 +1004,20 @@ async function runStepTries({
         outcome: 'cap-halt',
         red: cappedStepText(step.goal, attempt, usdText(capUsd), usdText(spent.value)),
       };
+    }
+
+    // M25 am1g: a step whose signed plan carries `no empty rows` looks at the run's frozen sheet before the AI is called; an empty row is red at $0 with the am1f sentence alone
+    // (no call, no retry, no other check beside it). A plan without the check, or a sheet that cannot be read here, goes on as today (the close grades it).
+    if (runDir !== null && step.close?.class === 'green' && Array.isArray(step.close.sheet)) {
+      const emptyChecks = step.close.sheet.filter((c) => c?.rule === 'table' && c.op === 'noEmptyRows');
+      const read = emptyChecks.length > 0 ? readRunSheets(runDir, emptyChecks) : null;
+      const found = read?.ok ? emptyChecks.map((c) => tableCheckFailsOnInput(c, read.tables)).find((f) => f !== null) : undefined;
+      if (found) {
+        recordAudit(makeAuditRow({
+          step, attempt, verdict: 'red', gap: found.what, usd: 0, spendComplete: true, wallMs: 0, strike: false, at: now(),
+        }));
+        return { ok: false, outcome: 'red', red: found.what };
+      }
     }
 
     const grantedTools = { ...Object.fromEntries((step.primitives ?? []).map((verb) => [verb, primitivesMap?.[verb]])), ...mcpGranted };
