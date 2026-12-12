@@ -55,11 +55,11 @@ function separatorOf(text) {
  * Split CSV text into records (RFC 4180): a cell may be quoted ("1,200.50" is one cell, "" inside quotes is one quote, a separator or a line break inside quotes
  * stays in the cell); LF and CRLF both end a record. Each record carries `line`, the 1-based line of the text it starts on, so a line break inside a quoted
  * cell still counts. A leading byte-order mark is dropped. A blank line (nothing, not even quotes) is no record, but its line is counted. A quote inside an unquoted cell is just a character.
- * @param {string} text @returns {{line: number, fields: string[]}[]}
+ * @param {string} text @returns {{line: number, endLine: number, fields: string[]}[]}
  */
 function records(text) {
   if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1); // Excel "CSV UTF-8" starts with a byte-order mark; it is not part of the first cell (the one place it is dropped)
-  /** @type {{line: number, fields: string[]}[]} */
+  /** @type {{line: number, endLine: number, fields: string[]}[]} */
   const out = [];
   const sep = separatorOf(text);
   let line = 1;
@@ -71,7 +71,7 @@ function records(text) {
   const endCell = () => { fields.push(cell); cell = ''; };
   const endRecord = () => {
     endCell();
-    if (!(fields.length === 1 && fields[0] === '' && !quoted)) out.push({ line: startLine, fields });
+    if (!(fields.length === 1 && fields[0] === '' && !quoted)) out.push({ line: startLine, endLine: line, fields });
     fields = [];
     quoted = false;
   };
@@ -109,6 +109,7 @@ export function parseCsv(text) {
   const rows = [];
   for (let i = 1; i < recs.length; i += 1) {
     const fields = recs[i].fields;
+    const blankBefore = recs[i].line - recs[i - 1].endLine - 1; // real blank lines right before this row (a quoted cell's own line breaks are not blank lines)
     const cells = {};
     const byName = {};
     header.forEach((name, col) => {
@@ -117,7 +118,7 @@ export function parseCsv(text) {
       cells[letter] = val;
       byName[name] = val;
     });
-    rows.push({ rowNumber: recs[i].line, cells, byName, raw: [...fields] });
+    rows.push({ rowNumber: recs[i].line, blankBefore, cells, byName, raw: [...fields] });
   }
   return { header, rows };
 }
@@ -126,19 +127,17 @@ export function parseCsv(text) {
  * A parsed sheet as bareguard's table shape: `{ header: string[], rows: [{ rowNumber, cells: string[] }] }`. Each row's cells are the row exactly as the file
  * has it (`raw`): a short or a long row is NOT padded or cut here, so bareguard itself stops it (`tableSha` gives null for a ragged row, and the table is
  * refused). The header strings are exactly as the file has them. The one writer of this shape (M10b item 2).
- * @param {{header: string[], rows: {rowNumber: number, raw: string[]}[]}} sheet from `parseCsv`
+ * @param {{header: string[], rows: {rowNumber: number, blankBefore: number, raw: string[]}[]}} sheet from `parseCsv`
  * @returns {{header: string[], rows: {rowNumber: number, cells: string[]}[]}}
  */
 export function sheetTable(sheet) {
-  // M25 am1e item 3: `parseCsv` skips a blank line (its `rowNumber` keeps the real line), so a blank line between rows shows only as a gap in the numbers. Code's own `no empty rows` check must see it: each skipped line that
+  // M25 am1e item 3: `parseCsv` skips a blank line (its `rowNumber` keeps the real line, and `blankBefore` counts the real blank lines right before the row; a quoted cell's own line breaks are not blank lines). Code's own `no empty rows` check must see it: each skipped line that
   // has a data row after it becomes an all-blank row at its own number (none after the last row); no other row's `rowNumber` changes. The ONE builder of the table bareguard reads (draft time and run time); the AI's read tools use `parseCsv` as before.
   /** @type {{rowNumber: number, cells: string[]}[]} */
   const rows = [];
-  let last = 1;
   for (const r of sheet.rows) {
-    for (let n = last + 1; n < r.rowNumber; n += 1) rows.push({ rowNumber: n, cells: sheet.header.map(() => '') });
+    for (let n = r.rowNumber - r.blankBefore; n < r.rowNumber; n += 1) rows.push({ rowNumber: n, cells: sheet.header.map(() => '') });
     rows.push({ rowNumber: r.rowNumber, cells: [...r.raw] });
-    last = r.rowNumber;
   }
   return { header: [...sheet.header], rows };
 }

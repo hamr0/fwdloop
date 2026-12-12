@@ -8,7 +8,7 @@ import path from 'node:path';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { readArtifactsMapChecked, runStepRalph } from '../src/runner.js';
 import { freezeAndRecord } from './freeze-fixture.mjs';
-import { sheetRolesOf, tableChecksFailingOnInput } from '../src/sheetrun.js';
+import { sheetRolesOf, tableChecksFailingOnInput, tableCheckFailsOnInput } from '../src/sheetrun.js';
 import { CheckBlock } from '../src/checkblock.js';
 import { buildSheetChecks, buildSheetLine } from '../src/sheetbuild.js';
 import { sheetCheckSentence } from '../src/sheetchecks.js';
@@ -152,4 +152,26 @@ test('(l) a plan signed before keeps its checks: the column count and no empty-r
   const r = await runWith('Id,Name\n1,x\n,\n3,z\n', 2, old);
   assert.equal(r.out.ok, true, JSON.stringify(r.out.red));
   assert.equal(JSON.stringify(old), snapshot);
+});
+
+const NOEMPTY = { id: 'noEmptyRows', rule: 'table', table: 'sales', op: 'noEmptyRows' };
+const blankRows = (csv) => sheetTable(parseCsv(csv)).rows.filter((r) => r.cells.every((c) => c === '')).map((r) => r.rowNumber);
+
+test('(m) a quoted cell with a line break is not a blank line: no blank row, the check is green', () => {
+  const csv = 'a,b\n1,"x\ny"\n2,z\n';
+  assert.deepEqual(blankRows(csv), []);
+  assert.equal(tableCheckFailsOnInput(NOEMPTY, sheet(csv)), null);
+});
+
+test('(n) a real blank line after a multi-line row is exactly one blank row at its own line, and the check names it', () => {
+  const csv = 'a,b\n1,"x\ny"\n\n2,z\n';
+  assert.deepEqual(blankRows(csv), [4]);
+  assert.deepEqual(sheetTable(parseCsv(csv)).rows.map((r) => r.rowNumber), [2, 4, 5]);
+  assert.match(tableCheckFailsOnInput(NOEMPTY, sheet(csv)).what, /4/);
+});
+
+test('(o) a blank line before the header is not between data rows: no blank row', () => {
+  const csv = '\na,b\n1,2\n';
+  assert.deepEqual(blankRows(csv), []);
+  assert.equal(tableCheckFailsOnInput(NOEMPTY, sheet(csv)), null);
 });
