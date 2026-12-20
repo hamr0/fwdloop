@@ -57,7 +57,7 @@ test('am3 must-fail: a rule row never holds two checks, no rule is on two rule r
   assert.equal(new Set(r.checks.map((c) => c.id)).size, r.checks.length, 'every check has its own id: one row each');
   for (const a of r.agentRows) assert.equal(sheetByCheck(a.check, []), 'agent', 'an agent row is tagged [agent]');
   for (const a of r.ruleRows) assert.equal(sheetByCheck(a.check, ['x']), 'you');
-  assert.ok(r.checks.every((c) => /^l2[ra]/.test(c.id)), 'code names every check');
+  assert.ok(r.checks.every((c) => /^l2[rad]/.test(c.id)), 'code names every check');
 });
 
 test('am2 must-fail: a suggestion bareguard refuses is never built; its rule is Not checked with the helper and its reason', async () => {
@@ -85,7 +85,7 @@ test('am2 must-fail: a suggestion bareguard refuses is never built; its rule is 
 
 test('am2 must-fail: the AI writes no sheet check: its id, claim and text are dropped; the plan holds only what code built', async () => {
   const r = await build([{ ...ROWS, id: 'AI-NAME', claim: 'AI-CLAIM', text: 'AI wrote this', covers: [2] }]);
-  assert.deepEqual(r.checks.map((c) => [c.id, c.claim, c.text]), [['l2r2', 'l2r2', undefined]]);
+  assert.deepEqual(r.checks.map((c) => [c.id, c.claim, c.text]), [['l2r2', 'l2r2', undefined], ['l2d2', undefined, undefined]]);
 });
 
 const PROSE = `1. Read the aging report
@@ -118,7 +118,7 @@ test('am2 must-fail through the real draft: the saved plan holds code-named chec
   const sheet = r.declaration.steps[1].close.sheet;
   const text = JSON.stringify(sheet);
   for (const w of ['ai-over', 'nodup', 'madeUp', '"bad"']) assert.equal(text.includes(w), false, w);
-  assert.deepEqual(sheet.map((c) => c.id), ['l2r2', 'l2r1']);
+  assert.deepEqual(sheet.map((c) => c.id), ['l2r2', 'l2r1', 'l2d2']);
   assert.equal(r.log.find((e) => e.sheetRefused).sheetRefused[0].helper, 'vocabulary');
   // the card shows each rule once: rule 2 is a [you] row; M25 am1: the table check's covers names rule 1, so it is rule 1's [you] row and nothing is Not checked
   assert.deepEqual(r.notChecked, []);
@@ -130,8 +130,8 @@ test('am3 must-fail through the real draft: a second buildable check on a rule i
   assert.equal(r.ok, true, JSON.stringify(r.reds));
   const rows = r.checkCard.rows.filter((x) => x.line === 2);
   // M25 am1: the table check covers rule 1, so it is a [you] row too; the second check on rule 2 is the [agent] row
-  assert.deepEqual(rows.map((x) => [x.by, x.drop]), [['you', false], ['you', false], ['agent', true]]);
-  assert.equal(r.declaration.steps[1].close.sheet.length, 3, 'nothing hidden');
+  assert.deepEqual(rows.map((x) => [x.by, x.drop]), [['you', false], ['you', false], ['agent', true], ['default', false]]);
+  assert.equal(r.declaration.steps[1].close.sheet.length, 4, 'nothing hidden (three built checks and code\'s own no empty rows)');
 });
 
 test('ruling 1: a column answer tied to a ~ rule rewrites the rule\'s own words in place; no line is added', () => {
@@ -161,7 +161,7 @@ test('edge case through the real draft: that rule is not in Not checked, the car
   assert.equal(r.ok, true, JSON.stringify(r.reds));
   assert.deepEqual(r.notChecked, []);
   const rows = r.checkCard.rows.filter((x) => x.line === 2);
-  assert.deepEqual(rows.map((x) => x.by), ['you', 'agent']);
+  assert.deepEqual(rows.map((x) => x.by), ['you', 'agent', 'default']);
   assert.ok(rows[1].text.includes('covers "flag amounts over 500"'), rows[1].text);
 });
 
@@ -190,8 +190,8 @@ test('ruling 2 through the draft: the AI is told the agreed column, its suggesti
   const told = p.blockTurns.find((t) => t.name === 'submit_edits').messages.map((m) => String(m.content)).join('\n');
   assert.ok(told.includes("the word 'price' means the column 'Amount'"));
   const rows = r.checkCard.rows.filter((x) => x.line === 2);
-  assert.deepEqual(rows.map((x) => [x.by, x.drop]), [['you', false], ['agent', true]], 'M25 am1: the table check covers the line\'s one rule, so it is that rule\'s [you] row; the check that covers none is the [agent] row (with Drop); the agreed column word is no rule');
-  assert.deepEqual(r.declaration.steps[1].close.sheet.map((c) => [c.id, c.row, c.covers]), [['l2r1', undefined, [1]], ['l2a1', 'agent', []]]);
+  assert.deepEqual(rows.map((x) => [x.by, x.drop]), [['you', false], ['agent', true], ['default', false]], 'M25 am1 (am1e: plus code\'s own no empty rows): the table check covers the line\'s one rule, so it is that rule\'s [you] row; the check that covers none is the [agent] row (with Drop); the agreed column word is no rule');
+  assert.deepEqual(r.declaration.steps[1].close.sheet.map((c) => [c.id, c.row, c.covers]), [['l2r1', undefined, [1]], ['l2a1', 'agent', []], ['l2d2', 'default', []]]);
   // told nothing, the AI's same suggestion is still an [agent] row; the told words are absent
   const p2 = fakeProvider([PRICE, toolReply(decl(sug))]);
   await draft({ proseText: PROSE_NO_RULE, provider: p2, rates: RATES, modelId: MODEL, offerQuestions: false });
@@ -232,7 +232,7 @@ test('am3 must-fail: a Revise keeps a Drop only for the very same check; a diffe
   // another check takes the id l2a1: it is NOT dropped
   const other = await draft({ proseText: PROSE, provider: fakeProvider([NO_WORDS, toolReply(decl([...base, { ...ROWS, covers: [] }]))]), rates: RATES, modelId: MODEL, carriedSheetDropped: dropped });
   assert.equal(other.ok, true, JSON.stringify(other.reds));
-  assert.deepEqual(other.declaration.steps[1].close.sheet.map((c) => c.id), ['l2r2', 'l2r1', 'l2a1']);
+  assert.deepEqual(other.declaration.steps[1].close.sheet.map((c) => c.id), ['l2r2', 'l2r1', 'l2a1', 'l2d2']);
   assert.equal(other.checkCard.suggested.length, 0, 'nothing is hidden or shown as dropped');
 });
 

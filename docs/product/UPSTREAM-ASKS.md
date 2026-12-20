@@ -159,6 +159,7 @@ it · the fix (upstream commit/PR) · the version fwdloop consumed.**
   *Status:* fwdloop releases with the column pick as built (ledger bullets on
   src/sheetbuild.js stay open). When it ships: a pre-registered $0 POC on the installed
   package, then a signed fwd amendment switches the am1a count to it.
+  - *Status 2026-12-12: shipped in bareguard 0.44.0 (a cells `rowCount` claim with no column, plus table `noEmptyRows`). Validated by F347 (installed package) and F348. Used in fwdloop by M25 amendments 1e and 1f on branch bareguard-044 (package.json `^0.44.0`).*
 
 ## Watch list (not asks — becomes one only when a run proves it)
 

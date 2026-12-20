@@ -36,7 +36,8 @@ test('(a) Drop on the only [agent] cells check leaves a file-only step: the part
   b.rowChoice(agentRow(b).key, 'drop');
   const d = sheetChecks(b).find((c) => c.id === 'l2d1');
   assert.ok(d, 'the count is added');
-  assert.deepEqual([d.rule, d.op, d.row, d.covers, d.column], ['cells', 'count', 'default', [], 'Amount']);
+  // M25 am1e item 1: the count is a row count claim with no column (was a column count on 'Amount')
+  assert.deepEqual([d.rule, d.op, d.row, d.covers, d.column], ['cells', 'rowCount', 'default', [], undefined]);
 });
 
 test('(b) Add back of the agent row takes the count away again', async () => {
@@ -49,7 +50,7 @@ test('(b) Add back of the agent row takes the count away again', async () => {
 
 test('(c) a file-only build keeps its count, as before', async () => {
   const b = await block([MATH]);
-  assert.deepEqual(sheetChecks(b).map((c) => c.id), ['l2r1', 'l2d1']);
+  assert.deepEqual(sheetChecks(b).map((c) => c.id), ['l2r1', 'l2d1', 'l2d2'], 'M25 am1e: plus no empty rows');
 });
 
 test('(d) the dropped plan runs through runStepRalph green with a right count', async () => {

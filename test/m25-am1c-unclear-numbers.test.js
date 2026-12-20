@@ -81,5 +81,5 @@ test('(b) through the real drafter: the unclear sheet builds no check that reads
 test('(b2) through the real drafter: the comma sheet builds the count check', async () => {
   const r = await run('comma', [COUNT]);
   assert.equal(r.ok, true, JSON.stringify(r.reds));
-  assert.deepEqual(r.declaration.steps[0].close.sheet.map((c) => c.op), ['countIf']);
+  assert.deepEqual(r.declaration.steps[0].close.sheet.map((c) => c.op), ['countIf', 'noEmptyRows']);
 });

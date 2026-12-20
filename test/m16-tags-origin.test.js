@@ -85,34 +85,34 @@ import { auditChecksOf } from '../src/auditchecks.js';
 import { tagged } from '../src/checkwords.js';
 
 /** a green closer's per-check results for the three checks, as closeByClass hands them */
-const closedOf = () => ({ verdict: 'green', checks: ['l2r2', 'l2r1', 'l2a1'].map((id) => ({ id, text: `${id} words`, ok: true, result: null })) });
+const closedOf = () => ({ verdict: 'green', checks: ['l2r2', 'l2r1', 'l2a1', 'l2d2'].map((id) => ({ id, text: `${id} words`, ok: true, result: null })) });
 
 test('a CSV plan: the same check carries the same tag on the card, the Job tab, the Audit grid and fold, the Result tab and the readout (break: let one surface say [agent] for every sheet check)', async () => {
   const { dir } = await csvPlan();
   const d = readJson(dir, 'declaration.json');
   const { lines, arbiter } = doors(dir);
-  const expect = { over: 'you', nodup: 'you', bands: 'agent' };
+  const expect = { over: 'you', nodup: 'you', bands: 'agent', noEmptyRows: 'default' };
   const tagWord = (by) => `[${by}]`;
   // plan card (the rows the draft saved)
   const card = readJson(dir, 'log.json').checkCard.rows.filter((r) => r.line === 2);
-  assert.deepEqual(card.map((r) => r.by), ['you', 'you', 'agent']);
+  assert.deepEqual(card.map((r) => r.by), ['you', 'you', 'agent', 'default']);
   // Job tab and Result tab block: the block's own text
   const block = checkedLines(d, { lines, csvRoles: ['aging'] }).find((l) => l.line === 2).sheet;
-  assert.deepEqual(block.checked.map((c) => c.text.match(/\[(you|agent|default)\]$/)?.[0]), ['[you]', '[you]', '[agent]']);
+  assert.deepEqual(block.checked.map((c) => c.text.match(/\[(you|agent|default)\]$/)?.[0]), ['[you]', '[you]', '[agent]', '[default]']);
   // the readout
   const readout = buildReadout({ declaration: d, arbiter, lines, name: 'aging', modelId: MODEL, costUsd: 0, rounds: 1, spendComplete: true, root: '/x' });
   const sheetLines = readout.split('\n').filter((l) => l.includes('sheet check:'));
-  assert.deepEqual(sheetLines.map((l) => l.match(/\[(you|agent|default)\]$/)?.[0]), ['[you]', '[you]', '[agent]']);
+  assert.deepEqual(sheetLines.map((l) => l.match(/\[(you|agent|default)\]$/)?.[0]), ['[you]', '[you]', '[agent]', '[default]']);
   // Audit grid rows (the run's tries) and the Result tab's reading of them
   const step = d.steps.find((st) => st.fromLine === 2);
   const grid = closeRecords(step, { claims: {} }, closedOf(), d.checkList);
-  assert.deepEqual(grid.map((r) => r.by), ['you', 'you', 'agent']);
+  assert.deepEqual(grid.map((r) => r.by), ['you', 'you', 'agent', 'default']);
   assert.ok(grid.every((r) => !/\[(you|agent)\]/.test(r.text)), 'the page draws the tag from `by`, once');
   assert.deepEqual(grid.map((r) => tagged(r.text, r.by).match(/\[\w+\]$/)[0]), Object.values(expect).map(tagWord));
   // Audit Checks fold: the recorded results are found by the row's part
   const diary = [{ step: step.emits, try: 1, checks: grid }];
   const fold = auditChecksOf(d, diary, null, { lines, csvRoles: ['aging'] });
-  assert.deepEqual(fold.checks.map((r) => [r.by, r.result]), [['you', 'passed'], ['you', 'passed'], ['agent', 'passed']]);
+  assert.deepEqual(fold.checks.map((r) => [r.by, r.result]), [['you', 'passed'], ['you', 'passed'], ['agent', 'passed'], ['default', 'passed']]);
 });
 
 test('an old plan with no checkList keeps its old words: every sheet check says [agent] (break: tag an unlisted plan by covers)', async () => {
@@ -130,22 +130,22 @@ test('M25 am1 + am1a: a plan whose only sheet checks are a table check a rule na
   const { dir } = await csvPlan([{ id: 'nodup', rule: 'table', table: 'aging', op: 'noDuplicates', column: 'Invoice #', covers: [1] }]);
   const d = readJson(dir, 'declaration.json');
   const { lines, arbiter } = doors(dir);
-  assert.deepEqual(tags(d), { 'L2.sheet.l2r1': 'you', 'L2.sheet.l2d1': 'default' });
+  assert.deepEqual(tags(d), { 'L2.sheet.l2r1': 'you', 'L2.sheet.l2d1': 'default', 'L2.sheet.l2d2': 'default' });
   const card = readJson(dir, 'log.json').checkCard.rows.filter((r) => r.line === 2 && r.kind === 'sheet' || (r.line === 2 && String(r.key).includes('.sheet.')));
-  assert.deepEqual(card.map((r) => [r.by, r.drop]), [['you', false], ['default', false]]);
+  assert.deepEqual(card.map((r) => [r.by, r.drop]), [['you', false], ['default', false], ['default', false]]);
   const block = checkedLines(d, { lines, csvRoles: ['aging'] }).find((l) => l.line === 2).sheet;
-  assert.deepEqual(block.checked.map((c) => c.text.match(/\[(you|agent|default)\]$/)?.[0]), ['[you]', '[default]']);
+  assert.deepEqual(block.checked.map((c) => c.text.match(/\[(you|agent|default)\]$/)?.[0]), ['[you]', '[default]', '[default]']);
   const readout = buildReadout({ declaration: d, arbiter, lines, name: 'aging', modelId: MODEL, costUsd: 0, rounds: 1, spendComplete: true, root: '/x' });
-  assert.deepEqual(readout.split('\n').filter((l) => l.includes('sheet check:')).map((l) => l.match(/\[(you|agent|default)\]$/)?.[0]), ['[you]', '[default]']);
+  assert.deepEqual(readout.split('\n').filter((l) => l.includes('sheet check:')).map((l) => l.match(/\[(you|agent|default)\]$/)?.[0]), ['[you]', '[default]', '[default]']);
   const step = d.steps.find((st) => st.fromLine === 2);
-  const closed = { verdict: 'green', checks: ['l2r1', 'l2d1'].map((id) => ({ id, text: `${id} words`, ok: true, result: null })) };
+  const closed = { verdict: 'green', checks: ['l2r1', 'l2d1', 'l2d2'].map((id) => ({ id, text: `${id} words`, ok: true, result: null })) };
   const grid = closeRecords(step, { claims: {} }, closed, d.checkList);
-  assert.deepEqual(grid.map((r) => [r.by, r.ok]), [['you', true], ['default', true]]);
+  assert.deepEqual(grid.map((r) => [r.by, r.ok]), [['you', true], ['default', true], ['default', true]]);
   const fold = auditChecksOf(d, [{ step: step.emits, try: 1, checks: grid }], null, { lines, csvRoles: ['aging'] });
-  assert.deepEqual(fold.checks.map((r) => [r.by, r.result]), [['you', 'passed'], ['default', 'passed']]);
+  assert.deepEqual(fold.checks.map((r) => [r.by, r.result]), [['you', 'passed'], ['default', 'passed'], ['default', 'passed']]);
   // a red on the table rule row's check marks that row, and a red on the count marks the `[default]` row
-  const bad = { verdict: 'red', checks: [{ id: 'l2r1', text: 'dup', ok: false, result: 'l2r1: rows with a duplicate: 3' }, { id: 'l2d1', text: 'count', ok: true, result: null }] };
+  const bad = { verdict: 'red', checks: [{ id: 'l2r1', text: 'dup', ok: false, result: 'l2r1: rows with a duplicate: 3' }, { id: 'l2d1', text: 'count', ok: true, result: null }, { id: 'l2d2', text: 'no empty rows', ok: true, result: null }] };
   const badGrid = closeRecords(step, { claims: {} }, bad, d.checkList);
   const badFold = auditChecksOf(d, [{ step: step.emits, try: 1, checks: badGrid }], null, { lines, csvRoles: ['aging'] });
-  assert.deepEqual(badFold.checks.map((r) => [r.by, r.result]), [['you', 'failed'], ['default', 'passed']]);
+  assert.deepEqual(badFold.checks.map((r) => [r.by, r.result]), [['you', 'failed'], ['default', 'passed'], ['default', 'passed']]);
 });

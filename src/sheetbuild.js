@@ -115,21 +115,18 @@ export async function buildSheetLine({ line, tables, suggestions }) {
     if (coveredByAgent.has(n)) return { rule: n, text, state: 'agent-row', reason: null, id: /** @type {string} */ (coveredByAgent.get(n)) };
     return { rule: n, text, state: 'not-checked', reason: refusedFor.get(n) ?? REASON.noPick, id: null };
   });
-  // M25 am1a: a step whose only checks are file (`table`) checks answers nothing, so code adds its own `$` count check (bareguard `count`) on one column the first file check reads (else the sheet's first column).
-  // It is no rule row and no [agent] row (so no Drop): its `row: 'default'` is the tag's typed field (src/sheetblock.js), the AI answers it in the claim box and code checks it.
+  // M25 am1a, am1e: code's own `$` checks of a sheet step. They are no rule row and no [agent] row (so no Drop): `row: 'default'` is the tag's typed field (src/sheetblock.js).
+  // d1 (am1e item 1): a step whose only checks are file (`table`) checks answers nothing, so code adds a row count (bareguard 0.44.0 `rowCount` claim, no column): the AI answers how many data rows the sheet has, code checks it.
+  // d2 (am1e item 2): `no empty rows` (bareguard `noEmptyRows`), on every sheet step whatever other checks stand: a sheet holds one table.
   const all = [...ruleRows, ...agentRows].map((p) => p.check);
   /** @type {Placed[]} */
   const defaultRows = [];
-  // The count is always prepared (M25 am1a self-review): src/checkblock.js `buildSheetPartOf` adds it exactly when the checks that stand after Drop / Add hold no cells check. `checks` carries it only when every check built is a file check.
+  // Both are always prepared: src/checkblock.js `buildSheetPartOf` adds d1 exactly when the checks that stand after Drop / Add hold no cells check, and d2 whenever a check stands. `checks` carries d1 only when every check built is a file check.
   if (all.length > 0) {
-    const id = `l${line.n}d1`;
-    const t = tables[all[0].table];
-    // bareguard `count` counts non-blank cells: among the columns the first file check reads, the first with no blank cell counts every row; none such (or none read) keeps the first column
-    const cols = sheetCheckColumns(all[0]);
-    const full = cols.find((c) => { const i = t.header.indexOf(c); return i >= 0 && t.rows.every((r) => String(r.cells[i] ?? '').trim() !== ''); });
-    defaultRows.push({ check: { id, rule: 'cells', table: all[0].table, claim: id, op: 'count', column: full ?? cols[0] ?? t.header[0], covers: [], row: 'default' }, covers: [] });
+    defaultRows.push({ check: { id: `l${line.n}d1`, rule: 'cells', table: all[0].table, claim: `l${line.n}d1`, op: 'rowCount', covers: [], row: 'default' }, covers: [] });
+    defaultRows.push({ check: { id: `l${line.n}d2`, rule: 'table', table: all[0].table, op: 'noEmptyRows', covers: [], row: 'default' }, covers: [] });
   }
-  return { rows, ruleRows, agentRows, defaultRows, checks: [...all, ...(all.every((c) => c.rule === 'table') ? defaultRows.map((p) => p.check) : [])], refused, ruleFails };
+  return { rows, ruleRows, agentRows, defaultRows, checks: [...all, ...defaultRows.filter((p) => p.check.op !== 'rowCount' || all.every((c) => c.rule === 'table')).map((p) => p.check)], refused, ruleFails };
 }
 
 // borrowed-from: bareloop src/sheetbuild.js@v0.60.0 (`buildSheetChecks`: the suggestions and the sheet lines in, one result per line out; the check block (`setSheet`) holds the rows. fwd's own `buildSheetChecks` rewrote a declaration's

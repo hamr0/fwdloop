@@ -15,7 +15,7 @@ import { gradedChecks, sharedChecks, gradedIdOf } from './sheetclaims.js';
 import { isRec } from './isrec.js';
 import {
   inputsNotSavedText, inputUnknownText, inputTableMissingText, inputMissingText, inputsChangedText, CHECK_NO_SHEET, checkStoppedText, checkNotFinishedText,
-  SHEET_STEP_NEEDS_OBJECT, NO_DETAIL, SHEET_CHECK_FAILED, tableCheckFailsOnInputText,
+  SHEET_STEP_NEEDS_OBJECT, NO_DETAIL, SHEET_CHECK_FAILED, tableCheckFailsOnInputText, emptyRowsText,
 } from './refusalwords.js';
 
 /** The sheet inputs any step's `close.sheet` reads, once each, in order. @param {any[]} steps @returns {string[]} */
@@ -68,6 +68,24 @@ export function readRunSheets(runDir, checks) {
 }
 
 /**
+ * M25 am1f item 2: bareguard's `renderGaps`, except that an `empty-rows` gap (bareguard has no sentence for it) reads `emptyRowsText`, from the gap's typed row items. ONE reader of the sheet gaps' words, at draft time and run time.
+ * @param {any[]} gaps @returns {string}
+ */
+function gapWords(gaps) {
+  /** @type {string[]} */
+  const parts = [];
+  /** @type {any[]} */
+  let run = [];
+  const flush = () => { if (run.length) parts.push(renderGaps(run)); run = []; };
+  for (const g of Array.isArray(gaps) ? gaps : []) {
+    const rows = g?.kind === 'empty-rows' && Array.isArray(g.items) ? g.items.map((i) => Number.parseInt(String(i), 10)).filter(Number.isInteger) : [];
+    if (rows.length > 0) { flush(); parts.push(emptyRowsText(rows)); } else run.push(g);
+  }
+  flush();
+  return parts.join('; ');
+}
+
+/**
  * The close of a green step that reads a sheet. `sheet` = `readRunSheets`' answer. `artifact` is the step's typed answer (its claim boxes). Gaps come from bareguard
  * (`renderGaps`: row numbers and counts, a data problem first); each signed check is also listed with its own pass or fail for the Checked list.
  * @param {any[]} checks the step's `close.sheet` @param {unknown} artifact @param {ReturnType<typeof readRunSheets>|null|undefined} sheet
@@ -97,11 +115,11 @@ export async function closeSheet(checks, artifact, sheet) {
       const gid = gradedIdOf(checks, c);
       const mine = gaps.filter((g) => g.id === gid);
       // M10b piece 4: the Audit / Checked row is `<short name> — <plain words>`, with what the step claimed (green) or bareguard's gap words (red) as its result
-      return { id: c.id, text: `${sheetCheckName(c)} \u2014 ${sheetCheckSentence(c)}`, ok: mine.length === 0, result: mine.length === 0 ? sheetFoundWords(shared[i], artifact) : renderGaps(gid === c.id ? mine : mine.map((g) => ({ ...g, id: c.id }))) };
+      return { id: c.id, text: `${sheetCheckName(c)} \u2014 ${sheetCheckSentence(c)}`, ok: mine.length === 0, result: mine.length === 0 ? sheetFoundWords(shared[i], artifact) : gapWords(gid === c.id ? mine : mine.map((g) => ({ ...g, id: c.id }))) };
     });
     const sheetRecord = { inputs: sheet.inputs, claims: artifact, checks: rows.map((r) => ({ id: r.id, text: r.text, ok: r.ok, result: r.ok ? null : r.result })) };
     if (res.verdict === 'red') {
-      const red = renderGaps(gaps) || SHEET_CHECK_FAILED;
+      const red = gapWords(gaps) || SHEET_CHECK_FAILED;
       return /** @type {any} */ ({ verdict: 'red', red, reds: [red], checks: rows, sheetRecord });
     }
     return /** @type {any} */ ({ verdict: 'green', red: null, reds: [], checks: rows, sheetRecord });
@@ -124,7 +142,8 @@ export async function tableChecksFailingOnInput(declaration, tables) {
     const list = s?.close?.class === 'green' && Array.isArray(s.close.sheet) ? s.close.sheet : [];
     for (const c of list) {
       const what = tableCheckWhatFailsOnInput(c, tables);
-      if (what !== null) reds.push(tableCheckFailsOnInputText(s.fromLine, sheetCheckName(c), c.table, what));
+      // M25 am1f: an empty row reads its own sentence (the same one the run shows), not the "table check already fails" wrapper
+      if (what !== null) reds.push(c.op === 'noEmptyRows' ? what : tableCheckFailsOnInputText(s.fromLine, sheetCheckName(c), c.table, what));
     }
   }
   return reds;
@@ -146,7 +165,7 @@ export function tableCheckFailsOnInput(c, tables) {
     row = runTableChecks(rubric, 'sheet', { [c.table]: tables[c.table] }).find((r) => r.id === c.id);
   } catch { return null; }
   if (!row || row.verdict !== 'red') return null;
-  const gaps = renderGaps(row.gaps);
+  const gaps = gapWords(row.gaps);
   const items = row.gaps.flatMap((/** @type {any} */ g) => (Array.isArray(g.items) ? g.items : []));
   const nums = items.map((/** @type {unknown} */ i) => Number.parseInt(String(i), 10));
   const rows = items.length > 0 && row.gaps.every((/** @type {any} */ g) => Array.isArray(g.items) && g.items.length > 0) && nums.every(Number.isInteger) ? [...new Set(nums)].sort((x, y) => x - y) : [];

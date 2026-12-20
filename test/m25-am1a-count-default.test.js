@@ -17,28 +17,31 @@ test('(a) only a file check: code adds one `$` default count check on a column t
   const r = await build([MATH]);
   assert.deepEqual(r.ruleRows.map((x) => x.check.op), ['rowMath']);
   assert.deepEqual(r.agentRows, []);
-  assert.deepEqual(r.checks.map((c) => [c.rule, c.op, c.row, c.covers]), [['table', 'rowMath', undefined, [1]], ['cells', 'count', 'default', []]]);
+  assert.deepEqual(r.checks.map((c) => [c.rule, c.op, c.row, c.covers]), [['table', 'rowMath', undefined, [1]], ['cells', 'rowCount', 'default', []], ['table', 'noEmptyRows', 'default', []]]);
+  // M25 am1e item 1: a row count claim, no column
   const d = r.checks[1];
-  assert.equal(d.column, 'Amount');
+  assert.equal('column' in d, false);
   assert.equal(d.claim, d.id);
   assert.equal(d.table, 'sales');
 });
 
-test('(b) a file check that reads no column (rowCount): the count is on the first column of the sheet', async () => {
+test('(b) a file check that reads no column (table rowCount): the count has no column either (am1e)', async () => {
   const r = await build([COUNT]);
-  assert.deepEqual(r.checks.map((c) => [c.op, c.row, c.column]), [['rowCount', 'agent', undefined], ['count', 'default', 'Item']]);
+  assert.deepEqual(r.checks.map((c) => [c.rule, c.op, c.row, c.column]), [['table', 'rowCount', 'agent', undefined], ['cells', 'rowCount', 'default', undefined], ['table', 'noEmptyRows', 'default', undefined]]);
 });
 
-test('(c) a step with a cells check among its checks gets no default count', async () => {
+test('(c) a step with a cells check among its checks gets no default count (am1e: it still gets no empty rows)', async () => {
   const r = await build([MATH, OVER]);
-  assert.equal(r.checks.some((c) => c.row === 'default'), false);
+  assert.equal(r.checks.some((c) => c.op === 'rowCount' && c.row === 'default'), false);
+  assert.equal(r.checks.filter((c) => c.row === 'default').length, 1);
+  assert.equal(r.checks.find((c) => c.row === 'default').op, 'noEmptyRows');
 });
 
 test('(d) the sheet block reads the default check as `default`, tagged [default]', async () => {
   const r = await build([MATH]);
   const decl = { steps: [{ fromLine: 2, reads: ['sales'], close: { class: 'green', sheet: r.checks } }] };
   const [b] = sheetLineBlocks({ declaration: decl, lines: [LINE], csvRoles: ['sales'] });
-  assert.deepEqual(b.checked.map((e) => e.by), ['you', 'default']);
+  assert.deepEqual(b.checked.map((e) => e.by), ['you', 'default', 'default']);
   assert.equal(b.codeBuilt, true);
 });
 
@@ -62,16 +65,16 @@ test('(e) the validator does not refuse a step whose sheet checks are all table 
   assert.equal((r.reds ?? []).some((x) => x.includes('table check')), false, JSON.stringify(r.reds));
 });
 
-// M25 am1a self-review: bareguard `count` counts non-blank cells, so the count column is the first column the first file check reads that has no blank cell on the draft-time sheet
+// M25 am1e item 1 removes the column pick of the M25 am1a self-review: the row count has no column, so a blank cell can never change what it checks
 const BLANK = { sales: sheetTable(parseCsv('Item,Amount,Qty,Total\na,,2,0.00\nb,5.00,3,15.00\nc,4.00,1,4.00\n')) };
 const buildBlank = (suggestions) => buildSheetLine({ line: LINE, tables: BLANK, suggestions });
 
-test('(f) rowMath on Amount/Qty/Total with one blank Amount: the count is on Qty, the first column with no blank', async () => {
+test('(f) rowMath on Amount/Qty/Total with one blank Amount: the count has no column to move', async () => {
   const r = await buildBlank([{ ...MATH, allowEmpty: true }]);
-  assert.equal(r.checks.find((c) => c.row === 'default').column, 'Qty');
+  assert.equal('column' in r.checks.find((c) => c.row === 'default' && c.op === 'rowCount'), false);
 });
 
-test('(g) a file check reading one column that has a blank keeps that column (every column blank: today\'s pick, the first)', async () => {
+test('(g) a file check reading a column that has a blank: the count is the same row count, no column', async () => {
   const r = await buildBlank([{ rule: 'table', table: 'sales', op: 'noDuplicates', column: 'Amount', covers: [1] }]);
-  assert.equal(r.checks.find((c) => c.row === 'default').column, 'Amount');
+  assert.deepEqual(r.checks.filter((c) => c.row === 'default').map((c) => [c.op, c.column]), [['rowCount', undefined], ['noEmptyRows', undefined]]);
 });

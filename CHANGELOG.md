@@ -5,6 +5,41 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.47.0] - 2026-12-20
+
+M25 amendments 1e-1g: bareguard ^0.44.0 gives the file-only step a true row count and every sheet step an empty-row
+check. A sheet holds one table; an empty row in it is red with one plain sentence, at draft time and at run time. The
+POCs behind it (F347-F349) are in `docs/logs/FINDINGS.md`.
+
+### Added
+- Every step that reads a sheet gets a `$` `[default]` check `no empty rows` (bareguard `noEmptyRows`). It cannot be
+  dropped (M25 amendment 1e).
+- An empty row reads: `Row 3 of the sheet is empty, and a sheet holds one table. Delete the empty row, or put the
+  second table on its own sheet.` (`Rows 3 and 5 of the sheet are empty, ...` for more). The same sentence shows at
+  draft time and at run time, never raw code (M25 amendment 1f).
+- A run whose frozen sheet has an empty row stops red at $0 before any AI call, with that sentence alone and no other
+  check's fail beside it. Only a plan that carries `no empty rows` gets this look (M25 amendment 1g).
+
+### Changed
+- The `$` `[default]` count of a file-only step is now a row count with no column (bareguard `rowCount`): the AI
+  answers how many data rows the sheet has and code checks it against the input sheet. It reads `count of rows`. The
+  column pick and the blank-cell skip are gone, which closes the v0.46.0 known gap (M25 amendment 1e).
+- A draft on a sheet with an empty row stops with the empty-row sentence only, not the "breaks your rule" sentence for
+  the same rows. The look runs on every sheet the draft reads, also when every rule passes. The draft runs its AI rounds first, so it is not $0 (on hamr's walk: 3 rounds, $0.0054; M25 amendment 1f).
+- bareguard ^0.43.0 to ^0.44.0.
+- A plan signed before this release keeps its checks and its hash: an old column count grades as before and an old
+  plan with no `no empty rows` runs as it did.
+
+### Fixed
+- A blank line counts as an empty row only when it lies between two rows (a blank line right after the header counts).
+  A quoted cell's own line break and a blank line before the header are not empty rows, and trailing blank lines after
+  the last row are not either (M25 amendment 1e).
+
+### Development only (not in the package)
+- New tests `m25-am1e-row-count` and `m25-am1g-run-look` (each red on the old code); expectations changed where the
+  row count and the added check change the behaviour, and the `m19-block-same` csv snapshot re-baselined on hamr's word,
+  each diff read.
+
 ## [0.46.0] - 2026-12-08
 
 M25: a copy of bareloop v0.68.0 (items A-E) and its v0.68.1 word-bound fix, plus five amendments: a file rule of yours

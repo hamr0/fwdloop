@@ -45,15 +45,15 @@ test('Drop on the [agent] sheet row: the check leaves the sheet part, the row is
   const b = await sheetBlock();
   const agent = b.rows.find((r) => r.kind === 'sheet');
   const partChecks = () => (b.reconcile().parts.find((p) => p.class === 'sheet')?.checks ?? []).map((c) => c.id);
-  assert.deepEqual(partChecks().sort(), ['l2a1', 'l2r2']);
+  assert.deepEqual(partChecks().sort(), ['l2a1', 'l2d2', 'l2r2']);
   assert.deepEqual(b.rowChoice(agent.key, 'drop'), { ok: true });
-  assert.deepEqual(partChecks(), ['l2r2'], 'break: keep a held row in the part');
+  assert.deepEqual(partChecks(), ['l2r2', 'l2d2'], 'code\'s own no empty rows stays (M25 am1e); break: keep a held row in the part');
   assert.equal(b.suggestedView().find((x) => x.key === agent.key)?.dropped, true);
   const rec = b.sheetDroppedRecord();
   assert.deepEqual(Object.keys(rec[0]).sort(), ['check', 'index', 'key', 'line', 'text'], 'fwd keeps the record shape of M17 am3');
   assert.equal(rec[0].index, 1);
   assert.deepEqual(b.rowChoice(agent.key, 'add'), { ok: true });
-  assert.deepEqual(partChecks().sort(), ['l2a1', 'l2r2']);
+  assert.deepEqual(partChecks().sort(), ['l2a1', 'l2d2', 'l2r2']);
   assert.match(String(b.rowChoice('L2.~2', 'drop').why), /comes from a rule you wrote/);
 });
 

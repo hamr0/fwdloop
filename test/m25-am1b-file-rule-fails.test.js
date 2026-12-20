@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { draft } from '../src/drafter.js';
 import { buildSheetLine, buildSheetChecks } from '../src/sheetbuild.js';
 import { parseCsv, sheetTable } from '../src/csv.js';
+import { emptyRowsText } from '../src/refusalwords.js';
 import { RATES, MODEL, fakeProvider, toolReply, textReply } from './drafter-fixture.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -81,4 +82,26 @@ test('(c2, d) through the real drafter: a failing file check that covers no rule
   const r = await run(WRONG_CSV, [{ ...MATH, covers: [] }]);
   assert.notEqual(r.stop, 'sheet-rule-fails');
   assert.equal(r.reds.includes(SENTENCE), false);
+});
+
+// M25 am1f (hamr's walk 2026-12-11): an empty middle row also fails the rule's rowMath; the empty-row sentence is the only one the draft shows.
+const EMPTY_CSV = path.join(HERE, 'fixtures', 'm25-am1f', 'empty-middle.csv');
+test('(e, d) through the real drafter: a sheet with an empty row stops the draft with the empty-row sentence only, not the rule sentence', async () => {
+  const r = await run(EMPTY_CSV, [MATH]);
+  assert.equal(r.ok, false);
+  assert.equal(r.stop, 'sheet-rule-fails');
+  assert.deepEqual(r.reds, [emptyRowsText([3])]);
+  assert.equal(r.reds.join('\n').includes('breaks your rule'), false);
+});
+
+test('(f, d) through the real drafter: no empty row and a wrong Total still gives the rule sentence', async () => {
+  const r = await run(WRONG_CSV, [MATH]);
+  assert.deepEqual(r.reds, [SENTENCE]);
+});
+
+test('(g, d) through the real drafter: an empty row stops the draft even when the rule itself passes on the sheet', async () => {
+  const DUP = { rule: 'table', table: 'sales', op: 'noDuplicates', column: 'Item', covers: [1] };
+  const r = await run(EMPTY_CSV, [DUP]);
+  assert.equal(r.ok, false, 'drafted green');
+  assert.deepEqual(r.reds, [emptyRowsText([3])]);
 });
