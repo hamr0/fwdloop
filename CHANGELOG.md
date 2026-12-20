@@ -25,8 +25,7 @@ POCs behind it (F347-F349) are in `docs/logs/FINDINGS.md`.
   answers how many data rows the sheet has and code checks it against the input sheet. It reads `count of rows`. The
   column pick and the blank-cell skip are gone, which closes the v0.46.0 known gap (M25 amendment 1e).
 - A draft on a sheet with an empty row stops with the empty-row sentence only, not the "breaks your rule" sentence for
-  the same rows. The look runs on every sheet the draft reads, also when every rule passes. The draft spends one AI
-  round before it stops, so it is not $0 (M25 amendment 1f).
+  the same rows. The look runs on every sheet the draft reads, also when every rule passes. The draft runs its AI rounds first, so it is not $0 (on hamr's walk: 3 rounds, $0.0054). (M25 amendment 1f).
 - bareguard ^0.43.0 to ^0.44.0.
 - A plan signed before this release keeps its checks and its hash: an old column count grades as before and an old
   plan with no `no empty rows` runs as it did.
