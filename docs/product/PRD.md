@@ -224,6 +224,40 @@ prerequisite is met — fwdloop is on ^0.49.0 (0.48 at the fs-gate switch-over, 
 
 **Withdrawn, not scheduled: M18 search (hamr 2026-11-17)** (first parked the same day on "park m18", then withdrawn on "Withdraw M18"). The scope is signed (docs/wiki/the-module-ladder.md, ladder commit 4d479cad) and not built. Why withdrawn, from F205 to F216 (docs/logs/FINDINGS.md): Google reads fine, but its result links must be followed (F206 GO); the act read prunes articles, and read mode on barebrowse 0.28.0 keeps them (F210 GO); fwd's page rules assume one result per line, so prices in article and forum text are dropped as `n2` (F211); shop sites block robots or show euros from this machine's Dutch IP (F207, F212); and the "feeling lucky" search for a refurbished laptop under 600 EUR found 0 qualifying pages in 5 samples (F215). hamr's reason: fwdloop proves well-defined, repeatable jobs (D/R/H checks), and open research is not its job. barebrowse's anti-bot copy (unreleased) spots the Walmart, Back Market and Newegg robot checks in Chromium; Firefox often is not challenged; fwd never clicks, so `hold` is not used (F216).
 
+**Next, not scheduled: a changed input file shows at the Ask** (hamr, 2026-12-21, unsigned DRAFT; module number: hamr picks). DRAFT for hamr to edit. Not signed, not built. Raised from a reader's question on the fwdloop post: "if the aging file changes while it sits at Ask, that approval is approving yesterday's buckets." Today every run freezes its inputs (a copy plus sha256) and every step, check and Ask reads that copy, so Accept approves exactly the snapshot that was checked; but nothing tells the person that the live file moved while the run was parked.
+
+1. Each time an Ask is shown, and again when you press Accept, code re-reads every file input at its own path and compares its sha256 with the one frozen at the run's start. Web pages and MCP inputs are not re-read.
+2. If a file changed, the Ask shows above its buttons: `The file <name> changed since this run started. These results are from the copy taken at <time>.` If it is gone: `The file <name> is no longer at <path>. These results are from the copy taken at <time>.`
+3. Nothing else changes: Accept accepts the results of the frozen copy, Not now parks. No rerun, no spend, no new button.
+4. An Accept after a change adds one Audit row and one Result line with the same sentence.
+5. A file that cannot be read is shown as `The file <name> could not be checked for changes.`, never as unchanged.
+
+Done when: a run parked at an Ask whose input file is then edited shows the sentence at the Ask; Accept writes the result plus the Audit row and the Result line; an untouched file shows nothing; all at $0.
+
+Must fail when: an edited file shows no sentence; an untouched file shows one; anything reruns or spends; an unreadable file reads as unchanged.
+
+**Next, not scheduled: fwdloop edits the file it works on** (hamr, 2026-12-21, unsigned DRAFT; module number: hamr picks; hamr: "i haven't decided yet"). DRAFT for hamr to edit. Not signed, not built. It needs its scope, exit and negative scenario signed by hamr before it starts.
+
+**hamr's words.** "make first copy of file before fwdloop as a permanent ref intact no changes then work on original going fwd"; "when file changes from outside and that's the trigger that file should reflect last run changes and with bareoffice we will have full history edit to fields since fwdloop doesn't create files it edits, and keep md file report as is as a commentary."
+
+**Problem.** Today fwdloop never edits a person's file: it reads a frozen copy and writes one new .md report into the signed Destination. For jobs like the aging report, the person wants the result in the file itself (a bucket per invoice), with every field change on record.
+
+**Scope.**
+1. A job may name one input file it edits. The edit is made through bareoffice (cell and paragraph edits in place, each recorded before → after in its log), never by rewriting the file.
+2. The first time fwdloop is given that file, it keeps a permanent copy of it as it was before fwdloop ever touched it. That copy is never changed or deleted by fwdloop.
+3. Rule 1, edit only after Accept: the edit happens in the last step, as `Write it out` ships today. Nothing changes the file while the run waits at an Ask.
+4. Rule 2, never write over someone else's change: just before the edit, the file must still have the sha256 frozen at the run's start. If it changed, the run stops and does not edit; the stop names the file.
+5. Rule 3, fwdloop's own edit is not a trigger: after an edit, fwdloop records the file's new sha256; a "when a file is updated" trigger ignores an update whose sha256 is that one. A change by anyone else still fires the job.
+6. The .md report is still written to the Destination, as the commentary on what was checked and changed.
+
+**Done when (draft):** an aging-report job edits its sheet after Accept, every changed cell is in bareoffice's log, the permanent first copy is byte-identical to the file before the first run, the .md report is written, and the edit does not fire the job's own trigger.
+
+**Must fail when (draft):** the file changes before Accept; an edit lands on a file someone changed while the run waited; the first copy changes; fwdloop's own edit starts a new run; a change by someone else does not.
+
+**Waits on.** bareoffice is unreleased (0.0.0, 2026-12-21); its xlsx and CSV editing are not built yet. This starts after bareoffice ships them, with a pre-registered $0 POC on the installed package first.
+
+**Open questions (hamr's).** Which file types first (csv, xlsx, docx)? Where the permanent first copy lives (beside the flow, or in bareoffice's store)? Does an edit job still need a Destination for the .md report?
+
 **Next, not scheduled: one check flow** (hamr, 2026-11-14, unsigned DRAFT; module number: hamr picks; after M16 ships). DRAFT for hamr to edit. Not signed, not built. It needs its scope, exit and negative scenario signed by hamr before it starts.
 
 **hamr's words.**
