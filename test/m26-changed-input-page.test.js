@@ -126,8 +126,8 @@ for (const width of [1280, 390, 320]) {
   });
 }
 
-/** a job with no signed Ask, parked at the stop before the write, with the real panel on top */
-async function stopWorld() {
+/** a job with no signed Ask, parked at the stop before the write, with the real panel on top. `names`: the input files, under the scratch folder; all are edited once parked */
+async function stopWorld(names = ['aging.csv']) {
   const base = mkdtempSync(path.join(tmpdir(), 'fwdloop-m26p-'));
   const root = path.join(base, 'flows');
   mkdirSync(root);
@@ -138,16 +138,24 @@ async function stopWorld() {
     signedBy: 'hamr', signedAt: '2026-11-20T10:00:00Z', catalogue: loadCatalogue().primitives,
   });
   assert.equal(signed.ok, true, JSON.stringify(signed.reds));
-  const file = path.join(base, 'aging.csv');
-  writeFileSync(file, 'a,b\n1,2\n');
+  const files = names.map((n) => path.join(base, n));
+  for (const f of files) { mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, 'a,b\n1,2\n'); }
+  const run = {
+    root, name: 'job2', runId: 'run-1', catalogue: loadCatalogue().primitives, sendStep: sendViaPrimitive, primitives: {}, businessDate: '2026-11-20',
+  };
   const parked = await runFlow({
-    root, name: 'job2', runId: 'run-1', catalogue: loadCatalogue().primitives, modelStep: async () => ({ ok: true, costUsd: 0.001, artifact: { text: 'NOTE', done: true } }), sendStep: sendViaPrimitive, primitives: {}, businessDate: '2026-11-20', askStep: makeParkingAskStep(), sources: [{ id: 'note', path: file }],
+    ...run, modelStep: async () => ({ ok: true, costUsd: 0.001, artifact: { text: 'NOTE', done: true } }), askStep: makeParkingAskStep(), sources: files.map((f, i) => ({ id: `note${i}`, path: f })),
   });
   assert.equal(parked.outcome, 'paused', parked.red);
-  writeFileSync(file, 'a,b\n1,3\n');
+  for (const f of files) writeFileSync(f, 'a,b\n1,3\n');
   const h = remember(await createPanelServer({ port: 0, root, settings: { home: path.join(base, 'cfg'), env: {} } }));
   CLOSERS.push(() => h.close());
-  return { port: h.port };
+  const accept = async () => {
+    assert.equal(answerAsk({ runDir: parked.runDir, askId: readAsk(parked.runDir).askId, decision: 'accept' }).ok, true);
+    const done = await resumeRun({ ...run, modelStep: async () => { throw new Error('no model call after the accept'); } });
+    assert.equal(done.outcome, 'complete', done.red);
+  };
+  return { port: h.port, files, accept };
 }
 
 for (const width of [1280, 390, 320]) {
@@ -162,5 +170,42 @@ for (const width of [1280, 390, 320]) {
     assert.equal(got.above, true);
     await noSpill(chrome, 'the stop');
     await boldRed(chrome, '#ask-list', `am3-stop-${width}`);
+  });
+}
+
+// M26 am4: two input files with the same name, in long folders with no space to break at
+const SAME = ['receivables-aging-report-from-the-north-region-office-march/aging.csv', 'receivables-aging-report-from-the-south-region-office-march/aging.csv'];
+
+for (const width of [1280, 390, 320]) {
+  test(`browser ${width}: am4: two input files of one name show two NOTEs with their full paths, on the Ask tab and the Result tab`, { skip: SKIP && 'no browser' }, async (t) => {
+    const w = await stopWorld(SAME);
+    const chrome = await open(w, width);
+    if (!chrome) { t.skip('no chromium installed'); return; }
+    const twoOf = (texts) => {
+      assert.equal(texts.length, 2, JSON.stringify(texts));
+      w.files.forEach((f, i) => assert.ok(texts[i].startsWith(`NOTE: The file ${f} changed since this run started.`), texts[i]));
+    };
+    await chrome.ev('document.getElementById("tab-ask").click()');
+    assert.ok(await chrome.waitFor('document.querySelector("#ask-list [data-testid=action-bar] button") !== null'), 'the stop drew its buttons');
+    const ask = await drawn(chrome, '#ask-list [data-testid=answer-doors]', 'button');
+    twoOf(ask.texts);
+    assert.equal(ask.above, true);
+    await noSpill(chrome, 'Ask tab');
+    await boldRed(chrome, '#ask-list', `am4-ask-${width}`);
+
+    await chrome.ev('document.getElementById("tab-result").click()');
+    assert.ok(await chrome.waitFor('document.querySelector("#result-door-card [data-testid=changed-input]") !== null'), 'the Your call card drew');
+    twoOf(await chrome.ev('Array.from(document.querySelectorAll("#result-door-card [data-testid=changed-input]")).map(function(e){ return e.textContent; })'));
+    await noSpill(chrome, 'Result card');
+    await boldRed(chrome, '#result-door-card', `am4-card-${width}`);
+
+    await w.accept();
+    await chrome.open(`http://127.0.0.1:${w.port}/`, width);
+    assert.ok(await chrome.waitFor('!document.getElementById("run-content").hidden'));
+    await chrome.ev('document.getElementById("tab-result").click()');
+    assert.ok(await chrome.waitFor('document.querySelector("[data-testid=result-head] [data-testid=changed-input]") !== null'), 'the Result tab shows the lines after the Accept');
+    twoOf(await chrome.ev('Array.from(document.querySelectorAll("[data-testid=result-head] [data-testid=changed-input]")).map(function(e){ return e.textContent; })'));
+    await noSpill(chrome, 'Result tab');
+    await boldRed(chrome, '[data-testid=result-head]', `am4-result-${width}`);
   });
 }

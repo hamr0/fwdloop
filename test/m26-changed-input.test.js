@@ -39,8 +39,8 @@ const unchecked = (name) => `The file ${name} could not be checked for changes.`
 const note = (line) => `NOTE: ${line}`; // am3 items 1 and 3
 const bold = (line) => `**NOTE: ${line}**`; // am3 item 2
 
-/** job2 parked at its Ask, with real input files. `two`: a second signed Ask after the first. */
-async function park({ two = false } = {}) {
+/** job2 parked at its Ask, with real input files. `two`: a second signed Ask after the first. `same`: both are named aging.csv, in folders a and b (am4). */
+async function park({ two = false, same = false } = {}) {
   clean();
   const root = tmp();
   const src = tmp();
@@ -55,7 +55,8 @@ async function park({ two = false } = {}) {
   }
   const w = writeFlow({ root, name: 'job2', proseText: prose, declaration, signedBy: 'hamr', signedAt: '2026-09-25T12:00:00Z', catalogue: CATALOGUE });
   assert.equal(w.ok, true, JSON.stringify(w.reds));
-  const files = { resume: path.join(src, 'resume.docx'), jd: path.join(src, 'jd.md') };
+  const files = same ? { resume: path.join(src, 'a', 'aging.csv'), jd: path.join(src, 'b', 'aging.csv') } : { resume: path.join(src, 'resume.docx'), jd: path.join(src, 'jd.md') };
+  if (same) for (const f of Object.values(files)) mkdirSync(path.dirname(f));
   writeFileSync(files.resume, 'Resume text goes here.');
   writeFileSync(files.jd, 'JD text goes here.');
   const calls = [];
@@ -305,6 +306,73 @@ test('the stop before the write (no signed Ask): the sentence shows there, and i
   assert.equal(done.outcome, 'complete', done.red);
   assert.deepEqual(rowsOf(run).map((r) => r.gap), [line]);
   assert.equal(reportText().split('\n')[2], bold(line));
+});
+
+// M26 am4: two file inputs with the same name are told apart by their full paths
+const both = (w) => [w.files.resume, w.files.jd];
+/** the two sentences at every surface: the Ask tab's data and `show`, then after the Accept two Audit rows, two lines in the file and on the Result tab */
+async function twoEverywhere(w, lines) {
+  assert.deepEqual(changedInputLines(w.runDir), lines);
+  assert.deepEqual(askSentences(w), [lines.map(note)]);
+  assert.deepEqual(getRunResult(q(w)).door.changed, lines.map(note));
+  const out = showOut(w);
+  for (const l of lines) assert.ok(out.includes(`\n${note(l)}\n`), out);
+  const done = await accept(w);
+  assert.equal(done.outcome, 'complete', done.red);
+  assert.deepEqual(rowsOf(w).map((r) => r.gap), lines);
+  assert.deepEqual(reportText().split('\n').slice(2, 4), lines.map(bold));
+  assert.deepEqual(getRunResult(q(w)).changed, lines.map(note));
+}
+
+test('am4 item 1 and 3 (Must fail when: two changed files give one line): same name, both changed: each sentence shows its full path', async () => {
+  const w = await park({ same: true });
+  for (const f of both(w)) writeFileSync(f, 'EDITED WHILE PARKED');
+  await twoEverywhere(w, both(w).map((f) => changed(f, w.at)));
+});
+
+test('am4 item 1: same name, only one changed: one sentence, with that file\'s path', async () => {
+  const w = await park({ same: true });
+  writeFileSync(w.files.jd, 'EDITED WHILE PARKED');
+  const line = changed(w.files.jd, w.at);
+  assert.deepEqual(askSentences(w), [[note(line)]]);
+  assert.equal((await accept(w)).outcome, 'complete');
+  assert.deepEqual(rowsOf(w).map((r) => r.gap), [line]);
+  assert.equal(reportText().split('\n')[2], bold(line));
+  assert.deepEqual(getRunResult(q(w)).changed, [note(line)]);
+});
+
+test('am4 item 1: same name, both unreadable: each \'could not be checked\' sentence shows its full path', async () => {
+  const w = await park({ same: true });
+  for (const f of both(w)) { unlinkSync(f); mkdirSync(f); }
+  await twoEverywhere(w, both(w).map(unchecked));
+});
+
+test('am4 item 2: same name, both gone: the \'is no longer at\' sentence is unchanged', async () => {
+  const w = await park({ same: true });
+  for (const f of both(w)) unlinkSync(f);
+  await twoEverywhere(w, both(w).map((f) => gone('aging.csv', f, w.at)));
+});
+
+test('am4 item 4 (Must fail when: different names show a path in the changed sentence)', async () => {
+  const w = await park();
+  for (const f of both(w)) writeFileSync(f, 'EDITED WHILE PARKED');
+  const lines = [changed('resume.docx', w.at), changed('jd.md', w.at)];
+  assert.deepEqual(changedInputLines(w.runDir), lines);
+  for (const l of lines) assert.equal(l.includes(w.src), false, l);
+});
+
+test('am4 item 3 (Must fail when: the same line is in the written file twice): same name, two Accepts: each line once', async () => {
+  const w = await park({ two: true, same: true });
+  for (const f of both(w)) writeFileSync(f, 'EDITED WHILE PARKED');
+  const lines = both(w).map((f) => changed(f, w.at));
+  assert.equal((await accept(w)).outcome, 'paused');
+  assert.deepEqual(askSentences(w), [[], lines.map(note)]);
+  assert.equal((await accept(w)).outcome, 'complete');
+  assert.deepEqual(rowsOf(w).map((r) => r.gap), [...lines, ...lines]);
+  const file = reportText().split('\n');
+  assert.deepEqual(file.slice(2, 4), lines.map(bold));
+  for (const l of lines) assert.equal(file.filter((x) => x.includes(l)).length, 1, l);
+  assert.deepEqual(getRunResult(q(w)).changed, lines.map(note));
 });
 
 test('web pages and MCP inputs are not re-read; a run with no inputs record names no file', () => {
