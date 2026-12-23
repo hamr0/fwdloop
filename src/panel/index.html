@@ -1841,6 +1841,7 @@
   // fake "0 tokens".
   // a Sign & run row's ask waits read the server's waitText (same as the Job tab); every other row's gap is as recorded
   function auditGapText(r){
+    if(r.verdict === "input-changed") return "";   // M26 am1 item 4: the sentence is the whole row, drawn once (as its verdict's word), grey
     if(!Array.isArray(r.gapWaits) || !r.gapWaits.length) return r.gap || "";
     var waits = r.gapWaits.map(function(w){ return "line " + w.line + ": " + w.waitText; }).join(", ");
     return (r.gapHead || []).concat(["ask waits " + waits]).join(" · ");
@@ -3498,7 +3499,6 @@
     var glyph = r.sign;
     var word = r.word;
     var isRejectRow = r.class === "hitl" && r.verdict === "red" && r.action === "human";   // the person's redo (the server's `action`); a model's red keeps its gap
-    var onlyWord = r.verdict === "input-changed";   // M26 am1 item 4: the sentence is the whole row, drawn once (`word`), grey
     var badgeClass = r.tone;   // M21 am9 item 2: the server hands the row's colour (a capped row is grey)
     var action = typeof r.action === "string" && r.action.length > 0 ? r.action : r.verdict; // server always sets `action` (deriveAuditAction); this fallback is belt-and-braces only
     // Amendment M4a-3: append this row's own tool tally to the Action cell,
@@ -3510,7 +3510,7 @@
       "<td data-label=\"Attempt\">" + escapeXml(auditAttemptText(r)) + "</td>" +
       (includeStep ? "<td data-label=\"Step\">" + escapeXml(r.stepName || r.step) + "</td>" : "") +
       "<td data-label=\"Action\">" + escapeXml(actionText) + "</td>" +
-      "<td data-label=\"Gap\">" + escapeXml(isRejectRow || onlyWord ? "" : auditGapText(r)) + auditRawHtml(r) + "</td>" +
+      "<td data-label=\"Gap\">" + escapeXml(isRejectRow ? "" : auditGapText(r)) + auditRawHtml(r) + "</td>" +
       "<td data-label=\"Cost\">" + escapeXml(auditCostCellText(r)) + "</td>" +
       "<td data-label=\"Verdict\"><span class=\"badge " + badgeClass + "\">" + escapeXml(word) + "</span>" + auditThinkingHtml(r) + "</td>" +
       "<td data-label=\"Close\">" + escapeXml(auditCloseText(r)) + "</td>" +
