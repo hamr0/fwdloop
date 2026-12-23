@@ -130,7 +130,7 @@ test('item 3: a Drop or an Add back asks no AI, so the line stays where it was: 
   oneLine(added, FIXED, 'failed', 'drafted again with your answers · '); // the newest DRAFT is the redraft with the answers
 
   think(w, 'applied');
-  await revise(w, id, { job });
+  await revise(w, id, { job: added.card.job });
   const r = await settle(w, id, ['green', 'red', 'stopped', 'questions-open']);
   assert.equal(r.phase, 'green', JSON.stringify(r));
   oneLine(r, OFF, 'done', 'revise 1 · ');

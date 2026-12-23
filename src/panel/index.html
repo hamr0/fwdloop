@@ -6011,7 +6011,8 @@
             else if(Array.isArray(rv.lines) && rv.lines.length){
               // M20 am1 item 5: a running revise lists its own started steps (its step lines), like the first draft
               rv.lines.forEach(function(l){
-                var row = {id: "revise-" + rv.n + "-" + l.id, label: l.label, status: l.status === "failed" ? "failed" : (l.status === "running" ? "running" : "done"), details: []};
+                // M4d am40: the one thinking line keeps its id, so it is drawn as it is on a first draft (data-step="thinking")
+                var row = {id: l.id === "thinking" ? l.id : "revise-" + rv.n + "-" + l.id, label: l.label, status: l.status === "failed" ? "failed" : (l.status === "running" ? "running" : "done"), details: []};
                 if(typeof l.time === "string" && l.time) row.time = l.time;
                 if(l.note === true) row.note = true;
                 out.push(row);
