@@ -59,6 +59,7 @@ ACCEPT → SEND: your last line is the job's action: it writes everything before
   and asks (Accept / Not now) before it writes. [M13 am11, released in 0.35.0]
   What lands in the Destination is one markdown report per run, `<job>-YYYY-MM-DD.md`: a section per job line, with what code checked and the AI's text. [M15 am3, released in 0.36.0]
   A job with no Ask writes every line: the report is the whole-job text of every work line in order, and the stop before the write shows that whole body and Accept binds its sha256. [M15 am4, released in 0.37.0]
+  If an input file changed, is gone or cannot be read since the run started, a waiting Ask (and the stop before the write) says so in a bold red "NOTE: ..." above its buttons, as do the Result tab and `fwdloop show`. Accept still accepts the frozen copy's results; it adds one $0 Audit row per such file and writes the same line under `Passed` in the report. Web pages and MCP inputs are not re-read. [M26, not released yet]
   │
   ▼
 ENDED:  passed · failed · stopped · expired

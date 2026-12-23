@@ -236,6 +236,8 @@ Done when: a run parked at an Ask whose input file is then edited shows the sent
 
 Must fail when: an edited file shows no sentence; an untouched file shows one; anything reruns or spends; an unreadable file reads as unchanged.
 
+**Built after signing — not signed text (2026-12-23), M26.** Built on branch prd-next-drafts, not released; this replaces "Not built yet" above. The module's exit is not signed. The ladder's M26 amendments 1 to 4 change the text above where they differ: the sentence starts "NOTE: " and is bold and red on the page; it also shows at the stop before the write, on the Result tab, in the written .md right under `Passed`, and in `fwdloop show`; it shows on an Ask only while that Ask waits; every Ask keeps its own buttons (no new "Not now"); and two inputs with the same file name are told apart by their full paths.
+
 **Next, not scheduled: fwdloop edits the file it works on** (hamr, 2026-12-21, unsigned DRAFT; module number: hamr picks; hamr: "i haven't decided yet"). DRAFT for hamr to edit. Not signed, not built. It needs its scope, exit and negative scenario signed by hamr before it starts.
 
 **hamr's words.** "make first copy of file before fwdloop as a permanent ref intact no changes then work on original going fwd"; "when file changes from outside and that's the trigger that file should reflect last run changes and with bareoffice we will have full history edit to fields since fwdloop doesn't create files it edits, and keep md file report as is as a commentary."
