@@ -1348,6 +1348,8 @@ export const emptyRowsText = (rows) => `${rows.length === 1 ? 'Row' : 'Rows'} ${
 export const claimRowsText = (rows) => (rows.length > 0 ? `rows ${rows.join(', ')}` : 'no rows');
 /** M25 am1d: the written result's line for a passed file check that holds your rule @param {string} rule @param {number} n the sheet's data rows */
 export const ruleCheckedOnAllRowsText = (rule, n) => `${rule}: checked on all ${n} rows \u2713`;
+/** M25 am1h: the same line for a check of only some rows @param {string} rule @param {{from: number, to: number}|null} range the sheet's own row numbers @param {string} where the condition words (" where ...", or "") */
+export const ruleCheckedOnlyOnText = (rule, range, where) => `${rule}: checked only on ${range === null ? 'rows' : range.from === range.to ? `row ${range.from}` : `rows ${range.from} to ${range.to}`}${where} \u2713`;
 /** @param {string} list @param {number} n */
 export const countOfText = (list, n) => `Count of ${list}: ${n} (computed by code from the rows named)`;
 /** @param {string} list @param {string} sum */

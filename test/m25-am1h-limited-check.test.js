@@ -82,7 +82,7 @@ test('plan card words: each file check op with a range, a condition, both, and n
 
 test('plan card: the file check row on the card shows the range', () => {
   const sheet = [{ id: 'l1r1', rule: 'table', table: 'sheet', op: 'noDuplicates', column: 'Id', range: { from: 2, to: 5 }, covers: [1] }];
-  const [block] = sheetLineBlocks({ declaration: { steps: [{ fromLine: 1, close: { sheet } }] }, lines: [{ n: 1, rules: ['no Id twice'] }], csvRoles: ['sheet'] });
+  const [block] = sheetLineBlocks({ declaration: { steps: [{ fromLine: 1, close: { class: 'green', sheet } }] }, lines: [{ n: 1, rules: ['no Id twice'] }], csvRoles: ['sheet'] });
   assert.equal(block.checked[0].words, 'no duplicate Id from row 2 to row 5');
   assert.ok(block.checked[0].text.includes('no duplicate Id from row 2 to row 5'), block.checked[0].text);
 });
