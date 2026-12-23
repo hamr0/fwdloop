@@ -5,6 +5,8 @@ import { test } from 'node:test';
 import {
   readFileSync, writeFileSync, unlinkSync, chmodSync, mkdirSync, utimesSync, readdirSync, rmSync,
 } from 'node:fs';
+import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -70,6 +72,18 @@ async function park({ two = false } = {}) {
   };
 }
 
+/** the sentences the Ask tab's data carries, per ask in run order (am2: only the waiting one has any) */
+const askSentences = (w) => getRunAsks(q(w)).asks.map((a) => a.changed ?? []);
+/** how often code opened one of the run's live input files while `fn` ran */
+function looksDuring(w, fn) {
+  const real = fs.openSync;
+  const live = new Set(Object.values(w.files));
+  let n = 0;
+  fs.openSync = (p, ...rest) => { if (live.has(p)) n += 1; return real(p, ...rest); };
+  syncBuiltinESMExports();
+  try { fn(); } finally { fs.openSync = real; syncBuiltinESMExports(); }
+  return n;
+}
 const q = (w) => ({ root: w.root, flow: 'job2', runId: 'run-1', catalogue: CATALOGUE });
 const rowsOf = (w) => readAudit(w.runDir).filter((r) => r.verdict === 'input-changed');
 const reportFiles = () => readdirSync(SEND_DIR).filter((f) => f.endsWith('.md'));
@@ -89,7 +103,7 @@ test('untouched (Must fail when: an untouched file shows a sentence): no key any
   utimesSync(w.files.resume, new Date('2019-01-01'), new Date('2019-01-01')); // same bytes, another time: not a change
   assert.deepEqual(changedInputLines(w.runDir), []);
   const asks = getRunAsks(q(w));
-  assert.equal('changed' in asks, false);
+  assert.equal(asks.asks.some((a) => 'changed' in a), false);
   assert.equal('changed' in getRunResult(q(w)).door, false);
   assert.doesNotMatch(showOut(w), /since this run started|could not be checked|no longer at/);
   const done = await accept(w);
@@ -109,7 +123,7 @@ test('Done when: edited while parked: the sentence at every surface; Accept writ
   writeFileSync(w.files.resume, 'EDITED WHILE PARKED');
   const line = changed('resume.docx', w.at);
   assert.match(w.at, /^\d\d\/\d\d \d\d:\d\d$/);
-  assert.deepEqual(getRunAsks(q(w)).changed, [line]);
+  assert.deepEqual(askSentences(w), [[line]]);
   assert.deepEqual(getRunResult(q(w)).door.changed, [line]);
   const out = showOut(w);
   assert.ok(out.includes(`${line}\n`), out);
@@ -150,7 +164,7 @@ test('gone: the sentence names the path; Accept still writes the frozen results;
   const w = await park();
   unlinkSync(w.files.resume);
   const line = gone('resume.docx', w.files.resume, w.at);
-  assert.deepEqual(getRunAsks(q(w)).changed, [line]);
+  assert.deepEqual(askSentences(w), [[line]]);
   const done = await accept(w);
   assert.equal(done.outcome, 'complete', done.red);
   assert.deepEqual(rowsOf(w).map((r) => r.gap), [line]);
@@ -181,7 +195,7 @@ test('am1 item 5: two files give two sentences, two rows, two lines, in the inpu
   writeFileSync(w.files.resume, 'new resume');
   unlinkSync(w.files.jd);
   const lines = [changed('resume.docx', w.at), gone('jd.md', w.files.jd, w.at)];
-  assert.deepEqual(getRunAsks(q(w)).changed, lines);
+  assert.deepEqual(askSentences(w), [lines]);
   assert.equal((await accept(w)).outcome, 'complete');
   assert.deepEqual(rowsOf(w).map((r) => r.gap), lines);
   assert.deepEqual(reportText().split('\n').slice(2, 4), lines);
@@ -198,21 +212,67 @@ test('a second accept of the same ask and a second resume write no second row', 
   assert.equal(rowsOf(w).length, 1);
 });
 
-test('two Asks, both accepted after one change: one row and one line per Accept', async () => {
+test('am2 item 2: two Asks accepted after one change: two Audit rows, the line once in the file and on the Result tab; only the waiting Ask shows it', async () => {
   const w = await park({ two: true });
   writeFileSync(w.files.resume, 'new resume');
   const line = changed('resume.docx', w.at);
   const second = await accept(w);
   assert.equal(second.outcome, 'paused', second.red);
   assert.equal(rowsOf(w).length, 1);
-  assert.deepEqual(getRunAsks(q(w)).changed, [line]);
-  assert.deepEqual(getRunResult(q(w)).changed, [line]);
-  const done = await resumeAfter(w);
+  assert.deepEqual(askSentences(w), [[], [line]], 'the answered Ask shows none, the waiting one does');
+  assert.deepEqual(getRunResult(q(w)).door.changed, [line]);
+  const done = await accept(w);
   assert.equal(done.outcome, 'complete', done.red);
   assert.deepEqual(rowsOf(w).map((r) => r.gap), [line, line]);
-  assert.deepEqual(reportText().split('\n').slice(2, 4), [line, line]);
+  const file = reportText().split('\n');
+  assert.equal(file[2], line);
+  assert.equal(file.filter((l) => l === line).length, 1, 'once in the written file');
+  assert.deepEqual(getRunResult(q(w)).changed, [line]);
 });
-const resumeAfter = (w) => accept(w);
+
+test('am2 item 2: two different sentences are both kept, in order', async () => {
+  const w = await park({ two: true });
+  writeFileSync(w.files.resume, 'new resume');
+  assert.equal((await accept(w)).outcome, 'paused');
+  unlinkSync(w.files.resume);
+  assert.equal((await accept(w)).outcome, 'complete');
+  const lines = [changed('resume.docx', w.at), gone('resume.docx', w.files.resume, w.at)];
+  assert.deepEqual(rowsOf(w).map((r) => r.gap), lines);
+  assert.deepEqual(reportText().split('\n').slice(2, 4), lines);
+  assert.deepEqual(getRunResult(q(w)).changed, lines);
+});
+
+test('am2 item 1 (Done when): a finished run whose input is edited later shows no sentence on its Ask, and no file is opened', async () => {
+  const w = await park();
+  assert.ok(looksDuring(w, () => getRunAsks(q(w))) > 0, 'the spy sees the look while the Ask waits');
+  assert.equal((await accept(w)).outcome, 'complete');
+  writeFileSync(w.files.resume, 'edited after the run ended');
+  let asks;
+  let result;
+  assert.equal(looksDuring(w, () => { asks = getRunAsks(q(w)); result = getRunResult(q(w)); }), 0, 'no look at all');
+  assert.deepEqual(asks.asks.map((a) => a.changed ?? []), [[]]);
+  assert.equal(result.changed, undefined);
+  assert.doesNotMatch(showOut(w), /since this run started/);
+});
+
+test('am2 item 1: an answer saved and not yet resumed: no sentence, no look', async () => {
+  const w = await park();
+  writeFileSync(w.files.resume, 'new resume');
+  assert.equal(answerAsk({ runDir: w.runDir, askId: w.askId, decision: 'accept' }).ok, true);
+  assert.equal(looksDuring(w, () => { assert.deepEqual(askSentences(w), [[]]); getRunResult(q(w)); }), 0);
+  assert.doesNotMatch(showOut(w), /since this run started/);
+});
+
+test('am2 item 1: an expired Ask (no Accept to give) shows no sentence and takes no look', async () => {
+  const w = await park();
+  writeFileSync(w.files.resume, 'new resume');
+  for (const f of ['ask.json', path.join('asks', `${w.askId}.json`)]) {
+    const p = path.join(w.runDir, f);
+    writeFileSync(p, JSON.stringify({ ...JSON.parse(readFileSync(p, 'utf8')), expiresAt: '2020-01-01T00:00:00Z' }));
+  }
+  assert.equal(looksDuring(w, () => { assert.deepEqual(askSentences(w), [[]]); getRunResult(q(w)); }), 0);
+  assert.doesNotMatch(showOut(w), /since this run started/);
+});
 
 test('the stop before the write (no signed Ask): the sentence shows there, and its Accept writes the row and the line', async () => {
   clean();
@@ -232,7 +292,7 @@ test('the stop before the write (no signed Ask): the sentence shows there, and i
   writeFileSync(file, 'a,b\n1,3\n');
   const run = { root, runDir: p.runDir };
   const line = changed('aging.csv', shortStamp(runRecordTime(p.runDir)));
-  assert.deepEqual(getRunAsks(q(run)).changed, [line]);
+  assert.deepEqual(askSentences(run), [[line]]);
   assert.ok(showOut(run, p.askId).includes(line));
   assert.equal(answerAsk({ runDir: p.runDir, askId: p.askId, decision: 'accept' }).ok, true);
   const done = await resumeRun(args);

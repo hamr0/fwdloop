@@ -77,6 +77,10 @@ for (const width of [1280, 390, 320]) {
     await chrome.ev('document.getElementById("tab-result").click()');
     assert.ok(await chrome.waitFor('document.querySelector("[data-testid=result-head] [data-testid=changed-input]") !== null'), 'the Result tab shows the line after the Accept');
     assert.match(await chrome.ev('document.querySelector("[data-testid=result-head] [data-testid=changed-input]").textContent'), LINE);
+    // am2 item 1: the answered Ask of the ended run shows none
+    await chrome.ev('document.getElementById("tab-ask").click()');
+    assert.ok(await chrome.waitFor('document.querySelector("#ask-list [data-testid=answer-doors]") !== null'), 'the Ask tab drew');
+    assert.equal(await chrome.ev('document.querySelectorAll("#ask-list [data-testid=changed-input]").length'), 0);
     await noSpill(chrome, 'Result tab');
 
     await chrome.ev('document.getElementById("tab-audit").click()');
