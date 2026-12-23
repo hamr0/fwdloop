@@ -6079,3 +6079,18 @@ M26 — a changed input file shows at the Ask.
 Done when: a run parked at an Ask whose input file is then edited shows the sentence at the Ask; Accept writes the result plus the Audit row and the Result line; an untouched file shows nothing; all at $0.
 
 Must fail when: an edited file shows no sentence; an untouched file shows one; anything reruns or spends; an unreadable file reads as unchanged.
+
+**M26 am1 — SIGNED by hamr 2026-12-23 ("sign m26 am1"), the text exactly as shown, below (.claude/scratch/changed-input/m26-am1-shown.md, sha256 472dd52d1259…).** Why: F350 (the $0 POC) found that a normal Ask has no "Not now" and that M26 item 4 does not say where the Result line goes, while M13 am9 and M15 am3 item 6 bind the file body to what was accepted. The details are the orchestrator's picks, signed by hamr.
+
+M26 am1 — where the changed-file sentence goes.
+
+1. The written file: the sentence is one line right under the `Passed` line, at the top. The text below it stays exactly what you accepted. The Result tab shows the same line.
+2. `<name>` is the file's own name, like `aging.csv`. `<time>` is when the run made its copies, in the short form the panel already uses.
+3. The sentence shows everywhere an Ask can be accepted or read: the Ask tab, the Result tab's card, the stop before the write, and `fwdloop show`.
+4. In the Audit the row is grey, not red, and holds only the sentence. It costs $0.
+5. Two changed files give two sentences, two Audit rows and two lines. A missing file, or one that could not be checked, is written down the same way.
+6. This replaces "Not now parks" in M26 item 3: every Ask keeps the buttons it has today, and they do what they do today.
+
+Done when: M26's Done when passes with the line under `Passed`, and the rest of the file is the same, letter for letter, as the text accepted.
+
+Must fail when: the accepted text changes by one letter; the Audit row is red; an Accept button shows without the sentence when a file changed before the page was drawn.
