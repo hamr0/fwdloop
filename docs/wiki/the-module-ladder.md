@@ -6109,3 +6109,5 @@ M26 am2 — the sentence shows only while an Ask waits, and is written once.
 Done when: a finished run whose input file is edited later shows no sentence on its Ask; a run with two Asks accepted after one change has the line once in the file and two Audit rows.
 
 Must fail when: a waiting Ask with a changed file shows no sentence; an answered Ask shows one; the same line is in the written file twice.
+
+**Built after signing — not signed text (2026-12-23), M26 am2.** `src/panel/data.js` looks at the files only when an Ask is `waiting` (the existing decision in `deriveAskOpenFields`) and puts the sentences on that Ask; `bin/fwdloop show` asks the same reader; `inputChangedRowsOf` (`src/books.js`) gives each sentence once to the written file and the Result tab. The allow-list entry for `src/changedinput.js` is in the F48 guard. One M26 regression was found by an old test and fixed: the Audit's Gap cell line is as it was. Builder's own readings: an expired Ask, and one whose answer is saved but not yet used, do not wait, so they show nothing. Commits: the `m26 am2` commits after 4585aa21.
