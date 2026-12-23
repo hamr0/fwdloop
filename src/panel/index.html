@@ -4396,7 +4396,7 @@
       // map/step-card jump) does, never the initial state.
       // M4c-fix amendment 2 (f): a step with any failed try (a row with a gap) starts OPEN so its gap is
       // seen without a click; the rest start closed. A manual toggle wins on re-render (auditExpanded).
-      var failed = (g.rows || []).some(function(r){ return !!r.gap && !/^stop/.test(r.verdict || "") && r.verdict !== "input-changed"; });   // a Stop's own words, or the changed-file sentence, are not a failed try
+      var failed = (g.rows || []).some(function(r){ return !!r.gap && !/^stop/.test(r.verdict || ""); });   // a Stop's own words are not a failed try
       var isOpen = Object.prototype.hasOwnProperty.call(auditExpanded, foldKey) ? auditExpanded[foldKey] : failed;
       if(g.draft && !Object.prototype.hasOwnProperty.call(auditExpanded, foldKey)) isOpen = false;   // the Draft starts closed: its card row has a "gap" (the job text)
       wrap.classList.add("audit-fold");
