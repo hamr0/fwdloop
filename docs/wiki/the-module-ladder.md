@@ -6125,6 +6125,8 @@ Done when: a run accepted after its file changed shows the bold red NOTE on the 
 
 Must fail when: the NOTE is missing or not red on one of those places; the Audit row changes; a run with no changed file shows a NOTE; the accepted text below it changes by one letter.
 
+**Built after signing — not signed text (2026-12-23), M26 am3.** "NOTE: " has one owner, `changedInputNoteText` (`src/refusalwords.js`); it is put on where a person reads the sentence: the Ask's sentences (`src/panel/data.js`: Ask tab, stop before the write, Your call card, `fwdloop show`), the Result tab's lines (`src/panel/result.js`) and the written file (`src/report.js`, in bold). The record and the Audit keep the sentence alone. The page change is one style rule (`.changed-input`: bold, the page's red). Checked at 1280, 390 and 320 wide. Commits: the `m26 am3` commits after ddc8854e.
+
 **M4d amendment 40 — SIGNED by hamr 2026-12-23 ("sign m4d am40."), the text exactly as shown, below (.claude/scratch/thinking-line/m4d-am40-shown.md, sha256 bca786930393…).** Why: hamr's M26 walk 2026-12-23 (m26-walk, draft d-00mxzo5qrj-7978): first draft on claude-sonnet-5-5 by accident, then Revise on deepseek-flash; the Chat list kept the red "thinking on (this model can't change it)" of the first draft on top, so it read as the new model's. Built on branch prd-next-drafts beside M26.
 
 M4d am40 — the thinking line is about the newest draft.
@@ -6137,3 +6139,5 @@ M4d am40 — the thinking line is about the newest draft.
 Done when: a first draft on a model that can't change thinking, then a Revise on deepseek-flash, shows only "thinking off ✓", right above "revise 1 · deepseek-flash".
 
 Must fail when: two thinking lines show; the line shown is an earlier draft's; a single draft's list changes in any way.
+
+**Built after signing — not signed text (2026-12-23), M4d am40.** One function (`thinkingLine`, `src/draft-steps.js`) makes the line for a first draft and for a revise or redraft; `withRevises` (`src/panel/author.js`) gives it to the newest draft that asked the AI and takes it off the top list once there is one. A Drop or Add back is told by its marker and counts as no newer draft. The page keeps the line's id, so it is drawn as before (red and bold when it failed). Builder's own readings: a newer draft that stopped before any answer shows no thinking line at all; while a new draft runs, none shows until it has ended, because its log is written at the end. Commits: the `m4d am40` commits after ddc8854e.
