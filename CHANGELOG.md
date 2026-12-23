@@ -5,6 +5,46 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.48.0] - 2026-12-23
+
+M26 and its amendments 1-4: an input file that changes while an Ask waits is said before you accept. M4d amendment 40:
+one thinking line, the newest draft's. M25 amendment 1h: a check of only some rows says so. The $0 POC behind M26
+(F350) is in `docs/logs/FINDINGS.md`.
+
+### Added
+- While an Ask waits, code re-reads each file input at its own path and compares it with the copy taken at the run's
+  start, and again when you accept: `The file <name> changed since this run started. These results are from the copy
+  taken at <time>.`, `The file <name> is no longer at <path>. These results are from the copy taken at <time>.` or
+  `The file <name> could not be checked for changes.` Accept still accepts the results of the frozen copy: nothing
+  reruns, nothing is spent and there is no new button. Web pages and MCP inputs are not re-read (M26).
+- On the Ask tab, the stop before the write and the Result tab the sentence starts `NOTE: ` and is bold red;
+  `fwdloop show` prints it with `NOTE: ` in front; the written file has it in bold right under `Passed`, with the
+  accepted text below it unchanged (M26 amendments 1 and 3).
+- An accept after a change adds one grey $0 Audit row per changed file, holding the sentence alone, without `NOTE: `.
+  The run's colour and word do not change (M26 amendments 1 and 3).
+- An answered Ask shows no sentence. The same sentence from two Accepts is written once in the file and on the Result
+  tab; the Audit keeps one row per Accept (M26 amendment 2).
+- When two file inputs have the same name, the changed and could-not-be-checked sentences show each one's full path
+  (M26 amendment 4).
+
+### Changed
+- After a Revise, or a redraft with your answers, the Chat list shows one thinking line, the newest draft's, right
+  above that draft's own line. A Drop or Add back leaves it where it was. While a new draft runs, and for a newer
+  draft that stopped before any answer, no thinking line shows (M4d amendment 40).
+- The words of a file check with a row range say the range (`... from row 2 to row 5`) on the plan card, the Job tab,
+  the Result tab and the Audit's check rows (M25 amendment 1h). A `cells` check still hides its row range there.
+
+### Fixed
+- The written result said `checked on all <N> rows` for a file check limited by a condition or a row range (since
+  0.46.0). It now says `checked only on rows where Status is "paid"`, `checked only on rows 2 to 3` (one row:
+  `checked only on row 2`) or both, `checked only on rows 2 to 9 where Status is "paid"`. Row numbers are the sheet's
+  own: the header is row 1. Any signed range counts as limited, even one that spans every data row (M25 amendment 1h).
+
+### Development only (not in the package)
+- New tests `m26-changed-input`, `m26-changed-input-page`, `m4d-am40-thinking-line` and `m25-am1h-limited-check`;
+  `src/changedinput.js` added to the F48 file-read guard's allow-list; `test/m10-am4-world.mjs` takes the two input
+  names.
+
 ## [0.47.0] - 2026-12-20
 
 M25 amendments 1e-1g: bareguard ^0.44.0 gives the file-only step a true row count and every sheet step an empty-row
