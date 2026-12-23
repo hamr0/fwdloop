@@ -6098,3 +6098,14 @@ Must fail when: the accepted text changes by one letter; the Audit row is red; a
 **Built after signing — not signed text (2026-12-23), M26 and am1.** Files: `src/changedinput.js` (new, the one look: same / changed / gone / unreadable), `src/refusalwords.js` (three sentences), `src/runner.js` (rows at Accept, lines to the send), `src/books.js`, `src/report.js`, `src/send.js`, `src/panel/data.js`, `src/panel/result.js`, `src/panel/index.html`, `src/audit-fold.js`, `bin/fwdloop` (`show`). Tests: `test/m26-changed-input.test.js`, `test/m26-changed-input-page.test.js`. Commits: 10277e09, 0d87b0a3, e9ec8d46, 1ad9ee56, 8172b556. **Open:** `test/f48-guard-fs-imports.test.js` is red, because `src/changedinput.js` reads the file at its own path and is not on that guard's allow-list; the guard was left unchanged.
 
 Builder's own readings, not signed: an Ask already answered shows the sentence too; two Asks accepted after one change give two Audit rows and two equal lines; the time is when `run.json` was written; the Result tab draws the line under Status in its top card; in the Audit the sentence takes the verdict word's place (table) or the Decision cell (folded step), grey; a folded Audit table scrolls a long sentence inside its own box, as every long Decision does; a run whose inputs record cannot be read names no file and shows nothing.
+
+**M26 am2 — SIGNED by hamr 2026-12-23 ("yes to the list, sign m26 am2"), the text exactly as shown, below (.claude/scratch/changed-input/m26-am2-shown.md, sha256 393a5d26a98c…).** Why: the M26 build showed the sentence on answered Asks of ended runs, and the same line twice in the written file after two Accepts. "yes to the list" is hamr's word for the `src/changedinput.js` entry in the allow-list of test/f48-guard-fs-imports.test.js.
+
+M26 am2 — the sentence shows only while an Ask waits, and is written once.
+
+1. The changed-file sentence shows on an Ask only while that Ask waits for your answer. After you answer, code does not look at the file again for that Ask. This replaces "or read" in M26 am1 item 3.
+2. If you accept two Asks in one run and the sentence is the same both times, the written file and the Result tab show it once. The Audit keeps one row per Accept.
+
+Done when: a finished run whose input file is edited later shows no sentence on its Ask; a run with two Asks accepted after one change has the line once in the file and two Audit rows.
+
+Must fail when: a waiting Ask with a changed file shows no sentence; an answered Ask shows one; the same line is in the written file twice.
