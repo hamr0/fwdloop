@@ -42,9 +42,10 @@ export function inputStates(runDir) {
 /** One sentence per file input that is not the same; none when all are. @param {string} runDir @returns {string[]} */
 export function changedInputLines(runDir) {
   const at = shortStamp(runRecordTime(runDir) ?? '');
-  return inputStates(runDir).filter((s) => s.state !== 'same').map((s) => {
-    if (s.state === 'changed') return fileChangedSinceStartText(s.name, at);
-    if (s.state === 'gone') return fileGoneSinceStartText(s.name, s.source, at);
-    return fileNotCheckedText(s.name);
+  const all = inputStates(runDir); // every file input, the unchanged ones too: am4 item 1 tells two of one name apart even when only one changed
+  return all.filter((s) => s.state !== 'same').map((s) => {
+    if (s.state === 'gone') return fileGoneSinceStartText(s.name, s.source, at); // am4 item 2: it already shows the path
+    const said = all.some((o) => o.name === s.name && o.source !== s.source) ? s.source : s.name;
+    return s.state === 'changed' ? fileChangedSinceStartText(said, at) : fileNotCheckedText(said);
   });
 }
