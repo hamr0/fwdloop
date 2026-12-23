@@ -6141,3 +6141,16 @@ Done when: a first draft on a model that can't change thinking, then a Revise on
 Must fail when: two thinking lines show; the line shown is an earlier draft's; a single draft's list changes in any way.
 
 **Built after signing — not signed text (2026-12-23), M4d am40.** One function (`thinkingLine`, `src/draft-steps.js`) makes the line for a first draft and for a revise or redraft; `withRevises` (`src/panel/author.js`) gives it to the newest draft that asked the AI and takes it off the top list once there is one. A Drop or Add back is told by its marker and counts as no newer draft. The page keeps the line's id, so it is drawn as before (red and bold when it failed). Builder's own readings: a newer draft that stopped before any answer shows no thinking line at all; while a new draft runs, none shows until it has ended, because its log is written at the end. Commits: the `m4d am40` commits after ddc8854e. Checked 2026-12-23 at $0 on a scratch panel with a copy of hamr's own draft d-00mxzo5qrj-7978 (claude-sonnet-5-5 first, then a Revise on deepseek-flash), at 1280, 390 and 320 wide: one thinking line, "thinking off", right above "revise 1 · deepseek-flash". Not walked by hamr.
+
+**M26 am4 — SIGNED by hamr 2026-12-23 ("sign m26 am4."), the text exactly as shown, below (.claude/scratch/changed-input/m26-am4-shown.md, sha256 c44a8e5f444e…).** Why: the self-review of 2026-12-23 found that two changed files with the same name gave one line in the written file and on the Result tab (shown by a $0 probe, not a live run); hamr picked "B" (fix it now). A $0 trial on a temp copy gave two lines, and no change for files with different names. The "only one of the two changed" part of item 1 was the orchestrator's addition, told to hamr before the signature.
+
+M26 am4 — two input files with the same name are told apart.
+
+1. When two file inputs of a run have the same name, like `a/aging.csv` and `b/aging.csv`, the changed-file sentence shows each one's full path in place of its name: "The file /home/me/b/aging.csv changed since this run started. ..." The "could not be checked" sentence does the same. This also holds when only one of the two changed, so you see which one.
+2. The "is no longer at" sentence stays as it is: it already shows the full path.
+3. Two such files that changed give two different sentences, so the written file and the Result tab show two lines (M26 am1 item 5). The same sentence from two Accepts still shows once (M26 am2 item 2).
+4. When no two file inputs have the same name, nothing changes. This adds to M26 am1 item 2.
+
+Done when: a run with two input files of the same name, both changed while the Ask waits, shows two NOTEs with their full paths on the Ask tab, in the written file and on the Result tab, and has two Audit rows; with only one changed, it shows one NOTE with that file's path.
+
+Must fail when: two changed files give one line; a sentence for one of two same-named files shows only the name; a run whose input files have different names shows a path in the changed sentence; the same line is in the written file twice.
