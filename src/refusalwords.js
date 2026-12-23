@@ -2032,7 +2032,6 @@ export const sendAddedText = (line) => `a send was added at line ${line}`;
 /** @param {string} role */
 export const inputRemovedText = (role) => `the input "${role}" was removed`;
 /** @param {string} role */
-/** @param {string} name @param {string} time */
 export const inputChangedText = (role) => `the input "${role}" changed`;
 /** @param {string} role */
 export const inputAddedText = (role) => `an input "${role}" was added`;
@@ -2367,8 +2366,8 @@ export const TYPE_A_PATH_FIRST = 'Type a path first.';
 
 // M26 item 2 and item 5: the three sentences about a file input that is not the one the run froze (src/changedinput.js is the one caller)
 /** @param {string} name @param {string} time */
-export const inputChangedText = (name, time) => `The file ${name} changed since this run started. These results are from the copy taken at ${time}.`;
+export const fileChangedSinceStartText = (name, time) => `The file ${name} changed since this run started. These results are from the copy taken at ${time}.`;
 /** @param {string} name @param {string} path @param {string} time */
-export const inputGoneText = (name, path, time) => `The file ${name} is no longer at ${path}. These results are from the copy taken at ${time}.`;
+export const fileGoneSinceStartText = (name, path, time) => `The file ${name} is no longer at ${path}. These results are from the copy taken at ${time}.`;
 /** @param {string} name */
-export const inputUncheckedText = (name) => `The file ${name} could not be checked for changes.`;
+export const fileNotCheckedText = (name) => `The file ${name} could not be checked for changes.`;

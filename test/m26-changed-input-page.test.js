@@ -7,11 +7,23 @@ import { test, after } from 'node:test';
 
 import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { world } from './m10-am4-world.mjs';
+import { answerAsk } from '../src/ask.js';
+import { loadCatalogue } from '../src/catalogue.js';
+import { readAsk, resumeRun } from '../src/runner.js';
+import { sendViaPrimitive } from '../src/send.js';
 
 const CLOSERS = [];
 after(() => Promise.all(CLOSERS.map((c) => c())));
 const SKIP = process.env.FWDLOOP_NO_BROWSER === '1';
 const LINE = /^The file resume\.docx changed since this run started\. These results are from the copy taken at \d\d\/\d\d \d\d:\d\d\.$/;
+
+async function acceptAndResume(w) {
+  assert.equal(answerAsk({ runDir: w.runDir, askId: readAsk(w.runDir).askId, decision: 'accept' }).ok, true);
+  const done = await resumeRun({
+    root: w.root, name: 'job2', runId: 'run-1', catalogue: loadCatalogue().primitives, modelStep: async () => { throw new Error('no model call after the accept'); }, sendStep: sendViaPrimitive, primitives: {}, businessDate: '2026-06-01',
+  });
+  assert.equal(done.outcome, 'complete', done.red);
+}
 
 async function open(w, width) {
   const chrome = await launchChrome();
@@ -52,16 +64,26 @@ for (const width of [1280, 390, 320]) {
     assert.equal(card.above, true);
     await noSpill(chrome, 'Result card');
 
-    await chrome.ev('document.querySelector("[data-testid=result-accept]").click()');
-    // the panel starts the resume; the run is in this test's own root
-    assert.ok(await chrome.waitFor('document.querySelector("[data-testid=result-head] [data-testid=changed-input]") !== null', 60000), 'the Result tab shows the line after the Accept');
+    // accept in process (the panel's own resume would start a child that needs a provider), then load the page again
+    await acceptAndResume(w);
+    await chrome.open(`http://127.0.0.1:${w.port}/`, width);
+    assert.ok(await chrome.waitFor('!document.getElementById("run-content").hidden'));
+    await chrome.ev('document.getElementById("tab-result").click()');
+    assert.ok(await chrome.waitFor('document.querySelector("[data-testid=result-head] [data-testid=changed-input]") !== null'), 'the Result tab shows the line after the Accept');
     assert.match(await chrome.ev('document.querySelector("[data-testid=result-head] [data-testid=changed-input]").textContent'), LINE);
     await noSpill(chrome, 'Result tab');
 
     await chrome.ev('document.getElementById("tab-audit").click()');
-    const cell = 'Array.from(document.querySelectorAll("#panel-audit, #audit-list, body")).length && document.body.textContent.indexOf("changed since this run started") !== -1';
-    assert.ok(await chrome.waitFor(cell, 15000));
+    assert.ok(await chrome.waitFor('document.querySelector("[data-testid^=audit-group-] h4[role=button]") !== null'), 'the Audit drew its steps');
     await chrome.ev('Array.from(document.querySelectorAll("[data-testid^=audit-group-] h4[role=button][aria-expanded=false]")).forEach(function(h){ h.click(); })');
+    // where the sentence is drawn and shown, whichever shape the step took (folded step or table row)
+    const seen = 'Array.from(document.querySelectorAll("[data-testid^=audit-group-] td, [data-testid^=audit-group-] .badge")).filter(function(e){ return e.textContent.indexOf("changed since this run started") !== -1 && e.getClientRects().length > 0; }).length';
+    const found = await chrome.waitFor(`${seen} > 0`);
+    assert.ok(found, 'the Audit shows the sentence');
+    // am1 item 4: grey, not red (a long line in this table scrolls inside its own box, as every long Decision does)
+    const cell = await chrome.ev(`(function(){ var e = Array.from(document.querySelectorAll("[data-testid^=audit-group-] td")).filter(function(x){ return x.textContent.indexOf("changed since this run started") !== -1 && x.getClientRects().length > 0; })[0];
+      var p = document.createElement("span"); p.style.color = "var(--grey-dot)"; document.body.appendChild(p); var grey = getComputedStyle(p).color; p.remove(); return { colour: getComputedStyle(e).color, grey: grey }; })()`);
+    assert.equal(cell.colour, cell.grey);
     assert.equal(await chrome.ev('document.documentElement.scrollWidth <= window.innerWidth'), true, 'no sideways scroll on the Audit');
   });
 

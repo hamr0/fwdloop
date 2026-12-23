@@ -402,6 +402,8 @@ export const ENDINGS = Object.freeze({
   hitl: { good: true, tryVerdict: true, audit: { sign: '✓', word: 'human check', mark: '✓' } },
   softgreen: { tryVerdict: true, audit: { sign: '✗', word: 'failed', mark: '✗' } }, // fwd writes no such verdict today; the learnings read audits shaped like bareloop's, so it stays a try
   paused: { open: true, waiting: true, notRunEnd: true, audit: { sign: null, word: 'paused for you', mark: '·' } },
+  // M26 am1 item 4: the changed-file sentence written at an Accept: grey, no sign, and the sentence is the whole of it (`auditSignWord` puts it where the word goes). Never a try.
+  'input-changed': { audit: { sign: null, word: '', mark: '·', tone: 'grey' } },
   'ask-reopened': { clickNote: true, open: true, audit: { sign: null, word: 'reopened by you', mark: '·' } },
   'lock-removed': { clickNote: true, open: true, audit: { sign: null, word: 'old lock removed by you', mark: '·' } },
   'stop-asked': { clickNote: true, open: true, stopNote: true, audit: { sign: null, word: 'stop asked by you', mark: '·' } },
@@ -457,6 +459,11 @@ export function endingWord(w) {
   return Object.hasOwn(ENDINGS, w) ? /** @type {any} */ (ENDINGS)[w].word ?? null : null;
 }
 
+/** M26: the verdict of the changed-file row, and the ONE reader of its sentences from a run's audit rows (the written file and the Result tab) */
+export const INPUT_CHANGED_VERDICT = 'input-changed';
+/** @param {any[]} rows @returns {string[]} */
+export const inputChangedRowsOf = (rows) => rows.filter((r) => r?.verdict === INPUT_CHANGED_VERDICT).map((r) => String(r.gap));
+
 /**
  * M20 am9b: was this Audit row written by the Ask's answer path (the person's own paused, accept, redo, rerun, refused rows)? The runner gives that path's rows, and no other, `unjudgedCount` (F281: 41 hitl+red rows, 0 mismatches).
  * @param {any} row
@@ -471,10 +478,11 @@ export const isAskRow = (row) => row !== null && typeof row === 'object' && Obje
  * @returns {{sign: '✓'|'✗'|'■'|null, word: string, mark: '✓'|'✗'|'·'|'■', tone: string}}
  */
 export function auditSignWord(verdict, closeClass, gap, human = false) {
-  const one = (/** @type {{sign: '✓'|'✗'|'■'|null, word: string, mark: '✓'|'✗'|'·'|'■'}} */ r) => ({ ...r, tone: toneOf('row', r.sign) });
+  const one = (/** @type {{sign: '✓'|'✗'|'■'|null, word: string, mark: '✓'|'✗'|'·'|'■', tone?: string}} */ r) => ({ ...r, tone: r.tone ?? toneOf('row', r.sign) });
   if (closeClass === 'hitl' && verdict === 'red' && human) return one({ sign: null, word: `redo by you${gap ? `: ${gap}` : ''}`, mark: '✗' });
   if (typeof verdict !== 'string') return one({ sign: '✗', word: 'unknown', mark: '✗' });
   const col = Object.hasOwn(ENDINGS, verdict) ? /** @type {any} */ (ENDINGS)[verdict].audit : undefined;
+  if (verdict === INPUT_CHANGED_VERDICT) return one({ ...col, word: gap ?? '' });
   return one(col ?? { sign: '✗', word: 'failed', mark: '✗' });
 }
 

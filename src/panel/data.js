@@ -69,6 +69,7 @@ import { buildJobGrid, runMoney } from './jobgrid.js';
 import { readChecks, readTryStarts } from '../diary.js';
 import { mmss, stepped, usdText } from '../draftspend.js';
 import { readRerunWords, readRunInputs } from '../runfile.js';
+import { changedInputLines } from '../changedinput.js';
 import { filterUnsure } from '../ticket-labels.js';
 import { readSchedule } from '../schedule.js';
 import { flowTypeOf } from '../declaration.js';
@@ -2415,7 +2416,7 @@ function resultContext({
 /**
  * M10 am5 item 2: does this run wait for the person's accept? The Ask tab's own rule (`answerControls` kind "doors"): the newest ask is open and either has no saved
  * answer or its saved answer could not be read. Read from `getRunAsks`, the Ask tab's one reader, so the two tabs can never disagree.
- * @param {ReturnType<typeof getRunAsks>} asks @returns {{askId: string, draftNo: number}|null}
+ * @param {ReturnType<typeof getRunAsks>} asks @returns {{askId: string, draftNo: number, changed?: string[]}|null}
  */
 function resultDoorOf(asks) {
   if (asks === null) return null;
@@ -2424,7 +2425,7 @@ function resultDoorOf(asks) {
   if (!ask || ask.open !== true) return null;
   if (ask.kind === 'action-stop') return null; // M13 am11: the stop before the action is answered on the Ask tab (Accept / Not now); the Result tab's Your call has Rerun, which the stop does not take
   if (asks.resume && asks.resume.askId === ask.askId && asks.resume.state !== 'broken') return null;
-  return { askId: ask.askId, draftNo: block.draftNo };
+  return { askId: ask.askId, draftNo: block.draftNo, ...(asks.changed ? { changed: asks.changed } : {}) };
 }
 
 /**
@@ -2958,7 +2959,7 @@ function citedLineOfResults(results, record) {
  * detail carries, `null` for a finished run or nothing to say) so the Ask tab
  * can tell "open, answerable" from "answer saved" without a second fetch.
  * @param {{root: string, flow: string, runId: string, catalogue: any, resumeAttempt?: (flow: string, runId: string) => any, now?: () => number}} opts
- * @returns {{flow:string, runId:string, asks:any[], resume: any, blocks: any[], needsYou: {tag: string|null, removable: boolean}}|null}
+ * @returns {{flow:string, runId:string, asks:any[], resume: any, blocks: any[], needsYou: {tag: string|null, removable: boolean}, changed?: string[]}|null}
  */
 export function getRunAsks({
   root, flow, runId, catalogue, resumeAttempt, now = Date.now,
@@ -3032,8 +3033,10 @@ export function getRunAsks({
   const needs = getRunNeeds({
     root, flow, runId, catalogue, resumeAttempt, nowMs: now(),
   });
+  // M26 item 1: each time an Ask is shown, the file inputs are looked at again; the key is absent when there is no Ask or every file is the same
+  const changed = asks.length > 0 ? changedInputLines(run.runDir) : [];
   return {
-    flow, runId, asks, resume, blocks: groupAskBlocks(asks), needsYou: { tag: needs?.tag ?? null, removable: needs?.removable === true },
+    flow, runId, asks, resume, blocks: groupAskBlocks(asks), needsYou: { tag: needs?.tag ?? null, removable: needs?.removable === true }, ...(changed.length > 0 ? { changed } : {}),
   };
 }
 

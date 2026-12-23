@@ -11,7 +11,7 @@ import { readRunInputs, runRecordTime } from './runfile.js';
 import { isWebUrl } from './weburl.js';
 import { sha256Hex } from './sha256.js';
 import { shortStamp } from './summary-words.js';
-import { inputChangedText, inputGoneText, inputUncheckedText } from './refusalwords.js';
+import { fileChangedSinceStartText, fileGoneSinceStartText, fileNotCheckedText } from './refusalwords.js';
 
 /** @typedef {'same'|'changed'|'gone'|'unreadable'} InputState */
 
@@ -43,8 +43,8 @@ export function inputStates(runDir) {
 export function changedInputLines(runDir) {
   const at = shortStamp(runRecordTime(runDir) ?? '');
   return inputStates(runDir).filter((s) => s.state !== 'same').map((s) => {
-    if (s.state === 'changed') return inputChangedText(s.name, at);
-    if (s.state === 'gone') return inputGoneText(s.name, s.source, at);
-    return inputUncheckedText(s.name);
+    if (s.state === 'changed') return fileChangedSinceStartText(s.name, at);
+    if (s.state === 'gone') return fileGoneSinceStartText(s.name, s.source, at);
+    return fileNotCheckedText(s.name);
   });
 }

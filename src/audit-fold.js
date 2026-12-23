@@ -5,12 +5,12 @@ import { plural } from './plural.js';
 import { costText, actionWords, actionTotalsText } from './refusalwords.js';
 import { durationText } from './timewords.js';
 import { readCalls, readTools, readChecks, newestChecksOf } from './diary.js';
-import { isStopNote, isHumanNo, isAskRow, toneOf } from './books.js';
+import { isStopNote, isHumanNo, isAskRow, toneOf, INPUT_CHANGED_VERDICT } from './books.js';
 import { checkWordsOf, doneRowOf } from './try-checks.js';
 
 /** A Stop's notes are not tries: the asked/not-honoured rows, and a `stopped` row that cut no try (no attempt number). @param {any} r */
 export function isTryRow(r) {
-  return !isStopNote(r.verdict) && !(r.verdict === 'stopped' && !Number.isInteger(r.attempt));
+  return !isStopNote(r.verdict) && r.verdict !== INPUT_CHANGED_VERDICT && !(r.verdict === 'stopped' && !Number.isInteger(r.attempt));
 }
 
 /** @param {string} runDir */
@@ -103,6 +103,8 @@ export function deriveFold(group, d, info = {}) {
       }
     }
     for (const r of group.rows) {
+      // M26 am1 item 4: the changed-file row is not a try and not an answer; its sentence is all the folded row says
+      if (r.verdict === INPUT_CHANGED_VERDICT) { rows.push({ round: null, try: null, action: '', path: null, decision: String(r.gap), at: r.at ?? null, tone: 'grey' }); continue; }
       const words = r.verdict === 'paused' || isTryRow(r) ? humanWords(r) : null;
       if (words === null) continue;
       rows.push({

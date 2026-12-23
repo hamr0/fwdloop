@@ -224,6 +224,9 @@
   .badge.grey{color:var(--grey-dot);}
   .badge.magenta{color:var(--magenta);}
   .badge.cyan{color:var(--cyan);}
+  /* M26: the changed-file sentence, plain text that wraps a long path anywhere */
+  .changed-input{margin:6px 0;font-size:13px;color:var(--text);overflow-wrap:anywhere;}
+  td[data-label="Verdict"] .badge.grey{overflow-wrap:anywhere;}
 
   .hint{font-size:11px;color:var(--text-faint);margin-top:4px;}
   .hint.money-red{color:var(--red);}
@@ -519,6 +522,7 @@
   .audit-fold-body table.rounds-table{width:100%;border-collapse:collapse;margin-top:4px;}
   .audit-fold-body table.rounds-table th{position:sticky;top:0;z-index:1;}
   .audit-fold-body table.rounds-table tr.trysep td{border-top:1px solid var(--border-strong);}
+  .audit-fold-body table.rounds-table tr.row-grey td{color:var(--grey-dot);}
   .rounds-pager{color:var(--text-faint);font-size:11px;margin-top:4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
   /* the Audit check grid (PRD: bareloop variant F), its errors list and the rounds folded per try.
      borrowed-from: bareloop src/panel/index.html@c79d396 (the .grid/.cell/.fx-*/.rounds-fold rules); the pass/fail glyph colours are fwdloop's own `.mark` */
@@ -3050,7 +3054,7 @@
     var counters = document.getElementById("run-counters").textContent.split(" \u00b7 ");
     h += '<div class="job-card" data-testid="result-head"><h4>Result</h4>' +
       resultField("Status", '<div class="ro-value">' + stateDotHTML(detail.tone, detail.word || "", "result-status") +
-        ' \u00b7 ' + escapeXml(detail.checkType) + ' \u00b7 ' + escapeXml(detail.flow + " (" + detail.runId + ")") + '</div>') +
+        ' \u00b7 ' + escapeXml(detail.checkType) + ' \u00b7 ' + escapeXml(detail.flow + " (" + detail.runId + ")") + '</div>') + changedInputHtml(data.changed) +
       '<div class="field-row">' + resultField("Money", '<div class="ro-value" data-testid="result-counters">' + escapeXml(counters[0] || "") + '</div>') +
       resultField("Time", '<div class="ro-value">' + escapeXml((counters[1] || "").replace(/^took /, "")) + '</div>') + '</div>' +
       ((data.pages || []).length === 1 ? resultPageLink(data.pages[0], data.pageNote, "result-page-top") : "") + resultFileLinks(data) + '</div>';
@@ -3086,7 +3090,7 @@
   // Accept and Rerun with my words are the Ask tab's own: the same `sendAnswer` and POST /api/answer (decision accept / rerun, the words as the reason), so an
   // answer given here is the answer on every tab. The server decides when the card is shown (`door`); the page types none of its words.
   function resultDoorHtml(door){
-    return '<div class="job-card" id="result-door-card" data-testid="result-door"><h4>Your call</h4><div class="field"><div class="ro-value"><b class="st-word">' + escapeXml(door.head) + '</b> \u2014 ' + escapeXml(door.ask) + '</div></div>' +
+    return '<div class="job-card" id="result-door-card" data-testid="result-door"><h4>Your call</h4><div class="field"><div class="ro-value"><b class="st-word">' + escapeXml(door.head) + '</b> \u2014 ' + escapeXml(door.ask) + '</div></div>' + changedInputHtml(door.changed) +
       '<div class="run-actions" style="margin:6px 0 0;"><button class="btn primary" type="button" data-testid="result-accept">Accept</button>' +
       '<button class="btn" type="button" data-testid="result-rerun-open">Rerun with my words</button></div>' +
       '<div id="result-rerun-box" data-testid="result-rerun-box" hidden><textarea id="result-rerun-text" data-testid="result-rerun-text" aria-label="your words for the rerun" placeholder="e.g. only morning flights, and show the airline"></textarea>' +
@@ -3460,7 +3464,7 @@
   // Only fields the row actually has — a line with nothing to say is left out, never filled with a made-up value.
   function auditDetailHtml(r, word, actionText, isRejectRow){
     var lines = (typeof r.step === "string" && r.step.length > 0 ? [["step", r.step]] : []).concat([["result", word], ["action", actionText]]);
-    if(!isRejectRow && r.gap) lines.push(["gap", auditGapText(r)]);
+    if(!isRejectRow && r.verdict !== "input-changed" && r.gap) lines.push(["gap", auditGapText(r)]);
     if(Array.isArray(r.raw) && r.raw.length > 0) lines.push(["raw", r.raw.join(" | ")]);
     if(Array.isArray(r.refused) && r.refused.length > 0){
       lines.push(["refused", r.refused.map(function(x){ return x.verb + " " + x.path + " (" + x.rule + ")"; }).join("; ")]);
@@ -3494,6 +3498,7 @@
     var glyph = r.sign;
     var word = r.word;
     var isRejectRow = r.class === "hitl" && r.verdict === "red" && r.action === "human";   // the person's redo (the server's `action`); a model's red keeps its gap
+    var onlyWord = r.verdict === "input-changed";   // M26 am1 item 4: the sentence is the whole row, drawn once (`word`), grey
     var badgeClass = r.tone;   // M21 am9 item 2: the server hands the row's colour (a capped row is grey)
     var action = typeof r.action === "string" && r.action.length > 0 ? r.action : r.verdict; // server always sets `action` (deriveAuditAction); this fallback is belt-and-braces only
     // Amendment M4a-3: append this row's own tool tally to the Action cell,
@@ -3505,7 +3510,7 @@
       "<td data-label=\"Attempt\">" + escapeXml(auditAttemptText(r)) + "</td>" +
       (includeStep ? "<td data-label=\"Step\">" + escapeXml(r.stepName || r.step) + "</td>" : "") +
       "<td data-label=\"Action\">" + escapeXml(actionText) + "</td>" +
-      "<td data-label=\"Gap\">" + escapeXml(isRejectRow ? "" : auditGapText(r)) + auditRawHtml(r) + "</td>" +
+      "<td data-label=\"Gap\">" + escapeXml(isRejectRow || onlyWord ? "" : auditGapText(r)) + auditRawHtml(r) + "</td>" +
       "<td data-label=\"Cost\">" + escapeXml(auditCostCellText(r)) + "</td>" +
       "<td data-label=\"Verdict\"><span class=\"badge " + badgeClass + "\">" + escapeXml(word) + "</span>" + auditThinkingHtml(r) + "</td>" +
       "<td data-label=\"Close\">" + escapeXml(auditCloseText(r)) + "</td>" +
@@ -3736,6 +3741,7 @@
   function foldRowEl(r, prevTry){
     var tr = document.createElement("tr");
     if(prevTry !== null && r.try !== prevTry) tr.className = "trysep";
+    if(r.tone === "grey") tr.classList.add("row-grey");   // M26 am1 item 4: the changed-file row (the server says so)
     [r.round === null || r.round === undefined ? "\u2014" : String(r.round), r.try === null || r.try === undefined ? "\u2014" : String(r.try), r.action, r.path || "\u2014", r.decision, auditShortTime(r)].forEach(function(t){
       tr.appendChild(foldEl("td", null, t));
     });
@@ -4390,7 +4396,7 @@
       // map/step-card jump) does, never the initial state.
       // M4c-fix amendment 2 (f): a step with any failed try (a row with a gap) starts OPEN so its gap is
       // seen without a click; the rest start closed. A manual toggle wins on re-render (auditExpanded).
-      var failed = (g.rows || []).some(function(r){ return !!r.gap && !/^stop/.test(r.verdict || ""); });   // a Stop's own words are not a failed try
+      var failed = (g.rows || []).some(function(r){ return !!r.gap && !/^stop/.test(r.verdict || "") && r.verdict !== "input-changed"; });   // a Stop's own words, or the changed-file sentence, are not a failed try
       var isOpen = Object.prototype.hasOwnProperty.call(auditExpanded, foldKey) ? auditExpanded[foldKey] : failed;
       if(g.draft && !Object.prototype.hasOwnProperty.call(auditExpanded, foldKey)) isOpen = false;   // the Draft starts closed: its card row has a "gap" (the job text)
       wrap.classList.add("audit-fold");
@@ -5373,11 +5379,21 @@
     b.addEventListener("click", onClick);
     return b;
   }
+  function changedInputEl(line){
+    var el = textDiv("changed-input", line);
+    el.setAttribute("data-testid", "changed-input");
+    return el;
+  }
+  function changedInputHtml(lines){
+    return (lines || []).map(function(t){ return '<div class="changed-input" data-testid="changed-input">' + escapeXml(t) + '</div>'; }).join("");
+  }
   function renderAnswerBlock(ask, ctx){
     var model = answerControls(ask, ctx.resume, pendingAnswer);
     var root = document.createElement("div");
     root.className = "answer-doors";
     root.setAttribute("data-testid", "answer-doors");
+    // M26 am1 item 3: the server's sentences about file inputs, above every button this block draws
+    (ctx.changed || []).forEach(function(line){ root.appendChild(changedInputEl(line)); });
     if(model.kind === "doors" && ask.kind === "action-stop"){
       // M13 am11 rule 3: the stop before the action: its question is the ask's own line; two buttons, Accept and Not now (the Stop: the run ends stopped, nothing is written). No reason box, no other words.
       var stopBar = document.createElement("div");
@@ -5607,7 +5623,7 @@
   // One block per signed ask line (M4c item 5), drawn from the server's `blocks`.
   function renderAskRow(block, expanded, ctx){
     var ask = block.current;
-    ctx = { flow: ctx.flow, runId: ctx.runId, resume: ctx.resume, removable: ctx.removable, draftNo: block.draftNo };
+    ctx = { flow: ctx.flow, runId: ctx.runId, resume: ctx.resume, removable: ctx.removable, changed: ctx.changed, draftNo: block.draftNo };
     var wrap = document.createElement("div");
     wrap.className = "audit-group";
     wrap.setAttribute("data-testid", "ask-block-" + (block.stepName || "no-step"));
@@ -5706,7 +5722,7 @@
       var expanded = focusAskId ? block.askIds.indexOf(focusAskId) !== -1 : (ask.open || blocks.length === 1);
       var prev = kept["ask-block-" + (block.stepName || "no-step")];
       if(prev && prev.open === String(!!ask.open)) expanded = prev.expanded;
-      var row = renderAskRow(block, expanded, { flow: result.flow, runId: result.runId, resume: result.resume || null, removable: !!(result.needsYou && result.needsYou.removable) });
+      var row = renderAskRow(block, expanded, { flow: result.flow, runId: result.runId, resume: result.resume || null, removable: !!(result.needsYou && result.needsYou.removable), changed: result.changed });
       // hamr's 2026-09-27 exit-check review #3: "the ask opened from the
       // Inbox gets a visible highlight" — a REAL Inbox click (`focusAskId`
       // set) on THIS ask, never a run's own default open-ask expansion

@@ -56,6 +56,7 @@ import {
 import { randomUUID } from 'node:crypto';
 // fwd: sha256Hex from src/sha256.js (M21 item 12)
 import { sha256Hex } from './sha256.js';
+import { changedInputLines } from './changedinput.js';
 import {
   basename, dirname, extname, isAbsolute, join, resolve, sep,
 } from 'node:path';
@@ -80,7 +81,7 @@ import { citedLineOf, writeCitedLine, quotesOfLines } from './cited-record.js';
 import { sheetRolesOf, tableShaOfFrozen, readRunSheets, tableCheckFailsOnInput } from './sheetrun.js';
 import { writeSheetLine } from './sheet-record.js';
 import { runWorkMs } from './worktime.js';
-import { appendAudit, appendHistory, readAudit, readHistory, endRow, readHaltRecord, readLog, readRunState, readSavedAnswer, nextHaltConsumedName, isNotRunEnd, isSpendFloorEnding, isResumableEnding, isGoodEnding, isStopNote } from './books.js';
+import { appendAudit, appendHistory, readAudit, readHistory, endRow, readHaltRecord, readLog, readRunState, readSavedAnswer, nextHaltConsumedName, isNotRunEnd, isSpendFloorEnding, isResumableEnding, isGoodEnding, isStopNote, INPUT_CHANGED_VERDICT, inputChangedRowsOf } from './books.js';
 import { learnAtRunEnd, hintsForRun, placeSpecOf } from './learnstore.js';
 import { redactSecrets } from './redact.js';
 import { appendRow } from './jsonl-append.js';
@@ -1822,6 +1823,12 @@ async function runAskSlot({
     }
 
     if (answer.decision === 'accept') {
+      // M26 item 4 / am1 items 4-5: one $0 row per file that is not the one the run froze, holding only the sentence; written before the accept's own row, so the step still ends on it
+      for (const line of changedInputLines(runDir)) {
+        recordAudit(makeAuditRow({
+          step: { emits: step.emits ?? step.goal }, attempt: null, verdict: INPUT_CHANGED_VERDICT, gap: line, usd: 0, spendComplete: true, wallMs: 0, strike: false, at: now(),
+        }));
+      }
       recordAudit(makeAuditRow({
         step, attempt: redone + 1, verdict: 'green', gap: null, usd: 0, spendComplete: true, wallMs: 0, strike: false, at: now(),
       }), undefined, unjudgedCount);
@@ -2062,7 +2069,7 @@ async function foldFromStep({
         });
       }
       // eslint-disable-next-line no-await-in-loop
-      const sendResult = await sendStep(target, flowName, content, shaToSend, { root: flowRoot, runDir, report: { runNo: runNumberOf(runId), now: new Date(), body: sendBody.body } });
+      const sendResult = await sendStep(target, flowName, content, shaToSend, { root: flowRoot, runDir, report: { runNo: runNumberOf(runId), now: new Date(), body: sendBody.body, changed: inputChangedRowsOf(readAudit(runDir)) } });
       const sendRow = makeAuditRow({
         step, attempt: 1, verdict: sendResult.ok ? 'green' : 'red', gap: sendResult.ok ? null : sendResult.red, usd: 0, spendComplete: true, wallMs: 0, strike: false, at: now(),
         ...(sendResult.ok && typeof sendResult.sha256 === 'string' ? { sentSha256: sendResult.sha256 } : {}),

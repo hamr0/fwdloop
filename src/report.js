@@ -120,8 +120,11 @@ export function plainDate(d) {
 /** the title and the `Passed` line, written by the send step (M15 am3 item 2) @param {string} job @param {number|null} runNo @param {Date} now */
 export const reportHead = (job, runNo, now) => `# ${job}${runNo === null ? '' : ` — run-${runNo}`}\nPassed · ${plainDate(now)}`;
 
-/** the whole file: the title and the Passed line, then the accepted body @param {string} job @param {number|null} runNo @param {Date} now @param {string} body */
-export const reportFileText = (job, runNo, now, body) => `${reportHead(job, runNo, now)}\n\n${body}\n`;
+/**
+ * the whole file: the title and the Passed line, then the accepted body. `changed` (M26 am1 item 1): the changed-file sentences, one line each right under the Passed line
+ * @param {string} job @param {number|null} runNo @param {Date} now @param {string} body @param {string[]} [changed]
+ */
+export const reportFileText = (job, runNo, now, body, changed = []) => `${[reportHead(job, runNo, now), ...changed].join('\n')}\n\n${body}\n`;
 
 /**
  * One line's section parts: `checked` blocks (`#### Result k` blocks and the bullets) and `answer`, the AI's own text, or null.

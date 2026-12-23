@@ -38,6 +38,7 @@ import { loadCatalogue } from '../src/catalogue.js';
 import {
   runFlow, resumeRun, continueRun, auditSpend, makeParkingAskStep, readAsk,
 } from '../src/runner.js';
+import { changedInputLines } from '../src/changedinput.js';
 import { readRunState } from '../src/books.js';
 import { applyRunValues, pickRunValues, dropUnstartedValues, runModelOf } from '../src/runvalues.js';
 import { makeLiveModelStep } from '../src/model-step.js';
@@ -613,6 +614,8 @@ function cmdShow(rest) {
 
   process.stdout.write(`question: ${stripControl(ask.question)}\n`);
   process.stdout.write(`expiresAt: ${ask.expiresAt}\n`);
+  // M26 am1 item 3: a changed, missing or unreadable file input says so before the evidence
+  for (const line of changedInputLines(runDir)) process.stdout.write(`${stripControl(line)}\n`);
 
   const {
     draft, unjudged, why, results,

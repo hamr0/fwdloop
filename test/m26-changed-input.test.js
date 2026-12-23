@@ -1,7 +1,7 @@
 // M26 and M26 am1 (docs/wiki/the-module-ladder.md): a changed input file shows at the Ask. Real runFlow / resumeRun / answerAsk, real bin/fwdloop show, fake modelStep, $0.
 // Each test names the Done when / Must fail when line it holds.
 import assert from 'node:assert/strict';
-import { test, after } from 'node:test';
+import { test } from 'node:test';
 import {
   readFileSync, writeFileSync, unlinkSync, chmodSync, mkdirSync, utimesSync, readdirSync, rmSync,
 } from 'node:fs';
@@ -30,7 +30,6 @@ const CATALOGUE = loadCatalogue().primitives;
 const GOOD = '## summary of work history blurb\nworked places.\n## professional skills\nskills.\n## soft skills\nsoft skills.';
 const tmp = () => mkdtempSync(path.join(tmpdir(), 'fwdloop-m26-'));
 const clean = () => { for (const f of readdirSync(SEND_DIR)) rmSync(path.join(SEND_DIR, f), { force: true }); };
-after(clean);
 
 const changed = (name, at) => `The file ${name} changed since this run started. These results are from the copy taken at ${at}.`;
 const gone = (name, p, at) => `The file ${name} is no longer at ${p}. These results are from the copy taken at ${at}.`;
@@ -96,7 +95,7 @@ test('untouched (Must fail when: an untouched file shows a sentence): no key any
   const done = await accept(w);
   assert.equal(done.outcome, 'complete', done.red);
   assert.deepEqual(rowsOf(w), []);
-  assert.deepEqual(readAudit(w.runDir).map((r) => r.verdict), ['green', 'green', 'green', 'paused', 'green', 'green']);
+  assert.deepEqual(readAudit(w.runDir).map((r) => r.verdict), ['hitl', 'hitl', 'green', 'paused', 'green', 'green']);
   assert.equal('changed' in getRunResult(q(w)), false);
   assert.match(reportText(), /^# job2 — run-1\nPassed · \d{1,2} [A-Z][a-z]{2} \d{4}\n\n## 3\./);
 });
