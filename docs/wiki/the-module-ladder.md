@@ -6156,3 +6156,19 @@ Done when: a run with two input files of the same name, both changed while the A
 Must fail when: two changed files give one line; a sentence for one of two same-named files shows only the name; a run whose input files have different names shows a path in the changed sentence; the same line is in the written file twice.
 
 **Built after signing — not signed text (2026-12-23), M26 am4.** `changedInputLines` (`src/changedinput.js`) puts the full source path in the changed and could-not-be-checked sentences when another file input of the run has the same file name and a different path; no new words, and `src/books.js` is as it was. Builder's own reading: one file given twice (same path) keeps the plain name. The browser case (1280, 390 and 320 wide) runs on job2 with a signed Ask; `test/m10-am4-world.mjs` takes the two input names. Commits: the `m26 am4` commits after 28720e42. Not walked on the real panel.
+
+**M25 am1h — SIGNED by hamr 2026-12-23 ("sign m25 am1h."), the text exactly as shown, below (.claude/scratch/rows-line/m25-am1h-shown.md, sha256 f0caa6fe0112…).** Why: bareloop found, and a $0 trial here confirmed with the real bareguard 0.44.0, that a file check limited by `where` or `range` still wrote "checked on all <N> rows" (M25 am1d, live since v0.46.0); hamr picked "B" (fix it before the release). Not seen in a live run: none of the 154 file checks in the saved plans is limited. The report words are the ones hamr picked in bareloop. Item 2 was the orchestrator's addition, told to hamr before the signature. Left out, and told to hamr: `cells` checks also hide their row range on the plan card.
+
+M25 am1h — a check of only some rows says so.
+
+1. In the written result, your file rule's line says "checked on all <N> rows" only when the check reads every row, as today. When the check is limited, the line says to which rows:
+   - by a condition: `- <your rule's words>: checked only on rows where Status is "paid" ✓`
+   - by a row range: `- <your rule's words>: checked only on rows 2 to 3 ✓` (one row: `checked only on row 2 ✓`)
+   - by both: `- <your rule's words>: checked only on rows 2 to 9 where Status is "paid" ✓`
+2. Row numbers are the sheet's own: the header is row 1.
+3. The plan card shows the row range of a file check, which it hides today, like `no duplicate Id from row 2 to row 5`. A condition is shown there already.
+4. A check that reads every row keeps its words everywhere. This changes M25 am1d item 1 only for a limited check.
+
+Done when: a written result with a check limited by a condition, by a range, and by both shows the three lines above, and the plan card shows the range; the saved run of `m25-walk-good` writes the same lines as before.
+
+Must fail when: a limited check says "checked on all"; a check of every row says "checked only"; a row range is missing from the plan card of a file check; any other line of the written result changes.
