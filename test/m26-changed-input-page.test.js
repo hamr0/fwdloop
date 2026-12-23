@@ -1,5 +1,5 @@
 // M26 and M26 am1 on the real page, headless chromium at 1280, 390 and 320 px: the sentence is drawn above the buttons on the Ask tab, the Result tab's card and the stop before the
-// write; the Result tab and the Audit show it after the Accept; nothing spills sideways. $0: job2 run for real in process (test/m10-am4-world.mjs), the real panel.
+// write; the Result tab and the Audit show it after the Accept; nothing spills sideways. M26 am3: on the Ask tab, the stop and the Result tab it starts "NOTE: " and is bold and red; the Audit keeps the sentence alone, grey. $0: job2 run for real in process (test/m10-am4-world.mjs), the real panel.
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -21,7 +21,7 @@ import { sendViaPrimitive } from '../src/send.js';
 const CLOSERS = [];
 after(() => Promise.all(CLOSERS.map((c) => c())));
 const SKIP = process.env.FWDLOOP_NO_BROWSER === '1';
-const LINE = /^The file resume\.docx changed since this run started\. These results are from the copy taken at \d\d\/\d\d \d\d:\d\d\.$/;
+const LINE = /^NOTE: The file resume\.docx changed since this run started\. These results are from the copy taken at \d\d\/\d\d \d\d:\d\d\.$/;
 
 async function acceptAndResume(w) {
   assert.equal(answerAsk({ runDir: w.runDir, askId: readAsk(w.runDir).askId, decision: 'accept' }).ok, true);
@@ -46,6 +46,18 @@ const noSpill = async (chrome, where) => {
   assert.equal(await chrome.ev('document.documentElement.scrollWidth <= window.innerWidth'), true, `no sideways page scroll: ${where}`);
   assert.equal(await chrome.ev('Array.from(document.querySelectorAll("[data-testid=changed-input]")).filter(function(e){ if(!e.offsetParent) return false; var r = e.getBoundingClientRect(); return r.right > window.innerWidth + 1 || r.left < -1 || e.scrollWidth > e.clientWidth + 1; }).length'), 0, `no spill: ${where}`);
 };
+/** am3 item 1: every sentence drawn and shown in `scope` is bold and red (the page's own --red). @param {string} shot a screenshot's name, taken only when FWDLOOP_SHOTS names a folder */
+async function boldRed(chrome, scope, shot) {
+  const got = await chrome.ev(`(function(){ var p = document.createElement("span"); p.style.color = "var(--red)"; document.body.appendChild(p); var red = getComputedStyle(p).color; p.remove();
+    var l = Array.from(document.querySelectorAll(${JSON.stringify(`${scope} [data-testid=changed-input]`)}));
+    return { red: red, seen: l.map(function(e){ var c = getComputedStyle(e); return [c.color, Number(c.fontWeight) >= 700, e.getClientRects().length > 0]; }) }; })()`);
+  assert.ok(got.seen.length > 0, `${shot}: drawn`);
+  for (const s of got.seen) assert.deepEqual(s, [got.red, true, true], `${shot}: red, bold, shown`);
+  if (!process.env.FWDLOOP_SHOTS) return;
+  await chrome.ev(`document.querySelector(${JSON.stringify(`${scope} [data-testid=changed-input]`)}).scrollIntoView({block:"center"})`);
+  await chrome.screenshot(path.join(process.env.FWDLOOP_SHOTS, `${shot}.png`));
+}
+
 const edit = (w) => writeFileSync(path.join(path.dirname(w.root), 'src', 'resume.docx'), 'EDITED WHILE PARKED');
 
 for (const width of [1280, 390, 320]) {
@@ -61,6 +73,7 @@ for (const width of [1280, 390, 320]) {
     assert.match(ask.texts[0], LINE);
     assert.equal(ask.above, true);
     await noSpill(chrome, 'Ask tab');
+    await boldRed(chrome, '#ask-list', `am3-ask-${width}`);
 
     await chrome.ev('document.getElementById("tab-result").click()');
     assert.ok(await chrome.waitFor('document.querySelector("[data-testid=result-accept]") !== null'), 'the Your call card drew');
@@ -69,6 +82,7 @@ for (const width of [1280, 390, 320]) {
     assert.match(card.texts[0], LINE);
     assert.equal(card.above, true);
     await noSpill(chrome, 'Result card');
+    await boldRed(chrome, '#result-door-card', `am3-card-${width}`);
 
     // accept in process (the panel's own resume would start a child that needs a provider), then load the page again
     await acceptAndResume(w);
@@ -77,6 +91,7 @@ for (const width of [1280, 390, 320]) {
     await chrome.ev('document.getElementById("tab-result").click()');
     assert.ok(await chrome.waitFor('document.querySelector("[data-testid=result-head] [data-testid=changed-input]") !== null'), 'the Result tab shows the line after the Accept');
     assert.match(await chrome.ev('document.querySelector("[data-testid=result-head] [data-testid=changed-input]").textContent'), LINE);
+    await boldRed(chrome, '[data-testid=result-head]', `am3-result-${width}`);
     // am2 item 1: the answered Ask of the ended run shows none
     await chrome.ev('document.getElementById("tab-ask").click()');
     assert.ok(await chrome.waitFor('document.querySelector("#ask-list [data-testid=answer-doors]") !== null'), 'the Ask tab drew');
@@ -94,6 +109,7 @@ for (const width of [1280, 390, 320]) {
     const cell = await chrome.ev(`(function(){ var e = Array.from(document.querySelectorAll("[data-testid^=audit-group-] td")).filter(function(x){ return x.textContent.indexOf("changed since this run started") !== -1 && x.getClientRects().length > 0; })[0];
       var p = document.createElement("span"); p.style.color = "var(--grey-dot)"; document.body.appendChild(p); var grey = getComputedStyle(p).color; p.remove(); return { colour: getComputedStyle(e).color, grey: grey }; })()`);
     assert.equal(cell.colour, cell.grey);
+    assert.equal(await chrome.ev('Array.from(document.querySelectorAll("[data-testid^=audit-group-]")).some(function(e){ return e.textContent.indexOf("NOTE:") !== -1; })'), false, 'am3 item 4: the Audit keeps the sentence alone');
     assert.equal(await chrome.ev('document.documentElement.scrollWidth <= window.innerWidth'), true, 'no sideways scroll on the Audit');
   });
 
@@ -106,6 +122,7 @@ for (const width of [1280, 390, 320]) {
     await chrome.ev('document.getElementById("tab-result").click()');
     assert.ok(await chrome.waitFor('document.querySelector("[data-testid=result-accept]") !== null'));
     assert.equal(await chrome.ev('document.querySelectorAll("[data-testid=changed-input]").length'), 0);
+    assert.equal(await chrome.ev('Array.from(document.querySelectorAll("#ask-list, #result-body")).some(function(e){ return e.textContent.indexOf("NOTE: ") !== -1; })'), false, 'am3: no NOTE');
   });
 }
 
@@ -141,8 +158,9 @@ for (const width of [1280, 390, 320]) {
     assert.ok(await chrome.waitFor('document.querySelector("#ask-list [data-testid=action-bar] button") !== null'), 'the stop drew its buttons');
     const got = await drawn(chrome, '#ask-list [data-testid=answer-doors]', 'button');
     assert.equal(got.texts.length, 1, JSON.stringify(got));
-    assert.match(got.texts[0], /^The file aging\.csv changed since this run started\./);
+    assert.match(got.texts[0], /^NOTE: The file aging\.csv changed since this run started\./);
     assert.equal(got.above, true);
     await noSpill(chrome, 'the stop');
+    await boldRed(chrome, '#ask-list', `am3-stop-${width}`);
   });
 }
