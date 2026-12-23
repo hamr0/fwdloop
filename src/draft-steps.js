@@ -52,6 +52,13 @@ export function triesOf(rounds) {
   });
 }
 
+/** the thinking line of one draft, from its own log's `thinking` (M4d am11's words); `null` when the log says nothing (no round answered) @param {any} t */
+function thinkingLine(t) {
+  if (!t || !isThinkingMode(t.asked) || typeof t.status !== 'string') return null;
+  if (t.status === 'applied') return { id: 'thinking', label: `thinking ${t.asked}`, status: /** @type {const} */ ('done'), details: [] };
+  return typeof t.say === 'string' && t.say !== '' ? { id: 'thinking', label: t.say, status: /** @type {const} */ ('failed'), details: [] } : null;
+}
+
 /**
  * `questionOpen` (am15 item 3): the plan asked a question and the draft has NOT ended: its plan-checks line is not red and has no Fix ("red appears only on a draft that ended red").
  * @param {{ log: any, declaration: any, questionOpen?: boolean }} p `log` = the draft's log.json (parsed), `declaration` = declaration.json or declaration.rejected.json (parsed)
@@ -63,11 +70,8 @@ export function draftStepList({ log, declaration, questionOpen = false }) {
   /** @type {Array<{ id: string, label: string, status: 'done'|'failed'|'waiting', details: string[], note?: boolean }>} */
   const out = [];
 
-  const t = log.thinking;
-  if (t && isThinkingMode(t.asked) && typeof t.status === 'string') {
-    if (t.status === 'applied') out.push({ id: 'thinking', label: `thinking ${t.asked}`, status: 'done', details: [] });
-    else if (typeof t.say === 'string' && t.say !== '') out.push({ id: 'thinking', label: t.say, status: 'failed', details: [] });
-  }
+  const think = thinkingLine(log.thinking);
+  if (think) out.push(think);
 
   if (Array.isArray(log.inputs) && log.inputs.length > 0) {
     out.push({ id: 'inputs', label: ['inputs', ...log.inputs.map((i) => `${i.role}: ${i.detail}`)].join(' · '), status: 'done', details: [] });
@@ -119,11 +123,19 @@ export function draftStepList({ log, declaration, questionOpen = false }) {
  * M4d amendment 15, every line of the list: the line of ONE revise (or the redraft after answers), from that plan folder's own log.json. Same rules as `draftStepList`:
  * one line, `<name> · <model> · <n rounds> · <cost>` and, for a plan that passed after refused tries, `fixed by the AI after N tries`; a red one carries one plain
  * reason (and the Fix line under it), never details, folds or raw checker text. The try-by-try history is `triesOf` (the Audit Draft group). `null` = no log.
- * @param {{ log: any, name: string }} p
+ * `thinking` (M4d am40): this plan is the newest one that asked the AI, so its thinking line sits right above its own line; the caller decides which plan that is.
+ * @param {{ log: any, name: string, thinking?: boolean }} p
  * @returns {Array<{ id: string, label: string, status: 'done'|'failed'|'waiting', details: string[], note?: boolean }> | null}
  */
-export function reviseStepList({ log, name }) {
+export function reviseStepList({ log, name, thinking = false }) {
   if (log === null || typeof log !== 'object') return null;
+  const think = thinking ? thinkingLine(log.thinking) : null;
+  const lines = planLines(log, name);
+  return think ? [think, ...lines] : lines;
+}
+
+/** the plan line of one revise or redraft, and the Fix line of a red one @param {any} log @param {string} name @returns {Array<{ id: string, label: string, status: 'done'|'failed'|'waiting', details: string[], note?: boolean }>} */
+function planLines(log, name) {
   const rounds = Array.isArray(log.log) ? log.log : [];
   const n = typeof log.rounds === 'number' ? log.rounds : 0;
   const who = typeof log.modelId === 'string' && log.modelId !== '' ? log.modelId : NO_MODEL_ID_WORD;

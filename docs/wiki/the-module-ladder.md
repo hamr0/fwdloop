@@ -6063,3 +6063,114 @@ Must fail when: an AI round is spent on a step whose sheet has an empty row; the
 **Built after signing — not signed text (2026-12-20), M25 am1g item 3.** The next run's draft stops with the empty-row sentence, but only after one AI round, so that draft is not $0 (hamr's walk: $0.0054 on blankline.csv). The run itself is $0. "stops that draft at $0" was the orchestrator's wording mistake, not hamr's ruling.
 
 **Built after signing — not signed text (2026-12-20), M25 am1g item 3, correction.** The note above says "one AI round"; that is wrong. The draft runs all its AI rounds before the empty-row look (the practice walk's draft on blankline.csv: 3 rounds, $0.0054). The orchestrator's mistake, not hamr's ruling.
+
+## M26 scope
+
+**M26 scope — SIGNED by hamr 2026-12-23 ("sign m26."), the text exactly as in the PRD draft (docs/product/PRD.md at ab289ce6), below (.claude/scratch/changed-input/m26-shown.md, sha256 f9593746d556…).** Why: a reader of the post draft asked what an Accept approves when the input file changed while the run waited at an Ask.
+
+M26 — a changed input file shows at the Ask.
+
+1. Each time an Ask is shown, and again when you press Accept, code re-reads every file input at its own path and compares its sha256 with the one frozen at the run's start. Web pages and MCP inputs are not re-read.
+2. If a file changed, the Ask shows above its buttons: `The file <name> changed since this run started. These results are from the copy taken at <time>.` If it is gone: `The file <name> is no longer at <path>. These results are from the copy taken at <time>.`
+3. Nothing else changes: Accept accepts the results of the frozen copy, Not now parks. No rerun, no spend, no new button.
+4. An Accept after a change adds one Audit row and one Result line with the same sentence.
+5. A file that cannot be read is shown as `The file <name> could not be checked for changes.`, never as unchanged.
+
+Done when: a run parked at an Ask whose input file is then edited shows the sentence at the Ask; Accept writes the result plus the Audit row and the Result line; an untouched file shows nothing; all at $0.
+
+Must fail when: an edited file shows no sentence; an untouched file shows one; anything reruns or spends; an unreadable file reads as unchanged.
+
+**M26 am1 — SIGNED by hamr 2026-12-23 ("sign m26 am1"), the text exactly as shown, below (.claude/scratch/changed-input/m26-am1-shown.md, sha256 472dd52d1259…).** Why: F350 (the $0 POC) found that a normal Ask has no "Not now" and that M26 item 4 does not say where the Result line goes, while M13 am9 and M15 am3 item 6 bind the file body to what was accepted. The details are the orchestrator's picks, signed by hamr.
+
+M26 am1 — where the changed-file sentence goes.
+
+1. The written file: the sentence is one line right under the `Passed` line, at the top. The text below it stays exactly what you accepted. The Result tab shows the same line.
+2. `<name>` is the file's own name, like `aging.csv`. `<time>` is when the run made its copies, in the short form the panel already uses.
+3. The sentence shows everywhere an Ask can be accepted or read: the Ask tab, the Result tab's card, the stop before the write, and `fwdloop show`.
+4. In the Audit the row is grey, not red, and holds only the sentence. It costs $0.
+5. Two changed files give two sentences, two Audit rows and two lines. A missing file, or one that could not be checked, is written down the same way.
+6. This replaces "Not now parks" in M26 item 3: every Ask keeps the buttons it has today, and they do what they do today.
+
+Done when: M26's Done when passes with the line under `Passed`, and the rest of the file is the same, letter for letter, as the text accepted.
+
+Must fail when: the accepted text changes by one letter; the Audit row is red; an Accept button shows without the sentence when a file changed before the page was drawn.
+
+**Built after signing — not signed text (2026-12-23), M26 and am1.** Files: `src/changedinput.js` (new, the one look: same / changed / gone / unreadable), `src/refusalwords.js` (three sentences), `src/runner.js` (rows at Accept, lines to the send), `src/books.js`, `src/report.js`, `src/send.js`, `src/panel/data.js`, `src/panel/result.js`, `src/panel/index.html`, `src/audit-fold.js`, `bin/fwdloop` (`show`). Tests: `test/m26-changed-input.test.js`, `test/m26-changed-input-page.test.js`. Commits: 10277e09, 0d87b0a3, e9ec8d46, 1ad9ee56, 8172b556. **Open:** `test/f48-guard-fs-imports.test.js` is red, because `src/changedinput.js` reads the file at its own path and is not on that guard's allow-list; the guard was left unchanged.
+
+Builder's own readings, not signed: an Ask already answered shows the sentence too; two Asks accepted after one change give two Audit rows and two equal lines; the time is when `run.json` was written; the Result tab draws the line under Status in its top card; in the Audit the sentence takes the verdict word's place (table) or the Decision cell (folded step), grey; a folded Audit table scrolls a long sentence inside its own box, as every long Decision does; a run whose inputs record cannot be read names no file and shows nothing.
+
+**M26 am2 — SIGNED by hamr 2026-12-23 ("yes to the list, sign m26 am2"), the text exactly as shown, below (.claude/scratch/changed-input/m26-am2-shown.md, sha256 393a5d26a98c…).** Why: the M26 build showed the sentence on answered Asks of ended runs, and the same line twice in the written file after two Accepts. "yes to the list" is hamr's word for the `src/changedinput.js` entry in the allow-list of test/f48-guard-fs-imports.test.js.
+
+M26 am2 — the sentence shows only while an Ask waits, and is written once.
+
+1. The changed-file sentence shows on an Ask only while that Ask waits for your answer. After you answer, code does not look at the file again for that Ask. This replaces "or read" in M26 am1 item 3.
+2. If you accept two Asks in one run and the sentence is the same both times, the written file and the Result tab show it once. The Audit keeps one row per Accept.
+
+Done when: a finished run whose input file is edited later shows no sentence on its Ask; a run with two Asks accepted after one change has the line once in the file and two Audit rows.
+
+Must fail when: a waiting Ask with a changed file shows no sentence; an answered Ask shows one; the same line is in the written file twice.
+
+**Built after signing — not signed text (2026-12-23), M26 am2.** `src/panel/data.js` looks at the files only when an Ask is `waiting` (the existing decision in `deriveAskOpenFields`) and puts the sentences on that Ask; `bin/fwdloop show` asks the same reader; `inputChangedRowsOf` (`src/books.js`) gives each sentence once to the written file and the Result tab. The allow-list entry for `src/changedinput.js` is in the F48 guard. One M26 regression was found by an old test and fixed: the Audit's Gap cell line is as it was. Builder's own readings: an expired Ask, and one whose answer is saved but not yet used, do not wait, so they show nothing. Commits: the `m26 am2` commits after 4585aa21.
+
+**M26 am3 — SIGNED by hamr 2026-12-23 ("sign m26 am3."), the text exactly as shown, below (.claude/scratch/changed-input/m26-am3-shown.md, sha256 9a06258a665e…).** Why: hamr on the M26 walk (m26-walk run-2): "in bold red under result with NOTE: or something".
+
+M26 am3 — the changed-file sentence stands out.
+
+1. On the Ask tab, the stop before the write and the Result tab (its top card and its "Your call" card), the sentence starts with "NOTE: " and is bold and red.
+2. In the written file it is bold, `**NOTE: The file ...**`, in the same place, right under `Passed`. A .md file has no colour.
+3. `fwdloop show` prints it with "NOTE: " in front.
+4. The Audit row stays as it is: grey, the sentence alone. The run's own colour and word do not change: a green run stays green.
+
+Done when: a run accepted after its file changed shows the bold red NOTE on the Ask tab and the Result tab, and the bold line in the file; at 1280, 390 and 320 wide.
+
+Must fail when: the NOTE is missing or not red on one of those places; the Audit row changes; a run with no changed file shows a NOTE; the accepted text below it changes by one letter.
+
+**Built after signing — not signed text (2026-12-23), M26 am3.** "NOTE: " has one owner, `changedInputNoteText` (`src/refusalwords.js`); it is put on where a person reads the sentence: the Ask's sentences (`src/panel/data.js`: Ask tab, stop before the write, Your call card, `fwdloop show`), the Result tab's lines (`src/panel/result.js`) and the written file (`src/report.js`, in bold). The record and the Audit keep the sentence alone. The page change is one style rule (`.changed-input`: bold, the page's red). Checked at 1280, 390 and 320 wide. Commits: the `m26 am3` commits after ddc8854e. Walked by hamr 2026-12-23 on the real panel (port 4800), flow m26-walk, run-3 (Reuse, walk.csv changed 98.25 to 99.25 while the Ask waited): hamr: "pass". On file: `m26-walk-2026-12-23-3.md` has the bold NOTE right under `Passed` and Sum of Amount 564.5 (the old copy); the run's record keeps the sentence alone at $0; run $0.0014454. Earlier walk of M26, am1 and am2 the same day: run-1 (no change made, no sentence) and run-2 (sentence shown, accepted, sum 555.5), hamr: "pass". Full suite at a1bea4b6: 6460 tests, 6454 pass, 0 fail, 6 skipped. The module's exit is not signed yet.
+
+**M4d amendment 40 — SIGNED by hamr 2026-12-23 ("sign m4d am40."), the text exactly as shown, below (.claude/scratch/thinking-line/m4d-am40-shown.md, sha256 bca786930393…).** Why: hamr's M26 walk 2026-12-23 (m26-walk, draft d-00mxzo5qrj-7978): first draft on claude-sonnet-5-5 by accident, then Revise on deepseek-flash; the Chat list kept the red "thinking on (this model can't change it)" of the first draft on top, so it read as the new model's. Built on branch prd-next-drafts beside M26.
+
+M4d am40 — the thinking line is about the newest draft.
+
+1. After a Revise, or a redraft with your answers, the Chat list shows one thinking line: the newest draft's. It sits right above that draft's own line. The earlier draft's thinking line goes away; its other lines stay.
+2. While the new draft runs and the model has not answered yet, no thinking line shows.
+3. A Drop or Add back asks no AI, so the thinking line stays as it was.
+4. The words do not change (M4d am11). The Audit does not change.
+
+Done when: a first draft on a model that can't change thinking, then a Revise on deepseek-flash, shows only "thinking off ✓", right above "revise 1 · deepseek-flash".
+
+Must fail when: two thinking lines show; the line shown is an earlier draft's; a single draft's list changes in any way.
+
+**Built after signing — not signed text (2026-12-23), M4d am40.** One function (`thinkingLine`, `src/draft-steps.js`) makes the line for a first draft and for a revise or redraft; `withRevises` (`src/panel/author.js`) gives it to the newest draft that asked the AI and takes it off the top list once there is one. A Drop or Add back is told by its marker and counts as no newer draft. The page keeps the line's id, so it is drawn as before (red and bold when it failed). Builder's own readings: a newer draft that stopped before any answer shows no thinking line at all; while a new draft runs, none shows until it has ended, because its log is written at the end. Commits: the `m4d am40` commits after ddc8854e. Checked 2026-12-23 at $0 on a scratch panel with a copy of hamr's own draft d-00mxzo5qrj-7978 (claude-sonnet-5-5 first, then a Revise on deepseek-flash), at 1280, 390 and 320 wide: one thinking line, "thinking off", right above "revise 1 · deepseek-flash". Not walked by hamr.
+
+**M26 am4 — SIGNED by hamr 2026-12-23 ("sign m26 am4."), the text exactly as shown, below (.claude/scratch/changed-input/m26-am4-shown.md, sha256 c44a8e5f444e…).** Why: the self-review of 2026-12-23 found that two changed files with the same name gave one line in the written file and on the Result tab (shown by a $0 probe, not a live run); hamr picked "B" (fix it now). A $0 trial on a temp copy gave two lines, and no change for files with different names. The "only one of the two changed" part of item 1 was the orchestrator's addition, told to hamr before the signature.
+
+M26 am4 — two input files with the same name are told apart.
+
+1. When two file inputs of a run have the same name, like `a/aging.csv` and `b/aging.csv`, the changed-file sentence shows each one's full path in place of its name: "The file /home/me/b/aging.csv changed since this run started. ..." The "could not be checked" sentence does the same. This also holds when only one of the two changed, so you see which one.
+2. The "is no longer at" sentence stays as it is: it already shows the full path.
+3. Two such files that changed give two different sentences, so the written file and the Result tab show two lines (M26 am1 item 5). The same sentence from two Accepts still shows once (M26 am2 item 2).
+4. When no two file inputs have the same name, nothing changes. This adds to M26 am1 item 2.
+
+Done when: a run with two input files of the same name, both changed while the Ask waits, shows two NOTEs with their full paths on the Ask tab, in the written file and on the Result tab, and has two Audit rows; with only one changed, it shows one NOTE with that file's path.
+
+Must fail when: two changed files give one line; a sentence for one of two same-named files shows only the name; a run whose input files have different names shows a path in the changed sentence; the same line is in the written file twice.
+
+**Built after signing — not signed text (2026-12-23), M26 am4.** `changedInputLines` (`src/changedinput.js`) puts the full source path in the changed and could-not-be-checked sentences when another file input of the run has the same file name and a different path; no new words, and `src/books.js` is as it was. Builder's own reading: one file given twice (same path) keeps the plain name. The browser case (1280, 390 and 320 wide) runs on job2 with a signed Ask; `test/m10-am4-world.mjs` takes the two input names. Commits: the `m26 am4` commits after 28720e42. Not walked on the real panel.
+
+**M25 am1h — SIGNED by hamr 2026-12-23 ("sign m25 am1h."), the text exactly as shown, below (.claude/scratch/rows-line/m25-am1h-shown.md, sha256 f0caa6fe0112…).** Why: bareloop found, and a $0 trial here confirmed with the real bareguard 0.44.0, that a file check limited by `where` or `range` still wrote "checked on all <N> rows" (M25 am1d, live since v0.46.0); hamr picked "B" (fix it before the release). Not seen in a live run: none of the 154 file checks in the saved plans is limited. The report words are the ones hamr picked in bareloop. Item 2 was the orchestrator's addition, told to hamr before the signature. Left out, and told to hamr: `cells` checks also hide their row range on the plan card.
+
+M25 am1h — a check of only some rows says so.
+
+1. In the written result, your file rule's line says "checked on all <N> rows" only when the check reads every row, as today. When the check is limited, the line says to which rows:
+   - by a condition: `- <your rule's words>: checked only on rows where Status is "paid" ✓`
+   - by a row range: `- <your rule's words>: checked only on rows 2 to 3 ✓` (one row: `checked only on row 2 ✓`)
+   - by both: `- <your rule's words>: checked only on rows 2 to 9 where Status is "paid" ✓`
+2. Row numbers are the sheet's own: the header is row 1.
+3. The plan card shows the row range of a file check, which it hides today, like `no duplicate Id from row 2 to row 5`. A condition is shown there already.
+4. A check that reads every row keeps its words everywhere. This changes M25 am1d item 1 only for a limited check.
+
+Done when: a written result with a check limited by a condition, by a range, and by both shows the three lines above, and the plan card shows the range; the saved run of `m25-walk-good` writes the same lines as before.
+
+Must fail when: a limited check says "checked on all"; a check of every row says "checked only"; a row range is missing from the plan card of a file check; any other line of the written result changes.
+
+**Built after signing — not signed text (2026-12-23), M25 am1h.** `rowLimit` (`src/sheetchecks.js`) is the one decision of whether a check is limited: its `range`, and the words of a non-empty `where`. `ruleCheckedOnlyOnText` (`src/refusalwords.js`) words the written result's line; `sheetCheckSentence` adds ` from row X to row Y` to a `rule: 'table'` check of every op, before its condition words. That sentence is also what the run's check rows and the Audit show, so they carry the range too. A `cells` check keeps its words. hamr's ruling, 2026-12-23 ("keep "checked only on rows 2 to 5", match loop"): any signed range counts as limited, also one that happens to span every data row (rows are not counted here); no code change. Builder's own reading, not hamr's ruling: a one-row range reads `from row 2 to row 2` on the card. Tests: `test/m25-am1h-limited-check.test.js`. $0: the words of the 625 table and cells checks in 750 saved plans are the same before and after (154 table, none limited). Commits: 2ba24844 (red tests), 686dad2b. Not walked on the real panel. Full suite at 2e4d66b9: 6477 tests, 6470 pass, 6 skipped, 1 fail: `test/m4c-fix-signwords.test.js`, a child script's 100 s time limit under load; that file passes 3 of 3 alone. Half 1 rerun on a quiet machine at da84b7c3 (only docs/ changed between) exited 0; with half 2: 6477 tests, 6471 pass, 0 fail, 6 skipped.

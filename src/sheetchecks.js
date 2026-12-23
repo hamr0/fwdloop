@@ -5,7 +5,7 @@
 //   - `sheetCheckReds`     the $0 sign-time test: bareguard's `checkTables` judges the checks over the drafting copy's tables, and each problem it returns comes back
 //                          as a red naming the job line, in fwdloop's words;
 //   - `sheetCheckSentence` the plain words of one check, written from its typed fields, for the plan card and the readout.
-// Throws away: nothing is stored here; the sentence leaves out fields that do not change what the check says (id, claim, range, tolerance, valueKind).
+// Throws away: nothing is stored here; the sentence leaves out fields that do not change what the check says (id, claim, tolerance, valueKind; a cells check's range).
 // Third outcomes, each named, never silently fine: a sheet bareguard cannot read as a table (`tableSha` null: a row with another cell count than the header,
 // a repeated header), a role with no drafting copy, a refusal by `createRubric`.
 
@@ -58,16 +58,33 @@ function conditionWords(w) {
 /** @param {any} check @returns {string} " where A > 1 and B is empty", or "" */
 const whereWords = (check) => (Array.isArray(check.where) && check.where.length > 0 ? ` where ${check.where.map(conditionWords).join(' and ')}` : '');
 
+/**
+ * THE ONE decision of whether a check is limited to some rows (M25 am1h): its signed `range` (the sheet's own row numbers, header = row 1) and its condition words. Limited = `range` is not null or `where` is not "" (an empty `where` list is not a limit).
+ * The written result's line (src/report.js) and the plan card's words (`sheetCheckSentence`) both read it. Rows are not counted here: bareguard alone judges them.
+ * @param {any} check @returns {{range: {from: number, to: number}|null, where: string}}
+ */
+export function rowLimit(check) {
+  return { range: isRec(check.range) ? /** @type {any} */ (check.range) : null, where: whereWords(check) };
+}
+
 /** @param {any} b one band @returns {string} */
 const bandName = (b) => (isRec(b) ? String(b.name) : '?');
 
 /**
  * The plain words of ONE sheet check, written from its typed fields (never from model text). The ONE function; the plan card, the readout and the Checked
  * list all call it. An op with no sentence of its own reads `<rule> <op> on <column>` plus its conditions, so a check can never be shown as nothing.
+ * M25 am1h item 3: a file check (`rule: 'table'`) with a range says it, before its condition words.
  * @param {any} check a bareguard cells / table check object @returns {string}
  */
 export function sheetCheckSentence(check) {
   if (!isRec(check)) return 'a check that is not readable';
+  if (check.rule !== 'table') return opSentence(check);
+  const { range, where } = rowLimit(check);
+  return `${opSentence({ ...check, where: undefined })}${range ? ` from row ${range.from} to row ${range.to}` : ''}${where}`;
+}
+
+/** the op's own words, without a file check's row range @param {Record<string, any>} check @returns {string} */
+function opSentence(check) {
   const col = typeof check.column === 'string' ? check.column : '';
   const asOf = typeof check.asOf === 'string' ? ` as of ${check.asOf}` : '';
   switch (check.op) {

@@ -6,12 +6,12 @@
 // Third outcomes: a line whose artifact holds neither text, results nor a written claim has no section (as bareloop: nothing to write is not a heading alone); an artifact that is not an object has no section.
 import { lstatSync } from 'node:fs';
 import { join } from 'node:path';
-import { sheetCheckSentence } from './sheetchecks.js';
+import { sheetCheckSentence, rowLimit } from './sheetchecks.js';
 import { sheetTotalLines, ROW_MATH_OPS } from './sheetclaims.js';
 import { isRec } from './isrec.js';
 import { lineRules } from './pagebits.js';
 import { shapeResultModel, shapeMarkdown } from './shaperesult.js';
-import { askLineAcceptedText, reportRenamedText, ruleCheckedOnAllRowsText } from './refusalwords.js';
+import { askLineAcceptedText, reportRenamedText, ruleCheckedOnAllRowsText, ruleCheckedOnlyOnText, changedInputNoteText } from './refusalwords.js';
 
 const SCALAR = ['string', 'number', 'boolean'];
 
@@ -120,8 +120,11 @@ export function plainDate(d) {
 /** the title and the `Passed` line, written by the send step (M15 am3 item 2) @param {string} job @param {number|null} runNo @param {Date} now */
 export const reportHead = (job, runNo, now) => `# ${job}${runNo === null ? '' : ` — run-${runNo}`}\nPassed · ${plainDate(now)}`;
 
-/** the whole file: the title and the Passed line, then the accepted body @param {string} job @param {number|null} runNo @param {Date} now @param {string} body */
-export const reportFileText = (job, runNo, now, body) => `${reportHead(job, runNo, now)}\n\n${body}\n`;
+/**
+ * the whole file: the title and the Passed line, then the accepted body. `changed` (M26 am1 item 1): the changed-file sentences, one line each right under the Passed line, bold with "NOTE: " in front (M26 am3 item 2)
+ * @param {string} job @param {number|null} runNo @param {Date} now @param {string} body @param {string[]} [changed]
+ */
+export const reportFileText = (job, runNo, now, body, changed = []) => `${[reportHead(job, runNo, now), ...changed.map((l) => `**${changedInputNoteText(l)}**`)].join('\n')}\n\n${body}\n`;
 
 /**
  * One line's section parts: `checked` blocks (`#### Result k` blocks and the bullets) and `answer`, the AI's own text, or null.
@@ -148,7 +151,12 @@ function stepSection({ artifact, checks, okIds, tables, rules = [] }) {
   const counted = sheetTotalLines(sheet, claims, tables).sort((x, y) => Number(y.startsWith('Count of')) - Number(x.startsWith('Count of')));
   // M25 am1d: a passed file check (`rule: 'table'`) that holds `~` rules (a rule row: `covers` names them, never `row: 'agent'`) is one line, the rules' words in `covers` order joined by "; ", after the count and total lines; `okIds` must hold it (no record = not listed)
   const fileLines = checks.filter((c) => isRec(c) && c.rule === 'table' && c.row !== 'agent' && Array.isArray(c.covers) && c.covers.length > 0 && okIds !== null && okIds.has(c.id) && isRec(tables[c.table]) && c.covers.every((/** @type {number} */ n) => typeof rules[n - 1] === 'string'))
-    .map((c) => `- ${ruleCheckedOnAllRowsText(c.covers.map((/** @type {number} */ n) => rules[n - 1]).join('; '), tables[c.table].rows.length)}`);
+    .map((c) => {
+      const said = c.covers.map((/** @type {number} */ n) => rules[n - 1]).join('; ');
+      // M25 am1h: a check limited by `where` or `range` names its rows instead of saying "all"
+      const { range, where } = rowLimit(c);
+      return `- ${range === null && where === '' ? ruleCheckedOnAllRowsText(said, tables[c.table].rows.length) : ruleCheckedOnlyOnText(said, range, where)}`;
+    });
   const bullets = [...claimLines(claims, claimWordsOf(sheet, okIds)), ...counted.map(reportBullet), ...fileLines];
   if (bullets.length) checked.push(bullets.join('\n'));
   const answer = hasText && /** @type {string} */ (a.text).trim() !== '' ? /** @type {string} */ (a.text) : null;

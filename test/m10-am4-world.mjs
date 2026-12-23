@@ -36,7 +36,8 @@ const args = (root, ms, extra = {}) => ({
 
 /** job2 (a .docx + a .md input, so an M10 job) run for real, in process, at $0. `green`: accepted and sent; else parked at its ask; `red`: a reply that misses the shape. */
 /** `taken`: the report's first-choice name for today is already a file in the send folder (M15 am3), so the send lands under `-2`. */
-export async function world({ mode = 'green', prose = (p) => p, taken = false } = {}) {
+/** `names`: where the two input files sit, under the scratch `src` folder (M26 am4 gives both one name). `files` in the answer are their paths. */
+export async function world({ mode = 'green', prose = (p) => p, taken = false, names = ['resume.docx', 'jd.md'] } = {}) {
   const base = mkdtempSync(path.join(tmpdir(), 'fwdloop-m10am4s-'));
   const root = path.join(base, 'flows'); const src = path.join(base, 'src');
   mkdirSync(root); mkdirSync(src);
@@ -45,9 +46,11 @@ export async function world({ mode = 'green', prose = (p) => p, taken = false } 
     signedBy: 'hamr', signedAt: '2026-09-25T12:00:00Z', catalogue: CATALOGUE,
   });
   assert.equal(w.ok, true, JSON.stringify(w.reds));
-  writeFileSync(path.join(src, 'resume.docx'), 'Resume text goes here.');
-  writeFileSync(path.join(src, 'jd.md'), 'JD text goes here.');
-  const sources = [{ id: 'resume', path: path.join(src, 'resume.docx') }, { id: 'jd', path: path.join(src, 'jd.md') }];
+  const files = names.map((n) => path.join(src, n));
+  for (const f of files) mkdirSync(path.dirname(f), { recursive: true });
+  writeFileSync(files[0], 'Resume text goes here.');
+  writeFileSync(files[1], 'JD text goes here.');
+  const sources = [{ id: 'resume', path: files[0] }, { id: 'jd', path: files[1] }];
   const ms = modelStep(mode === 'red' ? 'no headings at all' : GOOD);
   if (taken) {
     const d = new Date();
@@ -66,7 +69,7 @@ export async function world({ mode = 'green', prose = (p) => p, taken = false } 
   const get = async (p, init) => { const r = await fetch(`http://127.0.0.1:${h.port}${p}`, init); const t = await r.text(); let body = t; try { body = JSON.parse(t); } catch { /* text */ } return { status: r.status, body, headers: r.headers, raw: t }; };
   // M15 am3: the report is `job2-YYYY-MM-DD.md` (the send's own day), found in this process's send folder
   return {
-    root, port: h.port, runDir: parked.runDir, outcome, get,
+    root, port: h.port, runDir: parked.runDir, outcome, get, files,
     delivered: path.join(SEND_DIR, readdirSync(SEND_DIR).find((f) => /^job2-\d{4}-\d{2}-\d{2}(-\d+)?\.md$/.test(f)) ?? 'job2-no-report.md') };
 }
 

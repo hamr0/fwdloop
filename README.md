@@ -65,6 +65,8 @@ Destination: /home/you/fwdloop-out
 
 A line is a step; the panel numbers them. A `~` line under it is your rule for that step. Every rule gets a code check, or is listed as Not checked. An `Ask:` line is a pure stop: the run parks there, spending nothing, until you answer or its time runs out. `Write it out` is the last step: it ships the artifact you accepted to the Destination, and nothing leaves without it.
 
+A run works from the copy of each input it took at its start. If an input file changes, goes missing or cannot be read while an Ask waits, the Ask says so before you accept, and the report you write out carries the same note. Web pages and MCP inputs are not re-read.
+
 ## Install
 
 Quick start: `npm install -g fwdloop`, then `fwdloop`. A menu: 1 start, 2 stop, 3 restart, 4 status, 5 install (sets up `~/.config/fwdloop/`), 6 update (checks for a newer fwdloop; online only when you press it). WIP: expect changes between versions.

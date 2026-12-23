@@ -39,7 +39,7 @@ const WRITE_TOOL = FOUND_WRITE_TOOL;
  * @param {string|null} [acceptedSha256] - the sha256 the human's accept recorded
  *   (`answerAsk`, M4b piece 3). Required: none recorded (an answer written by an
  *   older version, or no accept in this process) refuses by name.
- * @param {{root?: string, runDir?: string, report?: {runNo: number|null, now?: Date, body: string}}} [ctx] the flow root and this run's folder, for the destination refusals; the report's body, run number and day
+ * @param {{root?: string, runDir?: string, report?: {runNo: number|null, now?: Date, body: string, changed?: string[]}}} [ctx] the flow root and this run's folder, for the destination refusals; the report's body, run number and day
  * @returns {Promise<{ok:true, path:string, name:string, bytes:number, sha256:string, taken:string|null} | {ok:false, red:string, detail?:string}>}
  */
 export async function sendViaPrimitive(target, jobName, content, acceptedSha256, ctx = {}) {
@@ -87,7 +87,7 @@ export async function sendViaPrimitive(target, jobName, content, acceptedSha256,
   const pick = nextFreeName(destination.dir, jobName, now);
   if (pick.name === null) return { ok: false, red: reportNamesTakenText(jobName, MAX_SAME_DAY) };
   const path = join(destination.dir, pick.name);
-  await WRITE_TOOL.execute({ path, content: reportFileText(jobName, report.runNo, now, report.body) });
+  await WRITE_TOOL.execute({ path, content: reportFileText(jobName, report.runNo, now, report.body, report.changed) });
 
   const bytes = readFileSync(path);
   if (bytes.byteLength === 0) {

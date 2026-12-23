@@ -13,7 +13,7 @@ import { sha256Hex } from '../sha256.js';
 import { basename, join } from 'node:path';
 
 import { readFileInside } from '../inside.js';
-import { isFailedEnding, redWhyOf, redStepOf } from '../books.js';
+import { isFailedEnding, redWhyOf, redStepOf, inputChangedRowsOf } from '../books.js';
 import { isCellsPath } from '../closers.js';
 import { readAcceptedHashesByEmits } from '../ask.js';
 import { notCheckedLabelOf } from '../checked.js';
@@ -34,7 +34,7 @@ import { SHAPE_TRUTH_WORDS } from '../shaperows.js';
 import { lineRulesOf } from '../whole-job.js';
 import {
   RESULT_FILE_GONE, RESULT_FILE_CHANGED, RESULT_WHY_HEAD, RESULT_NO_SUCH_FILE, CITED_LINE_NEEDS_FIELDS, citedPassedNotBoolText, citedFactsNotListText, citedFactNeedsNameText, citedFactKindBadText,
-  citedRowsNotListText, citedRowNeedsFieldsText, citedCellsText,
+  citedRowsNotListText, citedRowNeedsFieldsText, citedCellsText, changedInputNoteText,
 } from '../refusalwords.js';
 import { LINE_CHECKS_FILE } from '../runnames.js';
 
@@ -265,11 +265,13 @@ export function shapeAnswerOf({ runDir, step, line, logJson }) {
 
 /**
  * The Result tab's JSON for one run (`GET /api/runs/:flow/:runId/result`).
- * @param {{flow: string, runId: string, runDir: string, root: string, flowRead: any, arbiter: any, historyRow: any, auditRows: any[], logJson: any, notChecked: string[], readNotes?: string[], setupRows?: any[], door?: {askId: string, draftNo: number}|null}} a
+ * @param {{flow: string, runId: string, runDir: string, root: string, flowRead: any, arbiter: any, historyRow: any, auditRows: any[], logJson: any, notChecked: string[], readNotes?: string[], setupRows?: any[], door?: {askId: string, draftNo: number, changed?: string[]}|null}} a
  */
 export function buildResult({
   flow, runId, runDir, root, flowRead, arbiter, historyRow, auditRows, logJson, notChecked, readNotes = [], setupRows = [], door = null,
 }) {
+  // M26 am1 item 1: the Result tab shows the same lines the written file has, read back from the Audit rows; the key is absent when there are none
+  const changed = inputChangedRowsOf(auditRows).map(changedInputNoteText); // M26 am3 item 1: with "NOTE: " in front; the Audit rows keep the sentence alone
   const declaration = flowRead.declaration;
   const taken = new Set([...(arbiter?.asks ?? []), ...(arbiter?.sends ?? [])].map((x) => x.line));
   const cited = readCitedChecks(runDir);
@@ -339,7 +341,8 @@ export function buildResult({
   const pages = [...new Set(urls.values())];
   return {
     flow, runId, lines, pages, pageNote: pages.length ? RESULT_PAGE_MAY_CHANGE : null, notCheckedLabel: ((l) => l.charAt(0).toUpperCase() + l.slice(1))(notCheckedLabelOf(declaration)), notChecked, readNotes, delivered, gap,
-    door: door === null ? null : { head: RESULT_DOOR_HEAD, ask: RESULT_DOOR_ASK, askId: door.askId, draftNo: door.draftNo },
+    door: door === null ? null : { head: RESULT_DOOR_HEAD, ask: RESULT_DOOR_ASK, askId: door.askId, draftNo: door.draftNo, ...(door.changed ? { changed: door.changed } : {}) },
+    ...(changed.length > 0 ? { changed } : {}),
   };
 }
 

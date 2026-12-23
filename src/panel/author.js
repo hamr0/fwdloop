@@ -312,6 +312,9 @@ export function createAuthor(opts) {
     const revisesLeft = Math.max(0, MAX_REVISES - used);
     const newest = ns.length > 0 ? ns[ns.length - 1] : 0;
     const card = newest > 0 ? (readCard(dir, newest) ?? base.card) : base.card;
+    // M4d am40: the thinking line is the newest draft's. A Drop or an Add back asks no AI (its log is a copy of the plan's it came from), so it is no newer draft.
+    const newestAsked = ns.filter((n) => !readRedraftMarker(dir, n)?.rowEdit).at(-1);
+    const olderDraft = (list) => (newestAsked === undefined || !Array.isArray(list) ? list : list.filter((l) => l.id !== 'thinking'));
     let reviseNo = 0;
     const revises = ns.map((n) => {
       const kind = redrafts.has(n) ? 'answers' : 'revise';
@@ -322,7 +325,7 @@ export function createAuthor(opts) {
       const running = n === newest && childRunning(dir); // C9: running first, then the result
       // the result BEFORE the log: the child writes log.json first and the result (spec.hash, or the red log itself) after, so a result we see has its log already on disk
       const res = resultOf(dir, `draft-${n}`, keys);
-      const lines = reviseStepList({ log: readDraftLog(dir, `draft-${n}`), name });
+      const lines = reviseStepList({ log: readDraftLog(dir, `draft-${n}`), name, thinking: n === newestAsked });
       const scrubbed = lines === null ? null : lines.map((l) => ({ ...l, label: scrub(l.label, keys) }));
       if (res && res.phase === 'green') return { n, kind, phase: 'green', hash: res.hash, name, lines: scrubbed };
       if (res) return { n, kind, phase: 'red', reds: res.reds, say: kind === 'answers' ? REDRAFT_RED_SAY : REVISE_RED_SAY, name, lines: scrubbed };
@@ -336,7 +339,7 @@ export function createAuthor(opts) {
     const asked = firstQs.questions.length > 0;
     // M22 piece I: a draft whose Schedule was saved as an old day kind (daily, weekdays, weekly) also tells the ticks it stands for, so the page opens it on the tick boxes (display only, a field of its own: the saved card is not touched)
     const scheduleTicks = card?.schedule ? ticksOfTrigger(card.schedule) : null;
-    const shared = { ...base, card, ...(scheduleTicks ? { scheduleTicks } : {}), revises, revisesLeft, stepList: asked ? stepListOf(dir, 'draft', keys, true) : (first.stepList ?? null) };
+    const shared = { ...base, card, ...(scheduleTicks ? { scheduleTicks } : {}), revises, revisesLeft, stepList: olderDraft(asked ? stepListOf(dir, 'draft', keys, true) : (first.stepList ?? null)) };
     const rel = newest > 0 ? `draft-${newest}` : 'draft';
     if (cur.phase === 'running') return { ...shared, phase: cur.kind === 'answers' ? 'redrafting' : 'revising' };
     if (cur.phase === 'stopped') return { ...shared, phase: 'stopped', say: cur.say, refusal: cur.refusal ?? null };
@@ -349,7 +352,7 @@ export function createAuthor(opts) {
       if (childRunning(dir)) return { ...shared, phase: newest > 0 ? (cur.kind === 'answers' ? 'redrafting' : 'revising') : 'drafting' };
       const lineText = (line) => parseJobBox(typeof card?.job === 'string' ? card.job : '').steps[line - 1]?.text ?? null;
       const questions = q.questions.map((x) => ({ k: x.k, line: x.line, lineText: lineText(x.line), question: scrub(x.question, keys), answered: x.answer !== null, ...(x.source === 'look' ? { source: 'look', ask: x.ask, proposes: typeof x.proposal === 'string' && (x.ask === 'reading' || x.ask === 'check' || x.ask === 'action'), drops: Number.isInteger(x.ruleNo), shown: scrub(panelQuestionText(x), keys), ...(Array.isArray(x.columns) && x.columns.length > 0 ? { columns: x.columns.map((c) => scrub(c, keys)) } : {}) } : {}) }));
-      return { ...shared, stepList: stepListOf(dir, rel, keys, true), phase: 'questions-open', plan: rel, questions, openK: q.open[0].k, total: q.questions.length };
+      return { ...shared, stepList: olderDraft(stepListOf(dir, rel, keys, true)), phase: 'questions-open', plan: rel, questions, openK: q.open[0].k, total: q.questions.length };
     }
     if (q.questions.length > 0) return { ...shared, phase: 'stopped', say: ANSWERS_NOT_DRAFTED_SAY };
     if (res.phase === 'green') {

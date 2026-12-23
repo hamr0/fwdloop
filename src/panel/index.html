@@ -224,6 +224,9 @@
   .badge.grey{color:var(--grey-dot);}
   .badge.magenta{color:var(--magenta);}
   .badge.cyan{color:var(--cyan);}
+  /* M26: the changed-file sentence, plain text that wraps a long path anywhere */
+  .changed-input{margin:6px 0;font-size:13px;font-weight:700;color:var(--red);overflow-wrap:anywhere;}
+  td[data-label="Verdict"] .badge.grey{overflow-wrap:anywhere;}
 
   .hint{font-size:11px;color:var(--text-faint);margin-top:4px;}
   .hint.money-red{color:var(--red);}
@@ -519,6 +522,7 @@
   .audit-fold-body table.rounds-table{width:100%;border-collapse:collapse;margin-top:4px;}
   .audit-fold-body table.rounds-table th{position:sticky;top:0;z-index:1;}
   .audit-fold-body table.rounds-table tr.trysep td{border-top:1px solid var(--border-strong);}
+  .audit-fold-body table.rounds-table tr.row-grey td{color:var(--grey-dot);}
   .rounds-pager{color:var(--text-faint);font-size:11px;margin-top:4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
   /* the Audit check grid (PRD: bareloop variant F), its errors list and the rounds folded per try.
      borrowed-from: bareloop src/panel/index.html@c79d396 (the .grid/.cell/.fx-*/.rounds-fold rules); the pass/fail glyph colours are fwdloop's own `.mark` */
@@ -3050,7 +3054,7 @@
     var counters = document.getElementById("run-counters").textContent.split(" \u00b7 ");
     h += '<div class="job-card" data-testid="result-head"><h4>Result</h4>' +
       resultField("Status", '<div class="ro-value">' + stateDotHTML(detail.tone, detail.word || "", "result-status") +
-        ' \u00b7 ' + escapeXml(detail.checkType) + ' \u00b7 ' + escapeXml(detail.flow + " (" + detail.runId + ")") + '</div>') +
+        ' \u00b7 ' + escapeXml(detail.checkType) + ' \u00b7 ' + escapeXml(detail.flow + " (" + detail.runId + ")") + '</div>') + changedInputHtml(data.changed) +
       '<div class="field-row">' + resultField("Money", '<div class="ro-value" data-testid="result-counters">' + escapeXml(counters[0] || "") + '</div>') +
       resultField("Time", '<div class="ro-value">' + escapeXml((counters[1] || "").replace(/^took /, "")) + '</div>') + '</div>' +
       ((data.pages || []).length === 1 ? resultPageLink(data.pages[0], data.pageNote, "result-page-top") : "") + resultFileLinks(data) + '</div>';
@@ -3086,7 +3090,7 @@
   // Accept and Rerun with my words are the Ask tab's own: the same `sendAnswer` and POST /api/answer (decision accept / rerun, the words as the reason), so an
   // answer given here is the answer on every tab. The server decides when the card is shown (`door`); the page types none of its words.
   function resultDoorHtml(door){
-    return '<div class="job-card" id="result-door-card" data-testid="result-door"><h4>Your call</h4><div class="field"><div class="ro-value"><b class="st-word">' + escapeXml(door.head) + '</b> \u2014 ' + escapeXml(door.ask) + '</div></div>' +
+    return '<div class="job-card" id="result-door-card" data-testid="result-door"><h4>Your call</h4><div class="field"><div class="ro-value"><b class="st-word">' + escapeXml(door.head) + '</b> \u2014 ' + escapeXml(door.ask) + '</div></div>' + changedInputHtml(door.changed) +
       '<div class="run-actions" style="margin:6px 0 0;"><button class="btn primary" type="button" data-testid="result-accept">Accept</button>' +
       '<button class="btn" type="button" data-testid="result-rerun-open">Rerun with my words</button></div>' +
       '<div id="result-rerun-box" data-testid="result-rerun-box" hidden><textarea id="result-rerun-text" data-testid="result-rerun-text" aria-label="your words for the rerun" placeholder="e.g. only morning flights, and show the airline"></textarea>' +
@@ -3736,6 +3740,7 @@
   function foldRowEl(r, prevTry){
     var tr = document.createElement("tr");
     if(prevTry !== null && r.try !== prevTry) tr.className = "trysep";
+    if(r.tone === "grey") tr.classList.add("row-grey");   // M26 am1 item 4: the changed-file row (the server says so)
     [r.round === null || r.round === undefined ? "\u2014" : String(r.round), r.try === null || r.try === undefined ? "\u2014" : String(r.try), r.action, r.path || "\u2014", r.decision, auditShortTime(r)].forEach(function(t){
       tr.appendChild(foldEl("td", null, t));
     });
@@ -5373,11 +5378,21 @@
     b.addEventListener("click", onClick);
     return b;
   }
+  function changedInputEl(line){
+    var el = textDiv("changed-input", line);
+    el.setAttribute("data-testid", "changed-input");
+    return el;
+  }
+  function changedInputHtml(lines){
+    return (lines || []).map(function(t){ return '<div class="changed-input" data-testid="changed-input">' + escapeXml(t) + '</div>'; }).join("");
+  }
   function renderAnswerBlock(ask, ctx){
     var model = answerControls(ask, ctx.resume, pendingAnswer);
     var root = document.createElement("div");
     root.className = "answer-doors";
     root.setAttribute("data-testid", "answer-doors");
+    // M26 am1 item 3: the server's sentences about file inputs, above every button this block draws
+    if(model.kind !== "working") (ask.changed || []).forEach(function(line){ root.appendChild(changedInputEl(line)); });
     if(model.kind === "doors" && ask.kind === "action-stop"){
       // M13 am11 rule 3: the stop before the action: its question is the ask's own line; two buttons, Accept and Not now (the Stop: the run ends stopped, nothing is written). No reason box, no other words.
       var stopBar = document.createElement("div");
@@ -5996,7 +6011,8 @@
             else if(Array.isArray(rv.lines) && rv.lines.length){
               // M20 am1 item 5: a running revise lists its own started steps (its step lines), like the first draft
               rv.lines.forEach(function(l){
-                var row = {id: "revise-" + rv.n + "-" + l.id, label: l.label, status: l.status === "failed" ? "failed" : (l.status === "running" ? "running" : "done"), details: []};
+                // M4d am40: the one thinking line keeps its id, so it is drawn as it is on a first draft (data-step="thinking")
+                var row = {id: l.id === "thinking" ? l.id : "revise-" + rv.n + "-" + l.id, label: l.label, status: l.status === "failed" ? "failed" : (l.status === "running" ? "running" : "done"), details: []};
                 if(typeof l.time === "string" && l.time) row.time = l.time;
                 if(l.note === true) row.note = true;
                 out.push(row);

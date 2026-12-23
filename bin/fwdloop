@@ -38,6 +38,7 @@ import { loadCatalogue } from '../src/catalogue.js';
 import {
   runFlow, resumeRun, continueRun, auditSpend, makeParkingAskStep, readAsk,
 } from '../src/runner.js';
+import { getRunAsks } from '../src/panel/data.js';
 import { readRunState } from '../src/books.js';
 import { applyRunValues, pickRunValues, dropUnstartedValues, runModelOf } from '../src/runvalues.js';
 import { makeLiveModelStep } from '../src/model-step.js';
@@ -613,6 +614,13 @@ function cmdShow(rest) {
 
   process.stdout.write(`question: ${stripControl(ask.question)}\n`);
   process.stdout.write(`expiresAt: ${ask.expiresAt}\n`);
+  // M26 am1 item 3 / am2 item 1: a changed, missing or unreadable file input says so before the evidence, only while this Ask waits: the Ask tab's own reader decides and looks
+  const catalogue = loadCatalogue();
+  if (!catalogue.ok) fail(toolsListUnreadableText(catalogue.reds.join('; ')));
+  const shown = getRunAsks({
+    root, flow: basename(dirname(dirname(runDir))), runId: basename(runDir), catalogue: catalogue.primitives,
+  })?.asks.find((a) => a.askId === askId);
+  for (const line of shown?.changed ?? []) process.stdout.write(`${stripControl(line)}\n`);
 
   const {
     draft, unjudged, why, results,

@@ -3,7 +3,7 @@
 // from the signed declaration (the step's `close.sheet`, each check's `covers` tag) and the job line's own `~` rules. After a run, `record` (the
 // the `sheet` section of `line-checks.json`, lines, src/sheet-record.js) adds to each check its verdict and what was found: `{ok, found}`. Every surface (the Chat plan card, the Job tab, the
 // Result tab, the Audit's check rows) shows this block's strings; none of them words a check itself.
-// Throws away: the check's id, claim, range and the other typed fields that do not change what it says (src/sheetchecks.js `sheetCheckSentence` drops them too).
+// Throws away: the check's id, claim, a cells check's range and the other typed fields that do not change what it says (src/sheetchecks.js `sheetCheckSentence` drops them too).
 // A green "found" is the step's OWN claimed value in plain words (a number, or a count of rows / days / bands / groups); a string claim (a looked-up cell) is never
 // repeated, because it is cell text. A red "found" is bareguard's gap words (row numbers and counts), never a cell's text.
 // Third outcomes, named: a line the run never reached (no record) carries no verdict; a check the record lacks carries none (the page shows no mark).

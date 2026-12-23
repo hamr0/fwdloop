@@ -1348,6 +1348,8 @@ export const emptyRowsText = (rows) => `${rows.length === 1 ? 'Row' : 'Rows'} ${
 export const claimRowsText = (rows) => (rows.length > 0 ? `rows ${rows.join(', ')}` : 'no rows');
 /** M25 am1d: the written result's line for a passed file check that holds your rule @param {string} rule @param {number} n the sheet's data rows */
 export const ruleCheckedOnAllRowsText = (rule, n) => `${rule}: checked on all ${n} rows \u2713`;
+/** M25 am1h: the same line for a check of only some rows @param {string} rule @param {{from: number, to: number}|null} range the sheet's own row numbers @param {string} where the condition words (" where ...", or "") */
+export const ruleCheckedOnlyOnText = (rule, range, where) => `${rule}: checked only on ${range === null ? 'rows' : range.from === range.to ? `row ${range.from}` : `rows ${range.from} to ${range.to}`}${where} \u2713`;
 /** @param {string} list @param {number} n */
 export const countOfText = (list, n) => `Count of ${list}: ${n} (computed by code from the rows named)`;
 /** @param {string} list @param {string} sum */
@@ -2363,3 +2365,14 @@ export const FINISH_CARD_THEN_REUSE = 'Finish or clear what is on the card first
 export const keysFolderNotOpenedText = (path) => `Could not open it here. Your keys folder: ${path}`;
 export const MODELS_FAILED_TYPE_A_NAME = 'failed — type a name';
 export const TYPE_A_PATH_FIRST = 'Type a path first.';
+
+// M26 item 2 and item 5: the three sentences about a file input that is not the one the run froze (src/changedinput.js is the one caller)
+/** @param {string} name @param {string} time */
+export const fileChangedSinceStartText = (name, time) => `The file ${name} changed since this run started. These results are from the copy taken at ${time}.`;
+/** @param {string} name @param {string} path @param {string} time */
+export const fileGoneSinceStartText = (name, path, time) => `The file ${name} is no longer at ${path}. These results are from the copy taken at ${time}.`;
+/** @param {string} name */
+export const fileNotCheckedText = (name) => `The file ${name} could not be checked for changes.`;
+// M26 am3 items 1-3: what a person is shown in front of any of the three; the record and the Audit keep the sentence alone, so it is put on only where a person reads it
+/** @param {string} line one of the three sentences above */
+export const changedInputNoteText = (line) => `NOTE: ${line}`;
