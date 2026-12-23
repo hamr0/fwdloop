@@ -1,7 +1,8 @@
 // M26 and M26 am1 on the real page, headless chromium at 1280, 390 and 320 px: the sentence is drawn above the buttons on the Ask tab, the Result tab's card and the stop before the
 // write; the Result tab and the Audit show it after the Accept; nothing spills sideways. $0: job2 run for real in process (test/m10-am4-world.mjs), the real panel.
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test, after } from 'node:test';
 
@@ -9,7 +10,12 @@ import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { world } from './m10-am4-world.mjs';
 import { answerAsk } from '../src/ask.js';
 import { loadCatalogue } from '../src/catalogue.js';
-import { readAsk, resumeRun } from '../src/runner.js';
+import { makeParkingAskStep, readAsk, resumeRun, runFlow } from '../src/runner.js';
+import { writeFlow } from '../src/flow.js';
+import { createPanelServer } from '../src/panel/server.js';
+import { remember } from '../scripts/panel-fixtures/panel-auth.mjs';
+import { mkdtempSync } from '../scripts/tmp-track.mjs';
+import { SEND_DIR } from './send-sandbox.js';
 import { sendViaPrimitive } from '../src/send.js';
 
 const CLOSERS = [];
@@ -96,5 +102,43 @@ for (const width of [1280, 390, 320]) {
     await chrome.ev('document.getElementById("tab-result").click()');
     assert.ok(await chrome.waitFor('document.querySelector("[data-testid=result-accept]") !== null'));
     assert.equal(await chrome.ev('document.querySelectorAll("[data-testid=changed-input]").length'), 0);
+  });
+}
+
+/** a job with no signed Ask, parked at the stop before the write, with the real panel on top */
+async function stopWorld() {
+  const base = mkdtempSync(path.join(tmpdir(), 'fwdloop-m26p-'));
+  const root = path.join(base, 'flows');
+  mkdirSync(root);
+  const step = (goal, fromLine, emits, reads, primitives) => ({ goal, primitives, reads, emits, fromLine, close: { class: 'hitl' } });
+  const prose = `1. Write the note\n2. Write it out\n\nArbiter guardrails (belong to no line; human-signed, tighten-only):\nguardrail: cap $1 per run\nguardrail: send at line 2 to file:${SEND_DIR}\n`;
+  const signed = writeFlow({
+    root, name: 'job2', proseText: prose, declaration: { guardrailClasses: {}, unjudgeable: {}, refused: [], inputFacts: {}, steps: [step('Write the note', 1, 'n1', [], ['read']), step('Write it out', 2, 'out', ['n1'], ['write'])] },
+    signedBy: 'hamr', signedAt: '2026-11-20T10:00:00Z', catalogue: loadCatalogue().primitives,
+  });
+  assert.equal(signed.ok, true, JSON.stringify(signed.reds));
+  const file = path.join(base, 'aging.csv');
+  writeFileSync(file, 'a,b\n1,2\n');
+  const parked = await runFlow({
+    root, name: 'job2', runId: 'run-1', catalogue: loadCatalogue().primitives, modelStep: async () => ({ ok: true, costUsd: 0.001, artifact: { text: 'NOTE', done: true } }), sendStep: sendViaPrimitive, primitives: {}, businessDate: '2026-11-20', askStep: makeParkingAskStep(), sources: [{ id: 'note', path: file }],
+  });
+  assert.equal(parked.outcome, 'paused', parked.red);
+  writeFileSync(file, 'a,b\n1,3\n');
+  const h = remember(await createPanelServer({ port: 0, root, settings: { home: path.join(base, 'cfg'), env: {} } }));
+  CLOSERS.push(() => h.close());
+  return { port: h.port };
+}
+
+for (const width of [1280, 390, 320]) {
+  test(`browser ${width}: the stop before the write shows the sentence above Accept and Not now`, { skip: SKIP && 'no browser' }, async (t) => {
+    const chrome = await open(await stopWorld(), width);
+    if (!chrome) { t.skip('no chromium installed'); return; }
+    await chrome.ev('document.getElementById("tab-ask").click()');
+    assert.ok(await chrome.waitFor('document.querySelector("#ask-list [data-testid=action-bar] button") !== null'), 'the stop drew its buttons');
+    const got = await drawn(chrome, '#ask-list [data-testid=answer-doors]', 'button');
+    assert.equal(got.texts.length, 1, JSON.stringify(got));
+    assert.match(got.texts[0], /^The file aging\.csv changed since this run started\./);
+    assert.equal(got.above, true);
+    await noSpill(chrome, 'the stop');
   });
 }
