@@ -258,6 +258,39 @@ Must fail when: an edited file shows no sentence; an untouched file shows one; a
 
 **Open questions (hamr's).** Which file types first (csv, xlsx, docx)? Where the permanent first copy lives (beside the flow, or in bareoffice's store)? Does an edit job still need a Destination for the .md report?
 
+**Next, not scheduled: a release bench** (hamr asked for the spec 2026-12-23, unsigned DRAFT; module number: hamr picks). DRAFT for hamr to edit. Not signed, not built.
+
+**Problem.** Tests use a fake AI, so bugs in how a real model drafts and runs show only on a walk. Each release needs one repeatable check that old jobs still hold and that a real job of each kind still works.
+
+**Where it runs.** By hand on hamr's machine, one command, as a step of /release: after the full suite, before the version is cut. Not in CI: the saved jobs are private, CI has no provider key, the suite already takes about 15 of its 25 minutes, and an AI wobble must not block a PR. No schedule.
+
+**Part A, every release, $0.** Code reads every saved signed job, read only: the plan still validates, its signed hash still matches, and its checks are unchanged against the last release. No AI call.
+
+**Part B, only when code that drafts, runs or checks a job changed since the last tag, or the model or a bare-suite pin did.** Five small fixed jobs on deepseek-flash, inputs kept as fixtures with no personal data:
+1. plain text in, short summary out;
+2. a sheet with a total and a row rule;
+3. a web page, served from a local fixture so the site cannot change;
+4. one ticket from a fixture tickets MCP;
+5. a sheet with an empty row, which must be refused or red with the empty-row sentence.
+
+Each job is tested in two halves:
+- **Draft:** a fresh draft from the job's words. It is checked, never signed.
+- **Run:** the job hamr signed once at setup, run on its signed plan up to its Ask. The bench never signs and never presses Accept, so the write after an Accept stays with the walk.
+
+**What code checks per job:** the end state is the expected one, the known right values are in the answer, every step carries its expected checks, and the books balance. Cost, time and tries are reported beside the last release and never decide.
+
+**A miss.** That job runs once more. Both results are shown and both are kept. Two misses: no release until the cause is known. One miss, one pass: reported as a wobble, hamr decides. The expected values are never edited to make a miss pass.
+
+**Money.** One stop for the whole bench, $1, enforced before each call.
+
+**Done when (draft):** the command runs both parts on the last release and passes; a deliberately broken check, a changed signed plan and a wrong expected value are each caught; the spend stop halts it.
+
+**Must fail when (draft):** a saved job is written to; the bench signs or accepts anything; a missed job is reported as passed because its rerun passed; a job that did not run is counted as passed.
+
+**Does not cover.** Screen words and layout, the Accept and the write: hamr's walk stays.
+
+**Open questions (hamr's).** Is $1 the right stop? Are these the right five jobs?
+
 **Next, not scheduled: one check flow** (hamr, 2026-11-14, unsigned DRAFT; module number: hamr picks; after M16 ships). DRAFT for hamr to edit. Not signed, not built. It needs its scope, exit and negative scenario signed by hamr before it starts.
 
 **hamr's words.**
