@@ -6063,3 +6063,19 @@ Must fail when: an AI round is spent on a step whose sheet has an empty row; the
 **Built after signing — not signed text (2026-12-20), M25 am1g item 3.** The next run's draft stops with the empty-row sentence, but only after one AI round, so that draft is not $0 (hamr's walk: $0.0054 on blankline.csv). The run itself is $0. "stops that draft at $0" was the orchestrator's wording mistake, not hamr's ruling.
 
 **Built after signing — not signed text (2026-12-20), M25 am1g item 3, correction.** The note above says "one AI round"; that is wrong. The draft runs all its AI rounds before the empty-row look (the practice walk's draft on blankline.csv: 3 rounds, $0.0054). The orchestrator's mistake, not hamr's ruling.
+
+## M26 scope
+
+**M26 scope — SIGNED by hamr 2026-12-23 ("sign m26."), the text exactly as in the PRD draft (docs/product/PRD.md at ab289ce6), below (.claude/scratch/changed-input/m26-shown.md, sha256 f9593746d556…).** Why: a reader of the post draft asked what an Accept approves when the input file changed while the run waited at an Ask.
+
+M26 — a changed input file shows at the Ask.
+
+1. Each time an Ask is shown, and again when you press Accept, code re-reads every file input at its own path and compares its sha256 with the one frozen at the run's start. Web pages and MCP inputs are not re-read.
+2. If a file changed, the Ask shows above its buttons: `The file <name> changed since this run started. These results are from the copy taken at <time>.` If it is gone: `The file <name> is no longer at <path>. These results are from the copy taken at <time>.`
+3. Nothing else changes: Accept accepts the results of the frozen copy, Not now parks. No rerun, no spend, no new button.
+4. An Accept after a change adds one Audit row and one Result line with the same sentence.
+5. A file that cannot be read is shown as `The file <name> could not be checked for changes.`, never as unchanged.
+
+Done when: a run parked at an Ask whose input file is then edited shows the sentence at the Ask; Accept writes the result plus the Audit row and the Result line; an untouched file shows nothing; all at $0.
+
+Must fail when: an edited file shows no sentence; an untouched file shows one; anything reruns or spends; an unreadable file reads as unchanged.
