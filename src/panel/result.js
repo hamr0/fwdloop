@@ -34,7 +34,7 @@ import { SHAPE_TRUTH_WORDS } from '../shaperows.js';
 import { lineRulesOf } from '../whole-job.js';
 import {
   RESULT_FILE_GONE, RESULT_FILE_CHANGED, RESULT_WHY_HEAD, RESULT_NO_SUCH_FILE, CITED_LINE_NEEDS_FIELDS, citedPassedNotBoolText, citedFactsNotListText, citedFactNeedsNameText, citedFactKindBadText,
-  citedRowsNotListText, citedRowNeedsFieldsText, citedCellsText,
+  citedRowsNotListText, citedRowNeedsFieldsText, citedCellsText, changedInputNoteText,
 } from '../refusalwords.js';
 import { LINE_CHECKS_FILE } from '../runnames.js';
 
@@ -271,7 +271,7 @@ export function buildResult({
   flow, runId, runDir, root, flowRead, arbiter, historyRow, auditRows, logJson, notChecked, readNotes = [], setupRows = [], door = null,
 }) {
   // M26 am1 item 1: the Result tab shows the same lines the written file has, read back from the Audit rows; the key is absent when there are none
-  const changed = inputChangedRowsOf(auditRows);
+  const changed = inputChangedRowsOf(auditRows).map(changedInputNoteText); // M26 am3 item 1: with "NOTE: " in front; the Audit rows keep the sentence alone
   const declaration = flowRead.declaration;
   const taken = new Set([...(arbiter?.asks ?? []), ...(arbiter?.sends ?? [])].map((x) => x.line));
   const cited = readCitedChecks(runDir);

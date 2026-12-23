@@ -2371,3 +2371,6 @@ export const fileChangedSinceStartText = (name, time) => `The file ${name} chang
 export const fileGoneSinceStartText = (name, path, time) => `The file ${name} is no longer at ${path}. These results are from the copy taken at ${time}.`;
 /** @param {string} name */
 export const fileNotCheckedText = (name) => `The file ${name} could not be checked for changes.`;
+// M26 am3 items 1-3: what a person is shown in front of any of the three; the record and the Audit keep the sentence alone, so it is put on only where a person reads it
+/** @param {string} line one of the three sentences above */
+export const changedInputNoteText = (line) => `NOTE: ${line}`;

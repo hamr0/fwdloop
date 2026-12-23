@@ -34,7 +34,7 @@ import {
   ANSWER_SAVED_STOPPED_LABEL, RESUME_TOOK_OVER_LABEL, stoppedAtAskResumeText, STOPPED_AFTER_STEP_LABEL, capHaltResumeLabel, RERUN_STOPPED_LABEL, ASK_EXPIRED_LABEL, failedOutcomeLabel,
   ASK_EXPIRED_NOT_RESUMED_LABEL, ANSWERED_NOT_RESUMED_LABEL, NOT_READ_CANNOT_RESUME, resumeToGoOnText, FLOW_NO_RUNS_WHY, RUNNING_NO_SPEND_WHY, STOP_REASON_CLEAN, STOP_REASON_RERUN,
   waitingOnYouText, STOP_REASON_NOT_STOPPED, NO_HISTORY_ROW_WHY, copyMismatchText, RESULT_TAB_NOT_FOUND, unrecognisedAnswerText,
-  STOPPED_BY_YOU_REASON, stopDividerText, moneyCapReachedReason,
+  STOPPED_BY_YOU_REASON, stopDividerText, moneyCapReachedReason, changedInputNoteText,
 } from '../refusalwords.js';
 import { plainPlanCheck, pickPlanRed } from '../plain-checks.js';
 import { compareNatural } from '../natural.js';
@@ -3036,8 +3036,8 @@ export function getRunAsks({
     root, flow, runId, catalogue, resumeAttempt, nowMs: now(),
   });
   // M26 am2 item 1: the file inputs are looked at only when an Ask waits for the person (`waiting`, deriveAskOpenFields' one decision), and only that Ask carries the sentences;
-  // the key is absent when none waits or every file is the same
-  const changed = asks.some((a) => a.waiting) ? changedInputLines(run.runDir) : [];
+  // the key is absent when none waits or every file is the same. M26 am3: the Ask tab, the stop before the write, the Your call card and `fwdloop show` all read these, so each says "NOTE: "
+  const changed = asks.some((a) => a.waiting) ? changedInputLines(run.runDir).map(changedInputNoteText) : [];
   if (changed.length > 0) for (const a of asks) if (a.waiting) a.changed = changed;
   return {
     flow, runId, asks, resume, blocks: groupAskBlocks(asks), needsYou: { tag: needs?.tag ?? null, removable: needs?.removable === true },
