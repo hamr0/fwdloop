@@ -6154,3 +6154,5 @@ M26 am4 — two input files with the same name are told apart.
 Done when: a run with two input files of the same name, both changed while the Ask waits, shows two NOTEs with their full paths on the Ask tab, in the written file and on the Result tab, and has two Audit rows; with only one changed, it shows one NOTE with that file's path.
 
 Must fail when: two changed files give one line; a sentence for one of two same-named files shows only the name; a run whose input files have different names shows a path in the changed sentence; the same line is in the written file twice.
+
+**Built after signing — not signed text (2026-12-23), M26 am4.** `changedInputLines` (`src/changedinput.js`) puts the full source path in the changed and could-not-be-checked sentences when another file input of the run has the same file name and a different path; no new words, and `src/books.js` is as it was. Builder's own reading: one file given twice (same path) keeps the plain name. The browser case (1280, 390 and 320 wide) runs on job2 with a signed Ask; `test/m10-am4-world.mjs` takes the two input names. Commits: the `m26 am4` commits after 28720e42. Not walked on the real panel.
