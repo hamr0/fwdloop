@@ -6111,3 +6111,29 @@ Done when: a finished run whose input file is edited later shows no sentence on 
 Must fail when: a waiting Ask with a changed file shows no sentence; an answered Ask shows one; the same line is in the written file twice.
 
 **Built after signing — not signed text (2026-12-23), M26 am2.** `src/panel/data.js` looks at the files only when an Ask is `waiting` (the existing decision in `deriveAskOpenFields`) and puts the sentences on that Ask; `bin/fwdloop show` asks the same reader; `inputChangedRowsOf` (`src/books.js`) gives each sentence once to the written file and the Result tab. The allow-list entry for `src/changedinput.js` is in the F48 guard. One M26 regression was found by an old test and fixed: the Audit's Gap cell line is as it was. Builder's own readings: an expired Ask, and one whose answer is saved but not yet used, do not wait, so they show nothing. Commits: the `m26 am2` commits after 4585aa21.
+
+**M26 am3 — SIGNED by hamr 2026-12-23 ("sign m26 am3."), the text exactly as shown, below (.claude/scratch/changed-input/m26-am3-shown.md, sha256 9a06258a665e…).** Why: hamr on the M26 walk (m26-walk run-2): "in bold red under result with NOTE: or something".
+
+M26 am3 — the changed-file sentence stands out.
+
+1. On the Ask tab, the stop before the write and the Result tab (its top card and its "Your call" card), the sentence starts with "NOTE: " and is bold and red.
+2. In the written file it is bold, `**NOTE: The file ...**`, in the same place, right under `Passed`. A .md file has no colour.
+3. `fwdloop show` prints it with "NOTE: " in front.
+4. The Audit row stays as it is: grey, the sentence alone. The run's own colour and word do not change: a green run stays green.
+
+Done when: a run accepted after its file changed shows the bold red NOTE on the Ask tab and the Result tab, and the bold line in the file; at 1280, 390 and 320 wide.
+
+Must fail when: the NOTE is missing or not red on one of those places; the Audit row changes; a run with no changed file shows a NOTE; the accepted text below it changes by one letter.
+
+**M4d amendment 40 — SIGNED by hamr 2026-12-23 ("sign m4d am40."), the text exactly as shown, below (.claude/scratch/thinking-line/m4d-am40-shown.md, sha256 bca786930393…).** Why: hamr's M26 walk 2026-12-23 (m26-walk, draft d-00mxzo5qrj-7978): first draft on claude-sonnet-5-5 by accident, then Revise on deepseek-flash; the Chat list kept the red "thinking on (this model can't change it)" of the first draft on top, so it read as the new model's. Built on branch prd-next-drafts beside M26.
+
+M4d am40 — the thinking line is about the newest draft.
+
+1. After a Revise, or a redraft with your answers, the Chat list shows one thinking line: the newest draft's. It sits right above that draft's own line. The earlier draft's thinking line goes away; its other lines stay.
+2. While the new draft runs and the model has not answered yet, no thinking line shows.
+3. A Drop or Add back asks no AI, so the thinking line stays as it was.
+4. The words do not change (M4d am11). The Audit does not change.
+
+Done when: a first draft on a model that can't change thinking, then a Revise on deepseek-flash, shows only "thinking off ✓", right above "revise 1 · deepseek-flash".
+
+Must fail when: two thinking lines show; the line shown is an earlier draft's; a single draft's list changes in any way.
