@@ -104,7 +104,7 @@ export function deriveFold(group, d, info = {}) {
     }
     for (const r of group.rows) {
       // M26 am1 item 4: the changed-file row is not a try and not an answer; its sentence is all the folded row says
-      if (r.verdict === INPUT_CHANGED_VERDICT) { rows.push({ round: null, try: null, action: '', path: null, decision: String(r.gap), at: r.at ?? null, tone: 'grey' }); continue; }
+      if (r.verdict === INPUT_CHANGED_VERDICT) { rows.push({ round: null, try: null, action: '', path: null, decision: String(r.word), at: r.at ?? null, tone: 'grey' }); continue; }
       const words = r.verdict === 'paused' || isTryRow(r) ? humanWords(r) : null;
       if (words === null) continue;
       rows.push({

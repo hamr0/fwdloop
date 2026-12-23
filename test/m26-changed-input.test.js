@@ -22,7 +22,7 @@ import { readAudit } from '../src/books.js';
 import { runRecordTime, writeRunStart } from '../src/runfile.js';
 import { shortStamp } from '../src/summary-words.js';
 import { changedInputLines, inputStates } from '../src/changedinput.js';
-import { getRunAsks, getRunAudit, getRunResult, getRunDetail } from '../src/panel/data.js';
+import { getRunAsks, getRunAudit, getRunResult, getRunDetail, groupStateText } from '../src/panel/data.js';
 import { sandboxSend, SEND_DIR } from './send-sandbox.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -150,14 +150,15 @@ test('Done when: edited while parked: the sentence at every surface; Accept writ
 
   const audit = getRunAudit({ ...q(w), home: process.env.HOME });
   const row = audit.rows.find((r) => r.verdict === 'input-changed');
-  assert.deepEqual([row.sign, row.word, row.tone, row.gap, row.usd, row.blocked], [null, line, 'grey', line, 0, false]);
+  assert.deepEqual([row.sign, row.word, row.tone, row.gap, row.usd, row.blocked], [null, line, 'grey', '', 0, false], 'the page gets the sentence once, as the word');
+  assert.equal(rows[0].gap, line, 'the record on disk keeps it');
   const group = audit.groups.find((g) => g.rows.some((r) => r.verdict === 'input-changed'));
   assert.equal(group.state, 'done', 'the step still reads done');
   assert.equal(group.tryCount, 1, 'the sentence is not a try');
   assert.deepEqual(group.tryMarks, ['✓']);
   if (group.fold) assert.equal(group.fold.rows.filter((r) => r.decision === line).length, 1, 'the folded step draws the sentence too');
-  const detail = getRunDetail(q(w));
-  assert.ok(detail);
+  assert.ok(getRunDetail(q(w)));
+  assert.equal(groupStateText([row]), line, 'a drawn group that ends on this row still says the sentence');
 });
 
 test('gone: the sentence names the path; Accept still writes the frozen results; row and line carry it', async () => {

@@ -43,7 +43,7 @@ import { join } from 'node:path';
 import { readFlow, readPlan, readRunPlan, readRunJobCopy, listFlowNames, listRunIds, resolveRunDir, checkFlowName } from '../flow.js';
 import { isInside, readFileInside, readdirInside, stampsInside } from '../inside.js';
 import { runWorkMs } from '../worktime.js';
-import { readAudit, readHistory, endRow, readPidRows, readSavedAnswer, processStarted, readRunState, readLog, readHaltRecord, readTriggerRecord, endingWord, auditSignWord, toneOf, isAskRow, isBlockedEnding, isGoodEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools } from '../books.js';
+import { readAudit, readHistory, endRow, readPidRows, readSavedAnswer, processStarted, readRunState, readLog, readHaltRecord, readTriggerRecord, endingWord, auditSignWord, toneOf, isAskRow, isBlockedEnding, isGoodEnding, isWaitingEnding, isStopNote, isResumableEnding, redWhyOf, isDraftRowVerdict, auditRowTokens, auditRowAt, auditRowTools, INPUT_CHANGED_VERDICT } from '../books.js';
 import {
   readAsk, stopPending,
 } from '../runner.js';
@@ -797,17 +797,18 @@ export function deriveStepGroupState(rows) {
   return auditSignWord(last.verdict, last.class, last.gap, isAskRow(last)).sign === null ? 'noted' : 'stopped';
 }
 
-/** a Stop's notes (asked / not honoured) say nothing about the step's own state; a step with only notes reads as its last row @param {Array<{verdict:string, class?: string|null, gap?: string|null}>} rows */
+/** a Stop's notes (asked / not honoured) say nothing about the step's own state; a step with only notes reads as its last row @param {Array<{verdict:string, class?: string|null, gap?: string|null, word?: string}>} rows */
 function lastRowOfGroup(rows) {
   const own = rows.filter((r) => !isStopNote(r.verdict));
   return own.length > 0 ? own[own.length - 1] : rows[rows.length - 1];
 }
 
-/** M20 am9a: the heading's own word for a `noted` group: the owner's word for its last row (`redo by you: <gap>`, `reopened by you`); `null` for any other state @param {Array<{verdict:string, class?: string|null, gap?: string|null}>} rows */
+/** M20 am9a: the heading's own word for a `noted` group: the owner's word for its last row (`redo by you: <gap>`, `reopened by you`); `null` for any other state @param {Array<{verdict:string, class?: string|null, gap?: string|null, word?: string}>} rows */
 export function groupStateText(rows) {
   if (deriveStepGroupState(rows) !== 'noted') return null;
   const last = lastRowOfGroup(rows);
-  return auditSignWord(last.verdict, last.class, last.gap, isAskRow(last)).word;
+  // a drawn row already has its word (and the changed-file row no gap to make it from again)
+  return last.word || auditSignWord(last.verdict, last.class, last.gap, isAskRow(last)).word;
 }
 
 /** A step's own cost words from its rows (the group header's, or one leg's of a step with a Stop): a bare `$X`, `at least $X` when a row is a floor, `costWhy` when no row ever priced. @param {any[]} rows */
@@ -1488,7 +1489,8 @@ function enrichAuditRows(rawRows) {
 /** M20 am9 item 1: the sign, the word and the tone (colour) the page shows for a row (`sign` null = none), from the one table (src/books.js `auditSignWord`); the page derives none of them. @param {{verdict: unknown, class?: string|null, gap?: string|null}} row */
 function signWordOf(row) {
   const { sign, word, tone } = auditSignWord(row.verdict, row.class, row.gap, isAskRow(row));
-  return { sign, word, tone };
+  // M26 am1 item 4: the changed-file row's sentence is its word, so the drawn row carries it once (the stored row keeps its gap)
+  return { sign, word, tone, ...(row.verdict === INPUT_CHANGED_VERDICT ? { gap: '' } : {}) };
 }
 
 /**
