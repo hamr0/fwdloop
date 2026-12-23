@@ -461,8 +461,9 @@ export function endingWord(w) {
 
 /** M26: the verdict of the changed-file row, and the ONE reader of its sentences from a run's audit rows (the written file and the Result tab) */
 export const INPUT_CHANGED_VERDICT = 'input-changed';
+// M26 am2 item 2: the same sentence from two Accepts is given once (the written file and the Result tab both read this); different sentences are all kept, in order
 /** @param {any[]} rows @returns {string[]} */
-export const inputChangedRowsOf = (rows) => rows.filter((r) => r?.verdict === INPUT_CHANGED_VERDICT).map((r) => String(r.gap));
+export const inputChangedRowsOf = (rows) => [...new Set(rows.filter((r) => r?.verdict === INPUT_CHANGED_VERDICT).map((r) => String(r.gap)))];
 
 /**
  * M20 am9b: was this Audit row written by the Ask's answer path (the person's own paused, accept, redo, rerun, refused rows)? The runner gives that path's rows, and no other, `unjudgedCount` (F281: 41 hitl+red rows, 0 mismatches).

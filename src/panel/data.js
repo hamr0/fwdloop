@@ -2425,7 +2425,7 @@ function resultDoorOf(asks) {
   if (!ask || ask.open !== true) return null;
   if (ask.kind === 'action-stop') return null; // M13 am11: the stop before the action is answered on the Ask tab (Accept / Not now); the Result tab's Your call has Rerun, which the stop does not take
   if (asks.resume && asks.resume.askId === ask.askId && asks.resume.state !== 'broken') return null;
-  return { askId: ask.askId, draftNo: block.draftNo, ...(asks.changed ? { changed: asks.changed } : {}) };
+  return { askId: ask.askId, draftNo: block.draftNo, ...(ask.changed ? { changed: ask.changed } : {}) };
 }
 
 /**
@@ -2959,7 +2959,7 @@ function citedLineOfResults(results, record) {
  * detail carries, `null` for a finished run or nothing to say) so the Ask tab
  * can tell "open, answerable" from "answer saved" without a second fetch.
  * @param {{root: string, flow: string, runId: string, catalogue: any, resumeAttempt?: (flow: string, runId: string) => any, now?: () => number}} opts
- * @returns {{flow:string, runId:string, asks:any[], resume: any, blocks: any[], needsYou: {tag: string|null, removable: boolean}, changed?: string[]}|null}
+ * @returns {{flow:string, runId:string, asks:any[], resume: any, blocks: any[], needsYou: {tag: string|null, removable: boolean}}|null}
  */
 export function getRunAsks({
   root, flow, runId, catalogue, resumeAttempt, now = Date.now,
@@ -3033,10 +3033,12 @@ export function getRunAsks({
   const needs = getRunNeeds({
     root, flow, runId, catalogue, resumeAttempt, nowMs: now(),
   });
-  // M26 item 1: each time an Ask is shown, the file inputs are looked at again; the key is absent when there is no Ask or every file is the same
-  const changed = asks.length > 0 ? changedInputLines(run.runDir) : [];
+  // M26 am2 item 1: the file inputs are looked at only when an Ask waits for the person (`waiting`, deriveAskOpenFields' one decision), and only that Ask carries the sentences;
+  // the key is absent when none waits or every file is the same
+  const changed = asks.some((a) => a.waiting) ? changedInputLines(run.runDir) : [];
+  if (changed.length > 0) for (const a of asks) if (a.waiting) a.changed = changed;
   return {
-    flow, runId, asks, resume, blocks: groupAskBlocks(asks), needsYou: { tag: needs?.tag ?? null, removable: needs?.removable === true }, ...(changed.length > 0 ? { changed } : {}),
+    flow, runId, asks, resume, blocks: groupAskBlocks(asks), needsYou: { tag: needs?.tag ?? null, removable: needs?.removable === true },
   };
 }
 

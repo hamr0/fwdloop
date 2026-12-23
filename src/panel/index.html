@@ -5393,7 +5393,7 @@
     root.className = "answer-doors";
     root.setAttribute("data-testid", "answer-doors");
     // M26 am1 item 3: the server's sentences about file inputs, above every button this block draws
-    (ctx.changed || []).forEach(function(line){ root.appendChild(changedInputEl(line)); });
+    if(model.kind !== "working") (ask.changed || []).forEach(function(line){ root.appendChild(changedInputEl(line)); });
     if(model.kind === "doors" && ask.kind === "action-stop"){
       // M13 am11 rule 3: the stop before the action: its question is the ask's own line; two buttons, Accept and Not now (the Stop: the run ends stopped, nothing is written). No reason box, no other words.
       var stopBar = document.createElement("div");
@@ -5623,7 +5623,7 @@
   // One block per signed ask line (M4c item 5), drawn from the server's `blocks`.
   function renderAskRow(block, expanded, ctx){
     var ask = block.current;
-    ctx = { flow: ctx.flow, runId: ctx.runId, resume: ctx.resume, removable: ctx.removable, changed: ctx.changed, draftNo: block.draftNo };
+    ctx = { flow: ctx.flow, runId: ctx.runId, resume: ctx.resume, removable: ctx.removable, draftNo: block.draftNo };
     var wrap = document.createElement("div");
     wrap.className = "audit-group";
     wrap.setAttribute("data-testid", "ask-block-" + (block.stepName || "no-step"));
@@ -5722,7 +5722,7 @@
       var expanded = focusAskId ? block.askIds.indexOf(focusAskId) !== -1 : (ask.open || blocks.length === 1);
       var prev = kept["ask-block-" + (block.stepName || "no-step")];
       if(prev && prev.open === String(!!ask.open)) expanded = prev.expanded;
-      var row = renderAskRow(block, expanded, { flow: result.flow, runId: result.runId, resume: result.resume || null, removable: !!(result.needsYou && result.needsYou.removable), changed: result.changed });
+      var row = renderAskRow(block, expanded, { flow: result.flow, runId: result.runId, resume: result.resume || null, removable: !!(result.needsYou && result.needsYou.removable) });
       // hamr's 2026-09-27 exit-check review #3: "the ask opened from the
       // Inbox gets a visible highlight" — a REAL Inbox click (`focusAskId`
       // set) on THIS ask, never a run's own default open-ask expansion
