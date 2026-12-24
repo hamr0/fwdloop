@@ -188,7 +188,7 @@ Harness = how it runs. Arbiter = what you allowed. The harness obeys the arbiter
 
 So in fwdloop terms:
 - **Fridge note** = the arbiter block in the signed flow. **House + checklist** = the harness: runner, closers, books.
-- **Kid** = the model doing one step. It never sees the money left. Nor its own check, except that a sheet step is told in plain words what each answer box holds (like `rows where Amount > 500`), never the answer. [M27, not released yet]
+- **Kid** = the model doing one step. It never sees the money left. Three kinds of step are told something about their check, never the answer: a page-quoting step (how to quote, and what its answer must hold), a list-of-items step (how many items, and what each field must be) and a sheet step (what each answer box holds, like `rows where Amount > 500` [M27, not released yet]).
 - **Afternoon** = one run. **Door wait** = an ask that parks. **Box out** = send, only after your accept.
 
 ### Layer 0 — the close
@@ -330,11 +330,11 @@ Mom does not change. (The picture above shows the house and the fridge note.)
 - **The plan.** A helper writes steps from your list. It never touches a brick.
 - **Your list.** Beside each wish you write how you would know. Blank means you inspect it.
 - **The signature.** Mom signs the plan. Change one line, she signs again.
-- **The build.** The kid does one step at a time. It is never shown the money left, or, away from sheets, the ruler. On a sheet it is told what each answer box holds, never the answer. [M27, not released yet]
+- **The build.** The kid does one step at a time. It is never shown the money left. It is told part of the ruler on three kinds of work, never the answer: quoting a page (how to quote and what the answer must hold), listing items (how many, and each field's rule) and a sheet (what each answer box holds [M27, not released yet]).
 - **The door.** At a marked spot the kid stops and waits. It costs nothing.
 - **The shelf.** Nothing leaves the house until mom says yes.
 
-Away from sheets, the kid cannot see the ruler. If it knew the tower gets measured at 10cm, it would build 10cm and
+Apart from those three (quoting a page: the quoting rules; listing items: the count and field rules; a sheet: what each box holds [M27, not released yet]; never the answer or the money left), the kid cannot see the ruler. If it knew the tower gets measured at 10cm, it would build 10cm and
 still be wrong. So it hears "crooked", never "2mm off".
 
 ---
