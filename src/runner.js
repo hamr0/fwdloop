@@ -495,7 +495,7 @@ export async function freezeInputs(runDir, sources, { fetchPage, tableRoles = []
     if (tableRoles.includes(id)) {
       const table = isCellsPath(frozenPath) ? frozenTable(runDir, basename(frozenPath)) : null;
       const tsha = table === null ? null : tableSha(table);
-      if (tsha === null) return { ok: false, red: inputNotTableText(id) };
+      if (table === null || tsha === null) return { ok: false, red: inputNotTableText(id) };
       entry.tableSha = tsha;
       sheetTables[id] = table;
     }
