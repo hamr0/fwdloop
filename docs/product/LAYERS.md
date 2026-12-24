@@ -1,7 +1,7 @@
 # fwdloop — the layer map (plain language)
 
 > What this page is: one short map of the flow, the layers, and what happens when things go wrong.
-> Rewritten 2026-10-08. Updated 2026-11-23 (the last step's write, one report, shape rows and the one look, status to v0.37.0); shape borrowed from bareloop docs/product/LAYERS.md (origin/main, c57d199 + 1b8115c).
+> Rewritten 2026-10-08. Updated 2026-12-24 (status to M27 and v0.48.0; M27's sheet changes, built, not released); shape borrowed from bareloop docs/product/LAYERS.md (origin/main, c57d199 + 1b8115c).
 > The PRD is the contract; this is the map. Status diaries live in the PRD and `docs/logs/FINDINGS.md`, not here.
 > Jump to: **harness vs arbiter** (in "The shell") · **the one check list (~ ! $)** (after "The flow") · **how many rungs** (near the end).
 
@@ -25,6 +25,8 @@ YOU (panel Chat tab, or the CLI)
   ▼
 SCOUT looks at the real files, a saved web page or a sheet (read only; a page that asks for a human check is refused as such) · DRAFTER writes steps, no tools,
 each step names the one line of yours it serves
+  │  A sheet (.csv) with an empty row stops the draft before any AI call, at $0. A sheet with uneven rows or a
+  │  repeated column name is not stopped here. [M27, not released yet]
   │
   ▼
 THE CARD (the plan): your lines and the steps for them, and under each line ONE list of checks,
@@ -45,6 +47,8 @@ THE RUN, one step at a time, fresh context each:
   The run uses the model you ticked for it (`fwdloop run --model`); resume keeps it.
   Thinking is set by code, per try: try 1 off (a rerun's first try too); a retry, and a redo at an ask, on.
   The ticked Chat-box "Thinking on" forces it on every try. The audit row says what was asked.
+  A sheet the plan's checks read that has an empty row: the run does not start (no AI call, $0). One with uneven
+  rows or a repeated column name does not start either, said as not a proper table. [M27, not released yet]
   │
   ▼
 ASK: the run stops at the line you marked. It PARKS (the process ends, nothing is spent).
@@ -58,9 +62,9 @@ ACCEPT → SEND: your last line is the job's action: it writes everything before
   An Ask before it is not required: if what goes out changed since your last accept, or you accepted nothing in this run, the run stops once
   and asks (Accept / Not now) before it writes. [M13 am11, released in 0.35.0]
   What lands in the Destination is one markdown report per run, `<job>-YYYY-MM-DD.md`: a section per job line, with what code checked and the AI's text. [M15 am3, released in 0.36.0]
-  A passed file check that holds your rule reads `<your rule>: checked on all N rows ✓` there [M25 am1d, released in 0.46.0]. A check limited by a condition or a row range reads `checked only on ...` and names its rows instead; the plan card shows a file check's row range and condition, not a `cells` check's range. [M25 am1h, not released yet]
+  A passed file check that holds your rule reads `<your rule>: checked on all N rows ✓` there [M25 am1d, released in 0.46.0]. A check limited by a condition or a row range reads `checked only on ...` and names its rows instead [M25 am1h, released in 0.48.0]. The plan card, and every other place a check shows, says every sheet check's row range and condition; a check that lets blank cells through says so there and in the report (`checked on all 3 rows (blank cells are allowed) ✓`). [M27, not released yet]
   A job with no Ask writes every line: the report is the whole-job text of every work line in order, and the stop before the write shows that whole body and Accept binds its sha256. [M15 am4, released in 0.37.0]
-  If an input file changed, is gone or cannot be read since the run started, a waiting Ask (and the stop before the write) says so in a bold red "NOTE: ..." above its buttons, as do the Result tab and `fwdloop show`. Accept still accepts the frozen copy's results; it adds one $0 Audit row per such file and writes the same line under `Passed` in the report. Web pages and MCP inputs are not re-read. [M26, not released yet]
+  If an input file changed, is gone or cannot be read since the run started, a waiting Ask (and the stop before the write) says so in a bold red "NOTE: ..." above its buttons, as do the Result tab and `fwdloop show`. Accept still accepts the frozen copy's results; it adds one $0 Audit row per such file and writes the same line under `Passed` in the report. Web pages and MCP inputs are not re-read. [M26, released in 0.48.0]
   │
   ▼
 ENDED:  passed · failed · stopped · expired
@@ -184,7 +188,7 @@ Harness = how it runs. Arbiter = what you allowed. The harness obeys the arbiter
 
 So in fwdloop terms:
 - **Fridge note** = the arbiter block in the signed flow. **House + checklist** = the harness: runner, closers, books.
-- **Kid** = the model doing one step. It never sees its own check or the money left.
+- **Kid** = the model doing one step. It never sees the money left. Nor its own check, except that a sheet step is told in plain words what each answer box holds (like `rows where Amount > 500`), never the answer. [M27, not released yet]
 - **Afternoon** = one run. **Door wait** = an ask that parks. **Box out** = send, only after your accept.
 
 ### Layer 0 — the close
@@ -236,7 +240,7 @@ So in fwdloop terms:
 
 - **Does:** tools a step may use, with memory for one run (M7); learnings from earlier runs (M8); triggers (M9); reading a web page, a sheet or a document, with cited checks and asks that code forces (M10), and a sheet's checks from bareguard (M10b).
 - **Does (since then):** outside tools through MCP and tickets that start a run (M12); one setup for outside sources (M13); the carry memo, in-run memory told to every try (M14); one friendly `.md` result for every job (M15), now one markdown report per run (0.36.0); one check list for every job line (M16, M17); the job's last line is its write, with no Ask needed before it (M13 am11, 0.35.0); shape jobs, lists of items with checked fields, and the one check-list look (M19, 0.37.0).
-- **Status:** released through v0.37.0, in order, on the ladder below. M5 is closed (Accept is sign; dry-run waits for a real outside send; versions moved to editing a signed job, M6). M6 to M17 and M19 are released (M16 in 0.33.0, M17 in 0.34.0, M19 in 0.37.0). M18 (search) was signed and withdrawn on 2026-11-17: open web research is out of scope; the person brings the link. Mail and chat are not built.
+- **Status:** released through v0.48.0, in order, on the ladder below. M20 to M26 are released; M27 is built, not released. M5 is closed (Accept is sign; dry-run waits for a real outside send; versions moved to editing a signed job, M6). M6 to M17 and M19 are released (M16 in 0.33.0, M17 in 0.34.0, M19 in 0.37.0). M18 (search) was signed and withdrawn on 2026-11-17: open web research is out of scope; the person brings the link. Mail and chat are not built.
 
 ### Who keeps what
 
@@ -326,11 +330,11 @@ Mom does not change. (The picture above shows the house and the fridge note.)
 - **The plan.** A helper writes steps from your list. It never touches a brick.
 - **Your list.** Beside each wish you write how you would know. Blank means you inspect it.
 - **The signature.** Mom signs the plan. Change one line, she signs again.
-- **The build.** The kid does one step at a time. It is never shown the ruler, or the money left.
+- **The build.** The kid does one step at a time. It is never shown the money left, or, away from sheets, the ruler. On a sheet it is told what each answer box holds, never the answer. [M27, not released yet]
 - **The door.** At a marked spot the kid stops and waits. It costs nothing.
 - **The shelf.** Nothing leaves the house until mom says yes.
 
-The kid cannot see the ruler. If it knew the tower gets measured at 10cm, it would build 10cm and
+Away from sheets, the kid cannot see the ruler. If it knew the tower gets measured at 10cm, it would build 10cm and
 still be wrong. So it hears "crooked", never "2mm off".
 
 ---
@@ -348,10 +352,10 @@ still be wrong. So it hears "crooked", never "2mm off".
 
 ## How many rungs
 
-`docs/wiki/the-module-ladder.md` holds **20 main modules (M0 to M19; M18 is withdrawn)** and the sub-rungs under them
+`docs/wiki/the-module-ladder.md` holds **28 main modules (M0 to M27; M18 is withdrawn)** and the sub-rungs under them
 (M0a, M0b, M4a to M4e, M4c-fix, M6a, M8b, M10b). Counts and every signed text are there; this table is only
 the state. M6b was folded into M4e. A rung starts only when its scope, exit and negative are signed by hamr.
-Latest release: **v0.37.0** (2026-11-22).
+Latest release: **v0.48.0** (2026-12-23).
 
 | rung | what | state |
 |---|---|---|
@@ -363,7 +367,7 @@ Latest release: **v0.37.0** (2026-11-22).
 | M4a | read-only panel | released (0.7.0) |
 | M4b | answer doors, resume; the launcher (a bare `fwdloop` menu, start / stop / restart / status / install); all jobs in one folder | released (0.9.0); launcher in 0.25.0; one folder in 0.26.0 |
 | M4c, M4c-fix | answers read clearly, stuck runs; the fix list | released (0.10.0, 0.11.0) |
-| M4d | Settings | released (0.12.0 on); amendments through 0.32.0 (see the ladder and `CHANGELOG.md`) |
+| M4d | Settings | released (0.12.0 on); amendments through 0.48.0 (see the ladder and `CHANGELOG.md`) |
 | M4e | Chat card: draft, sign, run | released (0.13.0, 0.14.0) |
 | M5 | dry-run, accept, versions | closed, signed 2026-10-10 (Accept is sign; dry run waits for a real outside send) |
 | M6a | authoring backend (draft, sign) | released (0.8.0) |
@@ -382,6 +386,14 @@ Latest release: **v0.37.0** (2026-11-22).
 | M17 | one check list for sheets and Tickets; an answer replaces its rule; a column tie asks (am9) | released (0.34.0); am9 in 0.36.0; exit: see the ladder |
 | M18 | search the web for a job | withdrawn by hamr 2026-11-17 (open research is out of scope) |
 | M19 | shape jobs (lists of items) and the one check-list look, copied from bareloop v0.61.0 | released (0.37.0); exit signed 2026-11-22; am12 (count row words) signed 2026-11-23 |
+| M20 | one owner for every run fact; draft times, copied from bareloop v0.63.0 | released (0.39.0; am9 to am9h in 0.40.0; am9i withdrawn); exit signed 2026-11-27 |
+| M21 | one owner for every word a person sees, and for each rule written twice; the Audit shaped like bareloop's | released (0.41.0, 0.42.0); exit note signed 2026-12-01 |
+| M22 | copy of bareloop v0.66.0: relations and quantity in lists of items, one schedule list | released (0.43.0); exit note signed 2026-12-04 |
+| M23 | copy of bareloop v0.67.0: word bounds, money and unit fixes, a refused queued file waits | released (0.44.0); no exit signed |
+| M24 | copy of bareloop v0.67.1: more word phrases, European sheets, one number reader for a column | released (0.45.0); no exit signed |
+| M25 | copy of bareloop v0.68.0 / v0.68.1; your file rules checked by code; row count and empty rows | released (0.46.0; am1e to am1g in 0.47.0; am1h in 0.48.0); no exit signed |
+| M26 | a changed input file shows at the Ask | released (0.48.0); exit not signed |
+| M27 | copy of bareloop v0.69.0's sheet changes | built, hamr walked it 2026-12-24, not released; no exit signed |
 
 ---
 
