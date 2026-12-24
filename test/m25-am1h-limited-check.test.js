@@ -62,7 +62,7 @@ const TABLE_OPS = [
   [{ op: 'allDates', column: 'Due' }, 'every Due is a date'],
   [{ op: 'rowCount', n: 4 }, 'the sheet has 4 rows'],
   [{ op: 'noEmptyRows' }, 'no empty rows'],
-  [{ op: 'rowMath', fn: 'mul', a: 'Amount', b: 'Qty', result: 'Total' }, 'table rowMath'],
+  [{ op: 'rowMath', fn: 'mul', a: 'Amount', b: 'Qty', result: 'Total' }, 'Total is Amount times Qty on every row'], // M27 item 4: row math reads as words
 ];
 
 test('plan card words: each file check op with a range, a condition, both, and none', () => {
@@ -87,14 +87,15 @@ test('plan card: the file check row on the card shows the range', () => {
   assert.ok(block.checked[0].text.includes('no duplicate Id from row 2 to row 5'), block.checked[0].text);
 });
 
-test('a cells check with a range keeps its words', () => {
+// M27 item 5 replaces "a cells check keeps its words": every sheet check says its row range
+test('a cells check with a range says it, before its condition', () => {
   const range = { from: 2, to: 5 };
   const c = (/** @type {object} */ f) => sheetCheckSentence({ id: 'x', rule: 'cells', table: 'sheet', claim: 'x', range, .../** @type {any} */ (f) });
-  assert.equal(c({ op: 'count', column: 'Id' }), 'count of Id');
-  assert.equal(c({ op: 'sum', column: 'Amount' }), 'sum of Amount');
-  assert.equal(c({ op: 'rowCount' }), 'count of rows');
-  assert.equal(c({ op: 'countIf', where: PAID }), 'count of rows where Status is "paid"');
-  assert.equal(c({ op: 'median', column: 'Amount' }), 'cells median on Amount');
+  assert.equal(c({ op: 'count', column: 'Id' }), 'count of Id from row 2 to row 5');
+  assert.equal(c({ op: 'sum', column: 'Amount' }), 'sum of Amount from row 2 to row 5');
+  assert.equal(c({ op: 'rowCount' }), 'count of rows from row 2 to row 5');
+  assert.equal(c({ op: 'countIf', where: PAID }), 'count of rows from row 2 to row 5 where Status is "paid"');
+  assert.equal(c({ op: 'median', column: 'Amount' }), 'the median of Amount from row 2 to row 5');
 });
 
 // M27 item 6: a check that lets blank cells through says so in the written result too

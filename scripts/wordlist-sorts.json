@@ -6078,11 +6078,6 @@
   }
  },
  "src/sheetchecks.js": {
-  " from row {} to row {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "sheet check row words shown on the card and Audit"
-  },
   "{} is empty": {
    "cat": "person",
    "batch": 5,
@@ -6108,7 +6103,7 @@
    "batch": 5,
    "why": "sheet check row words shown on the card and Audit"
   },
-  "count of {}": {
+  "count of {}{}": {
    "cat": "person",
    "batch": 5,
    "why": "sheet check row words shown on the card and Audit"
@@ -6118,17 +6113,7 @@
    "batch": 5,
    "why": "sheet check row words shown on the card and Audit"
   },
-  "sum of {}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "sheet check row words shown on the card and Audit"
-  },
   "average of {}{}": {
-   "cat": "person",
-   "batch": 5,
-   "why": "sheet check row words shown on the card and Audit"
-  },
-  "average of {}": {
    "cat": "person",
    "batch": 5,
    "why": "sheet check row words shown on the card and Audit"
@@ -6148,27 +6133,27 @@
    "batch": 5,
    "why": "sheet check row words shown on the card and Audit"
   },
-  "no duplicate {}": {
+  "no duplicate {}{}": {
    "cat": "person",
    "batch": 5,
    "why": "sheet check row words shown on the card and Audit"
   },
-  "no empty {}": {
+  "no empty {}{}": {
    "cat": "person",
    "batch": 5,
    "why": "sheet check row words shown on the card and Audit"
   },
-  "every {} is a number": {
+  "every {} is a number{}": {
    "cat": "person",
    "batch": 5,
    "why": "sheet check row words shown on the card and Audit"
   },
-  "every {} is a date": {
+  "every {} is a date{}": {
    "cat": "person",
    "batch": 5,
    "why": "sheet check row words shown on the card and Audit"
   },
-  "the sheet has {} rows": {
+  "the sheet has {} rows{}": {
    "cat": "person",
    "batch": 5,
    "why": "sheet check row words shown on the card and Audit"
@@ -6223,12 +6208,7 @@
    "batch": 4,
    "why": "draft/sign red frame returned to the card or CLI (M21 am7 item 12 frame)"
   },
-  "count of rows": {
-   "cat": "person",
-   "batch": 5,
-   "why": "sheet check row words shown on the card and Audit"
-  },
-  "no empty rows": {
+  "no empty rows{}": {
    "cat": "person",
    "batch": 5,
    "why": "sheet check row words shown on the card and Audit"

@@ -6,7 +6,7 @@
 // Third outcomes: a line whose artifact holds neither text, results nor a written claim has no section (as bareloop: nothing to write is not a heading alone); an artifact that is not an object has no section.
 import { lstatSync } from 'node:fs';
 import { join } from 'node:path';
-import { sheetCheckSentence, rowLimit } from './sheetchecks.js';
+import { sheetCheckSentence, rowLimit, blankCellWords } from './sheetchecks.js';
 import { sheetTotalLines, ROW_MATH_OPS } from './sheetclaims.js';
 import { isRec } from './isrec.js';
 import { lineRules } from './pagebits.js';
@@ -155,7 +155,8 @@ function stepSection({ artifact, checks, okIds, tables, rules = [] }) {
       const said = c.covers.map((/** @type {number} */ n) => rules[n - 1]).join('; ');
       // M25 am1h: a check limited by `where` or `range` names its rows instead of saying "all"
       const { range, where } = rowLimit(c);
-      return `- ${range === null && where === '' ? ruleCheckedOnAllRowsText(said, tables[c.table].rows.length) : ruleCheckedOnlyOnText(said, range, where)}`;
+      const blank = blankCellWords(c);
+      return `- ${range === null && where === '' ? ruleCheckedOnAllRowsText(said, tables[c.table].rows.length, blank) : ruleCheckedOnlyOnText(said, range, where, blank)}`;
     });
   const bullets = [...claimLines(claims, claimWordsOf(sheet, okIds)), ...counted.map(reportBullet), ...fileLines];
   if (bullets.length) checked.push(bullets.join('\n'));

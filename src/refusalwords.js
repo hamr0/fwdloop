@@ -1346,12 +1346,47 @@ export const ruleFileCheckFailsText = (line, rule, table, what, rows) => {
 export const emptyRowsText = (rows, table) => (rows.length === 1
   ? `Two tables detected in the sheet "${table}": row ${rows[0]} is empty. A sheet holds one table. Delete the empty row, or put the second table on its own sheet.`
   : `More than one table detected in the sheet "${table}": rows ${listWords(rows, 'and')} are empty. A sheet holds one table. Delete the empty rows, or put each table on its own sheet.`);
+// borrowed-from: bareloop src/refusalwords.js@8325b66c (the 'sheet-check/*' words: row math, the cells ops, the row range, the blank cells)
+/** M27 items 4-6: the words of a sheet check, one function per kind, from typed fields only (`scope` = the row range and the condition words, or ""). Read by src/sheetchecks.js alone. */
+export const SHEET_CHECK_WORDS = Object.freeze({
+  aiRowCount: () => "AI's row count",
+  /** bareguard's row-math functions in words (`pct`: a as a percent of b); a test fails when bareguard gains one this does not name */
+  rowMathFns: Object.freeze({ add: 'plus', sub: 'minus', mul: 'times', div: 'divided by', pct: 'as a percent of' }),
+  /** @param {{from: number, to: number}} r the sheet's own row numbers */
+  range: (r) => ` from row ${r.from} to row ${r.to}`,
+  /** @param {{result: string, a: string, op: string, b: string|number, range: string, where: string, notes: string[]}} f */
+  rowMath: (f) => `${f.result} is ${f.a} ${f.op} ${f.b} on every row${f.range}${f.where}${f.notes.length ? ` (${f.notes.join('; ')})` : ''}`,
+  /** @param {number} tolerance */
+  within: (tolerance) => `within ${tolerance}`,
+  blankAllowed: () => 'blank cells are allowed',
+  /** @param {string[]} columns */
+  blankZero: (columns) => `a blank ${listWords(columns, 'or')} counts as 0`,
+  /** @param {string} column */
+  blankLeftOut: (column) => `rows with a blank ${column} are left out`,
+  countBlank: (/** @type {string} */ column, /** @type {string} */ scope) => `count of blank ${column} cells${scope}`,
+  median: (/** @type {string} */ column, /** @type {string} */ scope) => `the median of ${column}${scope}`,
+  smallest: (/** @type {string} */ column, /** @type {string} */ scope) => `the smallest ${column}${scope}`,
+  largest: (/** @type {string} */ column, /** @type {string} */ scope) => `the largest ${column}${scope}`,
+  /** @param {string} needle quoted by the caller when the check reads it as text */
+  found: (column, needle, /** @type {string} */ scope) => `whether any ${column} cell is exactly ${needle}${scope}`,
+  lookup: (/** @type {string} */ column, /** @type {string} */ keyColumn, /** @type {string} */ keyValue, /** @type {string} */ scope) => `${column} on the row where ${keyColumn} is "${keyValue}"${scope}`,
+  /** @param {{n: number, smallest: boolean, column: string, allTied: boolean, scope: string}} f */
+  top: (f) => `${f.n === 1 ? 'row' : 'rows'} with the ${f.n === 1 ? '' : `${f.n} `}${f.smallest ? 'smallest' : 'largest'} ${f.column}${f.scope}${f.allTied ? ' (every row tied for last place included)' : ''}`,
+  uniqueCount: (/** @type {string} */ column, /** @type {string} */ scope) => `count of different ${column} values${scope}`,
+  duplicates: (/** @type {string} */ column, /** @type {string} */ scope) => `${column} values that appear more than once${scope}`,
+  groupTotals: (/** @type {string} */ column, /** @type {string} */ group, /** @type {string} */ scope) => `total of ${column} for each ${group}${scope}`,
+  percentOfTotal: (/** @type {string} */ column, /** @type {string} */ range, /** @type {string} */ where) => `percent of the ${column} total${range} that is in rows${where}`,
+  daysBetween: (/** @type {string} */ from, /** @type {string} */ to) => `days from ${from} to ${to}`,
+  dateCell: (/** @type {string} */ column, /** @type {number} */ row) => `the ${column} on row ${row}`,
+  earliest: (/** @type {string} */ column, /** @type {string} */ scope) => `the earliest ${column}${scope}`,
+  latest: (/** @type {string} */ column, /** @type {string} */ scope) => `the latest ${column}${scope}`,
+});
 /** the rows a claim names, in words @param {number[]} rows */
 export const claimRowsText = (rows) => (rows.length > 0 ? `rows ${rows.join(', ')}` : 'no rows');
-/** M25 am1d: the written result's line for a passed file check that holds your rule @param {string} rule @param {number} n the sheet's data rows */
-export const ruleCheckedOnAllRowsText = (rule, n) => `${rule}: checked on all ${n} rows \u2713`;
-/** M25 am1h: the same line for a check of only some rows @param {string} rule @param {{from: number, to: number}|null} range the sheet's own row numbers @param {string} where the condition words (" where ...", or "") */
-export const ruleCheckedOnlyOnText = (rule, range, where) => `${rule}: checked only on ${range === null ? 'rows' : range.from === range.to ? `row ${range.from}` : `rows ${range.from} to ${range.to}`}${where} \u2713`;
+/** M25 am1d: the written result's line for a passed file check that holds your rule. M27 item 6: `blank` is ` (…)` for a check that lets blank cells through, or "" @param {string} rule @param {number} n the sheet's data rows @param {string} [blank] */
+export const ruleCheckedOnAllRowsText = (rule, n, blank = '') => `${rule}: checked on all ${n} rows${blank} \u2713`;
+/** M25 am1h: the same line for a check of only some rows @param {string} rule @param {{from: number, to: number}|null} range the sheet's own row numbers @param {string} where the condition words (" where ...", or "") @param {string} [blank] */
+export const ruleCheckedOnlyOnText = (rule, range, where, blank = '') => `${rule}: checked only on ${range === null ? 'rows' : range.from === range.to ? `row ${range.from}` : `rows ${range.from} to ${range.to}`}${where}${blank} \u2713`;
 /** @param {string} list @param {number} n */
 export const countOfText = (list, n) => `Count of ${list}: ${n} (computed by code from the rows named)`;
 /** @param {string} list @param {string} sum */
