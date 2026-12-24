@@ -1,6 +1,12 @@
 // M27 item 2 (docs/wiki/the-module-ladder.md "M27 scope"): the empty-row sentence names the sheet, one sentence per bad sheet. Fake data, $0.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { mkdtempSync } from '../scripts/tmp-track.mjs';
+import { runStepRalph } from '../src/runner.js';
+import { freezeAndRecord } from './freeze-fixture.mjs';
 import { parseCsv, sheetTable } from '../src/csv.js';
 import { tableSha } from 'bareguard';
 import { closeSheet, tableCheckFailsOnInput } from '../src/sheetrun.js';
@@ -30,4 +36,23 @@ test('the close says it: two bad sheets give one sentence each, each naming its 
   assert.equal(got.verdict, 'red');
   assert.equal(got.red, `${ONE}; ${mar}`);
   assert.deepEqual(got.checks.map((c) => c.result), [ONE, mar]);
+});
+
+test('the look before a step (the resume look) says one sentence per bad sheet, with no AI call', async () => {
+  const run = mkdtempSync(path.join(tmpdir(), 'fwdloop-m27-look-'));
+  try {
+    const sources = Object.entries({ feb: 'Id\n1\n\n3\n', mar: 'Id\n1\n\n3\n\n5\n' }).map(([id, csv]) => {
+      const file = path.join(run, `${id}.csv`);
+      writeFileSync(file, csv);
+      return { id, path: file };
+    });
+    const step = { goal: 'x', primitives: [], reads: [], emits: 'figures', fromLine: 2, close: { class: 'green', sheet: [check('feb', 'l2d1'), check('mar', 'l2d2')] } };
+    const frozen = await freezeAndRecord(run, sources, { tableRoles: ['feb', 'mar'] });
+    assert.equal(frozen.ok, true, frozen.red);
+    let calls = 0;
+    const out = await runStepRalph({ step, primitivesMap: {}, readsMap: {}, businessDate: '2026-12-24', modelStep: async () => { calls += 1; return { ok: true, costUsd: 0.001, artifact: { done: true } }; },
+      spent: { value: 0 }, capUsd: 1, ceilingUsd: 0.01, recordAudit: () => {}, runDir: run });
+    assert.equal(calls, 0);
+    assert.equal(out.red, `${ONE} ${TWO.replace('"feb"', '"mar"')}`);
+  } finally { rmSync(run, { recursive: true, force: true }); }
 });
