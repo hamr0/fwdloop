@@ -1380,6 +1380,20 @@ export const SHEET_CHECK_WORDS = Object.freeze({
   dateCell: (/** @type {string} */ column, /** @type {number} */ row) => `the ${column} on row ${row}`,
   earliest: (/** @type {string} */ column, /** @type {string} */ scope) => `the earliest ${column}${scope}`,
   latest: (/** @type {string} */ column, /** @type {string} */ scope) => `the latest ${column}${scope}`,
+  // M27 item 3: what only the AI step's box line adds (the plan card leaves these out)
+  /** @param {{name: string, gt?: number, gte?: number, lt?: number, lte?: number}} b one band with its limits */
+  bandLimits: (b) => {
+    const low = b.gt === undefined ? (b.gte === undefined ? undefined : { word: 'at', n: b.gte }) : { word: 'over', n: b.gt };
+    const high = b.lt === undefined ? (b.lte === undefined ? undefined : { word: 'at', n: b.lte }) : { word: 'under', n: b.lt };
+    if (low && high) return low.word === 'at' && high.word === 'at' ? `${b.name} (${low.n} to ${high.n})` : `${b.name} (${low.word === 'at' ? `${low.n} or more` : `over ${low.n}`} and ${high.word === 'at' ? `${high.n} or less` : `under ${high.n}`})`;
+    if (low) return `${b.name} (${low.word === 'at' ? `${low.n} or more` : `over ${low.n}`})`;
+    return high ? `${b.name} (${high.word === 'at' ? `${high.n} or less` : `under ${high.n}`})` : String(b.name);
+  },
+  bandDays: (/** @type {string} */ column, /** @type {string} */ asOf) => ` (the numbers are days from ${column} to ${asOf}, below 0 when ${column} is later)`,
+  blankNotCounted: () => ' (blank cells are not counted)',
+  dateAsWritten: () => ', written as the sheet writes it',
+  /** code's own row count, which no job line explains @param {string} table */
+  ownRowCount: (table) => `how many data rows the sheet "${table}" has, not counting the header.`,
 });
 /** the rows a claim names, in words @param {number[]} rows */
 export const claimRowsText = (rows) => (rows.length > 0 ? `rows ${rows.join(', ')}` : 'no rows');

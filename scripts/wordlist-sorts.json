@@ -6287,7 +6287,7 @@
    "cat": "tooldesc",
    "why": "schema description of the suggest-sheet-checks tool"
   },
-  "a cells check only: a short name for the field that holds the step's answer to this check; the step is told the shape of the answer, never the check": {
+  "a cells check only: a short name for the field that holds the step's answer to this check; the step is told the shape of the answer and, in plain words, what it holds": {
    "cat": "tooldesc",
    "why": "schema description of the suggest-sheet-checks tool"
   },
@@ -6327,7 +6327,7 @@
    "cat": "prompt",
    "why": "sheet offer text told to the drafter model"
   },
-  "- A \"cells\" check names \"claim\", any short name (code renames it); the step is told only the shape of the answer, never the check. A \"table\" check has no claim and judges the input sheet itself, so it must already hold on that sheet; to check what a step gives, use a cells check. If every check of a step is a table check, code adds one count of its own for the step to answer; you add none.": {
+  "- A \"cells\" check names \"claim\", any short name (code renames it); the step is told the shape of the answer and, in plain words, what it holds. A \"table\" check has no claim and judges the input sheet itself, so it must already hold on that sheet; to check what a step gives, use a cells check. If every check of a step is a table check, code adds one count of its own for the step to answer; you add none.": {
    "cat": "prompt",
    "why": "sheet offer text told to the drafter model"
   },

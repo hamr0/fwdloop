@@ -109,12 +109,13 @@ function rowMathWords(check) {
   });
 }
 
-/** the words of one check's op, its row range and `where` included (`scope`: the ONE place they are said, so no caller adds them again), or "" for an op with no sentence @param {any} check @returns {string} */
-function opWords(check) {
+/** the words of one check's op, its row range and `where` included (`scope`: the ONE place they are said, so no caller adds them again), or "" for an op with no sentence @param {any} check @param {boolean} answer @returns {string} */
+function opWords(check, answer) {
   const col = typeof check.column === 'string' ? check.column : '';
   const asOf = typeof check.asOf === 'string' ? ` as of ${check.asOf}` : '';
   const scope = `${rangeWords(check)}${whereWords(check)}`;
   const W = SHEET_CHECK_WORDS;
+  const bandWords = (/** @type {any} */ b) => (answer && isRec(b) ? W.bandLimits(/** @type {any} */ (b)) : bandName(b));
   switch (check.op) {
     case 'rows': return `rows${scope}`;
     case 'countIf': return `count of rows${scope}`;
@@ -123,8 +124,8 @@ function opWords(check) {
     case 'sum': return `sum of ${col}${scope}`;
     case 'averageIf':
     case 'average': return `average of ${col}${scope}`;
-    case 'band': return `band on ${col}${asOf}: ${(Array.isArray(check.bands) ? check.bands : []).map(bandName).join(', ')}${scope}`;
-    case 'daysSince': return `days since ${col || 'a date cell'}${asOf}${scope}`;
+    case 'band': return `band on ${col}${asOf}: ${(Array.isArray(check.bands) ? check.bands : []).map(bandWords).join(', ')}${scope}`;
+    case 'daysSince': return `days since ${col || (answer && isRec(check.cell) ? cellWords(check.cell) : 'a date cell')}${asOf}${scope}`;
     case 'noDuplicates': return `no duplicate ${col}${scope}`;
     case 'noEmpty': return `no empty ${col}${scope}`;
     case 'allNumbers': return `every ${col} is a number${scope}`;
@@ -154,16 +155,23 @@ function opWords(check) {
 /**
  * The plain words of ONE sheet check, written from its typed fields (never from model text). The ONE function; the plan card, the readout and the Checked
  * list all call it. A row range and a `where` are always said, and so is what an `allowEmpty` check does with a blank cell (`blankCellWords`). An op with no sentence
- * of its own reads `<rule> <op> on <column>` plus its row range and conditions, so a check can never be shown as nothing.
- * @param {any} check a bareguard cells / table check object @returns {string}
+ * of its own reads `<rule> <op> on <column>` plus its row range and conditions, so a check can never be shown as nothing. `answer` (M27 item 3) is the AI step's box line: it also says each band's limits,
+ * the date cell, which way a band's days count, that a count skips blank cells and that a date is written as the sheet writes it (src/sheetclaims.js `sheetBrief`).
+ * @param {any} check a bareguard cells / table check object @param {{answer?: boolean}} [opts] @returns {string}
  */
-export function sheetCheckSentence(check) {
+export function sheetCheckSentence(check, opts) {
   if (!isRec(check)) return 'a check that is not readable';
   const col = typeof check.column === 'string' ? check.column : '';
-  const words = opWords(check);
+  const answer = opts?.answer === true;
+  const words = opWords(check, answer);
   if (words === '') return `${check.rule} ${check.op}${col ? ` on ${col}` : ''}${rangeWords(check)}${whereWords(check)}`;
   // row math says its blanks inside its own notes (`rowMathWords`); every other check says them once, here
-  return `${words}${check.op === 'rowMath' ? '' : blankCellWords(check)}`;
+  const blank = check.op === 'rowMath' ? '' : blankCellWords(check);
+  if (!answer) return `${words}${blank}`;
+  const days = check.op === 'band' && typeof check.asOf === 'string' ? SHEET_CHECK_WORDS.bandDays(col, check.asOf) : '';
+  const counted = check.op === 'count' ? SHEET_CHECK_WORDS.blankNotCounted() : '';
+  const date = check.op === 'earliest' || check.op === 'latest' || (check.op === 'lookup' && check.valueKind === 'date') ? SHEET_CHECK_WORDS.dateAsWritten() : '';
+  return `${words}${days}${counted}${blank}${date}`;
 }
 
 /**
