@@ -85,11 +85,12 @@ function claimLines(claims, claimWords) {
 
 const COMPUTED = ' (computed by code from the rows named)';
 
-/** code's own line (`Count of rows 3, 5: 2 (computed by code from the rows named)`) as a bullet `- Count: 2` / `- Total: 1,234.50` @param {string} line */
-function reportBullet(line) {
-  const m = /^(Count|Total) of [^:]*: (.*)$/.exec(line);
-  const rest = (m ? m[2] : line).endsWith(COMPUTED) ? (m ? m[2] : line).slice(0, -COMPUTED.length) : (m ? m[2] : line);
-  return m ? `- ${m[1]}: ${rest}` : `- ${rest}`;
+// borrowed-from: bareloop src/resultmd.js@8325b66c (reportBullet)
+/** code's own line (`Count of rows 3, 5: 2 (computed by code from the rows named)`) as a bullet `- Count: 2` / `- Total: 1,234.50`; M27 item 7: a kind the job line has twice or more keeps its rows (`- Count of rows 3, 5: 2`) @param {string} line @param {number} _i @param {string[]} all the job line's report lines */
+function reportBullet(line, _i, all) {
+  const m = /^((Count|Total) of )[^:]*: (.*)$/.exec(line);
+  const text = m && all.filter((l) => l.startsWith(m[1])).length === 1 ? `${m[2]}: ${m[3]}` : line;
+  return `- ${text.endsWith(COMPUTED) ? text.slice(0, -COMPUTED.length) : text}`;
 }
 
 /**
