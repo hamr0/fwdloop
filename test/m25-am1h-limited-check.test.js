@@ -97,6 +97,12 @@ test('a cells check with a range keeps its words', () => {
   assert.equal(c({ op: 'median', column: 'Amount' }), 'cells median on Amount');
 });
 
+// M27 item 6: a check that lets blank cells through says so in the written result too
+test('written result: a check that allows blank cells says so, on all rows and on some', () => {
+  assert.equal(written({ allowEmpty: true }), body('checked on all 4 rows (a blank Amount or Qty counts as 0)'));
+  assert.equal(written({ allowEmpty: true, where: PAID }), body('checked only on rows where Status is "paid" (a blank Amount or Qty counts as 0)'));
+});
+
 test('real bareguard: wrong rows outside the limit leave the check green, and the line does not say "all"', () => {
   const table = sheetTable(parseCsv('Status,Amount,Qty,Total\npaid,2,3,6\npaid,5,2,10\nopen,4,4,99\n'));
   const green = (/** @type {Record<string, unknown>} */ extra) => {
