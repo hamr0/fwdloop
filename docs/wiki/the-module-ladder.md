@@ -6174,3 +6174,43 @@ Done when: a written result with a check limited by a condition, by a range, and
 Must fail when: a limited check says "checked on all"; a check of every row says "checked only"; a row range is missing from the plan card of a file check; any other line of the written result changes.
 
 **Built after signing — not signed text (2026-12-23), M25 am1h.** `rowLimit` (`src/sheetchecks.js`) is the one decision of whether a check is limited: its `range`, and the words of a non-empty `where`. `ruleCheckedOnlyOnText` (`src/refusalwords.js`) words the written result's line; `sheetCheckSentence` adds ` from row X to row Y` to a `rule: 'table'` check of every op, before its condition words. That sentence is also what the run's check rows and the Audit show, so they carry the range too. A `cells` check keeps its words. hamr's ruling, 2026-12-23 ("keep "checked only on rows 2 to 5", match loop"): any signed range counts as limited, also one that happens to span every data row (rows are not counted here); no code change. Builder's own reading, not hamr's ruling: a one-row range reads `from row 2 to row 2` on the card. Tests: `test/m25-am1h-limited-check.test.js`. $0: the words of the 625 table and cells checks in 750 saved plans are the same before and after (154 table, none limited). Commits: 2ba24844 (red tests), 686dad2b. Not walked on the real panel. Full suite at 2e4d66b9: 6477 tests, 6470 pass, 6 skipped, 1 fail: `test/m4c-fix-signwords.test.js`, a child script's 100 s time limit under load; that file passes 3 of 3 alone. Half 1 rerun on a quiet machine at da84b7c3 (only docs/ changed between) exited 0; with half 2: 6477 tests, 6471 pass, 0 fail, 6 skipped.
+
+## M27 scope
+
+**M27 — SIGNED by hamr 2026-12-24 ("sign m27. and yes to readme"), the text exactly as shown, below (.claude/scratch/loop-v069/m27-shown.md, sha256 2e0b86dcc5bd…).** Why: hamr picked "A" (take everything) for the sheet changes of bareloop v0.69.0; the paid POC F351 passed (first answer right on jobs that worked before 8 of 12 to 11 of 12, on jobs that failed 2 of 8 to 5 of 8). The number M27 was the orchestrator's suggestion, told to hamr before the signature. "yes to readme" is a separate README part in fwdloop's own words ("What a green means"), not part of this text; hamr sees its words before they go in.
+
+M27 — copy the sheet changes of bareloop v0.69.0.
+
+Everything is copied from the release tag v0.69.0, words and rules. Where an older signed line says something else, this text replaces it, and item 8 names each one.
+
+1. An empty row stops at $0, before any AI call.
+   - At draft: code looks at every .csv input before the first AI call. An empty row stops the draft. This is so for every .csv, also one that no check reads.
+   - At run start: code looks at every sheet that the plan's checks read. An empty row means the run does not start: no AI call, $0, the sentence of item 2 alone, and nothing goes into learnings. This is so for every signed plan, also one signed before the `no empty rows` check existed.
+   - Reuse after such a stop keeps the plan. When the sheet is fixed, it runs without a new draft.
+   - A run that is resumed keeps today's look before the step.
+2. The empty-row sentence names the sheet:
+   - `Two tables detected in the sheet "feb": row 3 is empty. A sheet holds one table. Delete the empty row, or put the second table on its own sheet.`
+   - `More than one table detected in the sheet "feb": rows 3 and 5 are empty. A sheet holds one table. Delete the empty rows, or put each table on its own sheet.`
+
+   Two sheets with an empty row give one sentence each.
+3. The AI step is told what each sheet answer box holds, one plain line per box, in the words of the plan card, like `l2r1: rows where Amount > 500`. For code's own row count: `l2d1: how many data rows the sheet "feb" has, not counting the header.` The line also says what the card leaves out: the limits of a band, how days are counted, how a date is written, and that a count skips blank cells. It is never told the answer. The drafter's two sentences that say "never the check" say instead that the step is told the shape of the answer and, in plain words, what it holds.
+4. Words of a sheet check, on the plan card and everywhere the check is shown:
+   - The AI's row count is named `AI's row count`; its sentence stays `count of rows`.
+   - Row math reads `Total is Qty times Price on every row` (`plus`, `minus`, `times`, `divided by`, `as a percent of`), with its row range, its condition and its allowed difference `(within 0.01)` when it has them.
+   - Checks that show as code today read as words: `count of blank X cells`, `the median of X`, `the smallest X`, `the largest X`, `whether any X cell is exactly "SARL"`, `X on the row where K is "V"`, `row with the largest X`, `rows with the 3 largest X`, `count of different X values`, `X values that appear more than once`, `total of X for each G`, `percent of the X total that is in rows where ...`, `days from the C on row 2 to the C on row 3`, `the earliest X`, `the latest X`.
+5. Every sheet check says its row range, not only a file check: `sum of Amount from row 2 to row 9`. A condition comes after the range.
+6. A check that lets blank cells through says so, on the plan card and in the written result: `every Amount is a number (blank cells are allowed)`, `(a blank Qty or Price counts as 0)` for row math, `(rows with a blank Due are left out)` for days and bands. In the written result: `<your rule's words>: checked on all 3 rows (blank cells are allowed) ✓`.
+7. In the written result, when one job line has two or more counts, or two or more totals, each keeps its row numbers: `- Count of rows 2, 3: 2`. One alone stays `- Count: 2`.
+8. Replaced signed lines:
+   - M10b item 5, "never the check itself": by item 3.
+   - M25 am1f item 2, the empty-row sentence: by item 2. Am1f item 1 stays for the sentence `count of rows`; the name in front is item 4's.
+   - M25 am1g items 1 to 3, and "a plan signed before M25 am1e stops" in its Must fail: by item 1.
+   - M15 am3 item 4 and M24 am1 item 6, only for two or more counts or totals on one line: by item 7.
+   - M25 am1d item 1 and am1h item 4, only for a check that lets blank cells through: by item 6.
+9. No signed plan is changed or signed again. A draft made before this release and not yet signed may have to be drafted again.
+
+Not copied: bareloop's git file-name fixes, its README section, its scheduler clock.
+
+Done when: a draft and a run on a sheet with an empty row both stop at $0 with the sentence of item 2 and no AI call; a plan signed before M25 am1e does the same; the request of a sheet step holds one line per answer box; the words of items 4 to 7 show as written here; a sheet job drafted and run by hamr on his panel with deepseek-flash ends green; the full suite is green.
+
+Must fail when: an AI call is made before the empty-row stop; a sheet with no empty row stops; the empty-row sentence does not name the sheet; a sheet step's request holds the answer code works out; a box has no line; a check with a row range or allowed blank cells does not say so; a check with neither changes its words, other than those named in item 4; a signed plan's hash changes.
