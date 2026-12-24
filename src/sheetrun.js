@@ -69,9 +69,9 @@ export function readRunSheets(runDir, checks) {
 
 /**
  * M25 am1f item 2: bareguard's `renderGaps`, except that an `empty-rows` gap (bareguard has no sentence for it) reads `emptyRowsText`, from the gap's typed row items. ONE reader of the sheet gaps' words, at draft time and run time.
- * @param {any[]} gaps @returns {string}
+ * @param {any[]} gaps @param {(g: any) => string} tableOf M27 item 2: the sheet a gap's check reads (a gap carries no table of its own) @returns {string}
  */
-function gapWords(gaps) {
+function gapWords(gaps, tableOf) {
   /** @type {string[]} */
   const parts = [];
   /** @type {any[]} */
@@ -79,7 +79,7 @@ function gapWords(gaps) {
   const flush = () => { if (run.length) parts.push(renderGaps(run)); run = []; };
   for (const g of Array.isArray(gaps) ? gaps : []) {
     const rows = g?.kind === 'empty-rows' && Array.isArray(g.items) ? g.items.map((i) => Number.parseInt(String(i), 10)).filter(Number.isInteger) : [];
-    if (rows.length > 0) { flush(); parts.push(emptyRowsText(rows)); } else run.push(g);
+    if (rows.length > 0) { flush(); parts.push(emptyRowsText(rows, tableOf(g))); } else run.push(g);
   }
   flush();
   return parts.join('; ');
@@ -109,23 +109,33 @@ export async function closeSheet(checks, artifact, sheet) {
       return /** @type {any} */ ({ verdict: 'crash', red: checkStoppedText(fault?.id ?? 'sheet', fault?.kind ?? NO_DETAIL, fault?.detail) });
     }
     const gaps = res.verdict === 'red' ? res.gaps : [];
+    const tableOf = (/** @type {any} */ g) => checks.find((c) => c.id === g.id)?.table;
     const shared = sharedChecks(checks);
     const rows = checks.map((c, i) => {
       // M24 am1 items 4-5: a sumIf / countIf row takes its mark from the graded rows check of its condition, its found words from the shared rows box, and its gap words under its own id (hamr: never the shared check's name)
       const gid = gradedIdOf(checks, c);
       const mine = gaps.filter((g) => g.id === gid);
       // M10b piece 4: the Audit / Checked row is `<short name> — <plain words>`, with what the step claimed (green) or bareguard's gap words (red) as its result
-      return { id: c.id, text: `${sheetCheckName(c)} \u2014 ${sheetCheckSentence(c)}`, ok: mine.length === 0, result: mine.length === 0 ? sheetFoundWords(shared[i], artifact) : gapWords(gid === c.id ? mine : mine.map((g) => ({ ...g, id: c.id }))) };
+      return { id: c.id, text: `${sheetCheckName(c)} \u2014 ${sheetCheckSentence(c)}`, ok: mine.length === 0, result: mine.length === 0 ? sheetFoundWords(shared[i], artifact) : gapWords(gid === c.id ? mine : mine.map((g) => ({ ...g, id: c.id })), tableOf) };
     });
     const sheetRecord = { inputs: sheet.inputs, claims: artifact, checks: rows.map((r) => ({ id: r.id, text: r.text, ok: r.ok, result: r.ok ? null : r.result })) };
     if (res.verdict === 'red') {
-      const red = gapWords(gaps) || SHEET_CHECK_FAILED;
+      const red = gapWords(gaps, tableOf) || SHEET_CHECK_FAILED;
       return /** @type {any} */ ({ verdict: 'red', red, reds: [red], checks: rows, sheetRecord });
     }
     return /** @type {any} */ ({ verdict: 'green', red: null, reds: [], checks: rows, sheetRecord });
   } catch (err) {
     return /** @type {any} */ ({ verdict: 'crash', red: checkNotFinishedText(/** @type {any} */ (err).message) });
   }
+}
+
+// borrowed-from: bareloop src/sheetchecks.js@8325b66c (emptyRowSentences)
+/**
+ * M27: THE empty-row look, $0 and no model call: `noEmptyRows` run on each named sheet, its sentence once per bad sheet. A sheet bareguard cannot read as a table gives none.
+ * @param {string[]} roles the sheets to look at @param {Record<string, {header: string[], rows: any[]}>} tables by input label @returns {string[]}
+ */
+export function emptyRowSentences(roles, tables) {
+  return [...new Set(roles.flatMap((table) => tableCheckFailsOnInput({ id: 'noEmptyRows', rule: 'table', table, op: 'noEmptyRows' }, tables)?.what ?? []))];
 }
 
 /**
@@ -165,7 +175,7 @@ export function tableCheckFailsOnInput(c, tables) {
     row = runTableChecks(rubric, 'sheet', { [c.table]: tables[c.table] }).find((r) => r.id === c.id);
   } catch { return null; }
   if (!row || row.verdict !== 'red') return null;
-  const gaps = gapWords(row.gaps);
+  const gaps = gapWords(row.gaps, () => c.table);
   const items = row.gaps.flatMap((/** @type {any} */ g) => (Array.isArray(g.items) ? g.items : []));
   const nums = items.map((/** @type {unknown} */ i) => Number.parseInt(String(i), 10));
   const rows = items.length > 0 && row.gaps.every((/** @type {any} */ g) => Array.isArray(g.items) && g.items.length > 0) && nums.every(Number.isInteger) ? [...new Set(nums)].sort((x, y) => x - y) : [];

@@ -90,7 +90,7 @@ test('(e, d) through the real drafter: a sheet with an empty row stops the draft
   const r = await run(EMPTY_CSV, [MATH]);
   assert.equal(r.ok, false);
   assert.equal(r.stop, 'sheet-rule-fails');
-  assert.deepEqual(r.reds, [emptyRowsText([3])]);
+  assert.deepEqual(r.reds, [emptyRowsText([3], 'sales')]);
   assert.equal(r.reds.join('\n').includes('breaks your rule'), false);
 });
 
@@ -103,5 +103,5 @@ test('(g, d) through the real drafter: an empty row stops the draft even when th
   const DUP = { rule: 'table', table: 'sales', op: 'noDuplicates', column: 'Item', covers: [1] };
   const r = await run(EMPTY_CSV, [DUP]);
   assert.equal(r.ok, false, 'drafted green');
-  assert.deepEqual(r.reds, [emptyRowsText([3])]);
+  assert.deepEqual(r.reds, [emptyRowsText([3], 'sales')]);
 });

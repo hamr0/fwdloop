@@ -20,7 +20,8 @@ const GOOD = 'Item,Amount,Qty,Total\na,10.00,2,20.00\nb,5.00,3,15.00\n';
 const LINE = { n: 2, text: 'Write the totals, flag amounts over 5', guardrail: 'on each row, Total is Amount times Qty' };
 const MATH = { rule: 'table', table: 'sales', op: 'rowMath', fn: 'mul', a: 'Amount', b: 'Qty', result: 'Total', covers: [1] };
 const OVER = { rule: 'cells', table: 'sales', claim: 'x', op: 'rows', where: [{ column: 'Amount', cmp: 'gt', value: 5 }], covers: [] };
-const SENTENCE_TAIL = ', and a sheet holds one table. Delete the empty row, or put the second table on its own sheet.';
+const ROW3 = 'Two tables detected in the sheet "sales": row 3 is empty. A sheet holds one table. Delete the empty row, or put the second table on its own sheet.';
+const ROWS35 = 'More than one table detected in the sheet "sales": rows 3 and 5 are empty. A sheet holds one table. Delete the empty rows, or put each table on its own sheet.';
 
 const sheet = (csv) => ({ sales: sheetTable(parseCsv(csv)) });
 
@@ -98,7 +99,7 @@ test('(e) a `,,` row between rows is red and names that row, in words, never raw
   const r = await runWith(csv, 3, await checksFor(csv));
   assert.equal(r.out.ok, false);
   const gap = r.rows.at(-1).gap;
-  assert.ok(gap.includes(`Row 3 of the sheet is empty${SENTENCE_TAIL}`), gap);
+  assert.ok(gap.includes(ROW3), gap);
   assert.equal(/undefined|empty-rows|\["sheet:/.test(gap), false, gap);
 });
 
@@ -106,7 +107,7 @@ test('(f) a blank line between rows is red and names the row it stands in (the r
   const csv = 'Id,Name\n1,x\n\n3,z\n';
   const r = await runWith(csv, 3, await checksFor(csv));
   assert.equal(r.out.ok, false);
-  assert.ok(r.rows.at(-1).gap.includes(`Row 3 of the sheet is empty${SENTENCE_TAIL}`), r.rows.at(-1).gap);
+  assert.ok(r.rows.at(-1).gap.includes(ROW3), r.rows.at(-1).gap);
 });
 
 test('(g) blank lines after the last row are not empty rows: green, and the count is 2', async () => {
@@ -114,10 +115,10 @@ test('(g) blank lines after the last row are not empty rows: green, and the coun
   assert.equal((await runWith(csv, 2, await checksFor(csv))).out.ok, true);
 });
 
-test('(h) two empty rows read `Rows 3 and 5 of the sheet are empty` with the same tail', async () => {
+test('(h) two empty rows read `rows 3 and 5 are empty`, naming the sheet', async () => {
   const csv = 'Id,Name\n1,x\n,\n3,z\n\n5,w\n';
   const r = await runWith(csv, 5, await checksFor(csv));
-  assert.ok(r.rows.at(-1).gap.includes(`Rows 3 and 5 of the sheet are empty${SENTENCE_TAIL}`), r.rows.at(-1).gap);
+  assert.ok(r.rows.at(-1).gap.includes(ROWS35), r.rows.at(-1).gap);
 });
 
 test('(i) the one sheet table builder inserts blank rows for skipped lines without moving any other row number', () => {
@@ -133,7 +134,7 @@ test('(j) draft time: the same sentence, no raw tuple', async () => {
   const checks = await checksFor(csv);
   const reds = await tableChecksFailingOnInput({ steps: [{ fromLine: 2, close: { class: 'green', sheet: checks } }] }, sheet(csv));
   assert.equal(reds.length, 1);
-  assert.ok(reds[0].includes(`Row 3 of the sheet is empty${SENTENCE_TAIL}`), reds[0]);
+  assert.ok(reds[0].includes(ROW3), reds[0]);
   assert.equal(/undefined|empty-rows|\["/.test(reds[0]), false, reds[0]);
 });
 
@@ -142,8 +143,8 @@ test('(k) the words: count of rows, no empty rows, the old table row count keeps
   assert.equal(sheetCheckSentence({ rule: 'table', op: 'noEmptyRows' }), 'no empty rows');
   assert.equal(sheetCheckSentence({ rule: 'table', op: 'rowCount', n: 4 }), 'the sheet has 4 rows');
   assert.equal(sheetCheckName({ rule: 'table', op: 'noEmptyRows' }), 'no empty rows');
-  assert.equal(emptyRowsText([3]), `Row 3 of the sheet is empty${SENTENCE_TAIL}`);
-  assert.equal(emptyRowsText([3, 5, 7]), `Rows 3, 5 and 7 of the sheet are empty${SENTENCE_TAIL}`);
+  assert.equal(emptyRowsText([3], 'sales'), ROW3);
+  assert.equal(emptyRowsText([3, 5, 7], 'sales'), ROWS35.replace('rows 3 and 5', 'rows 3, 5 and 7'));
 });
 
 test('(l) a plan signed before keeps its checks: the column count and no empty-rows check still grade as before, and nothing rewrites it', async () => {

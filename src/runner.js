@@ -78,7 +78,7 @@ import { configHome, configDoorHome } from './config.js';
 import { closeByClass, isCellsPath } from './closers.js';
 import { readRunSource } from './cited-source.js';
 import { citedLineOf, writeCitedLine, quotesOfLines } from './cited-record.js';
-import { sheetRolesOf, tableShaOfFrozen, readRunSheets, tableCheckFailsOnInput } from './sheetrun.js';
+import { sheetRolesOf, tableShaOfFrozen, readRunSheets, emptyRowSentences } from './sheetrun.js';
 import { writeSheetLine } from './sheet-record.js';
 import { runWorkMs } from './worktime.js';
 import { appendAudit, appendHistory, readAudit, readHistory, endRow, readHaltRecord, readLog, readRunState, readSavedAnswer, nextHaltConsumedName, isNotRunEnd, isSpendFloorEnding, isResumableEnding, isGoodEnding, isStopNote, INPUT_CHANGED_VERDICT, inputChangedRowsOf } from './books.js';
@@ -1012,12 +1012,12 @@ async function runStepTries({
     if (runDir !== null && step.close?.class === 'green' && Array.isArray(step.close.sheet)) {
       const emptyChecks = step.close.sheet.filter((c) => c?.rule === 'table' && c.op === 'noEmptyRows');
       const read = emptyChecks.length > 0 ? readRunSheets(runDir, emptyChecks) : null;
-      const found = read?.ok ? emptyChecks.map((c) => tableCheckFailsOnInput(c, read.tables)).find((f) => f !== null) : undefined;
-      if (found) {
+      const found = read?.ok ? emptyRowSentences(emptyChecks.map((c) => c.table), read.tables).join(' ') : '';
+      if (found !== '') {
         recordAudit(makeAuditRow({
-          step, attempt, verdict: 'red', gap: found.what, usd: 0, spendComplete: true, wallMs: 0, strike: false, at: now(),
+          step, attempt, verdict: 'red', gap: found, usd: 0, spendComplete: true, wallMs: 0, strike: false, at: now(),
         }));
-        return { ok: false, outcome: 'red', red: found.what };
+        return { ok: false, outcome: 'red', red: found };
       }
     }
 

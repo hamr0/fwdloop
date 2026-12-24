@@ -37,7 +37,7 @@ async function runWith(csv, claim, checks) {
   } finally { rmSync(run, { recursive: true, force: true }); }
 }
 
-const SENTENCE = emptyRowsText([3]);
+const SENTENCE = emptyRowsText([3], 'sales');
 const sumUsd = (rows) => rows.reduce((t, r) => t + (r.usd ?? 0), 0);
 
 for (const [name, csv] of [['(a) a blank line between rows', 'Id,Name\n1,x\n\n3,z\n'], ['(b) a `,,` row between rows', 'Id,Name\n1,x\n,\n3,z\n']]) {

@@ -1338,12 +1338,14 @@ export const ruleFileCheckFailsText = (line, rule, table, what, rows) => {
   const at = `${rows.length === 1 ? 'row' : 'rows'} ${listWords(rows, 'and')}`;
   return `${rows.length === 1 ? 'Row' : 'Rows'} ${listWords(rows, 'and')} ${rows.length === 1 ? 'breaks' : 'break'} your rule "${rule}" (line ${line}). Fix ${at} in the sheet and draft again.`;
 };
+// borrowed-from: bareloop src/refusalwords.js@8325b66c ('sheet-rule/empty-rows')
 /**
- * M25 am1f item 2: an empty row between rows (bareguard `noEmptyRows`, which has no sentence of its own): `Row 3 of the sheet is empty, and a sheet holds one table. Delete the empty row, or put the second table on its own sheet.`
- * With more rows the head reads `Rows 3 and 5 of the sheet are empty` (three: `Rows 3, 5 and 7 ...`), the tail is the same. One owner: draft time and run time both use it.
- * @param {number[]} rows the sheet's own row numbers (header = row 1)
+ * M27 item 2: an empty row between rows (bareguard `noEmptyRows`, which has no sentence of its own), naming the sheet. One owner: draft, run start, resume and close all use it.
+ * @param {number[]} rows the sheet's own row numbers (header = row 1) @param {string} table the input label of the sheet
  */
-export const emptyRowsText = (rows) => `${rows.length === 1 ? 'Row' : 'Rows'} ${listWords(rows, 'and')} of the sheet ${rows.length === 1 ? 'is' : 'are'} empty, and a sheet holds one table. Delete the empty row, or put the second table on its own sheet.`;
+export const emptyRowsText = (rows, table) => (rows.length === 1
+  ? `Two tables detected in the sheet "${table}": row ${rows[0]} is empty. A sheet holds one table. Delete the empty row, or put the second table on its own sheet.`
+  : `More than one table detected in the sheet "${table}": rows ${listWords(rows, 'and')} are empty. A sheet holds one table. Delete the empty rows, or put each table on its own sheet.`);
 /** the rows a claim names, in words @param {number[]} rows */
 export const claimRowsText = (rows) => (rows.length > 0 ? `rows ${rows.join(', ')}` : 'no rows');
 /** M25 am1d: the written result's line for a passed file check that holds your rule @param {string} rule @param {number} n the sheet's data rows */
