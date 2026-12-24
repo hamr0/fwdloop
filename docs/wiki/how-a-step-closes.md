@@ -83,8 +83,8 @@ step that will never go green cannot burn the cap (docs/archive/PRD.md:204-211).
 **Built since this page (not part of the 2026-09-09 ruling):** three kinds of step are told something
 about their check, never the answer: a page-quoting step (how to quote, and what its answer must hold),
 a list-of-items step (how many items, and what each field must be) and a sheet step (the shape of each
-answer box and, from M27, what it holds in plain words, like `rows where Amount > 500`; M27 is built,
-not released yet).
+answer box and, from M27, what it holds in plain words, like `rows where Amount > 500`; M27 is released
+in 0.49.0).
 
 **The subtlety fwdloop has and bareloop does not:** bareloop's close is a command exit, but ours
 can be a softgreen declared shape, which reads like an instruction. So the step sees its **goal**
