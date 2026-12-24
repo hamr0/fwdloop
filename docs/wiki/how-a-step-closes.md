@@ -80,6 +80,12 @@ the check cannot tune to it — that is the fit-to-pass fence. Two other bounds 
 loop stops at first green, and **strikes** govern, so a repeated identical gap strikes out and a
 step that will never go green cannot burn the cap (docs/archive/PRD.md:204-211).
 
+**Built since this page (not part of the 2026-09-09 ruling):** three kinds of step are told something
+about their check, never the answer: a page-quoting step (how to quote, and what its answer must hold),
+a list-of-items step (how many items, and what each field must be) and a sheet step (the shape of each
+answer box and, from M27, what it holds in plain words, like `rows where Amount > 500`; M27 is built,
+not released yet).
+
 **The subtlety fwdloop has and bareloop does not:** bareloop's close is a command exit, but ours
 can be a softgreen declared shape, which reads like an instruction. So the step sees its **goal**
 ("write a reply, one line per invoice"), never its **close** (the field list). Goal in, gap back,
