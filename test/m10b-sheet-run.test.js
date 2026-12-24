@@ -353,7 +353,9 @@ test('the request of a sheet step carries the claim names and shapes and nothing
     // M24 am1: the countIf's own count box is gone; the step is told the tag's sentence under codeAdds instead
     assert.equal(first.includes('\\"count\\":{') || first.includes('"count":{'), false, 'no count box');
     assert.ok(first.includes('codeAdds') && first.includes('Do not write a total or a count for the rows you name'));
-    for (const secret of ['c_over', 'c_count', 'c_days', 'c_bands', 'c_dup', 'countIf', 'daysSince', 'noDuplicates', 'where', 'cmp', 'Amount', 'Due date', 'Invoice #', 'asOf', '2026-10-11', 'dateFormats', 'lte', 'rule', 'daysBetween']) {
+    // M27 item 3 (replaces M10b item 5's "never the check itself"): each box's plain line is in the request; the check's own fields and ids, and a file check, still are not
+    assert.ok(first.includes('over: rows where Amount > 500') && first.includes('days: days since Due date as of 2026-10-11'), 'one plain line per box');
+    for (const secret of ['c_over', 'c_count', 'c_days', 'c_bands', 'c_dup', 'countIf', 'daysSince', 'noDuplicates', 'cmp', 'Invoice #', 'asOf', 'dateFormats', 'lte', 'rule', 'daysBetween']) {
       assert.equal(first.includes(secret), false, `the request carries "${secret}"`);
     }
   } finally { rmSync(d, { recursive: true, force: true }); }

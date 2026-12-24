@@ -410,7 +410,7 @@ export function makeLiveModelStep({
       ...(typeof executorContext.memo === 'string' && executorContext.memo !== '' ? { fromThisRun: executorContext.memo } : {}),
       // M10 am7 item 3: a step that quotes a saved page is told the form of its answer and what each result must hold; M10 am28: and each pick on its line (values only)
       ...(stepMeta.class === 'green' && stepMeta.cited ? { quoting: { ...citedBrief(stepMeta.cited), ...(isRec(stepMeta.itemShape) ? { eachResultAlso: shapeBriefOf(stepMeta.itemShape, stepMeta.cited) } : {}), ...(Array.isArray(stepMeta.picked) && stepMeta.picked.length > 0 ? { yourTextHas: toldPicks(stepMeta.picked) } : {}) } } : {}),
-      // M10b piece 2: a step that reads a sheet is told the shape of each claim box (bareguard's worked example), never the check
+      // M10b piece 2, M27 item 3: a step that reads a sheet is told the shape of each claim box (bareguard's worked example) and, in plain words, what it holds; never the answer
       ...(stepMeta.class === 'green' && Array.isArray(stepMeta.sheet) ? { answering: sheetBrief(stepMeta.sheet) } : {}),
       // M19 S5 (amendment B, the third brief exception): a step whose line is a list of items is told the answer, each field in plain words and one example item, all written by code; never a verdict, never its other guardrails
       ...(isRec(stepMeta.itemShape) && !stepMeta.cited ? { answering: shapeLineBrief(stepMeta.line ?? 0, stepMeta.itemShape, stepMeta.withText === true) } : {}),

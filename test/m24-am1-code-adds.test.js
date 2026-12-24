@@ -37,17 +37,17 @@ test('(1) the worker is told the tag\'s sentence byte for byte under codeAdds, a
   const brief = sheetBrief(CHECKS());
   assert.equal(brief.codeAdds, TAG_SENTENCE);
   assert.deepEqual(Object.keys(brief.fields), ['l2a2']);
-  assert.deepEqual(Object.keys(brief).sort(), ['answer', 'codeAdds', 'fields']);
+  assert.deepEqual(Object.keys(brief).sort(), ['answer', 'boxes', 'codeAdds', 'fields']); // M27 item 3 adds `boxes`
   const alone = [CHECKS()[0]]; // a countIf with no rows check keeps its own claim and gets its own rows box
   assert.deepEqual(Object.keys(sheetAnswerProps(alone).properties), ['l2r1']);
   assert.deepEqual(Object.keys(sheetBrief(alone).fields), ['l2r1']);
   assert.ok(JSON.stringify(sheetBrief(alone).fields).includes('rows') && !JSON.stringify(sheetBrief(alone).fields).includes('"value"'));
 });
 
-test('(1) a step with no sumIf or countIf is told no sentence, and its brief is exactly today\'s (answer and fields only)', () => {
+test('(1) a step with no sumIf or countIf is told no sentence, and its brief has no codeAdds (answer, fields and, M27 item 3, boxes)', () => {
   const plain = [CHECKS()[2], { id: 'avg', rule: 'cells', table: 'exp', op: 'average', claim: 'avg', column: 'Amount' }];
   const brief = sheetBrief(plain);
-  assert.deepEqual(Object.keys(brief), ['answer', 'fields']);
+  assert.deepEqual(Object.keys(brief), ['answer', 'fields', 'boxes']);
   assert.deepEqual(Object.keys(brief.fields), ['l2a2', 'avg']);
   assert.ok(!JSON.stringify(brief).includes('code adds them up'));
   assert.deepEqual(Object.keys(sheetAnswerProps(plain).properties), ['l2a2', 'avg'], 'an average keeps the AI\'s own box');

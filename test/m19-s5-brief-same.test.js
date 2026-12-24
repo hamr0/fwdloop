@@ -1,5 +1,6 @@
 // M19 S5, amendment B ("a step with no shape part gets a changed brief" is a Must fail): every step of every declaration fixture of the repo is briefed (the user message and the emit_artifact schema one call sends) and compared with
 // a snapshot taken on the code BEFORE S5 (commit 70c8c9e7, `test/fixtures/m19-s5-brief-snapshot.json`). Regenerate only on code with no shape part: WRITE_BRIEF_SNAPSHOT=1. $0, fake provider.
+// M27 item 3 added `boxes` to a sheet step's request; the snapshot was regenerated for it (hamr: "update the test", 2026-12-24), so those 7 entries are no longer the pre-S5 bytes.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { tmpdir } from 'node:os';

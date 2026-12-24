@@ -5,7 +5,7 @@
 //   - `sheetCheckReds`     the $0 sign-time test: bareguard's `checkTables` judges the checks over the drafting copy's tables, and each problem it returns comes back
 //                          as a red naming the job line, in fwdloop's words;
 //   - `sheetCheckSentence` the plain words of one check, written from its typed fields, for the plan card and the readout.
-// Throws away: nothing is stored here; the sentence leaves out fields that do not change what the check says (id, claim, tolerance, valueKind; a cells check's range).
+// Throws away: nothing is stored here; the sentence leaves out fields that do not change what the check says (id, claim; a cells check's tolerance).
 // Third outcomes, each named, never silently fine: a sheet bareguard cannot read as a table (`tableSha` null: a row with another cell count than the header,
 // a repeated header), a role with no drafting copy, a refusal by `createRubric`.
 
@@ -14,6 +14,7 @@ import { checkTables, tableSha, groundedLiterals, rubricVocabulary } from 'bareg
 import { wordsSaidOn, lineRules } from './pagebits.js';
 import { isRec } from './isrec.js';
 import { columnNumbers } from './sheetfind.js';
+import { SHEET_CHECK_WORDS } from './refusalwords.js';
 
 /** the bareguard rules a sheet check may use (`diff` is out of scope for M10b) */
 export const SHEET_RULES = Object.freeze(['cells', 'table']);
@@ -70,42 +71,107 @@ export function rowLimit(check) {
 /** @param {any} b one band @returns {string} */
 const bandName = (b) => (isRec(b) ? String(b.name) : '?');
 
+// borrowed-from: bareloop src/sheetchecks.js@8325b66c (blankCellWords, bracketed, rowMathWords, rangeWords, cellWords, opWords, sheetCheckSentence)
 /**
- * The plain words of ONE sheet check, written from its typed fields (never from model text). The ONE function; the plan card, the readout and the Checked
- * list all call it. An op with no sentence of its own reads `<rule> <op> on <column>` plus its conditions, so a check can never be shown as nothing.
- * M25 am1h item 3: a file check (`rule: 'table'`) with a range says it, before its condition words.
- * @param {any} check a bareguard cells / table check object @returns {string}
+ * THE ONE owner of what a check with `allowEmpty` does with a blank cell (M27 item 6), read by the plan card and the written result; "" for a check that does not allow blanks. bareguard gives `allowEmpty` to these
+ * ops only (a test fails when it gains another). @param {any} check @returns {string} the phrase in its brackets, ` (…)`, or ""
  */
-export function sheetCheckSentence(check) {
-  if (!isRec(check)) return 'a check that is not readable';
-  if (check.rule !== 'table') return opSentence(check);
-  const { range, where } = rowLimit(check);
-  return `${opSentence({ ...check, where: undefined })}${range ? ` from row ${range.from} to row ${range.to}` : ''}${where}`;
+export function blankCellWords(check) {
+  if (check.allowEmpty !== true) return '';
+  const words = blankPhrase(check);
+  return words === '' ? '' : ` (${words})`;
 }
 
-/** the op's own words, without a file check's row range @param {Record<string, any>} check @returns {string} */
-function opSentence(check) {
+/** @param {any} check a check with `allowEmpty` @returns {string} the phrase without brackets */
+function blankPhrase(check) {
+  switch (check.op) {
+    case 'allNumbers':
+    case 'allDates': return SHEET_CHECK_WORDS.blankAllowed();
+    // a blank operand reads as 0; a constant `b` has no cell
+    case 'rowMath': return SHEET_CHECK_WORDS.blankZero([check.a, ...(isRec(check.b) ? [] : [check.b])]);
+    case 'band':
+    case 'daysSince': return SHEET_CHECK_WORDS.blankLeftOut(typeof check.column === 'string' ? check.column : '');
+    default: return '';
+  }
+}
+
+/** @param {any} check @returns {string} " from row 2 to row 9", or "" */
+const rangeWords = (check) => (isRec(check.range) ? SHEET_CHECK_WORDS.range(/** @type {any} */ (check.range)) : '');
+
+/** @param {any} c a date cell `{column, row}` @returns {string} */
+const cellWords = (c) => SHEET_CHECK_WORDS.dateCell(c?.column, c?.row);
+
+/** @param {any} check a row-math check with a known `fn` @returns {string} `Total is Qty times Price on every row` */
+function rowMathWords(check) {
+  return SHEET_CHECK_WORDS.rowMath({
+    result: check.result, a: check.a, op: /** @type {Record<string, string>} */ (SHEET_CHECK_WORDS.rowMathFns)[check.fn], b: isRec(check.b) ? check.b.const : check.b, range: rangeWords(check), where: whereWords(check),
+    notes: [...(check.tolerance === undefined ? [] : [SHEET_CHECK_WORDS.within(check.tolerance)]), ...(check.allowEmpty === true ? [blankPhrase(check)] : [])],
+  });
+}
+
+/** the words of one check's op, its row range and `where` included (`scope`: the ONE place they are said, so no caller adds them again), or "" for an op with no sentence @param {any} check @param {boolean} answer @returns {string} */
+function opWords(check, answer) {
   const col = typeof check.column === 'string' ? check.column : '';
   const asOf = typeof check.asOf === 'string' ? ` as of ${check.asOf}` : '';
+  const scope = `${rangeWords(check)}${whereWords(check)}`;
+  const W = SHEET_CHECK_WORDS;
+  const bandWords = (/** @type {any} */ b) => (answer && isRec(b) ? W.bandLimits(/** @type {any} */ (b)) : bandName(b));
   switch (check.op) {
-    case 'rows': return `rows${whereWords(check)}`;
-    case 'countIf': return `count of rows${whereWords(check)}`;
-    case 'count': return `count of ${col}`;
-    case 'sumIf': return `sum of ${col}${whereWords(check)}`;
-    case 'sum': return `sum of ${col}`;
-    case 'averageIf': return `average of ${col}${whereWords(check)}`;
-    case 'average': return `average of ${col}`;
-    case 'band': return `band on ${col}${asOf}: ${(Array.isArray(check.bands) ? check.bands : []).map(bandName).join(', ')}${whereWords(check)}`;
-    case 'daysSince': return `days since ${col || 'a date cell'}${asOf}${whereWords(check)}`;
-    case 'noDuplicates': return `no duplicate ${col}`;
-    case 'noEmpty': return `no empty ${col}`;
-    case 'allNumbers': return `every ${col} is a number`;
-    case 'allDates': return `every ${col} is a date`;
+    case 'rows': return `rows${scope}`;
+    case 'countIf': return `count of rows${scope}`;
+    case 'count': return `count of ${col}${scope}`;
+    case 'sumIf':
+    case 'sum': return `sum of ${col}${scope}`;
+    case 'averageIf':
+    case 'average': return `average of ${col}${scope}`;
+    case 'band': return `band on ${col}${asOf}: ${(Array.isArray(check.bands) ? check.bands : []).map(bandWords).join(', ')}${scope}`;
+    case 'daysSince': return `days since ${col || (answer && isRec(check.cell) ? cellWords(check.cell) : 'a date cell')}${asOf}${scope}`;
+    case 'noDuplicates': return `no duplicate ${col}${scope}`;
+    case 'noEmpty': return `no empty ${col}${scope}`;
+    case 'allNumbers': return `every ${col} is a number${scope}`;
+    case 'allDates': return `every ${col} is a date${scope}`;
+    case 'rowMath': return Object.hasOwn(SHEET_CHECK_WORDS.rowMathFns, check.fn) ? rowMathWords(check) : '';
     // M25 am1f: bareguard 0.44.0's cells `rowCount` is a claim (no n), the table `rowCount` of old plans keeps its words
-    case 'rowCount': return check.rule === 'cells' ? 'count of rows' : `the sheet has ${check.n} rows`;
-    case 'noEmptyRows': return 'no empty rows';
-    default: return `${check.rule} ${check.op}${col ? ` on ${col}` : ''}${whereWords(check)}`;
+    case 'rowCount': return check.rule === 'cells' ? `count of rows${scope}` : `the sheet has ${check.n} rows${scope}`;
+    case 'noEmptyRows': return `no empty rows${scope}`;
+    case 'countEmpty': return W.countBlank(col, scope);
+    case 'median': return W.median(col, scope);
+    case 'min': return W.smallest(col, scope);
+    case 'max': return W.largest(col, scope);
+    case 'found': return W.found(col, check.valueKind === 'number' ? String(check.needle) : `"${check.needle}"`, scope);
+    case 'lookup': return W.lookup(col, check.keyColumn, check.keyValue, scope);
+    case 'topN': return W.top({ n: check.n, smallest: check.order === 'asc', column: col, allTied: check.ties === 'all', scope });
+    case 'uniqueCount': return W.uniqueCount(col, scope);
+    case 'duplicates': return W.duplicates(col, scope);
+    case 'groupTotals': return W.groupTotals(col, check.groupColumn, scope);
+    case 'percentOfTotal': return W.percentOfTotal(col, rangeWords(check), whereWords(check));
+    case 'daysBetween': return W.daysBetween(cellWords(check.from), cellWords(check.to));
+    case 'earliest': return W.earliest(col, scope);
+    case 'latest': return W.latest(col, scope);
+    default: return '';
   }
+}
+
+/**
+ * The plain words of ONE sheet check, written from its typed fields (never from model text). The ONE function; the plan card, the readout and the Checked
+ * list all call it. A row range and a `where` are always said, and so is what an `allowEmpty` check does with a blank cell (`blankCellWords`). An op with no sentence
+ * of its own reads `<rule> <op> on <column>` plus its row range and conditions, so a check can never be shown as nothing. `answer` (M27 item 3) is the AI step's box line: it also says each band's limits,
+ * the date cell, which way a band's days count, that a count skips blank cells and that a date is written as the sheet writes it (src/sheetclaims.js `sheetBrief`).
+ * @param {any} check a bareguard cells / table check object @param {{answer?: boolean}} [opts] @returns {string}
+ */
+export function sheetCheckSentence(check, opts) {
+  if (!isRec(check)) return 'a check that is not readable';
+  const col = typeof check.column === 'string' ? check.column : '';
+  const answer = opts?.answer === true;
+  const words = opWords(check, answer);
+  if (words === '') return `${check.rule} ${check.op}${col ? ` on ${col}` : ''}${rangeWords(check)}${whereWords(check)}`;
+  // row math says its blanks inside its own notes (`rowMathWords`); every other check says them once, here
+  const blank = check.op === 'rowMath' ? '' : blankCellWords(check);
+  if (!answer) return `${words}${blank}`;
+  const days = check.op === 'band' && typeof check.asOf === 'string' ? SHEET_CHECK_WORDS.bandDays(col, check.asOf) : '';
+  const counted = check.op === 'count' ? SHEET_CHECK_WORDS.blankNotCounted() : '';
+  const date = check.op === 'earliest' || check.op === 'latest' || (check.op === 'lookup' && check.valueKind === 'date') ? SHEET_CHECK_WORDS.dateAsWritten() : '';
+  return `${words}${days}${counted}${blank}${date}`;
 }
 
 /**
@@ -213,7 +279,7 @@ export function sheetCoversReds(checks, jobLine) {
 
 /** The rows for a step's `close.sheet`, one per check, in order. @param {unknown} sheet @returns {string[]} */
 export function sheetCheckRows(sheet) {
-  return Array.isArray(sheet) ? sheet.map(sheetCheckSentence) : [];
+  return Array.isArray(sheet) ? sheet.map((c) => sheetCheckSentence(c)) : [];
 }
 
 /**

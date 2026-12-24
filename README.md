@@ -67,6 +67,16 @@ A line is a step; the panel numbers them. A `~` line under it is your rule for t
 
 A run works from the copy of each input it took at its start. If an input file changes, goes missing or cannot be read while an Ask waits, the Ask says so before you accept, and the report you write out carries the same note. Web pages and MCP inputs are not re-read.
 
+## What a green means
+
+A green means every check you signed passed. Code decided, not an AI, and the agent can't change the checks, the Asks or the cap once you signed.
+
+It does not mean:
+
+- **The Not checked lines are right.** Those are yours to judge, at the Ask or at the Accept before the write.
+- **Your rule was the right rule.** Code checks what you wrote, not what you meant.
+- **Every quote fits its claim.** Code checks that the quote is really in the source. A real quote can still be the wrong one.
+
 ## Install
 
 Quick start: `npm install -g fwdloop`, then `fwdloop`. A menu: 1 start, 2 stop, 3 restart, 4 status, 5 install (sets up `~/.config/fwdloop/`), 6 update (checks for a newer fwdloop; online only when you press it). WIP: expect changes between versions.

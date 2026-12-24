@@ -1,21 +1,23 @@
 // M10b piece 2 (docs/wiki/the-module-ladder.md "M10b scope" item 5): what a step that reads a sheet is told and what box it answers in.
 // A step answers each `cells` check's CLAIM in bareguard's typed box ({value}, {rows}, {days}, {bands}, ...), never a cite or a formula. The schema of every box is
-// bareguard's `claimSchema` of the check; the box the step is TOLD is bareguard's own worked example for the op (`rubricVocabulary.rules.cells.ops.<op>.example`). Never hand-copied here. The step is told the box, not the
-// check: no op, no condition, no bound, no column ever reaches it (the construction test in test/m10b-sheet-run.test.js proves the request carries none).
+// bareguard's `claimSchema` of the check; the box the step is TOLD is bareguard's own worked example for the op (`rubricVocabulary.rules.cells.ops.<op>.example`). Never hand-copied here. M27 item 3: the step is also told,
+// in plain words, what each box holds; the check's own fields, ids and the answer never reach it (the construction test in test/m10b-sheet-run.test.js).
 // Throws away: a check with no claim (a `table` check judges the sheet itself) adds no box; two checks with the same claim name share one box.
 import { rubricVocabulary, claimSchema } from 'bareguard';
-import { bareguardChecks, withDecimals } from './sheetchecks.js';
+import { bareguardChecks, withDecimals, sheetCheckSentence } from './sheetchecks.js';
 import { columnNumbers } from './sheetfind.js';
 import { isRec } from './isrec.js';
-import { claimRowsText, countOfText, totalOfText, totalNotComputedText } from './refusalwords.js';
+import { claimRowsText, countOfText, totalOfText, totalNotComputedText, SHEET_CHECK_WORDS } from './refusalwords.js';
 
 /**
  * The claim box of every `cells` check in the list: `[{claim, example}]`, one per claim name, in order. `example` is the op's worked-example answer (the box's shape
  * with example values). A check bareguard has no example for, and a `table` check, add nothing.
- * @param {any[]} checks a step's `close.sheet` @returns {Array<{claim: string, example: Record<string, any>, ops: string[]}>}
+ * `holds` (M27 item 3; borrowed-from: bareloop src/sheetclaims.js@8325b66c, sheetBrief's `boxes`) is what the box holds, in plain words: the plan card's (`sheetCheckSentence`) plus what the card leaves out,
+ * over the GRADED check (so a sum or a count reads as its rows box); code's own row count says WHAT to count and in which sheet. Two different checks on one box are both said. No answer is written.
+ * @param {any[]} checks a step's `close.sheet` @returns {Array<{claim: string, example: Record<string, any>, ops: string[], holds: Set<string>}>}
  */
 export function sheetClaims(checks) {
-  /** @type {Map<string, {claim: string, example: Record<string, any>, ops: string[]}>} */
+  /** @type {Map<string, {claim: string, example: Record<string, any>, ops: string[], holds: Set<string>}>} */
   const out = new Map();
   const ops = /** @type {any} */ (rubricVocabulary).rules?.cells?.ops ?? {};
   for (const c of gradedChecks(Array.isArray(checks) ? checks : [])) {
@@ -23,8 +25,9 @@ export function sheetClaims(checks) {
     const ex = ops[c.op]?.example;
     const shape = isRec(ex) && isRec(ex.output) && isRec(ex.check) ? ex.output[ex.check.claim] : undefined;
     if (!isRec(shape)) continue;
+    const words = c.op === 'rowCount' && c.range === undefined ? SHEET_CHECK_WORDS.ownRowCount(c.table) : sheetCheckSentence(c, { answer: true });
     const have = out.get(c.claim);
-    if (have) { Object.assign(have.example, shape); have.ops.push(c.op); } else out.set(c.claim, { claim: c.claim, example: { ...shape }, ops: [c.op] });
+    if (have) { Object.assign(have.example, shape); have.ops.push(c.op); have.holds.add(words); } else out.set(c.claim, { claim: c.claim, example: { ...shape }, ops: [c.op], holds: new Set([words]) });
   }
   return [...out.values()];
 }
@@ -48,13 +51,16 @@ export function sheetAnswerProps(checks) {
 }
 
 /**
- * What the step is told about its answer (one key of its request): the name and the shape of each box, with the worked example's values. Never the check.
- * @param {any[]} checks @returns {{answer: string, fields: Record<string, Record<string, any>>}}
+ * What the step is told about its answer (one key of its request): the name and the shape of each box, with the worked example's values, and (M27 item 3) what each box holds in plain words. Never the answer.
+ * @param {any[]} checks @returns {{answer: string, fields: Record<string, Record<string, any>>, boxes: string[], codeAdds?: string}}
  */
 export function sheetBrief(checks) {
+  const claims = sheetClaims(checks);
   return {
     answer: 'Answer with one field for each name in "fields", in the shape shown for it. Give the values themselves, worked out from the input - never a cell reference and never a formula. The values shown only illustrate the shape; use the real ones from the input and the job line.',
-    fields: Object.fromEntries(sheetClaims(checks).map(({ claim, example }) => [claim, example])),
+    fields: Object.fromEntries(claims.map(({ claim, example }) => [claim, example])),
+    // M27 item 3: one plain line per box, `<claim>: <words>`
+    boxes: claims.map(({ claim, holds }) => `${claim}: ${[...holds].join('; ')}`),
     // M24 am1 item 1: the tag's sentence (bareloop src/rubricstep.js:201 at v0.67.1), only when the step has a sumIf or countIf (the tag's `math`)
     ...((Array.isArray(checks) ? checks : []).some((c) => isRec(c) && ROW_MATH_OPS.includes(c.op)) ? { codeAdds: CODE_ADDS } : {}),
   };

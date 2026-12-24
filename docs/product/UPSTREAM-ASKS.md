@@ -161,6 +161,19 @@ it · the fix (upstream commit/PR) · the version fwdloop consumed.**
   package, then a signed fwd amendment switches the am1a count to it.
   - *Status 2026-12-12: shipped in bareguard 0.44.0 (a cells `rowCount` claim with no column, plus table `noEmptyRows`). Validated by F347 (installed package) and F348. Used in fwdloop by M25 amendments 1e and 1f on branch bareguard-044 (package.json `^0.44.0`).*
 
+- **bareguard · find an empty row in a sheet it cannot read as a table** (asked 2026-12-24).
+  *Facts:* installed bareguard 0.44.0. A sheet with a row that has more or fewer cells than the
+  header, or with a repeated column name, has no table: `tableSha` is null, so `noEmptyRows`
+  cannot run on it. The plain case is two tables of different widths with an empty row between
+  them. The draft then pays its AI calls (F352: 3 and 4 calls), and the run refuses the file at
+  $0 as not a proper table. Checked 2026-12-24 at $0 on the M27 build (two tables of different
+  widths) with `.claude/scratch/loop-v069/uneven.harness.mjs`: the draft look finds no empty
+  row, and the run start refuses the file as not a proper table.
+  *Ask:* a way to find an empty row in a sheet bareguard cannot read as a table.
+  *Who:* hamr 2026-12-24 picked "A" (leave it as bareloop v0.69.0, ask bareguard).
+  *Status:* asked here only, bareguard's session is not told yet. When it ships: a pre-registered
+  $0 POC on the installed package, then a signed amendment.
+
 ## Watch list (not asks — becomes one only when a run proves it)
 
 - **bare-agent · `response_format` / JSON-schema pass-through in the OpenAI provider.** The

@@ -5,6 +5,61 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.49.0] - 2026-12-24
+
+M27 and its amendment 1: the sheet changes of bareloop v0.69.0. An empty row in a sheet stops a draft and a run start
+at $0, before any AI call, the AI step is told what each answer box holds, and the words of a sheet check say more of
+what the check does. The POCs behind it (F351, F352) are in `docs/logs/FINDINGS.md`.
+
+### Added
+- The AI step of a sheet job is told, in plain words, what each answer box holds, one line per box, such as
+  `l2r1: rows where Amount > 500`, or for code's own row count `l2d1: how many data rows the sheet "feb" has, not
+  counting the header.` The line also says what the plan card leaves out: the limits of a band, how days are counted,
+  how a date is written and that a count skips blank cells. It does not give the answer. The drafting AI's two
+  sentences that said the step is never told the check now say it is told the shape of the answer and, in plain words,
+  what it holds (M27 item 3).
+- A check that lets blank cells through says so on the plan card and wherever the check is shown: `(blank cells are
+  allowed)`, `(a blank Qty or Price counts as 0)` for row math, `(rows with a blank Due are left out)` for days and
+  bands. In the written result: `<your rule's words>: checked on all 3 rows (blank cells are allowed) ✓` (M27 item 6).
+- README: a section "What a green means".
+
+### Changed
+- An empty row in a .csv input stops the draft before the first AI call, for every .csv input, also one that no check
+  reads. The sentence shows under Inputs. Before, the draft ran its AI rounds first (M27 item 1).
+- A run whose checks read a sheet with an empty row does not start: no AI call, $0, the sentence alone, and nothing
+  goes into learnings. This now holds for every signed plan, also one without the `no empty rows` check. Reuse then
+  keeps the plan: fix the sheet and run it, with no new draft. A resumed run looks before its step as before, only for
+  a plan with that check (M27 item 1).
+- The empty-row sentence names the sheet, one sentence for each sheet with an empty row: `Two tables detected in the
+  sheet "feb": row 3 is empty. A sheet holds one table. Delete the empty row, or put the second table on its own
+  sheet.` For more rows: `More than one table detected in the sheet "feb": rows 3 and 5 are empty. A sheet holds one
+  table. Delete the empty rows, or put each table on its own sheet.` (M27 item 2).
+- The AI's row count is named `AI's row count`; its sentence stays `count of rows` (M27 item 4).
+- Row math reads as a sentence, `Total is Qty times Price on every row` (`plus`, `minus`, `times`, `divided by`, `as a
+  percent of`), with its row range, its condition and its allowed difference `(within 0.01)` when it has them (M27
+  item 4).
+- Checks that showed as code read as words, such as `count of blank X cells`, `the median of X`, `the largest X`,
+  `rows with the 3 largest X`, `count of different X values`, `X values that appear more than once`, `total of X for
+  each G` and `the earliest X` (M27 item 4).
+- Every sheet check with a row range says it, not only a file check: `sum of Amount from row 2 to row 9`, with any
+  condition after the range. This changes 0.48.0, where a `cells` check still hid its row range (M27 item 5).
+- In the written result, two or more counts, or two or more totals, on one job line each keep their row numbers:
+  `- Count of rows 2, 3: 2`. One alone stays `- Count: 2` (M27 item 7).
+- Signed plans are not changed or signed again. A sheet job drafted before this release and not yet signed may be
+  refused at sign, with `The card shows different checks from the plan on line <N>. Nothing was signed - draft again.`
+  (M27 item 9).
+- A .csv where a row has more or fewer cells than the header, or a column name repeats, is not looked at for an empty
+  row: it does not stop the draft, and a run that checks it does not start, at $0, with `The input "feb" is not a
+  proper table: a row has more or fewer cells than the header, or a column name repeats. Fix the sheet.` (M27
+  amendment 1).
+
+### Development only (not in the package)
+- New tests `m27-boxes`, `m27-check-words`, `m27-empty-look`, `m27-empty-sentence`, `m27-refusal-box` and
+  `m27-report-bullets`; expectations changed where the new words and the earlier look change the behaviour, and the
+  saved step requests `test/fixtures/m19-s5-brief-snapshot.json` regenerated with `boxes` on hamr's word.
+- Docs: F351 and F352 in `docs/logs/FINDINGS.md`; M27 and amendment 1 in `docs/wiki/the-module-ladder.md`; an ask to
+  bareguard, an empty-row look on a sheet it cannot read as a table, in `docs/product/UPSTREAM-ASKS.md`.
+
 ## [0.48.0] - 2026-12-23
 
 M26 and its amendments 1-4: an input file that changes while an Ask waits is said before you accept. M4d amendment 40:

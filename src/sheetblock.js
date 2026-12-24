@@ -3,7 +3,7 @@
 // from the signed declaration (the step's `close.sheet`, each check's `covers` tag) and the job line's own `~` rules. After a run, `record` (the
 // the `sheet` section of `line-checks.json`, lines, src/sheet-record.js) adds to each check its verdict and what was found: `{ok, found}`. Every surface (the Chat plan card, the Job tab, the
 // Result tab, the Audit's check rows) shows this block's strings; none of them words a check itself.
-// Throws away: the check's id, claim, a cells check's range and the other typed fields that do not change what it says (src/sheetchecks.js `sheetCheckSentence` drops them too).
+// Throws away: the check's id, claim and the other typed fields that do not change what it says (src/sheetchecks.js `sheetCheckSentence` drops them too).
 // A green "found" is the step's OWN claimed value in plain words (a number, or a count of rows / days / bands / groups); a string claim (a looked-up cell) is never
 // repeated, because it is cell text. A red "found" is bareguard's gap words (row numbers and counts), never a cell's text.
 // Third outcomes, named: a line the run never reached (no record) carries no verdict; a check the record lacks carries none (the page shows no mark).
@@ -15,7 +15,7 @@ import { lineRules } from './pagebits.js';
 import { sheetCheckSentence } from './sheetchecks.js';
 import { isColumnChoiceRule } from './sheetoffer.js';
 import { REASON } from './reasons.js';
-import { SHEET_CHECK_NAME_FALLBACK, SHEET_GAP_FALLBACK } from './refusalwords.js';
+import { SHEET_CHECK_NAME_FALLBACK, SHEET_GAP_FALLBACK, SHEET_CHECK_WORDS } from './refusalwords.js';
 import { isRec } from './isrec.js';
 import { sharedChecks } from './sheetclaims.js';
 
@@ -37,6 +37,8 @@ export function vocabularyOps() {
 /** @param {any} check a bareguard cells / table check @returns {string} the short name: `rows`, `count`, `sum`, `no duplicate Invoice #` ... */
 export function sheetCheckName(check) {
   if (!isRec(check)) return SHEET_CHECK_NAME_FALLBACK;
+  // M27 item 4: code's own count of the rows handed to the AI is named as the AI's
+  if (check.rule === 'cells' && check.op === 'rowCount') return SHEET_CHECK_WORDS.aiRowCount();
   const base = Object.hasOwn(SHEET_OP_NAMES, check.op) ? /** @type {Record<string, string>} */ (SHEET_OP_NAMES)[check.op] : String(check.op);
   return (check.op === 'noDuplicates' || check.op === 'noEmpty') && typeof check.column === 'string' ? `${base} ${check.column}` : base;
 }

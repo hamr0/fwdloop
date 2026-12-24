@@ -6,7 +6,7 @@
 // Third outcomes: a line whose artifact holds neither text, results nor a written claim has no section (as bareloop: nothing to write is not a heading alone); an artifact that is not an object has no section.
 import { lstatSync } from 'node:fs';
 import { join } from 'node:path';
-import { sheetCheckSentence, rowLimit } from './sheetchecks.js';
+import { sheetCheckSentence, rowLimit, blankCellWords } from './sheetchecks.js';
 import { sheetTotalLines, ROW_MATH_OPS } from './sheetclaims.js';
 import { isRec } from './isrec.js';
 import { lineRules } from './pagebits.js';
@@ -85,11 +85,12 @@ function claimLines(claims, claimWords) {
 
 const COMPUTED = ' (computed by code from the rows named)';
 
-/** code's own line (`Count of rows 3, 5: 2 (computed by code from the rows named)`) as a bullet `- Count: 2` / `- Total: 1,234.50` @param {string} line */
-function reportBullet(line) {
-  const m = /^(Count|Total) of [^:]*: (.*)$/.exec(line);
-  const rest = (m ? m[2] : line).endsWith(COMPUTED) ? (m ? m[2] : line).slice(0, -COMPUTED.length) : (m ? m[2] : line);
-  return m ? `- ${m[1]}: ${rest}` : `- ${rest}`;
+// borrowed-from: bareloop src/resultmd.js@8325b66c (reportBullet)
+/** code's own line (`Count of rows 3, 5: 2 (computed by code from the rows named)`) as a bullet `- Count: 2` / `- Total: 1,234.50`; M27 item 7: a kind the job line has twice or more keeps its rows (`- Count of rows 3, 5: 2`) @param {string} line @param {number} _i @param {string[]} all the job line's report lines */
+function reportBullet(line, _i, all) {
+  const m = /^((Count|Total) of )[^:]*: (.*)$/.exec(line);
+  const text = m && all.filter((l) => l.startsWith(m[1])).length === 1 ? `${m[2]}: ${m[3]}` : line;
+  return `- ${text.endsWith(COMPUTED) ? text.slice(0, -COMPUTED.length) : text}`;
 }
 
 /**
@@ -155,7 +156,8 @@ function stepSection({ artifact, checks, okIds, tables, rules = [] }) {
       const said = c.covers.map((/** @type {number} */ n) => rules[n - 1]).join('; ');
       // M25 am1h: a check limited by `where` or `range` names its rows instead of saying "all"
       const { range, where } = rowLimit(c);
-      return `- ${range === null && where === '' ? ruleCheckedOnAllRowsText(said, tables[c.table].rows.length) : ruleCheckedOnlyOnText(said, range, where)}`;
+      const blank = blankCellWords(c);
+      return `- ${range === null && where === '' ? ruleCheckedOnAllRowsText(said, tables[c.table].rows.length, blank) : ruleCheckedOnlyOnText(said, range, where, blank)}`;
     });
   const bullets = [...claimLines(claims, claimWordsOf(sheet, okIds)), ...counted.map(reportBullet), ...fileLines];
   if (bullets.length) checked.push(bullets.join('\n'));
