@@ -455,7 +455,8 @@ export async function freezeInputs(runDir, sources, { fetchPage, tableRoles = []
   const manifest = [];
   /** M12 piece 3: the first ticket the signed labels (or its state) skip: its reason; the run ends `skipped` after its start record is written */
   let skip = null;
-  /** M27 item 1: each sheet a check reads, as a table, for the empty-row look */
+  /** M27 item 1: each sheet a check reads, as a table, for the empty-row look
+   *  @type {Record<string, {header: string[], rows: any[]}>} */
   const sheetTables = {};
   for (const { id, path: sourcePath, ticket } of sources ?? []) {
     if (ticket) {
