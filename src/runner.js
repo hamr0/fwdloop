@@ -78,7 +78,8 @@ import { configHome, configDoorHome } from './config.js';
 import { closeByClass, isCellsPath } from './closers.js';
 import { readRunSource } from './cited-source.js';
 import { citedLineOf, writeCitedLine, quotesOfLines } from './cited-record.js';
-import { sheetRolesOf, tableShaOfFrozen, readRunSheets, emptyRowSentences } from './sheetrun.js';
+import { tableSha } from 'bareguard';
+import { sheetRolesOf, readRunSheets, emptyRowSentences, frozenTable } from './sheetrun.js';
 import { writeSheetLine } from './sheet-record.js';
 import { runWorkMs } from './worktime.js';
 import { appendAudit, appendHistory, readAudit, readHistory, endRow, readHaltRecord, readLog, readRunState, readSavedAnswer, nextHaltConsumedName, isNotRunEnd, isSpendFloorEnding, isResumableEnding, isGoodEnding, isStopNote, INPUT_CHANGED_VERDICT, inputChangedRowsOf } from './books.js';
@@ -454,6 +455,8 @@ export async function freezeInputs(runDir, sources, { fetchPage, tableRoles = []
   const manifest = [];
   /** M12 piece 3: the first ticket the signed labels (or its state) skip: its reason; the run ends `skipped` after its start record is written */
   let skip = null;
+  /** M27 item 1: each sheet a check reads, as a table, for the empty-row look */
+  const sheetTables = {};
   for (const { id, path: sourcePath, ticket } of sources ?? []) {
     if (ticket) {
       if (!mcp) return { ok: false, red: freezeInputRedText(id, FREEZE_NO_MCP_TOOLS) };
@@ -489,12 +492,17 @@ export async function freezeInputs(runDir, sources, { fetchPage, tableRoles = []
       id, source: sourcePath, frozen: frozenPath, sha256, bytes,
     };
     if (tableRoles.includes(id)) {
-      const tsha = isCellsPath(frozenPath) ? tableShaOfFrozen(runDir, basename(frozenPath)) : null;
+      const table = isCellsPath(frozenPath) ? frozenTable(runDir, basename(frozenPath)) : null;
+      const tsha = table === null ? null : tableSha(table);
       if (tsha === null) return { ok: false, red: inputNotTableText(id) };
       entry.tableSha = tsha;
+      sheetTables[id] = table;
     }
     manifest.push(entry);
   }
+  // M27 item 1: at run start every sheet a check reads is looked at (also for a plan signed before `no empty rows`); an empty row means the run does not start, with those sentences alone
+  const empty = emptyRowSentences(Object.keys(sheetTables), sheetTables);
+  if (empty.length > 0) return { ok: false, red: empty.join(' ') };
   return { ok: true, manifest, skip };
 }
 

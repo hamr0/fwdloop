@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { draft } from '../src/drafter.js';
-import { runFlow } from '../src/runner.js';
+import { freezeInputs, runFlow } from '../src/runner.js';
 import { writeFlow } from '../src/flow.js';
 import { loadCatalogue } from '../src/catalogue.js';
 import { readHistory } from '../src/books.js';
@@ -133,5 +133,29 @@ for (const [name, checks] of [['a plan signed before the `no empty rows` check e
     await w.go('run-2');
     assert.ok(w.calls() >= 1, 'the fixed sheet runs');
     assert.equal(signedFiles(w.flowDir), before.signed, 'the signed plan is unchanged');
+  });
+}
+
+/** freeze sheets as a run start does, each named as read by a check */
+async function startWith(sheets) {
+  const dir = tmp();
+  const sources = Object.entries(sheets).map(([id, text]) => { const p = path.join(dir, `${id}.csv`); writeFileSync(p, text); return { id, path: p }; });
+  return freezeInputs(path.join(dir, 'run'), sources, { tableRoles: Object.keys(sheets) });
+}
+
+test('run start: two sheets with an empty row give one sentence each', async () => {
+  const f = await startWith({ jan: EMPTY3, feb: EMPTY3 });
+  assert.equal(f.ok, false);
+  assert.equal(f.red, `${one('jan')} ${one('feb')}`);
+});
+
+test('run start: a row of separators only (`,,,`) is an empty row', async () => {
+  assert.equal((await startWith({ feb: 'Item,Amount,Qty,Total\na,1,1,1\n,,,\nb,2,1,2\n' })).red, one('feb'));
+});
+
+for (const [name, csv] of [['blank lines at the end of the file', `${OK}\n\n\n`], ['a blank first line', `\n${OK}`], ['a header with no rows', 'Item,Amount\n']]) {
+  test(`run start: ${name} does not stop`, async () => {
+    const f = await startWith({ feb: csv });
+    assert.equal(f.ok, true, f.red);
   });
 }

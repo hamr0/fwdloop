@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { readArtifactsMapChecked, runStepRalph } from '../src/runner.js';
-import { freezeAndRecord } from './freeze-fixture.mjs';
+import { freezeAsBefore } from './freeze-fixture.mjs';
 import { sheetRolesOf, tableChecksFailingOnInput, tableCheckFailsOnInput } from '../src/sheetrun.js';
 import { CheckBlock } from '../src/checkblock.js';
 import { buildSheetChecks, buildSheetLine } from '../src/sheetbuild.js';
@@ -70,7 +70,7 @@ async function runWith(csv, claim, checks) {
   try {
     const file = path.join(run, 'sales.csv');
     writeFileSync(file, csv);
-    const frozen = await freezeAndRecord(run, [{ id: 'sales', path: file }], { tableRoles: sheetRolesOf([step]) });
+    const frozen = await freezeAsBefore(run, [{ id: 'sales', path: file }], { tableRoles: sheetRolesOf([step]) });
     assert.equal(frozen.ok, true, frozen.red);
     const read = readArtifactsMapChecked(run, ['sales']);
     const rows = [];

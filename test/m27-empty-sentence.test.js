@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { runStepRalph } from '../src/runner.js';
-import { freezeAndRecord } from './freeze-fixture.mjs';
+import { freezeAsBefore } from './freeze-fixture.mjs';
 import { parseCsv, sheetTable } from '../src/csv.js';
 import { tableSha } from 'bareguard';
 import { closeSheet, tableCheckFailsOnInput } from '../src/sheetrun.js';
@@ -47,7 +47,7 @@ test('the look before a step (the resume look) says one sentence per bad sheet, 
       return { id, path: file };
     });
     const step = { goal: 'x', primitives: [], reads: [], emits: 'figures', fromLine: 2, close: { class: 'green', sheet: [check('feb', 'l2d1'), check('mar', 'l2d2')] } };
-    const frozen = await freezeAndRecord(run, sources, { tableRoles: ['feb', 'mar'] });
+    const frozen = await freezeAsBefore(run, sources, { tableRoles: ['feb', 'mar'] });
     assert.equal(frozen.ok, true, frozen.red);
     let calls = 0;
     const out = await runStepRalph({ step, primitivesMap: {}, readsMap: {}, businessDate: '2026-12-24', modelStep: async () => { calls += 1; return { ok: true, costUsd: 0.001, artifact: { done: true } }; },

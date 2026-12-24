@@ -25,12 +25,15 @@ async function refused() {
   return { w, id, s };
 }
 
-test('server: the refusal is under Inputs, its words are the item 2 sentence, and no draft folder or spend row is left', async () => {
+test('server: the refusal is under Inputs, its words are the item 2 sentence, and no draft folder or spend is left', async () => {
   const { w, id, s } = await refused();
   assert.deepEqual(s.refusal, { box: 'inputs', words: WORDS });
   assert.ok(readFileSync(path.join(w.dir(id), 'child.log'), 'utf8').includes(WORDS));
   assert.equal(existsSync(path.join(w.dir(id), 'draft')), false);
-  assert.equal(existsSync(path.join(w.home, 'runs.jsonl')), false);
+  // the panel's draft hold is opened and settled for every draft child; this one holds and spends $0
+  const rows = readFileSync(path.join(w.home, 'runs.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  assert.deepEqual(rows.filter((r) => r.kind === 'hold').map((r) => r.holdUsd), [0]);
+  assert.equal(rows.some((r) => r.usd > 0 || r.spentUsd > 0), false);
 });
 
 for (const width of [1280, 390, 320]) {

@@ -89,7 +89,8 @@ const EMPTY_CSV = path.join(HERE, 'fixtures', 'm25-am1f', 'empty-middle.csv');
 test('(e, d) through the real drafter: a sheet with an empty row stops the draft with the empty-row sentence only, not the rule sentence', async () => {
   const r = await run(EMPTY_CSV, [MATH]);
   assert.equal(r.ok, false);
-  assert.equal(r.stop, 'sheet-rule-fails');
+  assert.equal(r.stop, 'pre-flight'); // M27 item 1: looked at before the first AI call
+  assert.equal(r.box, 'inputs');
   assert.deepEqual(r.reds, [emptyRowsText([3], 'sales')]);
   assert.equal(r.reds.join('\n').includes('breaks your rule'), false);
 });

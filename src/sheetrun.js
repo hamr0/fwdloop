@@ -29,13 +29,12 @@ export function sheetRolesOf(steps) {
 }
 
 /**
- * bareguard's `tableSha` of the run's frozen CSV `<runDir>/inputs/<name>` (its table from src/csv.js `sheetTable`), read through the one safe gateway; null when the copy
- * cannot be read or bareguard cannot read it as a table (a ragged row, a repeated header).
- * @param {string} runDir @param {string} name the frozen file's name @returns {string|null}
+ * The run's frozen CSV `<runDir>/inputs/<name>` as bareguard's table (src/csv.js `sheetTable`), read through the one safe gateway; null when the copy cannot be read.
+ * @param {string} runDir @param {string} name the frozen file's name
  */
-export function tableShaOfFrozen(runDir, name) {
+export function frozenTable(runDir, name) {
   const file = readBytesInside(runDir, frozenRel(name), 'run');
-  return file.ok ? tableSha(sheetTable(parseCsv(decodeInputBytes(file.bytes)))) : null;
+  return file.ok ? sheetTable(parseCsv(decodeInputBytes(file.bytes))) : null;
 }
 
 const SHA_RE = /^[0-9a-f]{64}$/;

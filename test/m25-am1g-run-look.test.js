@@ -1,5 +1,5 @@
 // M25 am1g (docs/wiki/the-module-ladder.md): before a sheet step calls the AI, code runs the step's `no empty rows` check on the run's frozen sheet; a fail is red at $0 with the
-// am1f sentence only. A plan without `no empty rows` runs as today. Fake data, fake provider counting calls, $0.
+// empty-row sentence only. Since M27 item 1 a run start stops such a sheet, so this look is what a resumed run meets; these tests set up a run frozen as before. Fake data, fake provider counting calls, $0.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { writeFileSync, rmSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { readArtifactsMapChecked, runStepRalph } from '../src/runner.js';
-import { freezeAndRecord } from './freeze-fixture.mjs';
+import { freezeAsBefore } from './freeze-fixture.mjs';
 import { sheetRolesOf } from '../src/sheetrun.js';
 import { buildSheetLine } from '../src/sheetbuild.js';
 import { parseCsv, sheetTable } from '../src/csv.js';
@@ -24,7 +24,7 @@ async function runWith(csv, claim, checks) {
   try {
     const file = path.join(run, 'sales.csv');
     writeFileSync(file, csv);
-    const frozen = await freezeAndRecord(run, [{ id: 'sales', path: file }], { tableRoles: sheetRolesOf([step]) });
+    const frozen = await freezeAsBefore(run, [{ id: 'sales', path: file }], { tableRoles: sheetRolesOf([step]) });
     assert.equal(frozen.ok, true, frozen.red);
     const read = readArtifactsMapChecked(run, ['sales']);
     const rows = [];
@@ -62,7 +62,7 @@ test('(c) a sheet with no empty row runs as today: the provider is called, green
   assert.equal(r.out.ok, true);
 });
 
-test('(d) a plan without no empty rows (signed before am1e) on a blank-line sheet runs as today: the provider is called', async () => {
+test('(d) a plan without no empty rows (signed before am1e) on a blank-line sheet: the look before a step leaves it alone (a resumed run; a run start stops it, M27)', async () => {
   const csv = 'Id,Name\n1,x\n\n3,z\n';
   const old = (await checksFor(csv)).filter((c) => c.op !== 'noEmptyRows');
   assert.equal(old.some((c) => c.op === 'noEmptyRows'), false);
