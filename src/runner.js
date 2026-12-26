@@ -1359,6 +1359,7 @@ export async function runStepRalph({ mcpServer = null, ...opts }) {
  *   starting gap. Never used by a plain `runFlow` call outside `resumeRun`'s
  *   own rerun path.
  * @param {(url: string) => Promise<{ok: true, text: string, url: string}|{ok: false, error: string}>} [opts.fetchPage] - M10: the web-page fetch (default barebrowse via src/pagefetch.js); a test injects one.
+ * @param {import('./lastrow.js').Answers} [opts.lastRow] - M28: the person's answers about each sheet's last row, by input name (`freezeInputs`).
  * @param {() => number} [opts.nowMs] - F45 finding 3: returns the current
  *   epoch ms; defaults to the wall clock. Mirrors `clock` (ISO) so a test
  *   can advance wall time across a park/resume boundary without a real wait.

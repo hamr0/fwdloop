@@ -175,7 +175,7 @@ export async function tableChecksFailingOnInput(declaration, tables) {
  * M25 am1b: the one place a `table` check is run on the draft-time sheet (M10b am5): what failed in bareguard's words (for a rowMath: `rows where the result is wrong: 3`, the sheet's own row numbers), or null when it
  * passes, is no table check, or cannot be run (a `stopped` check, a rubric or sheet bareguard cannot read: the draft's own sheet look has said so). Bareguard names the failing rows only, not their cells.
  * M25 am1c: `rows` are the failing rows' numbers read from the gaps' typed `items` (the number before any `:`), sorted, none when a gap has no row items (a row count) or an item does not start with a number.
- * @param {any} c one sheet check @param {Record<string, {header: string[], rows: any[]}>} tables @returns {{what: string, rows: (number|string)[]}|null} `rows` = the list a person reads (`rowsToName`)
+ * @param {any} c one sheet check @param {Record<string, {header: string[], rows: any[], blankRowsLeftOut?: number}>} tables @returns {{what: string, rows: (number|string)[]}|null} `rows` = the list a person reads (`rowsToName`)
  */
 export function tableCheckFailsOnInput(c, tables) {
   if (!isRec(c) || c.rule !== 'table' || typeof c.table !== 'string' || !isRec(tables[c.table])) return null;

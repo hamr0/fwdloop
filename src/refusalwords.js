@@ -1378,7 +1378,7 @@ export const SHEET_CHECK_WORDS = Object.freeze({
   rowMathFns: Object.freeze({ add: 'plus', sub: 'minus', mul: 'times', div: 'divided by', pct: 'as a percent of' }),
   /** @param {{from: number, to: number}} r the sheet's own row numbers */
   range: (r) => ` from row ${r.from} to row ${r.to}`,
-  /** @param {{result: string, a: string, op: string, b: string|number, range: string, where: string, notes: string[]}} f */
+  /** @param {{result: string, a: string, op: string, b: string|number, range: string, where: string, notes: string}} f `notes` = the check's one bracket (`notes`), or "" */
   rowMath: (f) => `${f.result} is ${f.a} ${f.op} ${f.b} on every row${f.range}${f.where}${f.notes}`,
   /** a check's one bracket, read by the plan card and the written result: ` (within 100; a blank Qty counts as 0)`, or "" @param {string[]} list */
   notes: (list) => (list.length ? ` (${list.join('; ')})` : ''),
