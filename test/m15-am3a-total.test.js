@@ -21,12 +21,13 @@ test('rows from a check with a different where are not used: no Count and no Tot
   const other = checks().map((c) => (c.op === 'rows' ? { ...c, where: [{ column: 'Amount', cmp: 'gt', value: 100 }] } : c));
   assert.deepEqual(sheetTotalLines(other, claimsOf(['600']), tableOf(['600'])), []);
 });
-test('no rows check on the line: neither line', () => {
+test('no rows check and the checks\' own boxes hold no rows: neither line, the AI\'s numbers are never written', () => {
   assert.deepEqual(sheetTotalLines(checks().filter((c) => c.op !== 'rows'), claimsOf(['600']), tableOf(['600'])), []);
 });
-test('the report lines do not read a sumIf\'s own box holding rows either (only the rows check)', () => {
+test('M28 am3 item 1: with no rows check, a countIf and a sumIf take their rows from their own box', () => {
   const noRows = checks().filter((c) => c.op !== 'rows');
-  assert.deepEqual(sheetTotalLines(noRows, { n: { rows: [2] }, v: { rows: [2] } }, tableOf(['600'])), []);
+  assert.deepEqual(sheetTotalLines(noRows, { n: { rows: [2], value: 999 }, v: { rows: [2], value: 123456 } }, tableOf(['600'])),
+    ['Count of rows 2: 1 (computed by code from the rows named)', 'Total of rows 2: 600 (computed by code from the rows named)']);
 });
 test('F356 strict number: 1e3 and 0x10 are not numbers', () => {
   for (const c of ['1e3', '0x10']) assert.match(totalOf([c]), /^Total of rows 2: not computed \(row 2 has no number in the column "Amount"\)/, c);
