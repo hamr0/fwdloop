@@ -1,6 +1,6 @@
 // M10b piece 2 (docs/wiki/the-module-ladder.md "M10b scope" items 5-6 and amendment 1): a sheet check at RUN time.
 //   - the lock: at run start each CSV input a step's `close.sheet` names gets its `tableSha` (bareguard's fingerprint of the table made from the run's frozen copy)
-//     written down once with that run's inputs (`freezeInputs` makes the manifest, `runFlow` records it in run.json, and it calls `tableShaOfFile`); here is how it is read back;
+//     written down once with that run's inputs (`freezeInputs` takes it from `frozenTable` with bareguard's `tableSha` and makes the manifest, `runFlow` records it in run.json); here is how it is read back;
 //   - the judge: `closeSheet` hands the signed checks, the step's typed answer and the run's table to bareguard's `checkStep`. No model grades.
 // Third outcomes, each named, never green: a sheet the run recorded no fingerprint for, a frozen copy that is missing, a table that no longer gives the recorded
 // `tableSha` (bareguard stops the check; the red names the input), any other stopped check.
@@ -79,6 +79,9 @@ function rowsToName(nums, gaps, leftOut = 0) {
   return rest > 0 && rows.length > 0 ? [...rows.slice(0, ROWS_NAMED), rowsNotNamed(rest)] : rows;
 }
 
+/** The row number a gap item starts with (the number before any `:`), NaN when it starts with none. @param {unknown} item */
+const itemRow = (item) => Number.parseInt(String(item), 10);
+
 /**
  * M25 am1f item 2: bareguard's `renderGaps`, except that an `empty-rows` gap (bareguard has no sentence for it) reads `emptyRowsText`, from the gap's typed row items. ONE reader of the sheet gaps' words, at draft time and run time.
  * @param {any[]} gaps @param {(g: any) => string} tableOf M27 item 2: the sheet a gap's check reads (a gap carries no table of its own) @param {number} [leftOut] blank lines the table holds no row for @returns {string}
@@ -90,7 +93,7 @@ function gapWords(gaps, tableOf, leftOut = 0) {
   let run = [];
   const flush = () => { if (run.length) parts.push(renderGaps(run)); run = []; };
   for (const g of Array.isArray(gaps) ? gaps : []) {
-    const rows = g?.kind === 'empty-rows' && Array.isArray(g.items) ? g.items.map((i) => Number.parseInt(String(i), 10)).filter(Number.isInteger) : [];
+    const rows = g?.kind === 'empty-rows' && Array.isArray(g.items) ? g.items.map(itemRow).filter(Number.isInteger) : [];
     if (rows.length > 0) { flush(); parts.push(emptyRowsText(rowsToName(rows, [g], leftOut), tableOf(g))); } else run.push(g);
   }
   flush();
@@ -189,7 +192,7 @@ export function tableCheckFailsOnInput(c, tables) {
   if (!row || row.verdict !== 'red') return null;
   const gaps = gapWords(row.gaps, () => c.table, tables[c.table].blankRowsLeftOut);
   const items = row.gaps.flatMap((/** @type {any} */ g) => (Array.isArray(g.items) ? g.items : []));
-  const nums = items.map((/** @type {unknown} */ i) => Number.parseInt(String(i), 10));
+  const nums = items.map(itemRow);
   const rows = items.length > 0 && row.gaps.every((/** @type {any} */ g) => Array.isArray(g.items) && g.items.length > 0) && nums.every(Number.isInteger) ? rowsToName(nums, row.gaps, tables[c.table].blankRowsLeftOut) : [];
   return { what: gaps.startsWith(`${c.id}: `) ? gaps.slice(c.id.length + 2) : gaps, rows };
 }

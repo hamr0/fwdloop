@@ -2,36 +2,18 @@
 // Same saved fixture as m25-am1d (the saved run of m25-walk-good: a `[you]` row-math check l1r1 and the `[default]` count l1d1, 4 data rows).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, cpSync, writeFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { tmpdir } from 'node:os';
-import { fileURLToPath } from 'node:url';
 import { createRubric, runTableChecks, tableSha } from 'bareguard';
-import { mkdtempSync } from '../scripts/tmp-track.mjs';
-import { wholeJobText, reportContextOf } from '../src/whole-job.js';
-import { readArtifactResult } from '../src/runner.js';
 import { sheetCheckSentence, bareguardChecks } from '../src/sheetchecks.js';
 import { sheetLineBlocks } from '../src/sheetblock.js';
 import { parseCsv, sheetTable } from '../src/csv.js';
+import { RULE, written as writtenCopy } from './m25-written-fixture.mjs';
 
-const FIX = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'm25-am1d', 'run');
-const RULE = 'on each row, Total is Amount times Qty';
 const PAID = [{ column: 'Status', cmp: 'equals', value: 'paid' }];
 
 /** the written body of a copy of the saved run; `extra` is put on the file check l1r1 in the plan and in the record @param {Record<string, unknown>} [extra] */
-function written(extra = {}) {
-  const runDir = mkdtempSync(join(tmpdir(), 'm25-am1h-'));
-  cpSync(FIX, runDir, { recursive: true });
-  const decl = JSON.parse(readFileSync(join(runDir, 'job', 'declaration.json'), 'utf8'));
-  const lc = JSON.parse(readFileSync(join(runDir, 'line-checks.json'), 'utf8'));
+const written = (extra = {}) => writtenCopy((decl, lc) => {
   for (const c of [...decl.steps[0].close.sheet, ...lc.sheet.lines[0].checks]) if (c.id === 'l1r1') Object.assign(c, extra);
-  writeFileSync(join(runDir, 'line-checks.json'), JSON.stringify(lc));
-  const jobLines = [{ n: 1, text: 'Read the sheet and check all 4 rows', guardrail: RULE }, { n: 2, text: 'Write it out' }];
-  const context = reportContextOf({ runDir, steps: decl.steps, jobLines, checkList: decl.checkList });
-  const r = wholeJobText({ steps: decl.steps, askLines: new Map(), lastAskIndex: 1, readResult: (id) => readArtifactResult(runDir, id), context });
-  assert.ok(r.ok, r.ok ? '' : r.red);
-  return r.value.text;
-}
+});
 
 /** the whole body, with `tail` as the file rule's words after `<rule>: ` @param {string} tail */
 const body = (tail) => ['## 1. Read the sheet and check all 4 rows', `Rule: ${RULE}`, '', '### Checked by code', '- Count of Amount: 4', `- ${RULE}: ${tail} \u2713`].join('\n');
