@@ -42,7 +42,7 @@ export function p5World({ trigger = { kind: 'new-ticket', role: 'jd', list: LIST
   const reqs = [];   // every full start request the stub starter saw
   const door = createTriggerDoor({
     root,
-    flowsDoor: { scheduleBusy: over.scheduleBusy ?? (() => null), lastSourcesOf: () => ({ sources: { resume } }), editBlock: () => null },
+    flowsDoor: { scheduleBusy: over.scheduleBusy ?? (() => null), lastSourcesOf: over.lastSourcesOf ?? (() => ({ sources: { resume } })), editBlock: () => null },
     starter: { canStart: () => null, start: (req) => { reqs.push(req); starts.push(req.sources.find((s) => s.ticket !== undefined)?.ticket ?? null); return { status: 202, body: { runId: `run-s${starts.length}`, startId: `s${starts.length}` } }; } },
     loadEnv: over.loadEnv ?? (() => ({ ok: true, env: {}, keyNames: [] })),
     monthlyClaim: over.monthlyClaim ?? (() => null), modelRefusal: over.modelRefusal ?? (() => []), now: () => clock.t,

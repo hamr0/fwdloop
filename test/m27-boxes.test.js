@@ -40,7 +40,7 @@ test('the line also says what the card leaves out: band limits, how days are cou
   assert.equal(ask({ claim: 'e', op: 'earliest', column: 'Due', dateFormats: ISO }), 'the earliest Due, written as the sheet writes it');
   assert.equal(ask({ claim: 'l', op: 'latest', column: 'Due', dateFormats: ISO }), 'the latest Due, written as the sheet writes it');
   assert.equal(ask({ claim: 'k', op: 'lookup', column: 'Due', keyColumn: 'Id', keyValue: 'a', valueKind: 'date', dateFormats: ISO }), 'Due on the row where Id is "a", written as the sheet writes it');
-  assert.equal(ask({ claim: 'd', op: 'daysSince', cell: { column: 'Due', row: 2 }, asOf: '2026-10-31', dateFormats: ISO }), 'days since the Due on row 2 as of 2026-10-31');
+  assert.equal(ask({ claim: 'd', op: 'daysSince', cell: { column: 'Due', row: 2 }, asOf: '2026-10-31', dateFormats: ISO }), 'days since the Due on row 2 as of 2026-10-31 (below 0 when Due is later)'); // M28 item 5
   // the card keeps the short words
   assert.equal(sheetCheckSentence(cells({ claim: 'c', op: 'count', column: 'Id' })), 'count of Id');
 });

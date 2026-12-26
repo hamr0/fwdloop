@@ -71,8 +71,24 @@ export function findColumn(csvText, word) {
   const hit = header.find((h) => norm(h) === norm(word) && norm(h) !== '') ?? header.find((h) => norm(h) !== '' && wordForms(word).includes(norm(h)));
   if (hit !== undefined) return { kind: 'header', column: hit };
   const n = rows.length;
-  const cols = header.map((h) => ({ h, n: columnNumbers(rows.map((r) => String(r.byName[h] ?? ''))).values.filter((v) => v !== null).length }));
-  const fit = cols.filter((c) => n > 0 && c.n / n >= FIT_RATIO);
+  // M28 item 6, borrowed-from: bareloop src/sheetfind.js@v0.70.0. Each column's non-blank cells, in one pass over the cells there are (never columns times rows: a row may be far shorter than the header). A blank cell is
+  // never a number and never a sign of a decimal mark (`columnNumbers`), so these cells read the same; a column with too few of them cannot fit and is not read
+  /** @type {Map<string, string[]>} */
+  const filled = new Map();
+  for (const r of rows) {
+    for (const [name, cell] of Object.entries(r.byName)) {
+      if (cell.trim() === '') continue;
+      const cells = filled.get(name);
+      if (cells === undefined) filled.set(name, [cell]); else cells.push(cell);
+    }
+  }
+  const fits = (/** @type {number} */ count) => n > 0 && count / n >= FIT_RATIO;
+  const fit = header.flatMap((h) => {
+    const cells = filled.get(h) ?? [];
+    if (!fits(cells.length)) return [];
+    const count = columnNumbers(cells).values.filter((v) => v !== null).length;
+    return fits(count) ? [{ h, n: count }] : [];
+  });
   if (fit.length === 0) return { kind: 'none', rows: n };
   const best = Math.max(...fit.map((c) => c.n));
   const top = fit.filter((c) => c.n === best);

@@ -42,6 +42,7 @@ import { dropUnstartedValues, writeRunValues } from '../runvalues.js';
 import {
   childRunning, providerKeys, spawnDetached, writePidFile,
 } from './spawn.js';
+import { lastRowArgv } from '../lastrow.js';
 import { RUN_JOB_DIR, RUN_PLAN_MARKER, TRIGGER_RECORD_FILE, ASK_FILE } from '../runnames.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -180,12 +181,12 @@ export function createStarter(opts) {
      * folder as `signed-values.json` BEFORE the spawn; the run then uses them (`pickRunValues`). None = the flow's own.
      * `trigger` (M9): `{kind, reason, catchUp, ...}` for a start a trigger fired (kind 'trigger'): written once into the run's own folder as `trigger.json`
      * BEFORE the spawn; `appendHistory` copies it into the run's history row (the catch-up mark, am2 item 1).
-     * @param {{ kind: 'run'|'sign'|'trigger', flow: string, runId: string, sources: {role: string, path: string, ticket?: number, anyway?: boolean}[], planRun?: boolean, planOf?: string|null, values?: any, pick?: {slot: string, model: string}|null, trigger?: Record<string, any>|null }} a
+     * @param {{ kind: 'run'|'sign'|'trigger', flow: string, runId: string, sources: {role: string, path: string, ticket?: number, anyway?: boolean}[], planRun?: boolean, planOf?: string|null, values?: any, pick?: {slot: string, model: string}|null, trigger?: Record<string, any>|null, lastRow?: import('../lastrow.js').Answers }} a
      * @param {{ env: Record<string, string|undefined>, keyNames?: string[] }} loaded the keys load: its env is the child's env AND (with its key names) the scrub list
      * @returns {{ status: number, body: any }}
      */
     start({
-      kind, flow, runId, sources, values = null, pick = null, trigger = null, planRun = false, planOf = null,
+      kind, flow, runId, sources, values = null, pick = null, trigger = null, planRun = false, planOf = null, lastRow = {},
     }, loaded) {
       const { env } = loaded;
       const refused = canStart({ flow, runId, planRun }, loaded);
@@ -238,7 +239,7 @@ export function createStarter(opts) {
       mkdirSync(dir, { mode: 0o700 });
       writeStartRecord(dir, { kind, flow, runId, sources });
       // M12: `--ticket N` (the one ticket of the list this run reads) follows the sources
-      const argv = ['run', flow, '--root', realpathSync(root), ...sources.flatMap((s) => ['--source', `${s.role}=${s.path}`]), ...sources.flatMap((s) => (s.ticket === undefined ? [] : ['--ticket', String(s.ticket), ...(s.anyway === true ? ['--anyway'] : [])])), '--run-id', runId, ...(pick ? ['--model', pick.model, '--provider', pick.slot] : [])]; // M4d am7b: a flow with no record runs with the model picked in Chat
+      const argv = ['run', flow, '--root', realpathSync(root), ...sources.flatMap((s) => ['--source', `${s.role}=${s.path}`]), ...sources.flatMap((s) => (s.ticket === undefined ? [] : ['--ticket', String(s.ticket), ...(s.anyway === true ? ['--anyway'] : [])])), '--run-id', runId, ...(pick ? ['--model', pick.model, '--provider', pick.slot] : []), ...lastRowArgv(lastRow)]; // M28: the answers about a sheet's last row ride as flags (src/lastrow.js); M4d am7b: a flow with no record runs with the model picked in Chat
       let child;
       try {
         child = spawnDetached({

@@ -81,6 +81,8 @@ import { citedLineOf, writeCitedLine, quotesOfLines } from './cited-record.js';
 import { tableSha } from 'bareguard';
 import { sheetRolesOf, readRunSheets, emptyRowSentences, frozenTable } from './sheetrun.js';
 import { writeSheetLine } from './sheet-record.js';
+import { sheetTooBigWords } from './sheetchecks.js';
+import { cutFrozen, lastRowAnswers, lastRowNotes } from './lastrow.js';
 import { runWorkMs } from './worktime.js';
 import { appendAudit, appendHistory, readAudit, readHistory, endRow, readHaltRecord, readLog, readRunState, readSavedAnswer, nextHaltConsumedName, isNotRunEnd, isSpendFloorEnding, isResumableEnding, isGoodEnding, isStopNote, INPUT_CHANGED_VERDICT, inputChangedRowsOf } from './books.js';
 import { learnAtRunEnd, hintsForRun, placeSpecOf } from './learnstore.js';
@@ -448,8 +450,8 @@ export async function freezePage(dir, id, url, { fetchPage = fetchPageText } = {
  *  A sheet bareguard cannot read as a table refuses the run here, naming the input.
  *  M12 piece 1b: a source with `ticket: {number}` is one ticket of the list at its `path`, read through the job's MCP tools (`mcp`, the declaration's `{server, tools}`) by
  *  `ticketRead` and frozen like a page; its manifest entry also carries `mcp`, the record of what the server exposed and each call made (kept in `run.json`, no new file).
- *  @param {{fetchPage?: (url: string) => Promise<{ok: true, text: string, url: string}|{ok: false, error: string}>, tableRoles?: string[], mcp?: {server: string, tools: string[]}, ticketRead?: typeof readTicketMcp, ticketFilter?: {priority?: string[], labels?: string[]}}} [o] */
-export async function freezeInputs(runDir, sources, { fetchPage, tableRoles = [], mcp, ticketRead = readTicketMcp, ticketFilter } = {}) {
+ *  @param {{fetchPage?: (url: string) => Promise<{ok: true, text: string, url: string}|{ok: false, error: string}>, tableRoles?: string[], mcp?: {server: string, tools: string[]}, ticketRead?: typeof readTicketMcp, ticketFilter?: {priority?: string[], labels?: string[]}, lastRow?: import('./lastrow.js').Answers}} [o] `lastRow` (M28): the person's answers about a sheet's last row, by input name */
+export async function freezeInputs(runDir, sources, { fetchPage, tableRoles = [], mcp, ticketRead = readTicketMcp, ticketFilter, lastRow = {} } = {}) {
   const inputsDir = join(runDir, INPUTS_DIR);
   mkdirSync(inputsDir, { recursive: true });
   const manifest = [];
@@ -486,16 +488,18 @@ export async function freezeInputs(runDir, sources, { fetchPage, tableRoles = []
     }
     const frozenPath = join(inputsDir, `${id}${extname(sourcePath)}`);
     copyFileSync(sourcePath, frozenPath);
+    // M28 items 1, 3: the person's answer to "Is the last row a total?" is done to the run's own copy, before its hash and table are taken (src/lastrow.js)
+    const cut = cutFrozen(frozenPath, lastRow[id]);
     const sha256 = hashFile(frozenPath);
     const { size: bytes } = statSync(frozenPath);
     /** @type {Record<string, any>} */
     const entry = {
-      id, source: sourcePath, frozen: frozenPath, sha256, bytes,
+      id, source: sourcePath, frozen: frozenPath, sha256, bytes, ...(cut ? { lastRow: cut } : {}),
     };
     if (tableRoles.includes(id)) {
       const table = isCellsPath(frozenPath) ? frozenTable(runDir, basename(frozenPath)) : null;
       const tsha = table === null ? null : tableSha(table);
-      if (table === null || tsha === null) return { ok: false, red: inputNotTableText(id) };
+      if (table === null || tsha === null) return { ok: false, red: (table === null ? null : sheetTooBigWords(table, id)) ?? inputNotTableText(id) }; // M28 item 4: too big is said as too big
       entry.tableSha = tsha;
       sheetTables[id] = table;
     }
@@ -506,6 +510,9 @@ export async function freezeInputs(runDir, sources, { fetchPage, tableRoles = []
   if (empty.length > 0) return { ok: false, red: empty.join(' ') };
   return { ok: true, manifest, skip };
 }
+
+/** M28 item 3: the written result's left-out lines, from the run's own inputs record (none when there is none) @param {string} runDir */
+const lastRowNotesOfRun = (runDir) => { const got = readRunInputs(runDir); return got.ok ? lastRowNotes(got.entries) : []; };
 
 /**
  * M16 item 1: read every place-rule fact of the job's steps from the run's OWN frozen copy of its input, by code, before any provider call. `{ok:false, words}` = a rule
@@ -1352,12 +1359,13 @@ export async function runStepRalph({ mcpServer = null, ...opts }) {
  *   starting gap. Never used by a plain `runFlow` call outside `resumeRun`'s
  *   own rerun path.
  * @param {(url: string) => Promise<{ok: true, text: string, url: string}|{ok: false, error: string}>} [opts.fetchPage] - M10: the web-page fetch (default barebrowse via src/pagefetch.js); a test injects one.
+ * @param {import('./lastrow.js').Answers} [opts.lastRow] - M28: the person's answers about each sheet's last row, by input name (`freezeInputs`).
  * @param {() => number} [opts.nowMs] - F45 finding 3: returns the current
  *   epoch ms; defaults to the wall clock. Mirrors `clock` (ISO) so a test
  *   can advance wall time across a park/resume boundary without a real wait.
  */
 export async function runFlow({
-  root, name, runId, sources, catalogue, modelStep, askStep, sendStep, primitives, primitiveReds, clock, businessDate, ceilingUsd, initialGap, fetchPage,
+  root, name, runId, sources, catalogue, modelStep, askStep, sendStep, primitives, primitiveReds, clock, businessDate, ceilingUsd, initialGap, fetchPage, lastRow,
   // M14 am1 item 1: set only by `resumeRun`'s rerun path ({decision, words, afterStep}); written once into run.json by `writeRunStart`
   rerunOf,
   // M4d am33: the model this run STARTED on ({ slot, model }); recorded once beside the run, kept by every resume/continue. Absent = nothing recorded.
@@ -1476,7 +1484,7 @@ export async function runFlow({
 
   // M4d am25: the run keeps the job's "Thinking on" box as it is now (read by `readJobThinking` on every try and every resume); taken here, recorded in `run.json` once the inputs are frozen
   const thinkingBox = readModelRecord(flowDir)?.thinking === true;
-  const frozen = await freezeInputs(runDir, sources ?? [], { fetchPage, tableRoles: sheetRolesOf(declaration.steps), mcp: declaration.mcp, ticketFilter: declaration.ticketFilter });
+  const frozen = await freezeInputs(runDir, sources ?? [], { fetchPage, tableRoles: sheetRolesOf(declaration.steps), mcp: declaration.mcp, ticketFilter: declaration.ticketFilter, lastRow });
   if (!frozen.ok) {
     return haltRun({
       flowDir, runDir, runId, capUsd, startedAt, now, nowMs: getNowMs, signatureHash: signature.flow, outcome: 'preflight-red', red: frozen.red, spent: { value: 0 },
@@ -2078,7 +2086,7 @@ async function foldFromStep({
         });
       }
       // eslint-disable-next-line no-await-in-loop
-      const sendResult = await sendStep(target, flowName, content, shaToSend, { root: flowRoot, runDir, report: { runNo: runNumberOf(runId), now: new Date(), body: sendBody.body, changed: inputChangedRowsOf(readAudit(runDir)) } });
+      const sendResult = await sendStep(target, flowName, content, shaToSend, { root: flowRoot, runDir, report: { runNo: runNumberOf(runId), now: new Date(), body: sendBody.body, changed: inputChangedRowsOf(readAudit(runDir)), notes: lastRowNotesOfRun(runDir) } });
       const sendRow = makeAuditRow({
         step, attempt: 1, verdict: sendResult.ok ? 'green' : 'red', gap: sendResult.ok ? null : sendResult.red, usd: 0, spendComplete: true, wallMs: 0, strike: false, at: now(),
         ...(sendResult.ok && typeof sendResult.sha256 === 'string' ? { sentSha256: sendResult.sha256 } : {}),
@@ -2722,6 +2730,7 @@ export async function resumeRun({
         name,
         runId: newRunId,
         sources: rerunSources,
+        lastRow: lastRowAnswers(state.inputsManifest), // M28 item 2: Rerun with my words uses the old run's answer
         catalogue,
         modelStep,
         // A fresh run never waits in-process — any signed ask it reaches

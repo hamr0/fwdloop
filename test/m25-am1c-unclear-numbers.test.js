@@ -39,11 +39,11 @@ test('(c) the builder: a clear dot column and a clear comma column build the cou
 test('(d) the builder: a column that mixes styles is refused with the same sentence and a cell of the column', async () => {
   const r = await buildSheetLine({ line: LINE, tables: tablesOf('mixed'), suggestions: [COUNT] });
   assert.deepEqual(r.ruleRows, []);
-  assert.deepEqual(r.refused.map((x) => x.why), [sentence('1,250')]);
-  // clear cells of both styles and no unclear one: the first cell whose style differs from the first clear cell's
+  assert.deepEqual(r.refused.map((x) => x.why), [`The Amount column writes decimals in two ways, like "8.50" and "12,50", so code can't check it as numbers. Write them all one way, then draft again.`]); // M28 item 5
+  // clear cells of both styles and no unclear one (M28 item 5): one cell of each style is shown
   const both = { sheet: sheetTable(parseCsv('Item,Amount\nA,"12,50"\nB,8.50\n')) };
   const r2 = await buildSheetLine({ line: LINE, tables: both, suggestions: [COUNT] });
-  assert.deepEqual(r2.refused.map((x) => x.why), [sentence('8.50')]);
+  assert.deepEqual(r2.refused.map((x) => x.why), [`The Amount column writes decimals in two ways, like "12,50" and "8.50", so code can't check it as numbers. Write them all one way, then draft again.`]);
 });
 
 test('(e) the builder: a text check on the unclear sheet still builds', async () => {

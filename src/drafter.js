@@ -65,6 +65,8 @@ import { isCountable } from './blockpick.js';
 import path from 'node:path';
 import { isCellsPath } from './closers.js';
 import { parseCsv, sheetTable } from './csv.js';
+import { sheetTooBigWords } from './sheetchecks.js';
+import { lastRowRefusal, lastRowText } from './lastrow.js';
 import { sheetSuggestProp, sheetOfferRules, agreedColumnWords } from './sheetoffer.js';
 import { uncoveredRules, csvRolesOf } from './sheetblock.js';
 import { withSheetRows, withSheetCard } from './sheetrows.js';
@@ -381,6 +383,8 @@ export async function draft({
   // M10 am17/am18: the picks of the plan this one follows (src/pickrecord.js entries), and a callback that is handed this draft's record (kept + newly answered) for the one writer
   carriedPicks = /** @type {import('./pickrecord.js').Entry[]} */ ([]), carriedChoices = /** @type {any[]|null} */ (null), carriedSheetDropped = /** @type {any[]} */ ([]), onSheetDropped = /** @type {(rec: any[]) => void} */ (() => {}), carriedShapeDropped = /** @type {any[]} */ ([]), onShapeDropped = /** @type {(rec: any[]) => void} */ (() => {}), onChoices = /** @type {(rec: any[]) => void} */ (() => {}), onPickRecord = /** @type {((r: {picks: import('./pickrecord.js').Entry[], kept: {line: number, rule: number, ruleText: string, check: Record<string, any>|null}[]}) => void)|null} */ (null),
   learnHints = /** @type {{text: string, ids: string[]}|null} */ (null),
+  // M28 items 1-2: the person's answers about each sheet's last row, by input name (src/lastrow.js)
+  lastRow = /** @type {import('./lastrow.js').Answers} */ ({}),
   mcpServers = /** @type {string[]|undefined} */ (undefined),
   // M13 piece 4: the job's flow type and its MCP pick (`mcpPickFor`: `{ok, server, tools}`), both set by code from the card; the drafter is told them, never asked for them
   flowType = /** @type {'plain'|'mcp'|'tickets'} */ ('plain'), mcp = /** @type {any} */ (null),
@@ -416,11 +420,18 @@ export async function draft({
   if (sendReds.length) return fail(sendReds, { box: 'job' });
   const menu = wiredMenu(skills);
   // The file inputs are read first, at $0, before a provider is built (a page input is fetched only after the price and cap gates, below).
-  const fileFacts = readInputFacts((arbiter.sources ?? []).filter((s) => s.kind !== 'page'));
+  const badRow = lastRowRefusal('draft', (arbiter.sources ?? []).filter((s) => s.kind === 'file'), lastRow);
+  if (badRow !== null) return fail([badRow], { box: 'inputs' });
+  const fileFacts = readInputFacts((arbiter.sources ?? []).filter((s) => s.kind !== 'page'), { sheetText: lastRowText(lastRow) });
   if (!fileFacts.ok) return fail(fileFacts.reds, { box: 'inputs' });
   // M27 item 1: every CSV input is looked at for an empty row before the first AI call, also one no check reads
-  const emptyFound = emptyRowSentences(Object.keys(fileFacts.sheets), Object.fromEntries(Object.entries(fileFacts.sheets).map(([role, text]) => [role, sheetTable(parseCsv(text))])));
-  if (emptyFound.length > 0) return fail(emptyFound, { box: 'inputs' });
+  // M28 item 4: and for a size over bareguard's cell cap, which says so beside another sheet's empty-row sentence
+  const sheetSaid = Object.entries(fileFacts.sheets).flatMap(([role, text]) => {
+    const table = sheetTable(parseCsv(text));
+    const big = sheetTooBigWords(table, role);
+    return big !== null ? [big] : emptyRowSentences([role], { [role]: table });
+  });
+  if (sheetSaid.length > 0) return fail(sheetSaid, { box: 'inputs' });
   // M13 piece 4: with flow type Tickets, a GitHub issues list is a ticket role, not a page: never fetched at draft; the drafter is told it exists and may suggest a label filter.
   // The job's flow type and MCP (server + every tool of its newest OK check) come from the card; the refusals are at $0, before any provider is built.
   const ticketSources = flowType === 'tickets' ? ticketSourcesOf(arbiter.sources) : [];
@@ -491,7 +502,7 @@ export async function draft({
       pages[s.role] = { text: fr.text, entry: fr.entry };
     }
   }
-  const facts = readInputFacts((arbiter.sources ?? []).filter((s) => !ticketSources.includes(s)), { pages });
+  const facts = readInputFacts((arbiter.sources ?? []).filter((s) => !ticketSources.includes(s)), { pages, read: fileFacts.sheets }); // M28: a sheet is read once per draft
   if (!facts.ok) { removeFrozenPages(/** @type {string} */ (draftDir), Object.values(pages).map((pg) => pg.entry.frozen)); return fail(facts.reds); }
 
   // M10 item 3: ONE map call per page input names the page's own words; code keeps what the saved page proves. Every round goes through the

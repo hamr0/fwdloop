@@ -154,8 +154,8 @@ test('the Chat tab keeps the page rules: no token on the page, every POST goes t
   const paths = [...code.matchAll(/authorPost\(\s*"([^"]+)"/g)].map((m) => m[1]).filter((x) => !x.endsWith('/')).sort();
   assert.deepEqual(paths, ['/api/author/draft', '/api/author/resume', '/api/author/resume-prepare', '/api/author/reuse-check', '/api/author/run', '/api/author/run', '/api/author/run-prepare']);
   assert.match(code, /authorPost\("\/api\/author\/" \+ id \+ "\/sign-prepare"/);
-  // the sign body is {hash} and nothing else (M13 p4 R2 removed the ticket # box, so no ticket rides along)
-  assert.ok(code.includes('authorPost("/api/author/" + id + "/sign", {hash: signInfo.hash})'));
+  // the sign body is {hash}, plus the last-row answers only when the person gave them (M28 item 2); no ticket rides along (M13 p4 R2 removed the ticket # box)
+  assert.ok(code.includes('authorPost("/api/author/" + id + "/sign", given ? {hash: signInfo.hash, lastRow: given} : {hash: signInfo.hash})'));
   assert.match(code, /authorPost\("\/api\/author\/" \+ id \+ "\/abandon"/);
 });
 

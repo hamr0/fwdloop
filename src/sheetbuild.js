@@ -14,13 +14,13 @@
 // fwd: isRec from src/isrec.js (M21 item 13)
 import { isRec } from './isrec.js';
 import { rubricVocabulary, claimSchema, groundedLiterals } from 'bareguard';
-import { SHEET_RULES, sheetCheckColumns, sheetCheckReds, bareguardChecks, unclearNumberColumn } from './sheetchecks.js';
+import { SHEET_RULES, sheetCheckColumns, sheetCheckReds, bareguardChecks, unclearNumberColumn, unclearNumberWords } from './sheetchecks.js';
 import { tableCheckFailsOnInput } from './sheetrun.js';
 import { isColumnChoiceRule } from './sheetoffer.js';
 import { rulesOfLine } from './sheetblock.js';
 import { wordsSaidOn } from './pagebits.js';
 import { REASON } from './reasons.js';
-import { sheetNotOneOfText, notFieldOfCheckText, notColumnOfText, notInYourWordsText, NO_ANSWER_BOX, TABLE_CHECK_FAILS, unclearNumbersText, SUGGESTION_NOT_OBJECT, notASheetLineText } from './refusalwords.js';
+import { sheetNotOneOfText, notFieldOfCheckText, notColumnOfText, notInYourWordsText, NO_ANSWER_BOX, TABLE_CHECK_FAILS, SUGGESTION_NOT_OBJECT, notASheetLineText } from './refusalwords.js';
 
 const V = /** @type {any} */ (rubricVocabulary);
 
@@ -39,7 +39,7 @@ export function toSuggestion(ai) {
 
 /**
  * @typedef {{check: any, covers: number[]}} Placed
- * @typedef {{line: number, rule: number, text: string, table: string, what: string, rows: number[]}} RuleFail a file check the rule holds that already fails on the draft's sheet (M25 am1b); `rows` the sheet's own failing row numbers (am1c), none for a count
+ * @typedef {{line: number, rule: number, text: string, table: string, what: string, rows: (number|string)[]}} RuleFail a file check the rule holds that already fails on the draft's sheet (M25 am1b); `rows` the sheet's own failing row numbers (am1c), none for a count
  * @typedef {{rule: number, text: string, state: 'built'|'column'|'agent-row'|'not-checked', reason: string|null, id: string|null}} RuleState
  * @param {{line: {n: number, text?: string, rules?: string[], guardrail?: string, rule?: string}, tables: Record<string, {header: string[], rows: any[]}>, suggestions: any[]}} o
  * @returns {Promise<{rows: RuleState[], ruleRows: Placed[], agentRows: Placed[], defaultRows: Placed[], checks: any[], refused: {helper: string, why: string}[], ruleFails: RuleFail[]}>}
@@ -80,7 +80,7 @@ export async function buildSheetLine({ line, tables, suggestions }) {
     if (f.rule === 'cells' && claimSchema(bareguardChecks([probe])[0]) === null) { refuse('claimSchema', NO_ANSWER_BOX); continue; }
     // M25 am1c: a check that reads a column as numbers is refused when `columnNumbers` (the one reader) says the column is no number column (unclear cells like `1,250`, or both styles mixed)
     const unclear = unclearNumberColumn(probe, tables[role]);
-    if (unclear !== null) { refuse('unclearNumbers', unclearNumbersText(unclear.column, unclear.cell)); continue; }
+    if (unclear !== null) { refuse('unclearNumbers', unclearNumberWords(unclear)); continue; }
     if (f.rule === 'table') {
       const fail = tableCheckFailsOnInput(probe, tables);
       // M25 am1b: a file check a `~` rule holds that fails on the draft's sheet is no Not checked: the draft is stopped, naming the rule and the rows (src/drafter.js). With no rule it is refused as before (M10b am5).

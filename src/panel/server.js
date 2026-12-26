@@ -370,7 +370,7 @@ function authorPost(res, url, body, author) {
   if (url === '/api/author/resume-prepare') { send(author.resumePrepare(body)); return; }
   if (url === '/api/author/resume') { send(author.resume(body)); return; }
   const sp = /^\/api\/author\/([^/]+)\/sign-prepare$/.exec(url);
-  if (sp) { send(author.signPrepare(sp[1])); return; }
+  if (sp) { send(author.signPrepare(sp[1], body)); return; }
   const sg = /^\/api\/author\/([^/]+)\/sign$/.exec(url);
   if (sg) { send(author.sign(sg[1], body)); return; }
   const rv = /^\/api\/author\/([^/]+)\/revise$/.exec(url);

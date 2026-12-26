@@ -5,6 +5,54 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.50.0] - 2026-12-26
+
+M28 and its amendments 1 and 2: the sheet fixes of bareloop v0.70.0. A panel asks whether a sheet's last row is a
+total, a too-big sheet is said as too big, and the words of some sheet checks say more. The POCs behind it (F353,
+F354) and the practice walks (F355) are in `docs/logs/FINDINGS.md`.
+
+### Added
+- For every .csv file input with 2 or more data rows, whose last row is not empty, the panel asks before any AI call,
+  at $0: `About sheet "feb": Is the last row a total?`, with the row under it and two buttons, `Yes, leave it out` and
+  `No, count it`. Yes leaves the last row out of the run's own copy; your file is never changed, and the "file
+  changed" note still compares with your own file. Web pages and tickets are not asked about (M28 items 1 and 3).
+- It asks on Draft, Revise, Start over, Run and Reuse. Sign & run uses the draft's answer and asks again if the file
+  changed since. Rerun with my words uses the old run's answer, and Resume keeps the copy it has. A run nobody can
+  answer (a schedule, an arriving file, `Run it anyway`) never asks: it uses an earlier run's answer, else it counts
+  the row (M28 item 2).
+- The terminal never asks and counts the row, unless `fwdloop draft` or `fwdloop run` names the sheet with
+  `--leave-out-last-row <input>`. Naming an input that has no last row to leave out stops at $0: `The input "feb" has no
+  last row to leave out. It must be a .csv file with 2 or more data rows, and its last row must not be empty. Nothing
+  spent.` (M28 amendment 1).
+- When a row was left out, the written result says: `Sheet "feb": rows 2 to 4 were read. Row 5 was left out: Total, ,
+  , 82`. Only the written file says it; the panel's Result tab does not name the left-out row.
+- Known limit: the AI is not told which button you pressed. No on a row that looks like a total can end red, because
+  the checks count the row and the AI may skip it. A red run writes no result file (M28 amendment 2).
+- Known limits: with two total rows at the bottom, only the last goes. A scheduled run that reuses Yes on a later file
+  with no total row loses a real row; the written result names it.
+
+### Changed
+- A sheet over 500,000 cells is stopped at $0 with `The sheet "feb" is too big to check: 520,000 cells, and the most
+  is 500,000.`, not called an unreadable table. The draft looks at every .csv file input; a run's start looks only at
+  the sheets that the plan's checks read (M28 item 4 and amendment 1).
+- Clearer words: `count of different Name values (blank cells are not counted)`, and `days since Due as of 2026-01-10
+  (below 0 when Due is later)`. A sentence that names empty rows, or the rows that break your rule, names the first 20,
+  then `and 99,980 more`. An unclear number names its own two readings, and a column that writes decimals in two ways
+  shows one of each. The written result says a row-math check's allowed difference, such as `(within 100)` (M28
+  item 5).
+- Blank lines right above a last row you left out go out with it, and do not stop the run as empty rows.
+- Signed jobs are not changed or signed again. A sheet job drafted before this release and not yet signed, with one of
+  the two reworded checks (days since, count of different values), may be refused at sign, with `The card shows
+  different checks from the plan on line <N>. Nothing was signed - draft again.`
+- A .csv row with fewer cells than the header no longer gets empty values for the missing columns, also in what the
+  AI's cell-reading tool gets.
+- The hint under Inputs no longer says "The page never reads the file.": the page shows a sheet's last row.
+- bare-agent ^0.65.0.
+
+### Fixed
+- A small file with very many blank lines, or with a very wide header and many short rows, no longer runs out of
+  memory (M28 item 6).
+
 ## [0.49.0] - 2026-12-24
 
 M27 and its amendment 1: the sheet changes of bareloop v0.69.0. An empty row in a sheet stops a draft and a run start

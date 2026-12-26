@@ -20,7 +20,9 @@ async function refused() {
   const sheet = path.join(w.inDir, 'feb.csv');
   writeFileSync(sheet, 'Item,Amount\na,1\n\nb,2\n');
   const inputs = inputsText([['resume', path.join(w.inDir, 'resume.md')], ['jd', path.join(w.inDir, 'jd.md')], ['feb', sheet]]);
-  const id = (await w.post('/api/author/draft', w.card({ job: JOB, inputs }))).json().draftId;
+  // M28 item 1: a sheet is first asked about its last row; "No, count it" goes on to the empty-row stop
+  const q = (await w.post('/api/author/draft', w.card({ job: JOB, inputs }))).json();
+  const id = (await w.post('/api/author/draft', w.card({ job: JOB, inputs, lastRow: { [q.sheet]: { answer: 'no', sha: q.sha } } }))).json().draftId;
   const s = await until(async () => { const j = (await rq(w.h.port, { url: `/api/author/${id}` })).json(); return j?.phase === 'stopped' ? j : null; }, 60000);
   return { w, id, s };
 }

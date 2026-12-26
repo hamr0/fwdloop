@@ -6225,3 +6225,93 @@ M27 amendment 1 — a sheet with uneven rows.
 1. M27 item 1 ("An empty row stops the draft. This is so for every .csv") does not hold for a .csv where a row has more or fewer cells than the header, or a column name repeats. Such a sheet does not stop the draft, as in bareloop v0.69.0.
 2. A run that checks such a sheet does not start: $0, no AI call, with today's sentence: `The input "feb" is not a proper table: a row has more or fewer cells than the header, or a column name repeats. Fix the sheet.`
 3. bareguard is asked for a way to find an empty row in such a sheet. fwdloop builds no check of its own for it.
+
+## M28 scope
+
+**M28 — SIGNED by hamr 2026-12-26 ("sign m28."), the text exactly as shown, below (.claude/scratch/loop-v070/m28-shown.md, sha256 7effc98524ec…).** Why: bareloop v0.70.0 is released; hamr picked "A" (take everything, with the Total question). The $0 POC F353 passed P1 to P6 and P8; its P7 failed on one case (a blank line right above a left-out Total row does not stop; bareloop v0.70.0, run on the same sheet, does the same), told to hamr before the signature and named in item 8. The number M28 was the orchestrator's suggestion, told to hamr before the signature. Three rules of item 2 are not from bareloop, told to hamr before the signature: Sign & run asks again on a changed file, Rerun keeps the old answer, the terminal never asks.
+
+M28 — copy the sheet fixes of bareloop v0.70.0.
+
+Everything is copied from the release tag v0.70.0, words and rules. Where an older signed line says something else, this text replaces it; item 8 names each one.
+
+1. The Total row. For every .csv file input with 2 or more data rows, the panel asks once, before any AI call, at $0:
+   - `About sheet "feb": Is the last row a total?`, with the row shown under it, and two buttons: `Yes, leave it out` and `No, count it`.
+   - Yes: the last row is left out of the run's own copy. Your file is never changed. No: the row counts, as today.
+   - Nothing is guessed. A last row with only empty cells is not asked about. Web pages and tickets are not asked about.
+2. When it asks:
+   - It asks when you press Draft, Revise, Start over, Run or Reuse.
+   - Sign & run after a draft uses the draft's answer. If the file changed since the draft, it asks again.
+   - Rerun with my words uses the old run's answer. Resume keeps the copy it has.
+   - A scheduled run never asks. It uses the answer of the last run, and counts the row when there is none.
+   - The terminal never asks. It counts the row, unless the command names the sheet whose last row to leave out.
+3. The answer is kept with the run's inputs in run.json. When a row was left out, the written result says: `Sheet "feb": rows 2 to 4 were read. Row 5 was left out: Total, , , 82`. The "file changed" note still compares with your own file.
+4. Too big. A sheet over 500,000 cells stops the draft and the run at $0 with: `The sheet "feb" is too big to check: 520,000 cells, and the most is 500,000.`
+5. Clearer words:
+   - `count of different Name values (blank cells are not counted)`
+   - `days since Due as of 2026-01-10 (below 0 when Due is later)`
+   - More than 20 bad rows: the first 20 are named, then `and 99,980 more`.
+   - An unclear number names its own two readings: `"12,500" that could mean 12500 or 12.5`. A column that writes decimals in two ways shows one of each.
+   - The written result says a row-math check's allowed difference: `(within 100)`.
+6. A small file with very many blank lines, or with a very wide header and many short rows, no longer runs out of memory.
+7. bare-agent goes from ^0.62.0 to ^0.65.0, only if our own checks pass on it. If they do not, it stays and hamr is told.
+8. Replaced signed lines: M27 item 1, "An empty row stops the draft" and its run-start twin, only for blank lines right above a last row you left out: they go out with it. M27 item 4, the words of the two checks in item 5.
+9. No signed job is changed or signed again.
+
+Known limits: with two total rows at the bottom, only the last goes. A scheduled run that reuses Yes on a later file with no total row loses a real row; the written result names it.
+
+Not copied: the page refresh and the "AI can't be reached" words (F353 showed fwdloop does not have these problems), and bareloop's git and worktree changes.
+
+Done when: hamr runs a sheet with a Total row on his panel with deepseek-flash, presses Yes, and the right sum is green; the same sheet with No counts the row; Reuse asks again; the full suite is green.
+
+Must fail when: an AI call is made before the question; hamr's file changes; a left-out row reaches the AI or a check; a row is left out with no Yes behind it; an untouched file is called changed; a result with a left-out row does not name it; a signed job's hash changes.
+
+### Built after signing — not signed text
+
+Built 2026-12-26 on branch copy-loop-v070; released in 0.50.0. hamr walked it the same day and signed the exit (M28 exit, below).
+
+- Item 1-3: `src/lastrow.js` owns the question's sheets, the cut, the record on the input's `run.json` entry (`lastRow`), the result line, an earlier run's answers and the child flags. The panel asks in its own question box; a door answers 409 with `refused: "last-row"` until it has the answer. A draft's answers are kept on its plan's card (`card.json` / `card-<n>.json`); no new run-folder file.
+- Terminal: `fwdloop draft` and `fwdloop run` take `--leave-out-last-row <input>` (may repeat). The panel also hands its child `--count-last-row <input>` (the "No", recorded as `{answer:"no"}`) and `--last-row-sha <input>=<sha256>` (an answer for a file that changed in between is not used). A flag naming a sheet that cannot be asked is refused at $0 (the sentence for `--leave-out-last-row` is M28 am1 item 1).
+- Item 4: the run start says "too big" for a sheet a check reads (where it already looked); a sheet no check reads is looked at by the draft only.
+- Item 6: a row's `cells` and `byName` now hold only the cells the row has, so a short row no longer shows empty boxes for the header's other columns to any reader, the AI's `addressCells` tool included (`raw` is unchanged).
+- Item 7: bare-agent 0.65.0; the lock moves bare-agent and cron-parser only.
+- The Inputs hint's last sentence was changed by M28 am1 item 2.
+
+**M28 am1 — SIGNED by hamr 2026-12-26 ("sign m28 am1, update the test, practice run ok"), the text exactly as shown, below (.claude/scratch/loop-v070/m28-am1-shown.md, sha256 e6affd5ab3a4…).** Why: the M28 build found two missing or untrue screen words and one signed sentence that reads wider than bareloop does. "update the test" is the saved copies of test/m19-block-same.test.js (3 entries) and test/m19-s5-brief-same.test.js (4 entries), whose only change is M28 item 5's ` (below 0 when Due date is later)`; "practice run ok" is a paid practice walk by the orchestrator, $1.00 at most. Neither is part of this text.
+
+M28 amendment 1 — three small words.
+
+1. The terminal: when `--leave-out-last-row` names an input that has no last row to leave out, the command stops at $0 with: `The input "feb" has no last row to leave out. It must be a .csv file with 2 or more data rows, and its last row must not be empty. Nothing spent.`
+2. The hint under Inputs loses its last sentence, `The page never reads the file.` It is no longer true: the page shows a sheet's last row. The rest of the hint stays.
+3. M28 item 4: the draft looks at every .csv file input. The run's start looks only at the sheets that the plan's checks read, as in bareloop v0.70.0.
+
+### Built after signing — not signed text (M28 am1)
+
+Built 2026-12-26 on branch copy-loop-v070; released in 0.50.0. hamr walked it the same day and signed the exit (M28 exit, below).
+
+- Item 1: `draft` and `run` print the signed sentence for `--leave-out-last-row` (after the command's own `fwdloop:` / `draft refused at $0` prefix). `--count-last-row`, the panel's own flag, has no signed sentence and prints the command's words only (`run: --count-last-row one. Nothing spent.`).
+- Item 2: the hint under Inputs ends at "(http:// or https://)."
+- Item 3: no code change; `test/m28-terminal.test.js` holds it.
+- The saved copies of `test/m19-block-same.test.js` (3 entries) and `test/m19-s5-brief-same.test.js` (4 entries) were re-baselined for M28 item 5's words alone.
+
+**M28 am2 — SIGNED by hamr 2026-12-26 ("sign m28 am2"), the text exactly as shown, below (.claude/scratch/loop-v070/m28-am2-shown.md, sha256 b63ee24c1c95…).** Why: in the paid practice walk of 2026-12-26 (deepseek-flash) the sheet with a Total row, reused with No, went red after 3 tries: the checks counted the row, the AI answered without it. hamr ruled "follow loop". A sheet with no total row, answered No, was green on a fresh draft and on Reuse (sum 133, largest 51, 4 rows). The practice walks cost $0.0418 in total.
+
+M28 amendment 2 — the No answer, as in bareloop v0.70.0.
+
+1. In M28 "Done when", `the same sheet with No counts the row` becomes: `a sheet with no total row, answered No, counts every row`.
+2. Known limit, added: the AI is not told which button was pressed. No on a row that looks like a total can end red, because the checks count the row and the AI may skip it. A red run writes no result file.
+
+### Built after signing — not signed text (M28 am2)
+
+- No code change.
+- Full suite at 8cd614eb, in a tracked-only copy with an empty HOME: 6560 tests, 6554 pass, 0 fail, 6 skipped; typecheck 0.
+- The practice walks are F355 in `docs/logs/FINDINGS.md`.
+- hamr walked it on their own panel on 2026-12-26 and signed the exit the same day (M28 exit, below).
+
+**M28 exit — SIGNED by hamr 2026-12-26 ("sign m28 exit"), the text exactly as shown (.claude/scratch/loop-v070/m28-exit-shown.md, sha256 b2aefad22a3d…).**
+
+M28 exit — done.
+
+1. hamr's walk, 2026-12-26, his own panel, deepseek-flash, job m28-yes: run-1, the sheet with a Total row, Yes: green, sum 82, largest 50, 3 rows, and the result names row 5 as left out. run-2, Reuse, asked again, Yes: the same. run-3, Reuse with a sheet that has no total row, asked again, No: green, sum 133, largest 51, 4 rows.
+2. The full suite is green at 8cd614eb: 6560 tests, 6554 pass, 0 fail, 6 skipped. Only docs changed since.
+3. The self-review found nothing to fix now. Its four later items are in the fix ledger. One of them: the Result tab does not say that a row was left out, only the written file does, as in bareloop v0.70.0.
+4. Not tried live: a scheduled run, a file-arrival start with a sheet, a Tickets job that also has a sheet, and a row edit or a Sign after a failed revise.

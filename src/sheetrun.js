@@ -15,7 +15,7 @@ import { gradedChecks, sharedChecks, gradedIdOf } from './sheetclaims.js';
 import { isRec } from './isrec.js';
 import {
   inputsNotSavedText, inputUnknownText, inputTableMissingText, inputMissingText, inputsChangedText, CHECK_NO_SHEET, checkStoppedText, checkNotFinishedText,
-  SHEET_STEP_NEEDS_OBJECT, NO_DETAIL, SHEET_CHECK_FAILED, tableCheckFailsOnInputText, emptyRowsText,
+  SHEET_STEP_NEEDS_OBJECT, NO_DETAIL, SHEET_CHECK_FAILED, tableCheckFailsOnInputText, emptyRowsText, ROWS_NAMED, rowsNotNamed,
 } from './refusalwords.js';
 
 /** The sheet inputs any step's `close.sheet` reads, once each, in order. @param {any[]} steps @returns {string[]} */
@@ -67,10 +67,23 @@ export function readRunSheets(runDir, checks) {
 }
 
 /**
- * M25 am1f item 2: bareguard's `renderGaps`, except that an `empty-rows` gap (bareguard has no sentence for it) reads `emptyRowsText`, from the gap's typed row items. ONE reader of the sheet gaps' words, at draft time and run time.
- * @param {any[]} gaps @param {(g: any) => string} tableOf M27 item 2: the sheet a gap's check reads (a gap carries no table of its own) @returns {string}
+ * THE ONE maker of the row list a person reads (M28 item 5): the rows, sorted, the first `ROWS_NAMED`; when there are more, one last entry says how many (`99,980 more`), so the sentence joins it like any list. The count
+ * holds what is not listed: bareguard lists only the first items of a gap (`itemsTotal`), and an empty-row gap's table may leave blank lines out (`leftOut`, src/csv.js `sheetTable`).
+ * @param {number[]} nums the gaps' row numbers @param {any[]} gaps each with `items` @param {number} [leftOut] @returns {(number|string)[]}
  */
-function gapWords(gaps, tableOf) {
+// borrowed-from: bareloop src/sheetchecks.js@v0.70.0 (rowsToName)
+function rowsToName(nums, gaps, leftOut = 0) {
+  const rows = [...new Set(nums)].sort((x, y) => x - y);
+  const unlisted = gaps.reduce((n, g) => n + (typeof g.itemsTotal === 'number' && Array.isArray(g.items) ? g.itemsTotal - g.items.length : 0) + (g.kind === 'empty-rows' ? leftOut : 0), 0);
+  const rest = rows.length + unlisted - ROWS_NAMED;
+  return rest > 0 && rows.length > 0 ? [...rows.slice(0, ROWS_NAMED), rowsNotNamed(rest)] : rows;
+}
+
+/**
+ * M25 am1f item 2: bareguard's `renderGaps`, except that an `empty-rows` gap (bareguard has no sentence for it) reads `emptyRowsText`, from the gap's typed row items. ONE reader of the sheet gaps' words, at draft time and run time.
+ * @param {any[]} gaps @param {(g: any) => string} tableOf M27 item 2: the sheet a gap's check reads (a gap carries no table of its own) @param {number} [leftOut] blank lines the table holds no row for @returns {string}
+ */
+function gapWords(gaps, tableOf, leftOut = 0) {
   /** @type {string[]} */
   const parts = [];
   /** @type {any[]} */
@@ -78,7 +91,7 @@ function gapWords(gaps, tableOf) {
   const flush = () => { if (run.length) parts.push(renderGaps(run)); run = []; };
   for (const g of Array.isArray(gaps) ? gaps : []) {
     const rows = g?.kind === 'empty-rows' && Array.isArray(g.items) ? g.items.map((i) => Number.parseInt(String(i), 10)).filter(Number.isInteger) : [];
-    if (rows.length > 0) { flush(); parts.push(emptyRowsText(rows, tableOf(g))); } else run.push(g);
+    if (rows.length > 0) { flush(); parts.push(emptyRowsText(rowsToName(rows, [g], leftOut), tableOf(g))); } else run.push(g);
   }
   flush();
   return parts.join('; ');
@@ -162,7 +175,7 @@ export async function tableChecksFailingOnInput(declaration, tables) {
  * M25 am1b: the one place a `table` check is run on the draft-time sheet (M10b am5): what failed in bareguard's words (for a rowMath: `rows where the result is wrong: 3`, the sheet's own row numbers), or null when it
  * passes, is no table check, or cannot be run (a `stopped` check, a rubric or sheet bareguard cannot read: the draft's own sheet look has said so). Bareguard names the failing rows only, not their cells.
  * M25 am1c: `rows` are the failing rows' numbers read from the gaps' typed `items` (the number before any `:`), sorted, none when a gap has no row items (a row count) or an item does not start with a number.
- * @param {any} c one sheet check @param {Record<string, {header: string[], rows: any[]}>} tables @returns {{what: string, rows: number[]}|null}
+ * @param {any} c one sheet check @param {Record<string, {header: string[], rows: any[], blankRowsLeftOut?: number}>} tables @returns {{what: string, rows: (number|string)[]}|null} `rows` = the list a person reads (`rowsToName`)
  */
 export function tableCheckFailsOnInput(c, tables) {
   if (!isRec(c) || c.rule !== 'table' || typeof c.table !== 'string' || !isRec(tables[c.table])) return null;
@@ -174,10 +187,10 @@ export function tableCheckFailsOnInput(c, tables) {
     row = runTableChecks(rubric, 'sheet', { [c.table]: tables[c.table] }).find((r) => r.id === c.id);
   } catch { return null; }
   if (!row || row.verdict !== 'red') return null;
-  const gaps = gapWords(row.gaps, () => c.table);
+  const gaps = gapWords(row.gaps, () => c.table, tables[c.table].blankRowsLeftOut);
   const items = row.gaps.flatMap((/** @type {any} */ g) => (Array.isArray(g.items) ? g.items : []));
   const nums = items.map((/** @type {unknown} */ i) => Number.parseInt(String(i), 10));
-  const rows = items.length > 0 && row.gaps.every((/** @type {any} */ g) => Array.isArray(g.items) && g.items.length > 0) && nums.every(Number.isInteger) ? [...new Set(nums)].sort((x, y) => x - y) : [];
+  const rows = items.length > 0 && row.gaps.every((/** @type {any} */ g) => Array.isArray(g.items) && g.items.length > 0) && nums.every(Number.isInteger) ? rowsToName(nums, row.gaps, tables[c.table].blankRowsLeftOut) : [];
   return { what: gaps.startsWith(`${c.id}: `) ? gaps.slice(c.id.length + 2) : gaps, rows };
 }
 
