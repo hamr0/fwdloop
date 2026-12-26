@@ -49,7 +49,7 @@
     "NOTICE"
   ],
   "dependencies": {
-    "bare-agent": "^0.62.0",
+    "bare-agent": "^0.65.0",
     "barebrowse": "^0.31.0",
     "bareguard": "^0.44.0",
     "litectx": "^0.32.0"
