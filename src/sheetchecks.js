@@ -14,7 +14,7 @@ import { checkTables, tableSha, groundedLiterals, rubricVocabulary } from 'bareg
 import { wordsSaidOn, lineRules } from './pagebits.js';
 import { isRec } from './isrec.js';
 import { columnNumbers } from './sheetfind.js';
-import { SHEET_CHECK_WORDS, unclearNumbersText, unclearMarkText, twoDecimalStylesText } from './refusalwords.js';
+import { SHEET_CHECK_WORDS, unclearNumbersText, unclearMarkText, twoDecimalStylesText, sheetTooBigText } from './refusalwords.js';
 
 /** the bareguard rules a sheet check may use (`diff` is out of scope for M10b) */
 export const SHEET_RULES = Object.freeze(['cells', 'table']);
@@ -277,6 +277,19 @@ export function unclearNumberWords(u) {
   return unclearNumbersText(u.column, u.cell, whole, other, english, english.replace(/[.,]/g, (m) => (m === ',' ? '.' : ',')));
 }
 
+// borrowed-from: bareloop src/sheetchecks.js@v0.70.0 (sheetTooBigWords)
+/**
+ * M28 item 4: THE ONE owner of "bareguard gives this sheet no table because it is over its cell cap": the person's sentence, with the sheet's cells (rows x columns) and bareguard's own limit; null for a sheet within it
+ * (its `tableSha` is then null for its shape, and the caller says that). The run start and the line checks ask when `tableSha` is null or bareguard says `unreadable-table`; the drafting start look (src/drafter.js) asks
+ * of every CSV input. bareguard tests the size before the shape.
+ * @param {{header: string[], rows: any[]}} table @param {string} name the sheet's input label @returns {string|null}
+ */
+export function sheetTooBigWords(table, name) {
+  const most = /** @type {any} */ (rubricVocabulary).cells.tableMaxCells;
+  const cells = Math.max(table.header.length * table.rows.length, table.header.length); // a header alone can be over the cap
+  return cells > most ? sheetTooBigText(name, cells, most) : null;
+}
+
 /**
  * M24 decimal-comma half, M25 E: each check that reads a column as a number whose decimal mark `columnNumbers` decided is `,` signs `decimals: [{column, decimal: ','}]` for exactly those columns (bareguard 0.43.0, `commaNumberColumns`).
  * A `decimals` the check already carries (an AI-sent one) is dropped first: code's alone. A dot column, a mixed column and any other check are returned as they are (no `decimals`, so their rubricSha stays).
@@ -335,7 +348,10 @@ export function sheetCheckReds(checks, line, tables) {
   for (const p of problems) {
     const key = `${p.kind}\u0000${p.table}`;
     if (p.kind === 'no-table' && !seen.has(key)) reds.push(`${at} the sheet check reads "${p.table}", which has no saved copy to test against`);
-    else if (p.kind === 'unreadable-table' && !seen.has(key)) reds.push(`${at} bareguard cannot read "${p.table}" as a table (a row with more or fewer cells than the header, or a repeated column name); fix the sheet`);
+    else if (p.kind === 'unreadable-table' && !seen.has(key)) {
+      const big = tables[String(p.table)] ? sheetTooBigWords(tables[String(p.table)], String(p.table)) : null;
+      reds.push(big === null ? `${at} bareguard cannot read "${p.table}" as a table (a row with more or fewer cells than the header, or a repeated column name); fix the sheet` : `${at} ${big}`);
+    }
     else if (p.kind === 'not-a-column') reds.push(columnRed(String(p.column), String(p.table)));
     else if (p.kind === 'refused' && typeof p.index === 'number' && isRec(checks[p.index]) && tables[checks[p.index].table]) {
       // bareguard names no column of a check it refuses; the person is told the wrong column first, as before

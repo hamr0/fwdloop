@@ -103,23 +103,24 @@ function records(text) {
  * Parse CSV text into { header, rows } (RFC 4180 quoting, see `records`).
  * `rows[i]` is `{ rowNumber, cells: { A: '...', B: '...' }, byName: { Customer: '...' }, raw: ['...', '...'] }` (`raw` is the row's cells exactly as the file has them: no padding, nothing cut)
  * where `rowNumber` is the real sheet line the row starts on (header is row 1; a blank line is skipped but still counted, so it never shifts the rows below).
+ * M28 item 6: `cells` and `byName` have a key only for a cell the row HAS (read a missing one as ''), so a row costs its own cells and never the header's width; a repeated header name is its LAST column.
  */
 export function parseCsv(text) {
   const recs = records(text);
   if (recs.length === 0) return { header: [], rows: [] };
   const header = recs[0].fields;
+  // borrowed-from: bareloop src/csv.js@v0.70.0 (lastAt and the row's own cells only; `cells` by letter is fwd's own)
+  const lastAt = new Map(header.map((name, col) => [name, col]));
   const rows = [];
   for (let i = 1; i < recs.length; i += 1) {
     const fields = recs[i].fields;
     const blankBefore = recs[i].line - recs[i - 1].endLine - 1; // real blank lines right before this row (a quoted cell's own line breaks are not blank lines)
     const cells = {};
-    const byName = {};
-    header.forEach((name, col) => {
-      const letter = colLetter(col);
-      const val = fields[col] ?? '';
-      cells[letter] = val;
-      byName[name] = val;
-    });
+    const byName = Object.create(null); // no prototype: a row with no "constructor" cell reads as missing, not as Object's own
+    for (let col = 0; col < Math.min(fields.length, header.length); col += 1) {
+      cells[colLetter(col)] = fields[col];
+      if (lastAt.get(header[col]) === col) byName[header[col]] = fields[col];
+    }
     rows.push({ rowNumber: recs[i].line, blankBefore, cells, byName, raw: [...fields] });
   }
   return { header, rows };

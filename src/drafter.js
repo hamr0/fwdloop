@@ -65,6 +65,7 @@ import { isCountable } from './blockpick.js';
 import path from 'node:path';
 import { isCellsPath } from './closers.js';
 import { parseCsv, sheetTable } from './csv.js';
+import { sheetTooBigWords } from './sheetchecks.js';
 import { sheetSuggestProp, sheetOfferRules, agreedColumnWords } from './sheetoffer.js';
 import { uncoveredRules, csvRolesOf } from './sheetblock.js';
 import { withSheetRows, withSheetCard } from './sheetrows.js';
@@ -419,8 +420,13 @@ export async function draft({
   const fileFacts = readInputFacts((arbiter.sources ?? []).filter((s) => s.kind !== 'page'));
   if (!fileFacts.ok) return fail(fileFacts.reds, { box: 'inputs' });
   // M27 item 1: every CSV input is looked at for an empty row before the first AI call, also one no check reads
-  const emptyFound = emptyRowSentences(Object.keys(fileFacts.sheets), Object.fromEntries(Object.entries(fileFacts.sheets).map(([role, text]) => [role, sheetTable(parseCsv(text))])));
-  if (emptyFound.length > 0) return fail(emptyFound, { box: 'inputs' });
+  // M28 item 4: and for a size over bareguard's cell cap, which says so beside another sheet's empty-row sentence
+  const sheetSaid = Object.entries(fileFacts.sheets).flatMap(([role, text]) => {
+    const table = sheetTable(parseCsv(text));
+    const big = sheetTooBigWords(table, role);
+    return big !== null ? [big] : emptyRowSentences([role], { [role]: table });
+  });
+  if (sheetSaid.length > 0) return fail(sheetSaid, { box: 'inputs' });
   // M13 piece 4: with flow type Tickets, a GitHub issues list is a ticket role, not a page: never fetched at draft; the drafter is told it exists and may suggest a label filter.
   // The job's flow type and MCP (server + every tool of its newest OK check) come from the card; the refusals are at $0, before any provider is built.
   const ticketSources = flowType === 'tickets' ? ticketSourcesOf(arbiter.sources) : [];

@@ -81,6 +81,7 @@ import { citedLineOf, writeCitedLine, quotesOfLines } from './cited-record.js';
 import { tableSha } from 'bareguard';
 import { sheetRolesOf, readRunSheets, emptyRowSentences, frozenTable } from './sheetrun.js';
 import { writeSheetLine } from './sheet-record.js';
+import { sheetTooBigWords } from './sheetchecks.js';
 import { runWorkMs } from './worktime.js';
 import { appendAudit, appendHistory, readAudit, readHistory, endRow, readHaltRecord, readLog, readRunState, readSavedAnswer, nextHaltConsumedName, isNotRunEnd, isSpendFloorEnding, isResumableEnding, isGoodEnding, isStopNote, INPUT_CHANGED_VERDICT, inputChangedRowsOf } from './books.js';
 import { learnAtRunEnd, hintsForRun, placeSpecOf } from './learnstore.js';
@@ -495,7 +496,7 @@ export async function freezeInputs(runDir, sources, { fetchPage, tableRoles = []
     if (tableRoles.includes(id)) {
       const table = isCellsPath(frozenPath) ? frozenTable(runDir, basename(frozenPath)) : null;
       const tsha = table === null ? null : tableSha(table);
-      if (table === null || tsha === null) return { ok: false, red: inputNotTableText(id) };
+      if (table === null || tsha === null) return { ok: false, red: (table === null ? null : sheetTooBigWords(table, id)) ?? inputNotTableText(id) }; // M28 item 4: too big is said as too big
       entry.tableSha = tsha;
       sheetTables[id] = table;
     }
