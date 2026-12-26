@@ -9,7 +9,7 @@ export default function wrapped() {
     if (process.env.FWDLOOP_TEST_DRAFT_SENT) appendFileSync(process.env.FWDLOOP_TEST_DRAFT_SENT, `${JSON.stringify(messages)}\n`);
     const reply = await gen(messages, ...rest);
     const first = reply.toolCalls?.[0]?.arguments?.steps?.[0];
-    if (first) first.reads = [process.env.FWDLOOP_TEST_DRAFT_READS ?? 'resume'];
+    if (first) first.reads = (process.env.FWDLOOP_TEST_DRAFT_READS ?? 'resume').split(',');
     return reply;
   };
   return made;

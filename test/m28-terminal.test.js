@@ -20,6 +20,8 @@ const FAKE_STEP = path.join(HERE, 'fixtures', 'm4e-fake-model-step.mjs');
 const SHEET = 'Id,Amount\n1,10\n2,22\nTotal,32\n';
 const CUT = 'Id,Amount\n1,10\n2,22\n';
 
+const noRow = (name) => `The input "${name}" has no last row to leave out. It must be a .csv file with 2 or more data rows, and its last row must not be empty. Nothing spent.`;
+
 /** @param {import('node:test').TestContext} t */
 function world(t) {
   const work = mkdtempSync(path.join(tmpdir(), 'fwdloop-m28-cli-'));
@@ -74,7 +76,7 @@ test('the terminal counts the last row unless the command names the sheet; a nam
 
   const bad = w.run('bad', '--leave-out-last-row', 'jd');
   assert.notEqual(bad.status, 0);
-  assert.match(bad.stderr, /run: --leave-out-last-row jd\. Nothing spent\./);
+  assert.ok(bad.stderr.includes(noRow('jd')), bad.stderr);
   assert.equal(existsSync(path.join(w.flowDir, 'runs', 'bad')), false, 'no run folder is left');
 
   const askId = /fwdloop answer (\S+) /.exec(left.stdout)?.[1];
@@ -89,13 +91,6 @@ test('the terminal counts the last row unless the command names the sheet; a nam
   assert.equal(readFileSync(w.input(id).frozen, 'utf8'), CUT);
 });
 
-test('a draft naming a sheet that is not an input is refused at $0, by name', (t) => {
-  const w = world(t);
-  const d = w.draft('--leave-out-last-row', 'nosuch');
-  assert.notEqual(d.status, 0);
-  assert.match(d.stderr, /draft: --leave-out-last-row nosuch\. Nothing spent\./);
-});
-
 test('a draft naming the sheet sends the AI no request holding the left-out row (without the flag it does)', (t) => {
   const sent = (...args) => {
     const w = world(t);
@@ -107,4 +102,50 @@ test('a draft naming the sheet sends the AI no request holding the left-out row 
   const cut = sent('--leave-out-last-row', 'resume');
   assert.ok(cut.length > 0);
   assert.doesNotMatch(cut, /Total,32|Total \| 32/);
+});
+
+// M28 am1 item 1: the sentence, for every input that has no last row to leave out
+for (const [what, name, oneCsv] of [['an unknown name', 'nosuch', 'A\n1\n2\n'], ['a web page', 'web', 'A\n1\n2\n'], ['a file that is not a .csv', 'jd', 'A\n1\n2\n'], ['one data row', 'one', 'A\n1\n'], ['an empty last row', 'one', 'A,B\n1,2\n3,4\n,\n']]) {
+  test(`--leave-out-last-row naming ${what}: draft and run stop at $0 with the signed sentence`, (t) => {
+    const w = world(t);
+    const one = path.join(w.work, 'one.csv');
+    writeFileSync(one, 'A\n1\n2\n');
+    const prose = path.join(w.work, 'prose.txt');
+    writeFileSync(prose, `${readFileSync(prose, 'utf8').trimEnd()}\nguardrail: source one = file:${one}\nguardrail: source web = page:https://example.com/list\n`);
+    w.env.FWDLOOP_TEST_DRAFT_READS = 'resume,one,web';
+    writeFileSync(one, oneCsv);
+    const d = w.draft('--leave-out-last-row', name);
+    assert.notEqual(d.status, 0);
+    assert.ok(d.stderr.includes(noRow(name)), d.stderr);
+    assert.equal(existsSync(path.join(w.work, 'draft')), false, 'no draft folder');
+
+    writeFileSync(one, 'A\n1\n2\n');
+    const signed = w.draft();
+    assert.equal(signed.status, 0, signed.stderr + signed.stdout);
+    w.sign();
+    writeFileSync(one, oneCsv);
+    const r = w.run('bad', '--source', `one=${one}`, '--leave-out-last-row', name);
+    assert.notEqual(r.status, 0);
+    assert.ok(r.stderr.includes(noRow(name)), r.stderr);
+    assert.equal(existsSync(path.join(w.flowDir, 'runs', 'bad')), false, 'no run');
+  });
+}
+
+// M28 item 4, am1 item 3: the draft looks at every .csv input; the run's start looks only at the sheets a check reads
+test('a too-big .csv that no check reads: the draft stops, a run starts', (t) => {
+  const w = world(t);
+  const big = `${Array.from({ length: 20 }, (_, i) => `c${i}`).join(',')}\n${`${Array(20).fill('1').join(',')}\n`.repeat(26000)}`;
+  const said = 'The sheet "resume" is too big to check: 520,000 cells, and the most is 500,000.';
+  writeFileSync(w.sheet, big);
+  const stopped = w.draft();
+  assert.notEqual(stopped.status, 0);
+  assert.ok(stopped.stderr.includes(said), stopped.stderr.slice(0, 600));
+  writeFileSync(w.sheet, SHEET);
+  const d = w.draft();
+  assert.equal(d.status, 0, d.stderr + d.stdout);
+  w.sign();
+  writeFileSync(w.sheet, big);
+  const r = w.run('big');
+  assert.equal(r.status, 0, (r.stderr + r.stdout).slice(-600));
+  assert.equal(w.input('big').tableSha, undefined, 'no check reads it');
 });

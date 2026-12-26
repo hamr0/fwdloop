@@ -6270,11 +6270,11 @@ Must fail when: an AI call is made before the question; hamr's file changes; a l
 Built 2026-12-26 on branch copy-loop-v070; not released, not walked, no exit signed.
 
 - Item 1-3: `src/lastrow.js` owns the question's sheets, the cut, the record on the input's `run.json` entry (`lastRow`), the result line, an earlier run's answers and the child flags. The panel asks in its own question box; a door answers 409 with `refused: "last-row"` until it has the answer. A draft's answers are kept on its plan's card (`card.json` / `card-<n>.json`); no new run-folder file.
-- Terminal: `fwdloop draft` and `fwdloop run` take `--leave-out-last-row <input>` (may repeat). The panel also hands its child `--count-last-row <input>` (the "No", recorded as `{answer:"no"}`) and `--last-row-sha <input>=<sha256>` (an answer for a file that changed in between is not used). A flag naming a sheet that cannot be asked is refused at $0 with the flag and the name only (`run: --leave-out-last-row jd. Nothing spent.`): no sentence was signed for it.
+- Terminal: `fwdloop draft` and `fwdloop run` take `--leave-out-last-row <input>` (may repeat). The panel also hands its child `--count-last-row <input>` (the "No", recorded as `{answer:"no"}`) and `--last-row-sha <input>=<sha256>` (an answer for a file that changed in between is not used). A flag naming a sheet that cannot be asked is refused at $0 (the sentence for `--leave-out-last-row` is M28 am1 item 1).
 - Item 4: the run start says "too big" for a sheet a check reads (where it already looked); a sheet no check reads is looked at by the draft only.
 - Item 6: a row's `cells` and `byName` now hold only the cells the row has, so a short row no longer shows empty boxes for the header's other columns to any reader, the AI's `addressCells` tool included (`raw` is unchanged).
 - Item 7: bare-agent 0.65.0; the lock moves bare-agent and cron-parser only.
-- The Inputs hint "The page never reads the file." was not changed; its new wording is open.
+- The Inputs hint's last sentence was changed by M28 am1 item 2.
 
 **M28 am1 — SIGNED by hamr 2026-12-26 ("sign m28 am1, update the test, practice run ok"), the text exactly as shown, below (.claude/scratch/loop-v070/m28-am1-shown.md, sha256 e6affd5ab3a4…).** Why: the M28 build found two missing or untrue screen words and one signed sentence that reads wider than bareloop does. "update the test" is the saved copies of test/m19-block-same.test.js (3 entries) and test/m19-s5-brief-same.test.js (4 entries), whose only change is M28 item 5's ` (below 0 when Due date is later)`; "practice run ok" is a paid practice walk by the orchestrator, $1.00 at most. Neither is part of this text.
 
@@ -6283,3 +6283,12 @@ M28 amendment 1 — three small words.
 1. The terminal: when `--leave-out-last-row` names an input that has no last row to leave out, the command stops at $0 with: `The input "feb" has no last row to leave out. It must be a .csv file with 2 or more data rows, and its last row must not be empty. Nothing spent.`
 2. The hint under Inputs loses its last sentence, `The page never reads the file.` It is no longer true: the page shows a sheet's last row. The rest of the hint stays.
 3. M28 item 4: the draft looks at every .csv file input. The run's start looks only at the sheets that the plan's checks read, as in bareloop v0.70.0.
+
+### Built after signing — not signed text (M28 am1)
+
+Built 2026-12-26 on branch copy-loop-v070; not released, not walked, no exit signed.
+
+- Item 1: `draft` and `run` print the signed sentence for `--leave-out-last-row` (after the command's own `fwdloop:` / `draft refused at $0` prefix). `--count-last-row`, the panel's own flag, has no signed sentence and prints the command's words only (`run: --count-last-row one. Nothing spent.`).
+- Item 2: the hint under Inputs ends at "(http:// or https://)."
+- Item 3: no code change; `test/m28-terminal.test.js` holds it.
+- The saved copies of `test/m19-block-same.test.js` (3 entries) and `test/m19-s5-brief-same.test.js` (4 entries) were re-baselined for M28 item 5's words alone.

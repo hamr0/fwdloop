@@ -2,6 +2,7 @@
 // (src/checkblock.js holds the sheet part, the prose row, the repo rows) must give, for every fixture job this repo holds, the SAME rows, tags, Not-checked reasons, signed closes and card words
 // as before the catch-up. The snapshot in test/fixtures/m19-block-snapshot/ was written from the v0.57.0-shaped block BEFORE the port (test/m19-block-snapshot.mjs says how); it is never
 // rewritten to pass: a diff is a change to a screen word or a check, and goes to hamr. $0, no key, no network.
+// M28 item 5 added ` (below 0 when Due date is later)` to the days-since words; 3 entries of fixtures.json were re-baselined for that alone (hamr: "update the test", 2026-12-26).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import fs from 'node:fs';

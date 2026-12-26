@@ -15,7 +15,7 @@ import { isRec } from './isrec.js';
 import { sha256Hex } from './sha256.js';
 import { emptyRowSentences } from './sheetrun.js';
 import {
-  lastRowLeftOutText, lastRowFlagRefusedText, lastRowQuestionText, LAST_ROW_YES, LAST_ROW_NO,
+  lastRowLeftOutText, noLastRowText, countLastRowRefusedText, lastRowQuestionText, LAST_ROW_YES, LAST_ROW_NO,
 } from './refusalwords.js';
 
 /** the most of a row's text that is shown */
@@ -161,7 +161,8 @@ export function lastRowNotes(entries) {
 export function lastRowRefusal(verb, rows, answers) {
   const asked = new Set(lastRowSheets(rows).map((s) => s.role));
   const bad = Object.entries(answers).find(([role]) => !asked.has(role));
-  return bad === undefined ? null : lastRowFlagRefusedText(verb, bad[1].answer === 'yes' ? '--leave-out-last-row' : '--count-last-row', bad[0]);
+  if (bad === undefined) return null;
+  return bad[1].answer === 'yes' ? noLastRowText(bad[0]) : countLastRowRefusedText(verb, bad[0]);
 }
 
 /** the answers as a child's flags (`bin/fwdloop draft` / `run`) @param {Answers} answers @returns {string[]} */

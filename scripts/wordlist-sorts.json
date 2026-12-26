@@ -3676,7 +3676,7 @@
    "cat": "label",
    "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },
-  "One line per file: a name, a colon, its full path starting with /, or a web address (http:// or https://). The page never reads the file.": {
+  "One line per file: a name, a colon, its full path starting with /, or a web address (http:// or https://).": {
    "cat": "label",
    "why": "9a help-text: fixed help or hint text the page draws; stays in the page (am12 item 2, 9f)"
   },

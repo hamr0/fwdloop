@@ -69,5 +69,6 @@ test('a page input shows its full address in the Run row box with the whole on h
 
 test('the New job inputs hint keeps its words and also allows a web address', () => {
   const html = readFileSync(new URL('../src/panel/index.html', import.meta.url), 'utf8');
-  assert.match(html, /One line per file: a name, a colon, its full path starting with \/, or a web address \(http:\/\/ or https:\/\/\)\. The page never reads the file\./);
+  assert.match(html, /One line per file: a name, a colon, its full path starting with \/, or a web address \(http:\/\/ or https:\/\/\)\.<\/div>/);
+  assert.doesNotMatch(html, /The page never reads the file/); // M28 am1 item 2: the page shows a sheet's last row
 });

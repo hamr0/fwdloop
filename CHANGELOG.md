@@ -16,7 +16,9 @@ M28: the sheet fixes of bareloop v0.70.0. The POCs behind it (F353, F354) are in
   and Reuse. Sign & run uses the draft's answer and asks again if the file changed; Rerun with my words uses the old
   run's answer; a scheduled run never asks and uses the last run's answer, else counts the row.
 - The terminal never asks and counts the row, unless `fwdloop draft` or `fwdloop run` names the sheet with
-  `--leave-out-last-row <input>`.
+  `--leave-out-last-row <input>`. Naming an input that has no last row to leave out stops at $0: `The input "feb" has no
+  last row to leave out. It must be a .csv file with 2 or more data rows, and its last row must not be empty. Nothing
+  spent.`
 - When a row was left out, the written result says: `Sheet "feb": rows 2 to 4 were read. Row 5 was left out: Total, ,
   , 82`.
 
@@ -28,6 +30,7 @@ M28: the sheet fixes of bareloop v0.70.0. The POCs behind it (F353, F354) are in
   names its own two readings, and a column that writes decimals in two ways shows one of each; the written result says
   a row-math check's allowed difference `(within 100)`.
 - Blank lines right above a last row you left out go out with it.
+- The hint under Inputs no longer says "The page never reads the file.": the page shows a sheet's last row.
 - bare-agent ^0.65.0.
 
 ### Fixed

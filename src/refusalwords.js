@@ -1343,8 +1343,10 @@ export const LAST_ROW_YES = 'Yes, leave it out';
 export const LAST_ROW_NO = 'No, count it';
 /** M28 item 3: the written result's line @param {string} sheet @param {number} from @param {number} to @param {number} row @param {string} text the row left out, already masked and clipped */
 export const lastRowLeftOutText = (sheet, from, to, row, text) => `Sheet "${sheet}": rows ${from} to ${to} were read. Row ${row} was left out: ${text}`;
-/** M28: `draft` / `run` name a sheet that cannot be asked about its last row @param {string} verb @param {string} flag @param {string} name */
-export const lastRowFlagRefusedText = (verb, flag, name) => `${verb}: ${flag} ${name}. ${TAIL.spent}`;
+/** M28 am1 item 1: `--leave-out-last-row` names an input that has no last row to leave out (`draft` and `run`) @param {string} name the input */
+export const noLastRowText = (name) => `The input "${name}" has no last row to leave out. It must be a .csv file with 2 or more data rows, and its last row must not be empty. ${TAIL.spent}`;
+/** M28: the same for `--count-last-row`, the panel's own flag: no sentence is signed for it, so only the command's words @param {string} verb @param {string} name */
+export const countLastRowRefusedText = (verb, name) => `${verb}: --count-last-row ${name}. ${TAIL.spent}`;
 // borrowed-from: bareloop src/refusalwords.js@v0.70.0 ('sheet-table/too-big')
 /** M28 item 4: a sheet over bareguard's cell cap (src/sheetchecks.js `sheetTooBigWords`, the one caller) @param {string} table @param {number} cells @param {number} most */
 export const sheetTooBigText = (table, cells, most) => `The sheet "${table}" is too big to check: ${Number(cells).toLocaleString('en-US')} cells, and the most is ${Number(most).toLocaleString('en-US')}.`;

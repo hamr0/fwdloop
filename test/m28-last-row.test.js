@@ -141,7 +141,7 @@ test('a flag naming a sheet that cannot be asked is refused by name', (t) => {
   const d = dir(t);
   const rows = [{ role: 'feb', path: file(d, 'feb.csv', FEB) }, { role: 'one', path: file(d, 'one.csv', 'A\n1\n') }];
   assert.equal(lastRowRefusal('run', rows, { feb: { answer: 'yes' } }), null);
-  assert.equal(lastRowRefusal('run', rows, { one: { answer: 'yes' } }), 'run: --leave-out-last-row one. Nothing spent.');
+  assert.equal(lastRowRefusal('run', rows, { one: { answer: 'yes' } }), 'The input "one" has no last row to leave out. It must be a .csv file with 2 or more data rows, and its last row must not be empty. Nothing spent.');
   assert.equal(lastRowRefusal('draft', rows, { nosuch: { answer: 'no' } }), 'draft: --count-last-row nosuch. Nothing spent.');
 });
 
