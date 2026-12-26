@@ -145,7 +145,7 @@ test('the redraft after the person\'s answers uses the draft\'s answer, asks aga
   assert.doesNotMatch(w.sent().slice(sentBefore), /Total,,32/);
 });
 
-test('Add and Drop keep the draft\'s answer: sign asks nothing', async () => {
+test('after a Drop or an Add back the new card keeps the draft\'s answer: Sign & run asks nothing and uses it', async () => {
   const w = await sheetWorld({ extraEnv: { FWDLOOP_TEST_DRAFT_READS: 'jd', FWDLOOP_TEST_DRAFT_SUGGEST: SUGGEST, FWDLOOP_TEST_DRAFT_LEDGER: LEDGER } });
   writeFileSync(path.join(w.inDir, 'resume.md'), '# Resume\n\nJo Doe, a Rust engineer for ten years.\n');
   const sheet = path.join(w.inDir, 'jd.csv');
@@ -163,8 +163,13 @@ test('Add and Drop keep the draft\'s answer: sign asks nothing', async () => {
   assert.equal(g.phase, 'green', JSON.stringify(g));
   const add = await w.post(`/api/author/${id}/row-edit`, { op: 'add', key: g.list.suggested[0].key });
   assert.equal(add.status, 200, add.text);
-  await untilDraft(w.dir, id, async () => { const j = await state(); return j?.phase === 'green' && j.plan !== g.plan ? j : null; });
+  const edited = await untilDraft(w.dir, id, async () => { const j = await state(); return j?.phase === 'green' && j.plan !== g.plan ? j : null; });
   assert.equal((await w.post(`/api/author/${id}/sign-prepare`, {})).status, 200);
+  const signed = await w.post(`/api/author/${id}/sign`, { hash: edited.hash });
+  assert.equal(signed.status, 202, signed.text);
+  const file = path.join(w.root, 'job2', 'runs', signed.json().runId, 'run.json');
+  await until(() => existsSync(file), 90000);
+  assert.equal(JSON.parse(readFileSync(file, 'utf8')).inputs.find((e) => e.id === 'jd').lastRow.answer, 'yes');
 });
 
 test('"Run it anyway" uses that ticket\'s last run\'s answer; a schedule\'s own start uses the newest run\'s', async (t) => {

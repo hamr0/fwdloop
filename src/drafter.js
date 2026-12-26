@@ -66,7 +66,7 @@ import path from 'node:path';
 import { isCellsPath } from './closers.js';
 import { parseCsv, sheetTable } from './csv.js';
 import { sheetTooBigWords } from './sheetchecks.js';
-import { lastRowRefusal } from './lastrow.js';
+import { lastRowRefusal, lastRowText } from './lastrow.js';
 import { sheetSuggestProp, sheetOfferRules, agreedColumnWords } from './sheetoffer.js';
 import { uncoveredRules, csvRolesOf } from './sheetblock.js';
 import { withSheetRows, withSheetCard } from './sheetrows.js';
@@ -422,7 +422,7 @@ export async function draft({
   // The file inputs are read first, at $0, before a provider is built (a page input is fetched only after the price and cap gates, below).
   const badRow = lastRowRefusal('draft', (arbiter.sources ?? []).filter((s) => s.kind === 'file'), lastRow);
   if (badRow !== null) return fail([badRow], { box: 'inputs' });
-  const fileFacts = readInputFacts((arbiter.sources ?? []).filter((s) => s.kind !== 'page'), { lastRow });
+  const fileFacts = readInputFacts((arbiter.sources ?? []).filter((s) => s.kind !== 'page'), { sheetText: lastRowText(lastRow) });
   if (!fileFacts.ok) return fail(fileFacts.reds, { box: 'inputs' });
   // M27 item 1: every CSV input is looked at for an empty row before the first AI call, also one no check reads
   // M28 item 4: and for a size over bareguard's cell cap, which says so beside another sheet's empty-row sentence

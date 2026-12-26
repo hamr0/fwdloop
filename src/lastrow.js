@@ -61,6 +61,15 @@ export function applyLastRow(buf, answer) {
 }
 
 /**
+ * The draft's reading of a sheet under the person's answers: its text without the last row where the answer is yes, else null (the file as it is). Handed to `readInputFacts` (src/input-facts.js).
+ * @param {Answers} answers @returns {(role: string, bytes: Buffer) => string|null}
+ */
+export const lastRowText = (answers) => (role, bytes) => {
+  const got = applyLastRow(bytes, answers[role]);
+  return got?.answer === 'yes' ? got.found.kept : null;
+};
+
+/**
  * Do what was answered to the run's own frozen copy of a sheet and give the record for its `run.json` entry (null = nothing to record). `yes`: the copy loses its last row, and the record keeps the line, its text and the
  * copy's own sha256 and size from before the cut (the person's file: what src/changedinput.js compares it with). `no`: only the answer.
  * @param {string} frozenPath @param {Answer|undefined} answer @returns {Record<string, any>|null}

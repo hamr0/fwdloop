@@ -8,7 +8,7 @@ import path from 'node:path';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { freezeInputs } from '../src/runner.js';
 import {
-  lastRowOf, lastRowAsk, lastRowSheets, lastRowNotes, lastRowAnswers, lastRowArgv, lastRowFromFlags, lastRowRefusal,
+  lastRowOf, lastRowAsk, lastRowSheets, lastRowNotes, lastRowAnswers, lastRowArgv, lastRowFromFlags, lastRowRefusal, lastRowText,
 } from '../src/lastrow.js';
 import { readInputFacts } from '../src/input-facts.js';
 import { writeRunStart } from '../src/runfile.js';
@@ -106,7 +106,7 @@ test('kept rows read as before: a cp1252 file with `;`, CRLF and a quoted line b
 test('the draft reads a sheet once: a later look uses that text even when the file was edited in between', (t) => {
   const d = dir(t);
   const src = file(d, 'feb.csv', FEB);
-  const first = readInputFacts([{ kind: 'file', role: 'feb', path: src }], { lastRow: YES });
+  const first = readInputFacts([{ kind: 'file', role: 'feb', path: src }], { sheetText: lastRowText(YES) });
   assert.equal(first.sheets.feb, FEB.replace('Total,,,82\n', ''));
   writeFileSync(src, 'Id\n9\n8\n');
   assert.equal(readInputFacts([{ kind: 'file', role: 'feb', path: src }], { read: first.sheets }).sheets.feb, first.sheets.feb);

@@ -444,9 +444,6 @@ export function createAuthor(opts) {
   /** the card as kept: a plan with no sheet to ask about keeps the card as typed @param {any} card @param {Record<string, any>} answers */
   const withLastRow = ({ lastRow: _old, ...card }, answers) => (Object.keys(answers).length === 0 ? card : { ...card, lastRow: answers });
 
-  /** M28: the answers about a sheet's last row that a plan was drafted with, kept on that plan's card (`card.json` / `card-<n>.json`) @param {string} dir @param {string} plan `draft` or `draft-<n>` */
-  const lastRowOfPlan = (dir, plan) => readCard(dir, Number(PLAN_DIR_RE.exec(plan)?.[1] ?? 0))?.lastRow;
-
   /** Draft ids, newest first. */
   const listIds = () => {
     const d = draftsDir();
@@ -704,7 +701,7 @@ export function createAuthor(opts) {
       const seen = greenDraft(id);
       if (!seen.ok) return seen.reply;
       // M28 item 2: Sign & run uses the draft's answer, and asks again when the file changed since
-      const asked = lastRowDoor(parseInputLines(seen.v.card.inputs ?? ''), body?.lastRow, lastRowOfPlan(seen.dir, seen.v.plan));
+      const asked = lastRowDoor(parseInputLines(seen.v.card.inputs ?? ''), body?.lastRow, seen.v.card.lastRow);
       if (asked.reply) return asked.reply;
       const pot = potOf(seen.dir, seen.v.card);
       if (pot.refusal !== null) return { status: 400, body: { ok: false, refused: 'pot-empty', say: pot.refusal, split: pot.split } };
@@ -748,7 +745,7 @@ export function createAuthor(opts) {
         const run = starter.checkRun(name, runId);
         if (!run.ok) return { status: 400, body: { ok: false, refused: 'run-id', say: run.say } };
       }
-      const asked = lastRowDoor(inputs, b.lastRow, lastRowOfPlan(dir, v.plan));
+      const asked = lastRowDoor(inputs, b.lastRow, v.card.lastRow);
       if (asked.reply) return asked.reply;
       const signedBy = userInfo().username;
       // M6 am9: a red run's redraft of an unchanged job is signed as the plan of a NEW run of the same workflow (the workflow's files are not written)
@@ -936,7 +933,7 @@ export function createAuthor(opts) {
           if (ov && LIVE_PHASES.has(ov.phase)) return { status: 409, body: { ok: false, refused: 'draft-live', draftId: other, say: draftAlreadyRunningText('answer') } };
         }
         // M28 item 2: the redraft after the answers uses the draft's answer, and asks again when the file changed since
-        const asked = lastRowDoor(parseInputLines(vet.card.inputs), b.lastRow, lastRowOfPlan(dir, v.plan));
+        const asked = lastRowDoor(parseInputLines(vet.card.inputs), b.lastRow, v.card.lastRow);
         if (asked.reply) return asked.reply;
         // M10 am16 (4): what a shape guardrail's answers picked, for the redraft: the check an agree took, or the person's own words (a `~` rule, no check). A rule left Not checked rides `left`.
         redraft = { vet: { ...vet, card: withLastRow(vet.card, asked.answers) }, lastRow: asked.answers, all, picks: grown.picks, left: grown.left, columns: grown.columns, agreed: grown.agreed, action: act === undefined ? (vet.card.destination === '' ? null : 'check') : act.action };
@@ -999,7 +996,7 @@ export function createAuthor(opts) {
           kind: 'draft', provider: null, price: null, model: readModelRecord(planDir)?.model ?? null, modelReturned: null, tokens: null, costUsd: 0, rounds: 0, calls: 0, spendComplete: true, stop: null, budgetUsd: null, startedAt: at, wallMs: 0,
         });
         writePlanFiles(dir, {
-          [cardFileName(n)]: `${JSON.stringify(withLastRow(v.card, lastRowOfPlan(dir, v.plan) ?? {}), null, 2)}\n`, [`prose-${n}.txt`]: proseText ?? '', // M28 item 2: a Drop or an Add keeps the draft's answer
+          [cardFileName(n)]: `${JSON.stringify(v.card, null, 2)}\n`, [`prose-${n}.txt`]: proseText ?? '',
           [redraftFileName(n)]: `${JSON.stringify({ fromPlan: v.plan, answers: [], rowEdit: { op: b.op, key: b.key, at, asks } })}\n`,
         }, { flag: 'wx', mode: 0o600 });
       } catch (e) {
