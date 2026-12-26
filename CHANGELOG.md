@@ -21,6 +21,8 @@ M28: the sheet fixes of bareloop v0.70.0. The POCs behind it (F353, F354) are in
   spent.`
 - When a row was left out, the written result says: `Sheet "feb": rows 2 to 4 were read. Row 5 was left out: Total, ,
   , 82`.
+- Known limit: the AI is not told your answer. No on a row that looks like a total can end red, because the checks count
+  the row and the AI may skip it. A red run writes no result file.
 
 ### Changed
 - A sheet over 500,000 cells stops the draft and the run at $0 with `The sheet "feb" is too big to check: 520,000

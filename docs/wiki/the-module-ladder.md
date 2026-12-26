@@ -6299,3 +6299,10 @@ M28 amendment 2 — the No answer, as in bareloop v0.70.0.
 
 1. In M28 "Done when", `the same sheet with No counts the row` becomes: `a sheet with no total row, answered No, counts every row`.
 2. Known limit, added: the AI is not told which button was pressed. No on a row that looks like a total can end red, because the checks count the row and the AI may skip it. A red run writes no result file.
+
+### Built after signing — not signed text (M28 am2)
+
+- No code change.
+- Full suite at 8cd614eb, in a tracked-only copy with an empty HOME: 6560 tests, 6554 pass, 0 fail, 6 skipped; typecheck 0.
+- The practice walks are F355 in `docs/logs/FINDINGS.md`.
+- hamr's own walk is not done yet.
