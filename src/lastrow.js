@@ -14,7 +14,9 @@ import { isWebUrl } from './weburl.js';
 import { isRec } from './isrec.js';
 import { sha256Hex } from './sha256.js';
 import { emptyRowSentences } from './sheetrun.js';
-import { lastRowLeftOutText, lastRowFlagRefusedText } from './refusalwords.js';
+import {
+  lastRowLeftOutText, lastRowFlagRefusedText, lastRowQuestionText, LAST_ROW_YES, LAST_ROW_NO,
+} from './refusalwords.js';
 
 /** the most of a row's text that is shown */
 const ROW_SHOWN = 200;
@@ -26,7 +28,7 @@ const ROW_SHOWN = 200;
  * The last row of a sheet and the sheet without it, or null when there are fewer than 2 data rows (leaving the only one out would empty the sheet) or the last row's cells are all empty. The cut is made on the DECODED
  * text, just before the line the last record starts on, and written as UTF-8: never a slice of the bytes, whose encoding is chosen over the whole file (an odd byte in the dropped row alone would change how the rest reads).
  * @param {Buffer} buf the sheet's bytes
- * @returns {{row: number, from: number, to: number, text: string, kept: Buffer}|null} `row` = the line the dropped record starts on, `from` / `to` = the lines of the first and last data row left
+ * @returns {{row: number, from: number, to: number, text: string, kept: string}|null} `kept` = the sheet's text without that row; `row` = the line the dropped record starts on, `from` / `to` = the lines of the first and last data row left
  */
 export function lastRowOf(buf) {
   const text = decodeInputBytes(buf);
@@ -41,7 +43,7 @@ export function lastRowOf(buf) {
   return {
     row: last.rowNumber, from: rows[0].rowNumber, to: rows[rows.length - 2].rowNumber,
     text: shown.length > ROW_SHOWN ? `${shown.slice(0, ROW_SHOWN)}…` : shown,
-    kept: Buffer.from(text.slice(0, at), 'utf8'),
+    kept: text.slice(0, at),
   };
 }
 
@@ -72,7 +74,7 @@ export function cutFrozen(frozenPath, answer) {
   if (got === null) return null;
   if (got.answer !== 'yes') return { answer: 'no' };
   const { found } = got;
-  writeFileAtomic(frozenPath, found.kept.toString('utf8'), { mode: 0o600 });
+  writeFileAtomic(frozenPath, found.kept, { mode: 0o600 });
   return {
     answer: 'yes', row: found.row, from: found.from, to: found.to, text: found.text, sha256: sha256Hex(before), bytes: before.length,
   };
@@ -107,6 +109,30 @@ export function lastRowAsk(rows, given, kept = {}) {
     answers[s.role] = answer;
   }
   return { answers };
+}
+
+/**
+ * `lastRowAsk` as a panel door's reply (M28 items 1-2): `reply` = the 409 that holds the question (the page shows it and sends the same request again with the answer), else `answers` for the child. No AI call, no start and no write before it.
+ * @param {{role: string, path: string}[]} rows @param {unknown} given @param {unknown} [kept]
+ * @returns {{reply: {status: number, body: Record<string, any>}}|{reply?: undefined, answers: Answers}}
+ */
+export function lastRowDoor(rows, given, kept) {
+  const got = lastRowAsk(rows, given, kept);
+  if (!('ask' in got)) return { answers: got.answers };
+  const { sheet, text, sha } = got.ask;
+  return {
+    reply: {
+      status: 409, body: {
+        ok: false, refused: 'last-row', sheet, sha, say: lastRowQuestionText(sheet), row: text, yes: LAST_ROW_YES, no: LAST_ROW_NO,
+      },
+    },
+  };
+}
+
+/** what a start nobody can answer uses (a schedule, "Run it anyway"): an earlier run's answers, for the sheets these inputs can still be asked about @param {{role: string, path: string}[]} rows @param {any[]} entries `inputs` of that run's run.json @returns {Answers} */
+export function lastRowCarried(rows, entries) {
+  const asked = new Set(lastRowSheets(rows).map((s) => s.role));
+  return Object.fromEntries(Object.entries(lastRowAnswers(entries)).filter(([role]) => asked.has(role)));
 }
 
 /** what a run's inputs record says was answered, by input name, with no file tie: what a start nobody can answer uses @param {any[]} entries `inputs` of run.json @returns {Answers} */

@@ -45,6 +45,7 @@ import { providerKeys } from './spawn.js';
 import { pageAddressesOf, pageAddressRefusals } from '../pagefetch.js';
 import { readModelRecord, writeModelRecord } from '../flowmodel.js';
 import { readRunInputs } from '../runfile.js';
+import { lastRowDoor } from '../lastrow.js';
 import { plainReds } from '../plain-checks.js';
 import { RUN_FILE } from '../runnames.js';
 
@@ -449,7 +450,8 @@ export function createFlowsDoor(opts) {
     run(body) {
       const loaded = loadEnv();
       if (!loaded.ok) return { status: 409, body: { ok: false, refused: 'keys-file', say: String(loaded.refusal) } };
-      const s = inspect(body, loaded);
+      const { lastRow: given, ...fields } = body && typeof body === 'object' ? body : /** @type {any} */ ({});
+      const s = inspect(fields, loaded);
       if (!s.ok) return s.reply;
       let values = null;
       if (s.differs) {
@@ -463,8 +465,12 @@ export function createFlowsDoor(opts) {
           flow: s.flow, flowSignatureHash: s.read.signature.flow, version: 0, values: s.values, hash: s.hash, signedBy: userInfo().username, at: new Date().toISOString(),
         };
       }
+      const sources = s.declared.map((role) => ({ role, path: /** @type {{path: string}} */ (s.rows.find((r) => r.role === role)).path }));
+      // M28 items 1-2: Run and Reuse ask about each sheet's last row before anything starts
+      const asked = lastRowDoor(sources, given);
+      if (asked.reply) return asked.reply;
       const started = starter.start({
-        kind: 'run', flow: s.flow, runId: s.runId, sources: s.declared.map((role) => ({ role, path: /** @type {{path: string}} */ (s.rows.find((r) => r.role === role)).path })), values, pick: s.newPick, planOf: s.planFrom,
+        kind: 'run', flow: s.flow, runId: s.runId, sources, values, pick: s.newPick, planOf: s.planFrom, lastRow: asked.answers,
       }, loaded);
       // M4d amendment 7b: the pick of a flow that had no record is written only once the start succeeded (a refused start leaves none), beside the signed files, never in them
       if (started.status === 202 && s.newPick !== null) {

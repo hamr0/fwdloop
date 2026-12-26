@@ -42,6 +42,7 @@ import { fileURLToPath } from 'node:url';
 import { PANEL_DRAFTS_DIR, claimPlanDir, readTargetName, readoutHeadIndexes, signDraft, writePlanFiles } from '../authoring.js';
 import { ANSWER_FILE, draftVerdict, readQuestions, readNotCheckedFile, readCard, cardFileName, readRedraftMarker, redraftFileName, readPlanTexts, scrub } from '../draftfiles.js';
 import { rowEditPlan } from '../planrebuild.js';
+import { lastRowDoor, lastRowArgv } from '../lastrow.js';
 import { cardLinesOf } from '../checklistsign.js';
 import { appendSpendRow } from '../provider.js';
 import { ruleOfAnswer, panelQuestionText, DROP_IT, TIE_PICK_SAY } from '../pageask.js';
@@ -440,6 +441,12 @@ export function createAuthor(opts) {
     }));
   }
 
+  /** the card as kept: a plan with no sheet to ask about keeps the card as typed @param {any} card @param {Record<string, any>} answers */
+  const withLastRow = ({ lastRow: _old, ...card }, answers) => (Object.keys(answers).length === 0 ? card : { ...card, lastRow: answers });
+
+  /** M28: the answers about a sheet's last row that a plan was drafted with, kept on that plan's card (`card.json` / `card-<n>.json`) @param {string} dir @param {string} plan `draft` or `draft-<n>` */
+  const lastRowOfPlan = (dir, plan) => readCard(dir, Number(PLAN_DIR_RE.exec(plan)?.[1] ?? 0))?.lastRow;
+
   /** Draft ids, newest first. */
   const listIds = () => {
     const d = draftsDir();
@@ -658,12 +665,15 @@ export function createAuthor(opts) {
           return { status: 409, body: { ok: false, refused: 'draft-live', draftId: id, say: draftAlreadyRunningText('start') } };
         }
       }
+      // M28 items 1-2: Draft and Start over ask about each sheet's last row before any AI call
+      const asked = lastRowDoor(parseInputLines(card.inputs), body?.lastRow);
+      if (asked.reply) return asked.reply;
       const id = newId();
       const dir = join(dd, id);
       mkdirSync(dd, { recursive: true, mode: 0o700 });
       mkdirSync(dir, { mode: 0o700 });
       const proseFile = join(dir, 'prose.txt');
-      writeFileSync(join(dir, cardFileName()), `${JSON.stringify(card, null, 2)}\n`, { mode: 0o600 });
+      writeFileSync(join(dir, cardFileName()), `${JSON.stringify(withLastRow(card, asked.answers), null, 2)}\n`, { mode: 0o600 });
       // amendment 14 item 6: a Start over names the draft it started over from; write-once, here only. An id that is not one of this panel's drafts is ignored.
       const from = body?.startedOverFrom;
       if (typeof from === 'string' && ID_RE.test(from) && listIds().includes(from)) {
@@ -674,7 +684,7 @@ export function createAuthor(opts) {
       let child;
       try {
         child = spawnDetached({
-          bin, argv: ['draft', proseFile, '--out', join(dir, 'draft'), '--root', realpathSync(root), '--name', card.flowName, ...carryFrom, ...modelArgv(card), ...actionArgv(card)], env: loaded.env, logPath: join(dir, 'child.log'),
+          bin, argv: ['draft', proseFile, '--out', join(dir, 'draft'), '--root', realpathSync(root), '--name', card.flowName, ...carryFrom, ...modelArgv(card), ...actionArgv(card), ...lastRowArgv(asked.answers)], env: loaded.env, logPath: join(dir, 'child.log'),
         });
       } catch (e) {
         return { status: 500, body: { ok: false, refused: 'spawn', say: draftNotStartedText(/** @type {any} */ (e)?.code ?? 'error'), draftId: id } };
@@ -690,9 +700,12 @@ export function createAuthor(opts) {
      * re-reads everything from disk.
      * @param {string} id
      */
-    signPrepare(id) {
+    signPrepare(id, body) {
       const seen = greenDraft(id);
       if (!seen.ok) return seen.reply;
+      // M28 item 2: Sign & run uses the draft's answer, and asks again when the file changed since
+      const asked = lastRowDoor(parseInputLines(seen.v.card.inputs ?? ''), body?.lastRow, lastRowOfPlan(seen.dir, seen.v.plan));
+      if (asked.reply) return asked.reply;
       const pot = potOf(seen.dir, seen.v.card);
       if (pot.refusal !== null) return { status: 400, body: { ok: false, refused: 'pot-empty', say: pot.refusal, split: pot.split } };
       return {
@@ -735,6 +748,8 @@ export function createAuthor(opts) {
         const run = starter.checkRun(name, runId);
         if (!run.ok) return { status: 400, body: { ok: false, refused: 'run-id', say: run.say } };
       }
+      const asked = lastRowDoor(inputs, b.lastRow, lastRowOfPlan(dir, v.plan));
+      if (asked.reply) return asked.reply;
       const signedBy = userInfo().username;
       // M6 am9: a red run's redraft of an unchanged job is signed as the plan of a NEW run of the same workflow (the workflow's files are not written)
       const runOfRec = readJsonFile(dir, RUN_OF_FILE);
@@ -777,7 +792,7 @@ export function createAuthor(opts) {
         }
       }
       const started = starter.start({
-        kind: 'sign', flow: name, runId, sources: inputs.map((r) => ({ role: r.role, path: r.path })), values, ...(asRunOf ? { planRun: true, pick: result.modelPick ?? null } : {}),
+        kind: 'sign', flow: name, runId, sources: inputs.map((r) => ({ role: r.role, path: r.path })), values, ...(asRunOf ? { planRun: true, pick: result.modelPick ?? null } : {}), lastRow: asked.answers,
       }, loaded);
       // M13 piece 5 (signed item 7): the same sign writes the job's schedule.json, OFF; the panel turns it on after the job's first green run. `from` = the run this sign started.
       if (cardSchedule !== null) triggerDoor.signSchedule({ flow: name, flowSignatureHash: result.signature.flow, trigger: cardSchedule, from: started.status === 202 && typeof started.body.runId === 'string' ? started.body.runId : null, signedBy });
@@ -820,15 +835,18 @@ export function createAuthor(opts) {
           return { status: 409, body: { ok: false, refused: 'draft-live', draftId: other, say: draftAlreadyRunningText('revise') } };
         }
       }
+      // M28 item 2: Revise asks again
+      const asked = lastRowDoor(parseInputLines(vet.card.inputs), body?.lastRow);
+      if (asked.reply) return asked.reply;
       const n = Math.max(0, ...v.revises.map((x) => x.n)) + 1;
       const proseFile = join(dir, `prose-${n}.txt`);
-      writeFileSync(join(dir, cardFileName(n)), `${JSON.stringify(vet.card, null, 2)}\n`, { mode: 0o600, flag: 'wx' });
+      writeFileSync(join(dir, cardFileName(n)), `${JSON.stringify(withLastRow(vet.card, asked.answers), null, 2)}\n`, { mode: 0o600, flag: 'wx' });
       writeFileSync(proseFile, vet.prose, { mode: 0o600, flag: 'wx' });
       let child;
       try {
         child = spawnDetached({
           bin,
-          argv: ['draft', proseFile, '--out', join(dir, `draft-${n}`), '--root', realpathSync(root), '--name', vet.card.flowName, ...carryArgv(dir, v.revises.map((x) => x.n)), ...modelArgv(vet.card), ...actionArgv(vet.card)],
+          argv: ['draft', proseFile, '--out', join(dir, `draft-${n}`), '--root', realpathSync(root), '--name', vet.card.flowName, ...carryArgv(dir, v.revises.map((x) => x.n)), ...modelArgv(vet.card), ...actionArgv(vet.card), ...lastRowArgv(asked.answers)],
           env: loaded.env,
           logPath: join(dir, draftLogName('revise', n)),
         });
@@ -917,8 +935,11 @@ export function createAuthor(opts) {
           const ov = view(other, keys);
           if (ov && LIVE_PHASES.has(ov.phase)) return { status: 409, body: { ok: false, refused: 'draft-live', draftId: other, say: draftAlreadyRunningText('answer') } };
         }
+        // M28 item 2: the redraft after the answers uses the draft's answer, and asks again when the file changed since
+        const asked = lastRowDoor(parseInputLines(vet.card.inputs), b.lastRow, lastRowOfPlan(dir, v.plan));
+        if (asked.reply) return asked.reply;
         // M10 am16 (4): what a shape guardrail's answers picked, for the redraft: the check an agree took, or the person's own words (a `~` rule, no check). A rule left Not checked rides `left`.
-        redraft = { vet, all, picks: grown.picks, left: grown.left, columns: grown.columns, agreed: grown.agreed, action: act === undefined ? (vet.card.destination === '' ? null : 'check') : act.action };
+        redraft = { vet: { ...vet, card: withLastRow(vet.card, asked.answers) }, lastRow: asked.answers, all, picks: grown.picks, left: grown.left, columns: grown.columns, agreed: grown.agreed, action: act === undefined ? (vet.card.destination === '' ? null : 'check') : act.action };
       }
       try {
         // the human row of the draft log (am2 item 4): the question, the answer, the line, the time; a look ask also carries what code proposed and the rule the answer added, as their own fields
@@ -933,7 +954,7 @@ export function createAuthor(opts) {
       return startRedraft({
         id, dir, v, vet: redraft.vet, env: loaded.env, undoToo: [answerFile],
         marker: { fromPlan: v.plan, answers: redraft.all.map((x) => ({ line: x.line, question: x.question, answer: x.answer })), ...(redraft.left.length ? { left: redraft.left } : {}) },
-        argvOf: (n, proseFile, realRoot) => ['draft', proseFile, '--out', join(dir, `draft-${n}`), '--root', realRoot, '--name', redraft.vet.card.flowName, '--no-questions', ...(redraft.action === null ? [] : ['--action', redraft.action]), ...carryArgv(dir, [], v.plan), ...(redraft.picks.length ? ['--picks', JSON.stringify(redraft.picks)] : []), ...(redraft.left.length ? ['--left', redraft.left.map((x) => `${x.line}.${x.rule}`).join(',')] : []), ...(redraft.columns.length ? ['--columns', JSON.stringify(redraft.columns)] : []), ...(redraft.agreed.length ? ['--agreed', JSON.stringify(redraft.agreed)] : []), ...modelArgv(redraft.vet.card)],
+        argvOf: (n, proseFile, realRoot) => ['draft', proseFile, '--out', join(dir, `draft-${n}`), '--root', realRoot, '--name', redraft.vet.card.flowName, '--no-questions', ...(redraft.action === null ? [] : ['--action', redraft.action]), ...carryArgv(dir, [], v.plan), ...(redraft.picks.length ? ['--picks', JSON.stringify(redraft.picks)] : []), ...(redraft.left.length ? ['--left', redraft.left.map((x) => `${x.line}.${x.rule}`).join(',')] : []), ...(redraft.columns.length ? ['--columns', JSON.stringify(redraft.columns)] : []), ...(redraft.agreed.length ? ['--agreed', JSON.stringify(redraft.agreed)] : []), ...modelArgv(redraft.vet.card), ...lastRowArgv(redraft.lastRow)],
         failSay: (code) => redraftFailText(code),
       });
     },
@@ -978,7 +999,7 @@ export function createAuthor(opts) {
           kind: 'draft', provider: null, price: null, model: readModelRecord(planDir)?.model ?? null, modelReturned: null, tokens: null, costUsd: 0, rounds: 0, calls: 0, spendComplete: true, stop: null, budgetUsd: null, startedAt: at, wallMs: 0,
         });
         writePlanFiles(dir, {
-          [cardFileName(n)]: `${JSON.stringify(v.card, null, 2)}\n`, [`prose-${n}.txt`]: proseText ?? '',
+          [cardFileName(n)]: `${JSON.stringify(withLastRow(v.card, lastRowOfPlan(dir, v.plan) ?? {}), null, 2)}\n`, [`prose-${n}.txt`]: proseText ?? '', // M28 item 2: a Drop or an Add keeps the draft's answer
           [redraftFileName(n)]: `${JSON.stringify({ fromPlan: v.plan, answers: [], rowEdit: { op: b.op, key: b.key, at, asks } })}\n`,
         }, { flag: 'wx', mode: 0o600 });
       } catch (e) {

@@ -6908,6 +6908,7 @@
       }).catch(function(){ failed += 1; unread(); });
     }
     function setMode(m){
+      dropLastRow();
       mode = m;
       runSignInfo = null; resumeSignInfo = null;
       document.querySelectorAll('input[name="jf-mode"]').forEach(function(r){ r.checked = (r.value === m); });
@@ -6979,7 +6980,42 @@
     }
     // the question box: static markup, so the poll never re-renders over an unsent answer. The texts and the empty answer box are written only
     // when the QUESTION changes (a new key); the same question on the next tick touches nothing.
+    // M28 items 1-2: the question "Is the last row a total?" uses this same box and its two buttons; the words are the server's (a 409 with refused "last-row"). While it is open the poll leaves the box alone.
+    // The answer is sent with the same request again (`again` gets every answer so far; two sheets = two questions, one after the other). The card's typed values are never touched.
+    function dropLastRow(){
+      if(!questionBox.lrAsk) return;
+      questionBox.lrAsk = null; qKey = "";
+      questionBox.hidden = true; qSend.hidden = false;
+      qAgree.textContent = "Agree"; qDrop.textContent = "Drop it";
+    }
+    function showLastRow(b, done){
+      questionBox.lrAsk = done; qKey = ""; // the open question lives on its own box: the answer's `done`
+      qHead.hidden = true; qLine.hidden = true; qHead.textContent = ""; qLine.textContent = "";
+      qText.textContent = b.say + "\n" + b.row;
+      qColumn.hidden = true; qOr.hidden = true; qAnswer.hidden = true; qSend.hidden = true; qError.textContent = "";
+      qChoices.hidden = false; qAgree.hidden = false; qDrop.hidden = false; qAgree.disabled = false; qDrop.disabled = false;
+      qAgree.textContent = b.yes; qDrop.textContent = b.no;
+      questionBox.hidden = false;
+      questionBox.scrollIntoView({block: "nearest"});
+    }
+    function pickLastRow(answer){
+      var done = questionBox.lrAsk;
+      dropLastRow();
+      done(answer);
+    }
+    // true = the reply is the question: the box is open and `again(answers)` is called on the click
+    function asksLastRow(r, answers, again){
+      var b = r.body;
+      if(!(b && b.refused === "last-row")) return false;
+      showLastRow(b, function(answer){
+        var next = Object.assign({}, answers);
+        next[b.sheet] = {answer: answer, sha: b.sha};
+        again(next);
+      });
+      return true;
+    }
     function renderQuestion(state){
+      if(questionBox.lrAsk) return;
       var v = questionViewFor(state);
       if(!v){
         if(qKey !== ""){ qKey = ""; qAnswer.value = ""; qError.textContent = ""; }
@@ -7133,6 +7169,7 @@
     // the card's draft is over (abandoned or signed somewhere else, or signed here and its run refused): forget the session, keep
     // the boxes. Touches neither error line, so a refusal on screen stays on screen.
     function endSession(){
+      dropLastRow();
       stopPoll();
       sessionId = null; sessionLive = false; lastState = null; signInfo = null; signClickedOnce = false; reviseOpen = false;
       threadKey = ""; thread.innerHTML = "";
@@ -7158,6 +7195,7 @@
     }
     // back to a fresh empty card: every box, the inputs, the progress list, the ask box
     function resetCard(){
+      dropLastRow();
       if(mode === "resume"){ resumeCtx = null; setMode(modeBeforeResume === "resume" ? "new" : modeBeforeResume); }
       leaveReuse();
       ["jf-name", "jf-job", "jf-cap-money", "jf-dest-folder", "jf-inputs"].forEach(function(id){ byId(id).value = ""; });
@@ -7272,18 +7310,22 @@
     });
     function doAnswer(choice){
       if(qBusy || !sessionId || !lastState || lastState.phase !== "questions-open") return;
-      qBusy = true; qSend.disabled = true; qAgree.disabled = true; qDrop.disabled = true; qColumn.disabled = true; qError.textContent = "";
       var id = sessionId;
       var body = choice === "agree" || choice === "drop" ? {k: lastState.openK, choice: choice} : !qColumn.hidden ? {k: lastState.openK, answer: qColumn.value, choice: "column"} : {k: lastState.openK, answer: qAnswer.value, choice: "rule"};
-      authorPost("/api/author/" + id + "/answer", body).then(function(r){
-        qBusy = false; qSend.disabled = false; qAgree.disabled = false; qDrop.disabled = false; qColumn.disabled = false;
-        if(id !== sessionId) return;
-        if(!(r.status >= 200 && r.status < 300 && r.body && r.body.ok === true)){ qError.textContent = refusalText(r); return; }
-        qAnswer.value = "";
-        poll();
-      }).catch(function(){ qBusy = false; qSend.disabled = false; qAgree.disabled = false; qDrop.disabled = false; qColumn.disabled = false; qError.textContent = NETWORK_SAY; });
+      (function send(body){
+        qBusy = true; qSend.disabled = true; qAgree.disabled = true; qDrop.disabled = true; qColumn.disabled = true; qError.textContent = "";
+        authorPost("/api/author/" + id + "/answer", body).then(function(r){
+          qBusy = false; qSend.disabled = false; qAgree.disabled = false; qDrop.disabled = false; qColumn.disabled = false;
+          if(id !== sessionId) return;
+          if(r.body && r.body.refused === "last-row"){ asksLastRow(r, body.lastRow, function(n){ if(id === sessionId) send(Object.assign({}, body, {lastRow: n})); }); return; }
+          if(!(r.status >= 200 && r.status < 300 && r.body && r.body.ok === true)){ qError.textContent = refusalText(r); return; }
+          qAnswer.value = "";
+          poll();
+        }).catch(function(){ qBusy = false; qSend.disabled = false; qAgree.disabled = false; qDrop.disabled = false; qColumn.disabled = false; qError.textContent = NETWORK_SAY; });
+      })(body);
     }
-    function doDraft(startedOverFrom){
+    function doDraft(startedOverFrom, lastRow){
+      dropLastRow();
       clearRefusal();
       clearFieldErrors();
       chatActionOk();
@@ -7292,8 +7334,10 @@
       refreshStartEnabled();
       var body = currentCard();
       if(startedOverFrom) body.startedOverFrom = startedOverFrom;
+      if(lastRow) body.lastRow = lastRow;
       authorPost("/api/author/draft", body).then(function(r){
         busy = false;
+        if(asksLastRow(r, lastRow, function(n){ doDraft(startedOverFrom, n); })){ refreshStartEnabled(); return; }
         var o = chatPostOutcome(r);
         if(!o.ok){ failFrom(r); refreshStartEnabled(); return; }
         sessionId = r.body.draftId;
@@ -7305,12 +7349,16 @@
         poll();
       }).catch(function(){ busy = false; chatActionFailed(NETWORK_SAY); refreshStartEnabled(); });
     }
-    function doRun(){
+    function doRun(lastRow){
+      dropLastRow();
       clearFieldErrors();
       chatActionOk();
       busy = true;
       refreshStartEnabled();
-      authorPost("/api/author/run", currentRun()).then(function(r){
+      var runBody = currentRun();
+      if(lastRow) runBody.lastRow = lastRow;
+      authorPost("/api/author/run", runBody).then(function(r){
+        if(asksLastRow(r, lastRow, doRun)){ busy = false; refreshStartEnabled(); return; }
         var o = chatPostOutcome(r);
         if(!o.ok){ busy = false; failFrom(r); refreshStartEnabled(); return; }
         beginStart(r.body.startId);
@@ -7319,6 +7367,7 @@
     // Run a signed flow with a Destination, Cap $ or ask wait that differs from the flow's (amendment 5 item 3): click 1 asks the server what
     // is about to be signed (a hash; signs nothing), click 2 is the ONLY call that signs and starts, carrying that hash.
     function doRunSign(){
+      dropLastRow();
       clearFieldErrors();
       chatActionOk();
       busy = true;
@@ -7336,12 +7385,17 @@
       }
       var body = currentRun();
       body.hash = runSignInfo.hash;
-      authorPost("/api/author/run", body).then(function(r){
-        var o = chatPostOutcome(r);
-        runSignInfo = null;
-        if(!o.ok){ busy = false; failFrom(r); refreshStartEnabled(); return; }
-        beginStart(r.body.startId);
-      }).catch(function(){ busy = false; chatActionFailed(NETWORK_SAY); refreshStartEnabled(); });
+      (function send(body){
+        busy = true;
+        refreshStartEnabled();
+        authorPost("/api/author/run", body).then(function(r){
+          if(asksLastRow(r, body.lastRow, function(n){ send(Object.assign(currentRun(), {hash: body.hash, lastRow: n})); })){ busy = false; refreshStartEnabled(); return; }
+          var o = chatPostOutcome(r);
+          runSignInfo = null;
+          if(!o.ok){ busy = false; failFrom(r); refreshStartEnabled(); return; }
+          beginStart(r.body.startId);
+        }).catch(function(){ busy = false; chatActionFailed(NETWORK_SAY); refreshStartEnabled(); });
+      })(body);
     }
     // the Resume form (amendment 4 item 4, "Sign & resume"): the same two clicks; the cap is the only thing in the body besides the run
     function resumeBody(){ return {flow: resumeCtx.flow, runId: resumeCtx.runId, capUsd: resumeCapEl.value.trim()}; }
@@ -7409,19 +7463,23 @@
       }).catch(function(){ document.getElementById("tab-chat").click(); chatActionFailed(NETWORK_SAY); });
     }
     window.fwdloopRunAgain = openRunAgain;
-    function doSign(){
+    var signRows = null; // the last-row answers given at the first Sign click, sent again with the second
+    function doSign(lastRow){
       if(!sessionId) return;
+      dropLastRow();
       var id = sessionId;
       if(!signClickedOnce){
         // click 1: what is about to be signed (the hash, the cap). Signs nothing.
         busy = true;
         refreshStartEnabled();
-        authorPost("/api/author/" + id + "/sign-prepare", {}).then(function(r){
+        authorPost("/api/author/" + id + "/sign-prepare", lastRow ? {lastRow: lastRow} : {}).then(function(r){
           busy = false;
+          if(asksLastRow(r, lastRow, doSign)){ refreshStartEnabled(); return; }
           var o = chatPostOutcome(r);
           if(!o.ok){ failFrom(r); refreshStartEnabled(); return; }
           chatActionOk();
           signInfo = {hash: r.body.hash, flowName: r.body.flowName, capUsd: r.body.capUsd, runId: r.body.runId, split: r.body.split || null};
+          signRows = lastRow || null;
           signClickedOnce = true;
           if(lastState) renderActions(lastState); else refreshStartEnabled();
         }).catch(function(){ busy = false; chatActionFailed(NETWORK_SAY); refreshStartEnabled(); });
@@ -7430,7 +7488,9 @@
       // click 2: the ONLY call that signs. It carries the hash this page showed; the server signs only if it is still the draft's hash on disk.
       busy = true;
       refreshStartEnabled();
-      authorPost("/api/author/" + id + "/sign", {hash: signInfo.hash}).then(function(r){
+      var given = lastRow || signRows;
+      authorPost("/api/author/" + id + "/sign", given ? {hash: signInfo.hash, lastRow: given} : {hash: signInfo.hash}).then(function(r){
+        if(asksLastRow(r, given, doSign)){ busy = false; refreshStartEnabled(); return; }
         var o = chatPostOutcome(r);
         if(!o.ok){
           busy = false;
@@ -7446,16 +7506,19 @@
     }
     // amendment 14 item 2: Draft on an open card posts the card (the same shape as the draft call) to the revise route; the model gets the card only.
     // A refused revise leaves every field as typed (unsent input is never wiped). The new plan replaces the shown one when it comes back.
-    function doRevise(){
+    function doRevise(lastRow){
       if(!sessionId) return;
+      dropLastRow();
       var id = sessionId;
       var body = currentCard();
+      if(lastRow) body.lastRow = lastRow;
       clearFieldErrors();
       chatActionOk();
       busy = true;
       refreshStartEnabled();
       authorPost("/api/author/" + id + "/revise", body).then(function(r){
         busy = false;
+        if(asksLastRow(r, lastRow, doRevise)){ refreshStartEnabled(); return; }
         var o = chatPostOutcome(r);
         if(!o.ok){ failFrom(r); refreshStartEnabled(); return; }
         reviseOpen = false;
@@ -7529,8 +7592,8 @@
     // Start over (amendment 14 item 3): the same draft call as Draft, from the card as it is now; the old draft's files stay (a new draft id, 2 new revises)
     startOverBtn.addEventListener("click", function(){ if(!startOverBtn.disabled) doDraft(sessionId); });
     qSend.addEventListener("click", function(){ doAnswer("rule"); });
-    qAgree.addEventListener("click", function(){ doAnswer("agree"); });
-    qDrop.addEventListener("click", function(){ doAnswer("drop"); });
+    qAgree.addEventListener("click", function(){ if(questionBox.lrAsk){ pickLastRow("yes"); return; } doAnswer("agree"); });
+    qDrop.addEventListener("click", function(){ if(questionBox.lrAsk){ pickLastRow("no"); return; } doAnswer("drop"); });
     qAnswer.addEventListener("keydown", function(e){ if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); doAnswer("rule"); } });
     mainBtn.addEventListener("click", function(){
       if(mainBtn.disabled) return;

@@ -71,7 +71,7 @@ export function readInputFacts(sources, { pages = {}, lastRow = {}, read = {} } 
         else {
           const buf = readInputBytes(s.path);
           const cut = isCellsPath(s.path) ? applyLastRow(buf, lastRow[s.role]) : null;
-          raw = decodeInputBytes(cut?.answer === 'yes' ? cut.found.kept : buf);
+          raw = cut?.answer === 'yes' ? cut.found.kept : decodeInputBytes(buf);
         }
       } catch (e) { reds.push(inputNotReadText(s.role, e.message)); continue; }
       if (raw.trim() === '') { reds.push(inputEmptyText(s.role, s.path)); continue; }

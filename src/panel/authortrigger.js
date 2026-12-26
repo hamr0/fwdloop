@@ -30,6 +30,8 @@ import { flowValues, valuesHash } from '../runvalues.js';
 import { destinationRefusal, checkInputRows, runInputRows } from './authorcard.js';
 import { endRow, readHistory, isGoodEnding } from '../books.js';
 import { readRunInputs } from '../runfile.js';
+import { compareNatural } from '../natural.js';
+import { lastRowCarried } from '../lastrow.js';
 import { appendRow, parseJsonl, readTriggerLedger } from '../jsonl-append.js';
 import { loadCatalogue } from '../catalogue.js';
 import { canFlowRun, willNotRunSay } from '../canrun.js';
@@ -396,7 +398,24 @@ export function createTriggerDoor(opts) {
     }
     const modelSays = modelRefusal({ provider: rec.slot, model: rec.model }, loaded);
     if (modelSays.length > 0) return ({ outcome: 'refused', why: modelSays[0].say.replace(/ Nothing spent\.$/, `. ${TAIL.started}`) });
-    return { read, planRun, sources, loaded, values, rec, jobRec };
+    // M28 item 2: a start nobody can answer uses the last run's answer (a "Run it anyway": that ticket's last run), and counts the row when there is none
+    const lastRow = lastRowCarried(sources, earlierInputs(flowDir, roles, cause));
+    return { read, planRun, sources, loaded, values, rec, jobRec, lastRow };
+  }
+
+  /** the inputs record of the run a start nobody can answer takes its answers from: the newest run that froze inputs; for "Run it anyway", that ticket's newest run when it has one
+   * @param {string} flowDir @param {string[]} roles @param {{kind: string, number?: number, anyway?: boolean}} cause @returns {any[]} */
+  function earlierInputs(flowDir, roles, cause) {
+    const entriesOf = (/** @type {string|null} */ id) => {
+      const r = id ? resolveRunDir(flowDir, id) : null;
+      const got = r && r.ok ? readRunInputs(r.runDir) : null;
+      return got && got.ok ? got.entries : [];
+    };
+    if (cause.anyway === true) {
+      const ofTicket = listRunIds(flowDir).filter((id) => entriesOf(id).some((e) => e?.ticket?.number === cause.number)).sort(compareNatural);
+      if (ofTicket.length > 0) return entriesOf(ofTicket[ofTicket.length - 1]);
+    }
+    return entriesOf(flowsDoor.lastSourcesOf(basename(flowDir), roles).runId);
   }
 
   return {
@@ -480,7 +499,7 @@ export function createTriggerDoor(opts) {
             : String(prep.why);
         return { ok: false, say };
       }
-      const started = starter.start({ kind: 'run', flow, runId: '', sources: prep.sources, values: prep.values, planOf: prep.planRun }, prep.loaded);
+      const started = starter.start({ kind: 'run', flow, runId: '', sources: prep.sources, values: prep.values, planOf: prep.planRun, lastRow: prep.lastRow }, prep.loaded);
       if (started.status !== 202) return { ok: false, say: String(started.body.say ?? RUN_DID_NOT_START_SAY) };
       return { ok: true, say: ticketStartedNowText(number) };
     },
@@ -617,7 +636,7 @@ export function createTriggerDoor(opts) {
       if (hooks.holdIfCannotStart === true && starter.canStart({ flow, runId: '', planRun: false }, loaded) !== null) return { ...base, outcome: 'cannot-start' };   // M9 am17: nothing written, the file stays queued for the next turn
       hooks.beforeStart?.();
       const started = starter.start({
-        kind: 'trigger', flow, runId: '', sources, trigger: record, values, planOf: planRun,
+        kind: 'trigger', flow, runId: '', sources, trigger: record, values, planOf: planRun, lastRow: prep.lastRow,
       }, loaded);
       if (started.status !== 202) return done({ outcome: 'refused', why: String(started.body.say ?? RUN_DID_NOT_START) });
       return done({ outcome: 'started', runId: started.body.runId, startId: started.body.startId });
