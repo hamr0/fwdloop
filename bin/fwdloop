@@ -33,6 +33,7 @@ import { draftHoldUsd } from '../src/draftspend.js';
 import { pathToFileURL } from 'node:url';
 
 import { readPlan, readRunPlan, checkFlowName, resolveRunDir, listFlowNames, listRunIds, claimRunId } from '../src/flow.js';
+import { LAST_ROW_FLAGS, lastRowFromFlags, lastRowRefusal } from '../src/lastrow.js';
 import { readFileInside } from '../src/inside.js';
 import { loadCatalogue } from '../src/catalogue.js';
 import {
@@ -336,6 +337,8 @@ async function cmdRun(rest) {
       'run-id': { type: 'string' },
       // a job drafted before its model was recorded: the model it runs with (a ticked line); --provider only if two keys tick the same id
       model: { type: 'string' }, provider: { type: 'string' },
+      // M28 items 1-2: the terminal never asks; it counts a sheet's last row unless the command names the sheet (src/lastrow.js)
+      ...LAST_ROW_FLAGS,
     },
     allowPositionals: true,
   });
@@ -387,6 +390,9 @@ async function cmdRun(rest) {
       fail(runRoleUnknownText(role, flowName, declaredRoles));
     }
   }
+  const lastRow = lastRowFromFlags(values);
+  const badRow = lastRowRefusal('run', Object.entries(parsedSources).map(([role, path]) => ({ role, path })), lastRow);
+  if (badRow !== null) fail(badRow);
   // M12 piece 2 (PRD ruling 2026-10-29): a job with a ticket-list input reads ONE ticket per run, picked by number. Refused at $0, by name, before anything is claimed.
   // M13 piece 4: only a Tickets job (flow type) has a ticket list; the address is its Inputs line
   const ticketLists = flowTypeOf(read.declaration) === 'tickets' ? ticketListsOf(read.arbiter) : {};
@@ -469,6 +475,7 @@ async function cmdRun(rest) {
     runId,
     runModel: startedModel ?? undefined,
     sources,
+    lastRow,
     catalogue,
     modelStep,
     ceilingUsd,
@@ -909,6 +916,8 @@ async function cmdDraft(rest) {
       'flow-type': { type: 'string' }, mcp: { type: 'string' },
       // M13 am11: what the prose's send line is: check (the card's tentative send: the AI says if the last line is the action), known (the person agreed or typed the last line) . Absent: the prose file is the truth.
       action: { type: 'string' },
+      // M28 items 1-2: the sheets whose last row the person said to leave out (src/lastrow.js)
+      ...LAST_ROW_FLAGS,
     },
     allowPositionals: true,
   });
@@ -1022,6 +1031,7 @@ async function cmdDraft(rest) {
     what: 'draft', flow: values.name, runId: null, runDir: resolve(values.out), holdUsd: draftHoldUsd(proseRead.ok ? proseRead.text : '', resolve(values.out), ceiling),
   });
   const result = await draftToDir({
+    lastRow: lastRowFromFlags(values),
     // M4d am32: the hold is given back when the draft's result is written, not when this process exits (the exit hook stays as the backstop)
     onResult: ({ ok }) => hold.settle(ok ? 'ended or parked' : 'ended (red)'),
     // M20 am1 item 5: the step lines go to the log like `refusal-record` does (the panel reads child.log)

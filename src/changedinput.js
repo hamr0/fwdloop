@@ -36,7 +36,7 @@ export function inputStates(runDir) {
   if (!got.ok) return [];
   return got.entries
     .filter((e) => typeof e?.source === 'string' && !isWebUrl(e.source) && !e.ticket && !e.mcp)
-    .map((e) => ({ name: basename(e.source), source: e.source, state: stateOf(e.source, e.sha256) }));
+    .map((e) => ({ name: basename(e.source), source: e.source, state: stateOf(e.source, e.lastRow?.sha256 ?? e.sha256) })); // M28 item 3: a sheet with its last row left out is compared with the person's own file, not the cut copy
 }
 
 /** One sentence per file input that is not the same; none when all are. @param {string} runDir @returns {string[]} */

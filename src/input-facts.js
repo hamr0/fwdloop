@@ -17,18 +17,24 @@ import { readDocxText, readDocxHeadings } from './docx.js';
 import { isCellsPath } from './closers.js';
 import { parseCsv } from './csv.js';
 import { decodeInputBytes } from './inside.js';
+import { applyLastRow } from './lastrow.js';
 import { inputPageNotFetchedText, inputNotReadText, inputEmptyText } from './refusalwords.js';
+
+/** THE one read of a person's signed input file (a business source, not a book): the draft's look here, and the doors' question about a sheet's last row (src/lastrow.js). Throws as the read does. @param {string} path */
+export const readInputBytes = (path) => readFileSync(path);
 
 /**
  * @param {Array<{kind?:string, role:string, path:string}>} sources arbiter.sources
- * @param {{pages?: Record<string, {text: string}>}} [o] `pages` (M10 item 1): the drafting copy of each web page input, role -> its frozen text, fetched by the caller. A page
+ * @param {{pages?: Record<string, {text: string}>, lastRow?: import('./lastrow.js').Answers, read?: Record<string, string>}} [o] `pages` (M10 item 1): the drafting copy of each web page input, role -> its frozen text, fetched by the caller. A page
  *   source with no copy here is a named red (never skipped); it adds no heading facts (a page has none), only its line for the drafter and the Chat card.
  * `list` (M4d am10) is one `{role, detail}` per readable input for the Chat card's list (a CSV: its columns; text: its headings); never hashed.
  * `sheets` (M10 piece 5): role -> the text of each CSV input, for the sheet-word look (the same read, not a second one).
+ * `lastRow` (M28 items 1-2): the person's answers about each sheet's last row; a `yes` leaves it out of the text every later look reads. `read`: sheet texts an earlier call of this draft already made, used as they are, so a file
+ * edited between two looks of one draft never gives two answers.
  * `docs` (M10 piece 5, item 2): role -> the text of each document input (.docx paragraphs, .md / .txt as is), the drafting copy a cited fact part's words are proved on.
  * @returns {{ok:boolean, inputFacts:Record<string,string[]>, info:string[], list:Array<{role:string, detail:string}>, reds:string[], sheets:Record<string,string>, docs:Record<string,string>}}
  */
-export function readInputFacts(sources, { pages = {} } = {}) {
+export function readInputFacts(sources, { pages = {}, lastRow = {}, read = {} } = {}) {
   /** @type {Record<string,string[]>} */
   const inputFacts = {};
   /** @type {Record<string,string>} */
@@ -60,7 +66,14 @@ export function readInputFacts(sources, { pages = {} } = {}) {
       info.push(`- ${s.role}: a .docx file, ${r.paragraphs} paragraphs, ~${words} words, headings: ${h.headings.join(', ') || '(none)'} (read it with "readDocx")`);
     } else {
       let raw;
-      try { raw = decodeInputBytes(readFileSync(s.path)); } catch (e) { reds.push(inputNotReadText(s.role, e.message)); continue; }
+      try {
+        if (Object.hasOwn(read, s.role)) raw = read[s.role];
+        else {
+          const buf = readInputBytes(s.path);
+          const cut = isCellsPath(s.path) ? applyLastRow(buf, lastRow[s.role]) : null;
+          raw = decodeInputBytes(cut?.answer === 'yes' ? cut.found.kept : buf);
+        }
+      } catch (e) { reds.push(inputNotReadText(s.role, e.message)); continue; }
       if (raw.trim() === '') { reds.push(inputEmptyText(s.role, s.path)); continue; }
       const headings = raw.split(/\r?\n/).filter((l) => /^#{1,6}\s+\S/.test(l)).map((l) => l.replace(/^#{1,6}\s*/, '').trim());
       inputFacts[s.role] = headings;

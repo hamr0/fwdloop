@@ -123,9 +123,10 @@ export const reportHead = (job, runNo, now) => `# ${job}${runNo === null ? '' : 
 
 /**
  * the whole file: the title and the Passed line, then the accepted body. `changed` (M26 am1 item 1): the changed-file sentences, one line each right under the Passed line, bold with "NOTE: " in front (M26 am3 item 2)
- * @param {string} job @param {number|null} runNo @param {Date} now @param {string} body @param {string[]} [changed]
+ * `notes` (M28 item 3): lines about the inputs themselves (a sheet's left-out last row, src/lastrow.js), each its own paragraph under the head.
+ * @param {string} job @param {number|null} runNo @param {Date} now @param {string} body @param {string[]} [changed] @param {string[]} [notes]
  */
-export const reportFileText = (job, runNo, now, body, changed = []) => `${[reportHead(job, runNo, now), ...changed.map((l) => `**${changedInputNoteText(l)}**`)].join('\n')}\n\n${body}\n`;
+export const reportFileText = (job, runNo, now, body, changed = [], notes = []) => `${[[reportHead(job, runNo, now), ...changed.map((l) => `**${changedInputNoteText(l)}**`)].join('\n'), ...notes, body].join('\n\n')}\n`;
 
 /**
  * One line's section parts: `checked` blocks (`#### Result k` blocks and the bullets) and `answer`, the AI's own text, or null.
