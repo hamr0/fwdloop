@@ -6315,3 +6315,19 @@ M28 exit — done.
 2. The full suite is green at 8cd614eb: 6560 tests, 6554 pass, 0 fail, 6 skipped. Only docs changed since.
 3. The self-review found nothing to fix now. Its four later items are in the fix ledger. One of them: the Result tab does not say that a row was left out, only the written file does, as in bareloop v0.70.0.
 4. Not tried live: a scheduled run, a file-arrival start with a sheet, a Tickets job that also has a sheet, and a row edit or a Sign after a failed revise.
+
+**M28 am3 — SIGNED by hamr 2026-12-26 ("sign m28 am3"), the text exactly as shown, below (.claude/scratch/m28-am3/m28-am3-shown.md, sha256 292a1fb3f74f…).** Why: the fix-ledger pass of 2026-12-26 reproduced both at $0. A saved real run whose only sheet check is a count (m25-walk-unclear run-1), written with today's code, gives an empty result body. A scheduled run through the real panel left out the real row `3, ink, 101`, and neither the run page nor the Result tab said so, before or after Accept; only the written file did. hamr picked "A" (do both on this branch). Told to hamr before the signature: the number M28 am3 and "plain text, not red" are the orchestrator's suggestions, and the second half's fix had not had a trial yet.
+
+M28 amendment 3 — no empty result, and a left-out row is shown before you accept.
+
+1. The written result has its number. When a job line has a count or a total check but no rows check of the same condition, code takes the rows from that check's own answer. The result then says `- Count: 3` or `- Total: 1,234.50`, as it does today for other jobs. The AI's own number is still never written. This replaces M15 am3a item 2, the last part of its "Must fail" line, and the last sentence of M24 amendment 1 item 6.
+2. A left-out row is shown on screen. When a run left out a sheet's last row, the sentence the written file already has, `Sheet "feb": rows 2 to 4 were read. Row 5 was left out: Total, , , 82`, also shows:
+   - on an Ask, while it waits for your answer: the Ask tab, the Result tab's "Your call" card, the stop before the write, and `fwdloop show`;
+   - at the top of the Result tab, during the run and after it.
+3. It is plain text, not red and with no "NOTE:". It sits where the "file changed" note sits. If both show, the "file changed" note comes first.
+4. Two sheets with a left-out row give two sentences. A run that left nothing out shows nothing new.
+5. No signed job is changed or signed again. No run stops or turns red because of this. The written file's own left-out sentence does not change.
+
+Done when: a job whose only check is a count writes its Count line; a scheduled run that left out a real row shows the sentence on the waiting Ask and on the Result tab, at 1280, 390 and 320 wide; the full suite is green.
+
+Must fail when: the AI's own count or total is written; a job that has a rows check writes a different Count or Total than today; a run with a left-out row shows an Accept button without the sentence; a run that left nothing out shows a sentence; the written file's left-out sentence changes by one letter.
