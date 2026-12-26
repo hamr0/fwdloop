@@ -6267,7 +6267,7 @@ Must fail when: an AI call is made before the question; hamr's file changes; a l
 
 ### Built after signing — not signed text
 
-Built 2026-12-26 on branch copy-loop-v070; not released. hamr walked it the same day and signed the exit (M28 exit, below).
+Built 2026-12-26 on branch copy-loop-v070; released in 0.50.0. hamr walked it the same day and signed the exit (M28 exit, below).
 
 - Item 1-3: `src/lastrow.js` owns the question's sheets, the cut, the record on the input's `run.json` entry (`lastRow`), the result line, an earlier run's answers and the child flags. The panel asks in its own question box; a door answers 409 with `refused: "last-row"` until it has the answer. A draft's answers are kept on its plan's card (`card.json` / `card-<n>.json`); no new run-folder file.
 - Terminal: `fwdloop draft` and `fwdloop run` take `--leave-out-last-row <input>` (may repeat). The panel also hands its child `--count-last-row <input>` (the "No", recorded as `{answer:"no"}`) and `--last-row-sha <input>=<sha256>` (an answer for a file that changed in between is not used). A flag naming a sheet that cannot be asked is refused at $0 (the sentence for `--leave-out-last-row` is M28 am1 item 1).
@@ -6286,7 +6286,7 @@ M28 amendment 1 — three small words.
 
 ### Built after signing — not signed text (M28 am1)
 
-Built 2026-12-26 on branch copy-loop-v070; not released. hamr walked it the same day and signed the exit (M28 exit, below).
+Built 2026-12-26 on branch copy-loop-v070; released in 0.50.0. hamr walked it the same day and signed the exit (M28 exit, below).
 
 - Item 1: `draft` and `run` print the signed sentence for `--leave-out-last-row` (after the command's own `fwdloop:` / `draft refused at $0` prefix). `--count-last-row`, the panel's own flag, has no signed sentence and prints the command's words only (`run: --count-last-row one. Nothing spent.`).
 - Item 2: the hint under Inputs ends at "(http:// or https://)."
