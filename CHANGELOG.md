@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- A count or total check with no rows check of the same condition now writes its `- Count: 3` or `- Total: 1,234.50`
+  line in the written result, from the rows that check's own answer names; the AI's own number is still never written
+  (M28 amendment 3).
+- A left-out last row is now said on screen too, in the written file's own sentence: on the Ask that waits (the stop
+  before the write too), on the Result tab's `Your call` card and at the top of the Result tab, and in `fwdloop show`
+  while the Ask waits (M28 amendment 3).
+
 ## [0.50.0] - 2026-12-26
 
 M28 and its amendments 1 and 2: the sheet fixes of bareloop v0.70.0. A panel asks whether a sheet's last row is a

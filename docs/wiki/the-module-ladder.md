@@ -6331,3 +6331,12 @@ M28 amendment 3 — no empty result, and a left-out row is shown before you acce
 Done when: a job whose only check is a count writes its Count line; a scheduled run that left out a real row shows the sentence on the waiting Ask and on the Result tab, at 1280, 390 and 320 wide; the full suite is green.
 
 Must fail when: the AI's own count or total is written; a job that has a rows check writes a different Count or Total than today; a run with a left-out row shows an Accept button without the sentence; a run that left nothing out shows a sentence; the written file's left-out sentence changes by one letter.
+
+### Built after signing — not signed text (M28 am3)
+
+- Item 1: `sheetTotalLines` (`src/sheetclaims.js`) takes the rows from the rows check of the same table and `where`, else from the count or total check's own box. A box with no list of integers writes no line.
+- Items 2-4: `lastRowNotes` (`src/lastrow.js`) still owns the sentence; `lastRowNotesOfRun` moved there from `src/runner.js`. `getRunAsks` (`src/panel/data.js`) puts `leftOut` on the Ask that waits, `buildResult` (`src/panel/result.js`) on the Result reply and its `door`, `bin/fwdloop` prints it on `show`, and the page draws it (`src/panel/index.html`: the changed note's helpers are now `noteEl` / `noteHtml`, for both notes).
+- While a run waits, the Result tab's head card shows the left-out sentence and no "file changed" note (that note comes from Audit rows written later, as before); the "Your call" card shows both.
+- Tests: `test/m28-am3-count.test.js`, `test/m28-am3-doors.test.js`, `test/m28-am3-page.test.js` (1280, 390, 320). `test/m15-am3a-total.test.js`: one test reversed by item 1 and one title changed.
+- Information (F357 P6), no code for it: a count-only run parked by the earlier code and accepted on this one has a result that now has its Count line. With a signed Ask it parks again at the stop before the write; with no Ask it ends red, `The result changed after you accepted it, so nothing was written.`
+- Found by the POC, unchanged: the rows check is matched by table and `where` only, not by `range` or date forms.
