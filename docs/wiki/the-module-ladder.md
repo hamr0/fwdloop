@@ -6292,3 +6292,10 @@ Built 2026-12-26 on branch copy-loop-v070; not released, not walked, no exit sig
 - Item 2: the hint under Inputs ends at "(http:// or https://)."
 - Item 3: no code change; `test/m28-terminal.test.js` holds it.
 - The saved copies of `test/m19-block-same.test.js` (3 entries) and `test/m19-s5-brief-same.test.js` (4 entries) were re-baselined for M28 item 5's words alone.
+
+**M28 am2 — SIGNED by hamr 2026-12-26 ("sign m28 am2"), the text exactly as shown, below (.claude/scratch/loop-v070/m28-am2-shown.md, sha256 b63ee24c1c95…).** Why: in the paid practice walk of 2026-12-26 (deepseek-flash) the sheet with a Total row, reused with No, went red after 3 tries: the checks counted the row, the AI answered without it. hamr ruled "follow loop". A sheet with no total row, answered No, was green on a fresh draft and on Reuse (sum 133, largest 51, 4 rows). The practice walks cost $0.0418 in total.
+
+M28 amendment 2 — the No answer, as in bareloop v0.70.0.
+
+1. In M28 "Done when", `the same sheet with No counts the row` becomes: `a sheet with no total row, answered No, counts every row`.
+2. Known limit, added: the AI is not told which button was pressed. No on a row that looks like a total can end red, because the checks count the row and the AI may skip it. A red run writes no result file.
