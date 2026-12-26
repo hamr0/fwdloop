@@ -1,7 +1,7 @@
 # fwdloop — the layer map (plain language)
 
 > What this page is: one short map of the flow, the layers, and what happens when things go wrong.
-> Rewritten 2026-10-08. Updated 2026-12-24 (status to M27 and v0.49.0; M27's sheet changes, released in 0.49.0); shape borrowed from bareloop docs/product/LAYERS.md (origin/main, c57d199 + 1b8115c).
+> Rewritten 2026-10-08. Updated 2026-12-24 (status to M27 and v0.49.0; M27's sheet changes, released in 0.49.0), 2026-12-26 (M28, built, not released); shape borrowed from bareloop docs/product/LAYERS.md (origin/main, c57d199 + 1b8115c).
 > The PRD is the contract; this is the map. Status diaries live in the PRD and `docs/logs/FINDINGS.md`, not here.
 > Jump to: **harness vs arbiter** (in "The shell") · **the one check list (~ ! $)** (after "The flow") · **how many rungs** (near the end).
 
@@ -27,6 +27,8 @@ SCOUT looks at the real files, a saved web page or a sheet (read only; a page th
 each step names the one line of yours it serves
   │  A sheet (.csv) with an empty row stops the draft before any AI call, at $0. A sheet with uneven rows or a
   │  repeated column name is not stopped here. [M27, released in 0.49.0]
+  │  Before that, a .csv input with 2 or more data rows asks once: is the last row a total? "Yes" leaves it out of
+  │  the run's own copy, never your file. A sheet over 500,000 cells stops as too big. [M28, not released]
   │
   ▼
 THE CARD (the plan): your lines and the steps for them, and under each line ONE list of checks,
@@ -49,6 +51,8 @@ THE RUN, one step at a time, fresh context each:
   The ticked Chat-box "Thinking on" forces it on every try. The audit row says what was asked.
   A sheet the plan's checks read that has an empty row: the run does not start (no AI call, $0). One with uneven
   rows or a repeated column name does not start either, said as not a proper table. [M27, released in 0.49.0]
+  The last-row answer is kept in run.json; a left-out row is named in the report. A scheduled run never asks: it uses
+  the last run's answer, else counts the row. The terminal counts it unless the command names the sheet. [M28, not released]
   │
   ▼
 ASK: the run stops at the line you marked. It PARKS (the process ends, nothing is spent).
@@ -394,6 +398,7 @@ Latest release: **v0.49.0** (2026-12-24).
 | M25 | copy of bareloop v0.68.0 / v0.68.1; your file rules checked by code; row count and empty rows | released (0.46.0; am1e to am1g in 0.47.0; am1h in 0.48.0); no exit signed |
 | M26 | a changed input file shows at the Ask | released (0.48.0); exit not signed |
 | M27 | copy of bareloop v0.69.0's sheet changes | released (0.49.0), hamr walked it 2026-12-24; no exit signed |
+| M28 | copy of bareloop v0.70.0's sheet fixes (the total row, too big, clearer words) | built on branch copy-loop-v070, not released, not walked |
 
 ---
 

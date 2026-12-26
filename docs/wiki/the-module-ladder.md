@@ -6264,3 +6264,14 @@ Not copied: the page refresh and the "AI can't be reached" words (F353 showed fw
 Done when: hamr runs a sheet with a Total row on his panel with deepseek-flash, presses Yes, and the right sum is green; the same sheet with No counts the row; Reuse asks again; the full suite is green.
 
 Must fail when: an AI call is made before the question; hamr's file changes; a left-out row reaches the AI or a check; a row is left out with no Yes behind it; an untouched file is called changed; a result with a left-out row does not name it; a signed job's hash changes.
+
+### Built after signing — not signed text
+
+Built 2026-12-26 on branch copy-loop-v070; not released, not walked, no exit signed.
+
+- Item 1-3: `src/lastrow.js` owns the question's sheets, the cut, the record on the input's `run.json` entry (`lastRow`), the result line, an earlier run's answers and the child flags. The panel asks in its own question box; a door answers 409 with `refused: "last-row"` until it has the answer. A draft's answers are kept on its plan's card (`card.json` / `card-<n>.json`); no new run-folder file.
+- Terminal: `fwdloop draft` and `fwdloop run` take `--leave-out-last-row <input>` (may repeat). The panel also hands its child `--count-last-row <input>` (the "No", recorded as `{answer:"no"}`) and `--last-row-sha <input>=<sha256>` (an answer for a file that changed in between is not used). A flag naming a sheet that cannot be asked is refused at $0 with the flag and the name only (`run: --leave-out-last-row jd. Nothing spent.`): no sentence was signed for it.
+- Item 4: the run start says "too big" for a sheet a check reads (where it already looked); a sheet no check reads is looked at by the draft only.
+- Item 6: a row's `cells` and `byName` now hold only the cells the row has, so a short row no longer shows empty boxes for the header's other columns to any reader, the AI's `addressCells` tool included (`raw` is unchanged).
+- Item 7: bare-agent 0.65.0; the lock moves bare-agent and cron-parser only.
+- The Inputs hint "The page never reads the file." was not changed; its new wording is open.
