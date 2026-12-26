@@ -6306,3 +6306,12 @@ M28 amendment 2 — the No answer, as in bareloop v0.70.0.
 - Full suite at 8cd614eb, in a tracked-only copy with an empty HOME: 6560 tests, 6554 pass, 0 fail, 6 skipped; typecheck 0.
 - The practice walks are F355 in `docs/logs/FINDINGS.md`.
 - hamr's own walk is not done yet.
+
+**M28 exit — SIGNED by hamr 2026-12-26 ("sign m28 exit"), the text exactly as shown (.claude/scratch/loop-v070/m28-exit-shown.md, sha256 b2aefad22a3d…).**
+
+M28 exit — done.
+
+1. hamr's walk, 2026-12-26, his own panel, deepseek-flash, job m28-yes: run-1, the sheet with a Total row, Yes: green, sum 82, largest 50, 3 rows, and the result names row 5 as left out. run-2, Reuse, asked again, Yes: the same. run-3, Reuse with a sheet that has no total row, asked again, No: green, sum 133, largest 51, 4 rows.
+2. The full suite is green at 8cd614eb: 6560 tests, 6554 pass, 0 fail, 6 skipped. Only docs changed since.
+3. The self-review found nothing to fix now. Its four later items are in the fix ledger. One of them: the Result tab does not say that a row was left out, only the written file does, as in bareloop v0.70.0.
+4. Not tried live: a scheduled run, a file-arrival start with a sheet, a Tickets job that also has a sheet, and a row edit or a Sign after a failed revise.
