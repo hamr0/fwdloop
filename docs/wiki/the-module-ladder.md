@@ -6340,3 +6340,13 @@ Must fail when: the AI's own count or total is written; a job that has a rows ch
 - Tests: `test/m28-am3-count.test.js`, `test/m28-am3-doors.test.js`, `test/m28-am3-page.test.js` (1280, 390, 320). `test/m15-am3a-total.test.js`: one test reversed by item 1 and one title changed.
 - Information (F357 P6), no code for it: a count-only run parked by the earlier code and accepted on this one has a result that now has its Count line. With a signed Ask it parks again at the stop before the write; with no Ask it ends red, `The result changed after you accepted it, so nothing was written.`
 - Found by the POC, unchanged: the rows check is matched by table and `where` only, not by `range` or date forms.
+
+**M28 am3a — SIGNED by hamr 2026-12-26 ("sign m28 am3a"), the text exactly as shown, below (.claude/scratch/m28-am3/m28-am3a-shown.md, sha256 9aa79e5f2757…).** Why: the $0 trial (F357 P6) found one case where am3 item 5's "No run stops or turns red because of this" does not hold. Told to hamr before the signature: of the 254 saved runs, one is of such a job, and it has ended.
+
+M28 amendment 3a — a run that waits while you update.
+
+Known limit, added to M28 amendment 3 item 5: a run of a job with a count or a total check and no rows check, started before this update and still waiting for your answer, was shown an empty result. When you accept it after the update, nothing is written: it asks you again, now with the number, or it ends red and you run it again. Runs started after the update are not touched by this.
+
+### Built after signing — not signed text (M28 am3a)
+
+- No code change.
