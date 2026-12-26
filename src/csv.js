@@ -1,3 +1,5 @@
+import { ROWS_NAMED } from './refusalwords.js';
+
 // borrowed-from: fwdloop poc/m0/csv.mjs@76a3607 (the first reader; M10b item 2 rewrote it to RFC 4180 quoting). Tiny CSV
 // parser (dependency hierarchy: stdlib/vanilla first). The addressable
 // -cells contract (`parseCellRef`/`colLetter`) is fwdloop's own citation
@@ -128,16 +130,24 @@ export function parseCsv(text) {
  * has it (`raw`): a short or a long row is NOT padded or cut here, so bareguard itself stops it (`tableSha` gives null for a ragged row, and the table is
  * refused). The header strings are exactly as the file has them. The one writer of this shape (M10b item 2).
  * @param {{header: string[], rows: {rowNumber: number, blankBefore: number, raw: string[]}[]}} sheet from `parseCsv`
- * @returns {{header: string[], rows: {rowNumber: number, cells: string[]}[]}}
+ * @returns {{header: string[], rows: {rowNumber: number, cells: string[]}[], blankRowsLeftOut?: number}}
  */
 export function sheetTable(sheet) {
   // M25 am1e item 3: `parseCsv` skips a blank line (its `rowNumber` keeps the real line, and `blankBefore` counts the real blank lines right before the row; a quoted cell's own line breaks are not blank lines). Code's own `no empty rows` check must see it: each skipped line that
   // has a data row after it becomes an all-blank row at its own number (none after the last row); no other row's `rowNumber` changes. The ONE builder of the table bareguard reads (draft time and run time); the AI's read tools use `parseCsv` as before.
+  // M28 item 6 (borrowed-from: bareloop src/csv.js@v0.70.0, sheetTable): only the sheet's first `ROWS_NAMED` blank lines become rows (a blank line is one byte, a row of a wide sheet is not); the rest are counted in
+  // `blankRowsLeftOut`, absent when there are none. Any empty row refuses a sheet, so a table with rows left out is only ever read to say so, and the rows it names are still the sheet's first empty rows.
   /** @type {{rowNumber: number, cells: string[]}[]} */
   const rows = [];
+  let room = ROWS_NAMED;
+  let leftOut = 0;
   for (const r of sheet.rows) {
-    for (let n = r.rowNumber - r.blankBefore; n < r.rowNumber; n += 1) rows.push({ rowNumber: n, cells: sheet.header.map(() => '') });
+    const made = Math.min(r.blankBefore, room);
+    room -= made;
+    leftOut += r.blankBefore - made;
+    const first = r.rowNumber - r.blankBefore;
+    for (let n = first; n < first + made; n += 1) rows.push({ rowNumber: n, cells: sheet.header.map(() => '') });
     rows.push({ rowNumber: r.rowNumber, cells: [...r.raw] });
   }
-  return { header: [...sheet.header], rows };
+  return { header: [...sheet.header], rows, ...(leftOut > 0 ? { blankRowsLeftOut: leftOut } : {}) };
 }

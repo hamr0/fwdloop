@@ -14,7 +14,7 @@ import { checkTables, tableSha, groundedLiterals, rubricVocabulary } from 'bareg
 import { wordsSaidOn, lineRules } from './pagebits.js';
 import { isRec } from './isrec.js';
 import { columnNumbers } from './sheetfind.js';
-import { SHEET_CHECK_WORDS } from './refusalwords.js';
+import { SHEET_CHECK_WORDS, unclearNumbersText, unclearMarkText, twoDecimalStylesText } from './refusalwords.js';
 
 /** the bareguard rules a sheet check may use (`diff` is out of scope for M10b) */
 export const SHEET_RULES = Object.freeze(['cells', 'table']);
@@ -79,8 +79,12 @@ const bandName = (b) => (isRec(b) ? String(b.name) : '?');
 export function blankCellWords(check) {
   if (check.allowEmpty !== true) return '';
   const words = blankPhrase(check);
-  return words === '' ? '' : ` (${words})`;
+  return words === '' ? '' : SHEET_CHECK_WORDS.notes([words]);
 }
+
+// borrowed-from: bareloop src/refusalwords.js@v0.70.0 (checkNotes)
+/** THE ONE maker of a check's bracket: a row-math check's signed allowed difference, then what it does with blank cells; "" for neither. Read by the plan card and the written result. @param {any} check @returns {string} */
+export const checkNotes = (check) => SHEET_CHECK_WORDS.notes([...(check.tolerance === undefined ? [] : [SHEET_CHECK_WORDS.within(check.tolerance)]), ...(check.allowEmpty === true ? [blankPhrase(check)].filter(Boolean) : [])]);
 
 /** @param {any} check a check with `allowEmpty` @returns {string} the phrase without brackets */
 function blankPhrase(check) {
@@ -105,7 +109,7 @@ const cellWords = (c) => SHEET_CHECK_WORDS.dateCell(c?.column, c?.row);
 function rowMathWords(check) {
   return SHEET_CHECK_WORDS.rowMath({
     result: check.result, a: check.a, op: /** @type {Record<string, string>} */ (SHEET_CHECK_WORDS.rowMathFns)[check.fn], b: isRec(check.b) ? check.b.const : check.b, range: rangeWords(check), where: whereWords(check),
-    notes: [...(check.tolerance === undefined ? [] : [SHEET_CHECK_WORDS.within(check.tolerance)]), ...(check.allowEmpty === true ? [blankPhrase(check)] : [])],
+    notes: checkNotes(check),
   });
 }
 
@@ -167,11 +171,13 @@ export function sheetCheckSentence(check, opts) {
   if (words === '') return `${check.rule} ${check.op}${col ? ` on ${col}` : ''}${rangeWords(check)}${whereWords(check)}`;
   // row math says its blanks inside its own notes (`rowMathWords`); every other check says them once, here
   const blank = check.op === 'rowMath' ? '' : blankCellWords(check);
-  if (!answer) return `${words}${blank}`;
+  // M28 item 5: which way a days count runs below 0 (the column of the count, the single-cell form included)
+  const later = check.op === 'daysSince' ? SHEET_CHECK_WORDS.laterBelowZero(col || (isRec(check.cell) ? String(check.cell.column) : '')) : '';
+  if (!answer) return `${words}${later}${blank}`;
   const days = check.op === 'band' && typeof check.asOf === 'string' ? SHEET_CHECK_WORDS.bandDays(col, check.asOf) : '';
   const counted = check.op === 'count' ? SHEET_CHECK_WORDS.blankNotCounted() : '';
   const date = check.op === 'earliest' || check.op === 'latest' || (check.op === 'lookup' && check.valueKind === 'date') ? SHEET_CHECK_WORDS.dateAsWritten() : '';
-  return `${words}${days}${counted}${blank}${date}`;
+  return `${words}${later}${days}${counted}${blank}${date}`;
 }
 
 /**
@@ -225,10 +231,21 @@ export function commaNumberColumns(check, table) {
   return out;
 }
 
+// borrowed-from: bareloop src/sheetchecks.js@v0.70.0 (readingsOf, unclearNumberColumn, unclearNumberWords)
 /**
- * M25 am1c: the first column a check reads as numbers that `columnNumbers` (the one reader) says is no number column (style null: only unclear cells like `1,250`, or both styles mixed), with the first cell that is not clear.
- * An unclear cell is one `columnNumbers` alone calls style null. A column that is null only because clear cells of both styles meet has no such cell: the first cell whose style differs from the first clear cell's is named.
- * @param {any} check @param {{header: string[], rows: {cells: string[]}[]}} table @returns {{column: string, cell: string}|null}
+ * The two numbers an unclear cell (`12,500`) could be, the mark read as thousands first, then as the decimal; one number when only one style can read it (`1,250,000`). Read by `columnNumbers` (the one reader) beside a
+ * clear cell of each style. @param {string} cell @returns {number[]}
+ */
+function readingsOf(cell) {
+  const read = [columnNumbers([cell, '1.5']).values[0], columnNumbers([cell, '1,5']).values[0]];
+  return /** @type {number[]} */ ([...new Set(read.filter((v) => v !== null))]).sort((a, b) => Math.abs(b) - Math.abs(a));
+}
+
+/**
+ * M25 am1c, M28 item 5: the first column a check reads as numbers that `columnNumbers` (the one reader) says is no number column. When its clear cells use both styles, `ways` is the first clear cell and the first of
+ * the other style; else (only unclear cells like `1,250`) `cell` is the first one that could be two numbers, or the first one when none could.
+ * @param {any} check @param {{header: string[], rows: {cells: string[]}[]}} table
+ * @returns {{column: string, ways: [string, string]}|{column: string, cell: string, readings: number[]}|null}
  */
 export function unclearNumberColumn(check, table) {
   if (!isRec(table)) return null;
@@ -237,13 +254,27 @@ export function unclearNumberColumn(check, table) {
     if (at === -1) continue;
     const cells = table.rows.map((r) => String(r.cells[at] ?? '').trim());
     if (columnNumbers(cells).style !== null) continue;
-    const unclear = cells.find((c) => columnNumbers([c]).style === null);
-    if (unclear !== undefined) return { column: name, cell: unclear };
-    const clear = cells.filter((c) => columnNumbers([c]).values[0] !== null);
-    const first = clear.length > 0 ? columnNumbers([clear[0]]).style : null;
-    return { column: name, cell: clear.find((c) => columnNumbers([c]).style !== first) ?? clear[0] ?? '' };
+    // a comma cell reads as one on its own; a dot cell is one that will not stand beside a comma cell
+    const comma = cells.find((c) => columnNumbers([c]).style === 'comma');
+    const dot = cells.find((c) => columnNumbers([c, '1,5']).style === null && columnNumbers([c]).style === 'dot');
+    if (comma !== undefined && dot !== undefined) return { column: name, ways: cells.indexOf(comma) < cells.indexOf(dot) ? [comma, dot] : [dot, comma] };
+    const unclear = cells.filter((c) => columnNumbers([c]).style === null);
+    const cell = unclear.find((c) => readingsOf(c).length === 2) ?? unclear[0] ?? '';
+    return { column: name, cell, readings: readingsOf(cell) };
   }
   return null;
+}
+
+/**
+ * THE ONE owner of which sentence says `unclearNumberColumn`'s finding. The examples are the thousands reading of the cell, written without a mark and with two decimals in each style.
+ * @param {NonNullable<ReturnType<typeof unclearNumberColumn>>} u @returns {string}
+ */
+export function unclearNumberWords(u) {
+  if ('ways' in u) return twoDecimalStylesText(u.column, u.ways[0], u.ways[1]);
+  if (u.readings.length < 2) return unclearMarkText(u.column, u.cell);
+  const [whole, other] = u.readings;
+  const english = whole.toLocaleString('en-US', { minimumFractionDigits: 2 });
+  return unclearNumbersText(u.column, u.cell, whole, other, english, english.replace(/[.,]/g, (m) => (m === ',' ? '.' : ',')));
 }
 
 /**

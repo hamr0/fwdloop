@@ -51,12 +51,12 @@ const CELL_OPS = /** @type {[string, Record<string, unknown>, string, string][]}
   ['lookup', { column: 'Day', keyColumn: 'K', keyValue: 'V', valueKind: 'date', dateFormats: ISO }, 'Day on the row where K is "V"', ''],
   ['rows', { where: PAID }, 'rows', W],
   ['topN', { column: 'Price', n: 3, where: PAID }, 'rows with the 3 largest Price', W],
-  ['uniqueCount', { column: 'Item' }, 'count of different Item values', ''],
+  ['uniqueCount', { column: 'Item' }, 'count of different Item values', ' (blank cells are not counted)'], // M28 item 5
   ['duplicates', { column: 'Item' }, 'Item values that appear more than once', ''],
   ['groupTotals', { column: 'Price', groupColumn: 'G', where: PAID }, 'total of Price for each G', W],
   ['percentOfTotal', { column: 'Price', where: PAID }, 'percent of the Price total', ` that is in rows${W}`],
   ['band', { column: 'Price', bands: [{ name: 'big', gt: 5 }], where: PAID }, 'band on Price: big', W],
-  ['daysSince', { column: 'Day', asOf: '2026-10-31', dateFormats: ISO, where: PAID }, 'days since Day as of 2026-10-31', W],
+  ['daysSince', { column: 'Day', asOf: '2026-10-31', dateFormats: ISO, where: PAID }, 'days since Day as of 2026-10-31', `${W} (below 0 when Day is later)`], // M28 item 5
   ['earliest', { column: 'Day', dateFormats: ISO }, 'the earliest Day', ''],
   ['latest', { column: 'Day', dateFormats: ISO }, 'the latest Day', ''],
   ['rowCount', {}, 'count of rows', ''],

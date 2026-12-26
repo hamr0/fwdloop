@@ -1326,12 +1326,24 @@ export const SHEET_STEP_NEEDS_OBJECT = 'a sheet step must answer with an object,
 export const SHEET_CHECK_FAILED = 'a sheet check failed';
 /** @param {number} line @param {string} name @param {string} table @param {string} what */
 export const tableCheckFailsOnInputText = (line, name, table, what) => `line ${line}: the table check "${name}" already fails on the input "${table}" (${what}), so this step could never pass. A table check judges the input sheet itself; to check what the step gives, use a cells check.`;
-/** M25 am1c item 1: a check that reads a column as numbers, and the column's cells do not say which mark is the decimal (or mix both) @param {string} column @param {string} cell the first cell that is not clear */
-export const unclearNumbersText = (column, cell) => `The ${column} column has numbers like "${cell}" that could mean 1250 or 1.25, so code can't check it as numbers. Write them without the mark (1250) or with decimals (1,250.00 or 1.250,00), then draft again.`;
+// borrowed-from: bareloop src/refusalwords.js@v0.70.0 ('sheet-build/unclear-numbers', 'sheet-build/unclear-mark', 'sheet-build/two-decimal-styles', ROWS_NAMED, rowsNotNamed)
+/**
+ * M25 am1c item 1, M28 item 5: a check that reads a column as numbers, and the column's cells do not say which mark is the decimal. The cell's own two readings are said.
+ * @param {string} column @param {string} cell @param {number} whole the mark read as thousands @param {number} other the mark read as the decimal @param {string} english `whole` as 1,250.00 @param {string} european `whole` as 1.250,00
+ */
+export const unclearNumbersText = (column, cell, whole, other, english, european) => `The ${column} column has numbers like "${cell}" that could mean ${whole} or ${other}, so code can't check it as numbers. Write them without the mark (${whole}) or with decimals (${english} or ${european}), then draft again.`;
+/** M28 item 5: the same, for a cell only one style can read @param {string} column @param {string} cell */
+export const unclearMarkText = (column, cell) => `The ${column} column has numbers like "${cell}" that don't say which mark is the decimal, so code can't check it as numbers. Write them without thousands marks or with two decimals (1,250.00 or 1.250,00), then draft again.`;
+/** M28 item 5: the same, for a column whose clear cells use both styles @param {string} column @param {string} first @param {string} second one cell of each style */
+export const twoDecimalStylesText = (column, first, second) => `The ${column} column writes decimals in two ways, like "${first}" and "${second}", so code can't check it as numbers. Write them all one way, then draft again.`;
+/** M28 item 5: how many of a sheet's row numbers a sentence names; the others are counted */
+export const ROWS_NAMED = 20;
+/** @param {number} count rows not named @returns {string} the last entry of a shortened row list: `99,980 more` */
+export const rowsNotNamed = (count) => `${count.toLocaleString('en-US')} more`;
 /**
  * M25 am1b, am1c item 2: a file check your rule holds already fails on the sheet the draft was made with. `rows` are the sheet's own row numbers (header = row 1): `Row 3 breaks your rule "..." (line 1). Fix row 3 in the sheet and draft again.`
  * With no row (a row count has none) the sentence keeps bareguard's words, `what`.
- * @param {number} line @param {string} rule @param {string} table @param {string} what @param {number[]} rows
+ * @param {number} line @param {string} rule @param {string} table @param {string} what @param {(number|string)[]} rows a long list ends with `rowsNotNamed` (src/sheetrun.js)
  */
 export const ruleFileCheckFailsText = (line, rule, table, what, rows) => {
   if (rows.length === 0) return `line ${line}: your rule "${rule}" is a file check, and it already fails on the sheet "${table}" (${what}). Fix the sheet and draft again.`;
@@ -1341,7 +1353,7 @@ export const ruleFileCheckFailsText = (line, rule, table, what, rows) => {
 // borrowed-from: bareloop src/refusalwords.js@8325b66c ('sheet-rule/empty-rows')
 /**
  * M27 item 2: an empty row between rows (bareguard `noEmptyRows`, which has no sentence of its own), naming the sheet. One owner: draft, run start, resume and close all use it.
- * @param {number[]} rows the sheet's own row numbers (header = row 1) @param {string} table the input label of the sheet
+ * @param {(number|string)[]} rows the sheet's own row numbers (header = row 1), a long list ending with `rowsNotNamed` @param {string} table the input label of the sheet
  */
 export const emptyRowsText = (rows, table) => (rows.length === 1
   ? `Two tables detected in the sheet "${table}": row ${rows[0]} is empty. A sheet holds one table. Delete the empty row, or put the second table on its own sheet.`
@@ -1355,7 +1367,9 @@ export const SHEET_CHECK_WORDS = Object.freeze({
   /** @param {{from: number, to: number}} r the sheet's own row numbers */
   range: (r) => ` from row ${r.from} to row ${r.to}`,
   /** @param {{result: string, a: string, op: string, b: string|number, range: string, where: string, notes: string[]}} f */
-  rowMath: (f) => `${f.result} is ${f.a} ${f.op} ${f.b} on every row${f.range}${f.where}${f.notes.length ? ` (${f.notes.join('; ')})` : ''}`,
+  rowMath: (f) => `${f.result} is ${f.a} ${f.op} ${f.b} on every row${f.range}${f.where}${f.notes}`,
+  /** a check's one bracket, read by the plan card and the written result: ` (within 100; a blank Qty counts as 0)`, or "" @param {string[]} list */
+  notes: (list) => (list.length ? ` (${list.join('; ')})` : ''),
   /** @param {number} tolerance */
   within: (tolerance) => `within ${tolerance}`,
   blankAllowed: () => 'blank cells are allowed',
@@ -1372,7 +1386,7 @@ export const SHEET_CHECK_WORDS = Object.freeze({
   lookup: (/** @type {string} */ column, /** @type {string} */ keyColumn, /** @type {string} */ keyValue, /** @type {string} */ scope) => `${column} on the row where ${keyColumn} is "${keyValue}"${scope}`,
   /** @param {{n: number, smallest: boolean, column: string, allTied: boolean, scope: string}} f */
   top: (f) => `${f.n === 1 ? 'row' : 'rows'} with the ${f.n === 1 ? '' : `${f.n} `}${f.smallest ? 'smallest' : 'largest'} ${f.column}${f.scope}${f.allTied ? ' (every row tied for last place included)' : ''}`,
-  uniqueCount: (/** @type {string} */ column, /** @type {string} */ scope) => `count of different ${column} values${scope}`,
+  uniqueCount: (/** @type {string} */ column, /** @type {string} */ scope) => `count of different ${column} values${scope}${SHEET_CHECK_WORDS.blankNotCounted()}`,
   duplicates: (/** @type {string} */ column, /** @type {string} */ scope) => `${column} values that appear more than once${scope}`,
   groupTotals: (/** @type {string} */ column, /** @type {string} */ group, /** @type {string} */ scope) => `total of ${column} for each ${group}${scope}`,
   percentOfTotal: (/** @type {string} */ column, /** @type {string} */ range, /** @type {string} */ where) => `percent of the ${column} total${range} that is in rows${where}`,
@@ -1391,13 +1405,15 @@ export const SHEET_CHECK_WORDS = Object.freeze({
   },
   bandDays: (/** @type {string} */ column, /** @type {string} */ asOf) => ` (the numbers are days from ${column} to ${asOf}, below 0 when ${column} is later)`,
   blankNotCounted: () => ' (blank cells are not counted)',
+  // M28 item 5, borrowed-from: bareloop src/refusalwords.js@v0.70.0 ('sheet-check/later-below-zero')
+  laterBelowZero: (/** @type {string} */ column) => ` (below 0 when ${column} is later)`,
   dateAsWritten: () => ', written as the sheet writes it',
   /** code's own row count, which no job line explains @param {string} table */
   ownRowCount: (table) => `how many data rows the sheet "${table}" has, not counting the header.`,
 });
 /** the rows a claim names, in words @param {number[]} rows */
 export const claimRowsText = (rows) => (rows.length > 0 ? `rows ${rows.join(', ')}` : 'no rows');
-/** M25 am1d: the written result's line for a passed file check that holds your rule. M27 item 6: `blank` is ` (…)` for a check that lets blank cells through, or "" @param {string} rule @param {number} n the sheet's data rows @param {string} [blank] */
+/** M25 am1d: the written result's line for a passed file check that holds your rule. M27 item 6, M28 item 5: `blank` is the check's bracket ` (…)` (its allowed difference, what it does with blank cells), or "" @param {string} rule @param {number} n the sheet's data rows @param {string} [blank] */
 export const ruleCheckedOnAllRowsText = (rule, n, blank = '') => `${rule}: checked on all ${n} rows${blank} \u2713`;
 /** M25 am1h: the same line for a check of only some rows @param {string} rule @param {{from: number, to: number}|null} range the sheet's own row numbers @param {string} where the condition words (" where ...", or "") @param {string} [blank] */
 export const ruleCheckedOnlyOnText = (rule, range, where, blank = '') => `${rule}: checked only on ${range === null ? 'rows' : range.from === range.to ? `row ${range.from}` : `rows ${range.from} to ${range.to}`}${where}${blank} \u2713`;
