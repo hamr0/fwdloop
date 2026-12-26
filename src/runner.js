@@ -82,7 +82,7 @@ import { tableSha } from 'bareguard';
 import { sheetRolesOf, readRunSheets, emptyRowSentences, frozenTable } from './sheetrun.js';
 import { writeSheetLine } from './sheet-record.js';
 import { sheetTooBigWords } from './sheetchecks.js';
-import { cutFrozen, lastRowAnswers, lastRowNotes } from './lastrow.js';
+import { cutFrozen, lastRowAnswers, lastRowNotesOfRun } from './lastrow.js';
 import { runWorkMs } from './worktime.js';
 import { appendAudit, appendHistory, readAudit, readHistory, endRow, readHaltRecord, readLog, readRunState, readSavedAnswer, nextHaltConsumedName, isNotRunEnd, isSpendFloorEnding, isResumableEnding, isGoodEnding, isStopNote, INPUT_CHANGED_VERDICT, inputChangedRowsOf } from './books.js';
 import { learnAtRunEnd, hintsForRun, placeSpecOf } from './learnstore.js';
@@ -510,9 +510,6 @@ export async function freezeInputs(runDir, sources, { fetchPage, tableRoles = []
   if (empty.length > 0) return { ok: false, red: empty.join(' ') };
   return { ok: true, manifest, skip };
 }
-
-/** M28 item 3: the written result's left-out lines, from the run's own inputs record (none when there is none) @param {string} runDir */
-const lastRowNotesOfRun = (runDir) => { const got = readRunInputs(runDir); return got.ok ? lastRowNotes(got.entries) : []; };
 
 /**
  * M16 item 1: read every place-rule fact of the job's steps from the run's OWN frozen copy of its input, by code, before any provider call. `{ok:false, words}` = a rule

@@ -10,6 +10,7 @@ import { writeFileAtomic } from './writeatomic.js';
 import { readInputBytes } from './input-facts.js';
 import { redactSecrets } from './redact.js';
 import { isCellsPath } from './closers.js';
+import { readRunInputs } from './runfile.js';
 import { isWebUrl } from './weburl.js';
 import { isRec } from './isrec.js';
 import { sha256Hex } from './sha256.js';
@@ -153,6 +154,9 @@ export function lastRowAnswers(entries) {
 export function lastRowNotes(entries) {
   return (entries ?? []).filter((e) => e?.lastRow?.answer === 'yes').map((e) => lastRowLeftOutText(e.id, e.lastRow.from, e.lastRow.to, e.lastRow.row, e.lastRow.text));
 }
+
+/** `lastRowNotes` of a run's own inputs record; none when there is no readable record @param {string} runDir @returns {string[]} */
+export function lastRowNotesOfRun(runDir) { const got = readRunInputs(runDir); return got.ok ? lastRowNotes(got.entries) : []; }
 
 /**
  * A command that names a sheet it cannot ask about (an unknown input, a web page, not a .csv, fewer than 2 data rows, an empty last row) is refused by name at $0; null when every named sheet can be asked.

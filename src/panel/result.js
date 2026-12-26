@@ -9,6 +9,7 @@
 // `readCitedChecks` and nothing else). A malformed cited-check record is "no record" for the tab (the lines say "no saved result to show").
 
 // fwd: sha256Hex from src/sha256.js (M21 item 12)
+import { lastRowNotesOfRun } from '../lastrow.js';
 import { sha256Hex } from '../sha256.js';
 import { basename, join } from 'node:path';
 
@@ -265,13 +266,14 @@ export function shapeAnswerOf({ runDir, step, line, logJson }) {
 
 /**
  * The Result tab's JSON for one run (`GET /api/runs/:flow/:runId/result`).
- * @param {{flow: string, runId: string, runDir: string, root: string, flowRead: any, arbiter: any, historyRow: any, auditRows: any[], logJson: any, notChecked: string[], readNotes?: string[], setupRows?: any[], door?: {askId: string, draftNo: number, changed?: string[]}|null}} a
+ * @param {{flow: string, runId: string, runDir: string, root: string, flowRead: any, arbiter: any, historyRow: any, auditRows: any[], logJson: any, notChecked: string[], readNotes?: string[], setupRows?: any[], door?: {askId: string, draftNo: number, changed?: string[], leftOut?: string[]}|null}} a
  */
 export function buildResult({
   flow, runId, runDir, root, flowRead, arbiter, historyRow, auditRows, logJson, notChecked, readNotes = [], setupRows = [], door = null,
 }) {
   // M26 am1 item 1: the Result tab shows the same lines the written file has, read back from the Audit rows; the key is absent when there are none
   const changed = inputChangedRowsOf(auditRows).map(changedInputNoteText); // M26 am3 item 1: with "NOTE: " in front; the Audit rows keep the sentence alone
+  const leftOut = lastRowNotesOfRun(runDir); // M28 am3 item 2: the written file's own sentences; absent when there are none
   const declaration = flowRead.declaration;
   const taken = new Set([...(arbiter?.asks ?? []), ...(arbiter?.sends ?? [])].map((x) => x.line));
   const cited = readCitedChecks(runDir);
@@ -341,8 +343,9 @@ export function buildResult({
   const pages = [...new Set(urls.values())];
   return {
     flow, runId, lines, pages, pageNote: pages.length ? RESULT_PAGE_MAY_CHANGE : null, notCheckedLabel: ((l) => l.charAt(0).toUpperCase() + l.slice(1))(notCheckedLabelOf(declaration)), notChecked, readNotes, delivered, gap,
-    door: door === null ? null : { head: RESULT_DOOR_HEAD, ask: RESULT_DOOR_ASK, askId: door.askId, draftNo: door.draftNo, ...(door.changed ? { changed: door.changed } : {}) },
+    door: door === null ? null : { head: RESULT_DOOR_HEAD, ask: RESULT_DOOR_ASK, askId: door.askId, draftNo: door.draftNo, ...(door.changed ? { changed: door.changed } : {}), ...(door.leftOut ? { leftOut: door.leftOut } : {}) },
     ...(changed.length > 0 ? { changed } : {}),
+    ...(leftOut.length > 0 ? { leftOut } : {}),
   };
 }
 

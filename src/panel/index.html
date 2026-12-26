@@ -226,6 +226,7 @@
   .badge.cyan{color:var(--cyan);}
   /* M26: the changed-file sentence, plain text that wraps a long path anywhere */
   .changed-input{margin:6px 0;font-size:13px;font-weight:700;color:var(--red);overflow-wrap:anywhere;}
+  .left-out{margin:6px 0;font-size:13px;overflow-wrap:anywhere;}
   td[data-label="Verdict"] .badge.grey{overflow-wrap:anywhere;}
 
   .hint{font-size:11px;color:var(--text-faint);margin-top:4px;}
@@ -3054,7 +3055,7 @@
     var counters = document.getElementById("run-counters").textContent.split(" \u00b7 ");
     h += '<div class="job-card" data-testid="result-head"><h4>Result</h4>' +
       resultField("Status", '<div class="ro-value">' + stateDotHTML(detail.tone, detail.word || "", "result-status") +
-        ' \u00b7 ' + escapeXml(detail.checkType) + ' \u00b7 ' + escapeXml(detail.flow + " (" + detail.runId + ")") + '</div>') + changedInputHtml(data.changed) +
+        ' \u00b7 ' + escapeXml(detail.checkType) + ' \u00b7 ' + escapeXml(detail.flow + " (" + detail.runId + ")") + '</div>') + noteHtml("changed-input", data.changed) + noteHtml("left-out", data.leftOut) +
       '<div class="field-row">' + resultField("Money", '<div class="ro-value" data-testid="result-counters">' + escapeXml(counters[0] || "") + '</div>') +
       resultField("Time", '<div class="ro-value">' + escapeXml((counters[1] || "").replace(/^took /, "")) + '</div>') + '</div>' +
       ((data.pages || []).length === 1 ? resultPageLink(data.pages[0], data.pageNote, "result-page-top") : "") + resultFileLinks(data) + '</div>';
@@ -3090,7 +3091,7 @@
   // Accept and Rerun with my words are the Ask tab's own: the same `sendAnswer` and POST /api/answer (decision accept / rerun, the words as the reason), so an
   // answer given here is the answer on every tab. The server decides when the card is shown (`door`); the page types none of its words.
   function resultDoorHtml(door){
-    return '<div class="job-card" id="result-door-card" data-testid="result-door"><h4>Your call</h4><div class="field"><div class="ro-value"><b class="st-word">' + escapeXml(door.head) + '</b> \u2014 ' + escapeXml(door.ask) + '</div></div>' + changedInputHtml(door.changed) +
+    return '<div class="job-card" id="result-door-card" data-testid="result-door"><h4>Your call</h4><div class="field"><div class="ro-value"><b class="st-word">' + escapeXml(door.head) + '</b> \u2014 ' + escapeXml(door.ask) + '</div></div>' + noteHtml("changed-input", door.changed) + noteHtml("left-out", door.leftOut) +
       '<div class="run-actions" style="margin:6px 0 0;"><button class="btn primary" type="button" data-testid="result-accept">Accept</button>' +
       '<button class="btn" type="button" data-testid="result-rerun-open">Rerun with my words</button></div>' +
       '<div id="result-rerun-box" data-testid="result-rerun-box" hidden><textarea id="result-rerun-text" data-testid="result-rerun-text" aria-label="your words for the rerun" placeholder="e.g. only morning flights, and show the airline"></textarea>' +
@@ -5378,13 +5379,14 @@
     b.addEventListener("click", onClick);
     return b;
   }
-  function changedInputEl(line){
-    var el = textDiv("changed-input", line);
-    el.setAttribute("data-testid", "changed-input");
+  // `name` is the note's class and testid. M28 am3 item 2: "left-out", a sheet's left-out last row, plain text, always after the changed-file note
+  function noteEl(name, line){
+    var el = textDiv(name, line);
+    el.setAttribute("data-testid", name);
     return el;
   }
-  function changedInputHtml(lines){
-    return (lines || []).map(function(t){ return '<div class="changed-input" data-testid="changed-input">' + escapeXml(t) + '</div>'; }).join("");
+  function noteHtml(name, lines){
+    return (lines || []).map(function(t){ return '<div class="' + name + '" data-testid="' + name + '">' + escapeXml(t) + '</div>'; }).join("");
   }
   function renderAnswerBlock(ask, ctx){
     var model = answerControls(ask, ctx.resume, pendingAnswer);
@@ -5392,7 +5394,8 @@
     root.className = "answer-doors";
     root.setAttribute("data-testid", "answer-doors");
     // M26 am1 item 3: the server's sentences about file inputs, above every button this block draws
-    if(model.kind !== "working") (ask.changed || []).forEach(function(line){ root.appendChild(changedInputEl(line)); });
+    if(model.kind !== "working") (ask.changed || []).forEach(function(line){ root.appendChild(noteEl("changed-input", line)); });
+    if(model.kind !== "working") (ask.leftOut || []).forEach(function(line){ root.appendChild(noteEl("left-out", line)); });
     if(model.kind === "doors" && ask.kind === "action-stop"){
       // M13 am11 rule 3: the stop before the action: its question is the ask's own line; two buttons, Accept and Not now (the Stop: the run ends stopped, nothing is written). No reason box, no other words.
       var stopBar = document.createElement("div");

@@ -70,6 +70,7 @@ import { readChecks, readTryStarts } from '../diary.js';
 import { mmss, stepped, usdText } from '../draftspend.js';
 import { readRerunWords, readRunInputs } from '../runfile.js';
 import { changedInputLines } from '../changedinput.js';
+import { lastRowNotesOfRun } from '../lastrow.js';
 import { filterUnsure } from '../ticket-labels.js';
 import { readSchedule } from '../schedule.js';
 import { flowTypeOf } from '../declaration.js';
@@ -2418,7 +2419,7 @@ function resultContext({
 /**
  * M10 am5 item 2: does this run wait for the person's accept? The Ask tab's own rule (`answerControls` kind "doors"): the newest ask is open and either has no saved
  * answer or its saved answer could not be read. Read from `getRunAsks`, the Ask tab's one reader, so the two tabs can never disagree.
- * @param {ReturnType<typeof getRunAsks>} asks @returns {{askId: string, draftNo: number, changed?: string[]}|null}
+ * @param {ReturnType<typeof getRunAsks>} asks @returns {{askId: string, draftNo: number, changed?: string[], leftOut?: string[]}|null}
  */
 function resultDoorOf(asks) {
   if (asks === null) return null;
@@ -2427,7 +2428,7 @@ function resultDoorOf(asks) {
   if (!ask || ask.open !== true) return null;
   if (ask.kind === 'action-stop') return null; // M13 am11: the stop before the action is answered on the Ask tab (Accept / Not now); the Result tab's Your call has Rerun, which the stop does not take
   if (asks.resume && asks.resume.askId === ask.askId && asks.resume.state !== 'broken') return null;
-  return { askId: ask.askId, draftNo: block.draftNo, ...(ask.changed ? { changed: ask.changed } : {}) };
+  return { askId: ask.askId, draftNo: block.draftNo, ...(ask.changed ? { changed: ask.changed } : {}), ...(ask.leftOut ? { leftOut: ask.leftOut } : {}) };
 }
 
 /**
@@ -3039,6 +3040,9 @@ export function getRunAsks({
   // the key is absent when none waits or every file is the same. M26 am3: the Ask tab, the stop before the write, the Your call card and `fwdloop show` all read these, so each says "NOTE: "
   const changed = asks.some((a) => a.waiting) ? changedInputLines(run.runDir).map(changedInputNoteText) : [];
   if (changed.length > 0) for (const a of asks) if (a.waiting) a.changed = changed;
+  // M28 am3 item 2: a left-out last row, in the written file's own sentence, on the Ask that waits; the key is absent otherwise
+  const leftOut = asks.some((a) => a.waiting) ? lastRowNotesOfRun(run.runDir) : [];
+  if (leftOut.length > 0) for (const a of asks) if (a.waiting) a.leftOut = leftOut;
   return {
     flow, runId, asks, resume, blocks: groupAskBlocks(asks), needsYou: { tag: needs?.tag ?? null, removable: needs?.removable === true },
   };
