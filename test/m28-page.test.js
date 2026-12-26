@@ -33,7 +33,7 @@ for (const width of [1280, 390, 320]) {
     if (!chrome) { t.skip('no chromium installed'); return; }
     CLOSERS.push(async () => chrome.close());
     await chrome.open(`http://127.0.0.1:${w.h.port}/`, width);
-    assert.ok(await chrome.waitFor('document.getElementById("jf-model") === null || document.getElementById("chat-main-btn") !== null'));
+    assert.ok(await chrome.modelListed(), 'the Model box lists a model');
     const card = w.sheetCard();
     for (const [id, v] of [['jf-name', card.flowName], ['jf-job', card.job], ['jf-cap-money', card.capUsd], ['jf-dest-folder', card.destination], ['jf-inputs', card.inputs]]) await chrome.ev(SET(id, v));
 

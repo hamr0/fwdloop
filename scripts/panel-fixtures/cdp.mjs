@@ -94,6 +94,11 @@ export async function launchChrome() {
         await new Promise((r) => setTimeout(r, 100));
       }
     },
+    /** F356: true once Chat's Model box is open on a model. A Draft press sends its pick and the button does not wait for the list, so wait here
+     * first. The page's "reading", "failed read" and "no model ticked" lines all have value "" and leave the box shut. */
+    modelListed() {
+      return this.waitFor('(function(){ var s = document.getElementById("jf-model"); return !!s && !s.disabled && s.value !== ""; })()', 30000);
+    },
     async screenshot(file) {
       const s = await send('Page.captureScreenshot', { format: 'png' });
       (await import('node:fs')).writeFileSync(file, Buffer.from(s.data, 'base64'));

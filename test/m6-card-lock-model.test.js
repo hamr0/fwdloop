@@ -15,6 +15,8 @@ after(() => { CLOSERS.forEach((c) => c()); });
 const SKIP = process.env.FWDLOOP_NO_BROWSER === '1';
 const MODEL = 'document.getElementById("jf-model")';
 const THINK = 'document.getElementById("jf-thinking")';
+// the list has arrived (the page's "reading" line has value ""); says nothing about open or shut, which the tests assert
+const FILLED = `${MODEL}.options.length > 0 && ${MODEL}.value !== ""`;
 const state = (chrome, el) => chrome.ev(`({disabled: ${el}.disabled, locked: ${el}.classList.contains("locked")})`);
 
 async function openPage(w) {
@@ -29,7 +31,7 @@ test('a live draft locks the Model menu and the Thinking box with the card', { s
   const w = await world({ mode: 'hang' });
   const chrome = await openPage(w);
   if (!chrome) { t.skip('no chromium installed'); return; }
-  assert.ok(await chrome.waitFor(`${MODEL}.options.length > 0 && ${MODEL}.value !== ""`), 'the model menu filled');
+  assert.ok(await chrome.waitFor(FILLED), 'the model menu filled');
   assert.deepEqual(await state(chrome, MODEL), { disabled: false, locked: false }, 'open before any draft');
   const id = (await w.post('/api/author/draft', w.card())).json().draftId;
   await chrome.open(`http://127.0.0.1:${w.h.port}/`, 1280); // a reload re-attaches to the live draft
@@ -48,6 +50,7 @@ test('after a red draft ("Fix and draft again") the Model menu and the Thinking 
   await until(async () => { const j = (await w.get(`/api/author/${id}`)).json(); return j?.phase === 'red' ? j : null; });
   await chrome.open(`http://127.0.0.1:${w.h.port}/`, 1280);
   assert.ok(await chrome.waitFor('document.getElementById("chat-main-btn").textContent === "Fix and draft again"'), 'the red draft is shown');
+  assert.ok(await chrome.waitFor(FILLED), 'the model menu filled'); // F356: before the list arrives the menu is shut for that reason, not the card's
   assert.equal(await chrome.ev(`${MODEL}.disabled`), false, 'Model open after a red draft');
   assert.equal(await chrome.ev(`${MODEL}.classList.contains("locked")`), false);
   assert.equal(await chrome.ev(`${THINK}.classList.contains("locked")`), false);

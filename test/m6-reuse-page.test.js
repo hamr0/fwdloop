@@ -76,6 +76,7 @@ test('changing only the cap is Sign & run (no drafting, no draft POST); Start dr
   const original = await chrome.ev(`${JOB}.value`);
   await typeIn(chrome, 'jf-run-jobbox', original.replace('nothing goes out before I accept', 'nothing goes out before I say so'));
   assert.ok(await chrome.waitFor(`${BTN}.textContent === "Start drafting"`));
+  assert.ok(await chrome.modelListed(), 'the Model box lists a model'); // F356: Start drafting sends the New card's Model pick
   await chrome.ev(`${BTN}.click()`);
   assert.ok(await chrome.waitFor('!document.getElementById("jf-new").hidden'), 'the New card shows');
   assert.equal(await chrome.ev('document.getElementById("jf-name").value'), 'job2-2');
