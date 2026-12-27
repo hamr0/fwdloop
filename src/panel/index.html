@@ -6827,7 +6827,8 @@
         if(pickedFlow !== null && !selectedFlow()){ pickedFlow = null; pickedRun = null; againEntry = null; pickedLabel = ""; runFlowSel.value = ""; }
         byId("jf-run-empty").textContent = flows.length ? "" : "No signed flow has a passed run yet. Run a job first, or use Reuse workflow on one of its runs.";
         renderFlowSearch();
-        if(force || paintedFlow !== pickedKey() || (flows.length === 0 && runInputsEl.children.length > 0)) paintRunFlow();
+        // an empty list draws the card again only when the card shows no job: a job opened by Reuse workflow is not in the list until it has a passed run
+        if(force || paintedFlow !== pickedKey() || (flows.length === 0 && !selectedFlow() && runInputsEl.children.length > 0)) paintRunFlow();
         refreshCapNote();
         refreshStartEnabled();
       }).catch(function(){ /* the card keeps what it had */ });
