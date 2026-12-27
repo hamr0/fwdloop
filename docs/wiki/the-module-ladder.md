@@ -6395,3 +6395,5 @@ Must fail when: a failed AI call says the plan or the checks failed; a real chec
 - A draft folder made before this update has no saved `callError`: its card still says the plan did not pass the checks
   and its button `Fix and draft again`. Its step list no longer shows a plan check for a draft that stopped on a failed
   call; it shows the error as saved then.
+- Found on the walk and fixed: an error with no message of its own (node's, for a host with more than one address) left
+  `What it said:` empty. `callErrorText` (`src/provider.js`) now gives the reasons inside it, else its code or name.
