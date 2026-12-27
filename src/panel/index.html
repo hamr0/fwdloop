@@ -7080,7 +7080,7 @@
       if(sessionLive && lastState){
         st.phase = lastState.phase;
         st.hash = signInfo ? signInfo.hash : lastState.hash;
-        st.callFailed = !!lastState.callError;
+        st.callFailed = typeof lastState.callError === "string";
         st.revisable = Array.isArray(lastState.revises);
         st.left = lastState.revisesLeft;
       }

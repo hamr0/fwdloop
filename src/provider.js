@@ -55,6 +55,19 @@ class MalformedToolCallTolerantOpenAI extends OpenAI {
   }
 }
 
+/**
+ * THE one text of a thrown AI-call error, for every word and book that keeps it: its own message; else the distinct messages of `errors` (node's AggregateError for a host with more than
+ * one address has an empty message and the reasons inside); else its code; else its name. Never empty (M28 am4: the error is never lost).
+ * @param {any} err @returns {string}
+ */
+export function callErrorText(err) {
+  const said = (/** @type {unknown} */ s) => typeof s === 'string' && s.trim() !== '';
+  if (said(err?.message)) return err.message;
+  const inner = [...new Set((Array.isArray(err?.errors) ? err.errors : []).map((/** @type {any} */ e) => e?.message).filter(said))];
+  if (inner.length > 0) return inner.join('; ');
+  return [err?.code, err?.name, err].find(said) ?? 'Error';
+}
+
 /** The API shape a row has until one is picked in Settings: the wire protocol most providers speak (a shape is a protocol, not a provider). */
 const DEFAULT_SHAPE = 'openai-api';
 

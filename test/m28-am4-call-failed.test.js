@@ -229,8 +229,8 @@ function runWorld(cause) {
   w.flowDir = path.join(w.root, 'job2');
   return w;
 }
-const runCli = (w, cause, runId = 'run-1') => new Promise((resolve) => {
-  const env = { PATH: process.env.PATH ?? '', HOME: w.base, NODE_ENV: 'test', FWDLOOP_CONFIG_HOME: w.home, DEEPSEEK_API_KEY: 'sk-fake-not-a-key', ...(cause === 'timeout' ? { FWDLOOP_TEST_MODEL_STEP: DEADLINE_STEP } : {}) };
+const runCli = (w, cause, runId = 'run-1', extraEnv = {}) => new Promise((resolve) => {
+  const env = { PATH: process.env.PATH ?? '', HOME: w.base, NODE_ENV: 'test', FWDLOOP_CONFIG_HOME: w.home, DEEPSEEK_API_KEY: 'sk-fake-not-a-key', ...(cause === 'timeout' ? { FWDLOOP_TEST_MODEL_STEP: DEADLINE_STEP } : {}), ...extraEnv };
   const child = spawn(process.execPath, [BIN, 'run', 'job2', '--root', w.root, '--source', `resume=${path.join(w.src, 'resume.docx')}`, '--source', `jd=${path.join(w.src, 'jd.md')}`, '--model', 'fake-ticked', '--run-id', runId], { env });
   let out = '';
   child.stdout.on('data', (c) => { out += c; });
@@ -338,4 +338,66 @@ test('a transport fault twice still reads an incomplete sum, as before', async (
 test('the unreached fallback wording is the new one (item 5)', async () => {
   const { stepProviderFailedText } = await import('../src/refusalwords.js');
   assert.equal(stepProviderFailedText('g', 1, undefined), 'Step "g", try 1: the AI call failed twice in a row.');
+});
+
+// ---- a host with more than one address: node's error has an EMPTY message and the reasons inside it ----
+const TWO_DEAD = `--import ${path.join(HERE, 'fixtures', 'm28-am4-two-dead-addresses.mjs')}`;
+const twoDeadConfig = () => {
+  const c = JSON.parse(configFor('refused', { monthlyLimitUsd: 5 }));
+  c.providers.DEEPSEEK_API_KEY.baseUrl = `http://two-dead.test:${deadPort}/v1`;
+  return JSON.stringify(c);
+};
+const BOTH = /connect \S+ 127\.0\.0\.1:\d+.*; connect \S+ ::1:\d+/;
+
+test('two dead addresses, a draft: the card keeps both reasons, the step list too, and the button reads Draft again', async () => {
+  await listening;
+  const w = await world({ limit: 5, extraEnv: { FWDLOOP_TEST_DRAFT_PROVIDER: '', NODE_OPTIONS: TWO_DEAD } });
+  writeFileSync(path.join(w.home, 'config.json'), twoDeadConfig());
+  const id = (await w.post('/api/author/draft', w.card())).json().draftId;
+  const j = await ended(w, id);
+  assertCardSays(j, 'first', 'two dead');
+  assert.match(j.say.split('\n')[1], BOTH);
+  assert.match(planLines(j).map((l) => l.label).join('\n'), /The AI call failed: connect /);
+  if (SKIP) return;
+  await onPage(w, 'Draft again', LAST.first, 'two dead');
+});
+
+test('two dead addresses, a run: the why line carries the reasons, in one try as for a refused connection', async () => {
+  await listening;
+  const w = runWorld('refused');
+  writeFileSync(path.join(w.home, 'config.json'), twoDeadConfig());
+  const r = await runCli(w, 'refused', 'run-1', { NODE_OPTIONS: TWO_DEAD });
+  const x = ran(w);
+  assert.equal(x.history.outcome, 'provider-red', r.out);
+  const kept = JSON.parse(readFileSync(path.join(x.runDir, 'log.json'), 'utf8')).red;
+  assert.match(kept, /The AI call failed: connect /);
+  assert.match(kept, BOTH);
+  assert.equal(x.audit.filter((a) => Number.isInteger(a.attempt)).length, TRIES.refused);
+});
+
+// the page decides by the typed field being there, not by what it says (a draft saved with an empty error by the build before this fix)
+test('the button reads Draft again for a failed call whose saved error is empty', { skip: SKIP && 'no browser' }, async (t) => {
+  const w = await draftWorld('refused');
+  const id = (await w.post('/api/author/draft', w.card())).json().draftId;
+  await ended(w, id);
+  const file = path.join(w.dir(id), 'draft', 'log.json');
+  const log = JSON.parse(readFileSync(file, 'utf8'));
+  for (const e of log.log) if (typeof e.callError === 'string') e.callError = '';
+  writeFileSync(file, JSON.stringify(log));
+  const chrome = await launchChrome();
+  if (!chrome) { t.skip('no chromium installed'); return; }
+  try {
+    await chrome.open(`http://127.0.0.1:${w.h.port}/`, 1280);
+    assert.ok(await chrome.waitFor('document.getElementById("chat-main-btn").textContent === "Draft again"'), await chrome.ev('document.getElementById("chat-main-btn").textContent'));
+  } finally { chrome.close(); }
+});
+
+test('the text of a thrown call error is never empty: its message, else the distinct inner messages, else its code, else its name', async () => {
+  const { callErrorText } = await import('../src/provider.js');
+  assert.equal(callErrorText(new Error('socket hang up')), 'socket hang up');
+  assert.equal(callErrorText(new AggregateError([new Error('a'), new Error('b'), new Error('a'), new Error('')], '')), 'a; b');
+  assert.equal(callErrorText(Object.assign(new AggregateError([new Error(' ')], '  '), { code: 'ENETUNREACH' })), 'ENETUNREACH');
+  assert.equal(callErrorText(new TypeError('')), 'TypeError');
+  assert.equal(callErrorText('thrown words'), 'thrown words');
+  assert.equal(callErrorText({}), 'Error');
 });
