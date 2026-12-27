@@ -6350,3 +6350,25 @@ Known limit, added to M28 amendment 3 item 5: a run of a job with a count or a t
 ### Built after signing — not signed text (M28 am3a)
 
 - No code change.
+
+**M28 am4 — SIGNED by hamr 2026-12-27 ("sign m28 am4, and yes build the speed fix"), the text exactly as shown, below (.claude/scratch/m28-am4/m28-am4-shown.md, sha256 26f87f5e1bde…).** Why: hamr asked for bareloop v0.70.1's fixes in this release ("take them in this release"). Tried against dead local addresses at $0 (map: .claude/scratch/loop-v0701/map.md), a draft whose AI call failed said the plan did not pass the checks, and a run with a wrong address, a provider error or a cut-off reply said the checks kept failing. Told to hamr before the signature: the number M28 am4 is the orchestrator's; items 4 and the learnings note are our own fault, not in the peer's release; the trial (F359) had not run a time-out nor the longer "What to do" lines.
+
+M28 amendment 4 — a failed AI call says so, and never blames your job (bareloop v0.70.1).
+
+1. While drafting. When the AI call itself fails (no connection, a wrong address, a dropped or cut-off reply, a provider error, no answer in time), the job card says three lines, for every kind of job:
+   `The AI call failed before a usable plan came back. Nothing was signed and nothing was sent.`
+   `What it said: <the error>`
+   `What to do: draft again. This draft is kept on disk and is never reused.`
+   After your answers, the last line reads `What to do: draft again. Your answers are kept in the card. Nothing can be signed until a plan is green.` After a Revise it says `Your edits are kept.` in place of `Your answers are kept in the card.`
+2. The button after a failed first draft reads `Draft again`, not `Fix and draft again`. After answers or a Revise it reads `Draft`, as today. A failed Revise still uses one of the 2 revises, as today.
+3. The step list names the failed AI call too, not a failed plan check.
+4. During a run. When every try of a step failed because the AI call failed, the run ends with `Stopped at line N: the AI call failed.` It no longer says "the checks kept failing and it ran out of strikes" or "it used up its tries without passing the check". How often it tries again and the money booked do not change. Such a run leaves no learnings note.
+5. One wording everywhere: `The AI call failed` replaces `The model's provider failed` and `the model provider failed`. It does not guess why. The end line of an old run changes too, because it is made when you open the run; the error saved with that run stays as it was.
+6. As today: an answer cut off at its length limit, a plan that failed the checks, and a run where some tries failed a check.
+7. Known limit: a run you stopped and resumed keeps today's end line, because the cause of its earlier tries is not known.
+
+This replaces, for a failed AI call only: M21's signed sentences `The model's provider failed: <message>` and `The plan the AI drafted did not pass the checks. ...`, and the red draft's button `Fix and draft again`.
+
+Done when: a refused connection, a wrong address, a dropped reply, a provider error, a cut-off reply and a time-out each show these words in a draft and in a run, at 1280, 390 and 320 wide; the full suite is green.
+
+Must fail when: a failed AI call says the plan or the checks failed; a real check failure says the AI call failed; the error is lost; an answer cut off at the length limit gets these words; the number of tries or the money booked changes.
