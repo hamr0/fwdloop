@@ -573,6 +573,7 @@ export function makeLiveModelStep({
           return {
             ok: false,
             transport: true,
+            callFailed: true,
             costUsd: cumulative.costUsd,
             tokens: cumulative.tokens,
             ...toolFields(cumulative),
@@ -585,6 +586,7 @@ export function makeLiveModelStep({
         if (err?.code === 'EDEADLINE') {
           return {
             ok: false,
+            callFailed: true,
             red: modelTimedOutText(err.message),
             costUsd: cumulative.costUsd,
             tokens: cumulative.tokens,
@@ -598,6 +600,7 @@ export function makeLiveModelStep({
         // whole new attempt if it wants one).
         return {
           ok: false,
+          callFailed: true,
           red: providerFailedText(err.message),
           costUsd: cumulative.costUsd,
           tokens: cumulative.tokens,

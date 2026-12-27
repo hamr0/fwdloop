@@ -552,6 +552,7 @@ export async function draft({
       if (res?.thinkingStatus !== undefined) entry.thinkingStatus = res.thinkingStatus;
       if (threw && !(isRec(captured) && threw instanceof HaltError)) {
         entry.outcome = providerFailedText(threw.message);
+        entry.callError = threw.message;
         log.push(entry);
         return { early: earlyStop([providerFailedText(threw.message)], 'provider-red') };
       }
@@ -648,7 +649,7 @@ export async function draft({
     const entry = { round: log.length + 1, kind };
     if (res?.thinkingApplied !== undefined) entry.thinkingApplied = res.thinkingApplied;
     if (res?.thinkingStatus !== undefined) entry.thinkingStatus = res.thinkingStatus;
-    if (threw) { entry.outcome = providerFailedText(threw.message); log.push(entry); mapCut = 'provider-red'; return { error: threw.message, threw }; }
+    if (threw) { entry.outcome = providerFailedText(threw.message); entry.callError = threw.message; log.push(entry); mapCut = 'provider-red'; return { error: threw.message, threw }; }
     const cutOff = res?.stopReason === 'max_tokens';
     entry.outcome = cutOff ? 'truncated' : 'answered';
     if (kind === SHAPE_CALL_LABEL && typeof res?.text === 'string' && res.text !== '') entry.rawText = res.text;
@@ -1006,6 +1007,7 @@ export async function draft({
 
     if (threw) {
       entry.outcome = providerFailedText(threw.message);
+      entry.callError = threw.message;
       log.push(entry);
       stop = 'provider-red';
       lastReds = [providerFailedText(threw.message)];

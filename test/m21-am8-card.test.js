@@ -280,7 +280,7 @@ rtest('item 2: the draft money is used up (the words batch 1 signed), a provider
   const boom = fakeProvider([toolReply(validArgs())]);
   boom.generate = async () => { throw new Error('boom'); };
   const pr = await runDraft(boom);
-  exactly(pr.reds[0], 'The model\'s provider failed: boom');
+  exactly(pr.reds[0], 'The AI call failed: boom');
   const cut = await draft({ proseText: withCap(job2Fixture().prose, 5), provider: fakeProvider([truncatedReply()]), rates: RATES, modelId: MODEL });
   exactly(cut.reds[0], 'The model\'s answer was cut off at the output limit before it saved an answer.');
   exactly(cut.log.find((e) => String(e.outcome).startsWith('structure:'))?.outcome, 'structure: The model\'s answer was cut off at the output limit before it saved an answer.');

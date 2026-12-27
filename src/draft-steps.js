@@ -78,7 +78,7 @@ export function draftStepList({ log, declaration, questionOpen = false }) {
   }
 
   // a plan came back (valid or refused by the checker) vs. a round that never gave one (provider red, cut off, budget)
-  const gotPlan = rounds.some((e) => e.outcome === 'valid' || String(e.outcome).startsWith('validator'));
+  const gotPlan = log.stop !== 'provider-red' && rounds.some((e) => e.outcome === 'valid' || String(e.outcome).startsWith('validator'));
   const n = typeof log.rounds === 'number' ? log.rounds : 0;
   const who = typeof log.modelId === 'string' && log.modelId !== '' ? log.modelId : NO_MODEL_ID_WORD;
   const reds = Array.isArray(log.reds) ? log.reds.map(String) : [];
@@ -147,7 +147,7 @@ function planLines(log, name) {
     if (fixedAfter > 0) facts.push(`fixed by the AI after ${plural(fixedAfter, 'try', 'tries')}`);
     return [{ id: 'plan', label: facts.join(' · '), status: 'done', details: [] }];
   }
-  const gotPlan = rounds.some((e) => e.outcome === 'valid' || String(e.outcome).startsWith('validator'));
+  const gotPlan = log.stop !== 'provider-red' && rounds.some((e) => e.outcome === 'valid' || String(e.outcome).startsWith('validator'));
   const checkReds = reds.filter((r) => !REBUILD_RE.test(r));
   if (!gotPlan || checkReds.length === 0) {
     if (reds.length > 0) facts.push(reds[0]);

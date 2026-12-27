@@ -767,7 +767,7 @@ test('item 11: a drafter red whose provider error echoes the key is scrubbed bef
     proseFile, dir: path.join(work, 'd'), root: path.join(work, 'flows'), name: 'job2', provider, rates: RATES, modelId: MODEL, env: { DEEPSEEK_API_KEY: KEY }, slot: 'DEEPSEEK_API_KEY',
   });
   assert.equal(r.ok, false);
-  assert.match(r.reds.join(' '), /The model's provider failed/);
+  assert.match(r.reds.join(' '), /The AI call failed/);
   assert.ok(!r.reds.join(' ').includes(KEY), 'the key never leaves in a red');
   assert.match(r.reds.join(' '), /\[redacted-key\]/);
 });

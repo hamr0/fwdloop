@@ -175,7 +175,7 @@ export function endedWords(f) {
     case 'close-casualty':
       return { reason: stoppedAt(line, 'the check itself could not be run.'), next: RERUN_NEXT };
     case 'provider-red':
-      return { reason: stoppedAt(line, 'the model provider failed.'), next: RERUN_NEXT };
+      return { reason: stoppedAt(line, 'the AI call failed.'), next: RERUN_NEXT };
     case 'pricing-red':
       return { reason: stoppedAt(line, 'the model returned no cost, so the run stopped rather than guess.'), next: RERUN_NEXT };
     case 'red':

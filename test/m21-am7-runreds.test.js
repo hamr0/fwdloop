@@ -482,9 +482,9 @@ rtest('item 5: a cut-off round, a bad JSON answer, an answer in text, an unprice
   assert.equal(u.costUsd, null);
 });
 
-rtest('item 5: a provider that fails or does not answer in time reads `The model\'s provider failed: <msg>` / `The model did not answer in time: <msg>`', async () => {
+rtest('item 5: a provider that fails or does not answer in time reads `The AI call failed: <msg>` / `The model did not answer in time: <msg>`', async () => {
   const failing = { generate: async () => { throw new Error('400 bad request: nope'); } };
-  exactly((await liveStep(failing)(MCTX, {}, { class: 'hitl' })).red, 'The model\'s provider failed: 400 bad request: nope');
+  exactly((await liveStep(failing)(MCTX, {}, { class: 'hitl' })).red, 'The AI call failed: 400 bad request: nope');
   const slow = { generate: async () => { const e = new Error('deadline exceeded'); e.code = 'EDEADLINE'; throw e; } };
   exactly((await liveStep(slow)(MCTX, {}, { class: 'hitl' })).red, 'The model did not answer in time: deadline exceeded');
 });
@@ -496,11 +496,11 @@ rtest('item 5: the run\'s own frames: a model that gave no answer, an unpriced t
   const unpriced = await runStep3('ms-unpriced', () => ({ ok: true, costUsd: null, artifact: { text: GOOD3, done: true } }));
   assert.equal(unpriced.result.outcome, 'pricing-red');
   exactly(unpriced.result.red, `Step "${unpriced.goal}", try 1: a model round was not priced: cost unknown (never counted as $0).`);
-  const down = await runStep3('ms-down', () => ({ ok: false, transport: true, costUsd: null, red: 'The model\'s provider failed: socket hang up' }));
+  const down = await runStep3('ms-down', () => ({ ok: false, transport: true, costUsd: null, red: 'The AI call failed: socket hang up' }));
   assert.equal(down.result.outcome, 'provider-red');
-  exactly(down.result.red, `Step "${down.goal}", try 1: The model's provider failed: socket hang up.`);
+  exactly(down.result.red, `Step "${down.goal}", try 1: The AI call failed: socket hang up.`);
   const twice = await runStep3('ms-down2', () => ({ ok: false, transport: true, costUsd: null }));
-  exactly(twice.result.red, `Step "${twice.goal}", try 1: the model's provider failed twice in a row.`);
+  exactly(twice.result.red, `Step "${twice.goal}", try 1: the AI call failed twice in a row.`);
 });
 
 // ---------------------------------------------------------------------------

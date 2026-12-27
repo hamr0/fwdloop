@@ -5912,7 +5912,7 @@
         return (st.left || 0) > 0 ? {text: "Draft", action: "revise", disabled: blocked} : {text: "Start over", action: "draft", startOver: true, disabled: blocked};
       }
       if(st.phase === "red"){
-        return {text: "Fix and draft again", action: "draft", disabled: blocked};
+        return {text: st.callFailed ? "Draft again" : "Fix and draft again", action: "draft", disabled: blocked};
       }
       if(st.phase === "stopped"){
         return {text: "Draft again", action: "draft", disabled: blocked};
@@ -7080,6 +7080,7 @@
       if(sessionLive && lastState){
         st.phase = lastState.phase;
         st.hash = signInfo ? signInfo.hash : lastState.hash;
+        st.callFailed = !!lastState.callError;
         st.revisable = Array.isArray(lastState.revises);
         st.left = lastState.revisesLeft;
       }
