@@ -15,6 +15,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before the write too), on the Result tab's `Your call` card and at the top of the Result tab, and in `fwdloop show`
   while the Ask waits (M28 amendment 3).
 
+### Fixed
+- Reuse workflow and the run lists are faster: the panel keeps what it read of a finished run whose files did not
+  change. In the trial of this change, measured on 256 runs: from pressing Reuse to a ready button about 0.1 s (was about 0.9 s), and the
+  runs list, after its first load, 0.15 s (was 0.85 s). The first list of signed jobs after the panel starts is about
+  0.2 s slower (1.76 s, was 1.57 s).
+- A failed AI call now says so and no longer blames your job. While drafting, the card says the AI call failed, with
+  the error, and the button after a failed first draft reads `Draft again`; before, it said the plan did not pass the
+  checks. A run whose every try of a step failed this way ends `the AI call failed`, not "the checks kept failing", and
+  leaves no learnings note. `The AI call failed` also replaces `The model's provider failed` and `the model provider
+  failed` (M28 amendment 4).
+
 ## [0.50.0] - 2026-12-26
 
 M28 and its amendments 1 and 2: the sheet fixes of bareloop v0.70.0. A panel asks whether a sheet's last row is a

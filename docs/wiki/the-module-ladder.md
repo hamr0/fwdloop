@@ -6350,6 +6350,7 @@ Known limit, added to M28 amendment 3 item 5: a run of a job with a count or a t
 ### Built after signing — not signed text (M28 am3a)
 
 - No code change.
+- hamr walked M28 am3 on 2026-12-26 on their own panel, both runs passed (m28-yes run-4, m25-walk-unclear run-2).
 
 **M28 am4 — SIGNED by hamr 2026-12-27 ("sign m28 am4, and yes build the speed fix"), the text exactly as shown, below (.claude/scratch/m28-am4/m28-am4-shown.md, sha256 26f87f5e1bde…).** Why: hamr asked for bareloop v0.70.1's fixes in this release ("take them in this release"). Tried against dead local addresses at $0 (map: .claude/scratch/loop-v0701/map.md), a draft whose AI call failed said the plan did not pass the checks, and a run with a wrong address, a provider error or a cut-off reply said the checks kept failing. Told to hamr before the signature: the number M28 am4 is the orchestrator's; items 4 and the learnings note are our own fault, not in the peer's release; the trial (F359) had not run a time-out nor the longer "What to do" lines.
 
@@ -6372,3 +6373,25 @@ This replaces, for a failed AI call only: M21's signed sentences `The model's pr
 Done when: a refused connection, a wrong address, a dropped reply, a provider error, a cut-off reply and a time-out each show these words in a draft and in a run, at 1280, 390 and 320 wide; the full suite is green.
 
 Must fail when: a failed AI call says the plan or the checks failed; a real check failure says the AI call failed; the error is lost; an answer cut off at the length limit gets these words; the number of tries or the money booked changes.
+
+### Built after signing — not signed text (M28 am4)
+
+- Files: `src/drafter.js` (the thrown error kept on its round as `callError`), `src/model-step.js` (typed `callFailed`),
+  `src/runner.js` (a step whose every try had it ends `provider-red`), `src/panel/author.js`, `src/draft-steps.js`,
+  `src/panel/index.html`, `src/refusalwords.js`, `src/summary-words.js`, `src/books.js`.
+- Tests: `test/m28-am4-call-failed.test.js`, with `test/fixtures/m28-am4-deadline-draft.mjs` and
+  `test/fixtures/m28-am4-deadline-step.mjs` (the real provider with a short deadline, for the time-out). Old-word pins
+  updated to the new words in `authoring`, `m16-drafter-turns`, `m21-am7-runreds`, `m21-am8-card`,
+  `m4d-am7b-thinking` and `m4d-am7c-thinking-status`.
+- Money: `provider-red` lost its `spendFloor` mark in `src/books.js`, so whether a run's sum is complete is said by its
+  audit rows alone. As first built (dc98dae6) a run ended by failed calls with known costs read `at least $X`; that
+  was found in review and fixed. The transport path (two transport faults) reads incomplete as before.
+- A time-out: a draft's `What it said:` is the provider's own text (`request exceeded its total deadline of …`); a run
+  keeps `The model did not answer in time: …`.
+- Line breaks inside the provider's error are shown as spaces, so the card stays three lines.
+- A look at a page or a sheet that fails keeps its own step line, `the call about the page failed: <error>`.
+- Item 7 as built: a run with a Stop in its books keeps the old end line on every step after it is resumed. After a
+  money-cap halt, only the step whose earlier tries came before the halt keeps it; later steps use the new words.
+- A draft folder made before this update has no saved `callError`: its card still says the plan did not pass the checks
+  and its button `Fix and draft again`. Its step list no longer shows a plan check for a draft that stopped on a failed
+  call; it shows the error as saved then.
