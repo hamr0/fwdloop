@@ -671,6 +671,13 @@ export function createTriggerDoor(opts) {
       };
     },
 
+    /** `read` for the Scheduled section: no schedule file, no card, so that job's signed files are not read or verified. @param {string} flow */
+    readScheduled(flow) {
+      const realRoot = realRootOrNull(root);
+      if (realRoot === null || !checkFlowName(flow).ok || readSchedule(join(realRoot, flow)) === null) return null;
+      return this.read(flow);
+    },
+
     /**
      * M9 am6/am7: every fact the Job tab's Schedule field, a run's Audit schedule rows and the Run tab's SCHEDULE block are built from, for one job: the
      * schedule, what it is bound to (the run it was set from, model, destination, inputs: what the fire reads from `schedule.json`), the fires of this signing

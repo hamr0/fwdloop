@@ -1457,8 +1457,6 @@ export function listScheduled({
   const t0 = now();
   const out = [];
   for (const flow of listFlowNames(root)) {
-    // no schedule file, no card: the job's signed files are read and verified (`triggerRead`) only for a job that has one
-    if (readSchedule(join(root, flow)) === null) continue; // eslint-disable-line no-continue
     const t = triggerRead(flow);
     if (!t || !t.trigger) continue; // eslint-disable-line no-continue
     const ms = t.armed && typeof t.nextSlotMs === 'number' ? t.nextSlotMs : null;

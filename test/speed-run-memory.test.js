@@ -21,7 +21,7 @@ syncBuiltinESMExports();
 const { killChildrenAfter, until } = await import('./m4e-world.mjs');
 const { CAT, greenWorld, seedGreen, setTrigger, DAILY } = await import('./m9-trigger-world.mjs');
 const {
-  flowFilesSig, listRuns, listScheduled, listStops, openRunMemory, runFilesSig,
+  flowFilesSig, listRuns, listStops, openRunMemory, runFilesSig,
 } = await import('../src/panel/data.js');
 const { createFlowsDoor } = await import('../src/panel/authorflows.js');
 const { answerAsk, writeAskArchive } = await import('../src/ask.js');
@@ -198,16 +198,18 @@ test('a removed run leaves the memory', async () => {
 test('Scheduled: a job with no schedule file is not read; a job with one shows the same card as before', async () => {
   const { w, flowDir } = await setup();
   assert.equal((await setTrigger(w, DAILY)).status, 200);
-  mkdirSync(path.join(w.root, 'job-none', 'runs'), { recursive: true });
-  const asked = [];
-  const triggerRead = (flow) => { asked.push(flow); return { trigger: DAILY, armed: true, nextSlotMs: NOW + 3_600_000 }; };
-  const cards = listScheduled({ root: w.root, triggerRead, now: () => NOW, rows: [{ flow: 'job2', runId: 'seed-pass' }] });
-  assert.deepEqual(asked, ['job2']);
+  // a second signed job with no schedule file
+  const signed = path.join(w.root, 'job-none');
+  cpSync(flowDir, signed, { recursive: true });
+  rmSync(path.join(signed, 'schedule.json'));
+  rmSync(path.join(signed, 'runs'), { recursive: true }); // no runs, so the runs list opens none of this job's files: any read of it is the Scheduled section's
+  reads.length = 0;
+  const cards = (await w.get('/api/runs')).json().scheduled;
   assert.equal(existsSync(path.join(flowDir, 'schedule.json')), true);
-  assert.equal(cards.length, 1);
-  assert.equal(cards[0].flow, 'job2');
-  assert.equal(cards[0].runId, 'seed-pass');
+  assert.deepEqual(cards.map((c) => [c.flow, c.runId]), [['job2', 'run-ask']]);
   assert.ok(cards[0].words.length > 0 && cards[0].at !== null && cards[0].in !== null, JSON.stringify(cards[0]));
+  assert.deepEqual(reads.filter((p) => p.startsWith(signed) && !p.endsWith('schedule.json')), [], 'the unscheduled job is not read for the Scheduled section');
+  assert.ok(reads.some((p) => p.startsWith(flowDir)), 'the scheduled one is');
 });
 
 test('/api/runs, which reads the start folders once for the whole list, still shows a starting run as [▶] starting', async () => {
