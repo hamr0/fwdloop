@@ -6556,7 +6556,7 @@
       byId("jf-run-id-field").hidden = !newNameField.hidden;
     }
     function checkReuse(){
-      if(mode !== "run" || !selectedFlow()){ reuseKind = null; reuseBusy = false; paintReuseKind(); return; }
+      if(mode !== "run" || !selectedFlow()){ reuseKind = null; reuseBusy = false; paintReuseKind(); releaseFlows(); return; }
       var seq = ++reuseSeq;
       reuseBusy = true;
       authorPost("/api/author/reuse-check", reuseBody()).then(function(r){
@@ -6567,8 +6567,8 @@
         if(reuseRunOf){ newNameEl.value = ""; reuseName = ""; }
         else if(reuseKind === "draft"){ if(r.body.suggestedName !== reuseName){ reuseName = r.body.suggestedName; newNameEl.value = reuseName; } }
         else { newNameEl.value = ""; reuseName = ""; }
-        paintReuseKind(); refreshStartEnabled();
-      }).catch(function(){ if(seq === reuseSeq){ reuseBusy = false; reuseKind = null; paintReuseKind(); refreshStartEnabled(); } });
+        paintReuseKind(); refreshStartEnabled(); releaseFlows();
+      }).catch(function(){ if(seq === reuseSeq){ reuseBusy = false; reuseKind = null; paintReuseKind(); refreshStartEnabled(); releaseFlows(); } });
     }
     function scheduleReuseCheck(){
       if(reuseTimer) clearTimeout(reuseTimer);
@@ -6816,7 +6816,11 @@
       clearPick();
       renderFlowSearch(); paintRunFlow(); refreshStartEnabled();
     }
+    // Reuse workflow asks its own check first; the list is read once, after that answer
+    var flowsHeld = false;
+    function releaseFlows(){ if(flowsHeld){ flowsHeld = false; loadFlows(); } }
     function loadFlows(force){
+      if(flowsHeld) return;
       authorGet("/api/author/flows").then(function(j){
         if(!j || j.ok !== true) return;
         flows = j.flows || [];
@@ -7455,6 +7459,7 @@
     // would refuse is refused here with its reason.
     function openRunAgain(detail){
       authorGet("/api/author/run-again?flow=" + encodeURIComponent(detail.flow) + "&runId=" + encodeURIComponent(detail.runId)).then(function(j){
+        flowsHeld = !!(j && j.ok === true) && !(startId !== null || sessionLive || mode === "resume");
         document.getElementById("tab-chat").click();
         if(!j || j.ok !== true){ chatActionFailed((j && j.say) || SAY.cannotReuse); return; }
         if(startId !== null || sessionLive || mode === "resume"){ chatActionFailed(SAY.finishCardReuse); return; }

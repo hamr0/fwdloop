@@ -123,12 +123,12 @@ export function createStarter(opts) {
 
   /**
    * M6 amendment 3: the ONE rule for "a run of this flow is starting": the newest start folder of the flow in phase `starting`, or null.
-   * With `runId`, only a start of that run (the Runs list reads a run folder as `[▶]` starting by this same rule).
-   * @param {string} flow @param {string[]} keys @param {string} [runId]
+   * With `runId`, only a start of that run (the Runs list reads a run folder as `[▶]` starting by this same rule). `startingNow` yields every one, newest first.
+   * @param {string[]} keys
    */
-  function startingFor(flow, keys, runId) {
+  function* startingNow(keys) {
     const sd = startsDir();
-    if (sd === null) return null;
+    if (sd === null) return;
     for (const id of readdirInside(sd, '.').filter((n) => ID_RE.test(n)).sort().reverse()) {
       if (deadStarts.has(id)) continue;
       // phase `starting` needs a live child (readStart's `alive`), and a child that has a pid.json and is not running never runs again (a pid recorded with its
@@ -139,8 +139,13 @@ export function createStarter(opts) {
         continue;
       }
       const v = readStart(join(sd, id), id, keys);
-      if (v && v.flow === flow && (runId === undefined || v.runId === runId) && v.phase === 'starting') return id;
+      if (v && v.phase === 'starting') yield v;
     }
+  }
+
+  /** @param {string} flow @param {string[]} keys @param {string} [runId] */
+  function startingFor(flow, keys, runId) {
+    for (const v of startingNow(keys)) if (v.flow === flow && (runId === undefined || v.runId === runId)) return v.startId;
     return null;
   }
 
@@ -171,6 +176,7 @@ export function createStarter(opts) {
   return {
     checkRun,
     startingFor,
+    startingNow,
     canStart,
 
     /**

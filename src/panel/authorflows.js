@@ -39,7 +39,9 @@ import {
   capFloorOf, cardFromSigned, checkInputRows, runInputRows,
 } from './authorcard.js';
 import { checkValues } from './authorvalues.js';
-import { getRunControls, getRunDetail, getRunGlyph } from './data.js';
+import {
+  flowFilesSig, getRunControls, getRunDetail, getRunGlyph, openRunMemory, runFilesSig,
+} from './data.js';
 import { SCHEDULE_BUSY_SAY } from '../summary-words.js';
 import { providerKeys } from './spawn.js';
 import { pageAddressesOf, pageAddressRefusals } from '../pagefetch.js';
@@ -135,24 +137,29 @@ export function createFlowsDoor(opts) {
    * What the Signed flow list shows of a flow's runs, read from its books: the passed runs (each with the values and input paths it
    * ran with, so picking a run fills them in) and the track record (bareloop's reuse-estimate shape). An average reads only figures that
    * are exact: a run with an unpriced spend or no wall time is left out of it, never counted as $0 or 0 min (unknown is never zero).
-   * @param {string} realRoot @param {string} flowDir @param {string} name @param {any} read @param {string[]} roles
+   * @param {string} realRoot @param {string} flowDir @param {string} name @param {any} read @param {string[]} roles @param {ReturnType<typeof flowsMemory>} memory
    */
-  function runsOf(realRoot, flowDir, name, read, roles) {
+  function runsOf(realRoot, flowDir, name, read, roles, memory) {
     const cat = loadCatalogue();
     const history = readHistory(flowDir);
     const passed = [];
     let green = 0; let notGreen = 0; let spendSum = 0; let spendN = 0; let wallSum = 0; let wallN = 0;
+    const flowSig = flowFilesSig(flowDir);
     for (const id of listRunIds(flowDir)) {
       const r = resolveRunDir(flowDir, id);
       if (!r.ok) continue;
-      const end = endRow(history, r.runDir, id);
-      if (end === null) continue;   // not ended (running, parked, died): neither green nor not green
-      if (isGoodEnding(end.outcome)) {
-        green += 1;
-        passed.push({ runId: id, ...runValuesOf(read, name, r.runDir), sources: sourcesOf(r.runDir, roles, pageAddressesOf(read.arbiter)) });
-      } else notGreen += 1;
+      // one ended run's share of the list; nothing here reads the clock or what the panel holds in memory, so it is kept while the run's and the job's files are untouched
+      const one = memory.answer(r.runDir, `${flowSig}|${runFilesSig(r.runDir)}`, false, () => {
+        const end = endRow(history, r.runDir, id);
+        if (end === null) return { keep: false, value: null };   // not ended (running, parked, died): neither green nor not green
+        const pass = isGoodEnding(end.outcome) ? { runId: id, ...runValuesOf(read, name, r.runDir), sources: sourcesOf(r.runDir, roles, pageAddressesOf(read.arbiter)) } : null;
+        const work = cat.ok ? (getRunDetail({ root: realRoot, flow: name, runId: id, catalogue: cat.primitives })?.wallMs ?? null) : null; // M21 am13e: a run's time is its working time, the ONE owner (src/worktime.js), read through the one loader
+        return { keep: true, value: { end, pass, work } };
+      });
+      if (one === null) continue;
+      const { end, pass, work } = one;
+      if (pass !== null) { green += 1; passed.push({ ...pass }); } else notGreen += 1;
       if (end.spendComplete === true && Number.isFinite(end.spentUsd) && end.spentUsd >= 0) { spendSum += end.spentUsd; spendN += 1; }
-      const work = cat.ok ? (getRunDetail({ root: realRoot, flow: name, runId: id, catalogue: cat.primitives })?.wallMs ?? null) : null; // M21 am13e: a run's time is its working time, the ONE owner (src/worktime.js), read through the one loader
       if (work !== null && work > 0) { wallSum += work; wallN += 1; }
     }
     const asks = new Set((read.arbiter.asks ?? []).map((a) => a.line));
@@ -287,12 +294,18 @@ export function createFlowsDoor(opts) {
     return null;
   }
 
+  /** The flows list's view of the one memory of finished runs. @param {string} realRoot */
+  function flowsMemory(realRoot) {
+    const cat = loadCatalogue();
+    return openRunMemory('flows', realRoot, cat.ok ? cat.primitives : null);
+  }
+
   /** One flow's record for the page: its signed values and facts, its last run's inputs, its passed runs and its track record. @param {string} realRoot @param {string} name @param {any} read @param {any} left */
-  function entryFor(realRoot, name, read, left) {
+  function entryFor(realRoot, name, read, left, memory) {
     const roles = (read.arbiter.sources ?? []).map((s) => s.role);
     const flowDir = join(realRoot, name);
     const last = lastSources(flowDir, roles, pageAddressesOf(read.arbiter));
-    const { passed, stats } = runsOf(realRoot, flowDir, name, read, roles);
+    const { passed, stats } = runsOf(realRoot, flowDir, name, read, roles, memory);
     return {
       flow: name, capUsd: read.arbiter.capUsd, roles, pages: pageAddressesOf(read.arbiter), tickets: flowTypeOf(read.declaration) === 'tickets' ? ticketSourcesOf(read.arbiter.sources).map((x) => x.role) : [], flowType: flowTypeOf(read.declaration), mcp: read.declaration?.mcp?.server ?? null, nextRunId: nextRunId(flowDir), lastRunId: last.runId, lastSources: last.sources, leftThisMonth: left,
       runs: passed, stats,
@@ -381,13 +394,15 @@ export function createFlowsDoor(opts) {
       if (realRoot === null) return { status: 200, body: { ok: true, flows: [] } };
       const left = leftThisMonth();
       const flows = [];
+      const memory = flowsMemory(realRoot);
       for (const name of listFlowNames(realRoot)) {
         const read = readSignedFlow(realRoot, name);
         if (!canFlowRun(read).ok) continue;   // a refused flow (unreadable, unwired verb, unbuildable check) is never listed
-        const entry = entryFor(realRoot, name, read, left);
+        const entry = entryFor(realRoot, name, read, left, memory);
         if (entry.runs.length === 0) continue;   // amendment 7 item 7: only a flow with a passed run is listed
         flows.push(entry);
       }
+      memory.close();
       return { status: 200, body: { ok: true, flows, leftThisMonth: left } };
     },
 
@@ -420,7 +435,7 @@ export function createFlowsDoor(opts) {
       return {
         status: 200,
         body: {
-          ok: true, flow: entryFor(realRoot, flow, read, leftThisMonth()), pick: { runId, ...runValuesOf(read, flow, rr.runDir), sources: sourcesOf(rr.runDir, roles, pageAddressesOf(read.arbiter)) },
+          ok: true, flow: entryFor(realRoot, flow, read, leftThisMonth(), flowsMemory(realRoot)), pick: { runId, ...runValuesOf(read, flow, rr.runDir), sources: sourcesOf(rr.runDir, roles, pageAddressesOf(read.arbiter)) },
         },
       };
     },

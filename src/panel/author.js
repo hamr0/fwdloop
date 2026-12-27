@@ -605,6 +605,11 @@ export function createAuthor(opts) {
 
     /** The starter's "this run's start is in phase `starting`" for the Runs list and a run's page (`startingFor`, the ONE rule). @param {string} flow @param {string} runId */
     startingRun(flow, runId) { return starter.startingFor(flow, keysNow().keys, runId) !== null; },
+    /** `startingRun` for a call that asks it about every run: the start folders are read once, now. @returns {(flow: string, runId: string) => boolean} */
+    startingRuns() {
+      const now = new Set([...starter.startingNow(keysNow().keys)].map((v) => `${v.flow}/${v.runId}`));
+      return (flow, runId) => now.has(`${flow}/${runId}`);
+    },
 
     /** `GET /api/author/start/:startId`: the start's phase, read from its files. @param {string} id */
     startGet(id) { return starter.get(id, keysNow().keys); },

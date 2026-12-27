@@ -99,3 +99,29 @@ test('page: Reuse workflow on a red run reads Start drafting (name box hidden); 
   await chrome.ev('window.fwdloopRunAgain({flow: "job2", runId: "seed-pass"})');
   assert.ok(await chrome.waitFor(`/^Run now/.test(${BTN}.textContent)`), `label: ${await chrome.ev(`${BTN}.textContent`)}`);
 });
+
+// Speed (F360): a Reuse press asks its own check first, and reads the flows list once, after that answer; the list is read whatever goes wrong on the way.
+test('page: Reuse asks reuse-check before the flows list and reads the list once; a failed check, a dead network or a refused card still read it', { skip: process.env.FWDLOOP_NO_BROWSER === '1' && 'no browser' }, async (t) => {
+  const chrome = await launchChrome();
+  if (!chrome) { t.skip('no chromium installed'); return; }
+  CLOSERS.push(() => chrome.close());
+  const { w } = await greenWorld();
+  rmSync(path.join(w.root, '.drafts'), { recursive: true, force: true });
+  await chrome.open(`http://127.0.0.1:${w.h.port}/`, 1280);
+  assert.ok(await chrome.waitFor('typeof window.fwdloopRunAgain === "function"'));
+  assert.ok(await chrome.modelListed());
+  // every request the page makes from here on, in order; `__fail` names the address part that rejects like a dead network
+  await chrome.ev(`(function(){ window.__log = []; window.__fail = null; var real = window.fetch.bind(window);
+    window.fetch = function(u, o){ var url = String(u); window.__log.push(url.replace(/\\?.*/, "")); return window.__fail && url.indexOf(window.__fail) !== -1 ? Promise.reject(new Error("down")) : real(u, o); }; })()`);
+  const press = async (fail, runId, settled) => {
+    await chrome.ev(`window.__log = []; window.__fail = ${JSON.stringify(fail)}; window.fwdloopRunAgain({flow: "job2", runId: ${JSON.stringify(runId)}})`);
+    assert.ok(await chrome.waitFor(settled), `${fail} ${runId}: ${await chrome.ev('JSON.stringify(window.__log)')}`);
+    await chrome.ev('new Promise(function(r){ setTimeout(r, 500); })'); // a second read would follow at once
+    return JSON.parse(await chrome.ev('JSON.stringify(window.__log.filter(function(u){ return /\\/api\\/author\\/(flows|reuse-check|run-again)$/.test(u); }))'));
+  };
+  const hasFlows = 'window.__log.indexOf("/api/author/flows") !== -1';
+  assert.deepEqual(await press(null, 'seed-pass', hasFlows), ['/api/author/run-again', '/api/author/reuse-check', '/api/author/flows']);
+  assert.deepEqual(await press('/api/author/reuse-check', 'seed-pass', hasFlows), ['/api/author/run-again', '/api/author/reuse-check', '/api/author/flows'], 'the check fails');
+  assert.deepEqual(await press('/api/author/run-again', 'seed-pass', hasFlows), ['/api/author/run-again', '/api/author/flows'], 'the network is down');
+  assert.deepEqual(await press(null, 'no-such-run', hasFlows), ['/api/author/run-again', '/api/author/flows'], 'the card refuses to open');
+});

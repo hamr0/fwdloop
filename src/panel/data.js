@@ -1182,6 +1182,7 @@ function getRunEndedAt({
  */
 export function listRuns({ root, catalogue, resumeAttempt, startingRun, now = Date.now }) {
   const rows = [];
+  const memory = openRunMemory('runs', root, catalogue);
   for (const flowName of listFlowNames(root)) {
     const flowDir = join(root, flowName);
     const runIds = listRunIds(flowDir);
@@ -1192,6 +1193,7 @@ export function listRuns({ root, catalogue, resumeAttempt, startingRun, now = Da
       });
       continue;
     }
+    const flowSig = flowFilesSig(flowDir);
     for (const runId of runIds) {
       const run = resolveRunPath(root, flowName, runId);
       if (!run.ok) {
@@ -1200,60 +1202,68 @@ export function listRuns({ root, catalogue, resumeAttempt, startingRun, now = Da
         });
         continue;
       }
-      const ctx = loadRunContext(root, run.flowDir, run.runDir, flowName, runId, catalogue, resumeAttempt?.(flowName, runId) ?? null, startingRun);
-      const { glyph, label } = computeGlyph({ ...ctx, now });
-      const controls = runControls(ctx, glyph, label);
-      // M4c amendment 1 (c): the ask waiting on the human, by the same rule
-      // listStops uses (deriveAskOpenFields) — the least time left if several.
-      const waitingAsk = runAsksInOrder(run.runDir, !!ctx.historyRow, ctx.auditRows, false, false, now)
-        .map((ask) => ({ ask, ...deriveAskOpenFields(ask, !!ctx.historyRow, ctx.resume) }))
-        .filter((r) => r.waiting)
-        .reduce((best, r) => (best === null || (r.timeLeftMs ?? Infinity) < (best.timeLeftMs ?? Infinity) ? r : best), /** @type {any} */ (null));
-      const spend = runSpendDisplay(ctx.historyRow, ctx.spendRows);
-      // browser re-walk bug #4: a parked run's ask.json holds a real,
-      // book-held timestamp (`askedAt`) — a run with an open ask is never
-      // "unknown", even with no history row yet. `atWhy`'s generic "no
-      // history row" text is reserved for the case that's ACTUALLY true of
-      // it: no history row AND no ask either (e.g. died before ever
-      // parking) — never rendered when the books do hold a date.
-      const askedAt = (!ctx.historyRow && ctx.askJson && typeof ctx.askJson.askedAt === 'string')
-        ? ctx.askJson.askedAt
-        : null;
-      rows.push({
-        flow: flowName,
-        runId,
-        glyph,
-        label,
-        ...goalMet(glyph, signParts(glyph, label, ctx.historyRow?.outcome === 'rerun', ctx.historyRow ? { outcome: ctx.historyRow.outcome } : null)),
-        tone: toneOf('glyph', glyph),
-        pulse: glyphPulses({ glyph, label }),
-        stuck: glyph === '[II]',
-        controls,
-        needs: needsYouOf({
+      // a resume attempt or a start held in memory changes no file: such a run is built again
+      const attempt = resumeAttempt?.(flowName, runId) ?? null;
+      const live = attempt !== null || startingRun?.(flowName, runId) === true;
+      rows.push({ ...memory.answer(run.runDir, `${flowSig}|${runFilesSig(run.runDir)}`, live, () => {
+        const ctx = loadRunContext(root, run.flowDir, run.runDir, flowName, runId, catalogue, attempt, startingRun);
+        const { glyph, label } = computeGlyph({ ...ctx, now });
+        const controls = runControls(ctx, glyph, label);
+        // M4c amendment 1 (c): the ask waiting on the human, by the same rule
+        // listStops uses (deriveAskOpenFields) — the least time left if several.
+        const waitingAsk = runAsksInOrder(run.runDir, !!ctx.historyRow, ctx.auditRows, false, false, now)
+          .map((ask) => ({ ask, ...deriveAskOpenFields(ask, !!ctx.historyRow, ctx.resume) }))
+          .filter((r) => r.waiting)
+          .reduce((best, r) => (best === null || (r.timeLeftMs ?? Infinity) < (best.timeLeftMs ?? Infinity) ? r : best), /** @type {any} */ (null));
+        const spend = runSpendDisplay(ctx.historyRow, ctx.spendRows);
+        // browser re-walk bug #4: a parked run's ask.json holds a real,
+        // book-held timestamp (`askedAt`) — a run with an open ask is never
+        // "unknown", even with no history row yet. `atWhy`'s generic "no
+        // history row" text is reserved for the case that's ACTUALLY true of
+        // it: no history row AND no ask either (e.g. died before ever
+        // parking) — never rendered when the books do hold a date.
+        const askedAt = (!ctx.historyRow && ctx.askJson && typeof ctx.askJson.askedAt === 'string')
+          ? ctx.askJson.askedAt
+          : null;
+        const need = needsYouOf({
           runDir: run.runDir, ctx, glyph, controls, nowMs: now(), reopenAt: reopenableAt(run.runDir, ctx),
-        }).tag,
-        live: isRunningNow(ctx, glyph),
-        model: deriveRunModel(ctx.auditRows),
-        resume: ctx.resume,
-        spend,
-        spendWhy: (!ctx.historyRow && spend === null)
-          ? (isRunningNow(ctx, glyph) ? RUNNING_NO_SPEND_WHY : NO_PRICED_SPEND)
-          : null,
-        waiting: waitingAsk !== null,
-        waitingAskId: waitingAsk ? waitingAsk.ask.askId : null,
-        timeLeftMs: waitingAsk ? waitingAsk.timeLeftMs : null,
-        at: ctx.historyRow ? ctx.historyRow.at : null,
-        wallMs: ctx.workMs,
-        durationText: ctx.workMs !== null ? durationText(ctx.workMs) : null,
-        askedAt,
-        startedAt: isRunningNow(ctx, glyph) ? ctx.startedAt : null,
-        atWhy: (ctx.historyRow || askedAt) ? null
-          : isRunningNow(ctx, glyph)
-            ? (ctx.startedAt ? null : RUN_START_NOT_RECORDED)
-            : noEndingYetText('listed'),
-      });
+        });
+        // kept only when the row read no clock (no Needs-you episode, no open ask) and no process (an ended run)
+        return { keep: ctx.historyRow !== null && need.key === null && ctx.resume === null && waitingAsk === null, value: {
+          flow: flowName,
+          runId,
+          glyph,
+          label,
+          ...goalMet(glyph, signParts(glyph, label, ctx.historyRow?.outcome === 'rerun', ctx.historyRow ? { outcome: ctx.historyRow.outcome } : null)),
+          tone: toneOf('glyph', glyph),
+          pulse: glyphPulses({ glyph, label }),
+          stuck: glyph === '[II]',
+          controls,
+          needs: need.tag,
+          live: isRunningNow(ctx, glyph),
+          model: deriveRunModel(ctx.auditRows),
+          resume: ctx.resume,
+          spend,
+          spendWhy: (!ctx.historyRow && spend === null)
+            ? (isRunningNow(ctx, glyph) ? RUNNING_NO_SPEND_WHY : NO_PRICED_SPEND)
+            : null,
+          waiting: waitingAsk !== null,
+          waitingAskId: waitingAsk ? waitingAsk.ask.askId : null,
+          timeLeftMs: waitingAsk ? waitingAsk.timeLeftMs : null,
+          at: ctx.historyRow ? ctx.historyRow.at : null,
+          wallMs: ctx.workMs,
+          durationText: ctx.workMs !== null ? durationText(ctx.workMs) : null,
+          askedAt,
+          startedAt: isRunningNow(ctx, glyph) ? ctx.startedAt : null,
+          atWhy: (ctx.historyRow || askedAt) ? null
+            : isRunningNow(ctx, glyph)
+              ? (ctx.startedAt ? null : RUN_START_NOT_RECORDED)
+              : noEndingYetText('listed'),
+        } };
+      }) });
     }
   }
+  memory.close();
   return orderRuns(rows);
 }
 
@@ -1447,6 +1457,8 @@ export function listScheduled({
   const t0 = now();
   const out = [];
   for (const flow of listFlowNames(root)) {
+    // no schedule file, no card: the job's signed files are read and verified (`triggerRead`) only for a job that has one
+    if (readSchedule(join(root, flow)) === null) continue; // eslint-disable-line no-continue
     const t = triggerRead(flow);
     if (!t || !t.trigger) continue; // eslint-disable-line no-continue
     const ms = t.armed && typeof t.nextSlotMs === 'number' ? t.nextSlotMs : null;
@@ -3070,56 +3082,52 @@ export function listStops({ root, resumeAttempt, catalogue }) {
   const rows = [];
   // M20 am9f item 3: a run that has ended and whose files did not change since the last call is answered from the last call's rows. The clock and a live process matter only to a run
   // with no end row (an ended run's leftover ask.json is never rebuilt into an open ask, `legacyRunAsks`), so those are read again every call. The key is the run's own files and its flow's.
-  const last = stopsCache.get(root);
-  const cache = last !== undefined && last.catalogue === catalogue ? last.runs : new Map();
-  const seen = new Map();
+  const memory = openRunMemory('stops', root, catalogue);
   for (const flowName of listFlowNames(root)) {
     const flowDir = join(root, flowName);
-    const historySig = stampsInside(flowDir, ['.']);
+    const historySig = flowFilesSig(flowDir);
     const history = { rows: /** @type {any[]|null} */ (null) }; // M20 am9f item 1: each flow's history is read once per call (by the first run that needs it) and shared with its runs
     for (const runId of listRunIds(flowDir)) {
       const run = resolveRunPath(root, flowName, runId);
       if (!run.ok) continue;
-      const sig = `${historySig}|${runFilesSig(run.runDir)}`;
-      const hit = cache.get(run.runDir);
-      if (hit && hit.sig === sig) { seen.set(run.runDir, hit); rows.push(...hit.rows); continue; }
-      const ctx = loadRunContext(root, flowDir, run.runDir, flowName, runId, catalogue, null, undefined, { history, jobOnlyIfResumable: true });
-      const end = ctx.historyRow;
-      const hasHistoryRow = end !== null;
-      const resume = hasHistoryRow ? null : deriveResumeState({ savedAnswer: savedAnswerOf(run.runDir), attempt: resumeAttempt?.(flowName, runId) ?? null, ask: readAsk(run.runDir) });
-      // M4c amendment 2: stuck by the ONE rule (`stuckState`), marked on the ask whose answer is saved.
-      const st = runStuck(run.runDir, resume);
-      const stuckAskId = !hasHistoryRow && st.stuck ? (resume?.askId ?? null) : null;
-      const openAskJson = hasHistoryRow ? null : readAsk(run.runDir);
-      const savedAskId = savedAnswerOf(run.runDir)?.askId;
-      // M6 amendment 4: read the job only for a run that ended stopped / cap-halted (and only when the caller gave the catalogue to read it with)
-      const jobEdited = end !== null && isResumableEnding(end.outcome) && catalogue !== undefined && ctx.jobEdited;
-      const runAsks = runAsksInOrder(run.runDir, hasHistoryRow, ctx.auditRows, end?.outcome === 'ask-expired', jobEdited).map((ask) => ({
-        flow: flowName,
-        runId,
-        ...ask,
-        ...deriveAskOpenFields(ask, hasHistoryRow, resume),
-        // an expired ask still open to Reopen says why, by the same offer (and line) its Ask tab draws
-        ...(ask.why ? {} : { why: reopenOffer(ask, openAskJson, resume, savedAskId === ask.askId)?.why }),
-        stuck: stuckAskId !== null && ask.askId === stuckAskId,
-        stuckLabel: stuckAskId !== null && ask.askId === stuckAskId ? st.label : null,
-        stuckLine: stuckAskId !== null && ask.askId === stuckAskId ? signParts('[II]', st.label ?? '').line : null,
+      rows.push(...memory.answer(run.runDir, `${historySig}|${runFilesSig(run.runDir)}`, resumeAttempt?.(flowName, runId) != null, () => {
+        const ctx = loadRunContext(root, flowDir, run.runDir, flowName, runId, catalogue, null, undefined, { history, jobOnlyIfResumable: true });
+        const end = ctx.historyRow;
+        const hasHistoryRow = end !== null;
+        const resume = hasHistoryRow ? null : deriveResumeState({ savedAnswer: savedAnswerOf(run.runDir), attempt: resumeAttempt?.(flowName, runId) ?? null, ask: readAsk(run.runDir) });
+        // M4c amendment 2: stuck by the ONE rule (`stuckState`), marked on the ask whose answer is saved.
+        const st = runStuck(run.runDir, resume);
+        const stuckAskId = !hasHistoryRow && st.stuck ? (resume?.askId ?? null) : null;
+        const openAskJson = hasHistoryRow ? null : readAsk(run.runDir);
+        const savedAskId = savedAnswerOf(run.runDir)?.askId;
+        // M6 amendment 4: read the job only for a run that ended stopped / cap-halted (and only when the caller gave the catalogue to read it with)
+        const jobEdited = end !== null && isResumableEnding(end.outcome) && catalogue !== undefined && ctx.jobEdited;
+        const runAsks = runAsksInOrder(run.runDir, hasHistoryRow, ctx.auditRows, end?.outcome === 'ask-expired', jobEdited).map((ask) => ({
+          flow: flowName,
+          runId,
+          ...ask,
+          ...deriveAskOpenFields(ask, hasHistoryRow, resume),
+          // an expired ask still open to Reopen says why, by the same offer (and line) its Ask tab draws
+          ...(ask.why ? {} : { why: reopenOffer(ask, openAskJson, resume, savedAskId === ask.askId)?.why }),
+          stuck: stuckAskId !== null && ask.askId === stuckAskId,
+          stuckLabel: stuckAskId !== null && ask.askId === stuckAskId ? st.label : null,
+          stuckLine: stuckAskId !== null && ask.askId === stuckAskId ? signParts('[II]', st.label ?? '').line : null,
+        }));
+        // M4c item 4: a run with no end row, no ask waiting on the human and no
+        // saved-but-unresumed answer, whose newest pid row is alive, is "working
+        // on your <decision>" — marked on that run's newest answered ask (the
+        // one the live process took). `runLiveness` is the ONE liveness rule.
+        const nothingWaiting = !runAsks.some((r) => r.waiting || r.resume);
+        if (!hasHistoryRow && nothingWaiting && st.liveness === 'running') {
+          const answered = runAsks.filter((r) => WORKING_WORD[r.status]);
+          const newest = answered.reduce((best, r) => (best === null || sortMs(r.answeredAt) >= sortMs(best.answeredAt) ? r : best), null);
+          if (newest) newest.working = WORKING_WORD[newest.status];
+        }
+        return { keep: hasHistoryRow, value: runAsks };
       }));
-      // M4c item 4: a run with no end row, no ask waiting on the human and no
-      // saved-but-unresumed answer, whose newest pid row is alive, is "working
-      // on your <decision>" — marked on that run's newest answered ask (the
-      // one the live process took). `runLiveness` is the ONE liveness rule.
-      const nothingWaiting = !runAsks.some((r) => r.waiting || r.resume);
-      if (!hasHistoryRow && nothingWaiting && st.liveness === 'running') {
-        const answered = runAsks.filter((r) => WORKING_WORD[r.status]);
-        const newest = answered.reduce((best, r) => (best === null || sortMs(r.answeredAt) >= sortMs(best.answeredAt) ? r : best), null);
-        if (newest) newest.working = WORKING_WORD[newest.status];
-      }
-      for (const r of runAsks) rows.push(r);
-      if (hasHistoryRow) seen.set(run.runDir, { sig, rows: runAsks });
     }
   }
-  stopsCache.set(root, { catalogue, runs: seen });
+  memory.close();
   return orderStops(rows).map((r) => {
     const glyph = stopGlyph(r);
     const row = glyph === null ? r : { ...r, glyph, word: SIGN_WORDS[glyph] };
@@ -3155,10 +3163,36 @@ export function statusLineOf(row, inbox) {
   return bits.join(' · ');
 }
 
-/** M20 am9f: root -> the last `listStops` call's per-run rows (see there) @type {Map<string, {catalogue: any, runs: Map<string, any>}>} */
-const stopsCache = new Map();
+/** M20 am9f: reader + root -> the last full call's per-run answers @type {Map<string, {catalogue: any, runs: Map<string, {sig: string, value: any}>}>} */
+const runMemory = new Map();
+/**
+ * THE one memory of finished runs, read by the runs list, the flows list and the Inbox. `answer` gives the last call's value while the run's stamp is the same and nothing in memory
+ * is working on it (`live`), else it builds; `keep` is true only for a value that read no clock and no process. `close` (a call that walked EVERY run of the root) makes this call's
+ * answers the memory, so a removed run or flow leaves it; a call that walked only some never closes.
+ * @param {string} reader @param {string} root @param {any} catalogue
+ */
+export function openRunMemory(reader, root, catalogue) {
+  const key = `${reader}\0${root}`;
+  const last = runMemory.get(key);
+  const old = last !== undefined && last.catalogue === catalogue ? last.runs : new Map();
+  /** @type {Map<string, {sig: string, value: any}>} */
+  const seen = new Map();
+  return {
+    /** @param {string} runDir @param {string} sig stamped BEFORE `build` reads @param {boolean} live @param {() => {value: any, keep: boolean}} build @returns {any} */
+    answer(runDir, sig, live, build) {
+      const hit = old.get(runDir);
+      if (!live && hit !== undefined && hit.sig === sig) { seen.set(runDir, hit); return hit.value; }
+      const { value, keep } = build();
+      if (keep) seen.set(runDir, { sig, value });
+      return value;
+    },
+    close() { runMemory.set(key, { catalogue, runs: seen }); },
+  };
+}
+/** the stamp of a job's own folder @param {string} flowDir */
+export const flowFilesSig = (flowDir) => stampsInside(flowDir, ['.']);
 /** the stamp of every file in a run's folder and its asks/ and job/ folders: any file written, replaced, renamed or removed changes it @param {string} runDir */
-const runFilesSig = (runDir) => stampsInside(runDir, ['.', ASKS_DIR, RUN_JOB_DIR]);
+export const runFilesSig = (runDir) => stampsInside(runDir, ['.', ASKS_DIR, RUN_JOB_DIR]);
 
 /** ask status -> the answer's own word, for "working on your <word>…". */
 const WORKING_WORD = { accepted: 'accept', redo: 'redo', reran: 'rerun' };

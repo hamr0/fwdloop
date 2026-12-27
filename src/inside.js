@@ -50,7 +50,7 @@ export function realpathOfNew(p) {
  * @param {string} relPath
  * @param {FolderKind} kind the kind of folder `baseDir` is, for the sentence of a refusal
  * @param {boolean} [fast]
- * @returns {{ok:true, full:string, stat:{size:number, mtimeMs:number}}|{ok:false, missing:true}|{ok:false, missing:false, red:string}}
+ * @returns {{ok:true, full:string, stat:{size:number, mtimeMs:number, mode:number, ctimeMs:number, ino:number}}|{ok:false, missing:true}|{ok:false, missing:false, red:string}}
  */
 export function resolveInside(baseDir, relPath, kind, fast = false) {
   const full = path.join(baseDir, relPath);
@@ -142,7 +142,8 @@ export function readdirInside(baseDir, relDir, fast = false) {
 }
 
 /**
- * M20 am9f: one string that changes when any file in `dirs` (folders of `baseDir`, `.` for itself) is written, replaced, renamed or removed: every entry's name, size and mtime.
+ * M20 am9f: one string that changes when any file in `dirs` (folders of `baseDir`, `.` for itself) is written, replaced, renamed or removed: every entry's name, mode, size, mtime, ctime and inode
+ * (a same-size rewrite with its mtime put back still moves ctime).
  * It only lists and stats through `resolveInside`'s `fast` form (a symlink reads `-`, nothing is opened); a missing folder adds nothing.
  * @param {string} baseDir @param {string[]} dirs @returns {string}
  */
@@ -151,7 +152,7 @@ export function stampsInside(baseDir, dirs) {
   for (const dir of dirs) {
     for (const n of readdirInside(baseDir, dir, true).sort()) {
       const r = resolveInside(baseDir, path.join(dir, n), 'named', true);
-      out.push(`${dir}/${n}=${r.ok ? `${r.stat.size}:${r.stat.mtimeMs}` : '-'}`);
+      out.push(`${dir}/${n}=${r.ok ? `${r.stat.mode}:${r.stat.size}:${r.stat.mtimeMs}:${r.stat.ctimeMs}:${r.stat.ino}` : '-'}`);
     }
   }
   return out.join(',');
