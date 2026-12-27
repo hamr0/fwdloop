@@ -251,7 +251,7 @@ const TRIES = { refused: 1, nohost: 3, drop: 1, e500: 3, half: 3, timeout: 3 };
 
 for (const cause of CAUSES) {
   test(`a run, ${cause}: ends "Stopped at line 1: the AI call failed.", keeps the error, books what it booked before, and leaves no learnings note`, async () => {
-      const w = runWorld(cause);
+    const w = runWorld(cause);
     const r = await runCli(w, cause);
     const x = ran(w);
     assert.equal(r.code, 1, r.out);
@@ -314,6 +314,25 @@ test('after a money-cap halt, the step whose earlier tries came before it keeps 
   assert.equal(writeRunValues(runDir, { flow: 'job2', flowSignatureHash: sig, runId: 'run-1', version: 1, values, hash, signedBy: 'hamr', at: '2026-10-06T00:00:00Z' }).ok, true);
   const second = await continueRun(inProcess(w, async () => failedCall));
   assert.notEqual(second.outcome, 'provider-red', JSON.stringify(second));
+});
+
+test('a run ended by failed calls books the money as before: known costs stay a complete sum (item 4)', async () => {
+  const w = runWorld('refused');
+  const first = await runFlow({ ...inProcess(w, async () => ({ ...failedCall, costUsd: 0.001 })), sources: sourcesOf(w) });
+  assert.equal(first.outcome, 'provider-red', first.red);
+  const x = ran(w);
+  assert.ok(Math.abs(x.history.spentUsd - 0.003) < 1e-9, String(x.history.spentUsd));
+  assert.equal(x.history.spendComplete, true, 'every call had a known cost');
+  assert.deepEqual(x.audit.filter((a) => Number.isInteger(a.attempt)).map((a) => a.spendComplete), [true, true, true]);
+});
+
+test('a transport fault twice still reads an incomplete sum, as before', async () => {
+  const w = runWorld('refused');
+  const first = await runFlow({ ...inProcess(w, async () => ({ ...failedCall, transport: true, costUsd: 0.001 })), sources: sourcesOf(w) });
+  assert.equal(first.outcome, 'provider-red', first.red);
+  const x = ran(w);
+  assert.ok(Math.abs(x.history.spentUsd - 0.002) < 1e-9, String(x.history.spentUsd));
+  assert.equal(x.history.spendComplete, false);
 });
 
 test('the unreached fallback wording is the new one (item 5)', async () => {

@@ -390,7 +390,8 @@ export const ENDINGS = Object.freeze({
   refused: { blocked: true, open: true, waiting: true, word: 'failed', audit: { sign: null, word: 'refused — no reason given', mark: '·' } },
   red: { blocked: true, humanNo: true, redTry: true, tryVerdict: true, draftRow: true, word: 'failed', audit: { sign: '✗', word: 'failed', mark: '✗' } },
   'not-done': { blocked: true, redTry: true, tryVerdict: true, word: 'failed', audit: { sign: '✗', word: 'not done', mark: '✗' } },
-  'provider-red': { blocked: true, noise: true, spendFloor: true, word: 'failed', audit: { sign: '✗', word: 'failed', mark: '✗' } },
+  // no spendFloor: whether its sum is complete is said by the run's own audit rows (a transport fault's row says not; M28 am4: a call that failed with a known cost says it is)
+  'provider-red': { blocked: true, noise: true, word: 'failed', audit: { sign: '✗', word: 'failed', mark: '✗' } },
   'pricing-red': { blocked: true, spendFloor: true, word: 'failed', audit: { sign: '✗', word: 'failed', mark: '✗' } },
   'close-casualty': { blocked: true, noise: true, word: 'failed', audit: { sign: '✗', word: 'failed', mark: '✗' } },
   'preflight-red': { word: 'failed', runOnly: true },
@@ -450,6 +451,9 @@ export function redStepOf(logJson, auditRows) {
 }
 export const isTryVerdict = (/** @type {unknown} */ w) => endingHas(w, 'tryVerdict');
 export const isSpendFloorEnding = (/** @type {unknown} */ w) => endingHas(w, 'spendFloor');
+/** M28 am4 items 4 and 7: is what a step's earlier tries failed on not known? So for any run with a Stop in its books (a resumed run), and for a step whose earlier tries came before a money-cap halt.
+ *  @param {any[]} auditRows @param {string|null} stepId */
+export const earlierCausesUnknown = (auditRows, stepId) => auditRows.some((r) => r.verdict === 'stopped' || (r.verdict === 'cap-halt' && r.step === stepId && r.attempt > 1));
 export const isDraftRowVerdict = (/** @type {unknown} */ w) => endingHas(w, 'draftRow');
 export const isNotRunEnd = (/** @type {unknown} */ w) => endingHas(w, 'notRunEnd');
 /** The outcomes a run can be continued from (M4e amendment 4 item 4): the runner leaves `halt.json` for them. */

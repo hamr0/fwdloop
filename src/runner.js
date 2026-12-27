@@ -84,7 +84,7 @@ import { writeSheetLine } from './sheet-record.js';
 import { sheetTooBigWords } from './sheetchecks.js';
 import { cutFrozen, lastRowAnswers, lastRowNotesOfRun } from './lastrow.js';
 import { runWorkMs } from './worktime.js';
-import { appendAudit, appendHistory, readAudit, readHistory, endRow, readHaltRecord, readLog, readRunState, readSavedAnswer, nextHaltConsumedName, isNotRunEnd, isSpendFloorEnding, isResumableEnding, isGoodEnding, isStopNote, INPUT_CHANGED_VERDICT, inputChangedRowsOf } from './books.js';
+import { appendAudit, appendHistory, readAudit, readHistory, endRow, readHaltRecord, readLog, readRunState, readSavedAnswer, nextHaltConsumedName, isNotRunEnd, isSpendFloorEnding, isResumableEnding, isGoodEnding, isStopNote, INPUT_CHANGED_VERDICT, inputChangedRowsOf, earlierCausesUnknown } from './books.js';
 import { learnAtRunEnd, hintsForRun, placeSpecOf } from './learnstore.js';
 import { redactSecrets } from './redact.js';
 import { appendRow } from './jsonl-append.js';
@@ -987,8 +987,7 @@ async function runStepTries({
   const seenGaps = new Set();
   // M28 am4 items 4 and 7: true while every try of this step failed because the AI call failed (the model step's typed `callFailed`). A run that was stopped and resumed, or a step
   // whose earlier tries came before a money-cap halt, starts false: what those tries failed on is not known. Read from the audit's typed verdicts, never from words.
-  const earlier = runDir === null ? [] : readAudit(runDir);
-  let allCallFailed = !earlier.some((r) => r.verdict === 'stopped' || (r.verdict === 'cap-halt' && r.step === (step?.emits ?? step?.goal ?? null) && r.attempt > 1));
+  let allCallFailed = !earlierCausesUnknown(runDir === null ? [] : readAudit(runDir), step?.emits ?? step?.goal ?? null);
   const maxN = MAX_ATTEMPTS - triesDone;
   let lastTurns = null;
   const stopWords = (tryNo, turns) => (turns > 0
