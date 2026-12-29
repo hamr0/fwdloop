@@ -23,6 +23,7 @@ import { getRunDetail } from '../src/panel/data.js';
 import {
   killChildrenAfter, tickedConfig, until, untilDraft, world,
 } from './m4e-world.mjs';
+import { childGone } from './m19-s9-world.mjs';
 
 killChildrenAfter();
 
@@ -93,7 +94,12 @@ async function draftWorld(cause) {
   writeFileSync(path.join(w.home, 'config.json'), configFor(cause, { monthlyLimitUsd: 5 }));
   return w;
 }
-const ended = (w, id) => untilDraft(w.dir, id, async () => { const j = (await w.get(`/api/author/${id}`)).json(); return ['green', 'red', 'stopped', 'questions-open'].includes(j?.phase) ? j : null; });
+/** The settled card, once the draft child has exited too: it writes its result first, and a Revise in that gap is refused as `draft-live`. */
+const ended = async (w, id) => {
+  const j = await untilDraft(w.dir, id, async () => { const s = (await w.get(`/api/author/${id}`)).json(); return ['green', 'red', 'stopped', 'questions-open'].includes(s?.phase) ? s : null; });
+  await childGone(w, id);
+  return j;
+};
 const planLines = (j) => [...(j.stepList ?? []), ...(j.revises ?? []).flatMap((r) => r.lines ?? [])];
 function assertCardSays(j, after_, label) {
   assert.equal(j.phase, 'red', `${label}: ${JSON.stringify(j)}`);

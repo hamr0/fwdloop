@@ -5,6 +5,7 @@ import { test, after } from 'node:test';
 import { writeFileSync } from 'node:fs';
 import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { killChildrenAfter, until } from './m4e-world.mjs';
+import { childGone } from './m19-s9-world.mjs';
 import { SHEET, sheetWorld } from './m28-world.mjs';
 
 killChildrenAfter();
@@ -64,6 +65,8 @@ for (const width of [1280, 390, 320]) {
 
     // Revise (the plan is green): asks again
     assert.ok(await chrome.waitFor('!document.getElementById("chat-revise-btn").hidden', 60000), 'a green plan');
+    // the plan reads green a moment before the draft process exits; a Revise in that gap is refused as `draft-live`
+    await childGone(w, (await w.get('/api/author/live')).json().draft.draftId);
     await chrome.ev(PRESS('chat-revise-btn'));
     await scrollTop();
     await main('Draft');

@@ -62,6 +62,7 @@ test('Draft, Revise and Start over ask before any AI call; Sign & run uses the d
   assert.doesNotMatch(w.sent(), /Total,,32/, 'the left-out row reaches no AI request');
   assert.equal(readFileSync(w.sheet, 'utf8'), SHEET);
 
+  await childGone(w, id); // the plan reads green a moment before the draft process exits; a Revise in that gap is refused as `draft-live`
   asked(await w.post(`/api/author/${id}/revise`, w.sheetCard()));
   asked(await w.post('/api/author/draft', w.sheetCard({ startedOverFrom: id })));
 
