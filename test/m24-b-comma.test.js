@@ -7,7 +7,7 @@ import { parseCsv, sheetTable } from '../src/csv.js';
 import { findColumn } from '../src/sheetfind.js';
 import { gradedChecks, sheetTotalLines } from '../src/sheetclaims.js';
 import { sheetCheckReds } from '../src/sheetchecks.js';
-import { closeSheet, tableChecksFailingOnInput } from '../src/sheetrun.js';
+import { closeSheet, tableCheckFailsOnInput } from '../src/sheetrun.js';
 
 const COMMA = 'Item;Amount\nTea;12,50\nRent;1.234,50\nMilk;8,00\n';
 const DOT = 'Item,Amount\nTea,12.50\nRent,"1,234.50"\nMilk,8.00\n';
@@ -75,8 +75,7 @@ test('item 4: draft-time allNumbers on the comma column is not red (sheet check 
   const t = tableOf(COMMA);
   const check = { id: 't_nums', rule: 'table', table: 'money', op: 'allNumbers', column: 'Amount' };
   assert.deepEqual(sheetCheckReds([check], 1, { money: t }), []);
-  const step = { goal: 'g', primitives: [], reads: ['money'], emits: 'figures', fromLine: 1, close: { class: 'green', sheet: [check] } };
-  assert.deepEqual(await tableChecksFailingOnInput({ steps: [step] }, { money: t }), []);
+  assert.equal(tableCheckFailsOnInput(check, { money: t }), null);
 });
 
 test('item 5, O2: a column whose cells are all like 12,500 is not a number column (M25 C replaces the named limit)', () => {

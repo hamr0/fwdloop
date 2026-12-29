@@ -16,7 +16,7 @@ import { WIRED_VERBS } from '../src/primitives.js';
 import { checkListReds, cardLinesOf, listLinesOf } from '../src/checklistsign.js';
 import { rowEditPlan } from '../src/planrebuild.js';
 import { sheetCheckReds, sheetCheckWordReds } from '../src/sheetchecks.js';
-import { tableChecksFailingOnInput } from '../src/sheetrun.js';
+import { tableCheckFailsOnInput } from '../src/sheetrun.js';
 import { parseCsv, sheetTable } from '../src/csv.js';
 import { checkedLines } from '../src/checked.js';
 import { readSheetDropped, recordPath } from '../src/pickrecord.js';
@@ -183,7 +183,8 @@ test('with no Drop or Add a CSV job checks exactly as before am4: the close, the
   const line = { n: 2, text: 'x', guardrail: 'every invoice appears exactly once; flag amounts over 500' };
   const verdict = (x) => JSON.stringify([sheetCheckReds(x.steps[1].close.sheet, 2, tables), sheetCheckWordReds(x.steps[1].close.sheet, line)]);
   assert.equal(verdict(d), verdict(pre));
-  assert.deepEqual(await tableChecksFailingOnInput(d, tables), await tableChecksFailingOnInput(pre, tables));
+  const onInput = (x) => x.steps[1].close.sheet.map((c) => tableCheckFailsOnInput(c, tables)?.what ?? null);
+  assert.deepEqual(onInput(d), onInput(pre));
   // the door's own answer on the plan, with and without the sheet rows: green both ways
   assert.equal(validateDeclaration(d, doors(dir)).ok, true);
   assert.equal(validateDeclaration(pre, doors(dir)).ok, true, 'a plan whose list has no sheet rows (from before am4) is not examined for them');

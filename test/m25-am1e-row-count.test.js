@@ -8,7 +8,7 @@ import path from 'node:path';
 import { mkdtempSync } from '../scripts/tmp-track.mjs';
 import { readArtifactsMapChecked, runStepRalph } from '../src/runner.js';
 import { freezeAsBefore } from './freeze-fixture.mjs';
-import { sheetRolesOf, tableChecksFailingOnInput, tableCheckFailsOnInput } from '../src/sheetrun.js';
+import { sheetRolesOf, tableCheckFailsOnInput } from '../src/sheetrun.js';
 import { CheckBlock } from '../src/checkblock.js';
 import { buildSheetChecks, buildSheetLine } from '../src/sheetbuild.js';
 import { sheetCheckSentence } from '../src/sheetchecks.js';
@@ -132,7 +132,7 @@ test('(i) the one sheet table builder inserts blank rows for skipped lines witho
 test('(j) draft time: the same sentence, no raw tuple', async () => {
   const csv = 'Id,Name\n1,x\n\n3,z\n';
   const checks = await checksFor(csv);
-  const reds = await tableChecksFailingOnInput({ steps: [{ fromLine: 2, close: { class: 'green', sheet: checks } }] }, sheet(csv));
+  const reds = checks.map((c) => tableCheckFailsOnInput(c, sheet(csv))?.what).filter(Boolean);
   assert.equal(reds.length, 1);
   assert.ok(reds[0].includes(ROW3), reds[0]);
   assert.equal(/undefined|empty-rows|\["/.test(reds[0]), false, reds[0]);

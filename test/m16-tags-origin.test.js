@@ -16,7 +16,6 @@ import { WIRED_VERBS } from '../src/primitives.js';
 import { checkListReds, cardLinesOf, listLinesOf } from '../src/checklistsign.js';
 import { rowEditPlan } from '../src/planrebuild.js';
 import { sheetCheckReds, sheetCheckWordReds } from '../src/sheetchecks.js';
-import { tableChecksFailingOnInput } from '../src/sheetrun.js';
 import { parseCsv, sheetTable } from '../src/csv.js';
 import { checkedLines } from '../src/checked.js';
 import { RATES, MODEL, fakeProvider, textReply, toolReply } from './drafter-fixture.mjs';
