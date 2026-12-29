@@ -5,7 +5,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.50.1] - 2026-12-29
+
+M28 amendments 3, 3a and 4: a count or total always has its number, a left-out row is shown before you accept, and a
+failed AI call says so. Also a faster Reuse workflow and run lists. The trials behind them (F357, F359, F360) are in
+`docs/logs/FINDINGS.md`.
 
 ### Changed
 - A count or total check with no rows check of the same condition now writes its `- Count: 3` or `- Total: 1,234.50`
@@ -15,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before the write too), on the Result tab's `Your call` card and at the top of the Result tab, and in `fwdloop show`
   while the Ask waits (M28 amendment 3).
 - A step that reads a CSV sends the AI less text: an internal field on every row that the AI had no use for is left out.
+- Known limit: a run of a job with a count or a total check and no rows check, started before this update and still
+  waiting for your answer, was shown an empty result. When you accept it after the update, nothing is written: it asks
+  you again, now with the number, or it ends red and you run it again. Runs started after the update are not touched by
+  this (M28 amendment 3a).
 
 ### Fixed
 - Reuse workflow and the run lists are faster: the panel keeps what it read of a finished run whose files did not
@@ -24,8 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A failed AI call now says so and no longer blames your job. While drafting, the card says the AI call failed, with
   the error, and the button after a failed first draft reads `Draft again`; before, it said the plan did not pass the
   checks. A run whose every try of a step failed this way ends `the AI call failed`, not "the checks kept failing", and
-  leaves no learnings note. `The AI call failed` also replaces `The model's provider failed` and `the model provider
-  failed` (M28 amendment 4).
+  leaves no learnings note. A run you stopped and resumed, or a step whose earlier tries came before a money-cap halt,
+  keeps the end line it had before. `The AI call failed` also replaces `The model's provider failed` and `the model
+  provider failed`. An error with no message of its own (a host with more than one address can give one) now shows the
+  reasons inside it; before, it was left blank (M28 amendment 4).
 - On a phone, a long unbroken word (such as a network address) in the Run tab's Summary now wraps; before, it pushed the
   Summary past the edge of the screen.
 
