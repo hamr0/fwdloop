@@ -10,6 +10,7 @@ import path from 'node:path';
 import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { world, until, killChildrenAfter } from './m4e-world.mjs';
 import { BOX_JOB } from './m4e-box-fixture.mjs';
+import { childGone } from './m19-s9-world.mjs';
 
 killChildrenAfter();
 const OUT = process.env.FWDLOOP_WALK_OUT || null;
@@ -54,6 +55,7 @@ for (const width of [1280, 390, 320]) {
     await until(async () => (await w.get(`/api/author/${id}`)).json()?.phase === 'questions-open');
     assert.equal((await w.post(`/api/author/${id}/answer`, { k: 1, choice: 'agree' })).status, 202);
     await until(async () => (await w.get(`/api/author/${id}`)).json()?.phase === 'green');
+    await childGone(w, id); // the plan reads green a moment before the draft process exits; an Add in that gap is refused as `draft-live`
     await chrome.open(`http://127.0.0.1:${w.h.port}/`, width);
     assert.ok(await chrome.waitFor('!!document.querySelector("button[data-rowop=add]")'), 'the suggestion has an Add button');
     assert.deepEqual(await chrome.ev(IDS), [], 'element ids are unique');
