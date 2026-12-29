@@ -6339,6 +6339,7 @@ Must fail when: the AI's own count or total is written; a job that has a rows ch
 
 ### Built after signing — not signed text (M28 am3)
 
+- Built 2026-12-26 on branch fix-m28-page-test; released in 0.50.1.
 - Item 1: `sheetTotalLines` (`src/sheetclaims.js`) takes the rows from the rows check of the same table and `where`, else from the count or total check's own box. A box with no list of integers writes no line.
 - Items 2-4: `lastRowNotes` (`src/lastrow.js`) still owns the sentence; `lastRowNotesOfRun` moved there from `src/runner.js`. `getRunAsks` (`src/panel/data.js`) puts `leftOut` on the Ask that waits, `buildResult` (`src/panel/result.js`) on the Result reply and its `door`, `bin/fwdloop` prints it on `show`, and the page draws it (`src/panel/index.html`: the changed note's helpers are now `noteEl` / `noteHtml`, for both notes).
 - While a run waits, the Result tab's head card shows the left-out sentence and no "file changed" note (that note comes from Audit rows written later, as before); the "Your call" card shows both.
@@ -6354,7 +6355,7 @@ Known limit, added to M28 amendment 3 item 5: a run of a job with a count or a t
 
 ### Built after signing — not signed text (M28 am3a)
 
-- No code change.
+- No code change. Released in 0.50.1.
 - hamr walked M28 am3 on 2026-12-26 on their own panel, both runs passed (m28-yes run-4, m25-walk-unclear run-2).
 
 **M28 am4 — SIGNED by hamr 2026-12-27 ("sign m28 am4, and yes build the speed fix"), the text exactly as shown, below (.claude/scratch/m28-am4/m28-am4-shown.md, sha256 26f87f5e1bde…).** Why: hamr asked for bareloop v0.70.1's fixes in this release ("take them in this release"). Tried against dead local addresses at $0 (map: .claude/scratch/loop-v0701/map.md), a draft whose AI call failed said the plan did not pass the checks, and a run with a wrong address, a provider error or a cut-off reply said the checks kept failing. Told to hamr before the signature: the number M28 am4 is the orchestrator's; items 4 and the learnings note are our own fault, not in the peer's release; the trial (F359) had not run a time-out nor the longer "What to do" lines.
@@ -6381,6 +6382,7 @@ Must fail when: a failed AI call says the plan or the checks failed; a real chec
 
 ### Built after signing — not signed text (M28 am4)
 
+- Built 2026-12-27 on branch fix-m28-page-test; released in 0.50.1. hamr walked the branch on the real panel at 07190bef on 2026-12-27, and at fd9d9335 on 2026-12-29 (walk-m21-real-2 run-4, deepseek-flash, complete, $0.0275; hamr: "pass").
 - Files: `src/drafter.js` (the thrown error kept on its round as `callError`), `src/model-step.js` (typed `callFailed`),
   `src/runner.js` (a step whose every try had it ends `provider-red`), `src/panel/author.js`, `src/draft-steps.js`,
   `src/panel/index.html`, `src/refusalwords.js`, `src/summary-words.js`, `src/books.js`.
