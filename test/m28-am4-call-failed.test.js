@@ -16,7 +16,7 @@ import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { writeFlow } from '../src/flow.js';
 import { loadCatalogue } from '../src/catalogue.js';
 import { readAudit, readHistory } from '../src/books.js';
-import { runFlow, continueRun, resumeRun, requestStop, makeParkingAskStep } from '../src/runner.js';
+import { runFlow, continueRun, requestStop, makeParkingAskStep } from '../src/runner.js';
 import { sendViaPrimitive } from '../src/send.js';
 import { valuesHash, writeRunValues } from '../src/runvalues.js';
 import { getRunDetail } from '../src/panel/data.js';
@@ -299,8 +299,10 @@ test('a run you stopped and resumed keeps the old end line (item 7)', async () =
   const runDir = path.join(w.flowDir, 'runs', 'run-1');
   const first = await runFlow({ ...inProcess(w, async () => { requestStop(runDir); return good.resume; }), sources: sourcesOf(w) });
   assert.equal(first.outcome, 'stopped', first.red);
-  const second = await resumeRun(inProcess(w, async () => failedCall));
-  assert.notEqual(second.outcome, 'provider-red', JSON.stringify(second));
+  const second = await continueRun(inProcess(w, async () => failedCall));
+  assert.equal(second.outcome, 'struck-out', JSON.stringify(second));
+  const failed = readAudit(runDir).filter((a) => a.gap === failedCall.red);
+  assert.equal(failed.length, 3, `the step was really tried after the resume: ${JSON.stringify(readAudit(runDir))}`);
 });
 
 test('after a money-cap halt, the step whose earlier tries came before it keeps the old end line', async () => {
