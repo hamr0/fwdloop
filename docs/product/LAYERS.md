@@ -40,6 +40,8 @@ each row tagged ~ [you], ! [agent] or $ [default]. A question comes with buttons
 CHECKS at $0 before any money: files exist · no secret in the text ·
 the monthly limit has room · every wanted tool is really built ·
 a check the machine cannot run is refused, naming the line
+  If the AI call itself fails while drafting, the card says so with the error, not that the plan failed its checks
+  (the button after a failed first draft reads `Draft again`). [M28 am4, not released yet]
   │
   ▼
 YOU SIGN  (one hash covers the job, the cap, the asks, the allow-list; any edit = sign again)
@@ -52,11 +54,14 @@ THE RUN, one step at a time, fresh context each:
   The ticked Chat-box "Thinking on" forces it on every try. The audit row says what was asked.
   A sheet the plan's checks read that has an empty row: the run does not start (no AI call, $0). One with uneven
   rows or a repeated column name does not start either, said as not a proper table. [M27, released in 0.49.0]
-  The last-row answer is kept in run.json; a left-out row is named in the report. A scheduled run never asks: it uses
+  The last-row answer is kept in run.json; a left-out row is named in the report, and, while you are asked and on the
+  Result tab, on screen in the report's own sentence, so you see it before you accept (also in `fwdloop show`)
+  [M28 am3, not released yet]. A scheduled run never asks: it uses
   the last run's answer, else counts the row. The terminal counts it unless the command names the sheet
   (`--leave-out-last-row <input>`). Blank lines right above a left-out row go out with it, so they stop nothing.
   Clearer check words: a row-math check's allowed difference in the report (`(within 100)`), and past 20 bad rows the
   first 20 are named, then `and N more`. [M28, released in 0.50.0]
+  A step that reads a CSV is handed its rows without the sheet builder's own blank-line count (less text to the AI).
   │
   ▼
 ASK: the run stops at the line you marked. It PARKS (the process ends, nothing is spent).
@@ -70,7 +75,7 @@ ACCEPT → SEND: your last line is the job's action: it writes everything before
   An Ask before it is not required: if what goes out changed since your last accept, or you accepted nothing in this run, the run stops once
   and asks (Accept / Not now) before it writes. [M13 am11, released in 0.35.0]
   What lands in the Destination is one markdown report per run, `<job>-YYYY-MM-DD.md`: a section per job line, with what code checked and the AI's text. [M15 am3, released in 0.36.0]
-  A passed file check that holds your rule reads `<your rule>: checked on all N rows ✓` there [M25 am1d, released in 0.46.0]. A check limited by a condition or a row range reads `checked only on ...` and names its rows instead [M25 am1h, released in 0.48.0]. The plan card, and every other place a check shows, says every sheet check's row range and condition; a check that lets blank cells through says so there and in the report (`checked on all 3 rows (blank cells are allowed) ✓`). A job line with two or more counts, or two or more totals, keeps each one's row numbers (`Count of rows 2, 3: 2`); one alone reads `Count: 2`. [M27, released in 0.49.0]
+  A passed file check that holds your rule reads `<your rule>: checked on all N rows ✓` there [M25 am1d, released in 0.46.0]. A check limited by a condition or a row range reads `checked only on ...` and names its rows instead [M25 am1h, released in 0.48.0]. The plan card, and every other place a check shows, says every sheet check's row range and condition; a check that lets blank cells through says so there and in the report (`checked on all 3 rows (blank cells are allowed) ✓`). A job line with two or more counts, or two or more totals, keeps each one's row numbers (`Count of rows 2, 3: 2`); one alone reads `Count: 2`. [M27, released in 0.49.0] A count or total check with no rows check of the same condition writes its line too, from the rows that check's own answer names, never the AI's number. [M28 am3, not released yet]
   A job with no Ask writes every line: the report is the whole-job text of every work line in order, and the stop before the write shows that whole body and Accept binds its sha256. [M15 am4, released in 0.37.0]
   If an input file changed, is gone or cannot be read since the run started, a waiting Ask (and the stop before the write) says so in a bold red "NOTE: ..." above its buttons, as do the Result tab and `fwdloop show`. Accept still accepts the frozen copy's results; it adds one $0 Audit row per such file and writes the same line under `Passed` in the report. Web pages and MCP inputs are not re-read. [M26, released in 0.48.0]
   │
@@ -241,7 +246,9 @@ So in fwdloop terms:
 
 - **Built on:** a local panel (Runs, Ask, Inbox, Job, Settings, Chat).
 - **Does:** describe, sign, run, answer, Stop, Resume, set keys, providers, models, prices and limits, all in a browser, and it works on a phone.
-- **Survives:** nothing of its own; it reads the books. It is a client of the arbiter, never a second arbiter.
+- **Survives:** nothing of its own; it reads the books. It is a client of the arbiter, never a second arbiter. What it
+  has read of a finished run whose files did not change it keeps in memory only, so the run lists and Reuse workflow
+  answer fast (F360, not released yet).
 - **Status:** built.
 
 ### Layer 6 and on — in-run tools, learnings, triggers, real IO
@@ -299,6 +306,7 @@ A stopped run uses Resume instead.
 | a check cannot judge (crash, unparseable) | no strike; a casualty, not a verdict | failed, named | you |
 | money cap | refuses a try it cannot fund; writes a resume record | stopped, "money cap reached" | you: raise it, then Resume |
 | provider or transport fault | one retry; a second fault halts, cost may be partial | failed (provider-red) | you |
+| every try of a step failed because the AI call failed | same tries and same money as a red step; no learnings note [M28 am4, not released yet] | failed: "the AI call failed" (provider-red), not struck out | you: check the connection or provider, run again |
 | price unknown | halts; shown as "at least", never 0 | failed (pricing-red) | you: fix the price |
 | you press Stop | stops after the step running; a Stop at an ask stops there | stopped | you: Resume |
 | ask expired | ends; costs nothing more | expired | a person reopens it |
@@ -402,7 +410,7 @@ Latest release: **v0.50.0** (2026-12-26).
 | M25 | copy of bareloop v0.68.0 / v0.68.1; your file rules checked by code; row count and empty rows | released (0.46.0; am1e to am1g in 0.47.0; am1h in 0.48.0); no exit signed |
 | M26 | a changed input file shows at the Ask | released (0.48.0); exit not signed |
 | M27 | copy of bareloop v0.69.0's sheet changes | released (0.49.0), hamr walked it 2026-12-24; no exit signed |
-| M28 | copy of bareloop v0.70.0's sheet fixes (the total row, too big, clearer words) | released (0.50.0), hamr walked it 2026-12-26, exit signed |
+| M28 | copy of bareloop v0.70.0's sheet fixes (the total row, too big, clearer words) | released (0.50.0), hamr walked it 2026-12-26, exit signed; am3, am3a and am4 signed and built, not released |
 
 ---
 
