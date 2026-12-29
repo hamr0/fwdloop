@@ -4136,25 +4136,6 @@
     var it = items[0];
     var hints = Array.isArray(it.hints) ? it.hints : [];
     var count = Array.isArray(it.ids) ? it.ids.length : hints.length;
-    // the same component as the checks fold (auditChecksEl): div.audit-group.audit-fold + h4.audit-status-header, so it lines up with the other Audit rows by construction
-    var wrap = document.createElement("div");
-    wrap.className = "audit-group audit-fold closed";
-    wrap.setAttribute("data-testid", "audit-group-learnings");
-    var head = document.createElement("h4");
-    head.className = "audit-status-header";
-    head.setAttribute("role", "button"); head.setAttribute("tabindex", "0"); head.setAttribute("aria-expanded", "false");
-    head.setAttribute("data-testid", "audit-learnings-head");
-    head.style.cursor = "pointer";
-    var sign = document.createElement("span"), signGlyph = document.createElement("span");
-    sign.setAttribute("data-testid", "audit-learnings-state");
-    signGlyph.className = "audit-sign-glyph"; signGlyph.textContent = "[\u2713]";
-    sign.className = "badge green sign-badge audit-passed-word";
-    sign.appendChild(signGlyph); head.appendChild(sign);
-    var nm = document.createElement("span"); nm.className = "audit-fold-name keep"; nm.innerHTML = "<b class=\"audit-checks-word\">learnings</b>"; head.appendChild(nm);
-    var lead = document.createElement("span"); lead.textContent = "\u00b7"; head.appendChild(lead);
-    var tl = document.createElement("span"); tl.className = "audit-fold-tail wrap";
-    tl.textContent = "What the planner was told from earlier runs \u00B7 " + count + (count === 1 ? " hint" : " hints");
-    head.appendChild(tl);
     var list = document.createElement("div");
     list.className = "audit-fold-body";
     list.setAttribute("data-testid", "audit-learnings-list");
@@ -4187,13 +4168,8 @@
       hint.appendChild(table);
       list.appendChild(hint);
     });
-    function paintLearn(open){ list.hidden = !open; wrap.classList.toggle("closed", !open); head.setAttribute("aria-expanded", open ? "true" : "false"); }
-    function toggleLearn(){ var open = list.hidden; auditExpanded["\u0000learnings"] = open; paintLearn(open); }   // folded on open; a re-render keeps what you chose for this run
-    if(auditExpanded["\u0000learnings"] === true) paintLearn(true);
-    head.addEventListener("click", toggleLearn);
-    head.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggleLearn(); } });
-    wrap.appendChild(head); wrap.appendChild(list);
-    box.appendChild(wrap);
+    box.appendChild(auditFoldEl({ testid: "audit-group-learnings", key: "\u0000learnings", headTestid: "audit-learnings-head", signTestid: "audit-learnings-state", signClass: "badge green sign-badge audit-passed-word", sign: "[\u2713]",
+      name: "learnings", tail: "What the planner was told from earlier runs \u00B7 " + count + (count === 1 ? " hint" : " hints"), body: list }));
   }
   // M16 item 5 (hamr ruling A, 2026-11-13): the card's own sections - Checks, Not checked, Always checked - each row with its tag and, after the run, its recorded result (server: `auditChecks`).
   // borrowed-from: bareloop src/panel/index.html@v0.56.0 (3383cce) :3845-3885 (auditCheckRowHtml, auditChecksSignClass, auditChecksEl), drawn in fwdloop's own fold (the learnings fold's header and body shape), appended inside #audit-groups
@@ -4268,29 +4244,40 @@
     return ckRowHtml({ by: r.by, kind: nc ? "" : r.kind, text: r.text, why: nc ? r.why : "", testid: "audit-check-row", attrs: ' data-result="' + escapeXml(r.result) + '"', right: nc ? "" : stateDotHTML(res[0], res[1], "audit-check-state"),
       under: r.result === "failed" && r.why ? '<div class="hint ck-under" data-testid="audit-check-why">' + escapeXml(r.why) + "</div>" : "" });
   }
+  // The one Audit fold (learnings, checks, schedule): div.audit-group.audit-fold + h4.audit-status-header (badge, name, dot, tail) over `o.body`, so the rows line up with the step rows by construction. Folded
+  // on open; click, Enter and Space toggle it; a re-draw of the run keeps what you chose (`auditExpanded[o.key]`). `o.plain` (the schedule fold): the badge is its text with no glyph span, the name is not bold.
+  function auditFoldEl(o){
+    var wrap = document.createElement("div");
+    wrap.className = "audit-group audit-fold closed";
+    wrap.setAttribute("data-testid", o.testid);
+    var head = document.createElement("h4");
+    head.className = "audit-status-header";
+    head.setAttribute("role", "button"); head.setAttribute("tabindex", "0"); head.setAttribute("aria-expanded", "false");
+    if(o.headTestid) head.setAttribute("data-testid", o.headTestid);
+    head.style.cursor = "pointer";
+    var sign = document.createElement("span");
+    if(o.plain){ sign.className = o.signClass; sign.setAttribute("data-testid", o.signTestid); sign.textContent = o.sign; }
+    else { var glyph = document.createElement("span"); glyph.className = "audit-sign-glyph"; glyph.textContent = o.sign; sign.setAttribute("data-testid", o.signTestid); sign.className = o.signClass; sign.appendChild(glyph); }
+    head.appendChild(sign);
+    var nm = document.createElement("span"); nm.className = "audit-fold-name keep";
+    if(o.plain) nm.textContent = o.name; else nm.innerHTML = "<b class=\"audit-checks-word\">" + escapeXml(o.name) + "</b>";
+    head.appendChild(nm);
+    var lead = document.createElement("span"); if(o.leadTestid) lead.setAttribute("data-testid", o.leadTestid); lead.textContent = "\u00b7"; head.appendChild(lead);   // plain span: a phone keeps this dot
+    var tl = document.createElement("span"); tl.className = "audit-fold-tail wrap"; if(o.tailTestid) tl.setAttribute("data-testid", o.tailTestid); tl.textContent = o.tail; head.appendChild(tl);
+    var body = o.body;   // comes in `hidden`
+    function paint(open){ body.hidden = !open; wrap.classList.toggle("closed", !open); head.setAttribute("aria-expanded", open ? "true" : "false"); }
+    function toggle(){ var open = body.hidden; auditExpanded[o.key] = open; paint(open); }
+    if(auditExpanded[o.key] === true) paint(true);
+    head.addEventListener("click", toggle);
+    head.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(); } });
+    wrap.appendChild(head); wrap.appendChild(body);
+    return wrap;
+  }
   function auditChecksEl(ac){
     var all = (ac.checks || []).concat(ac.always || []);
     var nPass = all.filter(function(r){ return r.result === "passed"; }).length;
     var nFail = all.filter(function(r){ return r.result === "failed"; }).length;
     var head = " \u00B7 " + nPass + " passed" + (nFail ? " \u00B7 " + nFail + " failed" : "") + ((ac.notChecked || []).length ? " \u00B7 " + ac.notChecked.length + " not checked" : "");
-    // hamr ask: the same component as a step fold (div.audit-group.audit-fold + h4.audit-status-header, as the schedule fold is), so it lines up with the step rows by construction
-    var wrap = document.createElement("div");
-    wrap.className = "audit-group audit-fold closed";
-    wrap.setAttribute("data-testid", "audit-checks-group");
-    var btn = document.createElement("h4");
-    btn.className = "audit-status-header";
-    btn.setAttribute("role", "button"); btn.setAttribute("tabindex", "0"); btn.setAttribute("aria-expanded", "false");
-    btn.setAttribute("data-testid", "audit-checks-toggle");
-    btn.style.cursor = "pointer";
-    // the fold's one state sign and its colour come from the server (`ac.sign`, `ac.tone`)
-    var sign = document.createElement("span"), signGlyph = document.createElement("span");
-    sign.setAttribute("data-testid", "audit-checks-state");
-    signGlyph.className = "audit-sign-glyph"; signGlyph.textContent = ac.sign;
-    sign.className = "badge " + ac.tone + " sign-badge" + (ac.tone === "green" ? " audit-passed-word" : "");
-    sign.appendChild(signGlyph); btn.appendChild(sign);
-    var nm = document.createElement("span"); nm.className = "audit-fold-name keep"; nm.innerHTML = "<b class=\"audit-checks-word\">checks</b>"; btn.appendChild(nm);
-    var lead = document.createElement("span"); lead.textContent = "\u00b7"; btn.appendChild(lead);
-    var tl = document.createElement("span"); tl.className = "audit-fold-tail wrap"; tl.textContent = head.replace(/^ \u00B7 /, ""); btn.appendChild(tl);
     var body = document.createElement("div");
     body.className = "audit-fold-body";
     body.hidden = true;
@@ -4313,13 +4300,9 @@
     }
     // a run read without its per-line data (an older record, a row owned by a line the job text lacks) keeps the flat groups, no row lost
     body.innerHTML = '<div class="jp">' + (lineBlocks.length ? blocks.join("") : grp("CHECKED", (ac.checks || []).concat(ac.always || []), "audit-checks-checks") + grp("NOT CHECKED", ac.notChecked || [], "audit-checks-notchecked", ac.notCheckedWord)) + readSec(ac.readNotes) + "</div>";
-    function paint(open){ body.hidden = !open; wrap.classList.toggle("closed", !open); btn.setAttribute("aria-expanded", open ? "true" : "false"); }
-    function toggle(){ var open = body.hidden; auditExpanded["\u0000checks"] = open; paint(open); }
-    btn.addEventListener("click", toggle);
-    btn.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(); } });
-    if(auditExpanded["\u0000checks"] === true) paint(true);
-    wrap.appendChild(btn); wrap.appendChild(body);
-    return wrap;
+    // the fold's one state sign and its colour come from the server (`ac.sign`, `ac.tone`)
+    return auditFoldEl({ testid: "audit-checks-group", key: "\u0000checks", headTestid: "audit-checks-toggle", signTestid: "audit-checks-state", signClass: "badge " + ac.tone + " sign-badge" + (ac.tone === "green" ? " audit-passed-word" : ""), sign: ac.sign,
+      name: "checks", tail: head.replace(/^ \u00B7 /, ""), body: body });
   }
   function renderAuditGroups(result){
     var runKey = currentFlow + "/" + currentRunId;
@@ -4333,32 +4316,14 @@
     // M9 am9 / am11: the `schedule` section, first in the Audit of every run of a job that has a schedule; always folded on open; the words and the sign come from the server
     if(result.schedule){
       var sc = result.schedule;
-      var sw = document.createElement("div");
-      sw.className = "audit-group audit-fold closed";
-      sw.setAttribute("data-testid", "audit-group-schedule");
-      var sh = document.createElement("h4");
-      sh.className = "audit-status-header";
-      sh.setAttribute("role", "button"); sh.setAttribute("tabindex", "0"); sh.setAttribute("aria-expanded", "false");
-      sh.style.cursor = "pointer";
-      // M9 am23: sign + word (one badge, as a step header's), then `schedule`, then ` · ` and the parts. The word is the server's (`sc.word`, from SIGN_WORDS); no table here.
-      var ssign = document.createElement("span");
-      ssign.className = "badge sign-badge " + (sc.sign === "[\u25B6]" ? "amber" : sc.sign === "[\u2717]" ? "red" : "grey");
-      ssign.setAttribute("data-testid", "audit-schedule-sign"); ssign.textContent = sc.word ? sc.sign + " " + sc.word : sc.sign; sh.appendChild(ssign);
-      var sname = document.createElement("span"); sname.className = "audit-fold-name keep"; sname.textContent = "schedule"; sh.appendChild(sname);
-      var slead = document.createElement("span"); slead.setAttribute("data-testid", "audit-schedule-lead"); slead.textContent = "\u00b7"; sh.appendChild(slead);   // plain span: a phone keeps this dot (the signed header has it)
-      var stail = document.createElement("span"); stail.className = "audit-fold-tail wrap"; stail.setAttribute("data-testid", "audit-schedule-head"); stail.textContent = sc.head; sh.appendChild(stail);
       var sl = document.createElement("table");
       sl.setAttribute("data-testid", "audit-table-schedule"); sl.hidden = true;
       sl.innerHTML = "<thead><tr><th>Row</th><th>When</th><th>What</th></tr></thead><tbody></tbody>";
       var sbody = sl.querySelector("tbody");
       sc.rows.forEach(function(r){ sbody.appendChild(buildAuditScheduleRowEl(r)); });
-      function paintSched(open){ sl.hidden = !open; sw.classList.toggle("closed", !open); sh.setAttribute("aria-expanded", open ? "true" : "false"); }
-      function toggleSched(){ var open = sl.hidden; auditExpanded["\u0000schedule"] = open; paintSched(open); }   // folded on open; a re-render keeps what you chose for this run
-      if(auditExpanded["\u0000schedule"] === true) paintSched(true);
-      sh.addEventListener("click", toggleSched);
-      sh.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggleSched(); } });
-      sw.appendChild(sh); sw.appendChild(sl);
-      container.appendChild(sw);
+      // M9 am23: sign + word (one badge, as a step header's), then `schedule`, then ` · ` and the parts. The word is the server's (`sc.word`, from SIGN_WORDS); no table here.
+      container.appendChild(auditFoldEl({ testid: "audit-group-schedule", key: "\u0000schedule", plain: true, signTestid: "audit-schedule-sign", signClass: "badge sign-badge " + (sc.sign === "[\u25B6]" ? "amber" : sc.sign === "[\u2717]" ? "red" : "grey"), sign: sc.word ? sc.sign + " " + sc.word : sc.sign,
+        name: "schedule", leadTestid: "audit-schedule-lead", tailTestid: "audit-schedule-head", tail: sc.head, body: sl }));
       anyVisible = true;
     }
     // M11 am11 items 3-4: why the card left Needs you, in the server's words
