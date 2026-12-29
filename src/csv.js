@@ -127,6 +127,16 @@ export function parseCsv(text) {
 }
 
 /**
+ * A CSV's rows as a model is handed them: `parseCsv`'s, without `blankBefore` (`sheetTable`'s own bookkeeping; it means nothing to a model and only adds text).
+ * The one owner for both doors: the `addressCells` tool and a step's own read of a frozen CSV.
+ * @param {string} text
+ */
+export function readableSheet(text) {
+  const { header, rows } = parseCsv(text);
+  return { header, rows: rows.map(({ blankBefore: _blankBefore, ...row }) => row) };
+}
+
+/**
  * A parsed sheet as bareguard's table shape: `{ header: string[], rows: [{ rowNumber, cells: string[] }] }`. Each row's cells are the row exactly as the file
  * has it (`raw`): a short or a long row is NOT padded or cut here, so bareguard itself stops it (`tableSha` gives null for a ragged row, and the table is
  * refused). The header strings are exactly as the file has them. The one writer of this shape (M10b item 2).

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A left-out last row is now said on screen too, in the written file's own sentence: on the Ask that waits (the stop
   before the write too), on the Result tab's `Your call` card and at the top of the Result tab, and in `fwdloop show`
   while the Ask waits (M28 amendment 3).
+- A step that reads a CSV sends the AI less text: an internal field on every row that the AI had no use for is left out.
 
 ### Fixed
 - Reuse workflow and the run lists are faster: the panel keeps what it read of a finished run whose files did not

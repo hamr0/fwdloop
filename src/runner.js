@@ -60,7 +60,7 @@ import { changedInputLines } from './changedinput.js';
 import {
   basename, dirname, extname, isAbsolute, join, resolve, sep,
 } from 'node:path';
-import { parseCsv } from './csv.js';
+import { readableSheet } from './csv.js';
 import { resetRunStore } from './run-store.js';
 import { fileURLToPath } from 'node:url';
 
@@ -742,7 +742,7 @@ function readInputCells(runDir, id) {
   if (!file.ok) return file.missing ? { ok: false, missing: false, red: inputMissingText(id) } : { ok: false, missing: false, red: file.red };
   // the recorded hash is of the frozen BYTES (src/runner.js `hashFile` at freeze): check the bytes, then decode for use (a Windows-1252 file is not UTF-8 text)
   if (sha256Hex(file.bytes) !== entry.sha256) return { ok: false, missing: false, red: inputsChangedText([id]) };
-  return { ok: true, value: { kind: 'cells', ...parseCsv(decodeInputBytes(file.bytes)) } };
+  return { ok: true, value: { kind: 'cells', ...readableSheet(decodeInputBytes(file.bytes)) } };
 }
 
 // ---------------------------------------------------------------------------
