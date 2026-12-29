@@ -15,7 +15,8 @@ import { mkdtempSync } from '../scripts/tmp-track.mjs';
 
 const reads = [];
 const realRead = fs.readFileSync;
-fs.readFileSync = function counted(p, ...rest) { reads.push(String(p)); return realRead.call(this, p, ...rest); };
+let afterRead = null; // one test's hook: told each path after it was read
+fs.readFileSync = function counted(p, ...rest) { reads.push(String(p)); const out = realRead.call(this, p, ...rest); afterRead?.(String(p)); return out; };
 syncBuiltinESMExports();
 
 const { killChildrenAfter, until } = await import('./m4e-world.mjs');
@@ -54,10 +55,12 @@ async function setup() {
 /** An open ask's time left moves with the clock, not with any file. */
 const timeless = (rows) => rows.map((r) => (r.waiting ? { ...r, timeLeftMs: 0, statusLine: r.statusLine === undefined ? undefined : '' } : r));
 
+const flowsDoor = (root, home) => createFlowsDoor({
+  root, home, skipMonthly: true, loadEnv: () => ({ ok: true, env: {}, refusal: null }), starter: { startingFor: () => null }, monthlyClaim: () => ({}), modelRefusal: () => [],
+});
+
 function lists(root, home, extra = {}) {
-  const door = createFlowsDoor({
-    root, home, skipMonthly: true, loadEnv: () => ({ ok: true, env: {}, refusal: null }), starter: { startingFor: () => null }, monthlyClaim: () => ({}), modelRefusal: () => [],
-  });
+  const door = flowsDoor(root, home);
   return {
     runs: timeless(listRuns({ root, catalogue: CAT, now: () => NOW, ...extra })),
     stops: timeless(listStops({ root, catalogue: CAT, ...(extra.resumeAttempt ? { resumeAttempt: extra.resumeAttempt } : {}) })),
@@ -149,6 +152,19 @@ test('remembered = fresh after: a new run, a run ending, an ask answered, a run 
   assert.equal(readFlow({ root: w.root, name: 'job2', catalogue: CAT }).arbiter.capUsd, 0.35);
   const resigned = same(w, 'the job signed again');
   assert.ok(resigned.flows.every((f) => f.capUsd === 0.35), JSON.stringify(resigned.flows.map((f) => f.capUsd)));
+});
+
+test('a history row written just after the flows list read the history shows on the next call', async () => {
+  const { w, flowDir } = await setup();
+  const history = path.join(flowDir, 'history.jsonl');
+  afterRead = (p) => {
+    if (p !== history) return;
+    afterRead = null;
+    appendFileSync(history, `${JSON.stringify({ runId: 'seed-pass', at: '2026-10-07T10:00:00.000Z', outcome: 'struck-out', spentUsd: 0.05, spendComplete: true, capUsd: 0.25, wallMs: 1000, signatureHash: 'x' })}\n`);
+  };
+  flowsDoor(w.root, w.home).flows(); // the flows list alone: the runs list reads the history too
+  assert.equal(afterRead, null, 'the row was written');
+  same(w, 'a row written after the read');
 });
 
 test('a run with a live resume attempt or a start in progress is built again, never answered from memory', async () => {

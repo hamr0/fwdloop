@@ -141,10 +141,10 @@ export function createFlowsDoor(opts) {
    */
   function runsOf(realRoot, flowDir, name, read, roles, memory) {
     const cat = loadCatalogue();
+    const flowSig = flowFilesSig(flowDir);
     const history = readHistory(flowDir);
     const passed = [];
     let green = 0; let notGreen = 0; let spendSum = 0; let spendN = 0; let wallSum = 0; let wallN = 0;
-    const flowSig = flowFilesSig(flowDir);
     for (const id of listRunIds(flowDir)) {
       const r = resolveRunDir(flowDir, id);
       if (!r.ok) continue;
