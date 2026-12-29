@@ -75,7 +75,7 @@ import { emptyRowSentences } from './sheetrun.js';
 import { ticketRuleField, proposalReds, withTicketRows } from './ticketrows.js';
 import { TICKET_FIELDS } from './checklistsign.js';
 import {
-  makeProvider, ModelRefusal, sumMeterings, ceilingCostUsd, priceRecord, CEILING_OUTPUT_TOKENS,
+  makeProvider, ModelRefusal, sumMeterings, ceilingCostUsd, priceRecord, CEILING_OUTPUT_TOKENS, callErrorText,
 } from './provider.js';
 import { LIVE_PROVIDER_OPTIONS } from './model-step.js';
 import { ConfigError } from './config.js';
@@ -551,9 +551,11 @@ export async function draft({
       if (res?.thinkingApplied !== undefined) entry.thinkingApplied = res.thinkingApplied;
       if (res?.thinkingStatus !== undefined) entry.thinkingStatus = res.thinkingStatus;
       if (threw && !(isRec(captured) && threw instanceof HaltError)) {
-        entry.outcome = providerFailedText(threw.message);
+        const said = callErrorText(threw);
+        entry.outcome = providerFailedText(said);
+        entry.callError = said;
         log.push(entry);
-        return { early: earlyStop([providerFailedText(threw.message)], 'provider-red') };
+        return { early: earlyStop([providerFailedText(said)], 'provider-red') };
       }
       if (!isRec(captured)) {
         // the raw answer is kept (log.json), the cut-off said out loud
@@ -648,7 +650,7 @@ export async function draft({
     const entry = { round: log.length + 1, kind };
     if (res?.thinkingApplied !== undefined) entry.thinkingApplied = res.thinkingApplied;
     if (res?.thinkingStatus !== undefined) entry.thinkingStatus = res.thinkingStatus;
-    if (threw) { entry.outcome = providerFailedText(threw.message); log.push(entry); mapCut = 'provider-red'; return { error: threw.message, threw }; }
+    if (threw) { const said = callErrorText(threw); entry.outcome = providerFailedText(said); entry.callError = said; log.push(entry); mapCut = 'provider-red'; return { error: said, threw }; }
     const cutOff = res?.stopReason === 'max_tokens';
     entry.outcome = cutOff ? 'truncated' : 'answered';
     if (kind === SHAPE_CALL_LABEL && typeof res?.text === 'string' && res.text !== '') entry.rawText = res.text;
@@ -1005,10 +1007,12 @@ export async function draft({
     if (result?.thinkingStatus !== undefined) entry.thinkingStatus = result.thinkingStatus; // 'applied' | 'unsupported' | 'ignored' | 'unknown' (bare-agent >= 0.52)
 
     if (threw) {
-      entry.outcome = providerFailedText(threw.message);
+      const said = callErrorText(threw);
+      entry.outcome = providerFailedText(said);
+      entry.callError = said;
       log.push(entry);
       stop = 'provider-red';
-      lastReds = [providerFailedText(threw.message)];
+      lastReds = [providerFailedText(said)];
       break;
     }
 

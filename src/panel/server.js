@@ -578,11 +578,11 @@ export function handleRequest(req, res, opts) {
   if (pathname === '/api/runs') {
     // M11: the page is given every state; it works none out. `jobs` is the order and the quiet split, `scheduled` the Scheduled cards, `limits` the two named numbers.
     const now = opts.now ?? Date.now;
-    const rows = listRuns({ root: opts.root, catalogue, resumeAttempt, startingRun, now });
+    const rows = listRuns({ root: opts.root, catalogue, resumeAttempt, startingRun: opts.author?.startingRuns?.() ?? startingRun, now });
     send(200, {
       rows,
       jobs: summarizeJobs(rows, now()),
-      scheduled: listScheduled({ root: opts.root, triggerRead: (f) => opts.author?.trigger?.read(f) ?? null, now, rows }),
+      scheduled: listScheduled({ root: opts.root, triggerRead: (f) => opts.author?.trigger?.readScheduled(f) ?? null, now, rows }),
       limits: RUNS_LIST_LIMITS,
     });
     return;

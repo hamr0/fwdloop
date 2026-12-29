@@ -5,7 +5,7 @@
 // (tableSha null) refuses every check on it with the checkTables reason; a covers list with no valid rule is SURPLUS, never silently built.
 import { rubricVocabulary, claimSchema, groundedLiterals } from 'bareguard';
 import { SHEET_RULES, sheetCheckColumns, sheetCheckReds, bareguardChecks } from '../../src/sheetchecks.js';
-import { tableChecksFailingOnInput } from '../../src/sheetrun.js';
+import { tableChecksFailingOnInput } from '../table-checks-on-input.mjs';
 import { isColumnChoiceRule } from '../../src/sheetoffer.js';
 import { rulesOfLine } from '../../src/sheetblock.js';
 import { wordsSaidOn } from '../../src/pagebits.js';

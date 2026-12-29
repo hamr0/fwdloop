@@ -9,7 +9,7 @@ import * as sheetchecks from '../src/sheetchecks.js';
 import * as sheetoffer from '../src/sheetoffer.js';
 import { sheetChecksProp, WHERE_CMPS } from '../src/sheetoffer.js';
 import { sheetAnswerProps } from '../src/sheetclaims.js';
-import { tableChecksFailingOnInput } from '../src/sheetrun.js';
+import { tableCheckFailsOnInput } from '../src/sheetrun.js';
 
 const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 const TABLES = { t: { header: ['Id', 'Amount', 'Due'], rows: [{ rowNumber: 2, cells: ['a', '5', '2026-01-01'] }, { rowNumber: 3, cells: ['a', '7', '2026-01-02'] }] } };
@@ -23,7 +23,7 @@ test('the helpers are imported from bareguard where each sheet check runs, and f
   assert.match(chk, /columnAt/, 'sheetCheckColumns reads the vocabulary\'s columnAt');
   const run = src('sheetrun.js');
   assert.match(run, /import \{[^}]*\brunTableChecks\b[^}]*\} from 'bareguard'/);
-  const fn = run.slice(run.indexOf('export async function tableChecksFailingOnInput'));
+  const fn = run.slice(run.indexOf('export function tableCheckFailsOnInput'));
   assert.ok(fn.includes('runTableChecks(') && !fn.includes('closeSheet('), 'the draft-time table check runs through runTableChecks, not through the run-time close');
   const off = src('sheetoffer.js');
   assert.match(off, /import \{[^}]*\bcheckSchema\b[^}]*\} from 'bareguard'/);
@@ -72,11 +72,9 @@ test('the columns of a check are the vocabulary\'s columnAt fields', () => {
   assert.equal(V.rules.cells.fields.where.columnAt, 'each.column');
 });
 
-test('a table check that fails on the sheet is found by runTableChecks and read in fwd\'s words', async () => {
+test('a table check that fails on the sheet is found by runTableChecks and read in fwd\'s words', () => {
   const bad = { id: 'dup', rule: 'table', table: 't', op: 'noDuplicates', column: 'Id' };
-  const reds = await tableChecksFailingOnInput({ steps: [{ fromLine: 3, close: { class: 'green', sheet: [bad] } }] }, TABLES);
-  assert.equal(reds.length, 1);
-  assert.match(reds[0], /^line 3: the table check "no duplicate Id" already fails on the input "t" \(rows sharing a value: 2, 3\)/);
+  assert.equal(tableCheckFailsOnInput(bad, TABLES)?.what, 'rows sharing a value: 2, 3');
 });
 
 test('the drafter\'s check schema is bareguard\'s checkSchema (plus covers, minus the free-text field) and the answer box is bareguard\'s claimSchema', () => {

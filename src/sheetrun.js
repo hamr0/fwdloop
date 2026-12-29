@@ -1,6 +1,6 @@
 // M10b piece 2 (docs/wiki/the-module-ladder.md "M10b scope" items 5-6 and amendment 1): a sheet check at RUN time.
 //   - the lock: at run start each CSV input a step's `close.sheet` names gets its `tableSha` (bareguard's fingerprint of the table made from the run's frozen copy)
-//     written down once with that run's inputs (`freezeInputs` makes the manifest, `runFlow` records it in run.json, and it calls `tableShaOfFile`); here is how it is read back;
+//     written down once with that run's inputs (`freezeInputs` takes it from `frozenTable` with bareguard's `tableSha` and makes the manifest, `runFlow` records it in run.json); here is how it is read back;
 //   - the judge: `closeSheet` hands the signed checks, the step's typed answer and the run's table to bareguard's `checkStep`. No model grades.
 // Third outcomes, each named, never green: a sheet the run recorded no fingerprint for, a frozen copy that is missing, a table that no longer gives the recorded
 // `tableSha` (bareguard stops the check; the red names the input), any other stopped check.
@@ -15,7 +15,7 @@ import { gradedChecks, sharedChecks, gradedIdOf } from './sheetclaims.js';
 import { isRec } from './isrec.js';
 import {
   inputsNotSavedText, inputUnknownText, inputTableMissingText, inputMissingText, inputsChangedText, CHECK_NO_SHEET, checkStoppedText, checkNotFinishedText,
-  SHEET_STEP_NEEDS_OBJECT, NO_DETAIL, SHEET_CHECK_FAILED, tableCheckFailsOnInputText, emptyRowsText, ROWS_NAMED, rowsNotNamed,
+  SHEET_STEP_NEEDS_OBJECT, NO_DETAIL, SHEET_CHECK_FAILED, emptyRowsText, ROWS_NAMED, rowsNotNamed,
 } from './refusalwords.js';
 
 /** The sheet inputs any step's `close.sheet` reads, once each, in order. @param {any[]} steps @returns {string[]} */
@@ -79,6 +79,9 @@ function rowsToName(nums, gaps, leftOut = 0) {
   return rest > 0 && rows.length > 0 ? [...rows.slice(0, ROWS_NAMED), rowsNotNamed(rest)] : rows;
 }
 
+/** The row number a gap item starts with (the number before any `:`), NaN when it starts with none. @param {unknown} item */
+const itemRow = (item) => Number.parseInt(String(item), 10);
+
 /**
  * M25 am1f item 2: bareguard's `renderGaps`, except that an `empty-rows` gap (bareguard has no sentence for it) reads `emptyRowsText`, from the gap's typed row items. ONE reader of the sheet gaps' words, at draft time and run time.
  * @param {any[]} gaps @param {(g: any) => string} tableOf M27 item 2: the sheet a gap's check reads (a gap carries no table of its own) @param {number} [leftOut] blank lines the table holds no row for @returns {string}
@@ -90,7 +93,7 @@ function gapWords(gaps, tableOf, leftOut = 0) {
   let run = [];
   const flush = () => { if (run.length) parts.push(renderGaps(run)); run = []; };
   for (const g of Array.isArray(gaps) ? gaps : []) {
-    const rows = g?.kind === 'empty-rows' && Array.isArray(g.items) ? g.items.map((i) => Number.parseInt(String(i), 10)).filter(Number.isInteger) : [];
+    const rows = g?.kind === 'empty-rows' && Array.isArray(g.items) ? g.items.map(itemRow).filter(Number.isInteger) : [];
     if (rows.length > 0) { flush(); parts.push(emptyRowsText(rowsToName(rows, [g], leftOut), tableOf(g))); } else run.push(g);
   }
   flush();
@@ -151,28 +154,7 @@ export function emptyRowSentences(roles, tables) {
 }
 
 /**
- * M10b am5: the `table` checks of a draft that already fail on the sheet the draft was made with. A table check judges the sheet itself, so bareguard's `runTableChecks`
- * (the same evaluation path as the run's `checkStep`) can run it before anything is spent: $0, no model call, no answer needed. Only `table` checks run; a cells check judges
- * the step's answer and never runs here. Each check is its own rubric, read by its id. Only a `red` verdict is a red here: a `stopped` check (bareguard could not read the
- * sheet) or a rubric bareguard refuses is not reported (the draft's own sheet look and sheetCheckReds have said so).
- * @param {any} declaration the draft @param {Record<string, {header: string[], rows: any[]}>} tables the draft-time table of each CSV input, by role
- * @returns {Promise<string[]>} one red per failing check, in plan order
- */
-export async function tableChecksFailingOnInput(declaration, tables) {
-  const reds = [];
-  for (const s of Array.isArray(declaration?.steps) ? declaration.steps : []) {
-    const list = s?.close?.class === 'green' && Array.isArray(s.close.sheet) ? s.close.sheet : [];
-    for (const c of list) {
-      const what = tableCheckWhatFailsOnInput(c, tables);
-      // M25 am1f: an empty row reads its own sentence (the same one the run shows), not the "table check already fails" wrapper
-      if (what !== null) reds.push(c.op === 'noEmptyRows' ? what : tableCheckFailsOnInputText(s.fromLine, sheetCheckName(c), c.table, what));
-    }
-  }
-  return reds;
-}
-
-/**
- * M25 am1b: the one place a `table` check is run on the draft-time sheet (M10b am5): what failed in bareguard's words (for a rowMath: `rows where the result is wrong: 3`, the sheet's own row numbers), or null when it
+ * M25 am1b: the one place a `table` check is run on the draft-time sheet (M10b am5; $0, no model call, by bareguard's `runTableChecks`): what failed in bareguard's words (for a rowMath: `rows where the result is wrong: 3`, the sheet's own row numbers), or null when it
  * passes, is no table check, or cannot be run (a `stopped` check, a rubric or sheet bareguard cannot read: the draft's own sheet look has said so). Bareguard names the failing rows only, not their cells.
  * M25 am1c: `rows` are the failing rows' numbers read from the gaps' typed `items` (the number before any `:`), sorted, none when a gap has no row items (a row count) or an item does not start with a number.
  * @param {any} c one sheet check @param {Record<string, {header: string[], rows: any[], blankRowsLeftOut?: number}>} tables @returns {{what: string, rows: (number|string)[]}|null} `rows` = the list a person reads (`rowsToName`)
@@ -189,12 +171,7 @@ export function tableCheckFailsOnInput(c, tables) {
   if (!row || row.verdict !== 'red') return null;
   const gaps = gapWords(row.gaps, () => c.table, tables[c.table].blankRowsLeftOut);
   const items = row.gaps.flatMap((/** @type {any} */ g) => (Array.isArray(g.items) ? g.items : []));
-  const nums = items.map((/** @type {unknown} */ i) => Number.parseInt(String(i), 10));
+  const nums = items.map(itemRow);
   const rows = items.length > 0 && row.gaps.every((/** @type {any} */ g) => Array.isArray(g.items) && g.items.length > 0) && nums.every(Number.isInteger) ? rowsToName(nums, row.gaps, tables[c.table].blankRowsLeftOut) : [];
   return { what: gaps.startsWith(`${c.id}: `) ? gaps.slice(c.id.length + 2) : gaps, rows };
-}
-
-/** @param {any} c one sheet check @param {Record<string, {header: string[], rows: any[]}>} tables @returns {string|null} what failed in bareguard's words, or null (see `tableCheckFailsOnInput`) */
-export function tableCheckWhatFailsOnInput(c, tables) {
-  return tableCheckFailsOnInput(c, tables)?.what ?? null;
 }

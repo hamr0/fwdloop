@@ -118,7 +118,7 @@ export function gradedIdOf(checks, c) {
   return gradedChecks(checks).find((g) => g.rule === 'cells' && g.op === 'rows' && g.claim === s.claim && conditionKey(g) === conditionKey(s))?.id;
 }
 
-// borrowed-from: bareloop src/sheetclaims.js@v0.60.0 (sheetTotalLines, ROW_MATH_OPS, fmt; the F356 strict number test, now read by `columnNumbers`, M24 am4: the tag v0.67.1's fmtComma and its sheetTotalLines lines through columnNumbers, 1b76e35a). Adapted (M15 am3a): fwd's boxes are separate, so the rows come from the line's `rows` check of the same table and `where`.
+// borrowed-from: bareloop src/sheetclaims.js@v0.60.0 (sheetTotalLines, ROW_MATH_OPS, fmt; the F356 strict number test, now read by `columnNumbers`, M24 am4: the tag v0.67.1's fmtComma and its sheetTotalLines lines through columnNumbers, 1b76e35a). Adapted (M15 am3a): fwd's boxes are separate, so the rows come from the line's `rows` check of the same table and `where`; with no such check, from the check's own box (M28 am3).
 export const ROW_MATH_OPS = Object.freeze(['sumIf', 'countIf']);
 
 const fmt = (/** @type {number} */ n, /** @type {number} */ d) => Number(n.toFixed(d)).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -128,8 +128,8 @@ const sameWhere = (/** @type {any} */ a, /** @type {any} */ b) => a.table === b.
 
 /**
  * The plain lines the report carries for each sumIf / countIf check: `Count of rows 3, 5, 9: 3 (computed by code from the rows named)` and `Total of rows 3, 5, 9: 1,234.50 (computed by code from the rows named)`.
- * Computed from the FROZEN table and the rows the step named in the `rows` check of the same table and `where` (M15 am3a), never from a number the step wrote. A check with no such `rows` check, or whose box holds no list
- * of integers, writes no line. A named row that is no row of the sheet adds nothing; a blank cell is skipped; a cell that is no strict number makes the total "not computed", naming the row and the column.
+ * Computed from the FROZEN table and the rows the step named in the `rows` check of the same table and `where` (M15 am3a), else from the check's own box (M28 am3); never from a number the step wrote. A box that holds no list
+ * of integers writes no line. A named row that is no row of the sheet adds nothing; a blank cell is skipped; a cell that is no strict number makes the total "not computed", naming the row and the column.
  * @param {any[]} checks the step's sheet checks as signed @param {any} claims the step's boxes by claim name @param {Record<string, {header: string[], rows: {rowNumber: number, cells: string[]}[]}>} tables by input label
  * @returns {string[]}
  */
@@ -139,7 +139,8 @@ export function sheetTotalLines(checks, claims, tables) {
   for (const c of checks) {
     if (!isRec(c) || c.rule !== 'cells' || !ROW_MATH_OPS.includes(c.op)) continue;
     const rowsCheck = checks.find((x) => isRec(x) && x.rule === 'cells' && x.op === 'rows' && typeof x.claim === 'string' && sameWhere(x, c));
-    const box = rowsCheck && isRec(claims) && isRec(claims[rowsCheck.claim]) ? claims[rowsCheck.claim].rows : undefined;
+    const from = rowsCheck ? rowsCheck.claim : c.claim; // M28 am3 item 1: no rows check of the condition = the check's own answer names the rows
+    const box = typeof from === 'string' && isRec(claims) && isRec(claims[from]) ? claims[from].rows : undefined;
     const table = tables[c.table];
     if (!table || !Array.isArray(box) || !box.every((/** @type {unknown} */ x) => Number.isInteger(x))) continue;
     const named = [...new Set(/** @type {number[]} */ (box))].sort((a, b) => a - b);

@@ -30,7 +30,7 @@ import { Gate } from 'bareguard';
 
 import { primitiveFor, loadCatalogue } from './catalogue.js';
 import { readDocxText } from './docx.js';
-import { parseCsv } from './csv.js';
+import { readableSheet } from './csv.js';
 import { makeCtxTools } from './ctx-tools.js';
 import { deniedRunPaths, isDeniedRunEntry } from './diary.js';
 import { decodeInputBytes, readdirInside } from './inside.js';
@@ -304,8 +304,7 @@ function addressCellsPrimitiveTool(inputsByRole) {
       const frozen = inputsByRole[role];
       if (!frozen) throw new Error(`addressCells: no frozen input for role "${role}" (available: ${roles.join(', ')})`);
       const text = decodeInputBytes(readFileSync(frozen));
-      const { header, rows } = parseCsv(text);
-      return { kind: 'cells', header, rows };
+      return { kind: 'cells', ...readableSheet(text) };
     },
   };
 }

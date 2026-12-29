@@ -628,6 +628,7 @@ function cmdShow(rest) {
     root, flow: basename(dirname(dirname(runDir))), runId: basename(runDir), catalogue: catalogue.primitives,
   })?.asks.find((a) => a.askId === askId);
   for (const line of shown?.changed ?? []) process.stdout.write(`${stripControl(line)}\n`);
+  for (const line of shown?.leftOut ?? []) process.stdout.write(`${stripControl(line)}\n`); // M28 am3 item 2: after the changed note
 
   const {
     draft, unjudged, why, results,

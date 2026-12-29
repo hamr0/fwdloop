@@ -5,8 +5,8 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { draft, linesNamedByReds } from '../src/drafter.js';
-import * as sheetrun from '../src/sheetrun.js';
+import { draft } from '../src/drafter.js';
+import { tableCheckFailsOnInput } from '../src/sheetrun.js';
 import { parseCsv, sheetTable } from '../src/csv.js';
 import { RATES, MODEL, fakeProvider, toolReply, textReply } from './drafter-fixture.mjs';
 
@@ -15,26 +15,23 @@ const TABLES = { aging: sheetTable(parseCsv(readFileSync(CSV, 'utf8'))) };
 const BAD = { id: 'each-customer-once', rule: 'table', table: 'aging', op: 'noDuplicates', column: 'Customer', covers: [1] };
 const GOOD = { id: 'customer-not-empty', rule: 'table', table: 'aging', op: 'noEmpty', column: 'Customer', covers: [] };
 const CELLS = { id: 'customer-count', rule: 'cells', table: 'aging', claim: 'customers', op: 'uniqueCount', column: 'Customer', covers: [1] };
-const plan = (sheet) => ({ steps: [{ primitives: ['read'], reads: ['aging'], emits: 'totals', fromLine: 2, close: { class: 'green', sheet } }] });
-const RED_BAD = 'line 2: the table check "no duplicate Customer" already fails on the input "aging" (rows sharing a value: 2, 3, 4, 5, 6, 7), so this step could never pass. A table check judges the input sheet itself; to check what the step gives, use a cells check.';
+/** what failed per check, null for a check that passes or is not run @param {any[]} checks @param {any} [tables] */
+const failing = (checks, tables = TABLES) => checks.map((c) => tableCheckFailsOnInput(c, tables)?.what ?? null);
 
-test('a table check that fails on the draft-time sheet gets the signed red, naming the line and the check', async () => {
-  const reds = await sheetrun.tableChecksFailingOnInput(plan([BAD, CELLS]), TABLES);
-  assert.deepEqual(reds, [RED_BAD]);
-  assert.deepEqual(linesNamedByReds(reds, plan([BAD]), [1, 2]), [2]);
+test('a table check that fails on the draft-time sheet says what failed, naming the rows', () => {
+  assert.deepEqual(failing([BAD, CELLS]), ['rows sharing a value: 2, 3, 4, 5, 6, 7', null]);
 });
 
-test('a passing table check is not refused', async () => {
-  assert.deepEqual(await sheetrun.tableChecksFailingOnInput(plan([GOOD, CELLS]), TABLES), []);
+test('a passing table check is not refused', () => {
+  assert.deepEqual(failing([GOOD, CELLS]), [null, null]);
 });
 
-test('a cells check is never run at draft time (a cells check that would fail on an empty answer is silent)', async () => {
-  assert.deepEqual(await sheetrun.tableChecksFailingOnInput(plan([CELLS]), TABLES), []);
+test('a cells check is never run at draft time (a cells check that would fail on an empty answer is silent)', () => {
+  assert.deepEqual(failing([CELLS]), [null]);
 });
 
-test('no sheet, no close.sheet and a table role without a draft-time sheet give no red', async () => {
-  assert.deepEqual(await sheetrun.tableChecksFailingOnInput(plan([BAD]), {}), []);
-  assert.deepEqual(await sheetrun.tableChecksFailingOnInput({ steps: [{ close: { class: 'hitl' } }] }, TABLES), []);
+test('a table role without a draft-time sheet gives no red', () => {
+  assert.deepEqual(failing([BAD], {}), [null]);
 });
 
 const prose = `1. Read the aging report

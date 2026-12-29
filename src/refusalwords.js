@@ -348,9 +348,9 @@ export const stepRoundUnpricedText = (goal, attempt) => `Step "${goal}", try ${a
 export const MODEL_USED_ALL_ROUNDS = 'The model used all its rounds without giving a clean answer.';
 export const MODEL_NO_ANSWER = 'The model gave no answer.';
 /** @param {string} goal @param {number} attempt @param {string|undefined} red the provider's sentence */
-export const stepProviderFailedText = (goal, attempt, red) => `Step "${goal}", try ${attempt}: ${red ?? 'the model\'s provider failed twice in a row'}.`;
+export const stepProviderFailedText = (goal, attempt, red) => `Step "${goal}", try ${attempt}: ${red ?? 'the AI call failed twice in a row'}.`;
 /** @param {string} message */
-export const providerFailedText = (message) => `The model's provider failed: ${message}`;
+export const providerFailedText = (message) => `The AI call failed: ${message}`;
 /** @param {string} message */
 export const modelTimedOutText = (message) => `The model did not answer in time: ${message}`;
 
@@ -1460,6 +1460,13 @@ export const BLANK_ANSWER_SAY = 'Write an answer. A question can\'t be skipped; 
 export const LOOK_BLANK_ANSWER_SAY = 'An answer is needed here — there is no skip. Type it in the box below and press Send.';
 export const ONE_LINE_ANSWER_SAY = 'Write the answer on one line. It is added to your job as one guardrail line.';
 export const REVISE_RED_SAY = 'The revised plan did not pass the checks. Nothing can be signed until a plan is green. Your edits are kept: change the card and draft again.';
+/** M28 am4 item 1: the card's three lines when a draft's AI call failed, in place of the "did not pass the checks" sentences. The error is kept whole, on its one line.
+ *  @param {string} error the provider's own error @param {'answers'|'revise'|undefined} after */
+export const draftCallFailedText = (error, after) => {
+  const last = after === undefined ? 'This draft is kept on disk and is never reused.'
+    : `${after === 'answers' ? 'Your answers are kept in the card.' : 'Your edits are kept.'} Nothing can be signed until a plan is green.`;
+  return `The AI call failed before a usable plan came back. Nothing was signed and nothing was sent.\nWhat it said: ${error.replace(/\s*[\r\n]\s*/g, ' ')}\nWhat to do: draft again. ${last}`;
+};
 /** @param {string} line @param {string} floor */
 export const capBelowOneRoundText = (line, floor) => `${line}: not enough for one run round at its worst case, ${floor}. Raise Cap $.`;
 /** @param {string} phase */

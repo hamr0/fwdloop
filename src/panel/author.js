@@ -77,7 +77,7 @@ import { createTriggerDoor } from './authortrigger.js';
 import { createResumeDoor } from './authorresume.js';
 import {
   TAIL, monthlyUnreadableText, OPEN_QUESTION_PANEL, SHOWN_PLAN_CHANGED, DRAFT_RED_SAY, FLOWS_FOLDER_MISSING, draftAlreadyRunningText, DRAFT_STILL_FINISHING, STALE_QUESTION, CHOICE_NOT_OFFERED,
-  DRAFT_STOPPED_SAY, ANSWERS_NOT_DRAFTED_SAY, REDRAFT_RED_SAY, BLANK_ANSWER_SAY, LOOK_BLANK_ANSWER_SAY, ONE_LINE_ANSWER_SAY, REVISE_RED_SAY, capBelowOneRoundText, draftNotGreenSignText, NO_FLOW_NAME_SAY,
+  DRAFT_STOPPED_SAY, ANSWERS_NOT_DRAFTED_SAY, REDRAFT_RED_SAY, draftCallFailedText, BLANK_ANSWER_SAY, LOOK_BLANK_ANSWER_SAY, ONE_LINE_ANSWER_SAY, REVISE_RED_SAY, capBelowOneRoundText, draftNotGreenSignText, NO_FLOW_NAME_SAY,
   SETTINGS_UNREADABLE, SETTINGS_UNREADABLE_SPENT, TICK_A_MODEL, TICK_A_MODEL_SPENT, PICK_A_MODEL_SPENT, providerNotSetUpText, reuseNotSignedText, NO_JOB_FIELD_CHANGED, STARTED_OVER_FROM_BAD,
   draftNotStartedText, RUN_NAME_NOT_TYPED, SCHEDULE_PLAN_UNREADABLE, SIGN_CHECKS_FAILED, signedNotStartedText, REVISE_NOTE_REFUSED, PLAN_BEING_DRAFTED, QUESTION_STILL_OPEN, notRevisableText,
   noRevisesLeftText, reviseNotStartedText, NO_QUESTION_WAITING, PAGE_OUT_OF_DATE, ANSWER_NOT_A_CHOICE, ANSWER_HAS_KEY, QUESTION_NOT_A_RULE, ANSWER_LINE_GONE, ANSWER_EXISTS, ANSWER_NOT_SAVED,
@@ -291,7 +291,10 @@ export function createAuthor(opts) {
       return { phase: 'green', hash: v.hash, readout: text, readoutHeads: readoutHeadIndexes(text), stepList: stepListOf(dir, rel, keys) };
     }
     if (v.verdict === 'red') {
-      return { phase: 'red', reds: v.reds.map((r) => scrub(r, keys)), say: RED_SAY, stepList: stepListOf(dir, rel, keys) };
+      // M28 am4: the draft's own typed stop says the AI call failed; its error is the typed `callError` of the last round that threw
+      const thrown = v.log?.stop === 'provider-red' ? (Array.isArray(v.log.log) ? v.log.log : []).findLast((e) => typeof e?.callError === 'string') : undefined;
+      const callError = thrown === undefined ? undefined : scrub(thrown.callError, keys);
+      return { phase: 'red', reds: v.reds.map((r) => scrub(r, keys)), say: callError === undefined ? RED_SAY : draftCallFailedText(callError, undefined), ...(callError === undefined ? {} : { callError }), stepList: stepListOf(dir, rel, keys) };
     }
     return null;
   }
@@ -329,7 +332,7 @@ export function createAuthor(opts) {
       const lines = reviseStepList({ log: readDraftLog(dir, `draft-${n}`), name, thinking: n === newestAsked });
       const scrubbed = lines === null ? null : lines.map((l) => ({ ...l, label: scrub(l.label, keys) }));
       if (res && res.phase === 'green') return { n, kind, phase: 'green', hash: res.hash, name, lines: scrubbed };
-      if (res) return { n, kind, phase: 'red', reds: res.reds, say: kind === 'answers' ? REDRAFT_RED_SAY : REVISE_RED_SAY, name, lines: scrubbed };
+      if (res) return { n, kind, phase: 'red', reds: res.reds, say: res.callError !== undefined ? draftCallFailedText(res.callError, kind) : kind === 'answers' ? REDRAFT_RED_SAY : REVISE_RED_SAY, ...(res.callError !== undefined ? { callError: res.callError } : {}), name, lines: scrubbed };
       if (running) return { n, kind, phase: 'running', name };
       const logRel = draftLogName(kind, n);
       return { n, kind, name, phase: 'stopped', say: logTail(dir, logRel, keys) || DRAFT_STOPPED_SAY, refusal: refusalOf(dir, logRel, keys) };
@@ -360,7 +363,7 @@ export function createAuthor(opts) {
       const answers = newest > 0 && redrafts.has(newest) ? answersOf(dir, newest, keys) : [];
       return { ...shared, phase: 'green', hash: res.hash, readout: res.readout, readoutHeads: res.readoutHeads, plan: rel, answers, ...planChecks(dir, rel) };
     }
-    return { ...shared, phase: 'red', reds: res.reds, say: newest === 0 ? RED_SAY : cur.say };
+    return { ...shared, phase: 'red', reds: res.reds, say: newest === 0 ? res.say : cur.say, ...(res.callError !== undefined ? { callError: res.callError } : {}) };
   }
 
   /**
@@ -605,6 +608,11 @@ export function createAuthor(opts) {
 
     /** The starter's "this run's start is in phase `starting`" for the Runs list and a run's page (`startingFor`, the ONE rule). @param {string} flow @param {string} runId */
     startingRun(flow, runId) { return starter.startingFor(flow, keysNow().keys, runId) !== null; },
+    /** `startingRun` for a call that asks it about every run: the start folders are read once, now. @returns {(flow: string, runId: string) => boolean} */
+    startingRuns() {
+      const now = new Set([...starter.startingNow(keysNow().keys)].map((v) => `${v.flow}/${v.runId}`));
+      return (flow, runId) => now.has(`${flow}/${runId}`);
+    },
 
     /** `GET /api/author/start/:startId`: the start's phase, read from its files. @param {string} id */
     startGet(id) { return starter.get(id, keysNow().keys); },

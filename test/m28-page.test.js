@@ -33,7 +33,7 @@ for (const width of [1280, 390, 320]) {
     if (!chrome) { t.skip('no chromium installed'); return; }
     CLOSERS.push(async () => chrome.close());
     await chrome.open(`http://127.0.0.1:${w.h.port}/`, width);
-    assert.ok(await chrome.waitFor('document.getElementById("jf-model") === null || document.getElementById("chat-main-btn") !== null'));
+    assert.ok(await chrome.modelListed(), 'the Model box lists a model');
     const card = w.sheetCard();
     for (const [id, v] of [['jf-name', card.flowName], ['jf-job', card.job], ['jf-cap-money', card.capUsd], ['jf-dest-folder', card.destination], ['jf-inputs', card.inputs]]) await chrome.ev(SET(id, v));
 
@@ -54,6 +54,8 @@ for (const width of [1280, 390, 320]) {
     const hidden = () => chrome.waitFor('document.getElementById("chat-question").hidden');
     const scrollTop = () => chrome.ev('window.scrollTo(0, 0); document.querySelectorAll("*").forEach(function(e){ if(e.scrollTop) e.scrollTop = 0; })');
 
+    // wait for the money line under Cap $: if it lands just after the question opens it moves the question 2 px down (F361)
+    assert.ok(await chrome.waitFor('document.getElementById("jf-cap-note").textContent !== ""', 20000), 'the money line under Cap $ shows');
     await main('Draft');
     await check('Draft');
     await scrollTop();

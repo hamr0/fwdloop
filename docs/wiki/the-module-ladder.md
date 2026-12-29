@@ -2917,6 +2917,7 @@ same run. Scope is stated when its turn comes.
 - **M10b amendment 5 — SIGNED by hamr 2026-11-12 ("sign m10b am5"): a table check that already fails on the input is refused at draft time.** Adds to item 4. Why: live walk walk-m10am32-1 run-1 (2026-11-12, F181). The plan checked "every customer appears exactly once" with a `table` check `no duplicate Customer` on the input sheet `aging`. That sheet has one row per invoice, so the check failed on all 3 tries, although the step's answer (5 customers, right totals) was correct. A `table` check judges the sheet itself, so it can be run before anything is spent. At draft time, code runs every `table` check on the sheet the draft was made with. One that fails is a red to the drafter, naming the line and the check: `line N: the table check "<check>" already fails on the input "<role>" (<what failed>), so this step could never pass. A table check judges the input sheet itself; to check what the step gives, use a cells check.` The drafter is told this rule up front. Like any red, it is fed into the next try, and a red left on the last try fails the draft. A later run's sheet may differ (M10b am1); this checks only the sheet the draft was made with. POC first: $0, replaying walk-m10am32-1's plan and sheet through the new check (red expected). Then a paid one on deepseek-flash: the same job drafted 5 times, cap $0.20, pre-registered in FINDINGS. Pass: no final plan carries a table check that fails on its input, and at least 4 of 5 drafts end green. Must fail when: a plan whose table check fails on its draft-time input is signed; the red names no line or no check; a passing table check is refused; a cells check is run at draft time.
 
 - *Built after signing — not signed text (2026-11-12), M10b am5 (branch m10-am32):* `src/sheetrun.js` `tableChecksFailingOnInput(declaration, tables)` runs each green step's `table` check through the run's own judge (`closeSheet`, bareguard `checkStep`) on the draft-time table with a non-empty answer, so bareguard's `happened` check never counts; a cells check never runs. It is called once in `src/drafter.js`, after the validator and the MCP plan red, only when the validator was ok and the draft has sheets; its reds go back like any validator red. The up-front words are one sentence in `src/sheetoffer.js` (the `table` bullet). Tests: `test/m10b-am5.test.js` (5), red on the old source by assertion (`tableChecksFailingOnInput is not a function`). POC 1 PASS ($0 replay); POC 2 FAIL on the letter (4 of 5 green, draft 4 ended red on broken JSON, not on the table check); hamr kept am5, 2026-11-12 (F182).
+  - *Later:* `tableChecksFailingOnInput`, with no caller left, was deleted in 1c8a7063; `tableCheckFailsOnInput` (`src/sheetrun.js`) is the draft-time run of one check.
 
 ## M11 — one runs list (Running now · Needs you · Scheduled · Jobs)
 
@@ -5992,6 +5993,8 @@ Must fail when: a draft ends green while a file check your rule holds fails on i
 
 **Built after signing — not signed text (2026-12-08), M25 am1b.** Files: `src/sheetrun.js` (`tableCheckWhatFailsOnInput`: the one place a `table` check runs on the draft-time sheet, M10b am5; `tableChecksFailingOnInput` calls it), `src/sheetbuild.js` (`buildSheetLine`: a failing `table` check whose `covers` names a rule is not refused or moved to Not checked; it is listed in `ruleFails`, one entry per rule it covers, with the line, rule words, sheet role and bareguard's words; `buildSheetChecks` passes the list on; a failing `table` check with `covers: []` is refused as before, `runTableChecks` / `TABLE_CHECK_FAILS`), `src/drafter.js` (right after `buildSheetChecks`, any `ruleFails` ends the draft through the existing `earlyStop`, `stop: 'sheet-rule-fails'`: the row-edit turn is already booked, no draft try runs, no further money), `src/refusalwords.js` (`ruleFileCheckFailsText`, the sentence's one owner). The sentence for the wrong-row-3 sheet: `line 1: your rule "Total is Amount times Qty" is a file check, and it already fails on the sheet "sales" (rows where the result is wrong: 3). Fix the sheet and draft again.` Bareguard reports only the failing row numbers (the sheet's own row numbers, the header being row 1), not the cells, so the sentence does not carry "Total 20, Amount times Qty 24"; code does not recompute them. Tests: new `test/m25-am1b-file-rule-fails.test.js` (builder and real drafter: wrong sheet stops, fixed sheet drafts with the rule as the `[you]` row, `covers: []` is still dropped as today; fixtures `test/fixtures/m25-am1b/rowmath-wrong.csv`, `rowmath-comma.csv`); expectations changed where am1b changes the behaviour: `m10b-am5`, `m17-am7-table-row` (c), `m17-p4-sheet-build`, `m21-am8-card` (the Not checked case of a rule-held failing table check is gone; the covers-nothing case is kept). Commits: 7d0000aa (red test), 2470caea (fix). Within the builder the rule still shows in its `rows` as not-checked when `ruleFails` is set, but the draft never reaches a plan or a card.
 
+*Later: `tableCheckWhatFailsOnInput` and `tableChecksFailingOnInput`, with no caller left in `src/` or `bin/`, were deleted in 1c8a7063.*
+
 **M25 am1c — SIGNED by hamr 2026-12-08 ("sign m25 am1c."), the text exactly as shown, below (.claude/scratch/v0.68.0/m25-am1c-shown.md, sha256 f9492998…).** Why: hamr's walk 2026-12-08, job m25-walk-unclear: the AI's countIf "Amount > 1000" and allNumbers were built on the `1,250` / `2,500` / `3,000` column, and bareguard reads them as 1250 etc. ($0 check: allNumbers green, countIf value 3 green); hamr could not read the am1b refusal words.
 
 M25 am1c — a number check on a column of unclear numbers is refused at draft time, and the file-rule refusal reads plainly.
@@ -6004,6 +6007,8 @@ Done when: walk job 3 drafts with no check that reads Amount as numbers, and its
 Must fail when: a check that reads an unclear column as numbers is built; a check on a clear dot or comma column is refused; the refusal does not name the column.
 
 **Built after signing — not signed text (2026-12-08), M25 am1c.** Files: `src/sheetchecks.js` (`numberReadColumns`: the one list of the columns a check reads as numbers, item E's ops, taken out of `commaNumberColumns`, which now reads it; `unclearNumberColumn`: the first such column `columnNumbers` gives style null, with its first cell that `columnNumbers` alone calls unclear, else for clear cells of both styles the first cell whose style differs from the first clear cell's), `src/sheetbuild.js` (item 1: refusal `unclearNumbers` after `claimSchema`, before the table run, through the per-suggestion `refuse`, so a rule only it held reads the sentence in Not checked and an `[agent]` check is not built; `ruleFails` entries carry `rows`), `src/sheetrun.js` (`tableCheckFailsOnInput` returns `{what, rows}`, rows read from bareguard's typed gap `items`; `tableCheckWhatFailsOnInput` is its `what`), `src/refusalwords.js` (`unclearNumbersText`; `ruleFileCheckFailsText` takes `rows`), `src/drafter.js` (passes `rows`). Item 2 plural reading: one row `Row 3 breaks ... Fix row 3 in the sheet and draft again.`, two `Rows 3 and 5 break ... Fix rows 3 and 5 in the sheet ...`, three or more `Rows 3, 5 and 7 ...`. A failure with no row (a row count) keeps the old am1b words. Item 1 words keep the examples `1250 or 1.25` and `1,250.00 or 1.250,00` as signed, only column and cell change. Tests: new `test/m25-am1c-unclear-numbers.test.js` (builder and real drafter: unclear sheet, dot and comma sheets as before, mixed sheet, text check still builds; fixtures `test/fixtures/m25-am1c/*.csv`), expectations changed in `test/m25-am1b-file-rule-fails.test.js` and `test/m10b-am5.test.js`. Replay (`.claude/scratch/m25-am1c/replay.harness.mjs`, the F343 corpus walk, each saved check on each table through `buildSheetLine`, the tree before (cb133e91) against this one): 2,323 check-on-table pairs, 2,303 identical, 20 changed, all on the two new null-style fixtures (`unclear.csv`, `mixed.csv`) and none on a saved sheet; every dot or comma column check is identical. Commits: fe3ec2d2 and 6bec4a90 (red tests), 86c22728 (item 1), 6be57638 (item 2).
+
+*Later: `tableCheckWhatFailsOnInput`, with no caller left, was deleted in 1c8a7063.*
 
 **M25 am1d — SIGNED by hamr 2026-12-08 ("sign m25 am1d."), the text exactly as shown, below (.claude/scratch/v0.68.0/m25-am1d-shown.md, sha256 60f8607a…).** Why: hamr's walk, m25-walk-good run-2: row math passed on all 4 rows, but the written result ~/fwdloop-walks/m25/out/m25-walk-good-2026-12-08-2.md listed only "Count of Amount: 4" under Checked by code.
 
@@ -6315,3 +6320,87 @@ M28 exit — done.
 2. The full suite is green at 8cd614eb: 6560 tests, 6554 pass, 0 fail, 6 skipped. Only docs changed since.
 3. The self-review found nothing to fix now. Its four later items are in the fix ledger. One of them: the Result tab does not say that a row was left out, only the written file does, as in bareloop v0.70.0.
 4. Not tried live: a scheduled run, a file-arrival start with a sheet, a Tickets job that also has a sheet, and a row edit or a Sign after a failed revise.
+
+**M28 am3 — SIGNED by hamr 2026-12-26 ("sign m28 am3"), the text exactly as shown, below (.claude/scratch/m28-am3/m28-am3-shown.md, sha256 292a1fb3f74f…).** Why: the fix-ledger pass of 2026-12-26 reproduced both at $0. A saved real run whose only sheet check is a count (m25-walk-unclear run-1), written with today's code, gives an empty result body. A scheduled run through the real panel left out the real row `3, ink, 101`, and neither the run page nor the Result tab said so, before or after Accept; only the written file did. hamr picked "A" (do both on this branch). Told to hamr before the signature: the number M28 am3 and "plain text, not red" are the orchestrator's suggestions, and the second half's fix had not had a trial yet.
+
+M28 amendment 3 — no empty result, and a left-out row is shown before you accept.
+
+1. The written result has its number. When a job line has a count or a total check but no rows check of the same condition, code takes the rows from that check's own answer. The result then says `- Count: 3` or `- Total: 1,234.50`, as it does today for other jobs. The AI's own number is still never written. This replaces M15 am3a item 2, the last part of its "Must fail" line, and the last sentence of M24 amendment 1 item 6.
+2. A left-out row is shown on screen. When a run left out a sheet's last row, the sentence the written file already has, `Sheet "feb": rows 2 to 4 were read. Row 5 was left out: Total, , , 82`, also shows:
+   - on an Ask, while it waits for your answer: the Ask tab, the Result tab's "Your call" card, the stop before the write, and `fwdloop show`;
+   - at the top of the Result tab, during the run and after it.
+3. It is plain text, not red and with no "NOTE:". It sits where the "file changed" note sits. If both show, the "file changed" note comes first.
+4. Two sheets with a left-out row give two sentences. A run that left nothing out shows nothing new.
+5. No signed job is changed or signed again. No run stops or turns red because of this. The written file's own left-out sentence does not change.
+
+Done when: a job whose only check is a count writes its Count line; a scheduled run that left out a real row shows the sentence on the waiting Ask and on the Result tab, at 1280, 390 and 320 wide; the full suite is green.
+
+Must fail when: the AI's own count or total is written; a job that has a rows check writes a different Count or Total than today; a run with a left-out row shows an Accept button without the sentence; a run that left nothing out shows a sentence; the written file's left-out sentence changes by one letter.
+
+### Built after signing — not signed text (M28 am3)
+
+- Built 2026-12-26 on branch fix-m28-page-test; released in 0.50.1.
+- Item 1: `sheetTotalLines` (`src/sheetclaims.js`) takes the rows from the rows check of the same table and `where`, else from the count or total check's own box. A box with no list of integers writes no line.
+- Items 2-4: `lastRowNotes` (`src/lastrow.js`) still owns the sentence; `lastRowNotesOfRun` moved there from `src/runner.js`. `getRunAsks` (`src/panel/data.js`) puts `leftOut` on the Ask that waits, `buildResult` (`src/panel/result.js`) on the Result reply and its `door`, `bin/fwdloop` prints it on `show`, and the page draws it (`src/panel/index.html`: the changed note's helpers are now `noteEl` / `noteHtml`, for both notes).
+- While a run waits, the Result tab's head card shows the left-out sentence and no "file changed" note (that note comes from Audit rows written later, as before); the "Your call" card shows both.
+- Tests: `test/m28-am3-count.test.js`, `test/m28-am3-doors.test.js`, `test/m28-am3-page.test.js` (1280, 390, 320). `test/m15-am3a-total.test.js`: one test reversed by item 1 and one title changed.
+- Information (F357 P6), no code for it: a count-only run parked by the earlier code and accepted on this one has a result that now has its Count line. With a signed Ask it parks again at the stop before the write; with no Ask it ends red, `The result changed after you accepted it, so nothing was written.`
+- Found by the POC, unchanged: the rows check is matched by table and `where` only, not by `range` or date forms.
+
+**M28 am3a — SIGNED by hamr 2026-12-26 ("sign m28 am3a"), the text exactly as shown, below (.claude/scratch/m28-am3/m28-am3a-shown.md, sha256 9aa79e5f2757…).** Why: the $0 trial (F357 P6) found one case where am3 item 5's "No run stops or turns red because of this" does not hold. Told to hamr before the signature: of the 254 saved runs, one is of such a job, and it has ended.
+
+M28 amendment 3a — a run that waits while you update.
+
+Known limit, added to M28 amendment 3 item 5: a run of a job with a count or a total check and no rows check, started before this update and still waiting for your answer, was shown an empty result. When you accept it after the update, nothing is written: it asks you again, now with the number, or it ends red and you run it again. Runs started after the update are not touched by this.
+
+### Built after signing — not signed text (M28 am3a)
+
+- No code change. Released in 0.50.1.
+- hamr walked M28 am3 on 2026-12-26 on their own panel, both runs passed (m28-yes run-4, m25-walk-unclear run-2).
+
+**M28 am4 — SIGNED by hamr 2026-12-27 ("sign m28 am4, and yes build the speed fix"), the text exactly as shown, below (.claude/scratch/m28-am4/m28-am4-shown.md, sha256 26f87f5e1bde…).** Why: hamr asked for bareloop v0.70.1's fixes in this release ("take them in this release"). Tried against dead local addresses at $0 (map: .claude/scratch/loop-v0701/map.md), a draft whose AI call failed said the plan did not pass the checks, and a run with a wrong address, a provider error or a cut-off reply said the checks kept failing. Told to hamr before the signature: the number M28 am4 is the orchestrator's; items 4 and the learnings note are our own fault, not in the peer's release; the trial (F359) had not run a time-out nor the longer "What to do" lines.
+
+M28 amendment 4 — a failed AI call says so, and never blames your job (bareloop v0.70.1).
+
+1. While drafting. When the AI call itself fails (no connection, a wrong address, a dropped or cut-off reply, a provider error, no answer in time), the job card says three lines, for every kind of job:
+   `The AI call failed before a usable plan came back. Nothing was signed and nothing was sent.`
+   `What it said: <the error>`
+   `What to do: draft again. This draft is kept on disk and is never reused.`
+   After your answers, the last line reads `What to do: draft again. Your answers are kept in the card. Nothing can be signed until a plan is green.` After a Revise it says `Your edits are kept.` in place of `Your answers are kept in the card.`
+2. The button after a failed first draft reads `Draft again`, not `Fix and draft again`. After answers or a Revise it reads `Draft`, as today. A failed Revise still uses one of the 2 revises, as today.
+3. The step list names the failed AI call too, not a failed plan check.
+4. During a run. When every try of a step failed because the AI call failed, the run ends with `Stopped at line N: the AI call failed.` It no longer says "the checks kept failing and it ran out of strikes" or "it used up its tries without passing the check". How often it tries again and the money booked do not change. Such a run leaves no learnings note.
+5. One wording everywhere: `The AI call failed` replaces `The model's provider failed` and `the model provider failed`. It does not guess why. The end line of an old run changes too, because it is made when you open the run; the error saved with that run stays as it was.
+6. As today: an answer cut off at its length limit, a plan that failed the checks, and a run where some tries failed a check.
+7. Known limit: a run you stopped and resumed keeps today's end line, because the cause of its earlier tries is not known.
+
+This replaces, for a failed AI call only: M21's signed sentences `The model's provider failed: <message>` and `The plan the AI drafted did not pass the checks. ...`, and the red draft's button `Fix and draft again`.
+
+Done when: a refused connection, a wrong address, a dropped reply, a provider error, a cut-off reply and a time-out each show these words in a draft and in a run, at 1280, 390 and 320 wide; the full suite is green.
+
+Must fail when: a failed AI call says the plan or the checks failed; a real check failure says the AI call failed; the error is lost; an answer cut off at the length limit gets these words; the number of tries or the money booked changes.
+
+### Built after signing — not signed text (M28 am4)
+
+- Built 2026-12-27 on branch fix-m28-page-test; released in 0.50.1. hamr walked the branch on the real panel at 07190bef on 2026-12-27, and at fd9d9335 on 2026-12-29 (walk-m21-real-2 run-4, deepseek-flash, complete, $0.0275; hamr: "pass").
+- Files: `src/drafter.js` (the thrown error kept on its round as `callError`), `src/model-step.js` (typed `callFailed`),
+  `src/runner.js` (a step whose every try had it ends `provider-red`), `src/panel/author.js`, `src/draft-steps.js`,
+  `src/panel/index.html`, `src/refusalwords.js`, `src/summary-words.js`, `src/books.js`.
+- Tests: `test/m28-am4-call-failed.test.js`, with `test/fixtures/m28-am4-deadline-draft.mjs` and
+  `test/fixtures/m28-am4-deadline-step.mjs` (the real provider with a short deadline, for the time-out). Old-word pins
+  updated to the new words in `authoring`, `m16-drafter-turns`, `m21-am7-runreds`, `m21-am8-card`,
+  `m4d-am7b-thinking` and `m4d-am7c-thinking-status`.
+- Money: `provider-red` lost its `spendFloor` mark in `src/books.js`, so whether a run's sum is complete is said by its
+  audit rows alone. As first built (dc98dae6) a run ended by failed calls with known costs read `at least $X`; that
+  was found in review and fixed. The transport path (two transport faults) reads incomplete as before.
+- A time-out: a draft's `What it said:` is the provider's own text (`request exceeded its total deadline of …`); a run
+  keeps `The model did not answer in time: …`.
+- Line breaks inside the provider's error are shown as spaces, so the card stays three lines.
+- A look at a page or a sheet that fails keeps its own step line, `the call about the page failed: <error>`.
+- Item 7 as built: a run with a Stop in its books keeps the old end line on every step after it is resumed. After a
+  money-cap halt, only the step whose earlier tries came before the halt keeps it; later steps use the new words.
+- A draft folder made before this update has no saved `callError`: its card still says the plan did not pass the checks
+  and its button `Fix and draft again`. Its step list no longer shows a plan check for a draft that stopped on a failed
+  call; it shows the error as saved then.
+- Found on the walk and fixed: an error with no message of its own (node's, for a host with more than one address) left
+  `What it said:` empty. `callErrorText` (`src/provider.js`) now gives the reasons inside it, else its code or name.

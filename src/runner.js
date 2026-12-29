@@ -60,7 +60,7 @@ import { changedInputLines } from './changedinput.js';
 import {
   basename, dirname, extname, isAbsolute, join, resolve, sep,
 } from 'node:path';
-import { parseCsv } from './csv.js';
+import { readableSheet } from './csv.js';
 import { resetRunStore } from './run-store.js';
 import { fileURLToPath } from 'node:url';
 
@@ -82,9 +82,9 @@ import { tableSha } from 'bareguard';
 import { sheetRolesOf, readRunSheets, emptyRowSentences, frozenTable } from './sheetrun.js';
 import { writeSheetLine } from './sheet-record.js';
 import { sheetTooBigWords } from './sheetchecks.js';
-import { cutFrozen, lastRowAnswers, lastRowNotes } from './lastrow.js';
+import { cutFrozen, lastRowAnswers, lastRowNotesOfRun } from './lastrow.js';
 import { runWorkMs } from './worktime.js';
-import { appendAudit, appendHistory, readAudit, readHistory, endRow, readHaltRecord, readLog, readRunState, readSavedAnswer, nextHaltConsumedName, isNotRunEnd, isSpendFloorEnding, isResumableEnding, isGoodEnding, isStopNote, INPUT_CHANGED_VERDICT, inputChangedRowsOf } from './books.js';
+import { appendAudit, appendHistory, readAudit, readHistory, endRow, readHaltRecord, readLog, readRunState, readSavedAnswer, nextHaltConsumedName, isNotRunEnd, isSpendFloorEnding, isResumableEnding, isGoodEnding, isStopNote, INPUT_CHANGED_VERDICT, inputChangedRowsOf, earlierCausesUnknown } from './books.js';
 import { learnAtRunEnd, hintsForRun, placeSpecOf } from './learnstore.js';
 import { redactSecrets } from './redact.js';
 import { appendRow } from './jsonl-append.js';
@@ -511,9 +511,6 @@ export async function freezeInputs(runDir, sources, { fetchPage, tableRoles = []
   return { ok: true, manifest, skip };
 }
 
-/** M28 item 3: the written result's left-out lines, from the run's own inputs record (none when there is none) @param {string} runDir */
-const lastRowNotesOfRun = (runDir) => { const got = readRunInputs(runDir); return got.ok ? lastRowNotes(got.entries) : []; };
-
 /**
  * M16 item 1: read every place-rule fact of the job's steps from the run's OWN frozen copy of its input, by code, before any provider call. `{ok:false, words}` = a rule
  * was not found (bareloop's stop words); `{ok:true, rows, values}` = the rows to record in run.json and the key-to-value map to bind in memory. No place fact = nothing read.
@@ -745,7 +742,7 @@ function readInputCells(runDir, id) {
   if (!file.ok) return file.missing ? { ok: false, missing: false, red: inputMissingText(id) } : { ok: false, missing: false, red: file.red };
   // the recorded hash is of the frozen BYTES (src/runner.js `hashFile` at freeze): check the bytes, then decode for use (a Windows-1252 file is not UTF-8 text)
   if (sha256Hex(file.bytes) !== entry.sha256) return { ok: false, missing: false, red: inputsChangedText([id]) };
-  return { ok: true, value: { kind: 'cells', ...parseCsv(decodeInputBytes(file.bytes)) } };
+  return { ok: true, value: { kind: 'cells', ...readableSheet(decodeInputBytes(file.bytes)) } };
 }
 
 // ---------------------------------------------------------------------------
@@ -988,6 +985,9 @@ async function runStepTries({
   let gap = initialGap ?? null;
   let strikes = 0;
   const seenGaps = new Set();
+  // M28 am4 items 4 and 7: true while every try of this step failed because the AI call failed (the model step's typed `callFailed`). A run that was stopped and resumed, or a step
+  // whose earlier tries came before a money-cap halt, starts false: what those tries failed on is not known. Read from the audit's typed verdicts, never from words.
+  let allCallFailed = !earlierCausesUnknown(runDir === null ? [] : readAudit(runDir), step?.emits ?? step?.goal ?? null);
   const maxN = MAX_ATTEMPTS - triesDone;
   let lastTurns = null;
   const stopWords = (tryNo, turns) => (turns > 0
@@ -1166,14 +1166,16 @@ async function runStepTries({
       const strike = seenGaps.has(normalised);
       seenGaps.add(normalised);
       if (strike) strikes += 1;
+      allCallFailed = allCallFailed && result?.callFailed === true;
+      const callEnded = allCallFailed && (n === maxN || strikes >= STRIKE_LIMIT);
       // A floor from a faulted first call plus a retry whose own cost is unknown is "at least" the floor, never complete: complete needs THIS call's cost known
       // (no floor and an unknown cost is usd null, also incomplete - the "no provider ever built" case).
       const usd = sumKnownUsd(attemptFloorUsd, result?.costUsd);
       recordAudit(rowOf({
-        step, attempt, verdict: 'red', gap: red, usd, spendComplete: typeof result?.costUsd === 'number', wallMs, model: result?.model, modelMatch: result?.modelMatch, strike, at: now(), tokens: result?.tokens ?? null, tools: result?.tools ?? null, ungranted: result?.ungranted, refused: result?.refused, thinking: result?.thinking,
+        step, attempt, verdict: callEnded ? 'provider-red' : 'red', gap: red, usd, spendComplete: typeof result?.costUsd === 'number', wallMs, model: result?.model, modelMatch: result?.modelMatch, strike, at: now(), tokens: result?.tokens ?? null, tools: result?.tools ?? null, ungranted: result?.ungranted, refused: result?.refused, thinking: result?.thinking,
       }), red);
-      if (n === maxN) return { ok: false, outcome: 'attempt-fallback', red: stepRanOutText(step.goal, red) };
-      if (strikes >= STRIKE_LIMIT) return { ok: false, outcome: 'struck-out', red: stepSameAgainText(step.goal, red) };
+      if (n === maxN) return { ok: false, outcome: callEnded ? 'provider-red' : 'attempt-fallback', red: stepRanOutText(step.goal, red) };
+      if (strikes >= STRIKE_LIMIT) return { ok: false, outcome: callEnded ? 'provider-red' : 'struck-out', red: stepSameAgainText(step.goal, red) };
       gap = red;
       // eslint-disable-next-line no-continue
       continue;
@@ -1185,6 +1187,7 @@ async function runStepTries({
       }), result.artifact ?? null);
       return { ok: false, outcome: 'pricing-red', red: stepRoundUnpricedText(step.goal, attempt) };
     }
+    allCallFailed = false;
     spent.value += result.costUsd;
     const attemptUsd = sumKnownUsd(attemptFloorUsd, result.costUsd);
 

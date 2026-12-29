@@ -36,7 +36,7 @@ import { shapeBriefOf, shapeLineBrief } from './rubricstep.js';
 import { sheetAnswerProps, sheetBrief } from './sheetclaims.js';
 
 import {
-  makeProvider, ModelRefusal, sumMeterings, appendSpendRow, classifyModelId, priceRecord, CEILING_OUTPUT_TOKENS,
+  makeProvider, ModelRefusal, sumMeterings, appendSpendRow, classifyModelId, priceRecord, CEILING_OUTPUT_TOKENS, callErrorText,
 } from './provider.js';
 import { isRec } from './isrec.js';
 import {
@@ -562,7 +562,7 @@ export function makeLiveModelStep({
           costUsd: partial.costUsd,
           rounds: partial.rounds,
           wallMs,
-          error: err.message,
+          error: callErrorText(err),
         });
         // The provider threw before `loop.run` ever returned a result, so no
         // tool call could possibly have happened THIS round (M4a-3) —
@@ -573,11 +573,12 @@ export function makeLiveModelStep({
           return {
             ok: false,
             transport: true,
+            callFailed: true,
             costUsd: cumulative.costUsd,
             tokens: cumulative.tokens,
             ...toolFields(cumulative),
             spendComplete: false,
-            red: providerFailedText(err.message),
+            red: providerFailedText(callErrorText(err)),
             model: modelId,
             modelMatch: classifyModelId(modelId, partial.model),
           };
@@ -585,7 +586,8 @@ export function makeLiveModelStep({
         if (err?.code === 'EDEADLINE') {
           return {
             ok: false,
-            red: modelTimedOutText(err.message),
+            callFailed: true,
+            red: modelTimedOutText(callErrorText(err)),
             costUsd: cumulative.costUsd,
             tokens: cumulative.tokens,
             ...toolFields(cumulative),
@@ -598,7 +600,8 @@ export function makeLiveModelStep({
         // whole new attempt if it wants one).
         return {
           ok: false,
-          red: providerFailedText(err.message),
+          callFailed: true,
+          red: providerFailedText(callErrorText(err)),
           costUsd: cumulative.costUsd,
           tokens: cumulative.tokens,
           ...toolFields(cumulative),
