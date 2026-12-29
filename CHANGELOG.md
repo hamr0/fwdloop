@@ -28,7 +28,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   failed` (M28 amendment 4).
 - On a phone, a long unbroken word (such as a network address) in the Run tab's Summary now wraps; before, it pushed the
   Summary past the edge of the screen.
-- The Reuse list no longer keeps an old result when a run ends while the list is being read.
 
 ## [0.50.0] - 2026-12-26
 
