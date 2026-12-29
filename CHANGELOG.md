@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   checks. A run whose every try of a step failed this way ends `the AI call failed`, not "the checks kept failing", and
   leaves no learnings note. `The AI call failed` also replaces `The model's provider failed` and `the model provider
   failed` (M28 amendment 4).
+- On a phone, a long unbroken word (such as a network address) in the Run tab's Summary now wraps; before, it pushed the
+  Summary past the edge of the screen.
+- The Reuse list no longer keeps an old result when a run ends while the list is being read.
 
 ## [0.50.0] - 2026-12-26
 
