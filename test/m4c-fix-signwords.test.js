@@ -50,8 +50,9 @@ test('(g) the page draws the word on all three surfaces (Runs, Inbox, run header
 });
 
 test('(g) the server stamps the same word on the Runs list, the run header and the Inbox', () => {
-  const r = spawnSync(process.execPath, [SCRIPT, root, '4833'], { encoding: 'utf8', timeout: 100_000 });
-  assert.equal(r.status, 0, r.stderr);
+  // about 11 s alone; passed 100 s with both suite halves running at once. SIGKILL: the script's own signal handler cannot run while it waits on a child of its own
+  const r = spawnSync(process.execPath, [SCRIPT, root, '4833'], { encoding: 'utf8', timeout: 300_000, killSignal: 'SIGKILL' });
+  assert.equal(r.status, 0, `walk-root: status ${r.status}, signal ${r.signal}, error ${r.error?.code ?? 'none'} (ETIMEDOUT = stopped by the 300 s limit)\n${r.stderr}`);
   const runs = listRuns({ root, catalogue: CAT });
   const seen = new Set();
   for (const row of runs) {
