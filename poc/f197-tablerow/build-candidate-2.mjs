@@ -13,7 +13,7 @@
 // check holds is Not checked with the last refusal that named it, or `no sheet check covers it`.
 import { rubricVocabulary, claimSchema, groundedLiterals } from 'bareguard';
 import { SHEET_RULES, sheetCheckColumns, sheetCheckReds, bareguardChecks } from '../../src/sheetchecks.js';
-import { tableChecksFailingOnInput } from '../../src/sheetrun.js';
+import { tableChecksFailingOnInput } from '../table-checks-on-input.mjs';
 import { isColumnChoiceRule } from '../../src/sheetoffer.js';
 import { rulesOfLine } from '../../src/sheetblock.js';
 import { wordsSaidOn } from '../../src/pagebits.js';

@@ -13,7 +13,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { draft } from '../../src/drafter.js';
 import { checkKeyPreflight, ceilingCostUsd } from '../../src/provider.js';
-import { tableChecksFailingOnInput } from '../../src/sheetrun.js';
+import { tableChecksFailingOnInput } from '../table-checks-on-input.mjs';
 import { parseCsv, sheetTable } from '../../src/csv.js';
 import { ratesFor } from '../rates.mjs';
 import { scrub, secretsFromEnv } from '../m6a/batch.mjs';

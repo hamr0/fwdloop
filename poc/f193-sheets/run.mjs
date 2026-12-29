@@ -18,7 +18,8 @@ const { isColumnChoiceRule } = await S('sheetoffer.js');
 const { columnRuleWords } = await S('sheetlook.js');
 const { appendAnswersToJob } = await S('panel/authorcard.js');
 const { sheetCheckReds } = await S('sheetchecks.js');
-const { readRunSheets, tableChecksFailingOnInput } = await S('sheetrun.js');
+const { readRunSheets } = await S('sheetrun.js');
+const { tableChecksFailingOnInput } = await import('../table-checks-on-input.mjs');
 
 const say = (s) => console.log(s);
 const FLOWS = path.join(os.homedir(), '.config/fwdloop/flows');
