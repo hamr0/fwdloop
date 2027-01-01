@@ -3516,6 +3516,10 @@
   }
  },
  "src/panel/index.html": {
+  "Every line": {
+   "cat": "label",
+   "why": "heading word of the check look block, shown as a Flat row's Action (M28 am5b)"
+  },
   "fwdloop panel": {
    "cat": "label",
    "why": "static heading, field label, button or aria-label in the page markup"
