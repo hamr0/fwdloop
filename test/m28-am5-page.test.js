@@ -101,7 +101,7 @@ const GROUPED_ROWS = `(function(){
     var why = q(r, '.ck-why .hint') || q(r, '[data-testid="audit-check-why"]');
     var t = r.querySelector('.ck-t').cloneNode(true); var d = t.querySelector('details'); if(d) d.remove();
     out.push(Object.assign(blank('checks'), { Action: many ? (line ? q(line, '.lbl') : 'Every line') : '',
-      Gap: [q(r, '.tagcol'), q(r, '.kind'), t.textContent.trim(), why].filter(Boolean).join(' '), Verdict: q(r, '.st-word') || 'not checked' }));
+      Gap: [[q(r, '.tagcol'), q(r, '.kind'), t.textContent.trim()].filter(Boolean).join(' '), why].filter(Boolean).join(' \u00b7 '), Verdict: q(r, '.st-word') || 'not checked' }));
   });
   document.querySelectorAll('[data-testid="audit-read-note"]').forEach(function(n){ out.push(Object.assign(blank('checks'), { Gap: n.textContent })); });
   return out;
@@ -120,7 +120,7 @@ for (const nLines of [1, 3]) {
     assert.deepEqual(await chrome.ev(`${seen('[data-testid="audit-needs-left"]')}.map(function(e){ return e.textContent; })`), ['removed from Needs you after 7 days']);
     assert.deepEqual(await chrome.ev(cells), want);
     // first in the list, before the draft rows
-    assert.deepEqual(await chrome.ev(`Array.from(document.querySelectorAll('${ROWS}')).slice(0, ${want.length}).map(function(r){ return r.getAttribute('data-testid'); })`), want.map(() => 'audit-flat-top'));
+    assert.deepEqual(await chrome.ev(`Array.from(document.querySelectorAll('#audit-tbody > tr')).slice(0, ${want.length}).map(function(r){ return r.getAttribute('data-testid'); })`), want.map(() => 'audit-flat-top'));
     for (const f of ['human', 'blocked']) { await filter(chrome, f); assert.equal(await chrome.ev(`document.querySelectorAll('${TOP_ROWS}').length`), 0, f); }
     await filter(chrome, 'all');
     await view(chrome, 'grouped');
@@ -128,24 +128,26 @@ for (const nLines of [1, 3]) {
   });
 }
 
-test('the schedule and checks rows open on a tap to their full words, stay open on a repaint, and never widen the page', { skip: SKIP }, async (t) => {
+test('the schedule and checks rows show their words whole without a click, are not buttons, and never widen the page', { skip: SKIP }, async (t) => {
   const o = await open(t, { init: addTop(topPayload(3)) });
   if (!o) return;
   const { chrome } = o;
   await view(chrome, 'flat');
-  await chrome.ev(openAll);
-  const n = await chrome.ev(`document.querySelectorAll('${TOP_ROWS}.open').length`);
-  assert.ok(n > 10, `rows opened: ${n}`);
-  await filter(chrome, 'all');
-  assert.equal(await chrome.ev(`document.querySelectorAll('${TOP_ROWS}.open').length`), n);
-  assert.equal(await chrome.ev(`document.querySelectorAll('#audit-tbody > tr.audit-tap:not([data-testid="audit-flat-top"]).open').length`), await chrome.ev(`document.querySelectorAll('#audit-tbody > tr.audit-tap:not([data-testid="audit-flat-top"])').length`), 'the try rows keep theirs');
+  assert.deepEqual(await chrome.ev(`Array.from(document.querySelectorAll('${TOP_ROWS}')).filter(function(r){ return r.matches('.audit-tap, [tabindex], [role], [aria-expanded]') || r.querySelector('.am-detail'); }).length`), 0, 'a row is a button');
   for (const width of [320, 390, 811, 1280, 1600]) {
     await chrome.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
     assert.equal(await chrome.ev('document.documentElement.scrollWidth - document.documentElement.clientWidth'), 0, `page sideways at ${width}`);
-    const bad = await chrome.ev(`Array.from(document.querySelectorAll('${TOP_ROWS}')).filter(function(tr){ var g = tr.querySelector('td[data-label="Gap"]').textContent; if(!g) return false;
-      var shown = Array.from(tr.cells).filter(function(c){ return c.getClientRects().length; }).map(function(c){ return c.textContent; }).join(' ');
-      return shown.indexOf(g) < 0 || tr.getBoundingClientRect().right > innerWidth + 1; }).length`);
-    assert.equal(bad, 0, `words not shown at ${width}`);
+    // every filled cell of these rows is on screen, its words whole: not hidden, not cut, not past the screen
+    const bad = await chrome.ev(`(function(){ var out = [];
+      document.querySelectorAll('${TOP_ROWS}').forEach(function(tr){ ['Step','Action','Gap','Verdict','Time'].forEach(function(k){
+        var c = tr.querySelector('td[data-label="' + k + '"]'), words = c.textContent; if(!words) return;
+        var shown = c.getClientRects().length ? c : (k === 'Time' ? tr.querySelector('.am-time') : null);
+        if(!shown || !shown.getClientRects().length || shown.textContent !== words) return out.push(k + ' hidden: ' + words);
+        var r = shown.getBoundingClientRect();
+        if(shown.scrollWidth > shown.clientWidth + 1 || r.right > Math.min(innerWidth, tr.getBoundingClientRect().right) + 1) out.push(k + ' cut: ' + words);
+      }); });
+      return out; })()`);
+    assert.deepEqual(bad, [], `at ${width}`);
   }
 });
 

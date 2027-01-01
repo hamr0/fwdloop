@@ -945,6 +945,13 @@
     [data-testid="audit-table"] td.am-time, .audit-group table td.am-time{order:6;flex:0 0 auto;color:var(--text-dim);}
     /* no step cell (grouped view): the verdict takes the slack so cost and time sit at the right */
     .audit-group table td[data-label="Verdict"]{flex:1 1 0;}
+    /* M28 am5b: a schedule or checks row of Flat shows its words whole, no tap: Action beside the step, Gap on its own line under them */
+    [data-testid="audit-table"] tr[data-testid="audit-flat-top"]{flex-wrap:wrap;}
+    [data-testid="audit-table"] tr[data-testid="audit-flat-top"] > td[data-label="Step"]{flex:none;}
+    [data-testid="audit-table"] tr[data-testid="audit-flat-top"] > td[data-label="Action"]{display:block;order:3;color:var(--text-dim);}
+    [data-testid="audit-table"] tr[data-testid="audit-flat-top"] > td[data-label="Verdict"]{margin-left:auto;}
+    [data-testid="audit-table"] tr[data-testid="audit-flat-top"] > td[data-label="Time"]{display:block;order:6;color:var(--text-dim);}
+    [data-testid="audit-table"] tr[data-testid="audit-flat-top"] > td[data-label="Gap"]{display:block;order:7;flex:0 0 100%;white-space:normal;overflow-wrap:anywhere;}
     /* EVERY entry opens on a tap (not only one with a gap): the line above shortens the step and verdict with an
        ellipsis, so the tap is the one way to read all of it. The open block is wrapped lines under the one line. */
     tr.audit-tap{cursor:pointer;}
@@ -4396,22 +4403,21 @@
       b.checked.concat(b.notChecked).forEach(function(r){
         var res = auditCheckResult(r), nc = r.result === "not-checked";
         out.push({ step: "checks", action: !many ? "" : b.line ? "Line " + b.line.n : "Every line", word: res[1], tone: res[0], glyph: res[2],
-          gap: [tagWordOf(r.by), nc ? "" : r.kind, r.text, nc || r.result === "failed" ? r.why : ""].filter(function(x){ return !!x; }).join(" ") });
+          gap: [[tagWordOf(r.by), nc ? "" : r.kind, r.text].filter(function(x){ return !!x; }).join(" "), nc || r.result === "failed" ? r.why : ""].filter(function(x){ return !!x; }).join(" \u00b7 ") });
       });
     });
     (ac.readNotes || []).forEach(function(t){ out.push({ step: "checks", gap: t }); });
     return out;
   }
+  // its words show whole at every width (the one-line CSS shows Action, Gap and Time for it), so it opens nothing and is no button
   function buildAuditFlatTopRowEl(x){
     var tr = document.createElement("tr");
     var cell = function(label, text){ return '<td data-label="' + label + '">' + escapeXml(text || "") + "</td>"; };
-    var detail = [["step", x.step], ["result", x.word], ["action", x.action], ["gap", x.gap], ["time", x.time]].filter(function(l){ return !!l[1]; });
     tr.setAttribute("data-testid", "audit-flat-top");
     tr.innerHTML = cell("Attempt") + cell("Step", x.step) + cell("Action", x.action) + cell("Gap", x.gap) + cell("Cost") +
       '<td data-label="Verdict">' + (x.word ? '<span class="badge ' + x.tone + '">' + escapeXml(x.word) + "</span>" : "") + "</td>" + cell("Close") + cell("Time", x.time) +
-      '<td class="am am-glyph" aria-hidden="true">' + escapeXml(x.glyph || "\u00b7") + '</td><td class="am am-cost"></td><td class="am am-time">' + escapeXml(x.time || "") + "</td>" +
-      '<td class="am am-detail">' + detail.map(function(l){ return '<div class="am-d"><b>' + l[0] + ":</b> " + escapeXml(l[1]) + "</div>"; }).join("") + "</td>";
-    return wireAuditRowEl(tr);
+      '<td class="am am-glyph" aria-hidden="true">' + escapeXml(x.glyph || "\u00b7") + "</td>";
+    return tr;
   }
   // M28 am5 item 1: the schedule, the "Needs you" line and the checks block, above the groups. In Flat only the line (am5b). True when the schedule or the line is there.
   function renderAuditTop(result){
@@ -4546,7 +4552,7 @@
     var dr = result.draft && result.draft.present ? result.draft.rows : [];
     var all = dr.concat(result.empty ? [] : result.rows), rows = all.filter(auditRowMatchesFilter);
     var top = auditFilterMode === "all" ? auditFlatTopRows(result) : [];
-    top.forEach(function(x, i){ addOpeningRow(tbody, buildAuditFlatTopRowEl(x), {}, null, "\u0000top" + i, 8); });   // its own keys: a try row's does not move
+    top.forEach(function(x){ tbody.appendChild(buildAuditFlatTopRowEl(x)); });
     rows.forEach(function(r){ addOpeningRow(tbody, buildAuditRowEl(r, true), r, result.groups, "\u0000flat" + all.indexOf(r), 8); });
     return rows.length > 0;
   }
