@@ -4398,7 +4398,7 @@
   function auditFlatTopRows(result){
     var out = [], sc = result.schedule, ac = result.auditChecks, learn = auditLearningsWords(result);
     if(learn){
-      out.push({ step: "learnings", gap: learn.tail, word: "[\u2713]", tone: "green sign-badge", glyph: "[\u2713]" });   // the sign has its own brackets, as on the fold
+      out.push({ step: "learnings", gap: learn.tail, word: "[\u2713]", tone: "green", signed: true, glyph: "[\u2713]" });   // the sign has its own brackets, as on the fold
       out.push({ step: "learnings", gap: learn.note });
       learn.hints.forEach(function(h){
         out.push({ step: "learnings", gap: h.title });
@@ -4427,7 +4427,7 @@
     var cell = function(label, text){ return '<td data-label="' + label + '">' + escapeXml(text || "") + "</td>"; };
     tr.setAttribute("data-testid", "audit-flat-top");
     tr.innerHTML = cell("Attempt") + cell("Step", x.step) + cell("Action", x.action) + cell("Gap", x.gap) + cell("Cost") +
-      '<td data-label="Verdict">' + (x.word ? '<span class="badge ' + x.tone + '">' + escapeXml(x.word) + "</span>" : "") + "</td>" + cell("Close") + cell("Time", x.time) +
+      '<td data-label="Verdict">' + (x.word ? '<span class="badge ' + x.tone + (x.signed ? " sign-badge" : "") + '">' + escapeXml(x.word) + "</span>" : "") + "</td>" + cell("Close") + cell("Time", x.time) +
       '<td class="am am-glyph" aria-hidden="true">' + escapeXml(x.glyph || "\u00b7") + "</td>";
     if(x.lines) tr.querySelector('td[data-label="Gap"]').style.whiteSpace = "pre-wrap";   // lines stay lines, over the stacked layout's one-line rule
     return tr;
