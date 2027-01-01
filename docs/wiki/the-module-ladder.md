@@ -6450,3 +6450,10 @@ Must fail when: a failed AI call says the plan or the checks failed; a real chec
 2. Grouped stays as it is. A try's row in Flat still opens on a click.
 
 **Must fail when:** Flat shows a fold above the list, or a schedule or checks row is in Grouped but not in Flat.
+
+**Built after signing — not signed text.**
+
+- **In place of am5 item 1 for Flat:** only the "Needs you" line sits above the list. It and Grouped are unchanged.
+- **One reader of the checks:** `auditCheckBlocks` (`src/panel/index.html`) gives the fold's rows, block by block, to Grouped's fold and to Flat.
+- **Cells:** Step reads `schedule` or `checks`. The schedule's first row holds the fold's head line in Gap and its sign word in Verdict; each row under it holds its name (`this run`, `tries`) in Action, its words in Gap and its time in Time. A check's Gap holds the tag, the kind word, the words and the reason; Verdict holds `passed`, `failed`, `not checked` or `no result recorded`. With more than one job line, Action reads `Line N` or `Every line`. Cells with nothing stay empty.
+- **Not rows, so not in Flat:** the fold's counts line, each job line's text, and the `CHECKED` and `NOT CHECKED` headings with `you judge these at Accept`.
