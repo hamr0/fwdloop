@@ -4256,6 +4256,14 @@
    "cat": "label",
    "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
   },
+  "what the AI wrote": {
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
+  },
+  "saved when the run pauses or ends": {
+   "cat": "label",
+   "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
+  },
   "<div class=\"hint\">no rounds recorded</div>": {
    "cat": "label",
    "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
@@ -4343,6 +4351,10 @@
   " not checked": {
    "cat": "label",
    "why": "9a static-label: fixed page label, heading, placeholder, readout word or markup fragment the page draws; stays in the page (am12 item 2, 9f)"
+  },
+  "audit-group audit-fold audit-open-box": {
+   "cat": "dev",
+   "why": "CSS class name, selector or script directive in the page; never shown as words"
   },
   "audit-group audit-fold closed": {
    "cat": "dev",

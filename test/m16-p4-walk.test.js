@@ -103,7 +103,7 @@ for (const width of [1280, 390, 320]) {
     await chrome.open(`http://127.0.0.1:${w.h.port}/`, width);
     assert.ok(await chrome.waitFor('!document.getElementById("run-content").hidden', 20000), 'the page opened the newest run');
     await chrome.ev('document.getElementById("tab-audit").click()');
-    assert.ok(await chrome.waitFor('!!document.querySelector("#audit-groups [data-testid=audit-checks-group]")', 20000), 'the Checks fold is there for a plan with a list');
+    assert.ok(await chrome.waitFor('!!document.querySelector("#audit-top [data-testid=audit-checks-group]")', 20000), 'the Checks fold is there for a plan with a list');
     assert.equal(await chrome.ev('document.querySelector("[data-testid=audit-checks-body]").hidden'), true, 'folded on open');
     await chrome.ev('document.querySelector("[data-testid=audit-checks-toggle]").click()');
     assert.equal(await chrome.ev('document.querySelector("[data-testid=audit-checks-body]").hidden'), false);

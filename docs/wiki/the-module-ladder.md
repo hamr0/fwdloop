@@ -6429,3 +6429,14 @@ Must fail when: a failed AI call says the plan or the checks failed; a real chec
 2. **Left out.** The fold shows the answer that was checked, without its `done` yes/no and without an empty `blocker`. A filled `blocker` shows as a `blocker: value` line.
 
 **Must fail when:** a try with no saved text shows no fold, or shows another try's text, though the AI was called; a filled `blocker` is missing.
+
+**Built after signing — not signed text.**
+
+- **One owner of a try's saved text:** `src/panel/trytext.js`. The Audit (`src/panel/data.js`) and the Result tab (`src/panel/result.js`) both ask it. A try is matched to its `log.json` entry by step and try number, with the same verdict and gap, so it never takes another try's text.
+- **"The AI was called"** is read from the audit row: it names a model or counts tokens. A try stopped by the money cap before the call, or a sheet refused at $0, has neither, so it has no fold.
+- **Names** are the ones saved (`results.1.values.price`), not the friendly ones of the written file. Text with other fields shows every field as `name: value`. The written result file is unchanged: the "keep an empty name" switch of `leaves` (`src/report.js`) is off there.
+- **Flat:** an opened row is drawn by Grouped's own fold builder with that one try. A run with no step record (an old run) opens to `what the AI wrote` only, in both views. Opened rows stay open when the page repaints; a fold inside them closes again on a repaint, as the other folds there do.
+- **Widths:** the opened box cannot widen the list, a long word in the Gap cell wraps, and at 899 px and below the page scrolls so the column names stay. At 360 px and below the five tabs have 3 px less side padding (they were 4 px wider than a 320 px screen).
+- **Result:** when a check of the step's newest checked try failed, the answer and the items come from that try's saved text; with none saved, no answer is shown. A try with no checks at all (the AI call itself failed) does not count as that newest try.
+- **Open, not ruled:** when a call failed, `log.json` holds our own error sentence in place of an answer (22 saved tries: 15 "returned text instead of the tool", which quotes the AI's text, 2 cut off, 5 provider errors). The fold shows that sentence as saved.
+- Tests: `test/m28-am5-trytext`, `-audit`, `-page`, `-result`. Re-pointed to the blocks' new place or to the try rows: `m16-p4-walk`, `m8-6-box`, `m9-am9-am11`, `m4d-am26`; the sideways-spill loops of `m4d-am29-audit` and `m8-am7-audit` now cover the blocks above the step cards too.

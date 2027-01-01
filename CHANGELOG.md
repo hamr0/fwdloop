@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+M28 amendments 5 and 5a: the Audit's Flat view shows what Grouped shows, and you can read what the AI wrote.
+
+### Added
+- In the Audit, each try has a fold named `what the AI wrote`, in Flat and in Grouped. It shows the saved text of that try, whole; an answer that is not plain text shows as `name: value` lines. A try with nothing saved says `not recorded`, or `saved when the run pauses or ends` while the run works.
+- A row in Flat opens when you click it: its checks, what the AI was told, its calls and actions, and what it wrote. An Ask row opens to the file it was about.
+
+### Changed
+- The schedule, the "Needs you" line and the checks block sit above the list in both views.
+- The Flat list has no short box of its own: the page scrolls, and the column names stay in view.
+
+### Fixed
+- Result: after a failed redo, the answer shown beside the checks is the last try's, not the older one that passed.
+- On a 320 px screen, a run with a Result tab no longer scrolls sideways.
+
 ## [0.50.1] - 2026-12-29
 
 M28 amendments 3, 3a and 4: a count or total always has its number, a left-out row is shown before you accept, and a

@@ -213,3 +213,31 @@ test('a run with no diary (no step fold): a row of the Grouped table and of Flat
   await chrome.ev(EXPAND('#audit-tbody'));
   assert.deepEqual((await texts('#audit-tbody [data-testid="audit-said"]')).filter((x) => x === 'jd'), ['jd']);
 });
+
+// the Flat table's own rules must not reach the tables inside an opened row: they are drawn as in Grouped
+test('the tables inside an opened Flat row are laid out as the same tables in Grouped', { skip: SKIP }, async (t) => {
+  const o = await open(t);
+  if (!o) return;
+  const { chrome } = o;
+  const styles = (root) => chrome.ev(`(function(){ var out = {};
+    ['table.grid', 'table.grid thead', 'table.grid th', 'table.grid tbody', 'table.grid tr', 'table.grid td', 'table.rounds-table', 'table.rounds-table thead', 'table.rounds-table th', 'table.rounds-table tr', 'table.rounds-table td'].forEach(function(q){
+      var e = document.querySelector('${root} ' + q); if(!e) return;
+      var s = getComputedStyle(e);
+      out[q] = [s.display, s.position, s.whiteSpace, s.overflow, s.flexWrap, s.borderBottomStyle, s.paddingTop + ' ' + s.paddingLeft];
+    });
+    return out; })()`);
+  const bad = [];
+  for (const width of [1600, 1280, 860, 390]) {
+    await chrome.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+    await view(chrome, 'grouped');
+    await chrome.ev(EXPAND('#audit-groups'));
+    const grouped = await styles(`[data-testid=audit-fold-body-${STEP}]`);
+    await view(chrome, 'flat');
+    await chrome.ev(`Array.from(document.querySelectorAll('${ROWS}:not(.open)')).forEach(function(r){ r.click(); })`);
+    await chrome.ev(EXPAND('#audit-tbody'));
+    const flat = await styles(`[data-testid^=audit-fold-body-${STEP}-open-]`);
+    assert.equal(Object.keys(grouped).length, 11, Object.keys(grouped).join());
+    for (const k of Object.keys(grouped)) if (JSON.stringify(grouped[k]) !== JSON.stringify(flat[k])) bad.push(`${width} ${k}: ${grouped[k]} | ${flat[k]}`);
+  }
+  assert.deepEqual(bad, []);
+});
