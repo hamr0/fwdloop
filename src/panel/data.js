@@ -67,6 +67,7 @@ import { hasResultCards, checkTypeOf, buildResult, downloadOf, readCitedChecks }
 import { ticketListOf, ticketScheduleOf } from './tickets.js';
 import { buildJobGrid, runMoney } from './jobgrid.js';
 import { readChecks, readTryStarts } from '../diary.js';
+import { saidOfRows } from './trytext.js';
 import { mmss, stepped, usdText } from '../draftspend.js';
 import { readRerunWords, readRunInputs } from '../runfile.js';
 import { changedInputLines } from '../changedinput.js';
@@ -2189,6 +2190,10 @@ export function getRunAudit({
   // M21 am13d, am13f: a step with a Stop or a continued cap halt is one group (fold) per leg
   const { groups, windows } = splitAtStops(deriveAuditGroups(rows), run.runDir, loaded.historyRows, runId);
   attachFolds(groups, run.runDir, run.flowDir, { root, flow, catalogue }, windows);
+  // M28 am5: a Flat row opens to its group's fold (`foldGroup`, `foldTry`) and each model try carries what the AI wrote (`said`)
+  groups.forEach((g, gi) => { for (const r of g.rows) r.foldGroup = gi; });
+  const working = isRunningNow(loaded, computeGlyph({ ...loaded, now }).glyph);
+  saidOfRows(rawRows, loaded.logJson?.attempts, working).forEach((said, i) => { if (said) rows[i].said = said; });
   return {
     flow,
     runId,

@@ -91,6 +91,7 @@ export function deriveFold(group, d, info = {}) {
           n: r.attempt, at: r.at ?? null, mark: '·', thinking: null, gap: null, answer: null, about: info.about ?? null, checks: [], output: null,
         };
         tries.push(open);
+        r.foldTry = tries.length - 1;
       } else if (r.verdict !== 'refused' && humanWords(r) !== null) {
         if (open === null || open.answer !== null) {
           open = {
@@ -100,7 +101,8 @@ export function deriveFold(group, d, info = {}) {
         }
         open.answer = humanWords(r);
         open.mark = r.verdict === 'green' ? '✓' : (isHumanNo(r.verdict) ? '✗' : '·');
-      }
+        r.foldTry = tries.length - 1;
+      } else if (open !== null) r.foldTry = tries.length - 1;
     }
     for (const r of group.rows) {
       // M26 am1 item 4: the changed-file row is not a try and not an answer; its sentence is all the folded row says
@@ -116,6 +118,7 @@ export function deriveFold(group, d, info = {}) {
     // (the old Redo restarted it): those tries are paired in order only when every one of them saved (as many check rows as try rows); otherwise none is guessed.
     const seen = new Map();
     tryRows.forEach((r, i) => {
+      r.foldTry = i;   // M28 am5: which try an Audit row opens to
       const k = seen.get(r.attempt) ?? 0;
       seen.set(r.attempt, k + 1);
       const saved = checkRows.filter((c) => c.try === r.attempt);
