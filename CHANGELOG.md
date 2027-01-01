@@ -5,20 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.51.0] - 2027-01-01
 
 M28 amendments 5, 5a and 5b: the Audit's Flat view shows what Grouped shows, and you can read what the AI wrote.
 
 ### Added
-- In the Audit, each try has a fold named `what the AI wrote`, in Flat and in Grouped. It shows the saved text of that try, whole; an answer that is not plain text shows as `name: value` lines. A try with nothing saved says `not recorded`, or `saved when the run pauses or ends` while the run works.
-- A row in Flat opens when you click it: its checks, what the AI was told, its calls and actions, and what it wrote. An Ask row opens to the file it was about.
+- In the Audit, each try where the AI was called has a fold named `what the AI wrote`, in Flat and in Grouped. It shows
+  the saved text of that try, whole; an answer with more than plain text shows as `name: value` lines, without its `done`
+  yes/no or an empty `blocker`. A try with nothing saved says `not recorded`, or `saved when the run pauses or ends`
+  while the run works.
+- A try's row in Flat opens when you click it: its checks, what the AI was told, its calls and actions, and what it
+  wrote. An Ask row opens to the file it was about.
+- Flat now shows the schedule, the checks and the "Needs you" note, which only Grouped showed.
 
 ### Changed
-- In Flat, the learnings' rows, the schedule's rows and the checks' rows are rows at the top of the list, under All, with no folds above it; the "Needs you" line stays above the list. Grouped shows them as before.
-- The Flat list has no short box of its own: the page scrolls, and the column names stay in view.
+- In Flat there are no folds above the list: the learnings, the schedule's rows and the checks' rows are rows at the top
+  of the list, under All, and the "Needs you" note stays above it. Grouped shows them as before.
+- The Flat list has no short box of its own: it scrolls with the rest of the Audit, and the column names stay in view.
 
 ### Fixed
-- Result: after a failed redo, the answer shown beside the checks is the last try's, not the older one that passed.
+- Result: after a failed redo, the answer shown beside the checks is the last try's, or none if none was saved, never an
+  older one that passed.
 - On a 320 px screen, a run with a Result tab no longer scrolls sideways.
 
 ### Security
