@@ -4311,8 +4311,9 @@
     return h + "</div>";
   }
   // borrowed-from: bareloop src/panel/index.html@v0.61.0 (fc56e1f3) auditCheckRowHtml: `[tag] kind words ... result`, the result word at the right, a failed row's red reason indented under it; a Not checked row has no result word, only its "why"
+  function auditCheckResult(r){ return r.result === "passed" ? ["green", "passed", "\u2713"] : r.result === "failed" ? ["red", "failed", "\u2717"] : r.result === "not-checked" ? ["grey", "not checked", "\u00b7"] : ["grey", "no result recorded", "\u00b7"]; }
   function auditCheckRowHtml(r){
-    var res = r.result === "passed" ? ["green", "passed"] : r.result === "failed" ? ["red", "failed"] : r.result === "not-checked" ? ["grey", "not checked"] : ["grey", "no result recorded"];
+    var res = auditCheckResult(r);
     var nc = r.result === "not-checked";
     return ckRowHtml({ by: r.by, kind: nc ? "" : r.kind, text: r.text, why: nc ? r.why : "", testid: "audit-check-row", attrs: ' data-result="' + escapeXml(r.result) + '"', right: nc ? "" : stateDotHTML(res[0], res[1], "audit-check-state"),
       under: r.result === "failed" && r.why ? '<div class="hint ck-under" data-testid="audit-check-why">' + escapeXml(r.why) + "</div>" : "" });
@@ -4346,6 +4347,17 @@
     wrap.appendChild(head); wrap.appendChild(body);
     return wrap;
   }
+  function auditHasChecks(ac){ return !!ac && ((ac.checks || []).length > 0 || (ac.notChecked || []).length > 0 || (ac.always || []).length > 0); }
+  // the fold's rows, block by block, in the order they are drawn: the one reader of them, for Grouped's fold and for Flat's rows (M28 am5b)
+  // borrowed-from: bareloop src/panel/index.html@v0.61.0 (fc56e1f3) auditChecksEl: one block per job line; the rows no line owns (the two every step has, a Not checked note naming no line) join the block of a one-line job, else have a block of their own
+  function auditCheckBlocks(ac){
+    var lines = ac.lines || [], own = lines.length === 1;
+    // a run read without its per-line data (an older record, a row owned by a line the job text lacks) keeps the flat groups, no row lost
+    if(!lines.length) return [{ line: null, checked: (ac.checks || []).concat(ac.always || []), notChecked: ac.notChecked || [] }];
+    var blocks = lines.map(function(l){ return { line: l, checked: (l.checks || []).concat(own ? (ac.always || []) : []), notChecked: (l.notChecked || []).concat(own ? (ac.jobNotChecked || []) : []) }; });
+    if(!own && ((ac.always || []).length || (ac.jobNotChecked || []).length)) blocks.push({ line: null, every: true, checked: ac.always || [], notChecked: ac.jobNotChecked || [] });
+    return blocks;
+  }
   function auditChecksEl(ac){
     var all = (ac.checks || []).concat(ac.always || []);
     var nPass = all.filter(function(r){ return r.result === "passed"; }).length;
@@ -4360,31 +4372,56 @@
       if(!notes || !notes.length) return "";
       return '<div data-testid="audit-checks-readnotes" style="margin:6px 0"><div><b>How the page was read</b></div>' + notes.map(function(t){ return '<div class="audit-check-row" data-testid="audit-read-note" style="overflow-wrap:anywhere;margin:2px 0">' + escapeXml(t) + "</div>"; }).join("") + "</div>";
     };
-    // borrowed-from: bareloop src/panel/index.html@v0.61.0 (fc56e1f3) auditChecksEl: one block per job line (signed look): `Line N  text`, its CHECKED rows, its NOT CHECKED rows; the rows no line owns (the two every step has, a Not checked note naming no line) join the block of a one-line job, else have a block of their own
-    var lineBlocks = ac.lines || [];
-    var blocks = lineBlocks.map(function(l, i, all){
-      var own = all.length === 1;
-      return '<div class="jl" data-testid="audit-line"><span class="lbl">Line ' + escapeXml(String(l.n)) + "</span> " + escapeXml(l.text) +
-        grp("CHECKED", (l.checks || []).concat(own ? (ac.always || []) : []), "audit-checks-checks") + grp("NOT CHECKED", (l.notChecked || []).concat(own ? (ac.jobNotChecked || []) : []), "audit-checks-notchecked", ac.notCheckedWord) + "</div>";
+    var blocks = auditCheckBlocks(ac).map(function(b){
+      var rows = grp("CHECKED", b.checked, b.every ? "audit-checks-always" : "audit-checks-checks") + grp("NOT CHECKED", b.notChecked, "audit-checks-notchecked", ac.notCheckedWord);
+      if(b.line) return '<div class="jl" data-testid="audit-line"><span class="lbl">Line ' + escapeXml(String(b.line.n)) + "</span> " + escapeXml(b.line.text) + rows + "</div>";
+      return b.every ? '<div class="jl" data-testid="audit-job-level"><span class="lbl">Every line</span>' + rows + "</div>" : rows;
     });
-    if(lineBlocks.length !== 1){
-      var rest = grp("CHECKED", ac.always || [], "audit-checks-always") + grp("NOT CHECKED", ac.jobNotChecked || [], "audit-checks-notchecked", ac.notCheckedWord);
-      if(rest) blocks.push('<div class="jl" data-testid="audit-job-level"><span class="lbl">Every line</span>' + rest + "</div>");
-    }
-    // a run read without its per-line data (an older record, a row owned by a line the job text lacks) keeps the flat groups, no row lost
-    body.innerHTML = '<div class="jp">' + (lineBlocks.length ? blocks.join("") : grp("CHECKED", (ac.checks || []).concat(ac.always || []), "audit-checks-checks") + grp("NOT CHECKED", ac.notChecked || [], "audit-checks-notchecked", ac.notCheckedWord)) + readSec(ac.readNotes) + "</div>";
+    body.innerHTML = '<div class="jp">' + blocks.join("") + readSec(ac.readNotes) + "</div>";
     // the fold's one state sign and its colour come from the server (`ac.sign`, `ac.tone`)
     return auditFoldEl({ testid: "audit-checks-group", key: "\u0000checks", headTestid: "audit-checks-toggle", signTestid: "audit-checks-state", signClass: "badge " + ac.tone + " sign-badge" + (ac.tone === "green" ? " audit-passed-word" : ""), sign: ac.sign,
       name: "checks", tail: head.replace(/^ \u00B7 /, ""), body: body });
   }
-  // M28 am5 item 1: the schedule, the "Needs you" line and the checks block, above the list in both views. True when the schedule or the line is there.
+  function auditScheduleTone(sign){ return sign === "[\u25B6]" ? "amber" : sign === "[\u2717]" ? "red" : "grey"; }
+  // M28 am5b: in Flat the schedule fold's and the checks fold's rows are rows of the list, at the top, with Grouped's words; an empty cell stays empty
+  function auditFlatTopRows(result){
+    var out = [], sc = result.schedule, ac = result.auditChecks;
+    if(sc){
+      out.push({ step: "schedule", gap: sc.head, word: sc.word || sc.sign, tone: auditScheduleTone(sc.sign), glyph: sc.sign });
+      sc.rows.forEach(function(r){ out.push({ step: "schedule", action: r.label, gap: r.text, time: r.stamp }); });
+    }
+    if(!auditHasChecks(ac)) return out;
+    var many = (ac.lines || []).length > 1;
+    auditCheckBlocks(ac).forEach(function(b){
+      b.checked.concat(b.notChecked).forEach(function(r){
+        var res = auditCheckResult(r), nc = r.result === "not-checked";
+        out.push({ step: "checks", action: !many ? "" : b.line ? "Line " + b.line.n : "Every line", word: res[1], tone: res[0], glyph: res[2],
+          gap: [tagWordOf(r.by), nc ? "" : r.kind, r.text, nc || r.result === "failed" ? r.why : ""].filter(function(x){ return !!x; }).join(" ") });
+      });
+    });
+    (ac.readNotes || []).forEach(function(t){ out.push({ step: "checks", gap: t }); });
+    return out;
+  }
+  function buildAuditFlatTopRowEl(x){
+    var tr = document.createElement("tr");
+    var cell = function(label, text){ return '<td data-label="' + label + '">' + escapeXml(text || "") + "</td>"; };
+    var detail = [["step", x.step], ["result", x.word], ["action", x.action], ["gap", x.gap], ["time", x.time]].filter(function(l){ return !!l[1]; });
+    tr.setAttribute("data-testid", "audit-flat-top");
+    tr.innerHTML = cell("Attempt") + cell("Step", x.step) + cell("Action", x.action) + cell("Gap", x.gap) + cell("Cost") +
+      '<td data-label="Verdict">' + (x.word ? '<span class="badge ' + x.tone + '">' + escapeXml(x.word) + "</span>" : "") + "</td>" + cell("Close") + cell("Time", x.time) +
+      '<td class="am am-glyph" aria-hidden="true">' + escapeXml(x.glyph || "\u00b7") + '</td><td class="am am-cost"></td><td class="am am-time">' + escapeXml(x.time || "") + "</td>" +
+      '<td class="am am-detail">' + detail.map(function(l){ return '<div class="am-d"><b>' + l[0] + ":</b> " + escapeXml(l[1]) + "</div>"; }).join("") + "</td>";
+    return wireAuditRowEl(tr);
+  }
+  // M28 am5 item 1: the schedule, the "Needs you" line and the checks block, above the groups. In Flat only the line (am5b). True when the schedule or the line is there.
   function renderAuditTop(result){
     var container = document.getElementById("audit-top");
     container.innerHTML = "";
     var anyTop = false;
     if(!result) return anyTop;
+    var folds = auditViewMode !== "flat";   // M28 am5b
     // M9 am9 / am11: the `schedule` section, first in the Audit of every run of a job that has a schedule; always folded on open; the words and the sign come from the server
-    if(result.schedule){
+    if(result.schedule && folds){
       var sc = result.schedule;
       var sl = document.createElement("table");
       sl.setAttribute("data-testid", "audit-table-schedule"); sl.hidden = true;
@@ -4392,7 +4429,7 @@
       var sbody = sl.querySelector("tbody");
       sc.rows.forEach(function(r){ sbody.appendChild(buildAuditScheduleRowEl(r)); });
       // M9 am23: sign + word (one badge, as a step header's), then `schedule`, then ` · ` and the parts. The word is the server's (`sc.word`, from SIGN_WORDS); no table here.
-      container.appendChild(auditFoldEl({ testid: "audit-group-schedule", key: "\u0000schedule", plain: true, signTestid: "audit-schedule-sign", signClass: "badge sign-badge " + (sc.sign === "[\u25B6]" ? "amber" : sc.sign === "[\u2717]" ? "red" : "grey"), sign: sc.word ? sc.sign + " " + sc.word : sc.sign,
+      container.appendChild(auditFoldEl({ testid: "audit-group-schedule", key: "\u0000schedule", plain: true, signTestid: "audit-schedule-sign", signClass: "badge sign-badge " + auditScheduleTone(sc.sign), sign: sc.word ? sc.sign + " " + sc.word : sc.sign,
         name: "schedule", leadTestid: "audit-schedule-lead", tailTestid: "audit-schedule-head", tail: sc.head, body: sl }));
       anyTop = true;
     }
@@ -4407,7 +4444,7 @@
     }
     // hamr ruling A (2026-11-13): the card's own sections, one of the Audit's groups, after the schedule and the Needs-you line and before the step groups (bareloop v0.56.0 renderAuditGroups order)
     var ac = result.auditChecks;
-    if(ac && ((ac.checks || []).length || (ac.notChecked || []).length || (ac.always || []).length)) container.appendChild(auditChecksEl(ac));
+    if(folds && auditHasChecks(ac)) container.appendChild(auditChecksEl(ac));
     return anyTop;
   }
   function renderAuditGroups(result){
@@ -4508,6 +4545,8 @@
     if(!result) return false;
     var dr = result.draft && result.draft.present ? result.draft.rows : [];
     var all = dr.concat(result.empty ? [] : result.rows), rows = all.filter(auditRowMatchesFilter);
+    var top = auditFilterMode === "all" ? auditFlatTopRows(result) : [];
+    top.forEach(function(x, i){ addOpeningRow(tbody, buildAuditFlatTopRowEl(x), {}, null, "\u0000top" + i, 8); });   // its own keys: a try row's does not move
     rows.forEach(function(r){ addOpeningRow(tbody, buildAuditRowEl(r, true), r, result.groups, "\u0000flat" + all.indexOf(r), 8); });
     return rows.length > 0;
   }

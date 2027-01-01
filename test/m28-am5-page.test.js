@@ -1,4 +1,4 @@
-// M28 am5 and am5a (signed): Flat shows what Grouped shows, a Flat row opens to its try, both views hold `what the AI wrote`, nothing is cut or scrolls sideways. Real panel, runs written by the real runner
+// M28 am5, am5a and am5b (signed): Flat shows what Grouped shows, a Flat row opens to its try, both views hold `what the AI wrote`, nothing is cut or scrolls sideways. Real panel, runs written by the real runner
 // (fake provider, $0). Must fail when: a block or a try detail shows in Grouped but not in Flat; the AI's text is shortened or shown under another try; the Flat list is cut; the page scrolls sideways.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
@@ -16,12 +16,6 @@ const CLOSERS = [];
 after(async () => { for (const h of HANDLES) await h.close(); for (const c of CLOSERS) await c(); });
 const SKIP = process.env.FWDLOOP_NO_BROWSER === '1' && 'no browser';
 const STEP = 'resume-summary';
-// the schedule, the Needs-you line and the checks block, added to the server's answer: this world has none, and all three are blocks of the Audit
-const ADD_TOP = `(() => { const real = window.fetch; window.fetch = async (u, o) => { const r = await real(u, o); if (!/\\/audit$/.test(String(u).split('?')[0])) return r;
-  const j = await r.json(); j.schedule = { sign: '[\\u00b7]', word: 'off', head: 'Every day', rows: [{ label: 'set', stamp: '01/01 10:00', text: 'by you' }] }; j.needsLeft = 'Removed by you.';
-  j.auditChecks = { sign: '\\u2713', tone: 'green', checks: [], notChecked: [], always: [{ text: 'the file exists', tag: '$', result: 'passed' }], lines: [] };
-  return new Response(JSON.stringify(j), { status: r.status, headers: { 'content-type': 'application/json' } }); }; })()`;
-
 async function open(t, { width = 1280, world = { redo: true, redoFails: true }, shape, init } = {}) {
   const chrome = await launchChrome();
   if (!chrome) { t.skip('no chromium installed'); return null; }
@@ -39,7 +33,6 @@ async function open(t, { width = 1280, world = { redo: true, redoFails: true }, 
 }
 const view = (chrome, v) => chrome.ev(`document.querySelector('.chip[data-view="${v}"]').click()`);
 const seen = (sel) => `Array.from(document.querySelectorAll('${sel}')).filter(function(e){ return e.getClientRects().length > 0; })`;
-const TOP = '[data-testid="audit-group-schedule"], [data-testid="audit-needs-left"], [data-testid="audit-checks-group"]';
 
 // every fact drawn about a try under `root`, as one line each
 const FACTS = `window.__facts = function(sel){
@@ -73,16 +66,87 @@ const EXPAND = (sel) => `(async () => { var root = document.querySelector('${sel
 const ROWS = '#audit-tbody > tr.audit-tap';
 const openAll = `Array.from(document.querySelectorAll('${ROWS}')).forEach(function(r){ r.click(); })`;
 
-test('every block that is not a step card is the same, and visible, in Grouped and in Flat', { skip: SKIP }, async (t) => {
-  const o = await open(t, { init: ADD_TOP });
+// M28 am5b replaces am5 item 1 for Flat: no fold above the list, each row of the schedule fold and of the checks fold is a row of the list. Must fail when: Flat shows a fold above the list, or such a row is in Grouped and not in Flat.
+const row = (text, by, result, extra) => ({ text, by, result, ...(result === 'not-checked' ? {} : { kind: 'truth' }), ...extra });
+const topPayload = (nLines) => {
+  const lines = Array.from({ length: nLines }, (_, i) => ({ n: i + 1, text: `job line ${i + 1}`,
+    checks: [row(`summary under ${300 + i} words`, 'you', 'passed'), row(`names the role ${i}`, 'agent', 'failed', { why: `705 words, ${'artifacts/aging_text!K2:'.repeat(6)}` })],
+    notChecked: [row(`reads well ${i}`, 'you', 'not-checked', { why: 'No check was picked for it' })] }));
+  const always = [row('the file exists', 'default', 'passed', { kind: 'file' }), row('done: true', 'default', 'none', { kind: 'file' })];
+  const jobNotChecked = [row('tone is kind', null, 'not-checked')];
+  return {
+    schedule: { sign: '[\u00b7]', word: 'waiting', head: 'every day at 10:00 \u00b7 from run-1', rows: [{ label: 'this run', stamp: '12/31 10:00', text: 'by hand.' }, { label: 'tries', stamp: '', text: 'none' }] },
+    needsLeft: 'removed from Needs you after 7 days',
+    auditChecks: { sign: '[\u2717]', tone: 'red', checks: lines.flatMap((l) => l.checks), notChecked: lines.flatMap((l) => l.notChecked), always, lines, jobNotChecked, readNotes: ['the sheet was read as one table'], notCheckedWord: 'you judge these at Accept' },
+  };
+};
+const addTop = (payload) => `(() => { const real = window.fetch; window.fetch = async (u, o) => { const r = await real(u, o); if (!/\\/audit$/.test(String(u).split('?')[0])) return r;
+  const j = await r.json(); Object.assign(j, ${JSON.stringify(payload)});
+  return new Response(JSON.stringify(j), { status: r.status, headers: { 'content-type': 'application/json' } }); }; })()`;
+const FOLDS = '[data-testid="audit-group-schedule"], [data-testid="audit-checks-group"]';
+const TOP_ROWS = '#audit-tbody > tr[data-testid="audit-flat-top"]';
+const filter = (chrome, f) => chrome.ev(`document.querySelector('.chip[data-audit-filter="${f}"]').click()`);
+const cells = `Array.from(document.querySelectorAll('${TOP_ROWS}')).map(function(tr){ var o = {}; ['Attempt','Step','Action','Gap','Cost','Verdict','Close','Time'].forEach(function(k){ o[k] = tr.querySelector('td[data-label="' + k + '"]').textContent; }); return o; })`;
+// what Grouped's two folds hold, read off their own rows, as the Flat cells must say it
+const GROUPED_ROWS = `(function(){
+  var out = [], q = function(e, s){ var x = e.querySelector(s); return x ? x.textContent : ''; };
+  var blank = function(step){ return { Attempt: '', Step: step, Action: '', Gap: '', Cost: '', Verdict: '', Close: '', Time: '' }; };
+  var badge = q(document, '[data-testid="audit-schedule-sign"]');
+  out.push(Object.assign(blank('schedule'), { Gap: q(document, '[data-testid="audit-schedule-head"]'), Verdict: badge.slice(badge.indexOf(' ') + 1) }));
+  document.querySelectorAll('[data-testid="audit-table-schedule"] tbody tr').forEach(function(tr){ var c = function(k){ return q(tr, 'td[data-label="' + k + '"]'); };
+    out.push(Object.assign(blank('schedule'), { Action: c('Step'), Time: c('Action'), Gap: c('Verdict') })); });
+  var many = document.querySelectorAll('[data-testid="audit-line"]').length > 1;
+  document.querySelectorAll('[data-testid="audit-check-row"]').forEach(function(r){
+    var line = r.closest('[data-testid="audit-line"]');
+    var why = q(r, '.ck-why .hint') || q(r, '[data-testid="audit-check-why"]');
+    var t = r.querySelector('.ck-t').cloneNode(true); var d = t.querySelector('details'); if(d) d.remove();
+    out.push(Object.assign(blank('checks'), { Action: many ? (line ? q(line, '.lbl') : 'Every line') : '',
+      Gap: [q(r, '.tagcol'), q(r, '.kind'), t.textContent.trim(), why].filter(Boolean).join(' '), Verdict: q(r, '.st-word') || 'not checked' }));
+  });
+  document.querySelectorAll('[data-testid="audit-read-note"]').forEach(function(n){ out.push(Object.assign(blank('checks'), { Gap: n.textContent })); });
+  return out;
+})()`;
+
+for (const nLines of [1, 3]) {
+  test(`${nLines} job line(s): Flat has no fold above the list; each schedule and checks row of Grouped is a row of it, under All only`, { skip: SKIP }, async (t) => {
+    const o = await open(t, { init: addTop(topPayload(nLines)) });
+    if (!o) return;
+    const { chrome } = o;
+    const want = await chrome.ev(GROUPED_ROWS);
+    assert.equal(want.length, 3 + 3 * nLines + 3 + 1, `thin world: ${want.length}`);   // schedule, each line's three, the every-line three, one note
+    assert.equal(await chrome.ev(`${seen(FOLDS)}.length`), 2);
+    await view(chrome, 'flat');
+    assert.equal(await chrome.ev(`${seen(FOLDS)}.length`), 0, 'no fold above the list');
+    assert.deepEqual(await chrome.ev(`${seen('[data-testid="audit-needs-left"]')}.map(function(e){ return e.textContent; })`), ['removed from Needs you after 7 days']);
+    assert.deepEqual(await chrome.ev(cells), want);
+    // first in the list, before the draft rows
+    assert.deepEqual(await chrome.ev(`Array.from(document.querySelectorAll('${ROWS}')).slice(0, ${want.length}).map(function(r){ return r.getAttribute('data-testid'); })`), want.map(() => 'audit-flat-top'));
+    for (const f of ['human', 'blocked']) { await filter(chrome, f); assert.equal(await chrome.ev(`document.querySelectorAll('${TOP_ROWS}').length`), 0, f); }
+    await filter(chrome, 'all');
+    await view(chrome, 'grouped');
+    assert.deepEqual(await chrome.ev(GROUPED_ROWS), want, 'Grouped is as before');
+  });
+}
+
+test('the schedule and checks rows open on a tap to their full words, stay open on a repaint, and never widen the page', { skip: SKIP }, async (t) => {
+  const o = await open(t, { init: addTop(topPayload(3)) });
   if (!o) return;
   const { chrome } = o;
-  const inGrouped = await chrome.ev(`${seen(TOP)}.map(function(e){ return e.getAttribute('data-testid') + ': ' + e.textContent; })`);
-  assert.equal(inGrouped.length, 3, `the three blocks are there: ${inGrouped}`);
-  // anything else that is put among the step cards is a block Flat does not get
-  assert.deepEqual(await chrome.ev(`Array.from(document.getElementById('audit-groups').children).map(function(e){ return e.getAttribute('data-testid'); }).filter(function(id){ return !/^audit-group-(?!schedule)|^audit-stop-divider/.test(id); })`), []);
   await view(chrome, 'flat');
-  assert.deepEqual(await chrome.ev(`${seen(TOP)}.map(function(e){ return e.getAttribute('data-testid') + ': ' + e.textContent; })`), inGrouped);
+  await chrome.ev(openAll);
+  const n = await chrome.ev(`document.querySelectorAll('${TOP_ROWS}.open').length`);
+  assert.ok(n > 10, `rows opened: ${n}`);
+  await filter(chrome, 'all');
+  assert.equal(await chrome.ev(`document.querySelectorAll('${TOP_ROWS}.open').length`), n);
+  assert.equal(await chrome.ev(`document.querySelectorAll('#audit-tbody > tr.audit-tap:not([data-testid="audit-flat-top"]).open').length`), await chrome.ev(`document.querySelectorAll('#audit-tbody > tr.audit-tap:not([data-testid="audit-flat-top"])').length`), 'the try rows keep theirs');
+  for (const width of [320, 390, 811, 1280, 1600]) {
+    await chrome.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
+    assert.equal(await chrome.ev('document.documentElement.scrollWidth - document.documentElement.clientWidth'), 0, `page sideways at ${width}`);
+    const bad = await chrome.ev(`Array.from(document.querySelectorAll('${TOP_ROWS}')).filter(function(tr){ var g = tr.querySelector('td[data-label="Gap"]').textContent; if(!g) return false;
+      var shown = Array.from(tr.cells).filter(function(c){ return c.getClientRects().length; }).map(function(c){ return c.textContent; }).join(' ');
+      return shown.indexOf(g) < 0 || tr.getBoundingClientRect().right > innerWidth + 1; }).length`);
+    assert.equal(bad, 0, `words not shown at ${width}`);
+  }
 });
 
 test('opened Flat rows show every try detail Grouped shows', { skip: SKIP }, async (t) => {
