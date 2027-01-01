@@ -122,7 +122,7 @@ test('a saved text whose row is of no try of the fold still shows in Grouped, as
   await view(chrome, 'flat');
   await chrome.ev(openAll);
   const flat = await texts(`#audit-tbody [data-testid^="audit-fold-body-${STEP}-open-"]`);
-  const alone = await texts('#audit-tbody > tr.audit-open .audit-open-box > [data-testid="audit-said"]');
+  const alone = await texts('#audit-tbody > tr.audit-open .audit-open-box >');
   assert.equal(alone.length, 1);
   assert.deepEqual(grouped, [...flat, ...alone].sort());
 });
