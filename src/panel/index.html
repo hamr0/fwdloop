@@ -1597,6 +1597,7 @@
             </div>
             <div id="audit-filter-empty" class="hint" data-testid="audit-filter-empty" hidden style="padding:12px 0;"></div>
             <div id="audit-learnings" data-testid="audit-learnings" hidden></div>
+            <div id="audit-top" data-testid="audit-top"></div>
             <div id="audit-groups" data-testid="audit-groups"></div>
             <div class="audit-table-scroll" id="audit-flat-wrap" hidden>
               <table data-testid="audit-table">
@@ -4172,7 +4173,7 @@
       name: "learnings", tail: "What the planner was told from earlier runs \u00B7 " + count + (count === 1 ? " hint" : " hints"), body: list }));
   }
   // M16 item 5 (hamr ruling A, 2026-11-13): the card's own sections - Checks, Not checked, Always checked - each row with its tag and, after the run, its recorded result (server: `auditChecks`).
-  // borrowed-from: bareloop src/panel/index.html@v0.56.0 (3383cce) :3845-3885 (auditCheckRowHtml, auditChecksSignClass, auditChecksEl), drawn in fwdloop's own fold (the learnings fold's header and body shape), appended inside #audit-groups
+  // borrowed-from: bareloop src/panel/index.html@v0.56.0 (3383cce) :3845-3885 (auditCheckRowHtml, auditChecksSignClass, auditChecksEl), drawn in fwdloop's own fold (the learnings fold's header and body shape), appended inside #audit-top
   // the tag of a row by its kind (M16 item 5, one spelling: src/checkwords.js TAG): `~` rows [you], `!` rows [agent], `$` rows [default]; the plan card and the Audit both draw it
   function tagWordOf(by){ return typeof by === "string" && Object.prototype.hasOwnProperty.call(PAGE_WORDS.tags, by) ? PAGE_WORDS.tags[by] : ""; }
   // borrowed-from: bareloop src/panel/index.html@v0.61.0 (fc56e1f3) byTagOf (the sign before the tag, section 3.7: `~ [you]`, `! [agent]`, `$ [default]`)
@@ -4304,15 +4305,12 @@
     return auditFoldEl({ testid: "audit-checks-group", key: "\u0000checks", headTestid: "audit-checks-toggle", signTestid: "audit-checks-state", signClass: "badge " + ac.tone + " sign-badge" + (ac.tone === "green" ? " audit-passed-word" : ""), sign: ac.sign,
       name: "checks", tail: head.replace(/^ \u00B7 /, ""), body: body });
   }
-  function renderAuditGroups(result){
-    var runKey = currentFlow + "/" + currentRunId;
-    if(auditExpandedRun !== runKey){ auditExpanded = {}; auditExpandedRun = runKey; }
-    var container = document.getElementById("audit-groups");
+  // M28 am5 item 1: the schedule, the "Needs you" line and the checks block, above the list in both views. True when the schedule or the line is there.
+  function renderAuditTop(result){
+    var container = document.getElementById("audit-top");
     container.innerHTML = "";
-    if(!result) return;
-    var anyVisible = false;
-    // amendment 7 item 2: the Draft is the first group, a normal card (collapsed by default); a run with no audit rows yet still has it
-    var draftG = draftGroupFor(result);
+    var anyTop = false;
+    if(!result) return anyTop;
     // M9 am9 / am11: the `schedule` section, first in the Audit of every run of a job that has a schedule; always folded on open; the words and the sign come from the server
     if(result.schedule){
       var sc = result.schedule;
@@ -4324,7 +4322,7 @@
       // M9 am23: sign + word (one badge, as a step header's), then `schedule`, then ` · ` and the parts. The word is the server's (`sc.word`, from SIGN_WORDS); no table here.
       container.appendChild(auditFoldEl({ testid: "audit-group-schedule", key: "\u0000schedule", plain: true, signTestid: "audit-schedule-sign", signClass: "badge sign-badge " + (sc.sign === "[\u25B6]" ? "amber" : sc.sign === "[\u2717]" ? "red" : "grey"), sign: sc.word ? sc.sign + " " + sc.word : sc.sign,
         name: "schedule", leadTestid: "audit-schedule-lead", tailTestid: "audit-schedule-head", tail: sc.head, body: sl }));
-      anyVisible = true;
+      anyTop = true;
     }
     // M11 am11 items 3-4: why the card left Needs you, in the server's words
     if(result.needsLeft){
@@ -4333,11 +4331,20 @@
       nrow.setAttribute("data-testid", "audit-needs-left");
       nrow.textContent = result.needsLeft;
       container.appendChild(nrow);
-      anyVisible = true;
+      anyTop = true;
     }
     // hamr ruling A (2026-11-13): the card's own sections, one of the Audit's groups, after the schedule and the Needs-you line and before the step groups (bareloop v0.56.0 renderAuditGroups order)
     var ac = result.auditChecks;
     if(ac && ((ac.checks || []).length || (ac.notChecked || []).length || (ac.always || []).length)) container.appendChild(auditChecksEl(ac));
+    return anyTop;
+  }
+  function renderAuditGroups(result){
+    var container = document.getElementById("audit-groups");
+    container.innerHTML = "";
+    if(!result) return;
+    var anyVisible = false;
+    // amendment 7 item 2: the Draft is the first group, a normal card (collapsed by default); a run with no audit rows yet still has it
+    var draftG = draftGroupFor(result);
     var groups = (draftG ? [draftG] : []).concat(result.empty ? [] : (result.groups || []));
     groups.forEach(function(g){
       var rows = (g.rows || []).filter(auditRowMatchesFilter);
@@ -4443,7 +4450,10 @@
   // review item #2: "a group with no matching rows is hidden; empty result
   // says why" — checked against whichever view is actually on screen.
   function paintAudit(result){
-    var anyGrouped = renderAuditGroups(result);
+    var runKey = currentFlow + "/" + currentRunId;
+    if(auditExpandedRun !== runKey){ auditExpanded = {}; auditExpandedRun = runKey; }
+    var anyTop = renderAuditTop(result);
+    var anyGrouped = renderAuditGroups(result) || anyTop;
     renderAuditLearnings(result);
     var anyFlat = renderAuditFlat(result);
     var filterEmpty = document.getElementById("audit-filter-empty");
