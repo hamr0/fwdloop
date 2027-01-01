@@ -2,7 +2,7 @@
 // $0: runs written by the real runner with a fake provider, and a hand-built run folder for a list-of-items line.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 
 import { buildWorld, CAT } from './m4d-am29-world.mjs';
@@ -43,6 +43,18 @@ test('the last try failed and the log holds only our error sentence for it: it i
   assert.equal(summary(w).answer, undefined);
 });
 
+test('a line that showed no answer before (the step\'s artifact is not there, or holds no text) shows none', async () => {
+  const w = await buildWorld({ redo: true, redoFails: true });
+  const art = path.join(w.runDir, 'artifacts', 'resume-summary.json');
+  assert.ok(tries(w).at(-1).modelOutput.text, 'the failed last try has saved text');
+  writeFileSync(art, JSON.stringify({ text: '' }));
+  assert.equal(summary(w).answer, undefined);
+  writeFileSync(art, JSON.stringify({ results: [] }));
+  assert.equal(summary(w).answer, undefined);
+  unlinkSync(art);
+  assert.equal(summary(w).answer, undefined);
+});
+
 test('a run whose last try passed shows the delivered text, as before', async () => {
   const w = await buildWorld({ redo: true });
   assert.equal(summary(w).answer, JSON.parse(readFileSync(path.join(w.runDir, 'artifacts', 'resume-summary.json'), 'utf8')).text);
@@ -50,15 +62,15 @@ test('a run whose last try passed shows the delivered text, as before', async ()
 
 // a list-of-items line: try 1 delivered, try 2 failed its checks
 const FIELDS = [{ name: 'title', spec: { kind: 'text', required: true, minChars: 1 }, rule: 1, by: 'you' }];
-const shape = (attempts) => {
+const shape = (attempts, arbiter = ARBITER, lastGap = 'bad') => {
   const part = buildShapePart({ text: 'the items', fields: FIELDS });
   const { root, runDir } = runFolder({ s1: { results: [{ title: 'old' }] } }, null);
   for (const [n, ok] of [[1, true], [2, false]]) appendChecks(runDir, { step: 's1', try: n, at: '2026-12-01T00:00:00Z', lastRound: n, checks: [{ n: 3, text: 'items', ok, result: null, source: 'x' }], output: null });
   const row = (n, verdict, gap) => ({ step: 's1', attempt: n, class: 'green', verdict, gap, model: 'm', tokens: {} });
   const declaration = { steps: [{ fromLine: 1, goal: 'List', emits: 's1', close: { class: 'green', itemShape: { fields: part.fields } } }] };
   return buildResult({
-    flow: 'job', runId: 'run-1', runDir, root, flowRead: { declaration, lines: [{ n: 1, text: 'List', guardrail: 'g' }] }, arbiter: ARBITER, historyRow: { outcome: 'red' },
-    auditRows: [row(1, 'green', null), row(2, 'red', 'bad')], logJson: { attempts }, notChecked: [], readNotes: [], setupRows: [], door: null,
+    flow: 'job', runId: 'run-1', runDir, root, flowRead: { declaration, lines: [{ n: 1, text: 'List', guardrail: 'g' }] }, arbiter, historyRow: { outcome: 'red' },
+    auditRows: [row(1, 'green', null), row(2, 'red', lastGap)], logJson: { attempts }, notChecked: [], readNotes: [], setupRows: [], door: null,
   }).lines[0];
 };
 const entry = (n, verdict, gap, title) => ({ step: 's1', attempt: n, class: 'green', verdict, gap, modelOutput: { results: [{ title }], done: true } });
@@ -68,4 +80,18 @@ test('a list-of-items line: the items are the failed last try\'s, not the delive
   assert.match(JSON.stringify(shape([entry(1, 'green', null, 'old'), entry(2, 'red', 'bad', 'newest')]).shape), /newest/);
   assert.doesNotMatch(JSON.stringify(shape([entry(1, 'green', null, 'old'), entry(2, 'red', 'bad', 'newest')]).shape), /"old"/);
   assert.equal(shape([entry(1, 'red', 'x', 'older red')]).shape, null);
+});
+
+// a job that reads a web page: its card has no checks list (M10 am9), and item 5 holds for it all the same
+const PAGE_ARBITER = { ...ARBITER, sources: [{ role: 'listing', kind: 'page', path: 'https://example.invalid/x' }] };
+
+test('a page job: a redo that fails shows the failed try\'s items with their reds, and still no checks list', () => {
+  const gap = 'line 1: item 1: "title" is too long (30 characters, at most 9)';
+  const row = { step: 's1', attempt: 2, class: 'green', verdict: 'red', gap, modelOutput: { results: [{ title: 'newest' }], done: true } };
+  const l = shape([entry(1, 'green', null, 'old'), row], PAGE_ARBITER, gap);
+  assert.deepEqual(titles(l), ['newest']);
+  assert.equal(l.shape.rows[0].cells[0].mark, 'r');
+  assert.equal(l.shape.errors.length, 1);
+  assert.match(l.shape.errors[0], /^item 1: title is too long/);
+  assert.deepEqual(l.checks, []);
 });

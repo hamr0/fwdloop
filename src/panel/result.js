@@ -268,7 +268,7 @@ export function shapeAnswerOf({ runDir, step, line, logJson, failed = null }) {
 
 /**
  * M28 am5 item 5: the step's newest checked try, when a check of it failed: `{saved}` = its log.json entry, null when none was saved. Null = it passed, or no checks are recorded.
- * @param {string} stepId @param {any[]} diary @param {any[]} auditRows @param {any} logJson @returns {{saved: any}|null}
+ * @param {string} stepId @param {any[]} diary `readChecks(runDir)`, page jobs too @param {any[]} auditRows @param {any} logJson @returns {{saved: any}|null}
  */
 function failedLastTry(stepId, diary, auditRows, logJson) {
   const newest = newestChecksOf(diary, stepId);
@@ -292,8 +292,9 @@ export function buildResult({
   const cited = readCitedChecks(runDir);
   const record = cited.present && cited.ok ? cited.lines : [];
   const urls = pageUrlsByRole(arbiter);
+  const checks = readChecks(runDir);
   // am9: a page job's card is bareloop's (no checks list); every other job lists what each step checked
-  const diary = urls.size === 0 ? readChecks(runDir) : [];
+  const diary = urls.size === 0 ? checks : [];
   // M10b am2: the block of every job line that reads a sheet (guardrails, Checked with ✓ / ✗ and what was found, Not checked), from the signed job and the run's
   // the sheet section of line-checks.json; it is there with no rows found and when the result is written to a doc
   const sheetBlocks = sheetLineBlocks({ declaration, lines: flowRead.lines, csvRoles: csvRolesOf(arbiter), record: readSheetChecks(runDir) });
@@ -308,10 +309,12 @@ export function buildResult({
     // M15 item 2: a line whose step wrote text (no facts) shows that text, from the step's own artifact (`{text}`); a sheet line keeps its block
     if (!c && out.sheet === null) {
       const written = (declaration?.steps ?? []).filter((st) => st.fromLine === l.n).map((st) => {
-        const failed = failedLastTry(st.emits, diary, auditRows, logJson);
-        if (failed) return failed.saved ? answerTextOf(failed.saved.modelOutput) || null : null;
         const a = readArtifactResult(runDir, st.emits);
-        return a.ok && isStr(a.value?.text) && a.value.text !== '' ? a.value.text : null;
+        if (!a.ok || !isStr(a.value?.text) || a.value.text === '') return null;
+        // M28 am5 item 5: where the step's artifact holds an answer and the last checked try failed, that try's saved text is shown, or none
+        const failed = failedLastTry(st.emits, checks, auditRows, logJson);
+        if (!failed) return a.value.text;
+        return failed.saved ? answerTextOf(failed.saved.modelOutput) || null : null;
       }).filter((x) => x !== null);
       if (written.length > 0) out.answer = written.join('\n\n');
     }
@@ -319,7 +322,7 @@ export function buildResult({
     const shapeStep = (declaration?.steps ?? []).find((st) => st.fromLine === l.n && st.close && typeof st.close.itemShape === 'object' && st.close.itemShape !== null && Array.isArray(st.close.itemShape.fields));
     if (shapeStep) {
       out.kind = 'shape';
-      const got = shapeAnswerOf({ runDir, step: shapeStep, line: l.n, logJson, failed: failedLastTry(shapeStep.emits, diary, auditRows, logJson) });
+      const got = shapeAnswerOf({ runDir, step: shapeStep, line: l.n, logJson, failed: failedLastTry(shapeStep.emits, checks, auditRows, logJson) });
       out.shape = got === null ? null : shapeResultModel({ part: shapeStep.close.itemShape, results: got.results, reds: got.reds, rules: lineRulesOf(l) });
       if (!out.notChecked.includes(SHAPE_TRUTH_WORDS)) out.notChecked = [...out.notChecked, SHAPE_TRUTH_WORDS];
       return out;
