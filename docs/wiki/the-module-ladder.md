@@ -6432,6 +6432,7 @@ Must fail when: a failed AI call says the plan or the checks failed; a real chec
 
 **Built after signing — not signed text.**
 
+- Built 2027-01-01 on branch m28-am5-flat-audit; released in 0.51.0.
 - **One owner of a try's saved text:** `src/panel/trytext.js`. The Audit (`src/panel/data.js`) and the Result tab (`src/panel/result.js`) both ask it. A try is matched to its `log.json` entry by step and try number, with the same verdict and gap, so it never takes another try's text.
 - **"The AI was called"** is read from the audit row: it names a model or counts tokens. A try stopped by the money cap before the call, or a sheet refused at $0, has neither, so it has no fold.
 - **Names** are the ones saved (`results.1.values.price`), not the friendly ones of the written file. Text with other fields shows every field as `name: value`. The written result file is unchanged: the "keep an empty name" switch of `leaves` (`src/report.js`) is off there.
@@ -6453,6 +6454,7 @@ Must fail when: a failed AI call says the plan or the checks failed; a real chec
 
 **Built after signing — not signed text.**
 
+- Built 2027-01-01 on branch m28-am5-flat-audit; released in 0.51.0.
 - **In place of am5 item 1 for Flat:** only the "Needs you" line sits above the list. It and Grouped are unchanged.
 - **The learnings fold too:** the first build missed it and left it above the Flat list; a self-review found it and hamr picked plain rows. Step reads `learnings`: the fold's head line (Gap, with its `[✓]` in Verdict), its note, then for each hint its title line and one row per line of its table (the label in Action, the words in Gap, several lines kept as lines). They are the list's first rows, before the schedule's, under All. One reader, `auditLearningsWords` (`src/panel/index.html`), gives the words to Grouped's fold and to Flat.
 - **One reader of the checks:** `auditCheckBlocks` (`src/panel/index.html`) gives the fold's rows, block by block, to Grouped's fold and to Flat.
