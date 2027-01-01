@@ -6441,3 +6441,12 @@ Must fail when: a failed AI call says the plan or the checks failed; a real chec
 - **A call that gave no answer** (am5a item 1): `log.json` then holds our own error sentence, a string, where an answer is an object. That is decided by type in `src/panel/trytext.js`: the fold reads `not recorded`, and Result never takes the sentence as an answer. The sentence stays in the Gap.
 - Tests: `test/m28-am5-trytext`, `-audit`, `-page`, `-result`. Re-pointed to the blocks' new place or to the try rows: `m16-p4-walk`, `m8-6-box`, `m9-am9-am11`, `m4d-am26`; the sideways-spill loops of `m4d-am29-audit` and `m8-am7-audit` now cover the blocks above the step cards too.
 - **Count corrected:** the "43 of 547" in the am5a "Why" line was too low; on the built code it is 135 of 617 model tries (F362 correction). Since 2026-11-03 only two: a failed AI call and a try stopped halfway.
+
+**M28 am5b — SIGNED by hamr 2027-01-01 ("sign m28 am5b"), the text exactly as shown, below (.claude/scratch/m28-am5/m28-am5b-shown.md, sha256 bc3e1e9f9e5f…).** Why: hamr's look at the built Flat view on `m20-walk-8b` run-2: the schedule and the checks were still folds above the list ("what's the point of flat then if not inlude everything? … grouped are stacked and flat is not"). It changes am5 item 1 for Flat only.
+
+**M28 am5b: Flat is one plain list.**
+
+1. In Flat there are no folds above the list. Each row inside the schedule fold and the checks fold is a row in the list, at the top, with the same words as in Grouped. They show under All.
+2. Grouped stays as it is. A try's row in Flat still opens on a click.
+
+**Must fail when:** Flat shows a fold above the list, or a schedule or checks row is in Grouped but not in Flat.
