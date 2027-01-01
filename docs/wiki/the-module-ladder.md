@@ -6420,3 +6420,12 @@ Must fail when: a failed AI call says the plan or the checks failed; a real chec
 **Must fail when:** a block or a try detail shows in Grouped but not in Flat; a closed Flat row changes by a word; the AI's text is shortened, reworded or shown under another try; the Flat list is cut at the bottom or the page scrolls sideways at any width from 320 to 1920 px; on `m20-walk-8b` run-2, Result shows the try 3 answer beside the try 6 fail.
 
 **Done when:** the tests were red first and are green, the full test run is green, and hamr has looked at `m20-walk-8b` run-2 and `orders-long` run-1 on the real panel.
+
+**M28 am5a — SIGNED by hamr 2027-01-01 ("sign m28 am5a."), the text exactly as shown, below (.claude/scratch/m28-am5/m28-am5a-shown.md, sha256 8406d62e01c3…).** Why: F362 (docs/logs/FINDINGS.md) found 43 of 547 saved model tries with no saved text, and am5 does not say what their fold reads, nor whether the `done` and `blocker` fields are part of what the AI wrote.
+
+**M28 am5a: what the fold says when nothing was saved, and what it leaves out.**
+
+1. **Nothing saved.** When a run has ended and the AI's text for a try was not saved, the fold `what the AI wrote` says `not recorded`. A try where the AI was never called has no fold.
+2. **Left out.** The fold shows the answer that was checked, without its `done` yes/no and without an empty `blocker`. A filled `blocker` shows as a `blocker: value` line.
+
+**Must fail when:** a try with no saved text shows no fold, or shows another try's text, though the AI was called; a filled `blocker` is missing.
