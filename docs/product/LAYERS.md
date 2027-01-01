@@ -85,6 +85,11 @@ ENDED:  passed · failed · stopped · expired
   failed           → read why; fix the job; sign again
   stopped / capped → Resume, once the cause is gone
   expired          → a person must reopen it (Reopen, on the Ask tab or the Run tab)
+  The Audit tab has two views. Grouped folds the tries under their step. Flat is one plain list: the learnings,
+  schedule and checks rows are rows at its top (under All), a "Needs you" note stays above it, and a try's row opens
+  on a click. In both, each try has a fold `what the AI wrote`: its saved text, whole, or `not recorded`
+  (`saved when the run pauses or ends` while the run works). After a failed redo, Result shows the last try's answer
+  beside its checks, or none if none was saved, never an older one that passed. [M28 am5, am5a, am5b, not released]
   │
   ▼
 NEXT TIME: a trigger reruns the same signed job.  [M9, released in 0.18.0: set When on a job with one good run; the panel starts it while it is open. A schedule is its own signed file (`schedule.json` beside the job, with one queue file), so setting or cancelling one never re-signs the job (M9 am20, released in 0.20.0).]
