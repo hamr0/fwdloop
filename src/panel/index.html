@@ -4060,11 +4060,6 @@
     wrap.setAttribute("data-testid", "audit-grid-" + g.step);
     wrap.innerHTML = gridTableHtml(pid, model) + '<div class="fx-errors" id="fxerr-' + pid + '" hidden></div>' + gridJudgedHtml(model);
     wrap.insertAdjacentHTML("beforeend", gridRoundsHtml(model));
-    // M28 am5 item 3: each try's block ends with what the AI wrote on it, off that try's own audit row
-    (g.rows || []).forEach(function(r){
-      if(!r.said || typeof r.foldTry !== "number" || (typeof only === "number" && r.foldTry !== only)) return;
-      wrap.querySelectorAll("div[data-fxtry]")[typeof only === "number" ? 0 : r.foldTry].appendChild(saidEl(r.said));
-    });
     renderGridErrors(wrap, pid, model, st);
     var toggle = function(tn, force, focusRow){
       st.open[tn] = force === undefined ? !st.open[tn] : force;
@@ -4171,6 +4166,12 @@
     } else {
       body.appendChild(buildGridEl(g));
     }
+    // M28 am5 item 3: each try's block ends with what the AI wrote on it, off that try's own audit row; a row that is of no try's block ends the fold
+    var blocks = body.querySelectorAll("div[data-fxtry]"), only = f.only;
+    (g.rows || []).forEach(function(r){
+      if(!r.said || (typeof only === "number" && r.foldTry !== only)) return;
+      (blocks[typeof only === "number" ? 0 : r.foldTry] || body).appendChild(saidEl(r.said));
+    });
     return body;
   }
   var auditExpanded = {}; // step -> true/false once a human toggled it; reset when the run changes

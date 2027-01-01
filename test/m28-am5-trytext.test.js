@@ -8,7 +8,6 @@ import { renderReportBody } from '../src/report.js';
 test('plain text is kept byte for byte, done and an empty blocker are left out', () => {
   const t = '# Head\n\n  two  spaces {braces} [and] "quotes"\n';
   assert.equal(answerTextOf({ text: t, done: true, blocker: '' }), t);
-  assert.equal(answerTextOf(t), t);
 });
 
 test('a filled blocker is a `blocker: value` line, and then every field is named', () => {
@@ -43,6 +42,13 @@ test('nothing saved: a run working now says so, an ended one says not recorded',
   assert.deepEqual(saidOfRows([row()], [], true), [{ working: true }]);
   assert.deepEqual(saidOfRows([row()], [], false), [{ missing: true }]);
   assert.deepEqual(saidOfRows([row()], undefined, false), [{ missing: true }], 'no log.json at all');
+});
+
+test('a saved string is our own error sentence, never the AI\'s answer: not recorded, and no other row\'s text either', () => {
+  const rows = [row({ gap: 'g' }), row({ gap: 'g' })];
+  const log = [entry({ modelOutput: { text: 'first' } }), entry({ modelOutput: 'truncated: 16000 tokens, no tool call' })];
+  assert.deepEqual(saidOfRows(rows, log, false), [{ text: 'first' }, { missing: true }]);
+  assert.deepEqual(saidOfRows([row()], [entry({ modelOutput: null })], false), [{ missing: true }]);
 });
 
 test('no fold where the AI was never called, or on a row that is not a model try', () => {

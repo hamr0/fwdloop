@@ -34,6 +34,15 @@ test('the last try failed and its text was not saved: no older answer is shown',
   assert.equal(summary(w).answer, undefined);
 });
 
+test('the last try failed and the log holds only our error sentence for it: it is not shown as the answer', async () => {
+  const w = await buildWorld({ redo: true, redoFails: true });
+  const log = logOf(w);
+  const last = log.attempts.findLastIndex((a) => a.step === 'resume-summary');
+  log.attempts[last] = { ...log.attempts[last], modelOutput: 'truncated: 16000 tokens, no tool call' };
+  writeFileSync(path.join(w.runDir, 'log.json'), JSON.stringify(log));
+  assert.equal(summary(w).answer, undefined);
+});
+
 test('a run whose last try passed shows the delivered text, as before', async () => {
   const w = await buildWorld({ redo: true });
   assert.equal(summary(w).answer, JSON.parse(readFileSync(path.join(w.runDir, 'artifacts', 'resume-summary.json'), 'utf8')).text);

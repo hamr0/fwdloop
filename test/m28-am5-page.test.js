@@ -109,6 +109,24 @@ test('what the AI wrote is each try\'s own text, whole', { skip: SKIP }, async (
   assert.deepEqual(got, texts.map((x) => ['what the AI wrote', false, x]));
 });
 
+test('a saved text whose row is of no try of the fold still shows in Grouped, as in Flat', { skip: SKIP }, async (t) => {
+  // no saved run has such a row: the server's answer is changed on the way to the page
+  const o = await open(t, { init: `(() => { const real = window.fetch; window.fetch = async (u, o) => { const r = await real(u, o); if (!/\\/audit$/.test(String(u).split('?')[0])) return r;
+    const j = await r.json(); const first = j.groups.find((x) => x.step === '${STEP}').rows.find((x) => x.said), n = first.attempt; delete first.foldTry;
+    j.rows.forEach((x) => { if (x.step === '${STEP}' && x.said && x.attempt === n) delete x.foldTry; });
+    return new Response(JSON.stringify(j), { status: r.status, headers: { 'content-type': 'application/json' } }); }; })()` });
+  if (!o) return;
+  const { chrome } = o;
+  const texts = (root) => chrome.ev(`Array.from(document.querySelectorAll('${root} [data-testid="audit-said"] pre')).map(function(e){ return e.textContent; }).sort()`);
+  const grouped = await texts(`[data-testid="audit-fold-body-${STEP}"]`);
+  await view(chrome, 'flat');
+  await chrome.ev(openAll);
+  const flat = await texts(`#audit-tbody [data-testid^="audit-fold-body-${STEP}-open-"]`);
+  const alone = await texts('#audit-tbody > tr.audit-open .audit-open-box > [data-testid="audit-said"]');
+  assert.equal(alone.length, 1);
+  assert.deepEqual(grouped, [...flat, ...alone].sort());
+});
+
 test('a Flat row opens by click, Enter and Space, stays open when the page repaints, and a click inside does not close it', { skip: SKIP }, async (t) => {
   const o = await open(t);
   if (!o) return;
