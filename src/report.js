@@ -23,14 +23,17 @@ export const askLineWords = askLineAcceptedText;
 /** the Result tab's note for a report saved under a new name (code-owned; the page types no words) @param {string} taken */
 export const REPORT_RENAMED = reportRenamedText;
 
-/** one value as leaf lines `{parts, text}`: parts are the names on the way in; a string as it is, a number or boolean written out; a list of plain values joined by ", "; null as empty */
-/** @param {string[]} parts @param {any} v @returns {{parts: string[], text: string}[]} */
-function leaves(parts, v) {
+/** one value as leaf lines `{parts, text}`: parts are the names on the way in; a string as it is, a number or boolean written out; a list of plain values joined by ", "; null as empty. `keepEmpty`: an object with no
+ *  names is a line of its own instead of none (the Audit's `what the AI wrote`, M28 am5; the written file leaves it off) */
+/** @param {string[]} parts @param {any} v @param {boolean} [keepEmpty] @returns {{parts: string[], text: string}[]} */
+export function leaves(parts, v, keepEmpty = false) {
   if (v === null || v === undefined) return [{ parts, text: '' }];
   if (SCALAR.includes(typeof v)) return [{ parts, text: `${v}` }];
   if (Array.isArray(v) && v.every((x) => x === null || SCALAR.includes(typeof x))) return [{ parts, text: v.join(', ') }];
-  if (Array.isArray(v)) return v.flatMap((x, i) => leaves([...parts, `${i + 1}`], x));
-  return Object.entries(v).flatMap(([k, x]) => leaves([...parts, k], x));
+  if (Array.isArray(v)) return v.flatMap((x, i) => leaves([...parts, `${i + 1}`], x, keepEmpty));
+  const entries = Object.entries(v);
+  if (keepEmpty && entries.length === 0) return [{ parts, text: '' }];
+  return entries.flatMap(([k, x]) => leaves([...parts, k], x, keepEmpty));
 }
 
 /** @param {string} name split only at a lowercase-to-capital boundary, `_`, `-` and spaces, so `ID` stays one word */
