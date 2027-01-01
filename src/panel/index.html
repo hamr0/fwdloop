@@ -59,10 +59,14 @@
      breakpoints, and also owns the horizontal scroll for the Path column
      on narrow (390px) screens instead of leaving it to .pane-body. */
   .audit-table-scroll{overflow:auto;max-height:min(60vh,520px);max-width:100%;}
-  [data-testid="audit-table"] td.am, .audit-group table td.am{display:none;}
+  /* M28 am5 item 4: the Flat list has no short box of its own; the page scrolls, as in Grouped */
+  #audit-flat-wrap{max-height:none;overflow:visible;}
+  .audit-said{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit;}
+  /* `>` all through: an opened row holds tables of its own, drawn as in Grouped */
+  [data-testid="audit-table"] > tbody > tr > td.am, .audit-group table td.am{display:none;}
   /* z-index keeps rows from showing through the solid th background as
      they scroll under it. */
-  [data-testid="audit-table"] th{position:sticky;top:0;z-index:1;}
+  [data-testid="audit-table"] > thead > tr > th{position:sticky;top:0;z-index:1;}
   td{border-right:1px dotted var(--border);}
   td:last-child{border-right:none;}
   a{color:var(--accent);text-decoration:underline;}
@@ -340,6 +344,8 @@
   .rp-tabrow{display:flex;border-bottom:1px solid var(--border-strong);background:var(--panel2);}
   .rp-tabrow button{padding:10px 14px;min-height:44px;background:transparent;border:none;border-right:1px dotted var(--border-strong);font-size:13px;color:var(--text-dim);}
   .tabrow button[aria-selected="true"],.rp-tabrow button[aria-selected="true"]{background:var(--panel);color:var(--accent);font-weight:700;box-shadow:inset 0 -2px 0 var(--accent);}
+  /* M28 am5: the five tabs of a run with a Result are 4px wider than a 320px screen at the side padding above */
+  @media (max-width: 360px){ .rp-tabrow button{padding-left:11px;padding-right:11px;} }
 
   .counters{display:block;padding:9px 12px;border:none;border-bottom:2px solid var(--border-strong);background:var(--panel2);color:var(--text-dim);margin:-12px -12px 14px;font-size:12px;font-weight:700;white-space:normal;overflow-wrap:break-word;}
   .counters b,.counters span{color:var(--accent);}
@@ -916,28 +922,28 @@
   @media (max-width: 810px), (min-width: 900px) and (max-width: 1440px){
     /* display:block: a table would size itself to its nowrap cells' content and run wider than the screen */
     [data-testid="audit-table"], .audit-group table{display:block;width:100%;max-width:100%;}
-    [data-testid="audit-table"] thead, .audit-group table thead{
+    [data-testid="audit-table"] > thead, .audit-group table thead{
       position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;
     }
-    [data-testid="audit-table"] tbody, .audit-group table tbody{display:block;}
-    [data-testid="audit-table"] tr, .audit-group table tr{
+    [data-testid="audit-table"] > tbody, .audit-group table tbody{display:block;}
+    [data-testid="audit-table"] > tbody > tr, .audit-group table tr{
       display:flex;flex-wrap:nowrap;align-items:center;column-gap:8px;border-bottom:1px solid var(--border);padding:4px 6px;box-sizing:border-box;max-width:100%;overflow:hidden;
     }
-    [data-testid="audit-table"] td, .audit-group table td{
+    [data-testid="audit-table"] > tbody > tr > td, .audit-group table td{
       display:none;border:none;padding:0;min-width:0;box-sizing:border-box;white-space:nowrap;
     }
-    [data-testid="audit-table"] td.am, .audit-group table td.am,
-    [data-testid="audit-table"] td[data-label="Attempt"], .audit-group table td[data-label="Attempt"],
-    [data-testid="audit-table"] td[data-label="Step"], .audit-group table td[data-label="Step"],
-    [data-testid="audit-table"] td[data-label="Verdict"], .audit-group table td[data-label="Verdict"]{display:block;}
-    [data-testid="audit-table"] td[data-label="Attempt"]::before, .audit-group table td[data-label="Attempt"]::before{content:"#";}
-    [data-testid="audit-table"] td[data-label="Attempt"]:empty::before, .audit-group table td[data-label="Attempt"]:empty::before{content:none;}
-    [data-testid="audit-table"] td.am-glyph, .audit-group table td.am-glyph{order:1;flex:0 0 auto;}
-    [data-testid="audit-table"] td[data-label="Attempt"], .audit-group table td[data-label="Attempt"]{order:2;flex:0 0 auto;color:var(--text-dim);}
-    [data-testid="audit-table"] td[data-label="Step"], .audit-group table td[data-label="Step"]{order:3;flex:1 1 0;overflow:hidden;text-overflow:ellipsis;}
-    [data-testid="audit-table"] td[data-label="Verdict"], .audit-group table td[data-label="Verdict"]{order:4;flex:0 1 auto;max-width:9em;white-space:normal;overflow-wrap:anywhere;}
-    [data-testid="audit-table"] td.am-cost, .audit-group table td.am-cost{order:5;flex:0 0 auto;}
-    [data-testid="audit-table"] td.am-time, .audit-group table td.am-time{order:6;flex:0 0 auto;color:var(--text-dim);}
+    [data-testid="audit-table"] > tbody > tr > td.am, .audit-group table td.am,
+    [data-testid="audit-table"] > tbody > tr > td[data-label="Attempt"], .audit-group table td[data-label="Attempt"],
+    [data-testid="audit-table"] > tbody > tr > td[data-label="Step"], .audit-group table td[data-label="Step"],
+    [data-testid="audit-table"] > tbody > tr > td[data-label="Verdict"], .audit-group table td[data-label="Verdict"]{display:block;}
+    [data-testid="audit-table"] > tbody > tr > td[data-label="Attempt"]::before, .audit-group table td[data-label="Attempt"]::before{content:"#";}
+    [data-testid="audit-table"] > tbody > tr > td[data-label="Attempt"]:empty::before, .audit-group table td[data-label="Attempt"]:empty::before{content:none;}
+    [data-testid="audit-table"] > tbody > tr > td.am-glyph, .audit-group table td.am-glyph{order:1;flex:0 0 auto;}
+    [data-testid="audit-table"] > tbody > tr > td[data-label="Attempt"], .audit-group table td[data-label="Attempt"]{order:2;flex:0 0 auto;color:var(--text-dim);}
+    [data-testid="audit-table"] > tbody > tr > td[data-label="Step"], .audit-group table td[data-label="Step"]{order:3;flex:1 1 0;overflow:hidden;text-overflow:ellipsis;}
+    [data-testid="audit-table"] > tbody > tr > td[data-label="Verdict"], .audit-group table td[data-label="Verdict"]{order:4;flex:0 1 auto;max-width:9em;white-space:normal;overflow-wrap:anywhere;}
+    [data-testid="audit-table"] > tbody > tr > td.am-cost, .audit-group table td.am-cost{order:5;flex:0 0 auto;}
+    [data-testid="audit-table"] > tbody > tr > td.am-time, .audit-group table td.am-time{order:6;flex:0 0 auto;color:var(--text-dim);}
     /* no step cell (grouped view): the verdict takes the slack so cost and time sit at the right */
     .audit-group table td[data-label="Verdict"]{flex:1 1 0;}
     /* EVERY entry opens on a tap (not only one with a gap): the line above shortens the step and verdict with an
@@ -945,9 +951,9 @@
     tr.audit-tap{cursor:pointer;}
     tr.audit-tap td.am-glyph::after{content:"\25B8";margin-left:2px;color:var(--text-faint);}
     tr.audit-tap.open td.am-glyph::after{content:"\25BE";}
-    [data-testid="audit-table"] td.am.am-detail, .audit-group table td.am.am-detail{display:none;}
-    [data-testid="audit-table"] tr.open, .audit-group table tr.open{flex-wrap:wrap;}
-    [data-testid="audit-table"] tr.open td.am-detail, .audit-group table tr.open td.am-detail{
+    [data-testid="audit-table"] > tbody > tr > td.am.am-detail, .audit-group table td.am.am-detail{display:none;}
+    [data-testid="audit-table"] > tbody > tr.open, .audit-group table tr.open{flex-wrap:wrap;}
+    [data-testid="audit-table"] > tbody > tr.open > td.am-detail, .audit-group table tr.open td.am-detail{
       display:block;order:7;flex:0 0 100%;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:4px 0 2px;color:var(--text-dim);
     }
     td.am-detail .am-d{margin:0 0 3px;}
@@ -1120,6 +1126,16 @@
     .mc-t .pv-m-name{padding-left:0;}
     .pv-refcell:empty{display:none;}
   }
+  /* M28 am5: an opened row's box, after the one-line rules so it wins at every width; `contain` keeps its tables from widening the list (they scroll in their own boxes, as in Grouped) */
+  [data-testid="audit-table"] > tbody > tr.audit-open[hidden], .audit-group table > tbody > tr.audit-open[hidden]{display:none;}
+  @media (max-width: 810px), (min-width: 900px) and (max-width: 1440px){
+    [data-testid="audit-table"] > tbody > tr.audit-open:not([hidden]), .audit-group table > tbody > tr.audit-open:not([hidden]){display:block;overflow:visible;}
+    [data-testid="audit-table"] > tbody > tr.audit-open > td, .audit-group table > tbody > tr.audit-open > td{display:block;white-space:normal;width:100%;}
+  }
+  .audit-open-box{contain:inline-size;min-width:0;}
+  [data-testid="audit-table"] > tbody > tr > td[data-label="Gap"]{overflow-wrap:anywhere;}
+  /* stacked layout: the page scrolls, so the pane is no scroll box and the column names stick to the page */
+  @media (max-width: 899px){ .pane-body:has(#audit-flat-wrap:not([hidden])){overflow:visible;} }
 </style>
 </head>
 <body>
@@ -3969,6 +3985,55 @@
     if(withOut.length > 1) html += '<details class="rounds-fold" style="margin-left:0" data-testid="judged-all"><summary>all tries</summary><div class="rf-body">' + withOut.map(gridJudgedLine).join("") + "</div></details>";
     return html;
   }
+  // M28 am5 item 3, am5a: the ONE drawing of a try's saved text, both views; `said` is the server's {text}, {working} or {missing}
+  function saidEl(said){
+    var d = foldEl("details", "rounds-fold", null, "audit-said");
+    d.appendChild(foldEl("summary", null, "what the AI wrote"));
+    var body = foldEl("div", "rf-body");
+    if(said.working) body.appendChild(foldEl("div", "hint", "saved when the run pauses or ends"));
+    else if(said.missing) body.appendChild(foldEl("div", "hint", "not recorded"));
+    else body.appendChild(foldEl("pre", "audit-said", said.text));
+    d.appendChild(body);
+    return d;
+  }
+  // M28 am5 item 2: what an audit row opens to: its try of the step's fold, drawn by Grouped's own builder, else its saved text; null = nothing
+  function rowOpenEl(r, groups, key){
+    var g = groups && typeof r.foldGroup === "number" ? groups[r.foldGroup] : null;
+    var f = g && g.fold;
+    if(f && typeof r.foldTry === "number"){
+      var n = f.tries[r.foldTry].n;
+      // the step name only makes this copy's element ids its own
+      return buildFoldBodyEl({ step: g.step + "-open-" + key.replace(/\u0000/g, "-"), rows: g.rows, fold: { who: f.who, tries: f.tries, only: r.foldTry, rows: (f.rows || []).filter(function(x){ return x.try === n; }) } });
+    }
+    return r.said ? saidEl(r.said) : null;
+  }
+  // adds a row and, under it while the row is open, what it opens to; `key` keeps it open across a re-draw (`auditExpanded`). Returns the redraw for a caller that sets `.open` itself.
+  function addOpeningRow(tbody, tr, r, groups, key, cols){
+    tbody.appendChild(tr);
+    var detail = null;
+    function show(){
+      var open = tr.classList.contains("open");
+      if(open && !detail){
+        var body = rowOpenEl(r, groups, key);
+        if(body){
+          var box = foldEl("div", "audit-group audit-fold audit-open-box");
+          box.appendChild(body);
+          var td = document.createElement("td");
+          td.colSpan = cols;
+          td.appendChild(box);
+          detail = foldEl("tr", "audit-open");
+          detail.appendChild(td);
+          tr.parentNode.insertBefore(detail, tr.nextSibling);
+        }
+      }
+      if(detail) detail.hidden = !open;
+    }
+    function toggled(){ auditExpanded[key] = tr.classList.contains("open"); show(); }
+    tr.addEventListener("click", toggled);
+    tr.addEventListener("keydown", function(ev){ if(ev.key === "Enter" || ev.key === " ") toggled(); });
+    if(auditExpanded[key] === true){ tr.classList.add("open"); tr.setAttribute("aria-expanded", "true"); show(); }
+    return show;
+  }
   function renderGridErrors(wrap, pid, model, st){
     var host = wrap.querySelector(".fx-errors");
     var html = gridErrorsHtml(pid, model, st);
@@ -3987,13 +4052,19 @@
   // a model step's body below its tally: the grid (hints row, every-step row, the close's checks), the errors area, the judged line, then the rounds folds
   function buildGridEl(g){
     var pid = String(g.step).replace(/[^A-Za-z0-9_-]/g, "_");
-    var model = gridModelOf(g.fold);
+    var model = gridModelOf(g.fold), only = g.fold.only;
+    if(typeof only === "number") model.tries = [model.tries[only]];   // M28 am5: an opened row is one column; the check rows stay the step's
     var st = { open: gridDefaultOpen(model), more: {}, hint: {}, hmore: {}, memo: {}, mmore: {} };
     var wrap = document.createElement("div");
     wrap.setAttribute("data-fxpart", pid);
     wrap.setAttribute("data-testid", "audit-grid-" + g.step);
     wrap.innerHTML = gridTableHtml(pid, model) + '<div class="fx-errors" id="fxerr-' + pid + '" hidden></div>' + gridJudgedHtml(model);
     wrap.insertAdjacentHTML("beforeend", gridRoundsHtml(model));
+    // M28 am5 item 3: each try's block ends with what the AI wrote on it, off that try's own audit row
+    (g.rows || []).forEach(function(r){
+      if(!r.said || typeof r.foldTry !== "number" || (typeof only === "number" && r.foldTry !== only)) return;
+      wrap.querySelectorAll("div[data-fxtry]")[typeof only === "number" ? 0 : r.foldTry].appendChild(saidEl(r.said));
+    });
     renderGridErrors(wrap, pid, model, st);
     var toggle = function(tn, force, focusRow){
       st.open[tn] = force === undefined ? !st.open[tn] : force;
@@ -4095,7 +4166,7 @@
     var f = g.fold, human = f.who === "human";
     var body = foldEl("div", "audit-fold-body", null, "audit-fold-body-" + g.step);
     if(human){
-      (f.tries || []).forEach(function(t){ body.appendChild(foldTryEl(t)); });
+      (f.tries || []).forEach(function(t, i){ if(typeof f.only !== "number" || i === f.only) body.appendChild(foldTryEl(t)); });
       body.appendChild(foldRoundsEl(g));
     } else {
       body.appendChild(buildGridEl(g));
@@ -4382,7 +4453,7 @@
       wrap.appendChild(header);
       if(noRecord){ container.appendChild(wrap); return; }   // nothing to open: the header already says "no draft record"
       // M4d am29: a step with a fold draws it (design lab C); a step without one (an older run, the Draft, the run's own group) keeps its table as before
-      var table, tbody;
+      var table, tbody, showOnly = null;
       if(g.fold){
         table = buildFoldBodyEl(g);
         table.hidden = !isOpen;
@@ -4392,7 +4463,11 @@
         table.hidden = !isOpen;
         table.innerHTML = "<thead><tr><th>Attempt</th><th>Action</th><th>Gap</th><th>Cost</th><th>Verdict</th><th>Close</th><th>Time</th></tr></thead><tbody></tbody>";
         tbody = table.querySelector("tbody");
-        rows.forEach(function(r){ tbody.appendChild(buildAuditRowEl(r, false)); });
+        rows.forEach(function(r){
+          var tr = buildAuditRowEl(r, false);
+          if(!r.said){ tbody.appendChild(tr); return; }
+          showOnly = addOpeningRow(tbody, tr, r, result.groups, "\u0000row" + foldKey + "\u0000" + g.rows.indexOf(r), 7);
+        });
         table.setAttribute("data-testid", "audit-table-grouped-" + g.step);
       }
       wrap.appendChild(table);
@@ -4403,6 +4478,7 @@
         var only = tbody.firstChild;
         only.classList.toggle("open", open);
         only.setAttribute("aria-expanded", open ? "true" : "false");
+        if(showOnly) showOnly();
       }
       syncSingleRow(isOpen);
       function toggleAuditGroup(){
@@ -4428,8 +4504,8 @@
     tbody.innerHTML = "";
     if(!result) return false;
     var dr = result.draft && result.draft.present ? result.draft.rows : [];
-    var rows = dr.concat(result.empty ? [] : result.rows).filter(auditRowMatchesFilter);
-    rows.forEach(function(r){ tbody.appendChild(buildAuditRowEl(r, true)); });
+    var all = dr.concat(result.empty ? [] : result.rows), rows = all.filter(auditRowMatchesFilter);
+    rows.forEach(function(r){ addOpeningRow(tbody, buildAuditRowEl(r, true), r, result.groups, "\u0000flat" + all.indexOf(r), 8); });
     return rows.length > 0;
   }
   var auditViewMode = "grouped";

@@ -45,7 +45,7 @@ const TOP = '[data-testid="audit-group-schedule"], [data-testid="audit-needs-lef
 const FACTS = `window.__facts = function(sel){
   var root = document.querySelector(sel), out = [];
   var n = function(s){ return String(s).replace(/\\s+/g, ' ').trim(); };
-  var stepOf = function(el){ var w = el.closest('[data-testid^="audit-grid-"], [data-testid^="audit-fold-body-"]'); return (w ? w.getAttribute('data-testid') : '').replace(/^audit-(grid|fold-body)-/, '').replace(/-[rd]\\d+$/, ''); };
+  var stepOf = function(el){ var w = el.closest('[data-testid^="audit-grid-"], [data-testid^="audit-fold-body-"]'); return (w ? w.getAttribute('data-testid') : '').replace(/^audit-(grid|fold-body)-/, '').replace(/-open-.*$/, ''); };
   var each = function(q, f){ Array.prototype.forEach.call(root.querySelectorAll(q), f); };
   each('table.grid', function(t){
     var heads = Array.from(t.tHead.rows[0].cells).slice(1).map(function(c){ return n(c.textContent); });
@@ -62,15 +62,12 @@ const FACTS = `window.__facts = function(sel){
   each('[data-testid="audit-try-line"]', function(e){ out.push([stepOf(e), 'try', n(e.textContent)].join(' | ')); });
   return Array.from(new Set(out));
 }`;
-// open every fold and button under `sel`
+// open every fold and button under `sel` (a few rounds: opening one draws more)
 const EXPAND = (sel) => `(async () => { var root = document.querySelector('${sel}');
-  for (var i = 0; i < 80; i += 1) {
-    var b = root.querySelector('h4[role="button"][aria-expanded="false"], [data-fxrow][aria-expanded="false"], [data-hint][aria-expanded="false"], [data-memo][aria-expanded="false"]');
-    var d = Array.from(root.querySelectorAll('details:not([open])'));
-    if (!b && d.length === 0) return;
-    if (b) b.click();
-    d.forEach(function(x){ x.open = true; });
-    await new Promise(function(r){ setTimeout(r, 30); });
+  for (var i = 0; i < 4; i += 1) {
+    root.querySelectorAll('h4[role="button"][aria-expanded="false"], [data-fxrow][aria-expanded="false"], [data-hint][aria-expanded="false"], [data-memo][aria-expanded="false"]').forEach(function(b){ if(b.getAttribute('aria-expanded') === 'false') b.click(); });
+    root.querySelectorAll('details:not([open])').forEach(function(d){ d.open = true; });
+    await new Promise(function(r){ setTimeout(r, 50); });
   }
 })()`;
 const ROWS = '#audit-tbody > tr.audit-tap';
@@ -152,7 +149,7 @@ for (const [name, working, words] of [['an ended run', false, 'not recorded'], [
     });
     if (!o) return;
     const got = await o.chrome.ev(`Array.from(document.querySelectorAll('[data-testid="audit-grid-${STEP}"] [data-testid="audit-said"] .rf-body')).map(function(e){ return e.textContent; })`);
-    assert.deepEqual(got, [words]);
+    assert.deepEqual(got, [words, words]);
   });
 }
 
@@ -160,6 +157,9 @@ test('no sideways scroll and no short box at any width, with every row open; the
   const o = await open(t, {
     shape: (w) => {
       for (let i = 0; i < 25; i += 1) appendTool(w.runDir, { step: STEP, try: 1, round: 1, at: new Date().toISOString(), tool: 'read', path: `inputs/a-very-long-folder-name-that-could-push-the-table-wider-than-a-phone/file-${i}.md`, decision: 'allow', rule: null });
+      // a gap with one long word and no space, as a saved run has (a cite of a long cell address)
+      const audit = path.join(w.runDir, 'audit.jsonl');
+      writeFileSync(audit, readFileSync(audit, 'utf8').replace(/"gap":"705 words/, `"gap":"${'artifacts/aging_text!K2:'.repeat(12)} 705 words`));
     },
   });
   if (!o) return;
@@ -189,4 +189,27 @@ test('no sideways scroll and no short box at any width, with every row open; the
     if (m.length) bad.push(`${width}: ${m.join(', ')}`);
   }
   assert.deepEqual(bad, []);
+});
+
+test('a run with no diary (no step fold): a row of the Grouped table and of Flat opens to what the AI wrote', { skip: SKIP }, async (t) => {
+  const chrome = await launchChrome();
+  if (!chrome) { t.skip('no chromium installed'); return; }
+  CLOSERS.push(async () => chrome.close());
+  const w = await buildWorld();
+  rmSync(path.join(w.runDir, 'diary.jsonl'));
+  const h = remember(await createPanelServer({ port: 0, root: w.root, settings: { home: w.home, env: {} } }));
+  HANDLES.push(h);
+  await chrome.open(`http://127.0.0.1:${h.port}/`, 1280);
+  assert.ok(await chrome.waitFor('!document.getElementById("run-content").hidden', 20000));
+  await chrome.ev('document.getElementById("tab-audit").click()');
+  assert.ok(await chrome.waitFor(`document.querySelector("#audit-tbody tr") && document.querySelector("[data-testid=audit-table-grouped-jd-text]")`, 20000));
+  const texts = (sel) => chrome.ev(`${seen(sel)}.map(function(e){ return e.querySelector('pre').textContent; })`);
+  // a step with one try opens its one row with the group, and that shows what it opens to
+  await chrome.ev('document.querySelector("#audit-group-jd-text h4").click()');
+  await chrome.ev('document.querySelector("#audit-group-jd-text details[data-testid=audit-said]").open = true');
+  assert.deepEqual(await texts('#audit-group-jd-text [data-testid="audit-said"]'), ['jd']);
+  await view(chrome, 'flat');
+  await chrome.ev(openAll);
+  await chrome.ev(EXPAND('#audit-tbody'));
+  assert.deepEqual((await texts('#audit-tbody [data-testid="audit-said"]')).filter((x) => x === 'jd'), ['jd']);
 });
