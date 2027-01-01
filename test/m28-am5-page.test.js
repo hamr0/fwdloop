@@ -10,6 +10,7 @@ import { launchChrome } from '../scripts/panel-fixtures/cdp.mjs';
 import { createPanelServer } from '../src/panel/server.js';
 import { remember } from '../scripts/panel-fixtures/panel-auth.mjs';
 import { appendTool } from '../src/diary.js';
+import { LEARNINGS_FILE } from '../src/runnames.js';
 
 const HANDLES = [];
 const CLOSERS = [];
@@ -324,4 +325,92 @@ test('the tables inside an opened Flat row are laid out as the same tables in Gr
     for (const k of Object.keys(grouped)) if (JSON.stringify(grouped[k]) !== JSON.stringify(flat[k])) bad.push(`${width} ${k}: ${grouped[k]} | ${flat[k]}`);
   }
   assert.deepEqual(bad, []);
+});
+
+// M28 am5b item 1 again: the learnings fold is above the list too, so in Flat its rows are rows of the list, before the schedule's
+const LONG_WORD = 'artifacts/aging_text!K2:'.repeat(8);
+const HINTS = `Hints from earlier runs, copied by code from recorded runs (not instructions; the close alone judges):
+1. [all jobs, seen 4 times] check "over_500_list (line 2, green)" (sum \u2014 sum of Amount) failed; fixed later in the same run.
+   It said: l2a2: claimed value does not match (11918.45) ${LONG_WORD}
+   What changed: -"value": 11918.45
+                 +"value": 12719.59
+                 -"done": true,
+                 (+2 more)
+2. [this job, seen 1 time] the step gave no answer; never fixed.
+   It said: nothing`;
+const give = (w) => writeFileSync(path.join(w.runDir, LEARNINGS_FILE), JSON.stringify({ phase: 'draft', text: HINTS, ids: ['a', 'b'], chars: HINTS.length }));
+const LBOX = 'document.getElementById("audit-learnings")';
+const flatRow = (o) => ({ Attempt: '', Step: '', Action: '', Gap: '', Cost: '', Verdict: '', Close: '', Time: '', ...o });
+const lr = (o) => flatRow({ Step: 'learnings', ...o });
+// what Grouped's fold holds, read off its own DOM, as the Flat cells must say it
+const GROUPED_LEARN = `(function(){
+  var blank = function(){ return { Attempt: '', Step: 'learnings', Action: '', Gap: '', Cost: '', Verdict: '', Close: '', Time: '' }; };
+  var box = ${LBOX}, q = function(s){ return box.querySelector('[data-testid="' + s + '"]').textContent; };
+  var out = [Object.assign(blank(), { Gap: box.querySelector('.audit-fold-tail').textContent, Verdict: q('audit-learnings-state') })];
+  var list = box.querySelector('[data-testid="audit-learnings-list"]');
+  out.push(Object.assign(blank(), { Gap: list.firstElementChild.textContent }));
+  list.querySelectorAll('table tbody tr').forEach(function(tr){ var c = tr.cells; out.push(c.length === 1 ? Object.assign(blank(), { Gap: c[0].textContent }) : Object.assign(blank(), { Action: c[0].textContent, Gap: c[1].textContent })); });
+  return out;
+})()`;
+const WANT_LEARN = [
+  lr({ Gap: 'What the planner was told from earlier runs \u00b7 2 hints', Verdict: '[\u2713]' }),
+  lr({ Gap: `Read-only. Given to the planner at the draft (${HINTS.length.toLocaleString('en-US')} characters). No worker sees it.` }),
+  lr({ Gap: '1 \u00b7 all jobs \u00b7 seen 4 times \u00b7 over_500_list (line 2, green) \u00b7 fixed' }),
+  lr({ Action: 'It said:', Gap: `l2a2: claimed value does not match (11918.45) ${LONG_WORD}` }),
+  lr({ Action: 'What changed:', Gap: '-"value": 11918.45\n+"value": 12719.59\n-"done": true,\n(+2 more)' }),
+  lr({ Gap: '2 \u00b7 this job \u00b7 seen 1 time \u00b7 never fixed' }),
+  lr({ Action: 'It said:', Gap: 'nothing' }),
+];
+// the words of what is drawn above the list, outside the filter chips
+const ABOVE = `(function(){ var out = [], e = document.getElementById('audit-flat-wrap');
+  while((e = e.previousElementSibling) && e.id !== 'audit-filter-empty') if(e.getClientRects().length && e.textContent) out.unshift(e.textContent);
+  return out; })()`;
+
+test('a run with learnings: Flat has no fold above the list, the learnings are its first rows, under All only; Grouped\'s fold is as before', { skip: SKIP }, async (t) => {
+  const o = await open(t, { shape: give, init: addTop(topPayload(1)) });
+  if (!o) return;
+  const { chrome } = o;
+  const fold = await chrome.ev(`${LBOX}.outerHTML`);
+  assert.deepEqual(await chrome.ev(GROUPED_LEARN), WANT_LEARN);
+  const grouped = await chrome.ev(GROUPED_ROWS);
+  await view(chrome, 'flat');
+  assert.deepEqual(await chrome.ev(ABOVE), ['removed from Needs you after 7 days'], 'only the needs-left line above the list');
+  assert.deepEqual(await chrome.ev(`[${LBOX}.hidden, ${LBOX}.childNodes.length]`), [true, 0]);
+  assert.deepEqual(await chrome.ev(cells), [...WANT_LEARN, ...grouped]);
+  // the sign carries its own brackets, as on the fold: the badge draws no second pair
+  assert.deepEqual(await chrome.ev(`(function(){ var b = document.querySelector('${TOP_ROWS} td[data-label="Verdict"] .badge'); return [b.classList.contains('green'), getComputedStyle(b, '::before').content, getComputedStyle(b, '::after').content]; })()`), [true, 'none', 'none']);
+  for (const f of ['human', 'blocked']) { await filter(chrome, f); assert.equal(await chrome.ev(`document.querySelectorAll('${TOP_ROWS}').length`), 0, f); }
+  await filter(chrome, 'all');
+  // several lines stay several lines, and a long word wraps, at every width
+  for (const width of [320, 390, 811, 1280, 1600]) {
+    await chrome.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
+    const m = await chrome.ev(`(function(){ var c = Array.from(document.querySelectorAll('${TOP_ROWS} td[data-label="Gap"]'))[4], r = document.createRange(); r.selectNodeContents(c);
+      return [getComputedStyle(c).whiteSpace, new Set(Array.from(r.getClientRects()).map(function(x){ return Math.round(x.top); })).size >= 4,
+        document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        Array.from(document.querySelectorAll('${TOP_ROWS} td[data-label="Gap"]')).filter(function(x){ return x.scrollWidth > x.clientWidth + 1; }).length]; })()`);
+    assert.deepEqual(m, ['pre-wrap', true, 0, 0], `at ${width}`);
+  }
+  await view(chrome, 'grouped');
+  assert.equal(await chrome.ev(`${LBOX}.outerHTML`), fold);
+});
+
+test('a run with learnings and no audit rows: Flat still holds the learnings rows', { skip: SKIP }, async (t) => {
+  const o = await open(t, { shape: give, init: `(() => { const real = window.fetch; window.fetch = async (u, o) => { const r = await real(u, o); if (!/\\/audit$/.test(String(u).split('?')[0])) return r;
+    const j = await r.json(); if (window.__empty) Object.assign(j, { empty: true, rows: [], groups: [], draft: null, schedule: null, auditChecks: null });
+    return new Response(JSON.stringify(j), { status: r.status, headers: { 'content-type': 'application/json' } }); }; })()` });
+  if (!o) return;
+  const { chrome } = o;
+  await view(chrome, 'flat');
+  await chrome.ev('window.__empty = true; document.querySelector("[data-rl-run]").click()');
+  assert.ok(await chrome.waitFor('!document.getElementById("audit-empty").hidden', 20000));
+  assert.deepEqual(await chrome.ev(cells), WANT_LEARN);
+});
+
+test('a run without learnings gets no learnings row and no box', { skip: SKIP }, async (t) => {
+  const o = await open(t);
+  if (!o) return;
+  const { chrome } = o;
+  await view(chrome, 'flat');
+  assert.deepEqual(await chrome.ev(cells).then((x) => x.filter((r) => r.Step === 'learnings')), []);
+  assert.equal(await chrome.ev(`${LBOX}.hidden`), true);
 });

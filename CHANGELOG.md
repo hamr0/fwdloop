@@ -14,7 +14,7 @@ M28 amendments 5, 5a and 5b: the Audit's Flat view shows what Grouped shows, and
 - A row in Flat opens when you click it: its checks, what the AI was told, its calls and actions, and what it wrote. An Ask row opens to the file it was about.
 
 ### Changed
-- In Flat, the schedule's rows and the checks' rows are rows at the top of the list, under All, with no folds above it; the "Needs you" line stays above the list. Grouped shows them as before.
+- In Flat, the learnings' rows, the schedule's rows and the checks' rows are rows at the top of the list, under All, with no folds above it; the "Needs you" line stays above the list. Grouped shows them as before.
 - The Flat list has no short box of its own: the page scrolls, and the column names stay in view.
 
 ### Fixed
@@ -22,7 +22,7 @@ M28 amendments 5, 5a and 5b: the Audit's Flat view shows what Grouped shows, and
 - On a 320 px screen, a run with a Result tab no longer scrolls sideways.
 
 ### Security
-- `semver` 7.8.5 to 7.8.6 in `package-lock.json` (pulled in through bare-agent; GHSA-rfgr-cjwv-66j6).
+- `semver` 7.8.5 to 7.8.6 in `package-lock.json` (pulled in through litectx; GHSA-rfgr-cjwv-66j6).
 - `ws` 8.23.1 to 8.23.4 in `package-lock.json` (pulled in through barebrowse; GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525,
   GHSA-w7p6-25gg-jppr, GHSA-rx28-c24h-x234). `npm audit` reports 0 vulnerabilities. The lock file is not shipped in the
   package, so an install picks `semver` and `ws` by the range of the package that needs each.
