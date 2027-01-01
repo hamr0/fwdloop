@@ -150,7 +150,7 @@ for (const width of [1600, 1280, 390, 320]) {
     if (!o) { t.skip('no chromium installed'); return; }
     const { chrome } = o;
     const q = (e) => chrome.ev(e);
-    assert.equal(await q('document.getElementById("audit-groups").firstElementChild.getAttribute("data-testid")'), 'audit-group-schedule', 'first section');
+    assert.equal(await q('document.getElementById("audit-top").firstElementChild.getAttribute("data-testid")'), 'audit-group-schedule', 'first section');   // M28 am5: above the step groups, in both views
     assert.equal(await q('document.querySelector("[data-testid=audit-group-schedule] [role=button]").getAttribute("aria-expanded")'), 'false');
     assert.equal(await q('document.querySelector("[data-testid=audit-table-schedule]").hidden'), true, 'folded on open');
     assert.equal(await q('document.querySelector("[data-testid=audit-schedule-sign]").textContent'), '[✗] failed'); // M9 am23: the sign badge now carries the word too

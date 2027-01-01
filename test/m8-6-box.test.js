@@ -76,7 +76,7 @@ for (const width of [1280, 700, 390, 320]) {
     assert.equal(await q(`getComputedStyle(document.querySelector("${BOX}")).borderTopWidth`), '1px', 'the header and body sit in one framed row');
     assert.equal(await q(`(function(){ var h = ${HEAD}; return h.offsetHeight < 80 || h.getBoundingClientRect().width > 0; })()`), true);
     assert.equal(await q('document.getElementById("audit-learnings").hidden'), false);
-    assert.equal(await q('document.getElementById("audit-learnings").nextElementSibling.id'), 'audit-groups', 'one fold at the top, above the step groups');
+    assert.equal(await q('(function(){ var n = document.getElementById("audit-learnings").nextElementSibling; return n.id + " " + n.nextElementSibling.id; })()'), 'audit-top audit-groups', 'one fold at the top, above the other blocks and the step groups');   // M28 am5
     assert.equal(await q(`document.querySelectorAll("[data-testid=audit-group-learnings]").length`), 1, 'one box');
     assert.equal(await q(`${HEAD}.getAttribute("aria-expanded")`), 'false', 'folded on open');
     assert.equal(await q(`document.querySelector("${BOX} [data-testid=audit-learnings-list]").hidden`), true);

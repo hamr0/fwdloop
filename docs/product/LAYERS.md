@@ -1,7 +1,7 @@
 # fwdloop — the layer map (plain language)
 
 > What this page is: one short map of the flow, the layers, and what happens when things go wrong.
-> Rewritten 2026-10-08. Updated 2026-12-24 (status to M27 and v0.49.0; M27's sheet changes, released in 0.49.0), 2026-12-26 (status to M28 and v0.50.0; M28's sheet changes, released in 0.50.0), 2026-12-29 (status to v0.50.1; M28 am3, am3a, am4 and the panel speed fix, released in 0.50.1); shape borrowed from bareloop docs/product/LAYERS.md (origin/main, c57d199 + 1b8115c).
+> Rewritten 2026-10-08. Updated 2026-12-24 (status to M27 and v0.49.0; M27's sheet changes, released in 0.49.0), 2026-12-26 (status to M28 and v0.50.0; M28's sheet changes, released in 0.50.0), 2026-12-29 (status to v0.50.1; M28 am3, am3a, am4 and the panel speed fix, released in 0.50.1), 2027-01-01 (status to v0.51.0; M28 am5, am5a, am5b, released in 0.51.0); shape borrowed from bareloop docs/product/LAYERS.md (origin/main, c57d199 + 1b8115c).
 > The PRD is the contract; this is the map. Status diaries live in the PRD and `docs/logs/FINDINGS.md`, not here.
 > Jump to: **harness vs arbiter** (in "The shell") · **the one check list (~ ! $)** (after "The flow") · **how many rungs** (near the end).
 
@@ -85,6 +85,11 @@ ENDED:  passed · failed · stopped · expired
   failed           → read why; fix the job; sign again
   stopped / capped → Resume, once the cause is gone
   expired          → a person must reopen it (Reopen, on the Ask tab or the Run tab)
+  The Audit tab has two views. Grouped folds the tries under their step. Flat is one plain list: the learnings,
+  schedule and checks rows are rows at its top (under All), a "Needs you" note stays above it, and a try's row opens
+  on a click. In both, each try has a fold `what the AI wrote`: its saved text, whole, or `not recorded`
+  (`saved when the run pauses or ends` while the run works). After a failed redo, Result shows the last try's answer
+  beside its checks, or none if none was saved, never an older one that passed. [M28 am5, am5a, am5b, released in 0.51.0]
   │
   ▼
 NEXT TIME: a trigger reruns the same signed job.  [M9, released in 0.18.0: set When on a job with one good run; the panel starts it while it is open. A schedule is its own signed file (`schedule.json` beside the job, with one queue file), so setting or cancelling one never re-signs the job (M9 am20, released in 0.20.0).]
@@ -255,7 +260,7 @@ So in fwdloop terms:
 
 - **Does:** tools a step may use, with memory for one run (M7); learnings from earlier runs (M8); triggers (M9); reading a web page, a sheet or a document, with cited checks and asks that code forces (M10), and a sheet's checks from bareguard (M10b).
 - **Does (since then):** outside tools through MCP and tickets that start a run (M12); one setup for outside sources (M13); the carry memo, in-run memory told to every try (M14); one friendly `.md` result for every job (M15), now one markdown report per run (0.36.0); one check list for every job line (M16, M17); the job's last line is its write, with no Ask needed before it (M13 am11, 0.35.0); shape jobs, lists of items with checked fields, and the one check-list look (M19, 0.37.0).
-- **Status:** released through v0.50.1, in order, on the ladder below. M20 to M28 are released. M5 is closed (Accept is sign; dry-run waits for a real outside send; versions moved to editing a signed job, M6). M6 to M17 and M19 are released (M16 in 0.33.0, M17 in 0.34.0, M19 in 0.37.0). M18 (search) was signed and withdrawn on 2026-11-17: open web research is out of scope; the person brings the link. Mail and chat are not built.
+- **Status:** released through v0.51.0, in order, on the ladder below. M20 to M28 are released. M5 is closed (Accept is sign; dry-run waits for a real outside send; versions moved to editing a signed job, M6). M6 to M17 and M19 are released (M16 in 0.33.0, M17 in 0.34.0, M19 in 0.37.0). M18 (search) was signed and withdrawn on 2026-11-17: open web research is out of scope; the person brings the link. Mail and chat are not built.
 
 ### Who keeps what
 
@@ -371,7 +376,7 @@ still be wrong. So it hears "crooked", never "2mm off".
 `docs/wiki/the-module-ladder.md` holds **28 main modules (M0 to M27; M18 is withdrawn)** and the sub-rungs under them
 (M0a, M0b, M4a to M4e, M4c-fix, M6a, M8b, M10b). Counts and every signed text are there; this table is only
 the state. M6b was folded into M4e. A rung starts only when its scope, exit and negative are signed by hamr.
-Latest release: **v0.50.1** (2026-12-29).
+Latest release: **v0.51.0** (2027-01-01).
 
 | rung | what | state |
 |---|---|---|
@@ -410,7 +415,7 @@ Latest release: **v0.50.1** (2026-12-29).
 | M25 | copy of bareloop v0.68.0 / v0.68.1; your file rules checked by code; row count and empty rows | released (0.46.0; am1e to am1g in 0.47.0; am1h in 0.48.0); no exit signed |
 | M26 | a changed input file shows at the Ask | released (0.48.0); exit not signed |
 | M27 | copy of bareloop v0.69.0's sheet changes | released (0.49.0), hamr walked it 2026-12-24; no exit signed |
-| M28 | copy of bareloop v0.70.0's sheet fixes (the total row, too big, clearer words) | released (0.50.0), hamr walked it 2026-12-26, exit signed; am3, am3a and am4 signed and built, released in 0.50.1 |
+| M28 | copy of bareloop v0.70.0's sheet fixes (the total row, too big, clearer words) | released (0.50.0), hamr walked it 2026-12-26, exit signed; am3, am3a and am4 signed and built, released in 0.50.1; am5, am5a and am5b signed and built, released in 0.51.0 |
 
 ---
 

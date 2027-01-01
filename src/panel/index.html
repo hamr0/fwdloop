@@ -49,20 +49,14 @@
   table{border-collapse:collapse;width:100%;}
   th,td{text-align:left;padding:6px 8px;border-bottom:1px dotted var(--border-strong);font-size:12px;}
   th{color:var(--text-dim);font-weight:700;background:var(--panel2);text-transform:uppercase;letter-spacing:0.04em;font-size:11px;border-bottom:1px solid var(--border-strong);}
-  /* item: Audit tab header stays visible while the row list scrolls. On
-     desktop >=900px .pane-body itself is height-bound and scrolls (see the
-     @media(min-width:900px) block above); on mobile #FwdloopPanel/.main
-     are unbound and the PAGE scrolls instead, so .pane-body never actually
-     develops its own scroll offset there and a sticky th anchored to it
-     would scroll away with the page. Giving the table its own bounded,
-     always-scrolling wrapper makes the header genuinely sticky on both
-     breakpoints, and also owns the horizontal scroll for the Path column
-     on narrow (390px) screens instead of leaving it to .pane-body. */
+  /* A long table inside a card (a step's rounds, the check grid, a learning) scrolls in its own box, sideways too. Not the
+     Flat list: it has no short box of its own, so the page scrolls it and the column names stick (M28 am5 item 4). */
   .audit-table-scroll{overflow:auto;max-height:min(60vh,520px);max-width:100%;}
+  .audit-said{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit;}
   [data-testid="audit-table"] td.am, .audit-group table td.am{display:none;}
   /* z-index keeps rows from showing through the solid th background as
      they scroll under it. */
-  [data-testid="audit-table"] th{position:sticky;top:0;z-index:1;}
+  [data-testid="audit-table"] > thead > tr > th{position:sticky;top:0;z-index:1;}
   td{border-right:1px dotted var(--border);}
   td:last-child{border-right:none;}
   a{color:var(--accent);text-decoration:underline;}
@@ -340,6 +334,8 @@
   .rp-tabrow{display:flex;border-bottom:1px solid var(--border-strong);background:var(--panel2);}
   .rp-tabrow button{padding:10px 14px;min-height:44px;background:transparent;border:none;border-right:1px dotted var(--border-strong);font-size:13px;color:var(--text-dim);}
   .tabrow button[aria-selected="true"],.rp-tabrow button[aria-selected="true"]{background:var(--panel);color:var(--accent);font-weight:700;box-shadow:inset 0 -2px 0 var(--accent);}
+  /* M28 am5: the five tabs of a run with a Result are 4px wider than a 320px screen at the side padding above */
+  @media (max-width: 360px){ .rp-tabrow button{padding-left:11px;padding-right:11px;} }
 
   .counters{display:block;padding:9px 12px;border:none;border-bottom:2px solid var(--border-strong);background:var(--panel2);color:var(--text-dim);margin:-12px -12px 14px;font-size:12px;font-weight:700;white-space:normal;overflow-wrap:break-word;}
   .counters b,.counters span{color:var(--accent);}
@@ -940,6 +936,13 @@
     [data-testid="audit-table"] td.am-time, .audit-group table td.am-time{order:6;flex:0 0 auto;color:var(--text-dim);}
     /* no step cell (grouped view): the verdict takes the slack so cost and time sit at the right */
     .audit-group table td[data-label="Verdict"]{flex:1 1 0;}
+    /* M28 am5b: a learnings, schedule or checks row of Flat shows its words whole, no tap: Action beside the step, Gap on its own line under them */
+    [data-testid="audit-table"] tr[data-testid="audit-flat-top"]{flex-wrap:wrap;}
+    [data-testid="audit-table"] tr[data-testid="audit-flat-top"] > td[data-label="Step"]{flex:none;}
+    [data-testid="audit-table"] tr[data-testid="audit-flat-top"] > td[data-label="Action"]{display:block;order:3;color:var(--text-dim);}
+    [data-testid="audit-table"] tr[data-testid="audit-flat-top"] > td[data-label="Verdict"]{margin-left:auto;}
+    [data-testid="audit-table"] tr[data-testid="audit-flat-top"] > td[data-label="Time"]{display:block;order:6;color:var(--text-dim);}
+    [data-testid="audit-table"] tr[data-testid="audit-flat-top"] > td[data-label="Gap"]{display:block;order:7;flex:0 0 100%;white-space:normal;overflow-wrap:anywhere;}
     /* EVERY entry opens on a tap (not only one with a gap): the line above shortens the step and verdict with an
        ellipsis, so the tap is the one way to read all of it. The open block is wrapped lines under the one line. */
     tr.audit-tap{cursor:pointer;}
@@ -1055,6 +1058,16 @@
   .field label.jf-thinking input{width:auto;min-height:0;margin:0;}
   .hint.bad{color:var(--red);}
   .table-wrap{overflow-x:auto;border:1px solid var(--border-strong);background:var(--panel2);max-width:100%;}
+  /* M28 am5: an opened row's box, after the one-line rules so it wins at every width; `contain` keeps its tables from widening the list (they scroll in their own boxes, as in Grouped) */
+  [data-testid="audit-table"] > tbody > tr.audit-open[hidden], .audit-group table > tbody > tr.audit-open[hidden]{display:none;}
+  @media (max-width: 810px), (min-width: 900px) and (max-width: 1440px){
+    [data-testid="audit-table"] > tbody > tr.audit-open:not([hidden]), .audit-group table > tbody > tr.audit-open:not([hidden]){display:block;overflow:visible;}
+    [data-testid="audit-table"] > tbody > tr.audit-open > td, .audit-group table > tbody > tr.audit-open > td{display:block;white-space:normal;width:100%;}
+  }
+  .audit-open-box{contain:inline-size;min-width:0;}
+  [data-testid="audit-table"] > tbody > tr > td[data-label="Gap"]{overflow-wrap:anywhere;}
+  /* stacked layout: the page scrolls, so the pane is no scroll box and the column names stick to the page */
+  @media (max-width: 899px){ .pane-body:has(#audit-flat-wrap:not([hidden])){overflow:visible;} }
   @media (max-width: 899px){
     .money-strip{grid-template-columns:1fr 1fr;}
     .keyfile-strip-main{flex:1 1 100%;}
@@ -1597,8 +1610,9 @@
             </div>
             <div id="audit-filter-empty" class="hint" data-testid="audit-filter-empty" hidden style="padding:12px 0;"></div>
             <div id="audit-learnings" data-testid="audit-learnings" hidden></div>
+            <div id="audit-top" data-testid="audit-top"></div>
             <div id="audit-groups" data-testid="audit-groups"></div>
-            <div class="audit-table-scroll" id="audit-flat-wrap" hidden>
+            <div id="audit-flat-wrap" hidden>
               <table data-testid="audit-table">
                 <thead><tr><th>Attempt</th><th>Step</th><th>Action</th><th>Gap</th><th>Cost</th><th>Verdict</th><th>Close</th><th>Time</th></tr></thead>
                 <tbody id="audit-tbody"></tbody>
@@ -3968,6 +3982,55 @@
     if(withOut.length > 1) html += '<details class="rounds-fold" style="margin-left:0" data-testid="judged-all"><summary>all tries</summary><div class="rf-body">' + withOut.map(gridJudgedLine).join("") + "</div></details>";
     return html;
   }
+  // M28 am5 item 3, am5a: the ONE drawing of a try's saved text, both views; `said` is the server's {text}, {working} or {missing}
+  function saidEl(said){
+    var d = foldEl("details", "rounds-fold", null, "audit-said");
+    d.appendChild(foldEl("summary", null, "what the AI wrote"));
+    var body = foldEl("div", "rf-body");
+    if(said.working) body.appendChild(foldEl("div", "hint", "saved when the run pauses or ends"));
+    else if(said.missing) body.appendChild(foldEl("div", "hint", "not recorded"));
+    else body.appendChild(foldEl("pre", "audit-said", said.text));
+    d.appendChild(body);
+    return d;
+  }
+  // M28 am5 item 2: what an audit row opens to: its try of the step's fold, drawn by Grouped's own builder, else its saved text; null = nothing
+  function rowOpenEl(r, groups, key){
+    var g = groups && typeof r.foldGroup === "number" ? groups[r.foldGroup] : null;
+    var f = g && g.fold;
+    if(f && typeof r.foldTry === "number"){
+      var n = f.tries[r.foldTry].n;
+      // the step name only makes this copy's element ids its own
+      return buildFoldBodyEl({ step: g.step + "-open-" + key.replace(/\u0000/g, "-"), rows: g.rows, fold: { who: f.who, tries: f.tries, only: r.foldTry, rows: (f.rows || []).filter(function(x){ return x.try === n; }) } });
+    }
+    return r.said ? saidEl(r.said) : null;
+  }
+  // adds a row and, under it while the row is open, what it opens to; `key` keeps it open across a re-draw (`auditExpanded`). A caller that sets `.open` itself calls the row's `showDetail`.
+  function addOpeningRow(tbody, tr, r, groups, key, cols){
+    tbody.appendChild(tr);
+    var detail = null;
+    function show(){
+      var open = tr.classList.contains("open");
+      if(open && !detail){
+        var body = rowOpenEl(r, groups, key);
+        if(body){
+          var box = foldEl("div", "audit-group audit-fold audit-open-box");
+          box.appendChild(body);
+          var td = document.createElement("td");
+          td.colSpan = cols;
+          td.appendChild(box);
+          detail = foldEl("tr", "audit-open");
+          detail.appendChild(td);
+          tr.parentNode.insertBefore(detail, tr.nextSibling);
+        }
+      }
+      if(detail) detail.hidden = !open;
+    }
+    tr.showDetail = show;
+    function toggled(){ auditExpanded[key] = tr.classList.contains("open"); show(); }
+    tr.addEventListener("click", toggled);
+    tr.addEventListener("keydown", function(ev){ if(ev.key === "Enter" || ev.key === " ") toggled(); });
+    if(auditExpanded[key] === true){ tr.classList.add("open"); tr.setAttribute("aria-expanded", "true"); show(); }
+  }
   function renderGridErrors(wrap, pid, model, st){
     var host = wrap.querySelector(".fx-errors");
     var html = gridErrorsHtml(pid, model, st);
@@ -3986,7 +4049,9 @@
   // a model step's body below its tally: the grid (hints row, every-step row, the close's checks), the errors area, the judged line, then the rounds folds
   function buildGridEl(g){
     var pid = String(g.step).replace(/[^A-Za-z0-9_-]/g, "_");
-    var model = gridModelOf(g.fold);
+    var model = gridModelOf(g.fold), only = g.fold.only;
+    // M28 am5: an opened row is one column; the check rows stay the step's
+    if(typeof only === "number") model.tries = [model.tries[only]];
     var st = { open: gridDefaultOpen(model), more: {}, hint: {}, hmore: {}, memo: {}, mmore: {} };
     var wrap = document.createElement("div");
     wrap.setAttribute("data-fxpart", pid);
@@ -4094,16 +4159,22 @@
     var f = g.fold, human = f.who === "human";
     var body = foldEl("div", "audit-fold-body", null, "audit-fold-body-" + g.step);
     if(human){
-      (f.tries || []).forEach(function(t){ body.appendChild(foldTryEl(t)); });
+      (f.tries || []).forEach(function(t, i){ if(typeof f.only !== "number" || i === f.only) body.appendChild(foldTryEl(t)); });
       body.appendChild(foldRoundsEl(g));
     } else {
       body.appendChild(buildGridEl(g));
     }
+    // M28 am5 item 3: each try's block ends with what the AI wrote on it, off that try's own audit row; a row that is of no try's block ends the fold
+    var blocks = body.querySelectorAll("div[data-fxtry]"), only = f.only;
+    (g.rows || []).forEach(function(r){
+      if(!r.said || (typeof only === "number" && r.foldTry !== only)) return;
+      (blocks[typeof only === "number" ? 0 : r.foldTry] || body).appendChild(saidEl(r.said));
+    });
     return body;
   }
   var auditExpanded = {}; // step -> true/false once a human toggled it; reset when the run changes
   var auditExpandedRun = null;
-  // M8 item 6: cross-run learnings, READ-ONLY: what the drafter was handed from earlier runs. ONE fold at the top of the Audit tab, in both views, hidden when the run was handed nothing.
+  // M8 item 6: cross-run learnings, READ-ONLY: what the drafter was handed from earlier runs. ONE fold at the top of the Audit tab in Grouped, rows at the top of the list in Flat (M28 am5b), nothing when the run was handed nothing.
   // borrowed-from: bareloop src/panel/index.html@v0.47.1 (417e80c, the learnings fold arrow; the rest as @8b3d8156 :2843-2931: learnRow, learnHintLabel, renderAuditLearnings), drawn in fwdloop's own fold (the schedule section's header and body shape)
   // instead of bareloop's .audit-part button. The fields come from the server (learn.js parseHintBlock, the one reader of the block) - this page never splits the prose. No edit, no button but the fold.
   function learnRow(tbody, testid, label, lines){
@@ -4127,15 +4198,31 @@
     bits.push(h.fixed ? "fixed" : "never fixed");
     return bits.join(" \u00B7 ");
   }
-  function renderAuditLearnings(result){
-    var box = document.getElementById("audit-learnings");
-    box.innerHTML = "";
+  // the words of the learnings, the one reader of them, for Grouped's fold and for Flat's rows (M28 am5b); null when the run was handed nothing
+  function auditLearningsWords(result){
     var items = result && Array.isArray(result.learnings) ? result.learnings : [];
-    box.hidden = items.length === 0;
-    if(items.length === 0) return;
+    if(items.length === 0) return null;
     var it = items[0];
     var hints = Array.isArray(it.hints) ? it.hints : [];
     var count = Array.isArray(it.ids) ? it.ids.length : hints.length;
+    return {
+      tail: "What the planner was told from earlier runs \u00B7 " + count + (count === 1 ? " hint" : " hints"),
+      note: "Read-only. Given to the planner at the draft (" + Number(it.chars).toLocaleString("en-US") + " characters). No worker sees it.",
+      hints: hints.map(function(h){
+        var rows = [];
+        if(h.said) rows.push({ part: "said", label: "It said:", lines: [h.said] });
+        if(h.touched) rows.push({ part: "touched", label: "Fix touched:", lines: [h.touched] });
+        if(h.changed && h.changed.length) rows.push({ part: "changed", label: "What changed:", lines: h.changed.concat(h.moreChanged ? ["(+" + h.moreChanged + " more)"] : []) });
+        return { testid: "audit-learnings-hint-" + it.phase + "-" + h.n, title: learnHintLabel(h), rows: rows };
+      })
+    };
+  }
+  function renderAuditLearnings(result){
+    var box = document.getElementById("audit-learnings");
+    box.innerHTML = "";
+    var words = auditViewMode === "flat" ? null : auditLearningsWords(result);   // M28 am5b: in Flat they are rows of the list
+    box.hidden = words === null;
+    if(words === null) return;
     var list = document.createElement("div");
     list.className = "audit-fold-body";
     list.setAttribute("data-testid", "audit-learnings-list");
@@ -4143,12 +4230,12 @@
     var note = document.createElement("div");
     note.className = "hint";
     note.style.cssText = "margin:6px 0;overflow-wrap:anywhere;";
-    note.textContent = "Read-only. Given to the planner at the draft (" + Number(it.chars).toLocaleString("en-US") + " characters). No worker sees it.";
+    note.textContent = words.note;
     list.appendChild(note);
-    hints.forEach(function(h){
+    words.hints.forEach(function(h){
       var hint = document.createElement("div");
       hint.className = "audit-table-scroll";
-      hint.setAttribute("data-testid", "audit-learnings-hint-" + it.phase + "-" + h.n);
+      hint.setAttribute("data-testid", h.testid);
       var table = document.createElement("table");
       table.className = "rounds-table learn-hint";
       var tbody = document.createElement("tbody");
@@ -4156,23 +4243,20 @@
       var title = document.createElement("td");
       title.setAttribute("colspan", "2");
       title.style.cssText = "font-weight:600;overflow-wrap:anywhere";
-      title.setAttribute("data-testid", "audit-learnings-hint-" + it.phase + "-" + h.n + "-title");
-      title.textContent = learnHintLabel(h);
+      title.setAttribute("data-testid", h.testid + "-title");
+      title.textContent = h.title;
       trT.appendChild(title);
       tbody.appendChild(trT);
-      var t = "audit-learnings-hint-" + it.phase + "-" + h.n + "-";
-      if(h.said) learnRow(tbody, t + "said", "It said:", [h.said]);
-      if(h.touched) learnRow(tbody, t + "touched", "Fix touched:", [h.touched]);
-      if(h.changed && h.changed.length) learnRow(tbody, t + "changed", "What changed:", h.changed.concat(h.moreChanged ? ["(+" + h.moreChanged + " more)"] : []));
+      h.rows.forEach(function(r){ learnRow(tbody, h.testid + "-" + r.part, r.label, r.lines); });
       table.appendChild(tbody);
       hint.appendChild(table);
       list.appendChild(hint);
     });
     box.appendChild(auditFoldEl({ testid: "audit-group-learnings", key: "\u0000learnings", headTestid: "audit-learnings-head", signTestid: "audit-learnings-state", signClass: "badge green sign-badge audit-passed-word", sign: "[\u2713]",
-      name: "learnings", tail: "What the planner was told from earlier runs \u00B7 " + count + (count === 1 ? " hint" : " hints"), body: list }));
+      name: "learnings", tail: words.tail, body: list }));
   }
   // M16 item 5 (hamr ruling A, 2026-11-13): the card's own sections - Checks, Not checked, Always checked - each row with its tag and, after the run, its recorded result (server: `auditChecks`).
-  // borrowed-from: bareloop src/panel/index.html@v0.56.0 (3383cce) :3845-3885 (auditCheckRowHtml, auditChecksSignClass, auditChecksEl), drawn in fwdloop's own fold (the learnings fold's header and body shape), appended inside #audit-groups
+  // borrowed-from: bareloop src/panel/index.html@v0.56.0 (3383cce) :3845-3885 (auditCheckRowHtml, auditChecksSignClass, auditChecksEl), drawn in fwdloop's own fold (the learnings fold's header and body shape), appended inside #audit-top
   // the tag of a row by its kind (M16 item 5, one spelling: src/checkwords.js TAG): `~` rows [you], `!` rows [agent], `$` rows [default]; the plan card and the Audit both draw it
   function tagWordOf(by){ return typeof by === "string" && Object.prototype.hasOwnProperty.call(PAGE_WORDS.tags, by) ? PAGE_WORDS.tags[by] : ""; }
   // borrowed-from: bareloop src/panel/index.html@v0.61.0 (fc56e1f3) byTagOf (the sign before the tag, section 3.7: `~ [you]`, `! [agent]`, `$ [default]`)
@@ -4238,8 +4322,9 @@
     return h + "</div>";
   }
   // borrowed-from: bareloop src/panel/index.html@v0.61.0 (fc56e1f3) auditCheckRowHtml: `[tag] kind words ... result`, the result word at the right, a failed row's red reason indented under it; a Not checked row has no result word, only its "why"
+  function auditCheckResult(r){ return r.result === "passed" ? ["green", "passed", "\u2713"] : r.result === "failed" ? ["red", "failed", "\u2717"] : r.result === "not-checked" ? ["grey", "not checked", "\u00b7"] : ["grey", "no result recorded", "\u00b7"]; }
   function auditCheckRowHtml(r){
-    var res = r.result === "passed" ? ["green", "passed"] : r.result === "failed" ? ["red", "failed"] : r.result === "not-checked" ? ["grey", "not checked"] : ["grey", "no result recorded"];
+    var res = auditCheckResult(r);
     var nc = r.result === "not-checked";
     return ckRowHtml({ by: r.by, kind: nc ? "" : r.kind, text: r.text, why: nc ? r.why : "", testid: "audit-check-row", attrs: ' data-result="' + escapeXml(r.result) + '"', right: nc ? "" : stateDotHTML(res[0], res[1], "audit-check-state"),
       under: r.result === "failed" && r.why ? '<div class="hint ck-under" data-testid="audit-check-why">' + escapeXml(r.why) + "</div>" : "" });
@@ -4273,6 +4358,17 @@
     wrap.appendChild(head); wrap.appendChild(body);
     return wrap;
   }
+  function auditHasChecks(ac){ return !!ac && ((ac.checks || []).length > 0 || (ac.notChecked || []).length > 0 || (ac.always || []).length > 0); }
+  // the fold's rows, block by block, in the order they are drawn: the one reader of them, for Grouped's fold and for Flat's rows (M28 am5b)
+  // borrowed-from: bareloop src/panel/index.html@v0.61.0 (fc56e1f3) auditChecksEl: one block per job line; the rows no line owns (the two every step has, a Not checked note naming no line) join the block of a one-line job, else have a block of their own
+  function auditCheckBlocks(ac){
+    var lines = ac.lines || [], own = lines.length === 1;
+    // a run read without its per-line data (an older record, a row owned by a line the job text lacks) keeps the flat groups, no row lost
+    if(!lines.length) return [{ line: null, checked: (ac.checks || []).concat(ac.always || []), notChecked: ac.notChecked || [] }];
+    var blocks = lines.map(function(l){ return { line: l, checked: (l.checks || []).concat(own ? (ac.always || []) : []), notChecked: (l.notChecked || []).concat(own ? (ac.jobNotChecked || []) : []) }; });
+    if(!own && ((ac.always || []).length || (ac.jobNotChecked || []).length)) blocks.push({ line: null, every: true, checked: ac.always || [], notChecked: ac.jobNotChecked || [] });
+    return blocks;
+  }
   function auditChecksEl(ac){
     var all = (ac.checks || []).concat(ac.always || []);
     var nPass = all.filter(function(r){ return r.result === "passed"; }).length;
@@ -4287,22 +4383,88 @@
       if(!notes || !notes.length) return "";
       return '<div data-testid="audit-checks-readnotes" style="margin:6px 0"><div><b>How the page was read</b></div>' + notes.map(function(t){ return '<div class="audit-check-row" data-testid="audit-read-note" style="overflow-wrap:anywhere;margin:2px 0">' + escapeXml(t) + "</div>"; }).join("") + "</div>";
     };
-    // borrowed-from: bareloop src/panel/index.html@v0.61.0 (fc56e1f3) auditChecksEl: one block per job line (signed look): `Line N  text`, its CHECKED rows, its NOT CHECKED rows; the rows no line owns (the two every step has, a Not checked note naming no line) join the block of a one-line job, else have a block of their own
-    var lineBlocks = ac.lines || [];
-    var blocks = lineBlocks.map(function(l, i, all){
-      var own = all.length === 1;
-      return '<div class="jl" data-testid="audit-line"><span class="lbl">Line ' + escapeXml(String(l.n)) + "</span> " + escapeXml(l.text) +
-        grp("CHECKED", (l.checks || []).concat(own ? (ac.always || []) : []), "audit-checks-checks") + grp("NOT CHECKED", (l.notChecked || []).concat(own ? (ac.jobNotChecked || []) : []), "audit-checks-notchecked", ac.notCheckedWord) + "</div>";
+    var blocks = auditCheckBlocks(ac).map(function(b){
+      var rows = grp("CHECKED", b.checked, b.every ? "audit-checks-always" : "audit-checks-checks") + grp("NOT CHECKED", b.notChecked, "audit-checks-notchecked", ac.notCheckedWord);
+      if(b.line) return '<div class="jl" data-testid="audit-line"><span class="lbl">Line ' + escapeXml(String(b.line.n)) + "</span> " + escapeXml(b.line.text) + rows + "</div>";
+      return b.every ? '<div class="jl" data-testid="audit-job-level"><span class="lbl">Every line</span>' + rows + "</div>" : rows;
     });
-    if(lineBlocks.length !== 1){
-      var rest = grp("CHECKED", ac.always || [], "audit-checks-always") + grp("NOT CHECKED", ac.jobNotChecked || [], "audit-checks-notchecked", ac.notCheckedWord);
-      if(rest) blocks.push('<div class="jl" data-testid="audit-job-level"><span class="lbl">Every line</span>' + rest + "</div>");
-    }
-    // a run read without its per-line data (an older record, a row owned by a line the job text lacks) keeps the flat groups, no row lost
-    body.innerHTML = '<div class="jp">' + (lineBlocks.length ? blocks.join("") : grp("CHECKED", (ac.checks || []).concat(ac.always || []), "audit-checks-checks") + grp("NOT CHECKED", ac.notChecked || [], "audit-checks-notchecked", ac.notCheckedWord)) + readSec(ac.readNotes) + "</div>";
+    body.innerHTML = '<div class="jp">' + blocks.join("") + readSec(ac.readNotes) + "</div>";
     // the fold's one state sign and its colour come from the server (`ac.sign`, `ac.tone`)
     return auditFoldEl({ testid: "audit-checks-group", key: "\u0000checks", headTestid: "audit-checks-toggle", signTestid: "audit-checks-state", signClass: "badge " + ac.tone + " sign-badge" + (ac.tone === "green" ? " audit-passed-word" : ""), sign: ac.sign,
       name: "checks", tail: head.replace(/^ \u00B7 /, ""), body: body });
+  }
+  function auditScheduleTone(sign){ return sign === "[\u25B6]" ? "amber" : sign === "[\u2717]" ? "red" : "grey"; }
+  // M28 am5b: in Flat the learnings, schedule and checks folds' rows are rows of the list, at the top, with Grouped's words; an empty cell stays empty
+  function auditFlatTopRows(result){
+    var out = [], sc = result.schedule, ac = result.auditChecks, learn = auditLearningsWords(result);
+    if(learn){
+      out.push({ step: "learnings", gap: learn.tail, word: "[\u2713]", tone: "green", signed: true, glyph: "[\u2713]" });   // the sign has its own brackets, as on the fold
+      out.push({ step: "learnings", gap: learn.note });
+      learn.hints.forEach(function(h){
+        out.push({ step: "learnings", gap: h.title });
+        h.rows.forEach(function(r){ out.push({ step: "learnings", action: r.label, gap: r.lines.join("\n"), lines: true }); });
+      });
+    }
+    if(sc){
+      out.push({ step: "schedule", gap: sc.head, word: sc.word || sc.sign, tone: auditScheduleTone(sc.sign), glyph: sc.sign });
+      sc.rows.forEach(function(r){ out.push({ step: "schedule", action: r.label, gap: r.text, time: r.stamp }); });
+    }
+    if(!auditHasChecks(ac)) return out;
+    var many = (ac.lines || []).length > 1;
+    auditCheckBlocks(ac).forEach(function(b){
+      b.checked.concat(b.notChecked).forEach(function(r){
+        var res = auditCheckResult(r), nc = r.result === "not-checked";
+        out.push({ step: "checks", action: !many ? "" : b.line ? "Line " + b.line.n : "Every line", word: res[1], tone: res[0], glyph: res[2],
+          gap: [[tagWordOf(r.by), nc ? "" : r.kind, r.text].filter(function(x){ return !!x; }).join(" "), nc || r.result === "failed" ? r.why : ""].filter(function(x){ return !!x; }).join(" \u00b7 ") });
+      });
+    });
+    (ac.readNotes || []).forEach(function(t){ out.push({ step: "checks", gap: t }); });
+    return out;
+  }
+  // its words show whole at every width (the one-line CSS shows Action, Gap and Time for it), so it opens nothing and is no button
+  function buildAuditFlatTopRowEl(x){
+    var tr = document.createElement("tr");
+    var cell = function(label, text){ return '<td data-label="' + label + '">' + escapeXml(text || "") + "</td>"; };
+    tr.setAttribute("data-testid", "audit-flat-top");
+    tr.innerHTML = cell("Attempt") + cell("Step", x.step) + cell("Action", x.action) + cell("Gap", x.gap) + cell("Cost") +
+      '<td data-label="Verdict">' + (x.word ? '<span class="badge ' + x.tone + (x.signed ? " sign-badge" : "") + '">' + escapeXml(x.word) + "</span>" : "") + "</td>" + cell("Close") + cell("Time", x.time) +
+      '<td class="am am-glyph" aria-hidden="true">' + escapeXml(x.glyph || "\u00b7") + "</td>";
+    if(x.lines) tr.querySelector('td[data-label="Gap"]').style.whiteSpace = "pre-wrap";   // lines stay lines, over the stacked layout's one-line rule
+    return tr;
+  }
+  // M28 am5 item 1: the schedule, the "Needs you" line and the checks block, above the groups. In Flat only the line (am5b). True when the schedule or the line is there.
+  function renderAuditTop(result){
+    var container = document.getElementById("audit-top");
+    container.innerHTML = "";
+    var anyTop = false;
+    if(!result) return anyTop;
+    var folds = auditViewMode !== "flat";   // M28 am5b
+    // M9 am9 / am11: the `schedule` section, first in the Audit of every run of a job that has a schedule; always folded on open; the words and the sign come from the server
+    if(result.schedule && folds){
+      var sc = result.schedule;
+      var sl = document.createElement("table");
+      sl.setAttribute("data-testid", "audit-table-schedule"); sl.hidden = true;
+      sl.innerHTML = "<thead><tr><th>Row</th><th>When</th><th>What</th></tr></thead><tbody></tbody>";
+      var sbody = sl.querySelector("tbody");
+      sc.rows.forEach(function(r){ sbody.appendChild(buildAuditScheduleRowEl(r)); });
+      // M9 am23: sign + word (one badge, as a step header's), then `schedule`, then ` · ` and the parts. The word is the server's (`sc.word`, from SIGN_WORDS); no table here.
+      container.appendChild(auditFoldEl({ testid: "audit-group-schedule", key: "\u0000schedule", plain: true, signTestid: "audit-schedule-sign", signClass: "badge sign-badge " + auditScheduleTone(sc.sign), sign: sc.word ? sc.sign + " " + sc.word : sc.sign,
+        name: "schedule", leadTestid: "audit-schedule-lead", tailTestid: "audit-schedule-head", tail: sc.head, body: sl }));
+      anyTop = true;
+    }
+    // M11 am11 items 3-4: why the card left Needs you, in the server's words
+    if(result.needsLeft){
+      var nrow = document.createElement("div");
+      nrow.className = "audit-sched-start";
+      nrow.setAttribute("data-testid", "audit-needs-left");
+      nrow.textContent = result.needsLeft;
+      container.appendChild(nrow);
+      anyTop = true;
+    }
+    // hamr ruling A (2026-11-13): the card's own sections, one of the Audit's groups, after the schedule and the Needs-you line and before the step groups (bareloop v0.56.0 renderAuditGroups order)
+    var ac = result.auditChecks;
+    if(folds && auditHasChecks(ac)) container.appendChild(auditChecksEl(ac));
+    return anyTop;
   }
   function renderAuditGroups(result){
     var runKey = currentFlow + "/" + currentRunId;
@@ -4313,31 +4475,6 @@
     var anyVisible = false;
     // amendment 7 item 2: the Draft is the first group, a normal card (collapsed by default); a run with no audit rows yet still has it
     var draftG = draftGroupFor(result);
-    // M9 am9 / am11: the `schedule` section, first in the Audit of every run of a job that has a schedule; always folded on open; the words and the sign come from the server
-    if(result.schedule){
-      var sc = result.schedule;
-      var sl = document.createElement("table");
-      sl.setAttribute("data-testid", "audit-table-schedule"); sl.hidden = true;
-      sl.innerHTML = "<thead><tr><th>Row</th><th>When</th><th>What</th></tr></thead><tbody></tbody>";
-      var sbody = sl.querySelector("tbody");
-      sc.rows.forEach(function(r){ sbody.appendChild(buildAuditScheduleRowEl(r)); });
-      // M9 am23: sign + word (one badge, as a step header's), then `schedule`, then ` · ` and the parts. The word is the server's (`sc.word`, from SIGN_WORDS); no table here.
-      container.appendChild(auditFoldEl({ testid: "audit-group-schedule", key: "\u0000schedule", plain: true, signTestid: "audit-schedule-sign", signClass: "badge sign-badge " + (sc.sign === "[\u25B6]" ? "amber" : sc.sign === "[\u2717]" ? "red" : "grey"), sign: sc.word ? sc.sign + " " + sc.word : sc.sign,
-        name: "schedule", leadTestid: "audit-schedule-lead", tailTestid: "audit-schedule-head", tail: sc.head, body: sl }));
-      anyVisible = true;
-    }
-    // M11 am11 items 3-4: why the card left Needs you, in the server's words
-    if(result.needsLeft){
-      var nrow = document.createElement("div");
-      nrow.className = "audit-sched-start";
-      nrow.setAttribute("data-testid", "audit-needs-left");
-      nrow.textContent = result.needsLeft;
-      container.appendChild(nrow);
-      anyVisible = true;
-    }
-    // hamr ruling A (2026-11-13): the card's own sections, one of the Audit's groups, after the schedule and the Needs-you line and before the step groups (bareloop v0.56.0 renderAuditGroups order)
-    var ac = result.auditChecks;
-    if(ac && ((ac.checks || []).length || (ac.notChecked || []).length || (ac.always || []).length)) container.appendChild(auditChecksEl(ac));
     var groups = (draftG ? [draftG] : []).concat(result.empty ? [] : (result.groups || []));
     groups.forEach(function(g){
       var rows = (g.rows || []).filter(auditRowMatchesFilter);
@@ -4385,7 +4522,11 @@
         table.hidden = !isOpen;
         table.innerHTML = "<thead><tr><th>Attempt</th><th>Action</th><th>Gap</th><th>Cost</th><th>Verdict</th><th>Close</th><th>Time</th></tr></thead><tbody></tbody>";
         tbody = table.querySelector("tbody");
-        rows.forEach(function(r){ tbody.appendChild(buildAuditRowEl(r, false)); });
+        rows.forEach(function(r){
+          var tr = buildAuditRowEl(r, false);
+          if(!r.said){ tbody.appendChild(tr); return; }
+          addOpeningRow(tbody, tr, r, result.groups, "\u0000row" + foldKey + "\u0000" + g.rows.indexOf(r), 7);
+        });
         table.setAttribute("data-testid", "audit-table-grouped-" + g.step);
       }
       wrap.appendChild(table);
@@ -4396,6 +4537,7 @@
         var only = tbody.firstChild;
         only.classList.toggle("open", open);
         only.setAttribute("aria-expanded", open ? "true" : "false");
+        if(only.showDetail) only.showDetail();
       }
       syncSingleRow(isOpen);
       function toggleAuditGroup(){
@@ -4421,8 +4563,10 @@
     tbody.innerHTML = "";
     if(!result) return false;
     var dr = result.draft && result.draft.present ? result.draft.rows : [];
-    var rows = dr.concat(result.empty ? [] : result.rows).filter(auditRowMatchesFilter);
-    rows.forEach(function(r){ tbody.appendChild(buildAuditRowEl(r, true)); });
+    var all = dr.concat(result.empty ? [] : result.rows), rows = all.filter(auditRowMatchesFilter);
+    var top = auditFilterMode === "all" ? auditFlatTopRows(result) : [];
+    top.forEach(function(x){ tbody.appendChild(buildAuditFlatTopRowEl(x)); });
+    rows.forEach(function(r){ addOpeningRow(tbody, buildAuditRowEl(r, true), r, result.groups, "\u0000flat" + all.indexOf(r), 8); });
     return rows.length > 0;
   }
   var auditViewMode = "grouped";
@@ -4444,6 +4588,8 @@
   // says why" — checked against whichever view is actually on screen.
   function paintAudit(result){
     var anyGrouped = renderAuditGroups(result);
+    // after the groups: they reset the kept folds for another run
+    anyGrouped = renderAuditTop(result) || anyGrouped;
     renderAuditLearnings(result);
     var anyFlat = renderAuditFlat(result);
     var filterEmpty = document.getElementById("audit-filter-empty");

@@ -89,7 +89,7 @@ for (const width of [1280, 390, 320]) {
     if (!chrome) { t.skip('no chromium installed'); return; }
     await chrome.waitFor('document.querySelector("[data-testid=audit-group-s_applied]")', 15000);
     await chrome.ev('Array.from(document.querySelectorAll("[data-testid^=audit-group-s_] h4")).forEach(function(h){ if(h.getAttribute("aria-expanded") !== "true") h.click(); })');
-    const rows = JSON.parse(await chrome.ev('JSON.stringify(Array.from(document.querySelectorAll("[data-testid^=audit-table-grouped-s_] tbody tr")).map(function(tr){ return tr.querySelector("td[data-label=Verdict]").innerText.replace(/\\s+/g, " ").trim(); }))'));
+    const rows = JSON.parse(await chrome.ev('JSON.stringify(Array.from(document.querySelectorAll("[data-testid^=audit-table-grouped-s_] tbody tr.audit-tap")).map(function(tr){ return tr.querySelector("td[data-label=Verdict]").innerText.replace(/\\s+/g, " ").trim(); }))'));
     assert.equal(rows.length, 6);
     const want = ['failed · thinking off', 'passed · thinking on', `failed · ${thinkingSay('ignored')}`, `failed · ${thinkingSay('unsupported')}`, `passed · ${thinkingSay('unknown')}`, 'passed · thinking off (no reply)'];
     assert.deepEqual(rows, want);

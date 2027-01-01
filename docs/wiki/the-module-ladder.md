@@ -6404,3 +6404,61 @@ Must fail when: a failed AI call says the plan or the checks failed; a real chec
   call; it shows the error as saved then.
 - Found on the walk and fixed: an error with no message of its own (node's, for a host with more than one address) left
   `What it said:` empty. `callErrorText` (`src/provider.js`) now gives the reasons inside it, else its code or name.
+
+**M28 am5 — SIGNED by hamr 2027-01-01 ("sign m28 am5"), the text exactly as shown, below (.claude/scratch/m28-am5/m28-am5-shown.md, sha256 17267fbc56a1…).** Why: on `m20-walk-8b` run-2 hamr saw that the Audit's Flat view does not show everything ("it looks like it cut some output"; "my guess when we added new blocks flat didnt include them"). Checked at $0 on the real panel: the blocks added to Grouped from 2026-10-15 on never reached Flat, no tab shows what the AI wrote on a try, and Result shows an older try's answer beside the last try's checks. hamr picked "1" (fix all three) and "1" (a Flat row opens on a click). The number M28 am5 is the orchestrator's, shown to hamr before the signature.
+
+**M28 am5: Flat shows what Grouped shows, and you can read what the AI wrote.**
+
+1. **Flat gets the missing blocks.** The schedule, the "Needs you" line and the checks block sit above the list, the same as in Grouped, with the same words.
+2. **A row in Flat opens when you click it.** A try opens to its checks (✓ or ✗), what it was told in this run, what it was told from earlier runs, its AI calls and actions, and what the AI wrote. An Ask row opens to the file it was about. Closed rows read exactly as today.
+3. **What the AI wrote.** In Flat and in Grouped, each try gets a fold named `what the AI wrote`. It shows the saved text of that try, whole and not reworded. An answer that is not plain text shows as `name: value` lines, never as JSON. It comes from the run's own log, so old runs show it too. While a run is still working, the fold says `saved when the run pauses or ends`.
+4. **Flat is not cut.** The list has no short box of its own. The page scrolls, as in Grouped, and the column names stay in view.
+5. **Result shows the answer that was checked.** When a line shows the AI's answer beside its checks, both come from the same try: the last one. Today a failed redo shows the older answer that passed beside the new fail.
+
+**Does not change:** the words of any Flat row, the stop and money-cap rows, All / Human / Blocked, Grouped's other blocks, the saved files, the written result file, any cost. No new file in a run's folder. No AI call.
+
+**Must fail when:** a block or a try detail shows in Grouped but not in Flat; a closed Flat row changes by a word; the AI's text is shortened, reworded or shown under another try; the Flat list is cut at the bottom or the page scrolls sideways at any width from 320 to 1920 px; on `m20-walk-8b` run-2, Result shows the try 3 answer beside the try 6 fail.
+
+**Done when:** the tests were red first and are green, the full test run is green, and hamr has looked at `m20-walk-8b` run-2 and `orders-long` run-1 on the real panel.
+
+**M28 am5a — SIGNED by hamr 2027-01-01 ("sign m28 am5a."), the text exactly as shown, below (.claude/scratch/m28-am5/m28-am5a-shown.md, sha256 8406d62e01c3…).** Why: F362 (docs/logs/FINDINGS.md) found 43 of 547 saved model tries with no saved text, and am5 does not say what their fold reads, nor whether the `done` and `blocker` fields are part of what the AI wrote.
+
+**M28 am5a: what the fold says when nothing was saved, and what it leaves out.**
+
+1. **Nothing saved.** When a run has ended and the AI's text for a try was not saved, the fold `what the AI wrote` says `not recorded`. A try where the AI was never called has no fold.
+2. **Left out.** The fold shows the answer that was checked, without its `done` yes/no and without an empty `blocker`. A filled `blocker` shows as a `blocker: value` line.
+
+**Must fail when:** a try with no saved text shows no fold, or shows another try's text, though the AI was called; a filled `blocker` is missing.
+
+**Built after signing — not signed text.**
+
+- Built 2027-01-01 on branch m28-am5-flat-audit; released in 0.51.0.
+- **One owner of a try's saved text:** `src/panel/trytext.js`. The Audit (`src/panel/data.js`) and the Result tab (`src/panel/result.js`) both ask it. A try is matched to its `log.json` entry by step and try number, with the same verdict and gap, so it never takes another try's text.
+- **"The AI was called"** is read from the audit row: it names a model or counts tokens. A try stopped by the money cap before the call, or a sheet refused at $0, has neither, so it has no fold.
+- **Names** are the ones saved (`results.1.values.price`), not the friendly ones of the written file. Text with other fields shows every field as `name: value`. The written result file is unchanged: the "keep an empty name" switch of `leaves` (`src/report.js`) is off there.
+- **Flat:** an opened row is drawn by Grouped's own fold builder with that one try. A run with no step record (an old run) opens to `what the AI wrote` only, in both views. Opened rows stay open when the page repaints; a fold inside them closes again on a repaint, as the other folds there do.
+- **Widths:** the opened box cannot widen the list, a long word in the Gap cell wraps, and at 899 px and below the page scrolls so the column names stay. At 360 px and below the five tabs have 3 px less side padding (they were 4 px wider than a 320 px screen).
+- **Result:** when a check of the step's newest checked try failed, the answer and the items come from that try's saved text; with none saved, none is shown. A text line that showed no answer before (the step's artifact unreadable or holding no text) still shows none (hamr picked fixing it). Page jobs are covered too, and their card still has no checks list. A try with no checks at all (the AI call itself failed) does not count as that newest try.
+- **A call that gave no answer** (am5a item 1): `log.json` then holds our own error sentence, a string, where an answer is an object. That is decided by type in `src/panel/trytext.js`: the fold reads `not recorded`, and Result never takes the sentence as an answer. The sentence stays in the Gap.
+- Tests: `test/m28-am5-trytext`, `-audit`, `-page`, `-result`. Re-pointed to the blocks' new place or to the try rows: `m16-p4-walk`, `m8-6-box`, `m9-am9-am11`, `m4d-am26`; the sideways-spill loops of `m4d-am29-audit` and `m8-am7-audit` also name the blocks above the step cards, but their runs draw none there, so that part checks nothing yet.
+- **Count corrected:** the "43 of 547" in the am5a "Why" line was too low; on the built code it is 135 of 617 model tries (F362 correction). Since 2026-11-03 only two: a failed AI call and a try stopped halfway.
+
+**M28 am5b — SIGNED by hamr 2027-01-01 ("sign m28 am5b"), the text exactly as shown, below (.claude/scratch/m28-am5/m28-am5b-shown.md, sha256 bc3e1e9f9e5f…).** Why: hamr's look at the built Flat view on `m20-walk-8b` run-2: the schedule and the checks were still folds above the list ("what's the point of flat then if not inlude everything? … grouped are stacked and flat is not"). It changes am5 item 1 for Flat only.
+
+**M28 am5b: Flat is one plain list.**
+
+1. In Flat there are no folds above the list. Each row inside the schedule fold and the checks fold is a row in the list, at the top, with the same words as in Grouped. They show under All.
+2. Grouped stays as it is. A try's row in Flat still opens on a click.
+
+**Must fail when:** Flat shows a fold above the list, or a schedule or checks row is in Grouped but not in Flat.
+
+**Built after signing — not signed text.**
+
+- Built 2027-01-01 on branch m28-am5-flat-audit; released in 0.51.0.
+- **In place of am5 item 1 for Flat:** only the "Needs you" line sits above the list. It and Grouped are unchanged.
+- **The learnings fold too:** the first build missed it and left it above the Flat list; a self-review found it and hamr picked plain rows. Step reads `learnings`: the fold's head line (Gap, with its `[✓]` in Verdict), its note, then for each hint its title line and one row per line of its table (the label in Action, the words in Gap, several lines kept as lines). They are the list's first rows, before the schedule's, under All. One reader, `auditLearningsWords` (`src/panel/index.html`), gives the words to Grouped's fold and to Flat.
+- **One reader of the checks:** `auditCheckBlocks` (`src/panel/index.html`) gives the fold's rows, block by block, to Grouped's fold and to Flat.
+- **Cells:** Step reads `schedule` or `checks`. The schedule's first row holds the fold's head line in Gap and its sign word in Verdict; each row under it holds its name (`this run`, `tries`) in Action, its words in Gap and its time in Time. A check's Gap holds the tag, the kind word and the words, then ` · ` and the reason; Verdict holds `passed`, `failed`, `not checked` or `no result recorded`. With more than one job line, Action reads `Line N` or `Every line`. Cells with nothing stay empty.
+- **Not rows, so not in Flat:** the fold's counts line, each job line's text, and the `CHECKED` and `NOT CHECKED` headings with `you judge these at Accept`.
+- **No tap on these rows:** up to 810 px and from 900 to 1440 px they show Action beside the step, and their Gap words whole on a line under it. They open nothing and are not buttons. Try rows are as before.
+- **hamr looked on the real panel, 2027-01-01: "pass"** (`m20-walk-8b` run-2, `orders-long` run-1). Full suite on edf42d42: 6634 pass, 1 fail (a test's own function list), fixed in dd82cda9 and rerun green; src changed later in aa322940, d65f8455, 5565e64c and 76cd6c9e.

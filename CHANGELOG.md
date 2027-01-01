@@ -5,6 +5,35 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.51.0] - 2027-01-01
+
+M28 amendments 5, 5a and 5b: the Audit's Flat view shows what Grouped shows, and you can read what the AI wrote.
+
+### Added
+- In the Audit, each try where the AI was called has a fold named `what the AI wrote`, in Flat and in Grouped. It shows
+  the saved text of that try, whole; an answer with more than plain text shows as `name: value` lines, without its `done`
+  yes/no or an empty `blocker`. A try with nothing saved says `not recorded`, or `saved when the run pauses or ends`
+  while the run works.
+- A try's row in Flat opens when you click it: its checks, what the AI was told, its calls and actions, and what it
+  wrote. An Ask row opens to the file it was about.
+- Flat now shows the schedule, the checks and the "Needs you" note, which only Grouped showed.
+
+### Changed
+- In Flat there are no folds above the list: the learnings, the schedule's rows and the checks' rows are rows at the top
+  of the list, under All, and the "Needs you" note stays above it. Grouped shows them as before.
+- The Flat list has no short box of its own: it scrolls with the rest of the Audit, and the column names stay in view.
+
+### Fixed
+- Result: after a failed redo, the answer shown beside the checks is the last try's, or none if none was saved, never an
+  older one that passed.
+- On a 320 px screen, a run with a Result tab no longer scrolls sideways.
+
+### Security
+- `semver` 7.8.5 to 7.8.6 in `package-lock.json` (pulled in through litectx; GHSA-rfgr-cjwv-66j6).
+- `ws` 8.23.1 to 8.23.4 in `package-lock.json` (pulled in through barebrowse; GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525,
+  GHSA-w7p6-25gg-jppr, GHSA-rx28-c24h-x234). `npm audit` reports 0 vulnerabilities. The lock file is not shipped in the
+  package, so an install picks `semver` and `ws` by the range of the package that needs each.
+
 ## [0.50.1] - 2026-12-29
 
 M28 amendments 3, 3a and 4: a count or total always has its number, a left-out row is shown before you accept, and a

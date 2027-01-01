@@ -213,7 +213,7 @@ for (const width of [1280, 390, 320]) {
     // no sideways page scroll; no box spills (only the Round table scrolls, inside its own box)
     const r = await chrome.ev(`(function(){
       var vw = document.documentElement.clientWidth, bad = [];
-      document.querySelectorAll("#audit-groups .audit-group *").forEach(function(e){
+      document.querySelectorAll("#audit-top .audit-group *, #audit-groups .audit-group *").forEach(function(e){
         if(e.closest(".audit-table-scroll")) return;
         var b = e.getBoundingClientRect();
         if(b.width > 0 && b.right > vw + 0.5) bad.push(e.tagName + "." + e.className + " " + Math.round(b.right));
