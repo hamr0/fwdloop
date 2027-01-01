@@ -21,6 +21,12 @@ M28 amendments 5, 5a and 5b: the Audit's Flat view shows what Grouped shows, and
 - Result: after a failed redo, the answer shown beside the checks is the last try's, not the older one that passed.
 - On a 320 px screen, a run with a Result tab no longer scrolls sideways.
 
+### Security
+- `semver` 7.8.5 to 7.8.6 in `package-lock.json` (pulled in through bare-agent; GHSA-rfgr-cjwv-66j6).
+- `ws` 8.23.1 to 8.23.4 in `package-lock.json` (pulled in through barebrowse; GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525,
+  GHSA-w7p6-25gg-jppr, GHSA-rx28-c24h-x234). `npm audit` reports 0 vulnerabilities. The lock file is not shipped in the
+  package, so an install picks `semver` and `ws` by the range of the package that needs each.
+
 ## [0.50.1] - 2026-12-29
 
 M28 amendments 3, 3a and 4: a count or total always has its number, a left-out row is shown before you accept, and a
