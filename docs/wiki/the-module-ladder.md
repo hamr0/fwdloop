@@ -6404,3 +6404,19 @@ Must fail when: a failed AI call says the plan or the checks failed; a real chec
   call; it shows the error as saved then.
 - Found on the walk and fixed: an error with no message of its own (node's, for a host with more than one address) left
   `What it said:` empty. `callErrorText` (`src/provider.js`) now gives the reasons inside it, else its code or name.
+
+**M28 am5 — SIGNED by hamr 2027-01-01 ("sign m28 am5"), the text exactly as shown, below (.claude/scratch/m28-am5/m28-am5-shown.md, sha256 17267fbc56a1…).** Why: on `m20-walk-8b` run-2 hamr saw that the Audit's Flat view does not show everything ("it looks like it cut some output"; "my guess when we added new blocks flat didnt include them"). Checked at $0 on the real panel: the blocks added to Grouped from 2026-10-15 on never reached Flat, no tab shows what the AI wrote on a try, and Result shows an older try's answer beside the last try's checks. hamr picked "1" (fix all three) and "1" (a Flat row opens on a click). The number M28 am5 is the orchestrator's, shown to hamr before the signature.
+
+**M28 am5: Flat shows what Grouped shows, and you can read what the AI wrote.**
+
+1. **Flat gets the missing blocks.** The schedule, the "Needs you" line and the checks block sit above the list, the same as in Grouped, with the same words.
+2. **A row in Flat opens when you click it.** A try opens to its checks (✓ or ✗), what it was told in this run, what it was told from earlier runs, its AI calls and actions, and what the AI wrote. An Ask row opens to the file it was about. Closed rows read exactly as today.
+3. **What the AI wrote.** In Flat and in Grouped, each try gets a fold named `what the AI wrote`. It shows the saved text of that try, whole and not reworded. An answer that is not plain text shows as `name: value` lines, never as JSON. It comes from the run's own log, so old runs show it too. While a run is still working, the fold says `saved when the run pauses or ends`.
+4. **Flat is not cut.** The list has no short box of its own. The page scrolls, as in Grouped, and the column names stay in view.
+5. **Result shows the answer that was checked.** When a line shows the AI's answer beside its checks, both come from the same try: the last one. Today a failed redo shows the older answer that passed beside the new fail.
+
+**Does not change:** the words of any Flat row, the stop and money-cap rows, All / Human / Blocked, Grouped's other blocks, the saved files, the written result file, any cost. No new file in a run's folder. No AI call.
+
+**Must fail when:** a block or a try detail shows in Grouped but not in Flat; a closed Flat row changes by a word; the AI's text is shortened, reworded or shown under another try; the Flat list is cut at the bottom or the page scrolls sideways at any width from 320 to 1920 px; on `m20-walk-8b` run-2, Result shows the try 3 answer beside the try 6 fail.
+
+**Done when:** the tests were red first and are green, the full test run is green, and hamr has looked at `m20-walk-8b` run-2 and `orders-long` run-1 on the real panel.
