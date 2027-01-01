@@ -49,18 +49,9 @@
   table{border-collapse:collapse;width:100%;}
   th,td{text-align:left;padding:6px 8px;border-bottom:1px dotted var(--border-strong);font-size:12px;}
   th{color:var(--text-dim);font-weight:700;background:var(--panel2);text-transform:uppercase;letter-spacing:0.04em;font-size:11px;border-bottom:1px solid var(--border-strong);}
-  /* item: Audit tab header stays visible while the row list scrolls. On
-     desktop >=900px .pane-body itself is height-bound and scrolls (see the
-     @media(min-width:900px) block above); on mobile #FwdloopPanel/.main
-     are unbound and the PAGE scrolls instead, so .pane-body never actually
-     develops its own scroll offset there and a sticky th anchored to it
-     would scroll away with the page. Giving the table its own bounded,
-     always-scrolling wrapper makes the header genuinely sticky on both
-     breakpoints, and also owns the horizontal scroll for the Path column
-     on narrow (390px) screens instead of leaving it to .pane-body. */
+  /* A long table inside a card (a step's rounds, the check grid, a learning) scrolls in its own box, sideways too. Not the
+     Flat list: it has no short box of its own, so the page scrolls it and the column names stick (M28 am5 item 4). */
   .audit-table-scroll{overflow:auto;max-height:min(60vh,520px);max-width:100%;}
-  /* M28 am5 item 4: the Flat list has no short box of its own; the page scrolls, as in Grouped */
-  #audit-flat-wrap{max-height:none;overflow:visible;}
   .audit-said{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit;}
   [data-testid="audit-table"] td.am, .audit-group table td.am{display:none;}
   /* z-index keeps rows from showing through the solid th background as
@@ -1621,7 +1612,7 @@
             <div id="audit-learnings" data-testid="audit-learnings" hidden></div>
             <div id="audit-top" data-testid="audit-top"></div>
             <div id="audit-groups" data-testid="audit-groups"></div>
-            <div class="audit-table-scroll" id="audit-flat-wrap" hidden>
+            <div id="audit-flat-wrap" hidden>
               <table data-testid="audit-table">
                 <thead><tr><th>Attempt</th><th>Step</th><th>Action</th><th>Gap</th><th>Cost</th><th>Verdict</th><th>Close</th><th>Time</th></tr></thead>
                 <tbody id="audit-tbody"></tbody>
